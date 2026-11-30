@@ -122,7 +122,7 @@ PATH_EXEMPT_RE = [re.compile(r"^\.data\.secret$"),
                    #  一堆同步失败 ⇒ findings 多；内容 action.kind 也随之不同）
                    re.compile(r"^\.data\.findings$"),
                    # /health/diagnostics 的 .data.platform.version = **本产品版本**
-                   # （KuBuddy v0.1.0）。原版这里是它的上游基线（v4.3.3.0）——
+                   # （KuBuddy 自己的产品版本）。原版这里是它的上游基线（v4.3.3.0）——
                    # 「本产品是另一个产品」这件事必然导致值不同 ⇒ 路径级豁免。
                    # ⚠️ 为什么不放 ENV_FIELDS：那里按**末段键名**匹配，
                    #    加 "version" 会把全仓所有叫 version 的键一起豁免

@@ -155,7 +155,7 @@ type diagnosticsDatabaseOut struct {
 
 // diagnosticsPlatformOut 是 KuboardDiagnosticsPlatform。
 type diagnosticsPlatformOut struct {
-	// Version 是**本产品版本**（KuBuddy v0.1.0）—— 对外只报自己的版本，
+	// Version 是**本产品版本**（KuBuddy 自己的版本号）—— 对外只报自己的版本，
 	// 不再冒充上游 Kuboard 的版本号。
 	//
 	// 与原版的差异：原版这里是它的上游基线（v4.3.3.0）⇒ 值必然不同 ⇒

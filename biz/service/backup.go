@@ -309,7 +309,7 @@ type snapshotMetadataOut struct {
 	Name       string `json:"name"`
 	SnapshotID string `json:"snapshotId"`
 	CreateTime string `json:"createTime"`
-	// KubuddyVersion 是**产出这份快照的本产品版本**（KuBuddy v0.1.0）。
+	// KubuddyVersion 是**产出这份快照的本产品版本**（KuBuddy 自己的版本号）。
 	//
 	// ⚠️ 键名从上游的 kuboardVersion 改为 kubuddyVersion：对外只说 KuBuddy
 	// 自己的版本，不再冒充上游 Kuboard。与原版的键名/值差异由差分台按

@@ -44,12 +44,19 @@ if not tags:
     raise SystemExit(0)
 
 # 段边界：tag[i]..tag[i+1]（不含 tag[i+1]，含 tag[i]）
+#
+# ⚠️ 每段**排除该 tag 自己指向的提交**（下面的 tag^）：
+#    本生成物里带提交短 SHA，而「tag 自己那条提交」的 SHA 又取决于
+#    生成物本身（含它的内容）⇒ 自指 ⇒ tag 处的 --check 永远红，
+#    且 tag 触发的发布工作流必然挂在「Verify CHANGELOG」这一步。
+#    排除后，生成物在「打 tag 的提交」与其之后的所有提交上都完全一致
+#    （区间只取决于 tag 指向的父提交），tag 处与 main 处都对得上。
 for i, tag in enumerate(tags):
     if i + 1 < len(tags):
-        rng = f'{tags[i+1]}..{tags[i]}'
+        rng = f'{tags[i+1]}..{tag}'
     else:
         rng = tag
-    raw = run('git', 'log', '--pretty=format:%H%x09%ad%x09%s', '--date=short', rng)
+    raw = run('git', 'log', '--pretty=format:%H%x09%ad%x09%s', '--date=short', rng + '^')
     if not raw:
         continue
     date = ''

@@ -2,7 +2,7 @@ package service
 
 // 版本面的**对外键名**固化（KuBuddy 品牌重塑的第二步）：
 //
-//	· 诊断接口的 platform.version = KuBuddy **产品版本**（v0.1.0），
+//	· 诊断接口的 platform.version = KuBuddy **产品版本**（带 v 前缀的 semver），
 //	  不再报上游基线；platform.productVersion 整键**删除**（原版无此键，
 //	  删掉后两侧键集完全一致 ⇒ 差分台少一条存在性豁免）。
 //	· 备份导出的 metadata.kuboardVersion **改名为** metadata.kubuddyVersion，

@@ -4,7 +4,7 @@
 #
 # VERSION 由 git tag 派生（git describe），无 tag 时回退到 dev。
 # 发布流程：**只改一处** —— 打 tag：
-#     git tag v0.1.0 && git push origin v0.1.0
+#     git tag v0.1.1 && git push origin v0.1.1
 # 构建期用 -X 注入到 pkg/version（见 pkg/version/version.go）。
 #
 # ⚠️ pkg/version.DefaultVersion 是**兜底常量**（go run / 无 tag 构建时用），

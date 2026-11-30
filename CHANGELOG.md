@@ -3,11 +3,29 @@
 > 本文件由 `scripts/gen-changelog.sh` 从 git tag + 提交信息自动生成，请勿手工编辑。
 > 发布流程：`git tag vX.Y.Z && git push origin vX.Y.Z && ./scripts/gen-changelog.sh`。
 
+## [v0.1.1] - 2026-12-01
+
+### 重构
+
+- 对外版本面归 KuBuddy 产品版本，备份版本键改名 (6a387b9)
+
+### 文档
+
+- 站点地址随仓库改名切到 yi-nology.github.io/kubuddy/ (8e27e74)
+- README 补三仓链接与官网入口 (9e9005a)
+
+### CI
+
+- 补 CI/Release/CodeQL 工作流 + Dockerfile + release-notes 脚本 (7db6741)
+
+### 杂项
+
+- public/ 移出版本控制（前端派生产物） (d3d162f)
+
 ## [v0.1.0] - 2026-12-01
 
 ### 新增
 
-- 版本号体系重构 + module 迁到 yi-nology/kubuddy-service (b1197dd)
 - 品牌文案改 KuBuddy + 存量库 branding 升级脚本 (082d836)
 - Go 复刻版后端入库 + 修复 logstream 漏带集群凭据 (aefaa00)
 

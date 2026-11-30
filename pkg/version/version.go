@@ -29,7 +29,7 @@ const (
 	//
 	// ⚠️ 保持与 DefaultVersion 一致的是 **kubuddy** 这个产品身份，
 	// 不是上游版本号 —— 上游基线见 UpstreamVersion。
-	DefaultVersion = "v0.1.0"
+	DefaultVersion = "v0.1.1"
 
 	// UpstreamVersion 是被复刻的上游（Kuboard）版本基线。
 	//
@@ -51,7 +51,7 @@ var (
 	buildTime = ""
 )
 
-// Version 返回本产品的版本号（如 v0.1.0）。
+// Version 返回本产品的版本号（带 v 前缀的 semver，如 v0.1.1）。
 func Version() string {
 	if version == "" {
 		return DefaultVersion

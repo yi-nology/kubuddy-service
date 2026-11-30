@@ -28,16 +28,23 @@ def run_diff(a, b):
     return diff_probe.diff(a, b)
 
 
+# 样例版本号：判据只关心「两侧的值不同」这件事，**不关心具体是哪个版本**
+# ⇒ 用示例值，且不随发版改动（否则每发一版都要改一遍测试数据）。
+# 原版侧固定是上游基线形态（4 段），KuBuddy 侧是产品版本形态（3 段）。
+SAMPLE_UPSTREAM = "v4.3.3.0"
+SAMPLE_PRODUCT = "v0.9.9"
+
+
 class PlatformVersionExemptionTest(unittest.TestCase):
     """platform.version：路径级豁免。
 
-    原版（Java）报的是它的上游基线 v4.3.3.0，KuBuddy 报自己的产品版本
-    v0.1.0 ⇒ 「本产品是另一个产品」这件事必然导致值不同 ⇒ 只能按
+    原版（Java）报的是它的上游基线（4 段形态），KuBuddy 报自己的产品版本
+    （3 段形态）⇒ 「本产品是另一个产品」这件事必然导致值不同 ⇒ 只能按
     **精确路径**豁免，不能按末段键名豁免（那会把全仓所有 version 键吞掉）。
     """
 
-    ORIG = {"code": 0, "message": "success", "data": {"platform": {"version": "v4.3.3.0"}}}
-    MINE = {"code": 0, "message": "success", "data": {"platform": {"version": "v0.1.0"}}}
+    ORIG = {"code": 0, "message": "success", "data": {"platform": {"version": SAMPLE_UPSTREAM}}}
+    MINE = {"code": 0, "message": "success", "data": {"platform": {"version": SAMPLE_PRODUCT}}}
 
     def test_exempt_reports_no_diff(self):
         self.assertEqual([], run_diff(self.ORIG, self.MINE))
@@ -59,8 +66,8 @@ class PlatformVersionExemptionTest(unittest.TestCase):
 
     def test_sibling_field_still_compared(self):
         """同一对象里的**别的**字段仍要真比 ⇒ 豁免面不许外溢。"""
-        orig = {"data": {"platform": {"version": "v4.3.3.0", "cacheProvider": "memory"}}}
-        mine = {"data": {"platform": {"version": "v0.1.0", "cacheProvider": "redis"}}}
+        orig = {"data": {"platform": {"version": SAMPLE_UPSTREAM, "cacheProvider": "memory"}}}
+        mine = {"data": {"platform": {"version": SAMPLE_PRODUCT, "cacheProvider": "redis"}}}
         ds = run_diff(orig, mine)
         self.assertTrue(any("cacheProvider" in d for d in ds), ds)
 
@@ -83,8 +90,8 @@ class BackupVersionKeyTest(unittest.TestCase):
     键名若哪天对上了，值也得豁免（值语义不同：上游基线 vs 产品版本）。
     """
 
-    ORIG = {"data": {"metadata": {"name": "x", "kuboardVersion": "v4.3.3.0"}}}
-    MINE = {"data": {"metadata": {"name": "x", "kubuddyVersion": "v0.1.0"}}}
+    ORIG = {"data": {"metadata": {"name": "x", "kuboardVersion": SAMPLE_UPSTREAM}}}
+    MINE = {"data": {"metadata": {"name": "x", "kubuddyVersion": SAMPLE_PRODUCT}}}
 
     def test_key_rename_reports_no_diff(self):
         self.assertEqual([], run_diff(self.ORIG, self.MINE))
@@ -103,7 +110,7 @@ class BackupVersionKeyTest(unittest.TestCase):
 
     def test_same_key_value_diff_exempt(self):
         """键名对上了，值仍要豁免（值语义不同：上游基线 vs 产品版本）。"""
-        orig = {"data": {"metadata": {"kubuddyVersion": "v0.1.0"}}}
+        orig = {"data": {"metadata": {"kubuddyVersion": SAMPLE_PRODUCT}}}
         mine = {"data": {"metadata": {"kubuddyVersion": "v9.9.9"}}}
         self.assertEqual([], run_diff(orig, mine))
 
@@ -119,8 +126,8 @@ class BackupVersionKeyTest(unittest.TestCase):
 
         若哪天复刻侧又冒出这个键，差分台必须报出来（否则就是悄悄的假绿）。
         """
-        orig = {"data": {"platform": {"version": "v4.3.3.0"}}}
-        mine = {"data": {"platform": {"version": "v0.1.0", "productVersion": "v0.1.0"}}}
+        orig = {"data": {"platform": {"version": SAMPLE_UPSTREAM}}}
+        mine = {"data": {"platform": {"version": SAMPLE_PRODUCT, "productVersion": SAMPLE_PRODUCT}}}
         ds = run_diff(orig, mine)
         self.assertTrue(any("productVersion" in d for d in ds), ds)
 

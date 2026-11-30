@@ -1,6 +1,15 @@
-# Kuboard v4 — Go (cloudwego/hz) + Vue 复刻版
+# KuBuddy — Go (cloudwego/hz) + Vue 复刻版
 
 把 Kuboard v4.3.3.0（Spring Boot + Vue 3）复刻成 **Go / Hertz(hz)** 后端 + **Vue 3 + Vite** 前端。
+
+> **命名说明**：本项目代号 **KuBuddy**（KuBuddy 是 Kuboard v4 的 Go 重写，独立品牌）。
+> 复刻来源 Kuboard 是上游项目，其**接口契约保持不变**：
+> - 路由路径 `*.kuboard.cn`（13 个资源域名段）**保留**并与 `*.kubuddy.cn` **双轨并存**，
+>   差分测试台仍以 `*.kuboard.cn` 对打原版；
+> - 表前缀 `kb_` **保留**（`tools/sync_test_data.py` 按表名跨库搬数据，改前缀会让差分台失效）；
+> - `KuboardResponse` / `cn.kuboard.*` 等**协议符号保留**（源自原版 Java，改了会失配）。
+>
+> 品牌展示层（产品名、登录页、API 调用路径）已切 KuBuddy。
 
 参考源码来自 `../kuboard-v4-source`（从 Docker 镜像反编译/还原出的 652 个 Java 文件 + 460 个前端模块）。
 
@@ -117,9 +126,9 @@ jdbc:postgresql://host:port/db?opts  → host=… port=… user=… dbname=… s
 ## 3. 目录结构
 
 ```
-kuboard-go/
+kubuddy/
 ├── idl/
-│   ├── kuboard.thrift          生成的 thrift IDL（hz 消费）
+│   ├── kubuddy.thrift         生成的 thrift IDL（hz 消费）
 │   └── routes.meta.json        路由元信息（key / 合并段 / 正则段 / raw body）
 ├── tools/
 │   ├── extract_api.py          Java → 路由表 + MCP 工具表
@@ -127,10 +136,10 @@ kuboard-go/
 │   ├── patch_handlers.py       hz 胶水层 → 统一派发
 │   ├── gen.sh                  一键全流程
 │   └── templates/main.go.tmpl  入口模板（防 hz 覆盖）
-├── model/kubuddy/model/        hz 生成的模型（159 个结构体）
-├── router/kubuddy/model/       hz 生成的路由注册（168 条）
+├── model/kubuddy/model/       hz 生成的模型（159 个结构体）
+├── router/kubuddy/model/      hz 生成的路由注册（168 条）
 ├── biz/
-│   ├── handler/kuboard/model/  胶水层（由 patch_handlers.py 改写）
+│   ├── handler/kubuddy/model/ 胶水层（由 patch_handlers.py 改写）
 │   └── service/                业务实现（不被重新生成冲掉）
 ├── pkg/
 │   ├── auth/                   JWT(RS256) / HMAC 签名 / 密钥自举
@@ -177,7 +186,7 @@ kb_helm_chart_repo  kb_jwt_blacklist  kb_cluster_sync_data_deleted
 | 168 条路由注册 | `router_gen.go` 计数 + 启动日志 | ✅ |
 | DDL 建库（MySQL/PG 双轨） | 真实容器 e2e | ✅ 幂等 |
 | 整型软删除 | 真实 MySQL | ✅ 默认隐藏 / Unscoped 可见 |
-| 登录 | `POST /api/login.kuboard.cn/v4/login` | ✅ 签发 RS256 JWT，claims 与原实现一致（`iss=self` `sub` `jti` `un` `source`）|
+| 登录 | `POST /api/login.kuboard.cn/v4/login`（`*.kubuddy.cn` 双轨等价） | ✅ 签发 RS256 JWT，claims 与原实现一致（`iss=self` `sub` `jti` `un` `source`）|
 | 密码错误 | 同上 | ✅ 401 + 累加 `password_try_count` |
 | Bearer 认证 | `Authorization: Bearer <JWT>` | ✅ 解析进 context |
 | 响应信封 | 所有接口 | ✅ `{code,message?,data?,timestamp}` |
@@ -233,7 +242,7 @@ docker run -d --name kuboard-orig -p 19080:80 \
 python3 tools/serve_cross.py --static ../kuboard-web/dist --api http://127.0.0.1:19080 --port 19101
 
 # B：原版前端 + 我的后端
-STATIC_LOCATIONS=/path/to/app-extracted/public SERVER_PORT=19091 ./kuboard-go
+STATIC_LOCATIONS=/path/to/app-extracted/public SERVER_PORT=19091 ./kubuddy
 ```
 
 ### 差分抓出来的 8 个反直觉契约

@@ -1,0 +1,368 @@
+{
+ "cases": 14,
+ "mismatch": 0,
+ "rows": [
+  {
+   "method": "GET",
+   "path": "/healthz",
+   "note": "复刻曾自造的健康端点（原版应是 SPA fallback）",
+   "orig": {
+    "status": 200,
+    "kind": "html",
+    "ctype": "text/html",
+    "keys": [],
+    "bytes": 2285
+   },
+   "mine": {
+    "status": 200,
+    "kind": "html",
+    "ctype": "text/html",
+    "keys": [],
+    "bytes": 2248
+   },
+   "match": true,
+   "reasons": []
+  },
+  {
+   "method": "HEAD",
+   "path": "/healthz",
+   "note": "同上（Spring 自动 HEAD）",
+   "orig": {
+    "status": 200,
+    "kind": "text",
+    "ctype": "text/html",
+    "keys": [],
+    "bytes": 0
+   },
+   "mine": {
+    "status": 200,
+    "kind": "text",
+    "ctype": "text/html",
+    "keys": [],
+    "bytes": 0
+   },
+   "match": true,
+   "reasons": []
+  },
+  {
+   "method": "POST",
+   "path": "/healthz",
+   "note": "写方法落到 SPA forward 的结局",
+   "orig": {
+    "status": 403,
+    "kind": "json",
+    "ctype": "application/json",
+    "keys": [
+     "code",
+     "message",
+     "timestamp"
+    ],
+    "bytes": 102
+   },
+   "mine": {
+    "status": 403,
+    "kind": "json",
+    "ctype": "application/json",
+    "keys": [
+     "code",
+     "message",
+     "timestamp"
+    ],
+    "bytes": 102
+   },
+   "match": true,
+   "reasons": []
+  },
+  {
+   "method": "GET",
+   "path": "/",
+   "note": "SPA 根",
+   "orig": {
+    "status": 200,
+    "kind": "html",
+    "ctype": "text/html",
+    "keys": [],
+    "bytes": 2285
+   },
+   "mine": {
+    "status": 200,
+    "kind": "html",
+    "ctype": "text/html",
+    "keys": [],
+    "bytes": 2248
+   },
+   "match": true,
+   "reasons": []
+  },
+  {
+   "method": "GET",
+   "path": "/zzznotexist",
+   "note": "单段无点 ⇒ SPA fallback",
+   "orig": {
+    "status": 200,
+    "kind": "html",
+    "ctype": "text/html",
+    "keys": [],
+    "bytes": 2285
+   },
+   "mine": {
+    "status": 200,
+    "kind": "html",
+    "ctype": "text/html",
+    "keys": [],
+    "bytes": 2248
+   },
+   "match": true,
+   "reasons": []
+  },
+  {
+   "method": "GET",
+   "path": "/zzz/yyy",
+   "note": "两段无点 ⇒ 404 problem",
+   "orig": {
+    "status": 404,
+    "kind": "problem",
+    "ctype": "application/problem+json",
+    "keys": [
+     "detail",
+     "instance",
+     "status",
+     "title",
+     "type"
+    ],
+    "bytes": 116
+   },
+   "mine": {
+    "status": 404,
+    "kind": "problem",
+    "ctype": "application/problem+json",
+    "keys": [
+     "detail",
+     "instance",
+     "status",
+     "title",
+     "type"
+    ],
+    "bytes": 116
+   },
+   "match": true,
+   "reasons": []
+  },
+  {
+   "method": "GET",
+   "path": "/foo.bar",
+   "note": "含点 ⇒ 404 problem",
+   "orig": {
+    "status": 404,
+    "kind": "problem",
+    "ctype": "application/problem+json",
+    "keys": [
+     "detail",
+     "instance",
+     "status",
+     "title",
+     "type"
+    ],
+    "bytes": 116
+   },
+   "mine": {
+    "status": 404,
+    "kind": "problem",
+    "ctype": "application/problem+json",
+    "keys": [
+     "detail",
+     "instance",
+     "status",
+     "title",
+     "type"
+    ],
+    "bytes": 116
+   },
+   "match": true,
+   "reasons": []
+  },
+  {
+   "method": "GET",
+   "path": "/helm/foo",
+   "note": "/helm/** ⇒ SPA fallback",
+   "orig": {
+    "status": 200,
+    "kind": "html",
+    "ctype": "text/html",
+    "keys": [],
+    "bytes": 2285
+   },
+   "mine": {
+    "status": 200,
+    "kind": "html",
+    "ctype": "text/html",
+    "keys": [],
+    "bytes": 2248
+   },
+   "match": true,
+   "reasons": []
+  },
+  {
+   "method": "GET",
+   "path": "/audit/event",
+   "note": "显式 SPA 路由",
+   "orig": {
+    "status": 200,
+    "kind": "html",
+    "ctype": "text/html",
+    "keys": [],
+    "bytes": 2285
+   },
+   "mine": {
+    "status": 200,
+    "kind": "html",
+    "ctype": "text/html",
+    "keys": [],
+    "bytes": 2248
+   },
+   "match": true,
+   "reasons": []
+  },
+  {
+   "method": "GET",
+   "path": "/k8s",
+   "note": "单段 ⇒ SPA fallback",
+   "orig": {
+    "status": 200,
+    "kind": "html",
+    "ctype": "text/html",
+    "keys": [],
+    "bytes": 2285
+   },
+   "mine": {
+    "status": 200,
+    "kind": "html",
+    "ctype": "text/html",
+    "keys": [],
+    "bytes": 2248
+   },
+   "match": true,
+   "reasons": []
+  },
+  {
+   "method": "GET",
+   "path": "/actuator/health",
+   "note": "actuator 面（原版未暴露）",
+   "orig": {
+    "status": 404,
+    "kind": "problem",
+    "ctype": "application/problem+json",
+    "keys": [
+     "detail",
+     "instance",
+     "status",
+     "title",
+     "type"
+    ],
+    "bytes": 132
+   },
+   "mine": {
+    "status": 404,
+    "kind": "problem",
+    "ctype": "application/problem+json",
+    "keys": [
+     "detail",
+     "instance",
+     "status",
+     "title",
+     "type"
+    ],
+    "bytes": 132
+   },
+   "match": true,
+   "reasons": []
+  },
+  {
+   "method": "GET",
+   "path": "/k8s-ws/reachability",
+   "note": "两侧都有的非 /api JSON 端点",
+   "orig": {
+    "status": 200,
+    "kind": "envelope",
+    "ctype": "application/json",
+    "keys": [
+     "code",
+     "data",
+     "timestamp"
+    ],
+    "bytes": 106
+   },
+   "mine": {
+    "status": 200,
+    "kind": "envelope",
+    "ctype": "application/json",
+    "keys": [
+     "code",
+     "data",
+     "timestamp"
+    ],
+    "bytes": 106
+   },
+   "match": true,
+   "reasons": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/health.kuboard.cn/v4/health",
+   "note": "复刻曾自造的 /api 健康端点",
+   "orig": {
+    "status": 401,
+    "kind": "json",
+    "ctype": "application/json",
+    "keys": [
+     "code",
+     "message",
+     "timestamp"
+    ],
+    "bytes": 124
+   },
+   "mine": {
+    "status": 401,
+    "kind": "json",
+    "ctype": "application/json",
+    "keys": [
+     "code",
+     "message",
+     "timestamp"
+    ],
+    "bytes": 124
+   },
+   "match": true,
+   "reasons": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/health.kuboard.cn/v4/diagnostics",
+   "note": "两侧都有的 /api 端点（未登录）",
+   "orig": {
+    "status": 401,
+    "kind": "json",
+    "ctype": "application/json",
+    "keys": [
+     "code",
+     "message",
+     "timestamp"
+    ],
+    "bytes": 124
+   },
+   "mine": {
+    "status": 401,
+    "kind": "json",
+    "ctype": "application/json",
+    "keys": [
+     "code",
+     "message",
+     "timestamp"
+    ],
+    "bytes": 124
+   },
+   "match": true,
+   "reasons": []
+  }
+ ]
+}

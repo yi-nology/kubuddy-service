@@ -1,0 +1,573 @@
+# FIXME https://github.com/kubernetes/community/blob/master/icons/README.md
+code: 200
+msg: success
+data:
+  - path: /home/index
+    name: home
+    component: /home/index
+    meta:
+      icon: ElIconHomeFilled
+      title: 首页
+      titleEn: Home Page
+      isAffix: true
+      isKeepAlive: true
+  - path: /agent-change-plans
+    name: AgentChangePlans
+    component: /agent-change-plans/index
+    meta:
+      svgicon: ai-change-plans
+      title: Agent 变更审批
+      titleEn: Agent Change Plans
+      isKeepAlive: true
+  - path: /cluster-management
+    name: ClusterManagement
+    meta:
+      icon: ElIconMonitor
+      title: 集群管理
+      titleEn: Cluster Management
+    children:
+      - path: /cluster/clusters
+        name: KubernetesClusters
+        component: /cluster/clusters/index
+        auth:
+          scopeType: kuboard
+          apiGroup: cluster.kuboard.cn
+          resource: cluster
+        meta:
+          svgicon: kubernetes
+          title: Kubernetes 集群
+          titleEn: Kubernetes Cluster
+        children:
+          - path: /cluster/clusters/create
+            name: ImportKubernetesCluster
+            component: /cluster/clusters/create/index
+            meta:
+              title: 导入 Kubernetes 集群
+              titleEn: Import Kubernetes Cluster
+              svgicon: kubernetes
+              activeMenu: /cluster/clusters
+              isHide: true
+          - path: "/cluster/clusters/:uid"
+            name: KubernetesClusterDetails
+            component: /cluster/clusters/view/index
+            meta:
+              title: Kubernetes 集群详情
+              svgicon: kubernetes
+              titleEn: Kubernetes Cluster Details
+              activeMenu: /cluster/clusters
+              isHide: true
+              isKeepAlive: false
+          - path: "/cluster/clusters/:uid/edit"
+            name: KubernetesClusterEdit
+            component: /cluster/clusters/edit/index
+            meta:
+              title: 编辑 Kubernetes 集群基本信息
+              svgicon: kubernetes
+              titleEn: Edit Kubernetes Cluster Import Info
+              activeMenu: /cluster/clusters
+              isHide: true
+              isKeepAlive: false
+          - path: "/cluster/clusters/:clusterId/addon/:namespace/:name"
+            name: KuboardAddonDetails
+            component: /cluster/kuboard-addon/market/addon/Addon
+            meta:
+              title: Kuboard 套件
+              svgicon: kubernetes
+              titleEn: Kuboard Addon
+              activeMenu: /cluster/clusters
+              isHide: true
+              isKeepAlive: false
+      - path: /k8s/api/nodes
+        name: KubernetesNodes
+        meta:
+          svgicon: nodes
+          title: 节点与运行时
+          titleEn: Nodes & Runtime
+      - path: /k8s/api/namespaces
+        meta:
+          svgicon: namespace
+          title: 名称空间
+          titleEn: Namespaces
+  - path: /k8s/workload
+    name: KubernetesWorkload
+    meta:
+      svgicon: workload
+      title: 工作负载
+      titleEn: Workloads
+    children:
+      - path: "/k8s/:clusterId/api/v1/namespaces/:namespace/pods/:name/log"
+        name: KubernetesPodLog
+        component: /k8s/api/pods/terminal/K8sTerminalLogs
+        meta:
+          title: 容器组日志
+          titleEn: Logs
+          isHide: true
+          isFull: true
+          isKeepAlive: false
+      - path: "/k8s/:clusterId/api/v1/namespaces/:namespace/pods/:name/exec"
+        name: KubernetesPodTerminal
+        component: /k8s/api/pods/terminal/K8sTerminal
+        meta:
+          title: 容器组终端
+          titleEn: Terminal
+          isHide: true
+          isFull: true
+          isKeepAlive: false
+  - path: /k8s/services-networking
+    name: KubernetesServicesNetworking
+    meta:
+      svgicon: service
+      title: 服务与网络
+      titleEn: Services & Networking
+    children:
+      - path: /k8s/services-routing
+        name: KubernetesServicesRouting
+        meta:
+          svgicon: service
+          title: 服务与路由
+          titleEn: Services & Routing
+      - path: /k8s/gateway-api
+        name: KubernetesGatewayApi
+        meta:
+          svgicon: gateway
+          title: 网关
+          titleEn: Gateway API
+      - path: /k8s/networking.k8s.io
+      - path: /k8s/discovery
+        name: KubernetesDiscovery
+  - path: /k8s/config-storage
+    name: KubernetesConfigStorage
+    meta:
+      svgicon: configMap
+      title: 配置与存储
+      titleEn: Config & Storage
+    children:
+      - path: /k8s/api/config
+        name: KubernetesConfig
+        meta:
+          svgicon: configMap
+          title: 配置中心
+          titleEn: Config Center
+      - path: /k8s/storage
+        name: KubernetesStorage
+        meta:
+          svgicon: Storage
+          title: 存 储
+          titleEn: Storage
+  - path: /k8s/cluster-resources
+    name: KubernetesClusterResources
+    meta:
+      svgicon: cluster-resource
+      title: 集群资源
+      titleEn: Cluster Resources
+    children:
+      - path: /k8s/rbac.authorization.k8s.io
+        name: KubernetesRBAC
+        meta:
+          icon: ElIconLock
+          title: 集群 RBAC
+          titleEn: Kubernetes RBAC
+          isHide: false
+      - path: /k8s/admissionregistration.k8s.io
+        name: KubernetesAdmissionRegistration
+        meta:
+          svgicon: service
+          title: Admission Webhook
+          titleEn: Admission Webhook
+      - path: /k8s/resource.k8s.io
+        name: KubernetesResource
+        meta:
+          svgicon: service
+          title: 结构化资源(DRA)
+          titleEn: Structured Resources (DRA)
+      - path: /k8s/flowcontrol.apiserver.k8s.io
+        name: KubernetesFlowControl
+        meta:
+          svgicon: service
+          title: 流量控制
+          titleEn: Flow Control
+      - path: /k8s/scheduling
+        name: KubernetesScheduling
+      - path: /k8s/policy
+        name: KubernetesPolicy
+      - path: /k8s/coordination
+        name: KubernetesCoordination
+  - path: /k8s/apiextensions.k8s.io
+    name: CustomResources
+    meta:
+      svgicon: custom-resource
+      title: 定制资源
+      titleEn: Custom Resource
+  - path: /app-management
+    name: AppManagement
+    meta:
+      svgicon: helm
+      title: 应用管理
+      titleEn: Application Management
+    children:
+      - path: /helm/releases
+        name: HelmReleases
+        meta:
+          svgicon: helm
+          title: Helm Release
+          titleEn: Helm Releases
+          disableable: true
+        children:
+          - path: /helm/releases/list
+            name: HelmReleaseList
+            component: /k8s/helm/releases/index
+            auth:
+              scopeType: namespace
+              apiGroup: helm.kuboard.cn
+              resource: releases
+              verb: list
+            meta:
+              title: Release 列表
+              titleEn: Release List
+              svgicon: helm
+              disableable: true
+          - path: /helm/releases/:clusterId/:namespace/:name/view
+            name: HelmReleaseView
+            component: /k8s/helm/releases/view/index
+            auth:
+              scopeType: namespace
+              apiGroup: helm.kuboard.cn
+              resource: releases
+              verb: get
+            meta:
+              title: Release 详情
+              titleEn: Release Details
+              svgicon: helm
+              isHide: true
+              activeMenu: /helm/releases/list
+              disableable: true
+          - path: /helm/releases/install
+            name: HelmReleaseInstall
+            component: /k8s/helm/install/index
+            auth:
+              scopeType: namespace
+              apiGroup: helm.kuboard.cn
+              resource: releases
+              verb: create
+            meta:
+              title: 安装 Release
+              titleEn: Install Release
+              svgicon: helm
+              isHide: true
+              activeMenu: /helm/releases/list
+              disableable: true
+          - path: /helm/releases/:clusterId/:namespace/:name/upgrade
+            name: HelmReleaseUpgrade
+            component: /k8s/helm/upgrade/index
+            auth:
+              scopeType: namespace
+              apiGroup: helm.kuboard.cn
+              resource: releases/upgrade
+              verb: create
+            meta:
+              title: 升级 Release
+              titleEn: Upgrade Release
+              svgicon: helm
+              isHide: true
+              activeMenu: /helm/releases/list
+              disableable: true
+          - path: /helm/releases/:clusterId/:namespace/:name/rollback
+            name: HelmReleaseRollback
+            component: /k8s/helm/rollback/index
+            auth:
+              scopeType: namespace
+              apiGroup: helm.kuboard.cn
+              resource: releases/rollback
+              verb: create
+            meta:
+              title: 回滚 Release
+              titleEn: Rollback Release
+              svgicon: helm
+              isHide: true
+              activeMenu: /helm/releases/list
+              disableable: true
+          - path: /helm/events/:clusterId/:namespace/:name
+            name: HelmReleaseEvents
+            component: /k8s/helm/events/index
+            auth:
+              scopeType: namespace
+              apiGroup: helm.kuboard.cn
+              resource: releases
+              verb: get
+            meta:
+              title: Release 事件
+              titleEn: Release Events
+              svgicon: helm
+              isHide: true
+              activeMenu: /helm/releases/list
+              disableable: true
+          - path: /helm/marketplace/list
+            name: HelmMarketplaceList
+            component: /k8s/helm/marketplace/index
+            auth:
+              scopeType: kuboard
+              apiGroup: helm.kuboard.cn
+              resource: chart-repos
+              verb: list
+            meta:
+              title: 市场浏览
+              titleEn: Browse Charts
+              svgicon: helm
+              activeMenu: /helm/marketplace/list
+              disableable: true
+          - path: /helm/marketplace/repos
+            name: HelmMarketplaceRepos
+            component: /k8s/helm/marketplace/repoManager
+            auth:
+              scopeType: kuboard
+              apiGroup: helm.kuboard.cn
+              resource: chart-repos
+              verb: list
+            meta:
+              title: 仓库管理
+              titleEn: Repository Management
+              svgicon: helm
+              isHide: true
+              activeMenu: /helm/marketplace/list
+              disableable: true
+          - path: /helm/marketplace/view
+            name: HelmMarketplaceView
+            component: /k8s/helm/marketplace/chartDetail
+            auth:
+              scopeType: kuboard
+              apiGroup: helm.kuboard.cn
+              resource: chart-repos
+              verb: get
+            meta:
+              title: Chart 详情
+              titleEn: Chart Details
+              svgicon: helm
+              isHide: true
+              activeMenu: /helm/marketplace/list
+              disableable: true
+      - path: /cluster
+        name: ImportExportK8sObjects
+        meta:
+          icon: ElIconStar
+          title: 常用操作
+          titleEn: Frequent Operations
+          disableable: true
+        children:
+          - path: /cluster/modify-version
+            name: ModifyK8sVersion
+            component: /cluster/modify-version/index
+            meta:
+              icon: ElIconEdit
+              title: 调整镜像版本
+              titleEn: Modify Image Tag
+              disableable: true
+          - path: /cluster/import
+            name: ImportK8sObjects
+            meta:
+              icon: ElIconDownload
+              title: 导入 K8S 对象
+              titleEn: Import K8s Objects
+              disableable: true
+          - path: /cluster/export
+            name: ExportK8sObjects
+            meta:
+              icon: ElIconUpload
+              title: 导出 K8S 对象
+              titleEn: Export K8s Objects
+              disableable: true
+  - path: /ops-observability
+    name: OpsObservability
+    meta:
+      icon: ElIconDataAnalysis
+      title: 运维与可观测
+      titleEn: Ops & Observability
+    children:
+      - path: "/k8s/resource-map"
+        name: KubernetesResourceMap
+        component: /k8s/resourceMap/index
+        meta:
+          icon: ElIconShare
+          title: 资源全景图
+          titleEn: Resource Map
+          disableable: true
+          isHide: false
+          isFull: true
+          isKeepAlive: false
+          level: 0
+      - path: /k8s/api/events
+      - path: /audit/event
+        name: AuditLog
+        auth:
+          scopeType: kuboard
+          apiGroup: audit.kuboard.cn
+          resource: audit-event
+        meta:
+          icon: ElIconTickets
+          title: 操作审计
+          titleEn: Audit Log
+      - path: /audit/policy
+        name: AuditPolicy
+        auth:
+          scopeType: kuboard
+          apiGroup: config.kuboard.cn
+          resource: system-config
+          verb: get
+        meta:
+          icon: ElIconSetUp
+          title: 审计策略
+          titleEn: Audit Policy
+  - path: /system-management
+    name: SystemManagement
+    meta:
+      icon: ElIconSetting
+      title: 系统管理
+      titleEn: System Administration
+    children:
+      - path: /auth
+        name: users
+        meta:
+          svgicon: usergroup
+          title: 用户与权限
+          titleEn: Users and Roles
+        children:
+          - path: /auth/users
+            name: userList
+            component: /auth/users/index
+            auth:
+              scopeType: kuboard
+              apiGroup: auth.kuboard.cn
+              resource: user
+            meta:
+              svgicon: custom-user
+              title: 用户
+              titleEn: Users
+            children:
+              - path: "/auth/users/:uid"
+                name: UserPage
+                component: /auth/users/UserPage
+                meta:
+                  title: 用户详情
+                  titleEn: User Details
+                  svgicon: custom-user
+                  activeMenu: /auth/users
+                  isHide: true
+                  isKeepAlive: false
+          - path: /auth/groups
+            name: groupList
+            component: /auth/groups/index
+            auth:
+              scopeType: kuboard
+              apiGroup: auth.kuboard.cn
+              resource: group
+            meta:
+              svgicon: usergroup
+              title: 用户组
+              titleEn: Groups
+            children:
+              - path: "/auth/groups/:uid"
+                name: GroupPage
+                component: /auth/groups/GroupPage
+                meta:
+                  title: 用户组详情
+                  titleEn: Group Details
+                  svgicon: usergroup
+                  activeMenu: /auth/groups
+                  isHide: true
+                  isKeepAlive: false
+          - path: /auth/roles
+            name: roleList
+            component: /auth/roles/index
+            auth:
+              scopeType: kuboard
+              apiGroup: auth.kuboard.cn
+              resource: role
+            meta:
+              svgicon: role
+              title: 角色
+              titleEn: Roles
+            children:
+              - path: "/auth/roles/:uid"
+                name: RolePage
+                component: /auth/roles/RolePage
+                meta:
+                  title: 角色详情
+                  titleEn: Role Details
+                  svgicon: role
+                  activeMenu: /auth/roles
+                  isHide: true
+                  isKeepAlive: false
+      - path: /config
+        name: SystemConfig
+        meta:
+          icon: ElIconSetting
+          title: 设置
+          titleEn: Settings
+        children:
+          - path: /config/systemconfigs
+            auth:
+              scopeType: kuboard
+              apiGroup: config.kuboard.cn
+              resource: system-config
+            meta:
+              icon: ElIconSetting
+              title: 系统设置
+              titleEn: System Settings
+          - path: /config/license
+            auth:
+              scopeType: kuboard
+              apiGroup: license.kuboard.cn
+              resource: license
+            meta:
+              icon: ElIconMedal
+              title: 授权文件
+              titleEn: License
+          - path: /config/health
+            name: PlatformHealth
+            component: /config/health/index
+            auth:
+              scopeType: kuboard
+              apiGroup: health.kuboard.cn
+              resource: diagnostics
+              verb: list
+            meta:
+              icon: ElIconFirstAidKit
+              title: 平台健康诊断
+              titleEn: Platform Health
+              disableable: true
+          - path: /config/backup
+            name: ConfigBackup
+            component: /config/backup/index
+            auth:
+              scopeType: kuboard
+              apiGroup: config.kuboard.cn
+              resource: backup
+              verb: list
+            meta:
+              icon: ElIconFolderOpened
+              title: 配置备份
+              titleEn: Configuration Backup
+              disableable: true
+  - path: /profile
+    name: Profile
+    component: /profile/index
+    meta:
+      icon: ElIconUser
+      title: 个人信息
+      titleEn: Profile
+    children:
+      - path: /profile/mfa
+        name: profileMfa
+        component: /profile/mfa/index
+        meta:
+          title: 绑定 MFA
+          titleEn: Bind MFA
+          isHide: true
+          isKeepAlive: false
+      - path: /profile/mfa/unbind
+        name: profileMfaUnbind
+        component: /profile/mfa/unbind
+        meta:
+          title: 解绑 MFA
+          titleEn: Unbind MFA
+          isHide: true
+          isKeepAlive: false

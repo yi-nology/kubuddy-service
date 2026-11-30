@@ -1,0 +1,180 @@
+// Package response 实现 Kuboard 的统一响应信封。
+//
+// 原实现（Java）：cn.kuboard.model.KuboardResponse
+//
+//	{ code: int, message: string?, exception: string?, data: T?, timestamp: Date }
+//
+// 两个必须对齐的细节：
+//  1. Jackson 全局配置 default-property-inclusion = NON_NULL
+//     ⇒ null 字段**不出现**在 JSON 里；空字符串/0 仍然出现。
+//     ⇒ Go 侧不能用普通 string + omitempty（那会把 "" 也吞掉），
+//     ���改用指针表示「可为 null」，并让 data 用 any（接口非 nil 即输出）。
+//  2. 时间格式 yyyy-MM-dd'T'HH:mm:ss.SSSXXX，时区 Asia/Shanghai。
+//     Go 的 "2006-01-02T15:04:05.000Z07:00" 与之逐字一致。
+package response
+
+import (
+	"bytes"
+	"encoding/json"
+	"os"
+	"time"
+
+	"github.com/cloudwego/hertz/pkg/app"
+	"github.com/cloudwego/hertz/pkg/protocol/consts"
+)
+
+// TimeLayout 与 Java 的 SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX") 一致。
+const TimeLayout = "2006-01-02T15:04:05.000Z07:00"
+
+// Location 固定为 Asia/Shanghai，与原 application.yaml 的
+// spring.jackson.time-zone: ${TZ:Asia/Shanghai} 对齐。
+var Location = loadLocation()
+
+func loadLocation() *time.Location {
+	if tz := envTimezone(); tz != "" {
+		if loc, err := time.LoadLocation(tz); err == nil {
+			return loc
+		}
+	}
+	return time.FixedZone("CST", 8*3600)
+}
+
+func envTimezone() string {
+	if v := os.Getenv("TZ"); v != "" {
+		return v
+	}
+	return "Asia/Shanghai"
+}
+
+// AuditRespBodyKey 是审计响应体旁路捕获的上下文键（Emit 写出时存储）。
+const AuditRespBodyKey = "kb-audit-resp-body"
+
+// Response 是 KuboardResponse<T> 的 Go 形态。
+//
+// ⚠️ 字段序对齐原版 KuboardResponse 声明序（Jackson 按声明序序列化）：
+// message, exception, code, data, timestamp。
+// 错误体 ⇒ {"message":…,"code":…,"timestamp":…}；
+// 成功体 message/exception 为 null 被省略 ⇒ {"code":200,"data":…,"timestamp":…}
+// （429 全量样本 {"message","exception","code","data","timestamp"} 与
+//
+//	kick/NotEmpty 错误样本均 message 在前，成功样本 code 在前 ⇒ 此序唯一自洽）。
+type Response struct {
+	Message   *string `json:"message,omitempty"`
+	Exception *string `json:"exception,omitempty"`
+	Code      int     `json:"code"`
+	Data      any     `json:"data,omitempty"`
+	Timestamp string  `json:"timestamp"`
+}
+
+// Page 是 KuboardPage<T> 的 Go 形态（分页信封）。
+type Page struct {
+	List     any   `json:"list"`
+	PageNum  int64 `json:"pageNum"`
+	PageSize int64 `json:"pageSize"`
+	Total    int64 `json:"total"`
+}
+
+// Now 返回按 Kuboard 格式渲染的当前时间戳。
+func Now() string {
+	return time.Now().In(Location).Format(TimeLayout)
+}
+
+// FormatTime 把时间按 Kuboard 格式渲染。
+func FormatTime(t time.Time) string {
+	return t.In(Location).Format(TimeLayout)
+}
+
+// Success 构造成功响应（message 为 null ⇒ 不出现在 JSON 中）。
+func Success(data any) Response {
+	return Response{Code: consts.StatusOK, Data: data, Timestamp: Now()}
+}
+
+// SuccessMessage 构造带 message 的成功响应。
+func SuccessMessage(data any, message string) Response {
+	msg := message
+	return Response{Code: consts.StatusOK, Message: &msg, Data: data, Timestamp: Now()}
+}
+
+// Error 构造错误响应（对齐 KuboardResponse.error(code, message)）。
+func Error(code int, message string) Response {
+	msg := message
+	return Response{Code: code, Message: &msg, Timestamp: Now()}
+}
+
+// ErrorWithException 构造带 exception 字段的错误响应。
+func ErrorWithException(code int, message, exception string) Response {
+	msg, ex := message, exception
+	return Response{Code: code, Message: &msg, Exception: &ex, Timestamp: Now()}
+}
+
+// OK 把成功响应写回 Hertz 上下文。
+//
+// 头形态对齐原版 KuboardResponse（Jackson 序列化 + 全局过滤器）：
+// 安全 6 头 + vary: accept-encoding + content-type: application/json;charset=UTF-8
+// + Transfer-Encoding: chunked（黄金 GET /api/cluster.kuboard.cn/v4/cluster [token] 逐字段钉死）。
+func OK(c *app.RequestContext, data any) {
+	writeEnvelope(c, consts.StatusOK, Success(data), "application/json;charset=UTF-8")
+}
+
+// Fail 把错误响应写回 Hertz 上下文。
+//
+// 原实现：KuboardExceptionHandler 返回 ResponseEntity，HTTP 状态码与 body.code 一致。
+// 前端拦截器读的是 body.code，但 HTTP 状态同样要正确。
+//
+// ⚠️ **头形态与成功响应不同族**（黄金矩阵实测）：
+// 原版 KuboardExceptionHandler 用 `ResponseEntity.status(..).contentType(MediaType.APPLICATION_JSON)`
+// ⇒ Content-Type 是 **application/json（无 charset）** + `vary: accept-encoding` + chunked；
+// 而成功响应（OK）走 Jackson ⇒ `application/json;charset=UTF-8`。
+func Fail(c *app.RequestContext, code int, message string) {
+	writeEnvelope(c, code, Error(code, message), "application/json")
+}
+
+// FailNoContentType 与 Fail 同形，但**不设 Content-Type**。
+//
+// 原版 WebFlux 的代理 502 路径（KubeApiController.executeAndCache 的
+// emitter.send(...) 分支）实测**不带 Content-Type**（对比：全局异常处理器的
+// 404/400 都带 application/json）。
+//
+// 影响面不是洁癖：client-go 的 newUnstructuredResponseError 只在
+// isTextResponse（Content-Type 为空或 text/*）时把响应体嵌进错误消息，否则
+// 一律 "unknown" ⇒ helm CLI 读到的错误文案会缺掉原版正文。
+func FailNoContentType(c *app.RequestContext, code int, message string) {
+	writeEnvelope(c, code, Error(code, message), "")
+}
+
+// FailData 把带 data 的错误响应写回上下文。
+//
+// 对齐 LoginService.java:143 的 MfaRequiredException.setData({mfaRequired:true})：
+// KuboardExceptionHandler 渲染 KuboardResponse.error(..) 后再 setData ⇒
+// 错误体 {"message":…,"code":…,"data":{…},"timestamp":…}。
+func FailData(c *app.RequestContext, code int, message string, data any) {
+	r := Error(code, message)
+	r.Data = data
+	writeEnvelope(c, code, r, "application/json")
+}
+
+// writeEnvelope 以原版 KuboardResponse 线上形态交付业务 JSON。
+//
+// ⚠️ 必须用 json.Encoder + SetEscapeHTML(false) 而非 json.Marshal：
+// json.Marshal 的 compact 步骤会对自定义 MarshalJSON 的输出**重新**做 HTML 转义
+// （& ⇒ \u0026）——orderedmap 的 no-escape 链会被这里毁掉；Jackson 不做 HTML
+// 转义 ⇒ 菜单 titleEn "Nodes & Runtime" 之类文案必须原样输出。
+func writeEnvelope(c *app.RequestContext, status int, payload Response, ct string) {
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+	err := enc.Encode(payload)
+	var body []byte
+	if err != nil {
+		body = []byte(`{"message":"marshal error","code":` + itoa(status) + `,"timestamp":"` + Now() + `"}`)
+	} else {
+		body = bytes.TrimSuffix(buf.Bytes(), []byte("\n"))
+	}
+	Emit(c, Shape{
+		Status: status,
+		CT:     ct,
+		Vary:   "accept-encoding",
+		Body:   body,
+		Mode:   ModeChunked,
+	})
+}

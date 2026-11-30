@@ -1,0 +1,6256 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/anonymous.kuboard.cn/v4/branding",
+      "handler": "AnonymousController",
+      "java_method": "getConfigBranding",
+      "return_type": "KuboardResponse<ConfigBranding>",
+      "params": [],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/anonymous/AnonymousController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/anonymous.kuboard.cn/v4/login-config",
+      "handler": "AnonymousController",
+      "java_method": "getLoginConfig",
+      "return_type": "KuboardResponse<Map<String, Object>>",
+      "params": [],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/anonymous/AnonymousController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/audit.kuboard.cn/v4/audit-event",
+      "handler": "AuditEventController",
+      "java_method": "listAuditEvent",
+      "return_type": "KuboardResponse<AuditResponse>",
+      "params": [
+        {
+          "name": "pageNum",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "1",
+          "not_empty": false
+        },
+        {
+          "name": "pageSize",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "10",
+          "not_empty": false
+        },
+        {
+          "name": "userId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "scopeType",
+          "type": "KuboardAuthScopeTypeEnum",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "scopeCluster",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "scopeNamespace",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "apiGroup",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "resource",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "resources",
+          "type": "List<String>",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "clientKind",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "clientName",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "planId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "sessionId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "accessKeyId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "verb",
+          "type": "KuboardRoleSpecRuleVerbEnum",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "verbs",
+          "type": "List<KuboardRoleSpecRuleVerbEnum>",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "status",
+          "type": "Integer",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "startTime",
+          "type": "Date",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "endTime",
+          "type": "Date",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/audit/AuditEventController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/audit.kuboard.cn/v4/revision-history",
+      "handler": "AuditEventController",
+      "java_method": "listRevisionHistory",
+      "return_type": "KuboardResponse<AuditResponse>",
+      "params": [
+        {
+          "name": "pageNum",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "1",
+          "not_empty": false
+        },
+        {
+          "name": "pageSize",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "10",
+          "not_empty": false
+        },
+        {
+          "name": "scopeType",
+          "type": "KuboardAuthScopeTypeEnum",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "scopeCluster",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "scopeNamespace",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "apiGroup",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "resource",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "verbs",
+          "type": "List<KuboardRoleSpecRuleVerbEnum>",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "status",
+          "type": "Integer",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "startTime",
+          "type": "Date",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "endTime",
+          "type": "Date",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/audit/AuditEventController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/audit.kuboard.cn/v4/audit-event/{uid}",
+      "handler": "AuditEventController",
+      "java_method": "getAuditEvent",
+      "return_type": "KuboardResponse<AuditEvent>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "requestTime",
+          "type": "Date",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/audit/AuditEventController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/audit.kuboard.cn/v4/audit-event/session-summary",
+      "handler": "AuditEventController",
+      "java_method": "listAuditSessionSummary",
+      "return_type": "KuboardResponse<KuboardPage<AuditSessionSummary>>",
+      "params": [
+        {
+          "name": "pageNum",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "1",
+          "not_empty": false
+        },
+        {
+          "name": "pageSize",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "10",
+          "not_empty": false
+        },
+        {
+          "name": "userId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "scopeType",
+          "type": "KuboardAuthScopeTypeEnum",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "scopeCluster",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "scopeNamespace",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "apiGroup",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "resource",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "resources",
+          "type": "List<String>",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "clientKind",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "clientName",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "planId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "sessionId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "accessKeyId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "verb",
+          "type": "KuboardRoleSpecRuleVerbEnum",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "verbs",
+          "type": "List<KuboardRoleSpecRuleVerbEnum>",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "status",
+          "type": "Integer",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "startTime",
+          "type": "Date",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "endTime",
+          "type": "Date",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/audit/AuditEventController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth.kuboard.cn/v4/authority-option",
+      "handler": "AuthorityOptionController",
+      "java_method": "getAuthorityOptions",
+      "return_type": "KuboardResponse<List<KuboardAuthorityOption>>",
+      "params": [
+        {
+          "name": "type",
+          "type": "KuboardAuthScopeTypeEnum",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "clusterIds",
+          "type": "List<String>",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "hideItemsForAllUser",
+          "type": "Boolean",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "true",
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/AuthorityOptionController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth.kuboard.cn/v4/authority-option/catalog",
+      "handler": "AuthorityOptionController",
+      "java_method": "getAuthorityCatalog",
+      "return_type": "KuboardResponse<List<KuboardAuthorityCatalogNode>>",
+      "params": [
+        {
+          "name": "type",
+          "type": "KuboardAuthScopeTypeEnum",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "clusterIds",
+          "type": "List<String>",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "hideItemsForAllUser",
+          "type": "Boolean",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "true",
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/AuthorityOptionController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth.kuboard.cn/v4/group",
+      "handler": "GroupController",
+      "java_method": "createGroup",
+      "return_type": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "group",
+          "type": "KuboardGroup",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/GroupController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth.kuboard.cn/v4/group",
+      "handler": "GroupController",
+      "java_method": "listGroup",
+      "return_type": "KuboardResponse<KuboardPage<KuboardGroup>>",
+      "params": [
+        {
+          "name": "pageNum",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "1",
+          "not_empty": false
+        },
+        {
+          "name": "pageSize",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "10",
+          "not_empty": false
+        },
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "status",
+          "type": "KuboardGroupStatusEnum",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "excludeUser",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "excludeRole",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "startTime",
+          "type": "Date",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "endTime",
+          "type": "Date",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/GroupController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth.kuboard.cn/v4/group/{uid}",
+      "handler": "GroupController",
+      "java_method": "getGroupByUid",
+      "return_type": "KuboardResponse<KuboardGroup>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/GroupController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/auth.kuboard.cn/v4/group/{uid}",
+      "handler": "GroupController",
+      "java_method": "updateGroup",
+      "return_type": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "group",
+          "type": "KuboardGroup",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/GroupController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth.kuboard.cn/v4/group/{uid}/review-access-rule",
+      "handler": "GroupController",
+      "java_method": "reviewGroupAccessRule",
+      "return_type": "KuboardResponse<List<KuboardAuthAccessRules>>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/GroupController.java"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/auth.kuboard.cn/v4/group",
+      "handler": "GroupController",
+      "java_method": "deleteGroupByUid",
+      "return_type": "KuboardResponse<Integer>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "List<String>",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": true
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/GroupController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth.kuboard.cn/v4/group-role",
+      "handler": "GroupRoleController",
+      "java_method": "createGroupRole",
+      "return_type": "KuboardResponse<Integer>",
+      "params": [
+        {
+          "name": "groupRole",
+          "type": "List<KuboardGroupRoleCreate>",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/GroupRoleController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth.kuboard.cn/v4/group-role",
+      "handler": "GroupRoleController",
+      "java_method": "listGroupRole",
+      "return_type": "KuboardResponse<KuboardPage<KuboardGroupRole>>",
+      "params": [
+        {
+          "name": "pageNum",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "1",
+          "not_empty": false
+        },
+        {
+          "name": "pageSize",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "10",
+          "not_empty": false
+        },
+        {
+          "name": "groupUid",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "roleUid",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "groupStatus",
+          "type": "KuboardGroupStatusEnum",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/GroupRoleController.java"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/auth.kuboard.cn/v4/group-role",
+      "handler": "GroupRoleController",
+      "java_method": "deleteGroupRoleByUid",
+      "return_type": "KuboardResponse<Integer>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "List<String>",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/GroupRoleController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth.kuboard.cn/v4/role",
+      "handler": "RoleController",
+      "java_method": "createRole",
+      "return_type": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "group",
+          "type": "KuboardRole",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/RoleController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth.kuboard.cn/v4/role",
+      "handler": "RoleController",
+      "java_method": "listRole",
+      "return_type": "KuboardResponse<KuboardPage<KuboardRole>>",
+      "params": [
+        {
+          "name": "pageNum",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "1",
+          "not_empty": false
+        },
+        {
+          "name": "pageSize",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "10",
+          "not_empty": false
+        },
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "excludeGroup",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "scopeType",
+          "type": "KuboardAuthScopeTypeEnum",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "startTime",
+          "type": "Date",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "endTime",
+          "type": "Date",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/RoleController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth.kuboard.cn/v4/role/{uid}",
+      "handler": "RoleController",
+      "java_method": "getRoleByUid",
+      "return_type": "KuboardResponse<KuboardRole>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/RoleController.java"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/auth.kuboard.cn/v4/role",
+      "handler": "RoleController",
+      "java_method": "deleteRoleByUid",
+      "return_type": "KuboardResponse<Integer>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "List<String>",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/RoleController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/auth.kuboard.cn/v4/role/{uid}",
+      "handler": "RoleController",
+      "java_method": "updateRole",
+      "return_type": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "role",
+          "type": "KuboardRole",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/RoleController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth.kuboard.cn/v4/users/{uid}/reset-mfa",
+      "handler": "UserController",
+      "java_method": "resetMfa",
+      "return_type": "KuboardResponse<AdminResetMfaResult>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "body",
+          "type": "AdminResetMfaRequest",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/UserController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth.kuboard.cn/v4/users",
+      "handler": "UserController",
+      "java_method": "createUser",
+      "return_type": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "user",
+          "type": "KuboardUser",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/UserController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth.kuboard.cn/v4/users/prebind-oidc",
+      "handler": "UserController",
+      "java_method": "prebindOidcUser",
+      "return_type": "KuboardResponse<KuboardUser>",
+      "params": [
+        {
+          "name": "req",
+          "type": "KuboardOidcPrebindRequest",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/UserController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth.kuboard.cn/v4/users",
+      "handler": "UserController",
+      "java_method": "listUser",
+      "return_type": "KuboardResponse<KuboardPage<KuboardUser>>",
+      "params": [
+        {
+          "name": "pageNum",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "1",
+          "not_empty": false
+        },
+        {
+          "name": "pageSize",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "10",
+          "not_empty": false
+        },
+        {
+          "name": "source",
+          "type": "KuboardAuthenticationReader.KuboardUserSourceEnum",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "dao",
+          "not_empty": false
+        },
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "excludeGroup",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "status",
+          "type": "KuboardUserStatusEnum",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "startTime",
+          "type": "Date",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "endTime",
+          "type": "Date",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/UserController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth.kuboard.cn/v4/users/{uid}",
+      "handler": "UserController",
+      "java_method": "getUserByUid",
+      "return_type": "KuboardResponse<KuboardUser>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "source",
+          "type": "KuboardAuthenticationReader.KuboardUserSourceEnum",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "dao",
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/UserController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/auth.kuboard.cn/v4/users/{uid}",
+      "handler": "UserController",
+      "java_method": "updateUser",
+      "return_type": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "user",
+          "type": "KuboardUser",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/UserController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth.kuboard.cn/v4/users/{uid}/unlock",
+      "handler": "UserController",
+      "java_method": "unlock",
+      "return_type": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/UserController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth.kuboard.cn/v4/users/{uid}/reset-password",
+      "handler": "UserController",
+      "java_method": "resetUserPassword",
+      "return_type": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/UserController.java"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/auth.kuboard.cn/v4/users",
+      "handler": "UserController",
+      "java_method": "deleteUserByUid",
+      "return_type": "KuboardResponse<Integer>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "List<String>",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/UserController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth.kuboard.cn/v4/users/{uid}/review-access-rule",
+      "handler": "UserController",
+      "java_method": "reviewUserAccessRule",
+      "return_type": "KuboardResponse<List<KuboardAuthAccessRules>>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "userSource",
+          "type": "KuboardAuthenticationReader.KuboardUserSourceEnum",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "dao",
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/UserController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth.kuboard.cn/v4/user-group",
+      "handler": "UserGroupController",
+      "java_method": "createUserGroup",
+      "return_type": "KuboardResponse<Integer>",
+      "params": [
+        {
+          "name": "userGroups",
+          "type": "List<KuboardUserGroupCreate>",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/UserGroupController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth.kuboard.cn/v4/user-group",
+      "handler": "UserGroupController",
+      "java_method": "listUserGroup",
+      "return_type": "KuboardResponse<KuboardPage<KuboardUserGroup>>",
+      "params": [
+        {
+          "name": "pageNum",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "1",
+          "not_empty": false
+        },
+        {
+          "name": "pageSize",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "10",
+          "not_empty": false
+        },
+        {
+          "name": "groupUid",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "userUid",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "status",
+          "type": "KuboardUserGroupStatusEnum",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "userStatus",
+          "type": "KuboardUserStatusEnum",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "groupStatus",
+          "type": "KuboardGroupStatusEnum",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "expiryStartDate",
+          "type": "Date",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "expiryEndDate",
+          "type": "Date",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/UserGroupController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/auth.kuboard.cn/v4/user-group/{uid}",
+      "handler": "UserGroupController",
+      "java_method": "updateUserGroup",
+      "return_type": "KuboardResponse<Integer>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "userGroup",
+          "type": "KuboardUserGroup",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/UserGroupController.java"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/auth.kuboard.cn/v4/user-group",
+      "handler": "UserGroupController",
+      "java_method": "deleteUserGroupByUid",
+      "return_type": "KuboardResponse<Integer>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "List<String>",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/UserGroupController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/anonymous.kuboard.cn/v4/oidc/login-start",
+      "handler": "OidcLoginController",
+      "java_method": "loginStart",
+      "return_type": "void",
+      "params": [
+        {
+          "name": "originParam",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "requireMfa",
+          "type": "boolean",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "false",
+          "not_empty": false
+        },
+        {
+          "name": "request",
+          "type": "HttpServletRequest",
+          "ann": "",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "response",
+          "type": "HttpServletResponse",
+          "ann": "",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/oidc/OidcLoginController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/anonymous.kuboard.cn/v4/oidc/callback",
+      "handler": "OidcLoginController",
+      "java_method": "callback",
+      "return_type": "void",
+      "params": [
+        {
+          "name": "code",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "state",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "error",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "request",
+          "type": "HttpServletRequest",
+          "ann": "",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "response",
+          "type": "HttpServletResponse",
+          "ann": "",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/oidc/OidcLoginController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/anonymous.kuboard.cn/v4/oidc/finish",
+      "handler": "OidcLoginController",
+      "java_method": "finish",
+      "return_type": "KuboardResponse<KuboardLoginResponse>",
+      "params": [
+        {
+          "name": "code",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "state",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "request",
+          "type": "HttpServletRequest",
+          "ann": "",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/oidc/OidcLoginController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/anonymous.kuboard.cn/v4/oidc/logout",
+      "handler": "OidcLoginController",
+      "java_method": "logout",
+      "return_type": "KuboardResponse<OidcLoginController.OidcLogoutResult>",
+      "params": [
+        {
+          "name": "request",
+          "type": "HttpServletRequest",
+          "ann": "",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/oidc/OidcLoginController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth.kuboard.cn/v4/oidc/silent-refresh",
+      "handler": "OidcSilentRefreshController",
+      "java_method": "silentRefresh",
+      "return_type": "KuboardResponse<KuboardLoginResponse>",
+      "params": [],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/oidc/OidcSilentRefreshController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth.kuboard.cn/v4/oidc/logout",
+      "handler": "OidcSilentRefreshController",
+      "java_method": "logout",
+      "return_type": "KuboardResponse<OidcLoginController.OidcLogoutResult>",
+      "params": [
+        {
+          "name": "request",
+          "type": "HttpServletRequest",
+          "ann": "",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/auth/oidc/OidcSilentRefreshController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/config.kuboard.cn/v4/backup",
+      "handler": "BackupController",
+      "java_method": "exportSnapshot",
+      "return_type": "KuboardResponse<KuboardConfigSnapshot>",
+      "params": [
+        {
+          "name": "sections",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "includeMfa",
+          "type": "boolean",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "false",
+          "not_empty": false
+        },
+        {
+          "name": "includeClusterSecret",
+          "type": "boolean",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "false",
+          "not_empty": false
+        },
+        {
+          "name": "includeHelmPassword",
+          "type": "boolean",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "false",
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/backup/BackupController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/config.kuboard.cn/v4/backup",
+      "handler": "BackupController",
+      "java_method": "importSnapshot",
+      "return_type": "KuboardResponse<KuboardConfigImportResult>",
+      "params": [
+        {
+          "name": "request",
+          "type": "KuboardConfigImportRequest",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/backup/BackupController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/cluster.kuboard.cn/v4/cluster",
+      "handler": "ClusterController",
+      "java_method": "importCluster",
+      "return_type": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "cluster",
+          "type": ".springframework.web.bind.annotation.RequestBody KuboardCluster",
+          "ann": "",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/ClusterController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}",
+      "handler": "ClusterController",
+      "java_method": "updateCluster",
+      "return_type": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "cluster",
+          "type": ".springframework.web.bind.annotation.RequestBody KuboardCluster",
+          "ann": "",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/ClusterController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster",
+      "handler": "ClusterController",
+      "java_method": "listClusters",
+      "return_type": "KuboardResponse<KuboardPage<KuboardCluster>>",
+      "params": [
+        {
+          "name": "pageNum",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "1",
+          "not_empty": false
+        },
+        {
+          "name": "pageSize",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "10",
+          "not_empty": false
+        },
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "importType",
+          "type": "KuboardClusterImportTypeEnum",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "importStatus",
+          "type": "KuboardClusterImportStatusEnum",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "healthStatus",
+          "type": "KuboardClusterHealthStatusEnum",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "startTime",
+          "type": "Date",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "endTime",
+          "type": "Date",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/ClusterController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}",
+      "handler": "ClusterController",
+      "java_method": "getClusterByUid",
+      "return_type": "KuboardResponse<KuboardCluster>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/ClusterController.java"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/cluster.kuboard.cn/v4/cluster",
+      "handler": "ClusterController",
+      "java_method": "deleteClusterById",
+      "return_type": "KuboardResponse<Integer>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/ClusterController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/ping-apiserver",
+      "handler": "ClusterController",
+      "java_method": "pingApiServer",
+      "return_type": "KuboardResponse<Map<String, Object>>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "cluster",
+          "type": ".springframework.web.bind.annotation.RequestBody KuboardCluster",
+          "ann": "",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/ClusterController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/restart-full-sync",
+      "handler": "ClusterController",
+      "java_method": "restartFullSync",
+      "return_type": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/ClusterController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/sync-task-logs",
+      "handler": "ClusterController",
+      "java_method": "listSyncTaskLogs",
+      "return_type": "KuboardResponse<List<KuboardClusterSyncTaskLog>>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "clusterSyncTaskId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "limit",
+          "type": "Integer",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "stack",
+          "type": "Boolean",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/ClusterController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/k8s-capability",
+      "handler": "K8sCapabilityController",
+      "java_method": "getCapabilities",
+      "return_type": "ResponseEntity<KuboardResponse<K8sCapabilityResponse>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "features",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/K8sCapabilityController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache",
+      "handler": "ClusterCacheController",
+      "java_method": "listK8sObjectInCache",
+      "return_type": "KuboardResponse<KuboardPage<ClusterCacheItem>>",
+      "params": [
+        {
+          "name": "pageNum",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "1",
+          "not_empty": false
+        },
+        {
+          "name": "pageSize",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "10",
+          "not_empty": false
+        },
+        {
+          "name": "apiGroup",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "resource",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespaced",
+          "type": "boolean",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "clusterIdNamespaces",
+          "type": "List<String>",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "ownerUid1",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "ownerUid2",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "ownerUid3",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "column1",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "column2",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "column3",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "createTimeStart",
+          "type": "Date",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "createTimeEnd",
+          "type": "Date",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "aliveType",
+          "type": "CacheAliveTypeEnum",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "alive",
+          "not_empty": false
+        },
+        {
+          "name": "deleteTimeStart",
+          "type": "Date",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "deleteTimeEnd",
+          "type": "Date",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "orderBy",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "name",
+          "not_empty": false
+        },
+        {
+          "name": "abnormalWorkloadFirst",
+          "type": "boolean",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "false",
+          "not_empty": false
+        },
+        {
+          "name": "onlyAbnormal",
+          "type": "boolean",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "false",
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/cluster-cache",
+      "handler": "ClusterCacheController",
+      "java_method": "deleteClusterCacheItems",
+      "return_type": "KuboardResponse<Integer>",
+      "params": [
+        {
+          "name": "ids",
+          "type": "List<String>",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/cluster-namespace-tree",
+      "handler": "ClusterCacheController",
+      "java_method": "getClusterNamespaceTree",
+      "return_type": "KuboardResponse<ClusterTree>",
+      "params": [
+        {
+          "name": "apiGroupName",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "resource",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespaced",
+          "type": "boolean",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "true",
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/check-resource-available",
+      "handler": "ClusterCacheController",
+      "java_method": "checkResourceAvailable",
+      "return_type": "KuboardAvailabilityResponse",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": true
+        },
+        {
+          "name": "apiGroup",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "resource",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": true
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/crd-printer-columns",
+      "handler": "ClusterCacheController",
+      "java_method": "crdPrinterColumns",
+      "return_type": "KuboardResponse<List<CrdPrinterColumnItem>>",
+      "params": [
+        {
+          "name": "apiGroup",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": true
+        },
+        {
+          "name": "resource",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": true
+        },
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "apiVersion",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/kind-to-resource-name",
+      "handler": "ClusterCacheController",
+      "java_method": "mapKindToResourceName",
+      "return_type": "KuboardResponse<KindToResourceNameItem>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "apiVersion",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "kind",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/resource-name-to-kind",
+      "handler": "ClusterCacheController",
+      "java_method": "mapResourceNameToKind",
+      "return_type": "KuboardResponse<KindToResourceNameItem>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "apiGroup",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "resource",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/direct",
+      "handler": "ClusterCacheController",
+      "java_method": "listK8sObjectDirectly",
+      "return_type": "KuboardResponse<KuboardContinuePage<ClusterCacheItem>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "apiVersion",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "resource",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "ownerUid",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "limit",
+          "type": "Integer",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "continueToken",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/select-namespace",
+      "handler": "ClusterCacheController",
+      "java_method": "selectNamespace",
+      "return_type": "KuboardResponse<List<SelectNamespaceItem>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "authApiGroup",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "authResource",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "authVerb",
+          "type": "KuboardRoleSpecRuleVerbEnum",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/select-cluster",
+      "handler": "ClusterCacheController",
+      "java_method": "selectCluster",
+      "return_type": "KuboardResponse<List<SelectClusterItem>>",
+      "params": [
+        {
+          "name": "authScopeType",
+          "type": "KuboardAuthScopeTypeEnum",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "authApiGroup",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "authResource",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "authVerb",
+          "type": "KuboardRoleSpecRuleVerbEnum",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "readyStatusOnly",
+          "type": "boolean",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "false",
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/cache-status",
+      "handler": "ClusterCacheController",
+      "java_method": "cacheStatus",
+      "return_type": "KuboardResponse<CacheStatus>",
+      "params": [
+        {
+          "name": "apiGroup",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "resource",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/cache-resources",
+      "handler": "ClusterCacheController",
+      "java_method": "listCachedResources",
+      "return_type": "KuboardResponse<List<CachedResourceConfig>>",
+      "params": [],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/searchable-types",
+      "handler": "ClusterCacheController",
+      "java_method": "searchableTypes",
+      "return_type": "KuboardResponse<List<SearchableTypeItem>>",
+      "params": [
+        {
+          "name": "clusterIds",
+          "type": "List<String>",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/search",
+      "handler": "ClusterCacheController",
+      "java_method": "search",
+      "return_type": "KuboardResponse<KuboardSearchResult>",
+      "params": [
+        {
+          "name": "keyword",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": true
+        },
+        {
+          "name": "clusterIds",
+          "type": "List<String>",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "clusterIdNamespaces",
+          "type": "List<String>",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "apiGroups",
+          "type": "List<String>",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "resources",
+          "type": "List<String>",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "5",
+          "not_empty": false
+        },
+        {
+          "name": "globalLimit",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "30",
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/cache-data-count",
+      "handler": "ClusterCacheController",
+      "java_method": "cacheDataCount",
+      "return_type": "KuboardResponse<List<ClusterSyncDataCount>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/pod-count-on-nodes",
+      "handler": "ClusterCacheController",
+      "java_method": "podCountOnNodes",
+      "return_type": "KuboardResponse<List<PodCountOnNode>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "nodeName",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/request-on-nodes",
+      "handler": "ClusterCacheController",
+      "java_method": "requestOnNodes",
+      "return_type": "KuboardResponse<List<NodeRequestOnNode>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "nodeName",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/nodes",
+      "handler": "MetricsServerController",
+      "java_method": "nodes",
+      "return_type": "KuboardResponse<Map<String, Object>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/cache/MetricsServerController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/pods",
+      "handler": "MetricsServerController",
+      "java_method": "pods",
+      "return_type": "KuboardResponse<Map<String, Object>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/cache/MetricsServerController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/dashboard",
+      "handler": "MetricsServerController",
+      "java_method": "dashboard",
+      "return_type": "KuboardResponse<Map<String, Object>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "targetType",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "pod",
+          "not_empty": false
+        },
+        {
+          "name": "metric",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "cpu",
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/cache/MetricsServerController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/prometheus/location",
+      "handler": "PrometheusController",
+      "java_method": "location",
+      "return_type": "KuboardResponse<Map<String, Object>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/cache/PrometheusController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/prometheus/query-range",
+      "handler": "PrometheusController",
+      "java_method": "queryRange",
+      "return_type": "KuboardResponse<Map<String, Object>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "query",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "start",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "end",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "step",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "60s",
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/cache/PrometheusController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/list-ingress-controllers",
+      "handler": "IngressControllerRegistryController",
+      "java_method": "listIngressControllers",
+      "return_type": "KuboardResponse<ListIngressControllersResponse>",
+      "params": [],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/cluster/cache/controller/IngressControllerRegistryController.java"
+    },
+    {
+      "method": "ANY",
+      "path": "/{path:[^\\\\.]*}",
+      "handler": "SpaController",
+      "java_method": "redirect",
+      "return_type": "String",
+      "params": [],
+      "produces": [],
+      "file": "cn/kuboard/config/SpaController.java"
+    },
+    {
+      "method": "ANY",
+      "path": "/audit/event",
+      "handler": "SpaController",
+      "java_method": "redirectAuditEvent",
+      "return_type": "String",
+      "params": [],
+      "produces": [],
+      "file": "cn/kuboard/config/SpaController.java"
+    },
+    {
+      "method": "ANY",
+      "path": "/helm/**",
+      "handler": "SpaController",
+      "java_method": "redirectHelm",
+      "return_type": "String",
+      "params": [],
+      "produces": [],
+      "file": "cn/kuboard/config/SpaController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/health.kuboard.cn/v4/diagnostics",
+      "handler": "DiagnosticsController",
+      "java_method": "getDiagnostics",
+      "return_type": "KuboardResponse<KuboardDiagnostics>",
+      "params": [],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/diagnostics/DiagnosticsController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/health.kuboard.cn/v4/diagnostics/actions",
+      "handler": "DiagnosticsController",
+      "java_method": "executeAction",
+      "return_type": "KuboardResponse<KuboardDiagnosticsActionResult>",
+      "params": [
+        {
+          "name": "body",
+          "type": "Map<String, Object>",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/diagnostics/DiagnosticsController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/health.kuboard.cn/v4/diagnostics/proxy-probe",
+      "handler": "DiagnosticsController",
+      "java_method": "reportProxyProbe",
+      "return_type": "KuboardResponse<Map<String, Object>>",
+      "params": [
+        {
+          "name": "probe",
+          "type": "KuboardDiagnosticsProxyProbe",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/diagnostics/DiagnosticsController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/k8s-ws/reachability",
+      "handler": "ProxyProbeController",
+      "java_method": "probeReachability",
+      "return_type": "KuboardResponse<Map<String, Object>>",
+      "params": [],
+      "produces": [],
+      "file": "cn/kuboard/diagnostics/ProxyProbeController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases",
+      "handler": "HelmController",
+      "java_method": "listReleases",
+      "return_type": "KuboardResponse<List<HelmReleaseSummary>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/helm/controller/HelmController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}",
+      "handler": "HelmController",
+      "java_method": "getRelease",
+      "return_type": "KuboardResponse<HelmReleaseDetail>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/helm/controller/HelmController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/resources",
+      "handler": "HelmController",
+      "java_method": "getReleaseResources",
+      "return_type": "KuboardResponse<List<HelmResourceStatus>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/helm/controller/HelmController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/managed-resources",
+      "handler": "HelmController",
+      "java_method": "getManagedResources",
+      "return_type": "KuboardResponse<List<HelmManagedResource>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/helm/controller/HelmController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/revisions",
+      "handler": "HelmController",
+      "java_method": "listRevisions",
+      "return_type": "KuboardResponse<List<HelmReleaseRevision>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/helm/controller/HelmController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/revisions/{revision}/values",
+      "handler": "HelmController",
+      "java_method": "getValues",
+      "return_type": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "revision",
+          "type": "int",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/helm/controller/HelmController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/revisions/{revision}/manifest",
+      "handler": "HelmController",
+      "java_method": "getManifest",
+      "return_type": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "revision",
+          "type": "int",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/helm/controller/HelmController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/revisions/{revision}/notes",
+      "handler": "HelmController",
+      "java_method": "getNotes",
+      "return_type": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "revision",
+          "type": "int",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/helm/controller/HelmController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/events",
+      "handler": "HelmController",
+      "java_method": "streamEvents",
+      "return_type": "SseEmitter",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "sessionId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/helm/controller/HelmController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases",
+      "handler": "HelmController",
+      "java_method": "install",
+      "return_type": "KuboardResponse<Map<String, String>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "request",
+          "type": "HelmInstallRequest",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/helm/controller/HelmController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/chart-upload",
+      "handler": "HelmController",
+      "java_method": "uploadChart",
+      "return_type": "KuboardResponse<HelmChartUploadService.UploadResult>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "file",
+          "type": "MultipartFile",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/helm/controller/HelmController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}",
+      "handler": "HelmController",
+      "java_method": "upgrade",
+      "return_type": "KuboardResponse<Map<String, String>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "request",
+          "type": "HelmInstallRequest",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/helm/controller/HelmController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/rollback",
+      "handler": "HelmController",
+      "java_method": "rollback",
+      "return_type": "KuboardResponse<Map<String, String>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "request",
+          "type": "HelmRollbackRequest",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/helm/controller/HelmController.java"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}",
+      "handler": "HelmController",
+      "java_method": "uninstall",
+      "return_type": "KuboardResponse<Map<String, String>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/helm/controller/HelmController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/sessions/{sessionId}/cancel",
+      "handler": "HelmController",
+      "java_method": "cancel",
+      "return_type": "KuboardResponse<CancelResponse>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "sessionId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/helm/controller/HelmController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/chart-repos",
+      "handler": "HelmMarketController",
+      "java_method": "listRepos",
+      "return_type": "ResponseEntity<KuboardResponse<List<HelmChartRepo>>>",
+      "params": [
+        {
+          "name": "userRole",
+          "type": "String",
+          "ann": "RequestHeader",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/helm.kuboard.cn/v4/chart-repos",
+      "handler": "HelmMarketController",
+      "java_method": "createRepo",
+      "return_type": "ResponseEntity<KuboardResponse<HelmChartRepo>>",
+      "params": [
+        {
+          "name": "request",
+          "type": "HelmCreateRepoRequest",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/helm.kuboard.cn/v4/chart-repos/{id}",
+      "handler": "HelmMarketController",
+      "java_method": "updateRepo",
+      "return_type": "ResponseEntity<KuboardResponse<HelmChartRepo>>",
+      "params": [
+        {
+          "name": "id",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "request",
+          "type": "HelmUpdateRepoRequest",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/helm.kuboard.cn/v4/chart-repos/{id}",
+      "handler": "HelmMarketController",
+      "java_method": "deleteRepo",
+      "return_type": "ResponseEntity<KuboardResponse<Object>>",
+      "params": [
+        {
+          "name": "id",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/helm.kuboard.cn/v4/chart-repos/{id}/refresh",
+      "handler": "HelmMarketController",
+      "java_method": "refreshRepo",
+      "return_type": "ResponseEntity<KuboardResponse<HelmChartRepo>>",
+      "params": [
+        {
+          "name": "id",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/charts",
+      "handler": "HelmMarketController",
+      "java_method": "listCharts",
+      "return_type": "ResponseEntity<KuboardResponse<List<HelmChartSummary>>>",
+      "params": [
+        {
+          "name": "keyword",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "repoName",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/charts/{repo}/{name}/versions",
+      "handler": "HelmMarketController",
+      "java_method": "listVersions",
+      "return_type": "ResponseEntity<KuboardResponse<List<HelmChartVersion>>>",
+      "params": [
+        {
+          "name": "repo",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/charts/{repo}/{name}/readme",
+      "handler": "HelmMarketController",
+      "java_method": "readMe",
+      "return_type": "ResponseEntity<KuboardResponse<String>>",
+      "params": [
+        {
+          "name": "repo",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "version",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/charts/{repo}/{name}/values",
+      "handler": "HelmMarketController",
+      "java_method": "values",
+      "return_type": "ResponseEntity<KuboardResponse<String>>",
+      "params": [
+        {
+          "name": "repo",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "version",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/charts/{repo}/{name}/values-schema",
+      "handler": "HelmMarketController",
+      "java_method": "getValuesSchema",
+      "return_type": "ResponseEntity<KuboardResponse<String>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "repo",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "version",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/charts/{repo}/{name}/chart-info",
+      "handler": "HelmMarketController",
+      "java_method": "chartInfo",
+      "return_type": "ResponseEntity<KuboardResponse<HelmChartInfo>>",
+      "params": [
+        {
+          "name": "repo",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "version",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/k8s-api/{clusterId}/**",
+      "handler": "KubeApiController",
+      "java_method": "get",
+      "return_type": "ResponseEntity<ResponseBodyEmitter>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [],
+      "file": "cn/kuboard/k8s/api/KubeApiController.java"
+    },
+    {
+      "method": "DELETE",
+      "path": "/k8s-api/{clusterId}/**",
+      "handler": "KubeApiController",
+      "java_method": "delete",
+      "return_type": "byte[]",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [],
+      "file": "cn/kuboard/k8s/api/KubeApiController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/k8s-api/{clusterId}/**",
+      "handler": "KubeApiController",
+      "java_method": "post",
+      "return_type": "byte[]",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "body",
+          "type": "byte[]",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "contentType",
+          "type": "String",
+          "ann": "RequestHeader",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [],
+      "file": "cn/kuboard/k8s/api/KubeApiController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/k8s-api/{clusterId}/**",
+      "handler": "KubeApiController",
+      "java_method": "put",
+      "return_type": "byte[]",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "body",
+          "type": "byte[]",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "contentType",
+          "type": "String",
+          "ann": "RequestHeader",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [],
+      "file": "cn/kuboard/k8s/api/KubeApiController.java"
+    },
+    {
+      "method": "PATCH",
+      "path": "/k8s-api/{clusterId}/**",
+      "handler": "KubeApiController",
+      "java_method": "patch",
+      "return_type": "byte[]",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "body",
+          "type": "byte[]",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "contentType",
+          "type": "String",
+          "ann": "RequestHeader",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [],
+      "file": "cn/kuboard/k8s/api/KubeApiController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/k8s.kuboard.cn/v4/list-nodes",
+      "handler": "NodeInfoController",
+      "java_method": "listNodes",
+      "return_type": "Map<String, Object>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "apiGroup",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "apps",
+          "not_empty": false
+        },
+        {
+          "name": "resource",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "resourceName",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [],
+      "file": "cn/kuboard/k8s/api/v1/node/NodeInfoController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+      "handler": "CdController",
+      "java_method": "updateImageTag",
+      "return_type": "KuboardResponse<?>",
+      "params": [
+        {
+          "name": "req",
+          "type": "UpdateImageTagRequest",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "dryRun",
+          "type": "Boolean",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [],
+      "file": "cn/kuboard/k8s/cd/CdController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/cd.kuboard.cn/v4/restart-workload",
+      "handler": "CdController",
+      "java_method": "restartWorkload",
+      "return_type": "KuboardResponse<?>",
+      "params": [
+        {
+          "name": "req",
+          "type": "RestartWorkloadRequest",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "dryRun",
+          "type": "Boolean",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [],
+      "file": "cn/kuboard/k8s/cd/CdController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/k8s-proxy/{clusterId}/api/v1/namespaces/{namespace}/{resource}/{name}/proxy-discover/{port}",
+      "handler": "KuboardProxyController",
+      "java_method": "proxyDiscover",
+      "return_type": "KuboardProxyDiscoveryResult",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "resource",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "port",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [],
+      "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
+      "handler": "KuboardProxyController",
+      "java_method": "get",
+      "return_type": "void",
+      "params": [
+        {
+          "name": "clusterIdOrName",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "resource",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "protocol",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "port",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "path",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "method",
+          "type": "HttpMethod",
+          "ann": "",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "requestBody",
+          "type": "byte[]",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [],
+      "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
+      "handler": "KuboardProxyController",
+      "java_method": "post",
+      "return_type": "void",
+      "params": [
+        {
+          "name": "clusterIdOrName",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "resource",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "protocol",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "port",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "path",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "method",
+          "type": "HttpMethod",
+          "ann": "",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "requestBody",
+          "type": "byte[]",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [],
+      "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
+    },
+    {
+      "method": "PATCH",
+      "path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
+      "handler": "KuboardProxyController",
+      "java_method": "patch",
+      "return_type": "void",
+      "params": [
+        {
+          "name": "clusterIdOrName",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "resource",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "protocol",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "port",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "path",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "method",
+          "type": "HttpMethod",
+          "ann": "",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "requestBody",
+          "type": "byte[]",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [],
+      "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
+    },
+    {
+      "method": "DELETE",
+      "path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
+      "handler": "KuboardProxyController",
+      "java_method": "delete",
+      "return_type": "void",
+      "params": [
+        {
+          "name": "clusterIdOrName",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "resource",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "protocol",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "port",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "path",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "method",
+          "type": "HttpMethod",
+          "ann": "",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "requestBody",
+          "type": "byte[]",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [],
+      "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
+      "handler": "KuboardProxyController",
+      "java_method": "put",
+      "return_type": "void",
+      "params": [
+        {
+          "name": "clusterIdOrName",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "resource",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "protocol",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "port",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "path",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "method",
+          "type": "HttpMethod",
+          "ann": "",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "requestBody",
+          "type": "byte[]",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [],
+      "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/cluster.kuboard.cn/v4/node-shell/start",
+      "handler": "NodeShellController",
+      "java_method": "start",
+      "return_type": "ResponseEntity<KuboardResponse<StartNodeShellResult>>",
+      "params": [
+        {
+          "name": "request",
+          "type": "StartNodeShellRequest",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/k8s/shell/NodeShellController.java"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/cluster.kuboard.cn/v4/node-shell/{podName}",
+      "handler": "NodeShellController",
+      "java_method": "cleanup",
+      "return_type": "ResponseEntity<KuboardResponse<Map<String, Object>>>",
+      "params": [
+        {
+          "name": "podName",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "namespace",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/k8s/shell/NodeShellController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/node-shell",
+      "handler": "NodeShellController",
+      "java_method": "listActive",
+      "return_type": "ResponseEntity<KuboardResponse<List<NodeShellListItem>>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "node",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/k8s/shell/NodeShellController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/cluster.kuboard.cn/v4/pods/ephemeral-containers",
+      "handler": "PodDebugContainerController",
+      "java_method": "injectDebugContainer",
+      "return_type": "ResponseEntity<KuboardResponse<Map<String, Object>>>",
+      "params": [
+        {
+          "name": "request",
+          "type": "DebugContainerRequest",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/k8s/shell/PodDebugContainerController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/k8s/**",
+      "handler": "VueController",
+      "java_method": "forwardK8sVue",
+      "return_type": "ModelAndView",
+      "params": [
+        {
+          "name": "model",
+          "type": "ModelMap",
+          "ann": "",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [],
+      "file": "cn/kuboard/k8s/vue/VueController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/auth/**",
+      "handler": "VueController",
+      "java_method": "forwardAuthVue",
+      "return_type": "ModelAndView",
+      "params": [
+        {
+          "name": "model",
+          "type": "ModelMap",
+          "ann": "",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [],
+      "file": "cn/kuboard/k8s/vue/VueController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/license.kuboard.cn/v4/license",
+      "handler": "LicenseController",
+      "java_method": "listLicenses",
+      "return_type": "KuboardResponse<KuboardPage<KuboardLicense>>",
+      "params": [
+        {
+          "name": "pageNum",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "1",
+          "not_empty": false
+        },
+        {
+          "name": "pageSize",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "10",
+          "not_empty": false
+        },
+        {
+          "name": "statuses",
+          "type": "List<KuboardLicenseStatusEnum>",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/license/LicenseController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/license.kuboard.cn/v4/license/{uid}",
+      "handler": "LicenseController",
+      "java_method": "getLicenseById",
+      "return_type": "KuboardResponse<KuboardLicense>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/license/LicenseController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/license.kuboard.cn/v4/license",
+      "handler": "LicenseController",
+      "java_method": "importLicense",
+      "return_type": "KuboardResponse<KuboardLicense>",
+      "params": [
+        {
+          "name": "license",
+          "type": "KuboardLicense",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/license/LicenseController.java"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/license.kuboard.cn/v4/license/{uid}",
+      "handler": "LicenseController",
+      "java_method": "deleteLicenseById",
+      "return_type": "KuboardResponse<Void>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/license/LicenseController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/login.kuboard.cn/v4/login",
+      "handler": "LoginController",
+      "java_method": "login",
+      "return_type": "KuboardResponse<KuboardLoginResponse>",
+      "params": [
+        {
+          "name": "loginRequest",
+          "type": "KuboardLoginRequest",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/login/LoginController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/login.kuboard.cn/v4/login-refresh-token",
+      "handler": "LoginController",
+      "java_method": "loginRefreshToken",
+      "return_type": "KuboardResponse<KuboardLoginResponse>",
+      "params": [],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/login/LoginController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/login.kuboard.cn/v4/logout",
+      "handler": "LoginController",
+      "java_method": "logout",
+      "return_type": "void",
+      "params": [
+        {
+          "name": "authentication",
+          "type": "Authentication",
+          "ann": "",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "request",
+          "type": "HttpServletRequest",
+          "ann": "",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "response",
+          "type": "HttpServletResponse",
+          "ann": "",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/login/LoginController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/login.kuboard.cn/v4/login-menu",
+      "handler": "LoginController",
+      "java_method": "getAuthorizedMenuList",
+      "return_type": "KuboardResponse<KuboardMenu>",
+      "params": [
+        {
+          "name": "authentication",
+          "type": "Authentication",
+          "ann": "",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/login/LoginController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/login.kuboard.cn/v4/login-password-policy",
+      "handler": "LoginController",
+      "java_method": "getPasswordPolicy",
+      "return_type": "KuboardResponse<ConfigLoginPasswordPolicy>",
+      "params": [],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/login/LoginController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/login.kuboard.cn/v4/login-update-password",
+      "handler": "LoginController",
+      "java_method": "updateUserPassword",
+      "return_type": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "password",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/login/LoginController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/login.kuboard.cn/v4/login-update-profile",
+      "handler": "LoginController",
+      "java_method": "updateUserProfile",
+      "return_type": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "user",
+          "type": "KuboardUser",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/login/LoginController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/login.kuboard.cn/v4/login-get-profile",
+      "handler": "LoginController",
+      "java_method": "getLoginUserProfile",
+      "return_type": "KuboardResponse<KuboardUser>",
+      "params": [],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/login/LoginController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/login.kuboard.cn/v4/login-list-user-group",
+      "handler": "LoginController",
+      "java_method": "listLoginUserUserGroup",
+      "return_type": "KuboardResponse<KuboardPage<KuboardUserGroup>>",
+      "params": [
+        {
+          "name": "pageNum",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "1",
+          "not_empty": false
+        },
+        {
+          "name": "pageSize",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "10",
+          "not_empty": false
+        },
+        {
+          "name": "status",
+          "type": "KuboardUserGroupStatusEnum",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "groupStatus",
+          "type": "KuboardGroupStatusEnum",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "expiryStartDate",
+          "type": "Date",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "expiryEndDate",
+          "type": "Date",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/login/LoginController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/login.kuboard.cn/v4/login-todo-list",
+      "handler": "LoginController",
+      "java_method": "listTodo",
+      "return_type": "KuboardResponse<List<KuboardTodo>>",
+      "params": [],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/login/LoginController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/login.kuboard.cn/v4/login-backup-reminder/mute",
+      "handler": "LoginController",
+      "java_method": "muteBackupReminder",
+      "return_type": "KuboardResponse<Date>",
+      "params": [],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/login/LoginController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/login.kuboard.cn/v4/login-backup-reminder/status",
+      "handler": "LoginController",
+      "java_method": "getBackupReminderStatus",
+      "return_type": "KuboardResponse<KuboardBackupReminderStatus>",
+      "params": [],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/login/LoginController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/login.kuboard.cn/v4/login-mfa/enroll",
+      "handler": "LoginControllerMfa",
+      "java_method": "getEnroll",
+      "return_type": "KuboardResponse<MfaEnrollmentResponse>",
+      "params": [],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/login/LoginControllerMfa.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/login.kuboard.cn/v4/login-mfa/enroll",
+      "handler": "LoginControllerMfa",
+      "java_method": "postEnroll",
+      "return_type": "KuboardResponse<MfaEnrollmentResponse>",
+      "params": [
+        {
+          "name": "request",
+          "type": "LoginControllerMfa.MfaEnrollRequest",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/login/LoginControllerMfa.java"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/login.kuboard.cn/v4/login-mfa/enroll",
+      "handler": "LoginControllerMfa",
+      "java_method": "deleteEnroll",
+      "return_type": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "request",
+          "type": "LoginControllerMfa.MfaUnbindRequest",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/login/LoginControllerMfa.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/login.kuboard.cn/v4/login-mfa/recovery-codes/regenerate",
+      "handler": "LoginControllerMfa",
+      "java_method": "postLoginMfaRecoveryCodesRegenerate",
+      "return_type": "KuboardResponse<MfaRecoveryCodesResponse>",
+      "params": [
+        {
+          "name": "request",
+          "type": "RegenerateRecoveryCodesRequest",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/login/LoginControllerMfa.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/login.kuboard.cn/v4/user-key-secret",
+      "handler": "UserKeySecretController",
+      "java_method": "createUserKeySecret",
+      "return_type": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "userKeySecret",
+          "type": "KuboardUserKeySecret",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/login/UserKeySecretController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/login.kuboard.cn/v4/user-key-secret",
+      "handler": "UserKeySecretController",
+      "java_method": "listUserKeySecret",
+      "return_type": "KuboardResponse<KuboardPage<KuboardUserKeySecret>>",
+      "params": [
+        {
+          "name": "pageNum",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "1",
+          "not_empty": false
+        },
+        {
+          "name": "pageSize",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": false,
+          "default": "10",
+          "not_empty": false
+        },
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "description",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "status",
+          "type": "KuboardUserKeySecretStatusEnum",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/login/UserKeySecretController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/login.kuboard.cn/v4/user-key-secret/{uid}",
+      "handler": "UserKeySecretController",
+      "java_method": "getUserKeySecretByUid",
+      "return_type": "KuboardResponse<KuboardUserKeySecret>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/login/UserKeySecretController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/login.kuboard.cn/v4/user-key-secret/{uid}",
+      "handler": "UserKeySecretController",
+      "java_method": "updateUserKeySecret",
+      "return_type": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "userKeySecret",
+          "type": "KuboardUserKeySecret",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/login/UserKeySecretController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/login.kuboard.cn/v4/user-key-secret/{uid}/status",
+      "handler": "UserKeySecretController",
+      "java_method": "updateUserKeySecretStatus",
+      "return_type": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "status",
+          "type": "KuboardUserKeySecretStatus",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/login/UserKeySecretController.java"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/login.kuboard.cn/v4/user-key-secret",
+      "handler": "UserKeySecretController",
+      "java_method": "deleteUserKeySecretByUid",
+      "return_type": "KuboardResponse<Integer>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "List<String>",
+          "ann": "RequestParam",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/login/UserKeySecretController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/mcp.kuboard.cn/v4/change-plans",
+      "handler": "ChangePlanController",
+      "java_method": "listPlans",
+      "return_type": "Map<String, Object>",
+      "params": [
+        {
+          "name": "status",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "planId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "clientName",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "pageNum",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": true,
+          "default": "1",
+          "not_empty": false
+        },
+        {
+          "name": "pageSize",
+          "type": "int",
+          "ann": "RequestParam",
+          "required": true,
+          "default": "20",
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/mcp.kuboard.cn/v4/change-plans/{planId}",
+      "handler": "ChangePlanController",
+      "java_method": "getPlan",
+      "return_type": "Map<String, Object>",
+      "params": [
+        {
+          "name": "planId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mcp.kuboard.cn/v4/change-plans/{planId}/approve",
+      "handler": "ChangePlanController",
+      "java_method": "approvePlan",
+      "return_type": "Map<String, Object>",
+      "params": [
+        {
+          "name": "planId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "body",
+          "type": "ChangePlanController.ApproveRequest",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mcp.kuboard.cn/v4/change-plans/{planId}/reject",
+      "handler": "ChangePlanController",
+      "java_method": "rejectPlan",
+      "return_type": "Map<String, Object>",
+      "params": [
+        {
+          "name": "planId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "body",
+          "type": "ChangePlanController.RejectRequest",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/mcp.kuboard.cn/v4/change-plans/{planId}",
+      "handler": "ChangePlanController",
+      "java_method": "deletePlan",
+      "return_type": "Map<String, Object>",
+      "params": [
+        {
+          "name": "planId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mcp.kuboard.cn/v4/change-plans/{planId}/rollback",
+      "handler": "ChangePlanController",
+      "java_method": "rollbackPlan",
+      "return_type": "Map<String, Object>",
+      "params": [
+        {
+          "name": "planId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/mcp-subscriptions/{subscriptionId}",
+      "handler": "McpResourceSubscriptionSseController",
+      "java_method": "subscribeSse",
+      "return_type": "SseEmitter",
+      "params": [
+        {
+          "name": "subscriptionId",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "sessionId",
+          "type": "String",
+          "ann": "RequestParam",
+          "required": false,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [],
+      "file": "cn/kuboard/mcp/resource/McpResourceSubscriptionSseController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/system-config.kuboard.cn/v4/k8s-resources/disableable",
+      "handler": "K8sResourceController",
+      "java_method": "getDisableable",
+      "return_type": "KuboardResponse<Map<String, Object>>",
+      "params": [],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/systemconfig/K8sResourceController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/system-config.kuboard.cn/v4/k8s-resources/menu-tree",
+      "handler": "K8sResourceController",
+      "java_method": "getMenuTree",
+      "return_type": "KuboardResponse<List<MenuTreeNode>>",
+      "params": [],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/systemconfig/K8sResourceController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/system-config.kuboard.cn/v4/k8s-resources/disabled",
+      "handler": "K8sResourceController",
+      "java_method": "updateDisabled",
+      "return_type": "KuboardResponse<Map<String, Object>>",
+      "params": [
+        {
+          "name": "body",
+          "type": "Map<String, List<String>>",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/systemconfig/K8sResourceController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/config.kuboard.cn/v4/system-config",
+      "handler": "SystemConfigController",
+      "java_method": "listSystemConfigs",
+      "return_type": "KuboardResponse<List<KuboardSystemConfig>>",
+      "params": [],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/systemconfig/SystemConfigController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/config.kuboard.cn/v4/system-config/{uid}",
+      "handler": "SystemConfigController",
+      "java_method": "getSystemConfigsById",
+      "return_type": "KuboardResponse<KuboardSystemConfig>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/systemconfig/SystemConfigController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/config.kuboard.cn/v4/system-config/{uid}",
+      "handler": "SystemConfigController",
+      "java_method": "updateSystemConfigById",
+      "return_type": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "uid",
+          "type": "String",
+          "ann": "PathVariable",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        },
+        {
+          "name": "config",
+          "type": "KuboardSystemConfig",
+          "ann": "RequestBody",
+          "required": true,
+          "default": null,
+          "not_empty": false
+        }
+      ],
+      "produces": [
+        "application/json; charset=UTF-8"
+      ],
+      "file": "cn/kuboard/systemconfig/SystemConfigController.java"
+    }
+  ],
+  "mcp_tools": [
+    {
+      "name": "list_clusters",
+      "description": "列出当前用户可访问的所有 K8s 集群",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.kuboard",
+        "apiGroup": "\"cluster.kuboard.cn\"",
+        "resource": "\"cluster\"",
+        "verb": "KuboardRoleSpecRuleVerbEnum.list"
+      },
+      "file": "cn/kuboard/mcp/tool/ClusterTools.java"
+    },
+    {
+      "name": "list_namespaces",
+      "description": "列出指定集群的命名空间",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.kuboard",
+        "apiGroup": "\"cluster.kuboard.cn\"",
+        "resource": "\"cluster-cache\"",
+        "verb": "KuboardRoleSpecRuleVerbEnum.list"
+      },
+      "file": "cn/kuboard/mcp/tool/ClusterTools.java"
+    },
+    {
+      "name": "list_custom_resources",
+      "description": "列出指定 CRD 类型的自定义资源实例（依赖集群同步状态）",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "verb": "KuboardRoleSpecRuleVerbEnum.list"
+      },
+      "file": "cn/kuboard/mcp/tool/CustomResourceTools.java"
+    },
+    {
+      "name": "list_events",
+      "description": "列出指定集群下事件（namespace 可选；不指定或为空时返回该集群所有命名空间的事件）",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.cluster",
+        "apiGroup": "\"\"",
+        "resource": "\"events\"",
+        "verb": "KuboardRoleSpecRuleVerbEnum.list"
+      },
+      "file": "cn/kuboard/mcp/tool/EventTools.java"
+    },
+    {
+      "name": "list_k8s",
+      "description": "列出指定 K8s 资源（按 clusterId / apiGroup / resource / namespace 过滤）。支持所有已注册的 K8s 资源类型，自动分流：cacheable 资源走缓存，非 cacheable 资源直查 apiserver。示例：list_k8s(clusterId=\\",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "apiGroup": "\"\"",
+        "resource": "\"deployments\"",
+        "verb": "KuboardRoleSpecRuleVerbEnum.list"
+      },
+      "file": "cn/kuboard/mcp/tool/K8sResourceTools.java"
+    },
+    {
+      "name": "get_k8s",
+      "description": "获取单个 K8s 资源详情。与 list_k8s 同样的 capability 分流。示例：get_k8s(clusterId=\\",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "apiGroup": "\"\"",
+        "resource": "\"deployments\"",
+        "verb": "KuboardRoleSpecRuleVerbEnum.get"
+      },
+      "file": "cn/kuboard/mcp/tool/K8sResourceTools.java"
+    },
+    {
+      "name": "apply_k8s",
+      "description": "应用 K8s YAML（支持 create/update，dryRun 模式可预览）。自动探测现有资源：GET 200 → PUT（更新），GET 404 → POST（创建）。dryRun=true 时通过 ?dryRun=All 透传 apiserver，1.18+ 集群返回 virtual-write 状态。参数 apiGroup / resource / namespace 与 YAML 中 apiVersion / kind / metadata.namespace 必须一致，不一致返回 422。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\\",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "apiGroup": "\"\"",
+        "resource": "\"configmaps\"",
+        "verb": "KuboardRoleSpecRuleVerbEnum.update",
+        "dangerLevel": "KuboardDangerLevel.MEDIUM",
+        "dryRunSupported": "true"
+      },
+      "file": "cn/kuboard/mcp/tool/K8sResourceTools.java"
+    },
+    {
+      "name": "patch_k8s",
+      "description": "RFC 6902 JSON Patch 修改 K8s 资源字段（dryRun 模式可预览）。patches 为 JSON Patch 操作数组，如 [{\\",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "verb": "KuboardRoleSpecRuleVerbEnum.update",
+        "dangerLevel": "KuboardDangerLevel.MEDIUM",
+        "dryRunSupported": "true"
+      },
+      "file": "cn/kuboard/mcp/tool/K8sResourceTools.java"
+    },
+    {
+      "name": "delete_k8s",
+      "description": "删除单个 K8s 资源（dryRun 模式可预览）。不存在时幂等返回成功。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\\",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "verb": "KuboardRoleSpecRuleVerbEnum.delete",
+        "dangerLevel": "KuboardDangerLevel.MEDIUM",
+        "dryRunSupported": "true"
+      },
+      "file": "cn/kuboard/mcp/tool/K8sResourceTools.java"
+    },
+    {
+      "name": "delete_k8s_collection",
+      "description": "删除整个 K8s resource collection（HIGH 危险度，需走 plan 审批）。propagationPolicy 可选：Background（默认）/ Foreground / Orphan。删除 PVC collection 时建议显式传 Foreground 避免孤儿 PVC。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\\",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "apiGroup": "\"\"",
+        "resource": "\"configmaps\"",
+        "verb": "KuboardRoleSpecRuleVerbEnum.delete",
+        "dangerLevel": "KuboardDangerLevel.HIGH",
+        "dryRunSupported": "true"
+      },
+      "file": "cn/kuboard/mcp/tool/K8sResourceTools.java"
+    },
+    {
+      "name": "get_node_metrics",
+      "description": "查询节点 CPU / 内存实时用量（通过 metrics-server）。示例：get_node_metrics(clusterId=\\",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.cluster",
+        "apiGroup": "\"metrics.k8s.io\"",
+        "resource": "\"nodes\"",
+        "verb": "KuboardRoleSpecRuleVerbEnum.get",
+        "dangerLevel": "KuboardDangerLevel.LOW"
+      },
+      "file": "cn/kuboard/mcp/tool/MetricsTools.java"
+    },
+    {
+      "name": "get_pod_metrics",
+      "description": "查询 Pod CPU / 内存实时用量（通过 metrics-server）。示例：get_pod_metrics(clusterId=\\",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "apiGroup": "\"metrics.k8s.io\"",
+        "resource": "\"pods\"",
+        "verb": "KuboardRoleSpecRuleVerbEnum.get",
+        "dangerLevel": "KuboardDangerLevel.LOW"
+      },
+      "file": "cn/kuboard/mcp/tool/MetricsTools.java"
+    },
+    {
+      "name": "drain_node",
+      "description": "节点排水：将节点标记为不可调度（cordon），然后驱逐该节点上的所有 Pod。危险度 HIGH，需走 plan 审批。支持 dryRun 模式。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\\",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "apiGroup": "\"policy\"",
+        "resource": "\"Eviction\"",
+        "verb": "KuboardRoleSpecRuleVerbEnum.create",
+        "dangerLevel": "KuboardDangerLevel.HIGH",
+        "dryRunSupported": "true"
+      },
+      "file": "cn/kuboard/mcp/tool/NodeTools.java"
+    },
+    {
+      "name": "evict_pod",
+      "description": "驱逐 Pod（Eviction 子资源）。自动探测 K8s API preferredVersion（policy/v1 或 policy/v1beta1）。危险度 HIGH，需走 plan 审批。支持 dryRun 模式。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\\",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "apiGroup": "\"policy\"",
+        "resource": "\"Eviction\"",
+        "verb": "KuboardRoleSpecRuleVerbEnum.create",
+        "dangerLevel": "KuboardDangerLevel.HIGH",
+        "dryRunSupported": "true"
+      },
+      "file": "cn/kuboard/mcp/tool/NodeTools.java"
+    },
+    {
+      "name": "create_plan",
+      "description": "创建一个空的变更待审批 plan（CREATED 状态，UI 不可见、不可审批）。为减少用户审批次数，建议将同一意图下的多个对象变更聚合到一个 plan：先调用 create_plan 获取 planId → 多次 append_step_to_plan(planId, ...) → 完成后调用 finalize_plan(planId) 让用户审批。参数 description 是给审批者看的操作目的说明，必须简明扼要。",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.kuboard",
+        "apiGroup": "\"mcp.kuboard.cn\"",
+        "resource": "\"plans\"",
+        "dangerLevel": "KuboardDangerLevel.LOW",
+        "dryRunSupported": "false",
+        "kuboardSkipRbac": "true"
+      },
+      "file": "cn/kuboard/mcp/tool/PlanToolset.java"
+    },
+    {
+      "name": "append_step_to_plan",
+      "description": "把一个待变更的 K8s 对象追加到现有 CREATED plan。每次调用前必须先调用 create_plan 并拿到 planId。内部会先 dry-run 调用指定工具；dry-run 失败的对象不会进入 plan。同一 plan 下可多次调用本工具聚合多个对象。",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.kuboard",
+        "apiGroup": "\"mcp.kuboard.cn\"",
+        "resource": "\"plans\"",
+        "dangerLevel": "KuboardDangerLevel.LOW",
+        "dryRunSupported": "false",
+        "kuboardSkipRbac": "true"
+      },
+      "file": "cn/kuboard/mcp/tool/PlanToolset.java"
+    },
+    {
+      "name": "finalize_plan",
+      "description": "把 plan 从 CREATED 原子转 PENDING。此操作后用户即可在 Kuboard UI 看到该 plan 并进行审批/拒绝/取消。PENDING 状态的 plan 不能再 append_step_to_plan；如需追加对象请先 cancel 再重新 create_plan。",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.kuboard",
+        "apiGroup": "\"mcp.kuboard.cn\"",
+        "resource": "\"plans\"",
+        "dangerLevel": "KuboardDangerLevel.LOW",
+        "dryRunSupported": "false",
+        "kuboardSkipRbac": "true"
+      },
+      "file": "cn/kuboard/mcp/tool/PlanToolset.java"
+    },
+    {
+      "name": "get_plan_approve_status",
+      "description": "用户审批/拒绝 plan 后，agent 用本工具查询每个 step 的审批结果。对 partial-approve（部分批准）的 plan，返回哪些 step 被跳过（approved=false, status=SKIPPED），agent 可据此提醒用户关键对象未获批及其后果。",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.kuboard",
+        "apiGroup": "\"mcp.kuboard.cn\"",
+        "resource": "\"plans\"",
+        "dangerLevel": "KuboardDangerLevel.LOW",
+        "dryRunSupported": "false",
+        "kuboardSkipRbac": "true"
+      },
+      "file": "cn/kuboard/mcp/tool/PlanToolset.java"
+    },
+    {
+      "name": "apply_plan",
+      "description": "消费用户给定的 approvalToken 真正执行 plan 中的所有 step。planId 与 approvalToken 必须属于同一 plan（防止多 agent 误贴 token）。应用成功后 plan 转 APPLIED；中途失败/中断后 plan 转 PARTIAL_APPLIED（终态，续 apply 已禁用——未执行的 step 需重新调用 create_plan 创建新 plan 后再走审批流程）。首个失败即停止，未执行 step 标 SKIPPED。",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.kuboard",
+        "apiGroup": "\"mcp.kuboard.cn\"",
+        "resource": "\"plans\"",
+        "dangerLevel": "KuboardDangerLevel.LOW",
+        "dryRunSupported": "false",
+        "kuboardSkipRbac": "true"
+      },
+      "file": "cn/kuboard/mcp/tool/PlanToolset.java"
+    },
+    {
+      "name": "get_pod",
+      "description": "获取单个 Pod 的详细信息",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "apiGroup": "\"\"",
+        "resource": "\"pods\"",
+        "verb": "KuboardRoleSpecRuleVerbEnum.get"
+      },
+      "file": "cn/kuboard/mcp/tool/PodTools.java"
+    },
+    {
+      "name": "get_pod_logs",
+      "description": "获取 Pod 日志（tailLines 默认 100、上限 1000、timeout 10s；可选 container 指定多容器 Pod 中的某一容器；可选 previous=true 获取上一次重启前的日志；可选 sinceSeconds 仅返回最近 N 秒的日志）",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "apiGroup": "\"\"",
+        "resource": "\"pods\"",
+        "verb": "KuboardRoleSpecRuleVerbEnum.get"
+      },
+      "file": "cn/kuboard/mcp/tool/PodTools.java"
+    },
+    {
+      "name": "prometheus_query",
+      "description": "执行 Prometheus 瞬时查询（/api/v1/query）。示例：prometheus_query(clusterId=\\",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "apiGroup": "\"\"",
+        "resource": "\"pods\"",
+        "verb": "KuboardRoleSpecRuleVerbEnum.get",
+        "dangerLevel": "KuboardDangerLevel.LOW"
+      },
+      "file": "cn/kuboard/mcp/tool/PrometheusTools.java"
+    },
+    {
+      "name": "prometheus_query_range",
+      "description": "执行 Prometheus 范围查询（/api/v1/query_range）。示例：prometheus_query_range(clusterId=\\",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "apiGroup": "\"\"",
+        "resource": "\"pods\"",
+        "verb": "KuboardRoleSpecRuleVerbEnum.get",
+        "dangerLevel": "KuboardDangerLevel.LOW"
+      },
+      "file": "cn/kuboard/mcp/tool/PrometheusTools.java"
+    },
+    {
+      "name": "prometheus_label_values",
+      "description": "查询 Prometheus label 取值（/api/v1/label/{name}/values）。示例：prometheus_label_values(clusterId=\\",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "apiGroup": "\"\"",
+        "resource": "\"pods\"",
+        "verb": "KuboardRoleSpecRuleVerbEnum.get",
+        "dangerLevel": "KuboardDangerLevel.LOW"
+      },
+      "file": "cn/kuboard/mcp/tool/PrometheusTools.java"
+    },
+    {
+      "name": "prometheus_buildinfo",
+      "description": "查询 Prometheus 服务版本与健康信息（/api/v1/status/buildinfo）。示例：prometheus_buildinfo(clusterId=\\",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "apiGroup": "\"\"",
+        "resource": "\"pods\"",
+        "verb": "KuboardRoleSpecRuleVerbEnum.get",
+        "dangerLevel": "KuboardDangerLevel.LOW"
+      },
+      "file": "cn/kuboard/mcp/tool/PrometheusTools.java"
+    },
+    {
+      "name": "scale_workload",
+      "description": "缩放工作负载副本数（deployment / statefulset）。通过 PATCH /scale 子资源修改 spec.replicas。危险度 LOW。支持 dryRun 模式。示例：scale_workload(clusterId=\\",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "apiGroup": "\"apps\"",
+        "resource": "\"deployments\"",
+        "verb": "KuboardRoleSpecRuleVerbEnum.update",
+        "dangerLevel": "KuboardDangerLevel.LOW"
+      },
+      "file": "cn/kuboard/mcp/tool/WorkloadExtTools.java"
+    },
+    {
+      "name": "rollback_workload",
+      "description": "回滚工作负载到历史 revision（仅支持 deployment）。通过 POST /apis/apps/v1/namespaces/{ns}/deployments/{name}/rollback 实现。statefulset / daemonset 不支持（K8s 无原生 rollback 端点）。危险度 LOW。示例：rollback_workload(clusterId=\\",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "apiGroup": "\"apps\"",
+        "resource": "\"deployments\"",
+        "verb": "KuboardRoleSpecRuleVerbEnum.update",
+        "dangerLevel": "KuboardDangerLevel.LOW"
+      },
+      "file": "cn/kuboard/mcp/tool/WorkloadExtTools.java"
+    },
+    {
+      "name": "get_workload_history",
+      "description": "获取工作负载的历史 revision 列表（通过列出 owned ReplicaSet）。按 creationTimestamp 倒序，revision 从 metadata.annotations[deployment.kubernetes.io/revision] 解析。危险度 LOW。示例：get_workload_history(clusterId=\\",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "apiGroup": "\"apps\"",
+        "resource": "\"replicasets\"",
+        "verb": "KuboardRoleSpecRuleVerbEnum.list",
+        "dangerLevel": "KuboardDangerLevel.LOW"
+      },
+      "file": "cn/kuboard/mcp/tool/WorkloadExtTools.java"
+    },
+    {
+      "name": "list_endpoints",
+      "description": "列出集群/命名空间的端点（Endpoints 或 EndpointSlice）。K8s >= 1.21 走 discovery.k8s.io/v1 EndpointSlice，< 1.21 降级到 v1/endpoints。危险度 LOW。示例：list_endpoints(clusterId=\\",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "apiGroup": "\"discovery.k8s.io\"",
+        "resource": "\"endpointslices\"",
+        "verb": "KuboardRoleSpecRuleVerbEnum.list",
+        "dangerLevel": "KuboardDangerLevel.LOW"
+      },
+      "file": "cn/kuboard/mcp/tool/WorkloadExtTools.java"
+    },
+    {
+      "name": "check_permission",
+      "description": "检查当前用户在集群上对指定资源是否有权限（SelfSubjectAccessReview）。POST authorization.k8s.io/v1/selfsubjectaccessreviews。危险度 LOW。示例：check_permission(clusterId=\\",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "apiGroup": "\"authorization.k8s.io\"",
+        "resource": "\"selfsubjectaccessreviews\"",
+        "verb": "KuboardRoleSpecRuleVerbEnum.create",
+        "dangerLevel": "KuboardDangerLevel.LOW"
+      },
+      "file": "cn/kuboard/mcp/tool/WorkloadExtTools.java"
+    },
+    {
+      "name": "list_workloads",
+      "description": "列出指定集群/命名空间的工作负载（Deployment/StatefulSet/DaemonSet）",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "apiGroup": "\"apps\"",
+        "resource": "\"deployments\"",
+        "verb": "KuboardRoleSpecRuleVerbEnum.list"
+      },
+      "file": "cn/kuboard/mcp/tool/WorkloadTools.java"
+    },
+    {
+      "name": "get_workload",
+      "description": "获取单个 workload 的完整 YAML（Deployment/StatefulSet/DaemonSet）",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "apiGroup": "\"apps\"",
+        "resource": "\"deployments\"",
+        "verb": "KuboardRoleSpecRuleVerbEnum.get"
+      },
+      "file": "cn/kuboard/mcp/tool/WorkloadTools.java"
+    },
+    {
+      "name": "restart_workload",
+      "description": "重启 workload（Deployment/StatefulSet/DaemonSet）",
+      "meta": {
+        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "apiGroup": "\"apps\"",
+        "resource": "\"deployments\"",
+        "verb": "KuboardRoleSpecRuleVerbEnum.update",
+        "dangerLevel": "KuboardDangerLevel.LOW",
+        "dryRunSupported": "true"
+      },
+      "file": "cn/kuboard/mcp/tool/WorkloadTools.java"
+    }
+  ]
+}

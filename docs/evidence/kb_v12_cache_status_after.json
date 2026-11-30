@@ -1,0 +1,123 @@
+{
+  "note": "第十二轮 ISSUE-088 修后证据：真实集群 10.10.10.20，GET /api/cluster.kuboard.cn/v4/cluster-cache/cache-status?apiGroup=apps&resource=daemonsets（两侧都有该资源任务行 ⇒ item 级可比）",
+  "resource": {
+    "apiGroup": "apps",
+    "resource": "daemonsets"
+  },
+  "cluster": {
+    "orig_uid": "a29g3g20iayo",
+    "orig_name": "prod-home",
+    "mine_uid": "a29g4mbwn75s",
+    "mine_name": "prod-home",
+    "api_server": "https://10.10.10.20:6443"
+  },
+  "orig": {
+    "code": 200,
+    "data": {
+      "items": [
+        {
+          "id": "a29g3g20iayo_apps/v1_daemonsets",
+          "clusterId": "a29g3g20iayo",
+          "k8sApiGroup": "apps",
+          "k8sKind": "DaemonSet",
+          "k8sResourceName": "daemonsets",
+          "k8sResourceVersion": "55060314",
+          "objectCount": 3,
+          "fullSyncStatus": "success",
+          "fullSyncStartTime": "2026-11-29T18:47:27.976+08:00",
+          "fullSyncEndTime": "2026-11-29T18:47:44.778+08:00",
+          "incrementalSyncStatus": "processing",
+          "incrementalSyncStartTime": "2026-11-29T20:06:47.998+08:00",
+          "incrementalSyncEndTime": "2026-11-29T20:05:21.986+08:00",
+          "incrementalSyncCycleCount": 31,
+          "resourceVersion": 0,
+          "clusterName": "prod-home",
+          "healthStatus": "error",
+          "healthStatusReason": "I/O error on GET request for \"https://10.10.10.20:6443/api\": cluster a29g3g20iayo health circuit is open, fast-fail",
+          "healthStatusLastCheckTime": "2026-11-29T20:07:07.986+08:00"
+        }
+      ],
+      "type": "watch",
+      "pollingIntervalInMinutes": 0
+    },
+    "timestamp": "2026-11-29T20:07:16.400+08:00"
+  },
+  "mine": {
+    "code": 200,
+    "data": {
+      "items": [
+        {
+          "id": "a29g4mbwn75s_apps/v1_daemonsets",
+          "clusterId": "a29g4mbwn75s",
+          "k8sApiGroup": "apps",
+          "k8sKind": "DaemonSet",
+          "k8sResourceName": "daemonsets",
+          "k8sResourceVersion": "55105693",
+          "objectCount": 3,
+          "fullSyncStatus": "success",
+          "fullSyncStartTime": "2026-11-29T20:06:34.906+08:00",
+          "fullSyncEndTime": "2026-11-29T20:06:45.166+08:00",
+          "incrementalSyncStartTime": "1970-01-01T08:01:40.000+08:00",
+          "incrementalSyncEndTime": "1970-01-01T08:01:40.000+08:00",
+          "incrementalSyncCycleCount": 0,
+          "resourceVersion": 0,
+          "clusterName": "prod-home",
+          "healthStatus": "ready",
+          "healthStatusReason": "ok",
+          "healthStatusLastCheckTime": "2026-11-29T19:53:44.781+08:00"
+        }
+      ],
+      "type": "watch",
+      "pollingIntervalInMinutes": 0
+    },
+    "timestamp": "2026-11-29T20:07:16.409+08:00"
+  },
+  "key_set": {
+    "only_in_orig": [
+      "$.data.items[0].incrementalSyncStatus"
+    ],
+    "only_in_mine": [],
+    "orig_item_keys": [
+      "$.data.items[0].id",
+      "$.data.items[0].clusterId",
+      "$.data.items[0].k8sApiGroup",
+      "$.data.items[0].k8sKind",
+      "$.data.items[0].k8sResourceName",
+      "$.data.items[0].k8sResourceVersion",
+      "$.data.items[0].objectCount",
+      "$.data.items[0].fullSyncStatus",
+      "$.data.items[0].fullSyncStartTime",
+      "$.data.items[0].fullSyncEndTime",
+      "$.data.items[0].incrementalSyncStatus",
+      "$.data.items[0].incrementalSyncStartTime",
+      "$.data.items[0].incrementalSyncEndTime",
+      "$.data.items[0].incrementalSyncCycleCount",
+      "$.data.items[0].resourceVersion",
+      "$.data.items[0].clusterName",
+      "$.data.items[0].healthStatus",
+      "$.data.items[0].healthStatusReason",
+      "$.data.items[0].healthStatusLastCheckTime"
+    ],
+    "mine_item_keys": [
+      "$.data.items[0].id",
+      "$.data.items[0].clusterId",
+      "$.data.items[0].k8sApiGroup",
+      "$.data.items[0].k8sKind",
+      "$.data.items[0].k8sResourceName",
+      "$.data.items[0].k8sResourceVersion",
+      "$.data.items[0].objectCount",
+      "$.data.items[0].fullSyncStatus",
+      "$.data.items[0].fullSyncStartTime",
+      "$.data.items[0].fullSyncEndTime",
+      "$.data.items[0].incrementalSyncStartTime",
+      "$.data.items[0].incrementalSyncEndTime",
+      "$.data.items[0].incrementalSyncCycleCount",
+      "$.data.items[0].resourceVersion",
+      "$.data.items[0].clusterName",
+      "$.data.items[0].healthStatus",
+      "$.data.items[0].healthStatusReason",
+      "$.data.items[0].healthStatusLastCheckTime"
+    ]
+  },
+  "residual_note": "k8sResourceVersion 仅在复刻侧出现：原版该列 NULL 是因为其 OkHttp connectTimeout=10s 在劣化隧道上同步失败；Java 成功同步时同样回写（SyncTaskFullSyncBase.java:62）⇒ 环境差异，非缺陷。"
+}

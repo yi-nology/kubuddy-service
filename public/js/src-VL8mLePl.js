@@ -1,0 +1,1 @@
+import{Kn as e,qr as t,xn as n}from"../jse/index-index-Bvv_1kz-.js";import{t as r}from"./_plugin-vue_export-helper-DVDCHK-P.js";var i={};function a(t,r){return e(),n(`div`)}var o=r(i,[[`render`,a]]),s=t({IFrameView:()=>o});export{s as t};

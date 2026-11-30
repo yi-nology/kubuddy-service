@@ -1,0 +1,61 @@
+{
+ "resource": "pods",
+ "cluster": {
+  "orig_uid": "a29g3g20iayo",
+  "mine_uid": "a29g4mbwn75s",
+  "name": "prod-home"
+ },
+ "live_count": 160,
+ "sides": {
+  "orig": {
+   "cached_count": 202,
+   "stale_count": 42,
+   "missing_count": 0,
+   "stale_sample": [
+    [
+     "fuxi",
+     "apisix-58f675f594-wsm5q"
+    ],
+    [
+     "fuxi",
+     "fuxi-alert-watcher-29932575-2nr8p"
+    ],
+    [
+     "fuxi",
+     "fuxi-alert-watcher-29932590-pxkpn"
+    ],
+    [
+     "fuxi",
+     "fuxi-alert-watcher-29932650-vnpns"
+    ],
+    [
+     "fuxi",
+     "fuxi-alert-watcher-29932665-g4p69"
+    ]
+   ],
+   "missing_sample": [],
+   "sync": {
+    "full_sync_status": "success",
+    "object_count": "202",
+    "full_sync_end_time": "2026-11-29 21:06:25.610",
+    "incremental_sync_end_time": "2026-11-30 00:43:18.653",
+    "incremental_sync_cycle_count": "198"
+   }
+  },
+  "mine": {
+   "cached_count": 160,
+   "stale_count": 0,
+   "missing_count": 0,
+   "stale_sample": [],
+   "missing_sample": [],
+   "sync": {
+    "full_sync_status": "success",
+    "object_count": "160",
+    "full_sync_end_time": "2026-11-30 00:39:18.257",
+    "incremental_sync_end_time": "2026-11-30 00:43:24.782",
+    "incremental_sync_cycle_count": "17"
+   }
+  }
+ },
+ "verdict": "存在陈旧/缺失 ⇒ 结合同步时点判定是 watch 断流丢事件（环境）还是实现差"
+}

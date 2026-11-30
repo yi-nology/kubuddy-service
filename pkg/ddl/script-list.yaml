@@ -1,0 +1,35 @@
+install:
+  - install/1-create-tables.sql
+  - install/2-init-data.sql
+upgrade:
+  - upgrade/v4.0.0.0-beta.05/kb_u_key_secret.sql
+  - upgrade/v4.0.0.0-rc.02/kb_license.sql
+  - upgrade/v4.0.0.0-rc.04/kb_cluster.sql
+  - upgrade/v4.0.0.0-rc.05/kb_u_user.sql
+  - upgrade/v4.0.0.0/kb_cluster_sync_data.sql
+  - upgrade/v4.1.0.0/optimize-performance.sql
+  - upgrade/v4.1.0.1/optimize-performance.sql
+  - upgrade/v4.1.0.1/kb_cluster.sql
+  - upgrade/v4.1.0.2/kb_cluster_sync_data.sql
+  - upgrade/v4.1.0.2/kb_u_user.sql
+  - upgrade/v4.1.0.3/kb_cluster_sync_data.sql
+  - upgrade/v4.2.0.0/kb_u_user.sql
+  - upgrade/v4.2.0.0/kb_helm_chart_repo.sql
+  - upgrade/v4.2.1.0/kb_u_user.sql
+  - upgrade/v4.2.2.0/kb_mcp_change_plan.sql
+  - upgrade/v4.2.2.0/kb_mcp_change_plan_add_description.sql
+  - upgrade/v4.2.2.0/kb_mcp_change_plan_step_add_before_after_obj.sql
+  - upgrade/v4.2.2.0/kb_mcp_change_plan_add_index.sql
+  - upgrade/v4.3.0.0/kb_u_user_oidc.sql
+  - upgrade/v4.3.0.0/kb_u_user.sql
+  - upgrade/v4.3.0.0/kb_u_oidc_session.sql
+  - upgrade/v4.3.0.0/kb_jwt_blacklist.sql
+  - upgrade/v4.3.0.0/kb_instance_runtime.sql
+  - upgrade/v4.3.1.0/kb_cluster_sync_data.sql
+  - upgrade/v4.3.2.0/kb_cluster_sync_data_list_order.sql
+  - upgrade/v4.3.2.0/kb_cluster_sync_data_events_2_live.sql
+  - upgrade/v4.3.2.0/kb_cluster_sync_data_drop_cluster_id_idx.sql
+  - upgrade/v4.3.2.0/kb_cluster_sync_data_creation_time_deleted.sql
+  - upgrade/v4.3.2.0/kb_cluster_sync_data_add_request.sql
+  - upgrade/v4.3.3.0/kb_backup_record.sql
+  - upgrade/v4.3.3.0/kb_u_user.sql

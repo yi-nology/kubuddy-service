@@ -1,0 +1,290 @@
+// 集群健康检查后台 worker —— 对齐原版 cn.kuboard.cluster.task.health.ClusterHealthChecker。
+//
+// 语义（逐条对照 Java 实现）：
+//   - @Scheduled(fixedRate=30s)：每 30 秒一轮（不重叠执行）；单实例部署
+//     SchedulerLeaderGate.isLeader() 恒真，不复刻 leader 选举。
+//   - 每轮只查 `cache_health_status <> 'ready'` 的集群（SQL 语义：NULL 行**不**匹配
+//     `<> 'ready'`，故 status 为 NULL 的集群不检查 —— 与 Java QueryWrapper.ne 一致）。
+//   - 对每个集群依次 GET {apiServerUrl}/api、GET {apiServerUrl}/healthz；
+//     仅当 /healthz 响应体 == "ok" 时置 ready（status=ready、reason="ok"、
+//     lastCheckTime=now）；/healthz 返回非 "ok" 但不抛异常时**不写库**（Java 同）。
+//   - 任何异常 ⇒ status=error、reason=异常 getMessage() 原样、lastCheckTime=now。
+//     两类形态（Spring 真栈 + 双库 E2E 定形）：
+//     传输层 I/O ⇒ `I/O error on GET request for "<url>": <cause消息>`；
+//     非 2xx ⇒ `<code> <statusText> on GET request for "<url>": "<body>"`（**无** I/O 前缀）。
+//     cause 消息映射 Java getMessage()==null ⇒ 字面 "null"（见 causeMessage）；
+//     熔断打开时 cause 为 "cluster <id> health circuit is open, fast-fail"，
+//     与原版实测库值逐字一致。
+//   - 健康检查请求自身也走熔断拦截（Java 经 buildClusterRestClient）：
+//     熔断打开期间每轮 fast-fail 并把上述文案写进 reason，5 分钟后放行重试。
+//   - 原版 ready 时还会 evict KuboardMenu 缓存 key "0000001"；复刻侧菜单每请求
+//     现算（无该缓存），无需等价物。
+//
+// kb_cluster 的 error 状态写入还可能来自熔断「刚刚打开」（OnCircuitJustOpened 钩子，
+// 对应 Java 拦截器 handleFailure→updateClusterStatus；注意 Java 写 reason 时
+// 拼了尾随空格：e.getMessage() + " "）。
+package service
+
+import (
+	"context"
+	"crypto/tls"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/url"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/oekit/logx"
+
+	"github.com/kuboard/kubuddy/pkg/cluster"
+	"github.com/kuboard/kubuddy/pkg/db"
+)
+
+const healthCheckInterval = 30 * time.Second
+
+// StartHealthWorker 启动集群健康检查循环（阻塞前的后台 goroutine）。
+func (s *Services) StartHealthWorker() {
+	// 熔断「刚刚打开」⇒ 写 error 状态（对应 Java 拦截器 updateClusterStatus）
+	cluster.OnCircuitJustOpened = func(clusterID, apiServerURL string, cause error) {
+		// Java: e.getMessage() + " "（e 为**裸**异常；getMessage()==null 时
+		// 字符串拼接产出字面 "null "），保留尾随空格。
+		reason := causeMessage(cause) + " "
+		s.writeClusterHealth(clusterID, "error", reason, time.Now())
+		logx.Debug("集群健康熔断打开", "cluster", clusterID, "url", apiServerURL, "reason", reason)
+	}
+
+	// goWorker：挂在 workerCtx 上并计入 workerWG（ISSUE-046 关停顺序）。
+	// panic 隔离改由 goWorker 内部的 async.GoSafe 承担，与原 async.GoSafe 等价。
+	s.goWorker(func(ctx context.Context) {
+		run := func() {
+			// 调度 leader 才跑健康检查（对齐原版 ClusterHealthChecker 的
+			// SchedulerLeaderGate.isLeader() 前置判断）
+			if !s.isLeader() {
+				return
+			}
+			s.runHealthCheckOnce()
+		}
+		// 对齐原版 Spring @Scheduled(fixedRate) 无 initialDelay ⇒ **启动立即跑首轮**。
+		// 旧实现 Ticker 首 tick 要等 30s，集群状态在启动后 30s 内一直停留在旧值。
+		run()
+		ticker := time.NewTicker(healthCheckInterval)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				run()
+			}
+		}
+	})
+}
+
+// runHealthCheckOnce 执行一轮健康检查（对应 Java run()）。
+func (s *Services) runHealthCheckOnce() {
+	defer func() {
+		if r := recover(); r != nil {
+			logx.Error("检查集群健康状态失败", "panic", r)
+		}
+	}()
+
+	var rows []db.TableCluster
+	// Java: qw.ne("cache_health_status", ready) —— SQL `<> 'ready'`，NULL 不匹配
+	if err := s.DB.
+		Where("cache_health_status <> ?", "ready").
+		Find(&rows).Error; err != nil {
+		logx.Error("查询待健康检查集群失败", "err", err)
+		return
+	}
+
+	for i := range rows {
+		row := &rows[i]
+		s.checkOneCluster(row)
+	}
+}
+
+// checkOneCluster 检查单个集群（对应 Java 对单个 clusterEntity 的 try/catch）。
+func (s *Services) checkOneCluster(row *db.TableCluster) {
+	cli, err := cluster.BuildClient(row)
+	if err != nil {
+		s.writeClusterHealth(row.ID, "error", err.Error(), time.Now())
+		return
+	}
+
+	base := cli.Host
+
+	// GET /api（失败即走异常分支）
+	if _, err := clusterHTTPGet(cli, base+"/api"); err != nil {
+		s.failHealthCheck(row.ID, base+"/api", err)
+		return
+	}
+
+	// GET /healthz：仅 body == "ok" 才置 ready；非 ok 且不报错 ⇒ 不写库（Java 同）。
+	// 精确比较（对齐原版 "ok".equals(resp)，不 trim）——带首尾空白的响应
+	// 在 Java 侧不会被判 ready，Go 旧实现 trim 后会误判，这里收紧。
+	body, err := clusterHTTPGet(cli, base+"/healthz")
+	if err != nil {
+		s.failHealthCheck(row.ID, base+"/healthz", err)
+		return
+	}
+	if body == "ok" {
+		s.writeClusterHealth(row.ID, "ready", "ok", time.Now())
+		// 对齐原版 ClusterHealthChecker.java:93-97：写 ready 后无条件
+		// evict KuboardMenu 缓存（CRD 自定义资源菜单只取 ready 集群
+		// ⇒ 不驱逐则集群恢复后其菜单要等全量同步才出现）。
+		evictKuboardMenuCache()
+		logx.Debug("检查集群健康状态 success", "cluster", row.ID)
+	}
+}
+
+// failHealthCheck 对应 Java catch(Throwable)：写 error + 异常 getMessage() 原样。
+//
+// 两类形态（Spring 真栈 + 双库 E2E 定形）：
+//   - 非 2xx（RestClientResponseException 家族）⇒
+//     "<code> <statusText> on GET request for \"<url>\": \"<body>\""，**不加** I/O 前缀；
+//   - 传输层 I/O（ResourceAccessException）⇒
+//     "I/O error on GET request for \"<url>\": <cause.getMessage()>"。
+func (s *Services) failHealthCheck(clusterID, requestURL string, err error) {
+	reason := javaExceptionMessage(requestURL, err)
+	s.writeClusterHealth(clusterID, "error", reason, time.Now())
+	logx.Debug("检查集群健康状态失败", "cluster", clusterID, "reason", reason)
+}
+
+// httpStatusError 非 2xx 响应（对应 Spring DefaultResponseErrorHandler
+// getErrorMessage 配方 —— 字节码常量池 + 双库 E2E 定形）：
+//
+//	"<code> <statusText> on GET request for \"<url>\": \"<body>\""
+//
+// body 为空 ⇒ ": [no body]"（无引号）；URL 去 query；body 原样包直双引号
+// （LogFormatUtils.formatValue(-1, true)：不截断、不转义）。
+type httpStatusError struct {
+	code int
+	url  string
+	body string
+}
+
+func (e *httpStatusError) Error() string {
+	// 配方分隔符逐字节对齐常量池：" on " + "GET" + " request" + " for \"" + url + "\"" + ": "
+	head := strconv.Itoa(e.code) + " " + http.StatusText(e.code) +
+		" on GET request for \"" + stripQuery(e.url) + "\": "
+	if e.body == "" {
+		return head + "[no body]"
+	}
+	return head + "\"" + e.body + "\""
+}
+
+// stripQuery 去掉 URL 的 query 部分（Spring 两个消息构造器都先 indexOf('?') 截断）。
+func stripQuery(u string) string {
+	if before, _, ok := strings.Cut(u, "?"); ok {
+		return before
+	}
+	return u
+}
+
+// javaExceptionMessage 复刻 Java 异常 getMessage() 的最终文案。
+func javaExceptionMessage(requestURL string, err error) string {
+	if st, ok := errors.AsType[*httpStatusError](err); ok {
+		return st.Error()
+	}
+	return fmt.Sprintf("I/O error on GET request for %q: %s", stripQuery(requestURL), causeMessage(err))
+}
+
+// causeMessage 复刻 Java cause.getMessage()（探针实测定形；Java getMessage()==null
+// 时字符串拼接产出**字面 "null"**）：
+//   - 熔断 fast-fail（CircuitOpenError）⇒ 原文案 passthrough；
+//   - TLS 对明文端口（SSLException）⇒ "Unrecognized SSL message, plaintext connection?"；
+//   - DNS 失败（ConnectException，getMessage()==null）⇒ 字面 "null"；
+//   - connect 超时（HttpConnectTimeoutException）⇒ "HTTP connect timed out"；
+//   - 读超时（SocketTimeoutException）⇒ "Read timed out"；
+//   - connect 级失败（拒绝/网络不可达，ConnectException）⇒ 字面 "null"；
+//   - 其余取传输层内层错误文本。
+//
+// Go 错误链形状已实测钉死（/tmp/GoErrChainProbe）：黑洞 dial 超时是
+// *http.timeoutError + context.DeadlineExceeded（链里**没有** net.OpError），
+// 故超时判定不能只看 net.OpError{Op:"dial"}。
+func causeMessage(err error) string {
+	if ce, ok := errors.AsType[*cluster.CircuitOpenError](err); ok {
+		return ce.Error()
+	}
+	// TLS 握手碰到明文端口：Go 两种实测形态（RecordHeaderError /
+	// "http: server gave HTTP response to HTTPS client"）都映射 Java SSLException 文案
+	if _, ok := errors.AsType[tls.RecordHeaderError](err); ok {
+		return "Unrecognized SSL message, plaintext connection?"
+	}
+	if strings.Contains(err.Error(), "http: server gave HTTP response to HTTPS client") {
+		return "Unrecognized SSL message, plaintext connection?"
+	}
+	inner := err
+	var ue *url.Error
+	if errors.As(err, &ue) && ue.Err != nil {
+		inner = ue.Err
+	}
+	// DNS 失败 ⇒ Java ConnectException.getMessage()==null ⇒ 字面 "null"
+	if _, ok := errors.AsType[*net.DNSError](inner); ok {
+		return "null"
+	}
+	// 超时
+	var ne net.Error
+	if errors.As(inner, &ne) && ne.Timeout() {
+		var oe *net.OpError
+		if errors.As(inner, &oe) && oe.Op == "dial" {
+			return "HTTP connect timed out"
+		}
+		if errors.Is(inner, context.DeadlineExceeded) {
+			// http.Client.Timeout（黑洞 dial 未完成或响应头挂起）——
+			// 健康检查场景以 connect 相位为主，对齐 Java HttpConnectTimeoutException
+			return "HTTP connect timed out"
+		}
+		return "Read timed out"
+	}
+	// connect 级失败（拒绝/网络不可达）⇒ 字面 "null"
+	var oe *net.OpError
+	if errors.As(inner, &oe) && oe.Op == "dial" {
+		return "null"
+	}
+	return inner.Error()
+}
+
+// clusterHTTPGet 发 GET 并读取响应体；非 2xx 视为错误（Java RestClient
+// retrieve() 对非 2xx 抛 RestClientResponseException）。
+func clusterHTTPGet(cli *cluster.Client, rawURL string) (string, error) {
+	req, err := http.NewRequest(http.MethodGet, rawURL, nil)
+	if err != nil {
+		return "", err
+	}
+	if cli.BearerToken != "" {
+		req.Header.Set("Authorization", "Bearer "+cli.BearerToken)
+	}
+	resp, err := cli.HTTP.Do(req)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return "", err
+	}
+	if resp.StatusCode < 200 || resp.StatusCode > 299 {
+		// Java RestClient/RestTemplate 对非 2xx 抛 RestClientResponseException 子类，
+		// getMessage() 形态 "<code> <statusText> on GET request for \"<url>\": \"<body>\""
+		return "", &httpStatusError{code: resp.StatusCode, url: rawURL, body: string(body)}
+	}
+	return string(body), nil
+}
+
+// writeClusterHealth 写 kb_cluster 健康三列（status/reason/lastCheckTime）。
+func (s *Services) writeClusterHealth(clusterID, status, reason string, at time.Time) {
+	if err := s.DB.Model(&db.TableCluster{}).
+		Where("id = ?", clusterID).
+		Updates(map[string]any{
+			"cache_health_status":                 status,
+			"cache_health_status_reason":          reason,
+			"cache_health_status_last_check_time": at,
+		}).Error; err != nil {
+		logx.Error("写集群健康状态失败", "cluster", clusterID, "err", err)
+	}
+}

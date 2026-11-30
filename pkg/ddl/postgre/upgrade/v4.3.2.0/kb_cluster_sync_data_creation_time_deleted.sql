@@ -1,0 +1,31 @@
+-- 为 kb_cluster_sync_data_deleted 补回缺失的 k8s_creation_timestamp 索引（PostgreSQL/openGauss 侧）
+--
+-- 背景：upgrade/v4.1.0.2 给 kb_cluster_sync_data_deleted 建了 8 条索引，其中 5 条在
+-- PostgreSQL/openGauss 上**从未建成** —— 它们的名字与 install/1-create-tables.sql 建在**活表**
+-- kb_cluster_sync_data 上的索引完全同名，而 PG 的索引名在 schema 内全局唯一，
+-- 活表先建、先占名，第二个 CREATE 报 already exists 并被 DdlService 的「重复创建」分支吞成 trace。
+-- 与问题1（events_2 同名冲突）是同一类缺陷。
+-- MySQL/MariaDB 的索引名按表作用域，同名可共存，故那边 8 条齐全、本脚本无需 mysql 版本。
+--
+-- 为什么只补这一条（其余 4 条同名冲突的索引一律不补）：
+-- 把代码里所有触及 kb_cluster_sync_data_deleted 的查询逐条过了一遍：
+--   * cluster_id        —— fan-out 页面查询与 countByEw 走 idx_kb_cluster_sync_data_list_order_deleted
+--                          （cluster_id 为其首列）与 idx_kb_cluster_sync_data_events_2，无需单列索引；
+--   * k8s_uid/api_version/kind —— 没有任何查询按 k8s_uid 过滤 _deleted（该表只被 insert 与按 delete_time 清理）；
+--   * k8s_name          —— 没有任何查询按 k8s_name 过滤 _deleted，页面排序的 k8s_name 由 list_order_deleted 提供；
+--   * cluster_sync_task_id —— 没有任何查询按该列过滤 _deleted；
+--   * k8s_creation_timestamp —— **有**：ClusterCacheService.searchByEw 的非 fan-out 路径
+--                          （orderBy != "name"）排序键为 ORDER BY d.k8s_creation_timestamp DESC，
+--                          而 aliveType=dead 时该查询正是打在 _deleted 上。这条是真缺失、真需要。
+--
+-- 影响实测（_deleted 灌 5 万行 events，pageSize=20）：
+--   补索引前：Limit → Sort(top-N) → Nested Loop → Seq Scan（扫满 54,117 行）  31.7 ms
+--   补索引后：Limit → Nested Loop → Index Scan using ..._creation_time_deleted（无 Sort，读 20 行即止） 0.163 ms
+--   即约 194×。_deleted 表平时仅数千行，实际影响远小于问题1，但确实是一条在线缺陷。
+--
+-- 命名沿用本仓库既有约定（idx_kb_cluster_sync_data_list_order_deleted /
+-- kb_cluster_sync_data_deleted_health_value_idx 的 _deleted 后缀），以避开 schema 内全局索引名冲突。
+-- PostgreSQL 原生支持 IF EXISTS，重复执行安全。
+
+CREATE INDEX IF NOT EXISTS idx_kb_cluster_sync_data_creation_time_deleted
+    ON kb_cluster_sync_data_deleted (k8s_creation_timestamp DESC);

@@ -1,0 +1,95 @@
+# ISSUE-074/075/077/078 验证矩阵（2026-11-29，双侧活体对打）
+
+## 门禁命令
+
+    python3 tools/probe/probe_validation_matrix.py http://127.0.0.1:19080 docs/evidence/kb_v10_validation_matrix_orig.json
+    python3 tools/probe/probe_validation_matrix.py http://127.0.0.1:19090 docs/evidence/kb_v10_validation_matrix_mine.json
+    python3 tools/probe/probe_validation_matrix.py --compare docs/evidence/kb_v10_validation_matrix_orig.json docs/evidence/kb_v10_validation_matrix_mine.json
+
+## 比对结果
+
+CASE_TOTAL=81 CASE_MISMATCH=0
+
+## 逐案（== 表示两侧一致；ct 列是本案实际发出的 Content-Type）
+
+==   A_ROLE_01_empty                400 application/json                 {"type": "about:blank", "title": "Bad Request", "status": 400, "detail": "Invalid request content.", "instance": "/api/a
+==   A_ROLE_02_meta_empty           400 application/json                 {"type": "about:blank", "title": "Bad Request", "status": 400, "detail": "Invalid request content.", "instance": "/api/a
+==   A_ROLE_03_meta_null            400 application/json                 {"type": "about:blank", "title": "Bad Request", "status": 400, "detail": "Invalid request content.", "instance": "/api/a
+==   A_ROLE_04_spec_empty           400 application/json                 {"type": "about:blank", "title": "Bad Request", "status": 400, "detail": "Invalid request content.", "instance": "/api/a
+==   A_ROLE_05_spec_desc            400 application/json                 {"type": "about:blank", "title": "Bad Request", "status": 400, "detail": "Invalid request content.", "instance": "/api/a
+==   A_ROLE_06_spec_ok              200 application/json                 {"code": 200, "data": "<uid>", "timestamp": "<ts>"}
+==   A_ROLE_07_full                 200 application/json                 {"code": 200, "data": "<uid>", "timestamp": "<ts>"}
+==   A_ROLE_08_status_null          400 application/json                 {"type": "about:blank", "title": "Bad Request", "status": 400, "detail": "Invalid request content.", "instance": "/api/a
+==   A_ROLE_09_name_null            500 application/json                 {"message": "<token>", "code": 500, "timestamp": "<ts>"}
+==   A_ROLE_10_update               400 application/json                 {"message": "请求路径中的 uid 与请求报文体中的 .metadata.uid 字段不匹配", "code": 400, "timestamp": "<ts>"}
+==   A_ROLE_11_update_rename        200 application/json                 {"code": 200, "data": "<uid>", "timestamp": "<ts>"}
+==   A_ROLE_12_get_after_rename     200 absent                           {"code": 200, "data": {"metadata": {"name": "<TAG>-role-07", "uid": "<uid>", "resourceVersion": 1, "createTime": "<ts>",
+==   A_GROUP_01_empty               500 application/json                 {"message": "<token>", "code": 500, "timestamp": "<ts>"}
+==   A_GROUP_02_meta_empty          500 application/json                 {"message": "<token>", "code": 500, "timestamp": "<ts>"}
+==   A_GROUP_03_meta_null           400 application/json                 {"type": "about:blank", "title": "Bad Request", "status": 400, "detail": "Invalid request content.", "instance": "/api/a
+==   A_GROUP_04_meta_name           500 application/json                 {"message": "<token>", "code": 500, "timestamp": "<ts>"}
+==   A_GROUP_05_spec_desc           200 application/json                 {"code": 200, "data": "<uid>", "timestamp": "<ts>"}
+==   A_GROUP_06_spec_null           400 application/json                 {"type": "about:blank", "title": "Bad Request", "status": 400, "detail": "Invalid request content.", "instance": "/api/a
+==   A_GROUP_07_status_null         400 application/json                 {"type": "about:blank", "title": "Bad Request", "status": 400, "detail": "Invalid request content.", "instance": "/api/a
+==   A_GROUP_08_update              400 application/json                 {"message": "请求路径中的 uid 与请求报文体中的 .metadata.uid 字段不匹配", "code": 400, "timestamp": "<ts>"}
+==   A_GROUP_09_update_rename       500 application/json                 {"message": "有可能是其他人更新了此对象，或者对象已被删除，请刷新页面后，基于最新的数据进行更新。", "code": 500, "timestamp": "<ts>"}
+==   A_GROUP_10_get_after_rename    404 absent                           {"message": "auth.kuboard.cn/v4/Group/missing is not found.", "code": 404, "timestamp": "<ts>"}
+==   A_USER_01_empty                400 application/json                 {"type": "about:blank", "title": "Bad Request", "status": 400, "detail": "Invalid request content.", "instance": "/api/a
+==   A_USER_02_meta_empty           400 application/json                 {"type": "about:blank", "title": "Bad Request", "status": 400, "detail": "Invalid request content.", "instance": "/api/a
+==   A_USER_03_meta_null            400 application/json                 {"type": "about:blank", "title": "Bad Request", "status": 400, "detail": "Invalid request content.", "instance": "/api/a
+==   A_USER_04_spec_empty           400 application/json                 {"type": "about:blank", "title": "Bad Request", "status": 400, "detail": "Invalid request content.", "instance": "/api/a
+==   A_USER_05_full                 200 application/json                 {"code": 200, "data": "<uid>", "timestamp": "<ts>"}
+==   A_USER_06_no_name              200 application/json                 {"code": 200, "data": "<uid>", "timestamp": "<ts>"}
+==   A_USER_07_name_null            200 application/json                 {"code": 200, "data": "<uid>", "timestamp": "<ts>"}
+==   A_USER_08_email_number         200 application/json                 {"code": 200, "data": "<uid>", "timestamp": "<ts>"}
+==   A_ROLE_13_name_number          200 application/json                 {"code": 200, "data": "<uid>", "timestamp": "<ts>"}
+==   A_ROLE_14_dup_name             409 application/json                 {"message": "RoleEntity <TAG>-role-07 AlreadyExist", "code": 409, "timestamp": "<ts>"}
+==   A_GROUP_09_dup_name            500 application/json                 {"message": "<token>", "code": 500, "timestamp": "<ts>"}
+==   A_USER_09_dup_name             409 application/json                 {"message": "UserEntityAlreadyExist", "code": 409, "timestamp": "<ts>"}
+==   A_UKS_01_empty                 400 application/json                 {"type": "about:blank", "title": "Bad Request", "status": 400, "detail": "Invalid request content.", "instance": "/api/l
+==   A_UKS_02_meta_empty            400 application/json                 {"type": "about:blank", "title": "Bad Request", "status": 400, "detail": "Invalid request content.", "instance": "/api/l
+==   A_UKS_03_meta_name             400 application/json                 {"type": "about:blank", "title": "Bad Request", "status": 400, "detail": "Invalid request content.", "instance": "/api/l
+==   L_LOGIN_01_no_ct_no_body       500 absent                           {"timestamp": "<ts>", "status": 500, "error": "Internal Server Error", "path": "/api/login.kuboard.cn/v4/login"}
+==   L_LOGIN_02_empty_ct_no_body    400                                  {"type": "about:blank", "title": "Bad Request", "status": 400, "detail": "Failed to read request", "instance": "/api/log
+==   L_LOGIN_03_no_ct_body          415 absent                           {"type": "about:blank", "title": "Unsupported Media Type", "status": 415, "detail": "Content-Type 'application/octet-str
+==   L_LOGIN_04_empty_ct_body       415                                  {"type": "about:blank", "title": "Unsupported Media Type", "status": 415, "detail": "Content-Type 'application/octet-str
+==   L_LOGIN_05_text_ct_body        415 text/plain                       {"type": "about:blank", "title": "Unsupported Media Type", "status": 415, "detail": "Content-Type 'text/plain;charset=UT
+==   L_LOGIN_06_form_ct_body        415 application/x-www-form-urlencoded {"type": "about:blank", "title": "Unsupported Media Type", "status": 415, "detail": "Content-Type 'application/x-www-for
+==   L_LOGIN_07_json_body           200 application/json                 {"code": 200, "data": {"accessToken": "<token>", "tokenId": "<tokenid>", "mfaRecoveryCodesRemaining": 0}, "timestamp": "
+==   T_ROLE_CT_unparsable_word      415 empty                            {"type": "about:blank", "title": "Unsupported Media Type", "status": 415, "detail": "Could not parse Content-Type.", "in
+==   T_ROLE_CT_unparsable_text      415 text                             {"type": "about:blank", "title": "Unsupported Media Type", "status": 415, "detail": "Could not parse Content-Type.", "in
+==   T_ROLE_CT_parsable_custom      415 foo/bar                          {"type": "about:blank", "title": "Unsupported Media Type", "status": 415, "detail": "Content-Type 'foo/bar;charset=UTF-8
+==   T_ROLE_CT_json_upper           200 APPLICATION/JSON                 {"code": 200, "data": "<uid>", "timestamp": "<ts>"}
+==   T_ROLE_CT_json_space_param     200 application/json; charset=utf-8  {"code": 200, "data": "<uid>", "timestamp": "<ts>"}
+==   T_ROLE_CT_vnd_json_param       200 application/vnd.api+json;charset=utf-8 {"code": 200, "data": "<uid>", "timestamp": "<ts>"}
+==   T_ROLE_CT_json_bad_param       200 application/json;;               {"code": 200, "data": "<uid>", "timestamp": "<ts>"}
+==   T_ROLE_CT_param_no_eq          200 application/json;foo             {"code": 200, "data": "<uid>", "timestamp": "<ts>"}
+==   T_ROLE_CT_param_no_value       200 application/json;charset         {"code": 200, "data": "<uid>", "timestamp": "<ts>"}
+==   T_ROLE_CT_empty_subtype        415 application/                     {"type": "about:blank", "title": "Unsupported Media Type", "status": 415, "detail": "Could not parse Content-Type.", "in
+==   T_ROLE_CT_empty_type           415 /json                            {"type": "about:blank", "title": "Unsupported Media Type", "status": 415, "detail": "Could not parse Content-Type.", "in
+==   T_ROLE_CT_trailing_space       200 application/json                 {"code": 200, "data": "<uid>", "timestamp": "<ts>"}
+==   T_ROLE_CT_slash_only           415 /                                {"type": "about:blank", "title": "Unsupported Media Type", "status": 415, "detail": "Could not parse Content-Type.", "in
+==   C_full_absent                  415 absent                           {"type": "about:blank", "title": "Unsupported Media Type", "status": 415, "detail": "Content-Type 'application/octet-str
+==   C_full_empty                   415                                  {"type": "about:blank", "title": "Unsupported Media Type", "status": 415, "detail": "Content-Type 'application/octet-str
+==   C_full_json                    400 application/json                 {"type": "about:blank", "title": "Bad Request", "status": 400, "detail": "Failed to read request", "instance": "/api/cd.
+==   C_full_json_charset            400 application/json;charset=UTF-8   {"type": "about:blank", "title": "Bad Request", "status": 400, "detail": "Failed to read request", "instance": "/api/cd.
+==   C_full_vnd_json                400 application/vnd.kuboard+json     {"type": "about:blank", "title": "Bad Request", "status": 400, "detail": "Failed to read request", "instance": "/api/cd.
+==   C_full_text                    415 text/plain                       {"type": "about:blank", "title": "Unsupported Media Type", "status": 415, "detail": "Content-Type 'text/plain;charset=UT
+==   C_full_form                    415 application/x-www-form-urlencoded {"type": "about:blank", "title": "Unsupported Media Type", "status": 415, "detail": "Content-Type 'application/x-www-for
+==   C_full_octet                   415 application/octet-stream         {"type": "about:blank", "title": "Unsupported Media Type", "status": 415, "detail": "Content-Type 'application/octet-str
+==   C_missing_absent               500 absent                           {"timestamp": "<ts>", "status": 500, "error": "Internal Server Error", "path": "/api/cd.kuboard.cn/v4/update-image-tag"}
+==   C_missing_empty                415                                  {"type": "about:blank", "title": "Unsupported Media Type", "status": 415, "detail": "Content-Type 'application/octet-str
+==   C_missing_json                 500 application/json                 {"timestamp": "<ts>", "status": 500, "error": "Internal Server Error", "path": "/api/cd.kuboard.cn/v4/update-image-tag"}
+==   C_missing_json_charset         500 application/json;charset=UTF-8   {"timestamp": "<ts>", "status": 500, "error": "Internal Server Error", "path": "/api/cd.kuboard.cn/v4/update-image-tag"}
+==   C_missing_vnd_json             500 application/vnd.kuboard+json     {"timestamp": "<ts>", "status": 500, "error": "Internal Server Error", "path": "/api/cd.kuboard.cn/v4/update-image-tag"}
+==   C_missing_text                 500 text/plain                       {"timestamp": "<ts>", "status": 500, "error": "Internal Server Error", "path": "/api/cd.kuboard.cn/v4/update-image-tag"}
+==   C_missing_form                 415 application/x-www-form-urlencoded {"type": "about:blank", "title": "Unsupported Media Type", "status": 415, "detail": "Content-Type 'application/x-www-for
+==   C_missing_octet                415 application/octet-stream         {"type": "about:blank", "title": "Unsupported Media Type", "status": 415, "detail": "Content-Type 'application/octet-str
+==   C_notjson_absent               500 absent                           {"timestamp": "<ts>", "status": 500, "error": "Internal Server Error", "path": "/api/cd.kuboard.cn/v4/update-image-tag"}
+==   C_notjson_empty                415                                  {"type": "about:blank", "title": "Unsupported Media Type", "status": 415, "detail": "Content-Type 'application/octet-str
+==   C_notjson_json                 500 application/json                 {"timestamp": "<ts>", "status": 500, "error": "Internal Server Error", "path": "/api/cd.kuboard.cn/v4/update-image-tag"}
+==   C_notjson_json_charset         500 application/json;charset=UTF-8   {"timestamp": "<ts>", "status": 500, "error": "Internal Server Error", "path": "/api/cd.kuboard.cn/v4/update-image-tag"}
+==   C_notjson_vnd_json             500 application/vnd.kuboard+json     {"timestamp": "<ts>", "status": 500, "error": "Internal Server Error", "path": "/api/cd.kuboard.cn/v4/update-image-tag"}
+==   C_notjson_text                 500 text/plain                       {"timestamp": "<ts>", "status": 500, "error": "Internal Server Error", "path": "/api/cd.kuboard.cn/v4/update-image-tag"}
+==   C_notjson_form                 415 application/x-www-form-urlencoded {"type": "about:blank", "title": "Unsupported Media Type", "status": 415, "detail": "Content-Type 'application/x-www-for
+==   C_notjson_octet                415 application/octet-stream         {"type": "about:blank", "title": "Unsupported Media Type", "status": 415, "detail": "Content-Type 'application/octet-str

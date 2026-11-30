@@ -1,0 +1,1178 @@
+package service
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/oekit/logx"
+
+	"gorm.io/gorm"
+
+	"github.com/oekit/concurrency/async"
+	"github.com/oekit/concurrency/retry"
+
+	"github.com/kuboard/kubuddy/model/kubuddy/model"
+
+	"github.com/kuboard/kubuddy/pkg/cluster"
+	"github.com/kuboard/kubuddy/pkg/db"
+)
+
+// 集群缓存全量同步 —— 对齐原版 cn.kuboard.cluster.task.SyncTaskFullSyncResource。
+//
+// 原版语义（实测 + 源码）：
+//  1. 导入集群后 import_status = 'importing'；
+//  2. 后台跑**每种缓存资源**的全量同步任务
+//     （kb_cluster_sync_task 一行一种资源：cluster_id + api_version + resource_name）：
+//     从 apiserver 分页 list（limit=500，最多 200 页），把对象写进 kb_cluster_sync_data；
+//  3. 同步成功后 ⇒ 集群 import_status = 'success'
+//     （SyncTaskFullSyncResource:232 updateClusterImportStatus(success)）。
+//
+// ⚠️ 复刻原先只建任务行、**从不执行** ⇒ import_status 永远停在 'importing'，
+//
+//	而缓存查询按 import_status='success' 过滤 ⇒ K8s 页面永远空。
+//
+// mcpSyncTaskManagerVersion 是原版的「同步任务管理器」伪资源版本号
+// （原版用 apiSyncTaskManger 标记它不对其做增量同步）。
+const mcpSyncTaskManagerVersion = "apiSyncTaskManger"
+
+const (
+	// clusterSyncInterval 全量同步轮询间隔。
+	clusterSyncInterval = 20 * time.Second
+	// clusterSyncPageLimit 单页拉取条数（对齐原版 FULL_SYNC_PAGE_LIMIT=500）。
+	clusterSyncPageLimit = 500
+	// clusterSyncMaxPages 最多翻页数（对齐原版 FULL_SYNC_MAX_PAGES=200）。
+	clusterSyncMaxPages = 200
+)
+
+// StartClusterSyncWorker 启动集群缓存同步 worker。
+func (s *Services) StartClusterSyncWorker() {
+	// goWorker：挂在 workerCtx 上并计入 workerWG（ISSUE-046 关停顺序）；
+	// panic 隔离由 goWorker 内部的 async.GoSafe 承担（与原 async.GoSafe 等价）。
+	s.goWorker(func(ctx context.Context) {
+		ticker := time.NewTicker(clusterSyncInterval)
+		defer ticker.Stop()
+		for {
+			// 调度 leader 才跑集群同步（对齐原版 SyncTaskScheduler 的
+			// SchedulerLeaderGate.isLeader() 前置判断）
+			if s.isLeader() {
+				s.syncPendingClusters()
+			}
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+			}
+		}
+	})
+}
+
+// clusterSyncIntervalDone 是「已就绪集群」的最小重同步间隔
+// （原版靠 watch 做增量；复刻用周期性全量重列代替）。
+const clusterSyncIntervalDone = 5 * time.Minute
+
+// lastClusterSync 记录每个集群上次全量同步的时间（进程内）。
+var lastClusterSync = struct {
+	sync.Mutex
+	at map[string]time.Time
+}{at: map[string]time.Time{}}
+
+// syncPendingClusters 跑全量同步：
+//
+//	· 导入未完成的集群：每轮都同步（尽快把 import_status 推进到 success）；
+//	· 已就绪的集群：每 5 分钟重同步一次（刷新缓存 + 维护 apiSyncTaskManger 计数）。
+func (s *Services) syncPendingClusters() {
+	// ⚠️ 只同步**缓存健康状态为 ready** 的集群
+	//    （对齐原版 ClusterSyncTaskMapper.selectSyncTaskToSchedule：
+	//      where cluster_id in (select id from kb_cluster where cache_health_status = 'ready')）
+	//    失联集群（health=error）不建同步任务、不产生 findings。
+	var rows []db.TableCluster
+	if err := s.DB.Where("deleted = ? AND cache_health_status = ?", 0, "ready").Find(&rows).Error; err != nil {
+		logx.Error("查询待同步集群失败", "err", err)
+		return
+	}
+	for i := range rows {
+		row := &rows[i]
+		isReady := row.ImportStatus != nil && *row.ImportStatus == "success"
+		if isReady && !s.clusterSyncDue(row.ID) {
+			continue
+		}
+		if err := s.fullSyncCluster(row); err != nil {
+			logx.Warn("集群全量同步失败", "cluster", row.ID, "err", err)
+			continue
+		}
+		lastClusterSync.Lock()
+		lastClusterSync.at[row.ID] = time.Now()
+		lastClusterSync.Unlock()
+	}
+}
+
+// clusterSyncDue 判断集群是否到了重同步时间。
+func (s *Services) clusterSyncDue(clusterID string) bool {
+	lastClusterSync.Lock()
+	defer lastClusterSync.Unlock()
+	last, ok := lastClusterSync.at[clusterID]
+	return !ok || time.Since(last) >= clusterSyncIntervalDone
+}
+
+// mcpSyncSentinelTime 返回原版的哨兵时刻 new Date(100000L)。
+//
+// 100000ms = 1970-01-01T00:01:40Z ⇒ 按 Asia/Shanghai 墙钟是 1970-01-01 08:01:40。
+func mcpSyncSentinelTime() time.Time {
+	return time.Date(1970, 1, 1, 8, 1, 40, 0, time.FixedZone("CST", 8*3600))
+}
+
+// mcpDiscoveredResource 是 apiserver 发现出的一个可缓存资源。
+type mcpDiscoveredResource struct {
+	APIGroup   string
+	APIVersion string
+	Resource   string
+	Kind       string
+}
+
+// mcpDiscoverCacheableResources 按 **apiserver 的发现顺序** 列出可缓存资源。
+//
+// 对齐原 SyncTaskFullSyncCacheKind.doFullSync：
+//
+//  1. GET /apis ⇒ group 列表（apiserver 按字母序返回）
+//  2. 末尾追加 core group（name=""、url=/api/v1）
+//  3. 逐 group GET 其 preferredVersion 的资源列表
+//  4. 只保留在缓存配置里的资源（shouldCacheApiResource != nocache）
+//
+// ⇒ 产出顺序 = 原版建任务顺序 ⇒ 任务行的 create_time 顺序一致，
+// 诊断接口里 syncTasks 数组的顺序也就一致。
+func mcpDiscoverCacheableResources(cli *cluster.Client, cfg map[string]string) []mcpDiscoveredResource {
+	out := make([]mcpDiscoveredResource, 0, len(cfg))
+	raw, err := mcpClusterGet(cli, "/apis")
+	if err != nil {
+		return out
+	}
+	var apis map[string]any
+	if err := json.Unmarshal(raw, &apis); err != nil {
+		return out
+	}
+	groupItems, _ := apis["groups"].([]any)
+	type apiGroup struct {
+		name         string
+		groupVersion string
+	}
+	groups := make([]apiGroup, 0, len(groupItems)+1)
+	for _, g := range groupItems {
+		gm, ok := g.(map[string]any)
+		if !ok {
+			continue
+		}
+		name, _ := gm["name"].(string)
+		pv, _ := gm["preferredVersion"].(map[string]any)
+		gv, _ := pv["groupVersion"].(string)
+		if gv == "" {
+			continue
+		}
+		groups = append(groups, apiGroup{name, gv})
+	}
+	// core group 追加在最后（对齐原 apiGroups.add(v1Group)）
+	groups = append(groups, apiGroup{"", "v1"})
+
+	for _, g := range groups {
+		url := "/apis/" + g.groupVersion
+		if g.name == "" {
+			url = "/api/v1"
+		}
+		body, err := mcpClusterGet(cli, url)
+		if err != nil {
+			continue
+		}
+		var res map[string]any
+		if err := json.Unmarshal(body, &res); err != nil {
+			continue
+		}
+		items, _ := res["resources"].([]any)
+		for _, it := range items {
+			im, ok := it.(map[string]any)
+			if !ok {
+				continue
+			}
+			name, _ := im["name"].(string)
+			kind, _ := im["kind"].(string)
+			if _, ok := cfg[g.name+"/"+name]; !ok {
+				continue // nocache ⇒ 不建任务
+			}
+			out = append(out, mcpDiscoveredResource{
+				APIGroup:   g.name,
+				APIVersion: g.groupVersion,
+				Resource:   name,
+				Kind:       kind,
+			})
+		}
+	}
+	return out
+}
+
+// cachedResourceMap 返回 "apiGroup/resource" → syncType 的缓存配置表。
+func (s *Services) cachedResourceMap() map[string]string {
+	out := make(map[string]string, len(cachedResourceList))
+	for _, cr := range cachedResourceList {
+		out[cr.APIGroup+"/"+cr.Resource] = cr.SyncType
+	}
+	return out
+}
+
+// fullSyncCluster 对单个集群做全量同步：按 apiserver 发现顺序建任务 → 逐种落库。
+func (s *Services) fullSyncCluster(row *db.TableCluster) error {
+	cli, err := cluster.BuildClient(row)
+	if err != nil {
+		return err
+	}
+
+	cfg := s.cachedResourceMap()
+	discovered := mcpDiscoverCacheableResources(cli, cfg)
+	if len(discovered) == 0 {
+		return errors.New("发现集群可缓存资源失败")
+	}
+
+	// 对齐原 deleteGeneratedTasksByClusterId：先删掉除 apiSyncTaskManger 外的任务行，
+	// 再按**发现顺序**重建 ⇒ create_time 顺序与原版一致。
+	_ = s.DB.Where("cluster_id = ? AND k8s_api_version <> ?", row.ID, mcpSyncTaskManagerVersion).
+		Delete(&db.TableClusterSyncTask{}).Error
+
+	syncSentinel := mcpSyncSentinelTime()
+	discoveredSet := map[string]bool{}
+	for _, d := range discovered {
+		key := d.APIGroup + "/" + d.Resource
+		discoveredSet[key] = true
+
+		// 1) 任务行（每种资源一行）
+		//
+		// ⚠️ now 必须**每种资源各自取一次**（ISSUE-058）：本循环是「建行 ⇒ 立刻
+		// 跑该资源」的串行结构，行上的 full_sync_start/end 就是原版
+		// SyncTaskFullSyncBase.lockFullSyncTask 在**该任务开跑时**写的锁时间戳。
+		// 早前把 now 提到循环外共享 ⇒ 整批 28 行拿到同一个毫秒级 start，
+		// duration 变成「批次开跑 → 该资源跑完」，排在后面的资源 duration 虚高
+		//（实测 1200~2200s）⇒ diagnostics 按原版判据（duration>300s）把它们
+		// 全部报成 full-sync-slow 虚警（原版同场景 0 条）。
+		now := time.Now()
+		taskID := mcpSyncTaskID(row.ID, d.APIVersion, d.Resource)
+		task := db.TableClusterSyncTask{
+			ID:              taskID,
+			ClusterID:       row.ID,
+			K8sAPIGroup:     d.APIGroup,
+			K8sAPIVersion:   d.APIVersion,
+			K8sKind:         d.Kind,
+			K8sResourceName: d.Resource,
+			// 对齐原 SyncTaskFullSyncBase.lockFullSyncTask：起跑即写
+			// status=processing、start/end 都置 now（end 在锁任务时就被覆盖成 now）。
+			// 枚举字面量是 created/processing/failed/success（不是 syncing）。
+			FullSyncStatus:    "processing",
+			FullSyncStartTime: &now,
+			FullSyncEndTime:   &now,
+			// 对齐原 SyncTaskFullSyncBase:79-80：全量同步时把增量同步的起止时间
+			// 都写成哨兵 new Date(100000L) ⇒ 1970-01-01T08:01:40+08:00。
+			// polling 类资源永远不做增量同步 ⇒ 这两个字段一直是哨兵值。
+			IncrementalSyncStartTime: &syncSentinel,
+			IncrementalSyncEndTime:   &syncSentinel,
+		}
+		if err := s.DB.Create(&task).Error; err != nil {
+			return fmt.Errorf("创建同步任务失败: %w", err)
+		}
+
+		// 2) 拉取并落库（每种资源是**独立**任务：失败不影响其它资源）
+		cr := &model.CachedResourceConfig{
+			ApiGroup: d.APIGroup,
+			Resource: d.Resource,
+			SyncType: cfg[key],
+		}
+		count, resourceVersion, err := s.syncResourceItems(cli, row, task.ID, cr, d.APIVersion, d.Kind)
+		if err != nil {
+			// 对齐原 SyncTaskFullSyncBase.run 失败收尾：status=failed、end_time=now
+			//（object_count 在锁任务时已归 0 ⇒ 失败行的计数是 0）。
+			// 另外原版全量同步**开头先删光**该任务的缓存行
+			//（SyncTaskFullSyncResource.doFullSync:96-103 deleteSyncRowsLocked），
+			// 失败不补 ⇒ 失败终态是**数据洞**（cache-data-count 归 0）。
+			// 复刻成功路径走「upsert + 删未见」避开中空窗，但失败路径必须补删，
+			// 两边的失败终态才一致。
+			nowEnd := time.Now()
+			_ = s.DB.Where("cluster_id = ? AND k8s_api_group = ? AND k8s_resource_name = ?",
+				row.ID, cr.ApiGroup, cr.Resource).Delete(&db.TableClusterSyncData{}).Error
+			_ = s.DB.Model(&db.TableClusterSyncTask{}).Where("id = ?", task.ID).
+				Updates(map[string]any{"full_sync_status": "failed", "full_sync_end_time": nowEnd}).Error
+			// ⚠️ 对齐原 SyncTaskFullSyncResource:146 updateClusterImportStatus(failed)：
+			//    原版这行在 **HttpStatusCodeException** 分支内 ⇒ 只有
+			//    「apiserver 返回了错误状态码」才置 failed；
+			//    传输类失败（连接超时 / IO 错误 / 熔断 fast-fail / 反序列化失败）
+			//    走异常外抛 ⇒ import_status **不动**。
+			//    复刻原先对**任何**失败都置 failed ⇒ 链路一抖集群 import_status
+			//    变 failed ⇒ 集群被 import_status='success' 的过滤条件挡掉
+			//    （selectCluster / searchable-types / cluster-cache 查询）⇒
+			//    原版 success、复刻 failed，同一集群两套可见性。
+			if isApiserverStatusError(err) {
+				_ = s.DB.Model(&db.TableCluster{}).Where("id = ?", row.ID).
+					Updates(map[string]any{"import_status": "failed"}).Error
+			}
+			logx.Warn("资源全量同步失败", "cluster", row.ID, "resource", d.Resource, "err", err)
+			continue
+		}
+
+		end := time.Now()
+		_ = s.DB.Model(&db.TableClusterSyncTask{}).Where("id = ?", task.ID).Updates(map[string]any{
+			"full_sync_status":   "success",
+			"full_sync_end_time": end,
+			"object_count":       count,
+			// apiserver 的 resourceVersion（对齐原 SyncReport.getK8sResourceVersion）
+			"k8s_resource_version": resourceVersion,
+		}).Error
+
+		// 对齐原 SyncTaskFullSyncResource:224-231：CRDs 全量同步成功 ⇒ 清菜单缓存
+		if cr.ApiGroup == "apiextensions.k8s.io" && cr.Resource == "customresourcedefinitions" {
+			evictKuboardMenuCache()
+		}
+
+		// watch 类资源 ⇒ 启动增量同步循环
+		//（对齐原版：watch 类型的资源有 incremental_sync_status=processing、
+		//  incremental_sync_cycle_count 递增；polling 类型没有。）
+		if cr.SyncType == "watch" {
+			s.startIncrementalSync(row.ID, task.ID, cr)
+		}
+
+		// 3) 该资源的全量同步成功 ⇒ 集群 import_status = success
+		//    （对齐原版 SyncTaskFullSyncResource:232 updateClusterImportStatus(success)）
+		if err := s.DB.Model(&db.TableCluster{}).Where("id = ?", row.ID).
+			Updates(map[string]any{"import_status": "success"}).Error; err != nil {
+			return err
+		}
+	}
+
+	// 4) 配置里有、但集群不支持的 kind ⇒ 不建任务。
+	//    ⚠️ 缓存数据行**不删**：对齐原 SyncTaskFullSyncCacheKind——它只
+	//    deleteGeneratedTasksByClusterId（删任务行），数据行永远不动。
+	//    kind 重新被发现后，其 doFullSync「先删后插」/复刻的「删未见」
+	//    会顺带清掉旧孤儿行；若永远不回来，孤儿行也保留（与原版一致）。
+	//    早前这里连数据行一起删 ⇒ apiserver 发现偶发失败（隧道抖动）时
+	//    误删整类缓存 ⇒ cache-data-count 凭空清零，是与原版的真实语义差。
+	for _, cr := range cachedResourceList {
+		if discoveredSet[cr.APIGroup+"/"+cr.Resource] {
+			continue
+		}
+		_ = s.DB.Where("cluster_id = ? AND k8s_resource_name = ? AND k8s_api_group = ?",
+			row.ID, cr.Resource, cr.APIGroup).Delete(&db.TableClusterSyncTask{}).Error
+	}
+
+	// 5) 维护 apiSyncTaskManger 伪任务（对齐原版 SyncTaskFullSyncCacheKind）：
+	//    它记录「本集群缓存了多少种 kind」，object_count = 其它任务行数。
+	return s.refreshSyncTaskManager(row)
+}
+
+// refreshSyncTaskManager 更新 apiSyncTaskManger 伪任务（缓存 kind 数量）。
+func (s *Services) refreshSyncTaskManager(row *db.TableCluster) error {
+	var cnt int64
+	if err := s.DB.Model(&db.TableClusterSyncTask{}).
+		Where("cluster_id = ? AND k8s_api_version <> ?", row.ID, mcpSyncTaskManagerVersion).
+		Count(&cnt).Error; err != nil {
+		return err
+	}
+	now := time.Now()
+	task := db.TableClusterSyncTask{
+		ID:                       mcpSyncTaskID(row.ID, mcpSyncTaskManagerVersion, ""),
+		ClusterID:                row.ID,
+		K8sAPIGroup:              mcpSyncTaskManagerVersion,
+		K8sAPIVersion:            mcpSyncTaskManagerVersion,
+		K8sKind:                  mcpSyncTaskManagerVersion,
+		K8sResourceName:          "",
+		FullSyncStatus:           "success",
+		FullSyncStartTime:        &now,
+		FullSyncEndTime:          &now,
+		ObjectCount:              cnt,
+		IncrementalSyncStartTime: &now,
+		IncrementalSyncEndTime:   &now,
+	}
+	var existing db.TableClusterSyncTask
+	if err := s.DB.Where("cluster_id = ? AND k8s_api_version = ? AND k8s_resource_name = ?",
+		row.ID, mcpSyncTaskManagerVersion, "").First(&existing).Error; err == nil {
+		return s.DB.Model(&db.TableClusterSyncTask{}).Where("id = ?", existing.ID).Updates(map[string]any{
+			"full_sync_status":     "success",
+			"full_sync_start_time": now,
+			"full_sync_end_time":   now,
+			"object_count":         cnt,
+			// 原版的调度器即便跳过 apiSyncTaskManger 的增量同步，也会打时间戳
+			"incremental_sync_start_time": now,
+			"incremental_sync_end_time":   now,
+		}).Error
+	}
+	return s.DB.Create(&task).Error
+}
+
+// syncResourceItems 拉取一种资源的所有对象并写入 kb_cluster_sync_data。
+//
+// 返回写入条数与 apiserver 的 resourceVersion。
+func (s *Services) syncResourceItems(cli *cluster.Client, row *db.TableCluster, taskID string, cr *model.CachedResourceConfig, apiVersion, kind string) (int64, string, error) {
+	resource := cr.Resource
+	// ⚠️ 不要「先删后插」：全量同步要跑好几秒（分页拉 apiserver），
+	// 先删会让 kb_cluster_sync_data 在这个窗口里**整段为空** ⇒
+	// 前端 cluster-cache 页正好抓到空窗就渲染成「无数据」。
+	// ⇒ 改成「先 upsert 新对象、拉完再删没见过的旧行」（终态与替换语义一致）。
+	seenUIDs := map[string]bool{}
+
+	path := mcpResourceListPathByVersion(cr.ApiGroup, apiVersion, resource)
+	cont := ""
+	total := int64(0)
+	lastResourceVersion := ""
+	for range clusterSyncMaxPages {
+		q := fmt.Sprintf("?limit=%d", clusterSyncPageLimit)
+		if cont != "" {
+			q += "&continue=" + cont
+		}
+		raw, err := mcpClusterGet(cli, path+q)
+		if err != nil {
+			return total, lastResourceVersion, err
+		}
+		var list struct {
+			Metadata struct {
+				Continue        string `json:"continue"`
+				ResourceVersion string `json:"resourceVersion"`
+			} `json:"metadata"`
+			Items []json.RawMessage `json:"items"`
+		}
+		if err := json.Unmarshal(raw, &list); err != nil {
+			return total, lastResourceVersion, fmt.Errorf("解析列表失败: %w", err)
+		}
+		// 末页的 resourceVersion = 本次全量同步看到的 apiserver 位置
+		// （对齐原 SyncReport.getK8sResourceVersion ⇒ 写回任务行 k8s_resource_version）
+		if list.Metadata.ResourceVersion != "" {
+			lastResourceVersion = list.Metadata.ResourceVersion
+		}
+		for _, item := range list.Items {
+			// uid 由 saveSyncDataItem 内部唯一一次 Unmarshal 顺带返回
+			//（原为 save 内解析一次 + mcpItemUID 再解析一次）。
+			uid, err := s.saveSyncDataItem(row, taskID, resource, item, apiVersion, kind)
+			if err != nil {
+				return total, lastResourceVersion, err
+			}
+			if uid != "" {
+				seenUIDs[uid] = true
+			}
+			total++
+		}
+		cont = list.Metadata.Continue
+		if cont == "" {
+			break
+		}
+	}
+	// 拉完了 ⇒ 删掉这次没见到的旧对象（集群里已被删除的）
+	var stale []db.TableClusterSyncData
+	if err := s.DB.Where("cluster_id = ? AND k8s_api_group = ? AND k8s_resource_name = ?",
+		row.ID, cr.ApiGroup, resource).Find(&stale).Error; err == nil {
+		// 目标行集合与原逐行循环相同，合并为一条 IN 删除（同样忽略错误）
+		staleIDs := make([]string, 0)
+		for i := range stale {
+			if seenUIDs[stale[i].K8sUID] {
+				continue
+			}
+			staleIDs = append(staleIDs, stale[i].ID)
+		}
+		if len(staleIDs) > 0 {
+			_ = s.DB.Where("id IN ?", staleIDs).Delete(&db.TableClusterSyncData{}).Error
+		}
+	}
+	return total, lastResourceVersion, nil
+}
+
+// saveSyncDataItem 把一个 K8s 对象写入 kb_cluster_sync_data，返回对象 uid。
+// 解析失败 / 无 uid ⇒ ("", nil)——与原「静默跳过、不进 seen」语义一致。
+func (s *Services) saveSyncDataItem(row *db.TableCluster, taskID, resource string, item json.RawMessage, apiVersion, kind string) (string, error) {
+	var obj map[string]any
+	if err := json.Unmarshal(item, &obj); err != nil {
+		return "", nil
+	}
+	return s.saveSyncDataItemObj(item, obj, row, taskID, resource, apiVersion, kind)
+}
+
+// saveSyncDataItemObj 用已解析对象落库——增量轮要先取 uid 决定跳过/记 seen，
+// 传 obj 入参避免对同一 bytes 二次 Unmarshal（原增量轮每对象解析两遍）。
+// item 仅用于 mcpMarshalOrdered 失败时的原始字节回退（与原实现同源）。
+func (s *Services) saveSyncDataItemObj(item json.RawMessage, obj map[string]any, row *db.TableCluster, taskID, resource, apiVersion, kind string) (string, error) {
+	// apiserver 的 List **item 不含 apiVersion/kind**（只在 List 对象上），
+	// 原版用**任务元数据**补齐后再落库。复刻不补的话：
+	// ① 缓存行的 k8s_api_group 为空 ⇒ cluster-cache 按 apiGroup 过滤时
+	//    apps/networking 等组的资源**全部查不到**；② 内容 JSON 与原版不同形。
+	if kind != "" {
+		obj["kind"] = kind
+	}
+	if apiVersion != "" {
+		obj["apiVersion"] = apiVersion
+	}
+	meta, _ := obj["metadata"].(map[string]any)
+	if meta == nil {
+		return "", nil
+	}
+	uid, _ := meta["uid"].(string)
+	if uid == "" {
+		return "", nil
+	}
+	name, _ := meta["name"].(string)
+	ns, _ := meta["namespace"].(string)
+	rv, _ := meta["resourceVersion"].(string)
+	created, _ := meta["creationTimestamp"].(string)
+
+	ownerUIDs := mcpOwnerUIDs(meta)
+	// 内容 = 补齐 apiVersion/kind 后的对象（与原版同形）
+	contentBytes, err := mcpMarshalOrdered(obj, kind, apiVersion)
+	if err != nil {
+		contentBytes = item
+	}
+	content := string(contentBytes)
+
+	rec := db.TableClusterSyncData{
+		ID:                       mcpSyncDataID(row.ID, uid),
+		ClusterID:                row.ID,
+		ClusterSyncTaskID:        taskID,
+		K8sUID:                   uid,
+		K8sAPIGroup:              mcpAPIGroupOf(apiVersion),
+		K8sAPIVersion:            apiVersion,
+		K8sKind:                  kind,
+		K8sResourceName:          resource,
+		K8sNamespace:             mcpPtrIf(ns),
+		ClusterIDAndK8sNamespace: row.ID + "/" + ns,
+		K8sName:                  name,
+		K8sResourceVersion:       mcpPtrIf(rv),
+		K8sObjectContent:         mcpPtrIf(content),
+	}
+	// health_value：所有 kind 都算（对齐原 HealthValueCalculator）
+	health := mcpHealthValue(kind, obj)
+	rec.HealthValue = &health
+
+	// ownerReferences → owner_uid_1/2/3（最多 3 个，对齐原版）
+	if len(ownerUIDs) > 0 {
+		rec.K8sOwnerUID1 = mcpPtrIf(ownerUIDs[0])
+	}
+	if len(ownerUIDs) > 1 {
+		rec.K8sOwnerUID2 = mcpPtrIf(ownerUIDs[1])
+	}
+	if len(ownerUIDs) > 2 {
+		rec.K8sOwnerUID3 = mcpPtrIf(ownerUIDs[2])
+	}
+
+	// column_1/2/3 + 请求量：只对 events / CRD / pods 有值
+	//（对齐原 SyncTaskFullSyncResource.buildDataEntity 的分支）
+	switch {
+	case rec.K8sAPIGroup == "" && resource == "events":
+		// events 覆盖 owner_uid_1/2 为 involvedObject 的 uid / resourceVersion
+		rec.K8sOwnerUID1 = mcpPtrIf(mcpStringField(obj, "involvedObject.uid", ""))
+		rec.K8sOwnerUID2 = mcpPtrIf(mcpStringField(obj, "involvedObject.resourceVersion", ""))
+		rec.Column1 = mcpPtrIf(mcpStringField(obj, "type", ""))
+	case rec.K8sAPIGroup == "apiextensions.k8s.io" && resource == "customresourcedefinitions":
+		rec.Column1 = mcpPtrIf(mcpStringField(obj, "spec.scope", ""))
+		rec.Column2 = mcpPtrIf(mcpStoredVersionsJSON(obj))
+	case rec.K8sAPIGroup == "" && resource == "pods":
+		rec.Column1 = mcpPtrIf(mcpStringField(obj, "spec.nodeName", ""))
+		rec.Column2 = mcpPtrIf(mcpStringField(obj, "status.podIP", ""))
+		rec.Column3 = mcpPtrIf(mcpPodStatus(obj))
+		if cpu, mem, ok := mcpPodRequest(obj); ok {
+			rec.RequestCPUMilli = &cpu
+			rec.RequestMemoryByte = &mem
+		}
+	}
+
+	if created != "" {
+		if t, err := time.Parse(time.RFC3339, created); err == nil {
+			rec.K8sCreationTimestamp = &t
+		}
+	}
+
+	// ⚠️ 全量同步与增量同步可能**并发写同一行**（同一 uid）⇒ 「先查后插」会撞主键。
+	// 原版用 REPLACE INTO（幂等）⇒ 这里改成 ON DUPLICATE KEY UPDATE（按主键 upsert）。
+	// 主键 = clusterId/uid（与原版 id 格式一致）⇒ 天然按对象去重。
+	var old db.TableClusterSyncData
+	if err := s.DB.Where("k8s_uid = ?", uid).First(&old).Error; err == nil {
+		rec.ID = old.ID
+		return uid, s.DB.Model(&db.TableClusterSyncData{}).Where("id = ?", old.ID).
+			Updates(map[string]any{
+				"cluster_id":                   rec.ClusterID,
+				"cluster_sync_task_id":         rec.ClusterSyncTaskID,
+				"k8s_api_group":                rec.K8sAPIGroup,
+				"k8s_api_version":              rec.K8sAPIVersion,
+				"k8s_kind":                     rec.K8sKind,
+				"k8s_resource_name":            rec.K8sResourceName,
+				"k8s_namespace":                rec.K8sNamespace,
+				"cluster_id_and_k8s_namespace": rec.ClusterIDAndK8sNamespace,
+				"k8s_name":                     rec.K8sName,
+				"k8s_resource_version":         rec.K8sResourceVersion,
+				"k8s_owner_uid_1":              rec.K8sOwnerUID1,
+				"k8s_owner_uid_2":              rec.K8sOwnerUID2,
+				"k8s_owner_uid_3":              rec.K8sOwnerUID3,
+				"k8s_object_content":           rec.K8sObjectContent,
+				"k8s_creation_timestamp":       rec.K8sCreationTimestamp,
+				"column_1":                     rec.Column1,
+				"column_2":                     rec.Column2,
+				"column_3":                     rec.Column3,
+				"health_value":                 rec.HealthValue,
+				"request_cpu_milli":            rec.RequestCPUMilli,
+				"request_memory_byte":          rec.RequestMemoryByte,
+			}).Error
+	}
+	// 主键冲突（并发写同一对象）⇒ 幂等 upsert，不当作失败。
+	// openGauss 方言走 MERGE（syncDataWriteByDialect 分发，对齐原版 merge 分支）。
+	return uid, s.syncDataWriteByDialect(&rec)
+}
+
+// incrementalSyncInterval 增量同步轮询间隔。
+//
+// 原版用 watch 长连接；复刻用**周期性 list + 按 resourceVersion 增量比对**
+// （语义等价：缓存始终与集群一致，且任务行的
+//
+//	incremental_sync_status / incremental_sync_cycle_count 与原版同形）。
+const incrementalSyncInterval = 15 * time.Second
+
+// runningIncremental 记录已在跑的增量同步（cluster + resource）。
+var runningIncremental = struct {
+	sync.Mutex
+	keys map[string]bool
+}{keys: map[string]bool{}}
+
+// scheduleTemporarySync 对齐原版 SyncTaskScheduler.scheduleTemporarySyncTask：
+// 写操作（POST/PUT/PATCH/DELETE）成功后**立即**补一次增量同步，
+// 让集群缓存马上反映这次写入，而不是等下一轮轮询。
+//
+// 原版口径（三条，缺一不可）：
+//  1. 只有 **polling** 类缓存资源才触发（watch 类靠长连接实时更新，不需要）；
+//  2. 该 (cluster, apiGroup, resource) 必须**已有同步任务行**，没有则不触发；
+//  3. 触发的是**一次**增量同步，不是常驻循环。
+//
+// 异步执行：不能阻塞代理请求（原版跑在独立线程池里）。
+// 集群/缓存不可用时静默跳过（不 panic、不影响请求本身）。
+func (s *Services) scheduleTemporarySync(clusterID, apiGroup, resource string) {
+	if clusterID == "" || resource == "" {
+		return
+	}
+	cr := s.cachedResourceConfig(apiGroup, resource)
+	if cr == nil || cr.SyncType != "polling" {
+		return
+	}
+	var task db.TableClusterSyncTask
+	if err := s.DB.Where("cluster_id = ? AND k8s_api_group = ? AND k8s_resource_name = ?",
+		clusterID, apiGroup, resource).First(&task).Error; err != nil {
+		// 没有同步任务 ⇒ 原版 log.debug("没有同步任务") 后直接返回
+		return
+	}
+	taskID := task.ID
+	// async.GoSafe：同步 goroutine 内 panic 不带崩进程
+	async.GoSafe(func() {
+		s.incrementalSyncOnce(clusterID, taskID, cr)
+	})
+}
+
+// cachedResourceConfig 按 (apiGroup, resource) 找缓存资源配置（找不到返回 nil）。
+//
+// 对齐原版 SystemConfig.clusteSyncCacheResourceConfigByName。
+func (s *Services) cachedResourceConfig(apiGroup, resource string) *model.CachedResourceConfig {
+	for _, cr := range s.cachedResources() {
+		if cr.ApiGroup == apiGroup && cr.Resource == resource {
+			return cr
+		}
+	}
+	return nil
+}
+
+// startIncrementalSync 启动某集群某资源的增量同步循环（幂等）。
+func (s *Services) startIncrementalSync(clusterID, taskID string, cr *model.CachedResourceConfig) {
+	key := clusterID + "/" + cr.Resource
+	runningIncremental.Lock()
+	if runningIncremental.keys[key] {
+		runningIncremental.Unlock()
+		return
+	}
+	runningIncremental.keys[key] = true
+	runningIncremental.Unlock()
+
+	// async.GoSafe：常驻增量 goroutine 内 panic 不带崩进程（原为裸 go func）。
+	// 集群被删除时 goroutine 自行退出并摘除 key（修复：原为 keys 只增不删的空转泄漏）。
+	async.GoSafe(func() {
+		ticker := time.NewTicker(incrementalSyncInterval)
+		defer func() {
+			ticker.Stop()
+			runningIncremental.Lock()
+			delete(runningIncremental.keys, key)
+			runningIncremental.Unlock()
+		}()
+		for range ticker.C {
+			var exists int64
+			if err := s.DB.Model(&db.TableCluster{}).Where("id = ?", clusterID).Count(&exists).Error; err != nil || exists == 0 {
+				// 集群行不存在 ⇒ 集群已删除 ⇒ 退出本轮（defer 摘除 key）
+				return
+			}
+			s.incrementalSyncOnce(clusterID, taskID, cr)
+		}
+	})
+}
+
+// incrementalSyncOnce 跑一轮增量同步：list → upsert 变化项 → 删除消失项 → 计数 +1。
+func (s *Services) incrementalSyncOnce(clusterID, taskID string, cr *model.CachedResourceConfig) {
+	var row db.TableCluster
+	if err := s.DB.Where("id = ?", clusterID).First(&row).Error; err != nil {
+		return
+	}
+	cli, err := cluster.BuildClient(&row)
+	if err != nil {
+		return
+	}
+	// apiVersion / kind 以**任务行**为准（来自 apiserver 发现结果）
+	apiVersion, kind := mcpResourceAPIVersionKind(cr.ApiGroup, cr.Resource)
+	var taskRow db.TableClusterSyncTask
+	if err := s.DB.Where("id = ?", taskID).First(&taskRow).Error; err == nil {
+		if taskRow.K8sAPIVersion != "" {
+			apiVersion = taskRow.K8sAPIVersion
+		}
+		if taskRow.K8sKind != "" {
+			kind = taskRow.K8sKind
+		}
+	}
+	path := mcpResourceListPathByVersion(cr.ApiGroup, apiVersion, cr.Resource)
+	// rv 快照（写放大消除）：一次查询取本资源现存行的 uid→resourceVersion。
+	// rv 相等 ⇒ 对象字节未变 ⇒ 全部派生列由同一输入经同一代码生成必然同值
+	// ⇒ 跳过逐对象「First + Updates」；5min 全量同步仍全量重写，派生逻辑
+	// 升级的过期窗口 ≤5min。快照查询失败 ⇒ 空表 ⇒ 全部按变更写（= 原行为）。
+	var snapRows []db.TableClusterSyncData
+	_ = s.DB.Model(&db.TableClusterSyncData{}).
+		Select("k8s_uid, k8s_resource_version").
+		Where("cluster_id = ? AND k8s_api_group = ? AND k8s_resource_name = ?",
+			clusterID, cr.ApiGroup, cr.Resource).
+		Find(&snapRows).Error
+	existingRV := make(map[string]string, len(snapRows))
+	for i := range snapRows {
+		if snapRows[i].K8sResourceVersion != nil {
+			existingRV[snapRows[i].K8sUID] = *snapRows[i].K8sResourceVersion
+		}
+	}
+	// 必须翻完全部页再删旧对象：早前单发 ?limit=500 不跟 continue ⇒
+	// 超过一页的资源会把第二页起的对象全当「消失」删掉（大集群必炸）。
+	seen := map[string]bool{}
+	lastResourceVersion := ""
+	cont := ""
+	gotPage := false
+	for range clusterSyncMaxPages {
+		q := fmt.Sprintf("?limit=%d", clusterSyncPageLimit)
+		if cont != "" {
+			q += "&continue=" + cont
+		}
+		raw, err := mcpClusterGet(cli, path+q)
+		if err != nil {
+			if !gotPage {
+				return
+			}
+			break
+		}
+		var list struct {
+			Metadata struct {
+				Continue        string `json:"continue"`
+				ResourceVersion string `json:"resourceVersion"`
+			} `json:"metadata"`
+			Items []json.RawMessage `json:"items"`
+		}
+		if err := json.Unmarshal(raw, &list); err != nil {
+			if !gotPage {
+				return
+			}
+			break
+		}
+		gotPage = true
+		if list.Metadata.ResourceVersion != "" {
+			lastResourceVersion = list.Metadata.ResourceVersion
+		}
+		for _, item := range list.Items {
+			var obj map[string]any
+			if err := json.Unmarshal(item, &obj); err != nil {
+				continue
+			}
+			meta, _ := obj["metadata"].(map[string]any)
+			if meta == nil {
+				continue
+			}
+			uid, _ := meta["uid"].(string)
+			if uid == "" {
+				continue
+			}
+			seen[uid] = true
+			// rv 相等且非空 ⇒ 行内容与现写入结果逐列相同，跳过写入
+			//（rv 为空的退化情形不跳，保持原「每次都写」行为）。
+			if rv, _ := meta["resourceVersion"].(string); rv != "" {
+				if prev, ok := existingRV[uid]; ok && prev == rv {
+					continue
+				}
+			}
+			// M7：变更对象广播 MCP 资源变更（对齐原版
+			// SyncTaskIncrementalSyncResource:541-547 的 uri 构造：
+			// k8s://<clusterName>/<namespace>/<Kind>/<name>）。
+			// 类型按 rv 快照推断 ADDED/MODIFIED——轮询架构没有 watch 事件流，
+			// 这是单进程近似（原版从 watch 事件取类型），有意偏离记档。
+			ns, _ := meta["namespace"].(string)
+			name, _ := meta["name"].(string)
+			evType := "MODIFIED"
+			if _, ok := existingRV[uid]; !ok {
+				evType = "ADDED"
+			}
+			McpBroadcastResourceChange("k8s://"+row.Name+"/"+ns+"/"+kind+"/"+name, evType, item)
+
+			// 传已解析 obj：save 内不再二次 Unmarshal（原每对象解析两遍）
+			_, _ = s.saveSyncDataItemObj(item, obj, &row, taskID, cr.Resource, apiVersion, kind)
+		}
+		cont = list.Metadata.Continue
+		if cont == "" {
+			break
+		}
+	}
+	if !gotPage {
+		return
+	}
+
+	// 消失的对象 ⇒ 删除缓存行（对齐 watch 的 DELETED 事件）
+	var old []db.TableClusterSyncData
+	if err := s.DB.Where("cluster_id = ? AND k8s_resource_name = ? AND k8s_api_group = ?",
+		clusterID, cr.Resource, cr.ApiGroup).Find(&old).Error; err == nil {
+		for i := range old {
+			if !seen[old[i].K8sUID] {
+				_ = s.DB.Where("id = ?", old[i].ID).Delete(&db.TableClusterSyncData{}).Error
+				// M7：消失对象按原版 watch DELETED 广播（ns/kind 取行内字段，
+				// object 用行内缓存的最后对象字节；非法 JSON 由广播侧丢 object）。
+				ns := ""
+				if old[i].K8sNamespace != nil {
+					ns = *old[i].K8sNamespace
+				}
+				var obj json.RawMessage
+				if old[i].K8sObjectContent != nil {
+					obj = json.RawMessage(*old[i].K8sObjectContent)
+				}
+				McpBroadcastResourceChange(
+					"k8s://"+row.Name+"/"+ns+"/"+old[i].K8sKind+"/"+old[i].K8sName,
+					"DELETED", obj)
+			}
+		}
+	}
+
+	now := time.Now()
+	_ = s.DB.Model(&db.TableClusterSyncTask{}).Where("id = ?", taskID).Updates(map[string]any{
+		// apiserver 当前位置（对齐原 watch 事件里的 resourceVersion）
+		"k8s_resource_version":         lastResourceVersion,
+		"incremental_sync_status":      "processing",
+		"incremental_sync_start_time":  now,
+		"incremental_sync_end_time":    now,
+		"incremental_sync_cycle_count": gorm.Expr("incremental_sync_cycle_count + 1"),
+		"object_count":                 len(seen),
+	}).Error
+}
+
+// mcpClusterGet 通过集群客户端发一个 GET（返回原始响应体）。
+//
+// 韧性（对齐原版重试语义）：传输层失败重试 2 次（指数退避 2s/4s）——
+// 隧道瞬断时单页仍能完成，避免整轮作废；HTTP >=400 不重试（RV 过期类
+// 在复刻架构下不存在——增量本身就是周期全量重列）。
+func mcpClusterGet(cli *cluster.Client, path string) ([]byte, error) {
+	// 退避节奏与原手写循环逐拍一致：3 次尝试、第 1/2 次失败后各退 2s/4s
+	//（Exponential: Delay*2^(i-1)）、第 3 次失败不退避直接返回最后一次错误。
+	return retry.DoValue(context.Background(), retry.Config{
+		Attempts:    3,
+		Delay:       2 * time.Second,
+		Exponential: true,
+		Retryable:   func(err error) bool { var nr noRetryError; return !errors.As(err, &nr) },
+	}, func(_ int) ([]byte, error) {
+		req, err := http.NewRequest(http.MethodGet, cli.Host+path, nil)
+		if err != nil {
+			return nil, noRetryError{err}
+		}
+		req.Header.Set("Accept", "application/json")
+		if cli.BearerToken != "" {
+			req.Header.Set("Authorization", "Bearer "+cli.BearerToken)
+		}
+		resp, err := cli.HTTP.Do(req)
+		if err != nil {
+			return nil, err
+		}
+		body, rerr := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if rerr != nil {
+			return nil, rerr
+		}
+		if resp.StatusCode >= 400 {
+			// HTTP 错误不重试（410 RV 过期在复刻的重列架构下不会出现）
+			return nil, noRetryError{&apiserverStatusError{
+				status: resp.StatusCode,
+				path:   path,
+				body:   truncate(string(body), 200),
+			}}
+		}
+		return body, nil
+	})
+}
+
+// apiserverStatusError 表示 **apiserver 返回了错误状态码（>=400）**。
+//
+// ⚠️ 必须与「传输类失败」（连接失败 / 读超时 / 熔断 fast-fail / 反序列化失败）
+// 严格区分 —— 原版只在 HttpStatusCodeException 分支里把集群 import_status
+// 置 failed（SyncTaskFullSyncResource:146）；传输类失败走异常外抛，
+// import_status **不动**（实测：同一集群原版 import_status=success、复刻=failed
+// ⇒ 集群被 selectCluster/searchable-types 的 import_status='success' 过滤掉）。
+type apiserverStatusError struct {
+	status int
+	path   string
+	body   string
+}
+
+func (e *apiserverStatusError) Error() string {
+	return fmt.Sprintf("apiserver %s: %d %s", e.path, e.status, e.body)
+}
+
+// isApiserverStatusError 判定错误是否为「apiserver 返回了错误状态码」。
+func isApiserverStatusError(err error) bool {
+	var se *apiserverStatusError
+	return errors.As(err, &se)
+}
+
+// noRetryError 标记「不可重试」错误（请求构造失败 / HTTP >=400）：Retryable 据此
+// 短路立即返回，Error() 逐字委托内层错误——对外错误串与原手写循环逐字节一致。
+type noRetryError struct{ error }
+
+// Unwrap 让 errors.As 能穿透到内层错误（否则 apiserverStatusError 判不出来）。
+func (e noRetryError) Unwrap() error { return e.error }
+
+// mcpResourceListPath (apiGroup, resource) → apiserver 列表路径。
+//
+// ⚠️ 必须带 apiGroup：同名资源在不同 group 下路径不同
+// （如 mutatingwebhookconfigurations 在 admissionregistration.k8s.io 组）。
+func mcpResourceListPath(apiGroup, resource string) string {
+	switch apiGroup {
+	case "":
+		return "/api/v1/" + resource
+	case "apps":
+		return "/apis/apps/v1/" + resource
+	case "batch":
+		return "/apis/batch/v1/" + resource
+	case "rbac.authorization.k8s.io":
+		return "/apis/rbac.authorization.k8s.io/v1/" + resource
+	case "networking.k8s.io":
+		return "/apis/networking.k8s.io/v1/" + resource
+	case "storage.k8s.io":
+		return "/apis/storage.k8s.io/v1/" + resource
+	case "autoscaling":
+		return "/apis/autoscaling/v2/" + resource
+	case "apiextensions.k8s.io":
+		return "/apis/apiextensions.k8s.io/v1/" + resource
+	case "discovery.k8s.io":
+		return "/apis/discovery.k8s.io/v1/" + resource
+	case "policy":
+		return "/apis/policy/v1/" + resource
+	case "scheduling.k8s.io":
+		return "/apis/scheduling.k8s.io/v1/" + resource
+	case "coordination.k8s.io":
+		return "/apis/coordination.k8s.io/v1/" + resource
+	case "admissionregistration.k8s.io":
+		return "/apis/admissionregistration.k8s.io/v1/" + resource
+	case "resource.k8s.io":
+		return "/apis/resource.k8s.io/v1/" + resource
+	case "flowcontrol.apiserver.k8s.io":
+		return "/apis/flowcontrol.apiserver.k8s.io/v1/" + resource
+	case "certificates.k8s.io":
+		return "/apis/certificates.k8s.io/v1/" + resource
+	case "authentication.k8s.io":
+		return "/apis/authentication.k8s.io/v1/" + resource
+	case "authorization.k8s.io":
+		return "/apis/authorization.k8s.io/v1/" + resource
+	case "events.k8s.io":
+		return "/apis/events.k8s.io/v1/" + resource
+	case "node.k8s.io":
+		return "/apis/node.k8s.io/v1/" + resource
+	case "snapshot.storage.k8s.io":
+		return "/apis/snapshot.storage.k8s.io/v1/" + resource
+	}
+	return "/api/v1/" + resource
+}
+
+// mcpResourceListPathByVersion 用**实际 apiVersion** 拼列表路径。
+//
+// 优先于 mcpResourceListPath 的硬编码表：apiserver 的 preferredVersion 才是准的。
+func mcpResourceListPathByVersion(apiGroup, apiVersion, resource string) string {
+	if apiGroup == "" {
+		return "/api/v1/" + resource
+	}
+	if apiVersion == "" {
+		return mcpResourceListPath(apiGroup, resource)
+	}
+	return "/apis/" + apiVersion + "/" + resource
+}
+
+// mcpResourceKindMap 资源 → 标准 K8s Kind（**首字母大写**）。
+//
+// ⚠️ 不能用「去尾 s」推导：原版写的是标准 Kind（ConfigMap / Pod / Deployment …），
+// 去尾 s 会得到 configmap / pod / deployment ⇒ 与原版逐字不一致。
+var mcpResourceKindMap = map[string]string{
+	"pods": "Pod", "namespaces": "Namespace", "events": "Event", "services": "Service",
+	"endpoints": "Endpoints", "configmaps": "ConfigMap", "secrets": "Secret",
+	"persistentvolumes": "PersistentVolume", "persistentvolumeclaims": "PersistentVolumeClaim",
+	"serviceaccounts": "ServiceAccount", "limitranges": "LimitRange",
+	"resourcequotas": "ResourceQuota", "replicationcontrollers": "ReplicationController",
+	"deployments": "Deployment", "statefulsets": "StatefulSet", "daemonsets": "DaemonSet",
+	"replicasets": "ReplicaSet", "jobs": "Job", "cronjobs": "CronJob",
+	"roles": "Role", "rolebindings": "RoleBinding", "clusterroles": "ClusterRole",
+	"clusterrolebindings": "ClusterRoleBinding", "ingresses": "Ingress",
+	"networkpolicies": "NetworkPolicy", "storageclasses": "StorageClass",
+	"horizontalpodautoscalers":  "HorizontalPodAutoscaler",
+	"customresourcedefinitions": "CustomResourceDefinition",
+	"endpointslices":            "EndpointSlice", "mutatingwebhookconfigurations": "MutatingWebhookConfiguration",
+	"validatingwebhookconfigurations":   "ValidatingWebhookConfiguration",
+	"validatingadmissionpolicies":       "ValidatingAdmissionPolicy",
+	"validatingadmissionpolicybindings": "ValidatingAdmissionPolicyBinding",
+	"flowschemas":                       "FlowSchema", "prioritylevelconfigurations": "PriorityLevelConfiguration",
+	"runtimeclasses": "RuntimeClass", "resourceclaims": "ResourceClaim",
+	"resourceclaimtemplates": "ResourceClaimTemplate", "resourceslices": "ResourceSlice",
+	"poddisruptionbudgets": "PodDisruptionBudget", "priorityclasses": "PriorityClass",
+	"leases": "Lease", "podtemplates": "PodTemplate",
+	"controllerrevisions": "ControllerRevision",
+}
+
+// mcpResourceAPIVersionKind 资源 → (apiVersion, kind)。
+func mcpResourceAPIVersionKind(apiGroup, resource string) (string, string) {
+	kind := mcpResourceKindMap[resource]
+	if kind == "" {
+		kind = strings.TrimSuffix(resource, "s")
+	}
+	switch apiGroup {
+	case "":
+		return "v1", kind
+	case "apps":
+		return "apps/v1", kind
+	case "batch":
+		return "batch/v1", kind
+	case "rbac.authorization.k8s.io":
+		return "rbac.authorization.k8s.io/v1", kind
+	case "networking.k8s.io":
+		return "networking.k8s.io/v1", kind
+	case "storage.k8s.io":
+		return "storage.k8s.io/v1", kind
+	case "autoscaling":
+		return "autoscaling/v2", kind
+	case "apiextensions.k8s.io":
+		return "apiextensions.k8s.io/v1", kind
+	case "discovery.k8s.io":
+		return "discovery.k8s.io/v1", kind
+	case "policy":
+		return "policy/v1", kind
+	case "scheduling.k8s.io":
+		return "scheduling.k8s.io/v1", kind
+	case "coordination.k8s.io":
+		return "coordination.k8s.io/v1", kind
+	}
+	return apiGroup + "/v1", kind
+}
+
+// mcpAPIGroupOf 从 apiVersion 取 group。
+func mcpAPIGroupOf(apiVersion string) string {
+	if i := strings.Index(apiVersion, "/"); i > 0 {
+		return apiVersion[:i]
+	}
+	return ""
+}
+
+// mcpOwnerUIDs 取 ownerReferences 里的 uid（最多 3 个，对齐原版 owner_uid_1..3）。
+func mcpOwnerUIDs(meta map[string]any) []string {
+	out := make([]string, 0, 3)
+	refs, _ := meta["ownerReferences"].([]any)
+	for _, r := range refs {
+		if len(out) >= 3 {
+			break
+		}
+		rm, ok := r.(map[string]any)
+		if !ok {
+			continue
+		}
+		if uid, _ := rm["uid"].(string); uid != "" {
+			out = append(out, uid)
+		}
+	}
+	return out
+}
+
+// mcpSyncTaskID 生成同步任务 id（对齐原版格式）。
+//
+// 原版：<clusterId>_<apiVersion>_<resourceName>（apiVersion 里的 '/' 原样保留，
+// 例如 9zpreu01jqww_apps/v1_daemonsets）；apiSyncTaskManger 伪任务直接用 clusterId。
+func mcpSyncTaskID(clusterID, apiVersion, resource string) string {
+	if apiVersion == mcpSyncTaskManagerVersion {
+		return clusterID
+	}
+	return fmt.Sprintf("%s_%s_%s", clusterID, apiVersion, resource)
+}
+
+// mcpSyncDataID 生成缓存数据行 id（按 k8s uid 派生，稳定可重放）。
+// mcpSyncDataID 生成缓存行主键。
+//
+// 对齐原 SyncTaskFullSyncResource.buildDataEntity：
+//
+//	dataEntity.setId(task.getClusterId() + "/" + meta.getUid())
+//
+// ⇒ **clusterId/uid**，不是 "sync-<uid>"（原版的集群详情/缓存列表都按这个 id 展示）。
+func mcpSyncDataID(clusterID, k8sUID string) string {
+	return clusterID + "/" + k8sUID
+}
+
+// mcpMarshalOrdered 把对象序列化成 JSON，kind / apiVersion 放在最前（对齐原版 Jackson 序）。
+func mcpMarshalOrdered(obj map[string]any, kind, apiVersion string) ([]byte, error) {
+	keys := make([]string, 0, len(obj))
+	for k := range obj {
+		if k == "kind" || k == "apiVersion" {
+			continue
+		}
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+
+	var buf bytes.Buffer
+	buf.WriteByte('{')
+	first := true
+	write := func(k string, v any) error {
+		if !first {
+			buf.WriteByte(',')
+		}
+		first = false
+		kb, err := json.Marshal(k)
+		if err != nil {
+			return err
+		}
+		buf.Write(kb)
+		buf.WriteByte(':')
+		vb, err := json.Marshal(v)
+		if err != nil {
+			return err
+		}
+		buf.Write(vb)
+		return nil
+	}
+	if kind != "" {
+		if err := write("kind", kind); err != nil {
+			return nil, err
+		}
+	}
+	if apiVersion != "" {
+		if err := write("apiVersion", apiVersion); err != nil {
+			return nil, err
+		}
+	}
+	for _, k := range keys {
+		if err := write(k, obj[k]); err != nil {
+			return nil, err
+		}
+	}
+	buf.WriteByte('}')
+	return buf.Bytes(), nil
+}
+
+// mcpPtrIf 空串返回 nil，否则返回指针。
+func mcpPtrIf(v string) *string {
+	if v == "" {
+		return nil
+	}
+	return &v
+}

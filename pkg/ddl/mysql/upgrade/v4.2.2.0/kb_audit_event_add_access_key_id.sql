@@ -1,0 +1,17 @@
+-- 为 kb_audit_event_<yyyy_MM> 增加 access_key_id / session_id_origin 两列，并补 idx_access_key_id 索引。
+-- 用途见 audit-event-session-id-correlation：
+--   - access_key_id：标识"哪个 AK/SK 在调用"，与 sessionId 正交，便于审计员做交叉筛选
+--   - session_id_origin：保存 agent 自报 X-Mcp-Session-Id 头的原值，便于排查
+--
+-- 注意：v4.2.2.0 尚未发布，本 DDL 文件不通过 DdlService 执行（占位）。
+-- 真正的运行时补列由 cn.kuboard.audit.appender.AuditEventTableOperator
+-- 的 addAccessKeyIdColumns(month) 在 afterPropertiesSet 与每小时 cron 里按月迭代执行，
+-- 与既有 addUidColumn / addMcpAuditColumns 同一幂等模式（捕获
+-- BadSqlGrammarException "Duplicate column name" 视为成功）。
+--
+-- 若需要手工对历史月份执行，请用以下 SQL（替换 <yyyy_MM>）：
+--
+-- ALTER TABLE kb_audit_event_<yyyy_MM>
+--   ADD access_key_id varchar(64) NULL AFTER session_id,
+--   ADD session_id_origin varchar(128) NULL AFTER access_key_id,
+--   ADD KEY idx_access_key_id (access_key_id);

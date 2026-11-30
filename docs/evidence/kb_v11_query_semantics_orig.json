@@ -1,0 +1,3397 @@
+{
+ "DELETE /api/auth.kuboard.cn/v4/group-role": {
+  "req": {
+   "status": 500,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "Cannot invoke \"cn.kuboard.auth.entity.GroupRoleEntity.getKbGroupId()\" because \"gr\" is null"
+  },
+  "req+extra": {
+   "status": 500,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "Cannot invoke \"cn.kuboard.auth.entity.GroupRoleEntity.getKbGroupId()\" because \"gr\" is null"
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'uid' is not present."
+  },
+  "empty_req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null
+  }
+ },
+ "DELETE /api/auth.kuboard.cn/v4/role": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'uid' is not present."
+  },
+  "empty_req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null
+  }
+ },
+ "DELETE /api/auth.kuboard.cn/v4/user-group": {
+  "req": {
+   "status": 500,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "Cannot invoke \"cn.kuboard.auth.entity.UserGroupEntity.getKbUserId()\" because \"ug\" is null"
+  },
+  "req+extra": {
+   "status": 500,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "Cannot invoke \"cn.kuboard.auth.entity.UserGroupEntity.getKbUserId()\" because \"ug\" is null"
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'uid' is not present."
+  },
+  "empty_req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null
+  }
+ },
+ "DELETE /api/auth.kuboard.cn/v4/users": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'uid' is not present."
+  },
+  "empty_req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null
+  }
+ },
+ "DELETE /api/cluster.kuboard.cn/v4/cluster": {
+  "req": {
+   "status": 500,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "Cannot invoke \"cn.kuboard.cluster.entity.ClusterEntity.getName()\" because \"clusterEntity\" is null"
+  },
+  "req+extra": {
+   "status": 500,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "Cannot invoke \"cn.kuboard.cluster.entity.ClusterEntity.getName()\" because \"clusterEntity\" is null"
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'uid' is not present."
+  },
+  "empty_req": {
+   "status": 500,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "Cannot invoke \"cn.kuboard.cluster.entity.ClusterEntity.getName()\" because \"clusterEntity\" is null"
+  }
+ },
+ "DELETE /api/cluster.kuboard.cn/v4/cluster-cache/cluster-cache": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'ids' is not present."
+  },
+  "empty_req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null
+  }
+ },
+ "DELETE /api/cluster.kuboard.cn/v4/node-shell/{podName}": {
+  "req": {
+   "status": 500,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "[NS_003] 删除 Pod 失败: cluster.kuboard.cn/v4/Cluster/nonexistent is not found."
+  },
+  "req+extra": {
+   "status": 500,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "[NS_003] 删除 Pod 失败: cluster.kuboard.cn/v4/Cluster/nonexistent is not found."
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'clusterId' is not present."
+  },
+  "empty_req": {
+   "status": 500,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "[NS_003] 删除 Pod 失败: cluster.kuboard.cn/v4/Cluster/ is not found."
+  }
+ },
+ "DELETE /api/login.kuboard.cn/v4/user-key-secret": {
+  "req": {
+   "status": 500,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "Cannot invoke \"cn.kuboard.login.entity.UserKeySecretEntity.getKbUserId()\" because \"entity\" is null"
+  },
+  "req+extra": {
+   "status": 500,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "Cannot invoke \"cn.kuboard.login.entity.UserKeySecretEntity.getKbUserId()\" because \"entity\" is null"
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'uid' is not present."
+  },
+  "empty_req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null
+  }
+ },
+ "GET /api/anonymous.kuboard.cn/v4/oidc/callback": {
+  "req": {
+   "status": 503,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "oidc_not_configured"
+  },
+  "req+extra": {
+   "status": 503,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "oidc_not_configured"
+  }
+ },
+ "GET /api/anonymous.kuboard.cn/v4/oidc/login-start": {
+  "req": {
+   "status": 503,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "oidc_not_configured"
+  },
+  "req+extra": {
+   "status": 503,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "oidc_not_configured"
+  },
+  "bad_bool:requireMfa": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'requireMfa' with value: 'maybe'"
+  }
+ },
+ "GET /api/audit.kuboard.cn/v4/audit-event": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "list",
+    "pageNum",
+    "pageSize",
+    "tableExists",
+    "total"
+   ],
+   "pageNum": 1,
+   "pageSize": 10,
+   "total": 0,
+   "list_len": 0
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "list",
+    "pageNum",
+    "pageSize",
+    "tableExists",
+    "total"
+   ],
+   "pageNum": 1,
+   "pageSize": 10,
+   "total": 0,
+   "list_len": 0
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'startTime' is not present."
+  },
+  "empty_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'startTime' is not present."
+  },
+  "below_min:pageNum": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listAuditEvent.pageNum: must be greater than or equal to 1"
+  },
+  "below_min:pageSize": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listAuditEvent.pageSize: must be greater than or equal to 1"
+  },
+  "above_max:pageSize": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listAuditEvent.pageSize: must be less than or equal to 100"
+  },
+  "bad_int:pageNum": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageNum' with value: 'abc'"
+  },
+  "bad_int:pageSize": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageSize' with value: 'abc'"
+  },
+  "bad_enum:scopeType": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'scopeType' with value: '__nope__'"
+  },
+  "bad_enum:verb": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'verb' with value: '__nope__'"
+  },
+  "bad_int:status": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'status' with value: 'abc'"
+  },
+  "bad_date:startTime": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'startTime' with value: 'not-a-date'"
+  },
+  "bad_date:endTime": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'endTime' with value: 'not-a-date'"
+  }
+ },
+ "GET /api/audit.kuboard.cn/v4/audit-event/session-summary": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "list",
+    "pageNum",
+    "pageSize",
+    "total"
+   ],
+   "pageNum": 1,
+   "pageSize": 10,
+   "total": 0,
+   "list_len": 0
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "list",
+    "pageNum",
+    "pageSize",
+    "total"
+   ],
+   "pageNum": 1,
+   "pageSize": 10,
+   "total": 0,
+   "list_len": 0
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'startTime' is not present."
+  },
+  "empty_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'startTime' is not present."
+  },
+  "below_min:pageNum": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listAuditSessionSummary.pageNum: must be greater than or equal to 1"
+  },
+  "below_min:pageSize": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listAuditSessionSummary.pageSize: must be greater than or equal to 1"
+  },
+  "above_max:pageSize": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listAuditSessionSummary.pageSize: must be less than or equal to 100"
+  },
+  "bad_int:pageNum": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageNum' with value: 'abc'"
+  },
+  "bad_int:pageSize": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageSize' with value: 'abc'"
+  },
+  "bad_enum:scopeType": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'scopeType' with value: '__nope__'"
+  },
+  "bad_enum:verb": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'verb' with value: '__nope__'"
+  },
+  "bad_int:status": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'status' with value: 'abc'"
+  },
+  "bad_date:startTime": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'startTime' with value: 'not-a-date'"
+  },
+  "bad_date:endTime": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'endTime' with value: 'not-a-date'"
+  }
+ },
+ "GET /api/audit.kuboard.cn/v4/audit-event/{uid}": {
+  "req": {
+   "status": 500,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "### Error querying database.  Cause: java.sql.SQLSyntaxErrorException: Table 'kb_audit_event_202601' doesn't exist"
+  },
+  "req+extra": {
+   "status": 500,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "### Error querying database.  Cause: java.sql.SQLSyntaxErrorException: Table 'kb_audit_event_202601' doesn't exist"
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'requestTime' is not present."
+  },
+  "empty_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'requestTime' is not present."
+  },
+  "bad_date:requestTime": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'requestTime' with value: 'not-a-date'"
+  }
+ },
+ "GET /api/audit.kuboard.cn/v4/revision-history": {
+  "req": {
+   "status": 500,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "Cannot invoke \"String.equals(Object)\" because the return value of \"cn.kuboard.security.KuboardUrlApiResourceRuntime.getGroup()\" is null"
+  },
+  "req+extra": {
+   "status": 500,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "Cannot invoke \"String.equals(Object)\" because the return value of \"cn.kuboard.security.KuboardUrlApiResourceRuntime.getGroup()\" is null"
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'startTime' is not present."
+  },
+  "empty_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'startTime' is not present."
+  },
+  "below_min:pageNum": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listRevisionHistory.pageNum: must be greater than or equal to 1"
+  },
+  "below_min:pageSize": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listRevisionHistory.pageSize: must be greater than or equal to 1"
+  },
+  "above_max:pageSize": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listRevisionHistory.pageSize: must be less than or equal to 100"
+  },
+  "bad_int:pageNum": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageNum' with value: 'abc'"
+  },
+  "bad_int:pageSize": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageSize' with value: 'abc'"
+  },
+  "bad_enum:scopeType": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'scopeType' with value: '__nope__'"
+  },
+  "bad_int:status": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'status' with value: 'abc'"
+  },
+  "bad_date:startTime": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'startTime' with value: 'not-a-date'"
+  },
+  "bad_date:endTime": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'endTime' with value: 'not-a-date'"
+  }
+ },
+ "GET /api/auth.kuboard.cn/v4/authority-option": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "list_len": 8
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "list_len": 8
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'type' is not present."
+  },
+  "empty_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'type' is not present."
+  },
+  "bad_enum:type": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'type' with value: '__nope__'"
+  },
+  "bad_bool:hideItemsForAllUser": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'hideItemsForAllUser' with value: 'maybe'"
+  }
+ },
+ "GET /api/auth.kuboard.cn/v4/authority-option/catalog": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "list_len": 4
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "list_len": 4
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'type' is not present."
+  },
+  "empty_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'type' is not present."
+  },
+  "bad_enum:type": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'type' with value: '__nope__'"
+  },
+  "bad_bool:hideItemsForAllUser": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'hideItemsForAllUser' with value: 'maybe'"
+  }
+ },
+ "GET /api/auth.kuboard.cn/v4/group": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "list",
+    "pageNum",
+    "pageSize",
+    "total"
+   ],
+   "pageNum": 1,
+   "pageSize": 10,
+   "total": 2,
+   "list_len": 2
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "list",
+    "pageNum",
+    "pageSize",
+    "total"
+   ],
+   "pageNum": 1,
+   "pageSize": 10,
+   "total": 2,
+   "list_len": 2
+  },
+  "below_min:pageNum": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listGroup.pageNum: must be greater than or equal to 1"
+  },
+  "below_min:pageSize": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listGroup.pageSize: must be greater than or equal to 1"
+  },
+  "above_max:pageSize": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listGroup.pageSize: must be less than or equal to 100"
+  },
+  "bad_int:pageNum": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageNum' with value: 'abc'"
+  },
+  "bad_int:pageSize": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageSize' with value: 'abc'"
+  },
+  "bad_enum:status": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'status' with value: '__nope__'"
+  },
+  "bad_date:startTime": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'startTime' with value: 'not-a-date'"
+  },
+  "bad_date:endTime": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'endTime' with value: 'not-a-date'"
+  }
+ },
+ "GET /api/auth.kuboard.cn/v4/group-role": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "list",
+    "pageNum",
+    "pageSize",
+    "total"
+   ],
+   "pageNum": 1,
+   "pageSize": 10,
+   "total": 3,
+   "list_len": 3
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "list",
+    "pageNum",
+    "pageSize",
+    "total"
+   ],
+   "pageNum": 1,
+   "pageSize": 10,
+   "total": 3,
+   "list_len": 3
+  },
+  "above_max:pageSize": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listGroupRole.pageSize: must be less than or equal to 100"
+  },
+  "bad_int:pageNum": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageNum' with value: 'abc'"
+  },
+  "bad_int:pageSize": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageSize' with value: 'abc'"
+  },
+  "bad_enum:groupStatus": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'groupStatus' with value: '__nope__'"
+  }
+ },
+ "GET /api/auth.kuboard.cn/v4/role": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "list",
+    "pageNum",
+    "pageSize",
+    "total"
+   ],
+   "pageNum": 1,
+   "pageSize": 10,
+   "total": 16,
+   "list_len": 10
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "list",
+    "pageNum",
+    "pageSize",
+    "total"
+   ],
+   "pageNum": 1,
+   "pageSize": 10,
+   "total": 16,
+   "list_len": 10
+  },
+  "below_min:pageNum": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listRole.pageNum: must be greater than or equal to 1"
+  },
+  "below_min:pageSize": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listRole.pageSize: must be greater than or equal to 1"
+  },
+  "above_max:pageSize": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listRole.pageSize: must be less than or equal to 100"
+  },
+  "bad_int:pageNum": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageNum' with value: 'abc'"
+  },
+  "bad_int:pageSize": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageSize' with value: 'abc'"
+  },
+  "bad_enum:scopeType": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'scopeType' with value: '__nope__'"
+  },
+  "bad_date:startTime": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'startTime' with value: 'not-a-date'"
+  },
+  "bad_date:endTime": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'endTime' with value: 'not-a-date'"
+  }
+ },
+ "GET /api/auth.kuboard.cn/v4/user-group": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "list",
+    "pageNum",
+    "pageSize",
+    "total"
+   ],
+   "pageNum": 1,
+   "pageSize": 10,
+   "total": 1,
+   "list_len": 1
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "list",
+    "pageNum",
+    "pageSize",
+    "total"
+   ],
+   "pageNum": 1,
+   "pageSize": 10,
+   "total": 1,
+   "list_len": 1
+  },
+  "above_max:pageSize": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listUserGroup.pageSize: must be less than or equal to 100"
+  },
+  "bad_int:pageNum": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageNum' with value: 'abc'"
+  },
+  "bad_int:pageSize": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageSize' with value: 'abc'"
+  },
+  "bad_enum:status": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'status' with value: '__nope__'"
+  },
+  "bad_enum:userStatus": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'userStatus' with value: '__nope__'"
+  },
+  "bad_enum:groupStatus": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'groupStatus' with value: '__nope__'"
+  },
+  "bad_date:expiryStartDate": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'expiryStartDate' with value: 'not-a-date'"
+  },
+  "bad_date:expiryEndDate": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'expiryEndDate' with value: 'not-a-date'"
+  }
+ },
+ "GET /api/auth.kuboard.cn/v4/users": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "list",
+    "pageNum",
+    "pageSize",
+    "total"
+   ],
+   "pageNum": 1,
+   "pageSize": 10,
+   "total": 5,
+   "list_len": 5
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "list",
+    "pageNum",
+    "pageSize",
+    "total"
+   ],
+   "pageNum": 1,
+   "pageSize": 10,
+   "total": 5,
+   "list_len": 5
+  },
+  "below_min:pageNum": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listUser.pageNum: must be greater than or equal to 1"
+  },
+  "below_min:pageSize": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listUser.pageSize: must be greater than or equal to 1"
+  },
+  "above_max:pageSize": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listUser.pageSize: must be less than or equal to 100"
+  },
+  "bad_int:pageNum": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageNum' with value: 'abc'"
+  },
+  "bad_int:pageSize": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageSize' with value: 'abc'"
+  },
+  "bad_enum:status": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'status' with value: '__nope__'"
+  },
+  "bad_date:startTime": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'startTime' with value: 'not-a-date'"
+  },
+  "bad_date:endTime": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'endTime' with value: 'not-a-date'"
+  }
+ },
+ "GET /api/auth.kuboard.cn/v4/users/{uid}": {
+  "req": {
+   "status": 404,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "auth.kuboard.cn/v4/User/nonexistent-uid is not found."
+  },
+  "req+extra": {
+   "status": 404,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "auth.kuboard.cn/v4/User/nonexistent-uid is not found."
+  }
+ },
+ "GET /api/auth.kuboard.cn/v4/users/{uid}/review-access-rule": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "list_len": 0
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "list_len": 0
+  }
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "list",
+    "pageNum",
+    "pageSize",
+    "total"
+   ],
+   "pageNum": 1,
+   "pageSize": 10,
+   "total": 1,
+   "list_len": 1
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "list",
+    "pageNum",
+    "pageSize",
+    "total"
+   ],
+   "pageNum": 1,
+   "pageSize": 10,
+   "total": 1,
+   "list_len": 1
+  },
+  "bad_int:pageNum": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageNum' with value: 'abc'"
+  },
+  "bad_int:pageSize": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageSize' with value: 'abc'"
+  },
+  "bad_enum:importType": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'importType' with value: '__nope__'"
+  },
+  "bad_enum:importStatus": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'importStatus' with value: '__nope__'"
+  },
+  "bad_enum:healthStatus": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'healthStatus' with value: '__nope__'"
+  },
+  "bad_date:startTime": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'startTime' with value: 'not-a-date'"
+  },
+  "bad_date:endTime": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'endTime' with value: 'not-a-date'"
+  }
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "list",
+    "pageNum",
+    "pageSize",
+    "total"
+   ],
+   "pageNum": 1,
+   "pageSize": 10,
+   "total": 0,
+   "list_len": 0
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "list",
+    "pageNum",
+    "pageSize",
+    "total"
+   ],
+   "pageNum": 1,
+   "pageSize": 10,
+   "total": 0,
+   "list_len": 0
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'apiGroup' is not present."
+  },
+  "empty_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'namespaced' with value: ''"
+  },
+  "bad_int:pageNum": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageNum' with value: 'abc'"
+  },
+  "bad_int:pageSize": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageSize' with value: 'abc'"
+  },
+  "bad_bool:namespaced": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'namespaced' with value: 'maybe'"
+  },
+  "bad_date:createTimeStart": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'createTimeStart' with value: 'not-a-date'"
+  },
+  "bad_date:createTimeEnd": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'createTimeEnd' with value: 'not-a-date'"
+  },
+  "bad_enum:aliveType": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'aliveType' with value: '__nope__'"
+  },
+  "bad_date:deleteTimeStart": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'deleteTimeStart' with value: 'not-a-date'"
+  },
+  "bad_date:deleteTimeEnd": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'deleteTimeEnd' with value: 'not-a-date'"
+  },
+  "bad_bool:abnormalWorkloadFirst": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'abnormalWorkloadFirst' with value: 'maybe'"
+  },
+  "bad_bool:onlyAbnormal": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'onlyAbnormal' with value: 'maybe'"
+  }
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/cache-data-count": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "list_len": 0
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "list_len": 0
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'clusterId' is not present."
+  },
+  "empty_req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "list_len": 0
+  }
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/cache-status": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "items",
+    "pollingIntervalInMinutes"
+   ]
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "items",
+    "pollingIntervalInMinutes"
+   ]
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'apiGroup' is not present."
+  },
+  "empty_req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "items",
+    "pollingIntervalInMinutes"
+   ]
+  }
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/cluster-namespace-tree": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "apiGroup",
+    "resource",
+    "resourceCached",
+    "treeItems"
+   ]
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "apiGroup",
+    "resource",
+    "resourceCached",
+    "treeItems"
+   ]
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'apiGroupName' is not present."
+  },
+  "empty_req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "apiGroup",
+    "resource",
+    "resourceCached",
+    "treeItems"
+   ]
+  },
+  "bad_bool:namespaced": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'namespaced' with value: 'maybe'"
+  }
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/crd-printer-columns": {
+  "req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'apiGroup' is not present."
+  },
+  "req+extra": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'apiGroup' is not present."
+  }
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/direct": {
+  "req": {
+   "status": 502,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "调用集群 nonexistent 的接口失败 /apis/nonexistent/nonexistent"
+  },
+  "req+extra": {
+   "status": 502,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "调用集群 nonexistent 的接口失败 /apis/nonexistent/nonexistent"
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'clusterId' is not present."
+  },
+  "empty_req": {
+   "status": 502,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "调用集群  的接口失败 /apis//"
+  },
+  "below_min:limit": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listK8sObjectDirectly.limit: must be greater than or equal to 1"
+  },
+  "above_max:limit": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listK8sObjectDirectly.limit: must be less than or equal to 2000"
+  },
+  "bad_int:limit": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'limit' with value: 'abc'"
+  }
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/kind-to-resource-name": {
+  "req": {
+   "status": 404,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "cluster.kuboard.cn/v4/Cluster/nonexistent is not found."
+  },
+  "req+extra": {
+   "status": 404,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "cluster.kuboard.cn/v4/Cluster/nonexistent is not found."
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'clusterId' is not present."
+  },
+  "empty_req": {
+   "status": 404,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "cluster.kuboard.cn/v4/Cluster/ is not found."
+  }
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/dashboard": {
+  "req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'clusterId' is not present."
+  },
+  "req+extra": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'clusterId' is not present."
+  }
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/pods": {
+  "req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'clusterId' is not present."
+  },
+  "req+extra": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'clusterId' is not present."
+  }
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/pod-count-on-nodes": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "list_len": 0
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "list_len": 0
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'clusterId' is not present."
+  },
+  "empty_req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "list_len": 0
+  }
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/prometheus/query-range": {
+  "req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'clusterId' is not present."
+  },
+  "req+extra": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'clusterId' is not present."
+  }
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/request-on-nodes": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "list_len": 0
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "list_len": 0
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'clusterId' is not present."
+  },
+  "empty_req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "list_len": 0
+  }
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/resource-name-to-kind": {
+  "req": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "不能找到对应的 apiGroup 和 resource nonexistent/nonexistent"
+  },
+  "req+extra": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "不能找到对应的 apiGroup 和 resource nonexistent/nonexistent"
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'clusterId' is not present."
+  },
+  "empty_req": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "不能找到对应的 apiGroup 和 resource /"
+  }
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/search": {
+  "req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'keyword' is not present."
+  },
+  "req+extra": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'keyword' is not present."
+  },
+  "below_min:limit": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'keyword' is not present."
+  },
+  "above_max:limit": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'keyword' is not present."
+  },
+  "below_min:globalLimit": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'keyword' is not present."
+  },
+  "above_max:globalLimit": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'keyword' is not present."
+  },
+  "bad_int:limit": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'keyword' is not present."
+  },
+  "bad_int:globalLimit": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'keyword' is not present."
+  }
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/searchable-types": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "list_len": 32
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "list_len": 32
+  }
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/select-cluster": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "list_len": 1
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "list_len": 1
+  },
+  "bad_enum:authScopeType": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'authScopeType' with value: '__nope__'"
+  },
+  "bad_enum:authVerb": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'authVerb' with value: '__nope__'"
+  },
+  "bad_bool:readyStatusOnly": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'readyStatusOnly' with value: 'maybe'"
+  }
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/select-namespace": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "list_len": 0
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "list_len": 0
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'clusterId' is not present."
+  },
+  "empty_req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "list_len": 0
+  },
+  "bad_enum:authVerb": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'authVerb' with value: '__nope__'"
+  }
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster/{uid}/sync-task-logs": {
+  "req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'clusterSyncTaskId' is not present."
+  },
+  "req+extra": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'clusterSyncTaskId' is not present."
+  },
+  "below_min:limit": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'clusterSyncTaskId' is not present."
+  },
+  "above_max:limit": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'clusterSyncTaskId' is not present."
+  },
+  "bad_int:limit": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'clusterSyncTaskId' is not present."
+  },
+  "bad_bool:stack": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'clusterSyncTaskId' is not present."
+  }
+ },
+ "GET /api/cluster.kuboard.cn/v4/k8s-capability": {
+  "req": {
+   "status": 404,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "cluster not found: nonexistent"
+  },
+  "req+extra": {
+   "status": 404,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "cluster not found: nonexistent"
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'clusterId' is not present."
+  },
+  "empty_req": {
+   "status": 404,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "cluster not found: "
+  }
+ },
+ "GET /api/cluster.kuboard.cn/v4/node-shell": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "list_len": 0
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "list_len": 0
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'clusterId' is not present."
+  },
+  "empty_req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "list_len": 0
+  }
+ },
+ "GET /api/config.kuboard.cn/v4/backup": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+   ]
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+   ]
+  },
+  "bad_bool:includeMfa": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'includeMfa' with value: 'maybe'"
+  },
+  "bad_bool:includeClusterSecret": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'includeClusterSecret' with value: 'maybe'"
+  },
+  "bad_bool:includeHelmPassword": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'includeHelmPassword' with value: 'maybe'"
+  }
+ },
+ "GET /api/helm.kuboard.cn/v4/charts": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "list_len": 0
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "list_len": 0
+  }
+ },
+ "GET /api/helm.kuboard.cn/v4/charts/{repo}/{name}/chart-info": {
+  "req": {
+   "status": 404,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "Chart default/nonexistent-name not found"
+  },
+  "req+extra": {
+   "status": 404,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "Chart default/nonexistent-name not found"
+  }
+ },
+ "GET /api/helm.kuboard.cn/v4/charts/{repo}/{name}/readme": {
+  "req": {
+   "status": 404,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "Chart default/nonexistent-name not found"
+  },
+  "req+extra": {
+   "status": 404,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "Chart default/nonexistent-name not found"
+  }
+ },
+ "GET /api/helm.kuboard.cn/v4/charts/{repo}/{name}/values": {
+  "req": {
+   "status": 404,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "Chart default/nonexistent-name not found"
+  },
+  "req+extra": {
+   "status": 404,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "Chart default/nonexistent-name not found"
+  }
+ },
+ "GET /api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/charts/{repo}/{name}/values-schema": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "schema not provided by chart"
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "schema not provided by chart"
+  }
+ },
+ "GET /api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/events": {
+  "req": {
+   "status": 406,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Acceptable representations: [text/event-stream]."
+  },
+  "req+extra": {
+   "status": 406,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Acceptable representations: [text/event-stream]."
+  }
+ },
+ "GET /api/k8s.kuboard.cn/v4/list-nodes": {
+  "req": {
+   "status": 404,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "cluster.kuboard.cn/v4/Cluster/nonexistent is not found."
+  },
+  "req+extra": {
+   "status": 404,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "cluster.kuboard.cn/v4/Cluster/nonexistent is not found."
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'clusterId' is not present."
+  },
+  "empty_req": {
+   "status": 404,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "cluster.kuboard.cn/v4/Cluster/ is not found."
+  }
+ },
+ "GET /api/license.kuboard.cn/v4/license": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "list",
+    "pageNum",
+    "pageSize",
+    "total"
+   ],
+   "pageNum": 1,
+   "pageSize": 10,
+   "total": 0,
+   "list_len": 0
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "list",
+    "pageNum",
+    "pageSize",
+    "total"
+   ],
+   "pageNum": 1,
+   "pageSize": 10,
+   "total": 0,
+   "list_len": 0
+  },
+  "below_min:pageNum": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listLicenses.pageNum: must be greater than or equal to 1"
+  },
+  "below_min:pageSize": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listLicenses.pageSize: must be greater than or equal to 1"
+  },
+  "above_max:pageSize": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listLicenses.pageSize: must be less than or equal to 100"
+  },
+  "bad_int:pageNum": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageNum' with value: 'abc'"
+  },
+  "bad_int:pageSize": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageSize' with value: 'abc'"
+  }
+ },
+ "GET /api/login.kuboard.cn/v4/login-list-user-group": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "list",
+    "pageNum",
+    "pageSize",
+    "total"
+   ],
+   "pageNum": 1,
+   "pageSize": 10,
+   "total": 1,
+   "list_len": 1
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "list",
+    "pageNum",
+    "pageSize",
+    "total"
+   ],
+   "pageNum": 1,
+   "pageSize": 10,
+   "total": 1,
+   "list_len": 1
+  },
+  "above_max:pageSize": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listLoginUserUserGroup.pageSize: must be less than or equal to 100"
+  },
+  "bad_int:pageNum": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageNum' with value: 'abc'"
+  },
+  "bad_int:pageSize": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageSize' with value: 'abc'"
+  },
+  "bad_enum:status": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'status' with value: '__nope__'"
+  },
+  "bad_enum:groupStatus": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'groupStatus' with value: '__nope__'"
+  },
+  "bad_date:expiryStartDate": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'expiryStartDate' with value: 'not-a-date'"
+  },
+  "bad_date:expiryEndDate": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'expiryEndDate' with value: 'not-a-date'"
+  }
+ },
+ "GET /api/login.kuboard.cn/v4/user-key-secret": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "list",
+    "pageNum",
+    "pageSize",
+    "total"
+   ],
+   "pageNum": 1,
+   "pageSize": 10,
+   "total": 0,
+   "list_len": 0
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "code",
+    "data"
+   ],
+   "err": null,
+   "data_keys": [
+    "list",
+    "pageNum",
+    "pageSize",
+    "total"
+   ],
+   "pageNum": 1,
+   "pageSize": 10,
+   "total": 0,
+   "list_len": 0
+  },
+  "below_min:pageNum": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listUserKeySecret.pageNum: must be greater than or equal to 1"
+  },
+  "below_min:pageSize": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listUserKeySecret.pageSize: must be greater than or equal to 1"
+  },
+  "above_max:pageSize": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listUserKeySecret.pageSize: must be less than or equal to 100"
+  },
+  "bad_int:pageNum": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageNum' with value: 'abc'"
+  },
+  "bad_int:pageSize": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageSize' with value: 'abc'"
+  },
+  "bad_enum:status": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'status' with value: '__nope__'"
+  }
+ },
+ "GET /api/mcp.kuboard.cn/v4/change-plans": {
+  "req": {
+   "status": 200,
+   "keys": [
+    "list",
+    "pageNum",
+    "pageSize",
+    "total"
+   ],
+   "err": null
+  },
+  "req+extra": {
+   "status": 200,
+   "keys": [
+    "list",
+    "pageNum",
+    "pageSize",
+    "total"
+   ],
+   "err": null
+  },
+  "below_min:pageNum": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listPlans.pageNum: must be greater than or equal to 1"
+  },
+  "below_min:pageSize": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listPlans.pageSize: must be greater than or equal to 1"
+  },
+  "above_max:pageSize": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "listPlans.pageSize: must be less than or equal to 100"
+  },
+  "bad_int:pageNum": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageNum' with value: 'abc'"
+  },
+  "bad_int:pageSize": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Failed to convert 'pageSize' with value: 'abc'"
+  }
+ },
+ "GET /mcp-subscriptions/{subscriptionId}": {
+  "req": {
+   "status": 404,
+   "keys": [
+    "error",
+    "id",
+    "jsonrpc"
+   ],
+   "err": "{\"error\": {\"code\": -32001, \"message\": \"MCP endpoint is disabled\"}, \"id\": null, \"jsonrpc\": \"2.0\"}"
+  },
+  "req+extra": {
+   "status": 404,
+   "keys": [
+    "error",
+    "id",
+    "jsonrpc"
+   ],
+   "err": "{\"error\": {\"code\": -32001, \"message\": \"MCP endpoint is disabled\"}, \"id\": null, \"jsonrpc\": \"2.0\"}"
+  }
+ },
+ "POST /api/anonymous.kuboard.cn/v4/oidc/finish": {
+  "req": {
+   "status": 503,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "oidc_not_configured"
+  },
+  "req+extra": {
+   "status": 503,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "oidc_not_configured"
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'code' is not present."
+  },
+  "empty_req": {
+   "status": 503,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "oidc_not_configured"
+  }
+ },
+ "POST /api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/chart-upload": {
+  "req": {
+   "status": 415,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Content-Type 'application/json' is not supported."
+  },
+  "req+extra": {
+   "status": 415,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Content-Type 'application/json' is not supported."
+  },
+  "missing_req": {
+   "status": 415,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Content-Type 'application/json' is not supported."
+  },
+  "empty_req": {
+   "status": 415,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Content-Type 'application/json' is not supported."
+  }
+ },
+ "POST /api/login.kuboard.cn/v4/login-update-password": {
+  "req": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "密码必须包含大写字母"
+  },
+  "req+extra": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "密码必须包含大写字母"
+  },
+  "missing_req": {
+   "status": 400,
+   "keys": [
+    "detail",
+    "instance",
+    "status",
+    "title",
+    "type"
+   ],
+   "err": "Required parameter 'password' is not present."
+  },
+  "empty_req": {
+   "status": 400,
+   "keys": [
+    "code",
+    "message"
+   ],
+   "err": "密码长度必须在 6 - 24 之间"
+  }
+ }
+}

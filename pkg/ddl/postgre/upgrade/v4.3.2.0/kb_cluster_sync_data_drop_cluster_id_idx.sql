@@ -1,0 +1,30 @@
+-- 删除冗余单列索引 kb_cluster_sync_data_cluster_id_idx (cluster_id)
+--
+-- 背景：该索引由 install/1-create-tables.sql 建在**活表** kb_cluster_sync_data 上，
+-- 是一列 (cluster_id) 的 btree。它是 idx_kb_cluster_sync_data_list_order
+-- (cluster_id, k8s_api_group, k8s_resource_name, k8s_namespace, k8s_name, health_value)
+-- 的**严格前缀**：凡是能用它定位的行，都能用 list_order 定位到，且 list_order 的索引顺序
+-- 还额外满足 ORDER BY (k8s_namespace, k8s_name)，选择性只会更好、不会更差。
+--
+-- 为什么 PostgreSQL/openGauss 侧也该删（此前审计结论「PG 侧建议保留」已被实测推翻）：
+-- 该结论的前提是「窄索引在 PG 代价模型下的等值匹配可能更优」。在 openGauss 5.0.1 上
+-- 对本项目全部 10 种 kb_cluster_sync_data 查询形态做 EXPLAIN 逐一核对，结论相反：
+--   * pg_stat_user_indexes.idx_scan = 0（stats_reset 起 24h，list_order 同期 5721 次）；
+--   * 唯一「只按 cluster_id 等值」的形态（ClusterCacheService.countByKind），
+--     规划器也是 Seq Scan + HashAggregate，根本不选它；
+--   * 其余形态（fan-out 列表、SelectorService 命名空间、namespace 树、podCountOnNodes、
+--     增量同步按 k8s_uid 定位）分别落到 list_order / pod_count / k8s_xxx 上；
+--   * 实测 DROP 前后上述 10 条语句的执行计划逐条完全一致 —— 零计划变化。
+-- 反而是代价可观的负收益：它是该表最大的索引（150k 行 / 600MB payload 实例上 93MB，
+-- 因早期经历过多轮全量同步的写入膨胀，比 list_order 的 53MB 还大），
+-- 且每次全量同步批量 MERGE/REPLACE 都要多维护一棵 B-tree。
+--
+-- 顺带修掉一个与问题1 同源的隐患：PG/openGauss 的索引名在 schema 内全局唯一，
+-- upgrade/v4.1.0.2 想在 kb_cluster_sync_data_deleted 上建**同名**索引时被活表占名而静默失败，
+-- 导致 _deleted 表至今没有 cluster_id 索引。删掉活表这条之后，
+-- _deleted 表会在下一次启动的 v4.1.0.2 阶段拿到该名字，而 _deleted 又由本脚本在末尾删掉
+-- （它同样被 idx_kb_cluster_sync_data_list_order_deleted 的首列覆盖），最终两表皆无、状态稳定。
+--
+-- PostgreSQL 原生支持 IF EXISTS，重复执行安全；索引名在 schema 内全局唯一，无需限定表名。
+
+DROP INDEX IF EXISTS kb_cluster_sync_data_cluster_id_idx;

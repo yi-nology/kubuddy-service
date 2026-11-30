@@ -1,0 +1,6 @@
+# Kuboard Go 复刻版配置（字段名与原 application.yaml 语义对应）
+server:
+  port: 9090
+kuboard:
+  docs:
+    enable-swagger: false

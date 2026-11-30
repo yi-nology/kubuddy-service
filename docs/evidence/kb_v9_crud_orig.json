@@ -1,0 +1,872 @@
+{
+ "tag": "kbcrudrvzzlb",
+ "steps": [
+  {
+   "scenario": "role",
+   "step": "01-create",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "status": 200,
+   "body": {
+    "code": 200,
+    "data": "<uid>",
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "role",
+   "step": "02-get",
+   "method": "GET",
+   "path": "/api/auth.kuboard.cn/v4/role/a283ah5q1bsx",
+   "status": 200,
+   "body": {
+    "code": 200,
+    "data": {
+     "metadata": {
+      "name": "<TAG>-role",
+      "uid": "<uid>",
+      "resourceVersion": "<rv>",
+      "createTime": "<ts>",
+      "updateTime": "<ts>"
+     },
+     "spec": {
+      "description": "crud-probe-role-desc-1",
+      "scopeType": "kuboard",
+      "rules": [
+       {
+        "apiGroup": "",
+        "resource": "cluster",
+        "verbs": [
+         "get",
+         "list"
+        ]
+       }
+      ]
+     },
+     "status": {
+      "status": "success"
+     },
+     "kind": "Role",
+     "apiVersion": "auth.kuboard.cn/v4"
+    },
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "role",
+   "step": "03-list-by-name-like",
+   "method": "GET",
+   "path": "/api/auth.kuboard.cn/v4/role?name=kbcrudrvzzlb-ro",
+   "status": 200,
+   "body": {
+    "code": 200,
+    "data": {
+     "list": [
+      {
+       "metadata": {
+        "name": "<TAG>-role",
+        "uid": "<uid>",
+        "resourceVersion": "<rv>",
+        "createTime": "<ts>",
+        "updateTime": "<ts>"
+       },
+       "spec": {
+        "description": "crud-probe-role-desc-1",
+        "scopeType": "kuboard",
+        "rules": [
+         {
+          "apiGroup": "",
+          "resource": "cluster",
+          "verbs": [
+           "get",
+           "list"
+          ]
+         }
+        ]
+       },
+       "status": {
+        "status": "success"
+       },
+       "kind": "Role",
+       "apiVersion": "auth.kuboard.cn/v4"
+      }
+     ],
+     "pageNum": 1,
+     "pageSize": 10,
+     "total": 1
+    },
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "role",
+   "step": "04-list-by-uid",
+   "method": "GET",
+   "path": "/api/auth.kuboard.cn/v4/role?uid=a283ah5q1bsx",
+   "status": 200,
+   "body": {
+    "code": 200,
+    "data": {
+     "list": [
+      {
+       "metadata": {
+        "name": "<TAG>-role",
+        "uid": "<uid>",
+        "resourceVersion": "<rv>",
+        "createTime": "<ts>",
+        "updateTime": "<ts>"
+       },
+       "spec": {
+        "description": "crud-probe-role-desc-1",
+        "scopeType": "kuboard",
+        "rules": [
+         {
+          "apiGroup": "",
+          "resource": "cluster",
+          "verbs": [
+           "get",
+           "list"
+          ]
+         }
+        ]
+       },
+       "status": {
+        "status": "success"
+       },
+       "kind": "Role",
+       "apiVersion": "auth.kuboard.cn/v4"
+      }
+     ],
+     "pageNum": 1,
+     "pageSize": 10,
+     "total": 1
+    },
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "role",
+   "step": "05-update",
+   "method": "PUT",
+   "path": "/api/auth.kuboard.cn/v4/role/a283ah5q1bsx",
+   "status": 200,
+   "body": {
+    "code": 200,
+    "data": "success",
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "role",
+   "step": "06-get-after-update",
+   "method": "GET",
+   "path": "/api/auth.kuboard.cn/v4/role/a283ah5q1bsx",
+   "status": 200,
+   "body": {
+    "code": 200,
+    "data": {
+     "metadata": {
+      "name": "<TAG>-role",
+      "uid": "<uid>",
+      "resourceVersion": "<rv>",
+      "createTime": "<ts>",
+      "updateTime": "<ts>"
+     },
+     "spec": {
+      "description": "crud-probe-role-desc-2",
+      "scopeType": "kuboard",
+      "rules": [
+       {
+        "apiGroup": "",
+        "resource": "cluster",
+        "verbs": [
+         "get",
+         "list",
+         "update"
+        ]
+       }
+      ]
+     },
+     "status": {
+      "status": "success"
+     },
+     "kind": "Role",
+     "apiVersion": "auth.kuboard.cn/v4"
+    },
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "role",
+   "step": "07-update-stale-rv",
+   "method": "PUT",
+   "path": "/api/auth.kuboard.cn/v4/role/a283ah5q1bsx",
+   "status": 500,
+   "body": {
+    "message": "有可能是其他人更新了此对象，或者对象已被删除，请刷新页面后，基于最新的数据进行更新。",
+    "code": 500,
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "role",
+   "step": "08-update-uid-mismatch",
+   "method": "PUT",
+   "path": "/api/auth.kuboard.cn/v4/role/a283ah5q1bsx",
+   "status": 400,
+   "body": {
+    "message": "请求路径中的 uid 与请求报文体中的 .metadata.uid 字段不匹配",
+    "code": 400,
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "role",
+   "step": "09-create-duplicate",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "status": 409,
+   "body": {
+    "message": "RoleEntity <TAG>-role AlreadyExist",
+    "code": 409,
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "group",
+   "step": "01-create",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/group",
+   "status": 200,
+   "body": {
+    "code": 200,
+    "data": "<uid>",
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "group",
+   "step": "02-get",
+   "method": "GET",
+   "path": "/api/auth.kuboard.cn/v4/group/a283ah7vg6io",
+   "status": 200,
+   "body": {
+    "code": 200,
+    "data": {
+     "metadata": {
+      "name": "<TAG>-group",
+      "uid": "<uid>",
+      "resourceVersion": "<rv>",
+      "createTime": "<ts>",
+      "updateTime": "<ts>"
+     },
+     "spec": {
+      "description": "crud-probe-group-desc-1"
+     },
+     "status": {
+      "status": "enabled"
+     },
+     "kind": "Group",
+     "apiVersion": "auth.kuboard.cn/v4"
+    },
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "group",
+   "step": "03-list-by-name",
+   "method": "GET",
+   "path": "/api/auth.kuboard.cn/v4/group?name=kbcrudrvzzlb",
+   "status": 200,
+   "body": {
+    "code": 200,
+    "data": {
+     "list": [
+      {
+       "metadata": {
+        "name": "<TAG>-group",
+        "uid": "<uid>",
+        "resourceVersion": "<rv>",
+        "createTime": "<ts>",
+        "updateTime": "<ts>"
+       },
+       "spec": {
+        "description": "crud-probe-group-desc-1"
+       },
+       "status": {
+        "status": "enabled"
+       },
+       "kind": "Group",
+       "apiVersion": "auth.kuboard.cn/v4"
+      }
+     ],
+     "pageNum": 1,
+     "pageSize": 10,
+     "total": 1
+    },
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "group",
+   "step": "04-update",
+   "method": "PUT",
+   "path": "/api/auth.kuboard.cn/v4/group/a283ah7vg6io",
+   "status": 200,
+   "body": {
+    "code": 200,
+    "data": "success",
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "group",
+   "step": "05-get-after-update",
+   "method": "GET",
+   "path": "/api/auth.kuboard.cn/v4/group/a283ah7vg6io",
+   "status": 200,
+   "body": {
+    "code": 200,
+    "data": {
+     "metadata": {
+      "name": "<TAG>-group",
+      "uid": "<uid>",
+      "resourceVersion": "<rv>",
+      "createTime": "<ts>",
+      "updateTime": "<ts>"
+     },
+     "spec": {
+      "description": "crud-probe-group-desc-2"
+     },
+     "status": {
+      "status": "enabled"
+     },
+     "kind": "Group",
+     "apiVersion": "auth.kuboard.cn/v4"
+    },
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "group-role",
+   "step": "01-create-binding",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/group-role",
+   "status": 400,
+   "body": {
+    "message": "角色【<uid>】未找到",
+    "code": 400,
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "group-role",
+   "step": "02-list-by-group",
+   "method": "GET",
+   "path": "/api/auth.kuboard.cn/v4/group-role?groupUid=a283ah5q1bsx",
+   "status": 200,
+   "body": {
+    "code": 200,
+    "data": {
+     "list": [],
+     "pageNum": 1,
+     "pageSize": 10,
+     "total": 0
+    },
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "group-role",
+   "step": "03-list-by-role",
+   "method": "GET",
+   "path": "/api/auth.kuboard.cn/v4/group-role?roleUid=a283ah7vg6io",
+   "status": 200,
+   "body": {
+    "code": 200,
+    "data": {
+     "list": [],
+     "pageNum": 1,
+     "pageSize": 10,
+     "total": 0
+    },
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "group-role",
+   "step": "05-list-after-delete",
+   "method": "GET",
+   "path": "/api/auth.kuboard.cn/v4/group-role?roleUid=a283ah7vg6io",
+   "status": 200,
+   "body": {
+    "code": 200,
+    "data": {
+     "list": [],
+     "pageNum": 1,
+     "pageSize": 10,
+     "total": 0
+    },
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "user-group",
+   "step": "01-create-binding",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/user-group",
+   "status": 200,
+   "body": {
+    "code": 200,
+    "data": 1,
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "user-group",
+   "step": "02-list-by-group",
+   "method": "GET",
+   "path": "/api/auth.kuboard.cn/v4/user-group?groupUid=a283ah7vg6io",
+   "status": 200,
+   "body": {
+    "code": 200,
+    "data": {
+     "list": [
+      {
+       "id": "<uid>",
+       "kbUserSource": "dao",
+       "kbUserId": "00000000001",
+       "kbGroupId": "<uid>",
+       "status": "enabled",
+       "createTime": "<ts>",
+       "updateTime": "<ts>",
+       "expiryDate": "<ts>",
+       "resourceVersion": "<rv>",
+       "username": "admin",
+       "userFullName": "系统管理员",
+       "userEmail": "",
+       "groupName": "<TAG>-group",
+       "userStatus": "enabled",
+       "groupStatus": "enabled"
+      }
+     ],
+     "pageNum": 1,
+     "pageSize": 10,
+     "total": 1
+    },
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "user-group",
+   "step": "03-delete-binding",
+   "method": "DELETE",
+   "path": "/api/auth.kuboard.cn/v4/user-group?uid=a283aha8cq9s",
+   "status": 200,
+   "body": {
+    "code": 200,
+    "data": 1,
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "user-group",
+   "step": "04-list-after-delete",
+   "method": "GET",
+   "path": "/api/auth.kuboard.cn/v4/user-group?groupUid=a283ah7vg6io",
+   "status": 200,
+   "body": {
+    "code": 200,
+    "data": {
+     "list": [],
+     "pageNum": 1,
+     "pageSize": 10,
+     "total": 0
+    },
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "edge",
+   "step": "list-empty-array",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/group-role",
+   "status": 200,
+   "body": {
+    "code": 200,
+    "data": 0,
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "edge",
+   "step": "list-missing-field",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/group-role",
+   "status": 400,
+   "body": {
+    "message": "createGroupRole.groupRole[0].groupId: must not be null",
+    "code": 400,
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "edge",
+   "step": "list-non-object",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/group-role",
+   "status": 400,
+   "body": {
+    "type": "about:blank",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Failed to read request",
+    "instance": "/api/auth.kuboard.cn/v4/group-role"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "edge",
+   "step": "list-wrapped-object",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/group-role",
+   "status": 400,
+   "body": {
+    "type": "about:blank",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Failed to read request",
+    "instance": "/api/auth.kuboard.cn/v4/group-role"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "edge",
+   "step": "list-number-coerce",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/group-role",
+   "status": 400,
+   "body": {
+    "message": "角色【1】未找到",
+    "code": 400,
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "edge",
+   "step": "list-null-element",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/group-role",
+   "status": 500,
+   "body": {
+    "message": "Cannot invoke \"cn.kuboard.auth.model.KuboardGroupRoleCreate.getRoleId()\" because \"create\" is null",
+    "code": 500,
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "edge",
+   "step": "ug-missing-fields",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/user-group",
+   "status": 400,
+   "body": {
+    "message": "createUserGroup.userGroups[0].expiryDate: must not be null, createUserGroup.userGroups[0].groupId: must not be null, createUserGroup.userGroups[0].userId: must not be null",
+    "code": 400,
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "edge",
+   "step": "ug-bad-date",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/user-group",
+   "status": 400,
+   "body": {
+    "type": "about:blank",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Failed to read request",
+    "instance": "/api/auth.kuboard.cn/v4/user-group"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "edge",
+   "step": "ug-date-no-millis",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/user-group",
+   "status": 400,
+   "body": {
+    "type": "about:blank",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Failed to read request",
+    "instance": "/api/auth.kuboard.cn/v4/user-group"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "edge",
+   "step": "ug-date-no-zone",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/user-group",
+   "status": 400,
+   "body": {
+    "type": "about:blank",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Failed to read request",
+    "instance": "/api/auth.kuboard.cn/v4/user-group"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "edge",
+   "step": "ug-second-bad",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/user-group",
+   "status": 400,
+   "body": {
+    "message": "createUserGroup.userGroups[1].expiryDate: must not be null, createUserGroup.userGroups[1].groupId: must not be null, createUserGroup.userGroups[1].userId: must not be null",
+    "code": 400,
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "edge",
+   "step": "ct-absent",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "status": 415,
+   "body": {
+    "type": "about:blank",
+    "title": "Unsupported Media Type",
+    "status": 415,
+    "detail": "Content-Type 'application/octet-stream' is not supported.",
+    "instance": "/api/auth.kuboard.cn/v4/role"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "edge",
+   "step": "ct-empty",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "status": 415,
+   "body": {
+    "type": "about:blank",
+    "title": "Unsupported Media Type",
+    "status": 415,
+    "detail": "Content-Type 'application/octet-stream' is not supported.",
+    "instance": "/api/auth.kuboard.cn/v4/role"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "edge",
+   "step": "ct-form",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "status": 415,
+   "body": {
+    "type": "about:blank",
+    "title": "Unsupported Media Type",
+    "status": 415,
+    "detail": "Content-Type 'application/x-www-form-urlencoded;charset=UTF-8' is not supported.",
+    "instance": "/api/auth.kuboard.cn/v4/role"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "edge",
+   "step": "ct-text",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "status": 415,
+   "body": {
+    "type": "about:blank",
+    "title": "Unsupported Media Type",
+    "status": 415,
+    "detail": "Content-Type 'text/plain;charset=UTF-8' is not supported.",
+    "instance": "/api/auth.kuboard.cn/v4/role"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "edge",
+   "step": "ct-json",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "status": 400,
+   "body": {
+    "type": "about:blank",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Invalid request content.",
+    "instance": "/api/auth.kuboard.cn/v4/role"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "role",
+   "step": "10-delete",
+   "method": "DELETE",
+   "path": "/api/auth.kuboard.cn/v4/role?uid=a283ah5q1bsx",
+   "status": 200,
+   "body": {
+    "code": 200,
+    "data": 1,
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "role",
+   "step": "11-get-after-delete",
+   "method": "GET",
+   "path": "/api/auth.kuboard.cn/v4/role/a283ah5q1bsx",
+   "status": 404,
+   "body": {
+    "message": "auth.kuboard.cn/v4/Role/<uid> is not found.",
+    "code": 404,
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "role",
+   "step": "12-list-after-delete",
+   "method": "GET",
+   "path": "/api/auth.kuboard.cn/v4/role?name=kbcrudrvzzlb-ro",
+   "status": 200,
+   "body": {
+    "code": 200,
+    "data": {
+     "list": [],
+     "pageNum": 1,
+     "pageSize": 10,
+     "total": 0
+    },
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "group",
+   "step": "06-delete",
+   "method": "DELETE",
+   "path": "/api/auth.kuboard.cn/v4/group?uid=a283ah7vg6io",
+   "status": 200,
+   "body": {
+    "code": 200,
+    "data": 1,
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  },
+  {
+   "scenario": "group",
+   "step": "07-get-after-delete",
+   "method": "GET",
+   "path": "/api/auth.kuboard.cn/v4/group/a283ah7vg6io",
+   "status": 404,
+   "body": {
+    "message": "auth.kuboard.cn/v4/Group/<uid> is not found.",
+    "code": 404,
+    "timestamp": "<ts>"
+   },
+   "note": ""
+  }
+ ],
+ "facts": {
+  "role.create_status": 200,
+  "role.uid_len": 12,
+  "role.get_status": 200,
+  "role.rv_after_create": 0,
+  "role.list_like_total": 1,
+  "role.list_uid_total": 1,
+  "role.update_status": 200,
+  "role.desc_after_update": "crud-probe-role-desc-2",
+  "role.rv_after_update": 1,
+  "role.rv_delta": 1,
+  "role.update_stale_status": 500,
+  "role.update_mismatch_status": 400,
+  "role.create_dup_status": 409,
+  "group.create_status": 200,
+  "group.uid_len": 12,
+  "group.get_status": 200,
+  "group.rv_after_create": 0,
+  "group.list_name_total": 1,
+  "group.update_status": 200,
+  "group.desc_after_update": "crud-probe-group-desc-2",
+  "group.rv_delta": 1,
+  "bind.role_uid_found": true,
+  "bind.group_uid_found": true,
+  "bind.admin_uid_found": true,
+  "grouprole.create_status": 400,
+  "grouprole.create_count": null,
+  "grouprole.list_group_total": 0,
+  "grouprole.list_group_has_binding": false,
+  "grouprole.list_role_total": 0,
+  "grouprole.list_after_delete_total": 0,
+  "usergroup.create_status": 200,
+  "usergroup.create_count": 1,
+  "usergroup.list_group_total": 1,
+  "usergroup.list_group_has_binding": true,
+  "usergroup.delete_status": 200,
+  "usergroup.delete_count": 1,
+  "usergroup.list_after_delete_total": 0,
+  "edge.list-empty-array": 200,
+  "edge.list-missing-field": 400,
+  "edge.list-non-object": 400,
+  "edge.list-wrapped-object": 400,
+  "edge.list-number-coerce": 400,
+  "edge.list-null-element": 500,
+  "edge.ug-missing-fields": 400,
+  "edge.ug-bad-date": 400,
+  "edge.ug-date-no-millis": 400,
+  "edge.ug-date-no-zone": 400,
+  "edge.ug-second-bad": 400,
+  "edge.ct-absent": 415,
+  "edge.ct-empty": 415,
+  "edge.ct-form": 415,
+  "edge.ct-text": 415,
+  "edge.ct-json": 400,
+  "role.delete_status": 200,
+  "role.delete_count": 1,
+  "role.get_after_delete_status": 404,
+  "role.list_after_delete_total": 0,
+  "group.delete_status": 200,
+  "group.delete_count": 1,
+  "group.get_after_delete_status": 404
+ }
+}

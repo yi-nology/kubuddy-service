@@ -1,0 +1,1 @@
+ALTER TABLE kb_cluster_sync_data ADD delete_time TIMESTAMP NULL;

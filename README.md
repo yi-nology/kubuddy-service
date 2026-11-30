@@ -1,0 +1,279 @@
+# Kuboard v4 — Go (cloudwego/hz) + Vue 复刻版
+
+把 Kuboard v4.3.3.0（Spring Boot + Vue 3）复刻成 **Go / Hertz(hz)** 后端 + **Vue 3 + Vite** 前端。
+
+参考源码来自 `../kuboard-v4-source`（从 Docker 镜像反编译/还原出的 652 个 Java 文件 + 460 个前端模块）。
+
+---
+
+## 1. 为什么要「生成」而不是「手抄」
+
+168 条 REST 路由 + 33 个 MCP 工具 + 80 多个 DTO，手抄必然出错且无法维护。
+本工程的做法是**把反编译产物当成可编译的中间表示**，用脚本生成 hz 的 thrift IDL：
+
+```
+kuboard-v4-source/server/src/main/java/**/*.java   （652 个 Java 文件）
+        │
+        │ tools/extract_api.py
+        ▼
+analysis/api-map.json          168 条路由 + 33 个 MCP 工具（method/path/参数注解/返回类型）
+        │
+        │ tools/gen_thrift_idl.py
+        ▼
+idl/kubuddy.thrift             hz 可直接消费的 thrift IDL（159 个结构体 + 36 个 service）
+        │
+        │ hz new -f
+        ▼
+model/  router/  biz/handler/  hz 生成的模型 / 路由注册 / 胶水层
+        │
+        │ tools/patch_handlers.py
+        ▼
+biz/handler/kubuddy/model/**   统一改写成 service.Invoke(ctx, c, "Ctrl.method", &req)
+        │
+        ▼
+biz/service/**                 真正的业务实现（不会被重新生成冲掉）
+```
+
+一键重跑：
+
+```bash
+./tools/gen.sh          # 抽取 → 生成 IDL → hz new → 改写胶水层 → 编译校验
+```
+
+---
+
+## 2. 关键设计决策（含踩过的坑）
+
+### 2.1 响应信封必须手写，不能交给 hz
+
+原系统用 `KuboardResponse<T>` 统一包装： `{code, message?, exception?, data?, timestamp}`，
+且 Jackson 全局 `default-property-inclusion = NON_NULL` ⇒ **null 字段不出现**，
+但空字符串 / `false` / `0` 仍然出现。
+
+hz 生成的 handler 直接 `c.JSON(200, resp)`（返回负载本体），所以：
+`tools/patch_handlers.py` 把 168 个 handler 统一改写成调用 `service.Invoke(...)`，
+由 `biz/service` 用 `pkg/response` 手工包信封。
+
+`pkg/response` 用 `*string` 表示可为 null 的字段 —— 普通 `string + omitempty` 会把 `""` 也吞掉，
+与 Jackson 语义不符。
+
+### 2.2 Java 枚举在 JSON 里是字符串
+
+初版把 Java 枚举映射成 thrift 结构体（一个常量一个字段），结果前端收到
+`{"kubeconfig":"","token":""}` 而不是 `"kubeconfig"`。
+Jackson 按 `name()` 序列化枚举 ⇒ **枚举一律映射为 thrift `string`**。
+
+### 2.3 请求体要「内联」，不能嵌套在 `body` 字段下
+
+Hertz 的 `preBindBody` 会把**整个 JSON body** 反序列化进请求结构体。
+原系统的请求体就是 DTO 本身（顶层平铺），不是 `{"body":{...}}`。
+⇒ `gen_thrift_idl.py` 把结构体类型的请求体**字段内联**进请求结构体。
+
+二进制 / Map / List 类型的请求体（K8s 代理等）保留为单个 `body` 字段，由业务层读原始字节。
+
+### 2.4 Hertz 一个路径段只能有一个参数
+
+Hertz 的 `tree.checkPathValid` 会 panic：
+`only one wildcard per path segment is allowed`。
+Spring 的 `{protocol}:{name}:{port}` 必须合并成单参数 `:protocol_name_port`，由 handler 再拆。
+
+Spring 的 `/{path:[^\\.]*}`（SPA 兜底，正则可跨 `/`）映射成根 catch-all `/*path`。
+
+### 2.5 hz 会覆盖 main.go
+
+`hz new -f` 会重新生成 `main.go`/`router.go`/`router_gen.go`。
+⇒ 真实入口放在 `tools/templates/main.go.tmpl`，`gen.sh` 在生成后拷回。
+
+### 2.6 中间件终止链路必须 `c.Abort()`
+
+Hertz 的引擎是 `ctx.Next(c)` → 内部 for 循环执行**整条链**。
+中间件只 `return` 不会拦住后面的路由处理器 ⇒ 必须 `c.Abort()`。
+（曾因此出现：静态文件先被正确伺服，随后 SPA 路由处理器把响应覆写成 501。）
+
+### 2.7 MySQL DSN 必须转换 + `parseTime=true`
+
+原配置是 JDBC URL，GORM 两种驱动的 DSN 语法完全不同：
+
+```
+jdbc:mysql://host:port/db?opts      → user:pass@tcp(host:port)/db?opts
+jdbc:postgresql://host:port/db?opts  → host=… port=… user=… dbname=… sslmode=disable
+```
+
+且 MySQL 驱动默认把 DATE/DATETIME 当字节返回，**必须开 `parseTime=true`**，
+否则 GORM 扫进 `*time.Time` 报 `unsupported Scan`。
+
+### 2.8 整型软删除
+
+原库 `deleted TINYINT`，GORM 内置软删除只有 `gorm.DeletedAt`（时间戳列）。
+⇒ `pkg/db/softdelete.go` 按 GORM 的字段级子句契约自己实现一套
+（`QueryClauses` / `UpdateClauses` / `DeleteClauses`），
+语义与 `gorm.DeletedAt` 一致，只是零值/删除值换成 0 / 1。
+
+注意：把 DELETE 改写成 UPDATE 需要 `AddClauseIfNotExists(clause.Update{})` +
+用 Update 回调重建 SQL，漏了这两行会变成**真删除**。
+
+---
+
+## 3. 目录结构
+
+```
+kuboard-go/
+├── idl/
+│   ├── kuboard.thrift          生成的 thrift IDL（hz 消费）
+│   └── routes.meta.json        路由元信息（key / 合并段 / 正则段 / raw body）
+├── tools/
+│   ├── extract_api.py          Java → 路由表 + MCP 工具表
+│   ├── gen_thrift_idl.py       路由表 + DTO → thrift IDL
+│   ├── patch_handlers.py       hz 胶水层 → 统一派发
+│   ├── gen.sh                  一键全流程
+│   └── templates/main.go.tmpl  入口模板（防 hz 覆盖）
+├── model/kubuddy/model/        hz 生成的模型（159 个结构体）
+├── router/kubuddy/model/       hz 生成的路由注册（168 条）
+├── biz/
+│   ├── handler/kuboard/model/  胶水层（由 patch_handlers.py 改写）
+│   └── service/                业务实现（不被重新生成冲掉）
+├── pkg/
+│   ├── auth/                   JWT(RS256) / HMAC 签名 / 密钥自举
+│   ├── config/                 配置（环境变量优先，沿用原变量名）
+│   ├── db/                     GORM 实体 + 连接 + 整型软删除
+│   ├── ddl/                    **原始 DDL 脚本**（mysql/postgre 双轨）+ 执行器
+│   ├── errs/                   KuboardException 语义
+│   ├── middleware/             请求ID / 恢复 / 跨域 / 认证
+│   ├── response/               响应信封
+│   ├── static/                 静态资源 + SPA 兜底
+│   └── sysconf/                系统配置（kb_system_config）
+└── test/                       端到端测试（真实 MySQL / PostgreSQL）
+```
+
+---
+
+## 4. 数据层：复用原始 DDL
+
+`pkg/ddl/` 下是**原封不动**的 `mysql/` 与 `postgre/` 脚本 + `script-list.yaml`
+（与原 `cn.kuboard.ddl.DdlService` 同一套执行逻辑：按 sqlMode 选目录、
+按 `;` 切分语句、重复执行靠幂等白名单跳过）。
+
+最终 schema = install + 32 个 upgrade 脚本 = **20 张表**：
+
+```
+kb_system_config  kb_u_user  kb_u_group  kb_u_user_group  kb_u_role  kb_u_group_role
+kb_cluster  kb_cluster_sync_task  kb_cluster_sync_task_log  kb_cluster_sync_data
+kb_mcp_change_plan  kb_mcp_change_plan_step  kb_u_oidc_session
+kb_instance_runtime  kb_backup_record  kb_u_key_secret  kb_license
+kb_helm_chart_repo  kb_jwt_blacklist  kb_cluster_sync_data_deleted
+```
+
+实测（`go test ./test/ -run TestDDLApply`）：
+
+* MySQL 8 ✅ 20 张表建好，初始 admin 用户/组/角色就位，**二次执行幂等**
+* PostgreSQL 15 ✅ 同上
+
+---
+
+## 5. 已验证的功能
+
+| 能力 | 验证方式 | 结果 |
+|---|---|---|
+| 168 条路由注册 | `router_gen.go` 计数 + 启动日志 | ✅ |
+| DDL 建库（MySQL/PG 双轨） | 真实容器 e2e | ✅ 幂等 |
+| 整型软删除 | 真实 MySQL | ✅ 默认隐藏 / Unscoped 可见 |
+| 登录 | `POST /api/login.kuboard.cn/v4/login` | ✅ 签发 RS256 JWT，claims 与原实现一致（`iss=self` `sub` `jti` `un` `source`）|
+| 密码错误 | 同上 | ✅ 401 + 累加 `password_try_count` |
+| Bearer 认证 | `Authorization: Bearer <JWT>` | ✅ 解析进 context |
+| 响应信封 | 所有接口 | ✅ `{code,message?,data?,timestamp}` |
+| SPA 兜底 | 深路由 / 静态资源 / 含点号缺失 | ✅ 200 / 200 / 404 |
+| 前端构建 | `vue-tsc --noEmit` + `vite build` | ✅ |
+
+---
+
+## 6. 运行
+
+```bash
+# 后端
+export DB_URL="jdbc:mysql://127.0.0.1:3306/kuboard" \
+       DB_USERNAME=kuboard DB_PASSWORD=Kuboard123 \
+       SERVER_PORT=9090 STATIC_LOCATIONS=./public
+go run .
+
+# 前端（开发）
+cd ../kuboard-web && npm run dev     # :5173，已配 /api 等代理
+```
+
+默认管理员：`admin` / `Kuboard123`（来自原始 `2-init-data.sql` 的 BCrypt 口令）。
+
+---
+
+---
+
+## 8. 差分测试台（与原版对打）
+
+原版后端可直接用 Docker 跑起来（镜像是 arm64 原生）：
+
+```bash
+docker run -d --name kuboard-orig -p 19080:80 \
+  -e DB_DRIVER=com.mysql.cj.jdbc.Driver \
+  -e DB_URL='jdbc:mysql://host.docker.internal:13306/kuboard_orig?serverTimezone=GMT%2B8' \
+  -e DB_USERNAME=kuboard -e DB_PASSWORD=Kuboard123 \
+  swr.cn-east-2.myhuaweicloud.com/kuboard/kuboard:v4
+```
+
+差分扫描（**同一请求打两边，比 HTTP 状态 + 响应体**）：
+
+```bash
+./tools/diff.sh                      # 全量只读路由
+./tools/diff.sh --only ClusterCacheController
+```
+
+用例集直接从 `idl/routes.meta.json` 生成 ⇒ **新增路由自动纳入比对**。
+
+交叉验证（前后端互换）：
+
+```bash
+# A：我的前端 + 原版后端
+python3 tools/serve_cross.py --static ../kuboard-web/dist --api http://127.0.0.1:19080 --port 19101
+
+# B：原版前端 + 我的后端
+STATIC_LOCATIONS=/path/to/app-extracted/public SERVER_PORT=19091 ./kuboard-go
+```
+
+### 差分抓出来的 8 个反直觉契约
+
+这些都是单测/编译**发现不了**的：
+
+| # | 契约 |
+|---|---|
+| 1 | **登录密码是 Base64 编码的**（原版 `Base64.getDecoder().decode(password)`），传明文必失败 |
+| 2 | 登录失败返回 **HTTP 500**（`BadCredentialsException`），不是 401；密码过期时 message 改为「密码已过期」 |
+| 3 | Spring **默认不匹配尾斜杠**：`@GetMapping("")` ⇒ 路径无尾斜杠，`/api/x/` 返回 404（Hertz 默认 301 ⇒ 须 `WithRedirectTrailingSlash(false)`） |
+| 4 | 参数缺失/静态资源不存在 ⇒ **RFC 7807 ProblemDetail**（`{"type":"about:blank",...}`），不是 KuboardResponse |
+| 5 | SPA 正则 `/{path:[^\\.]*}` ⇒ **路径含点即不匹配**（`/api/auth.kuboard.cn/...` ⇒ 404） |
+| 6 | 未认证访问 API ⇒ 401 + KuboardResponse + `WWW-Authenticate: Bearer` |
+| 7 | 菜单里 K8s 资源默认隐藏由 **`ConfigMenu.disabledResources`**（21 项）决定，不是 `coreResource`；且**无 auth 但有子节点**的菜单项，子节点全隐藏则自己隐藏 |
+| 8 | `cluster-cache/cache-resources` 只返回 **32 项**（原版自己的缓存子集），不等于 menu-k8s.yaml 的 56 项 |
+
+---
+
+## 9. 当前进度
+
+| 指标 | 值 |
+|---|---|
+| 路由总数 | 168（IDL 全量注册） |
+| 已实现并**逐字段对齐原版** | login / login-menu / login-get-profile / login-password-policy / login-todo-list / login-backup-reminder / cluster-cache（17 个）/ cluster 列表 / anonymous（2 个） |
+| 只读路由差分一致率 | 38 / 93（其余为未实现，返回 501） |
+| 交叉验证 | 原版前端 + 我的后端：登录成功、菜单一致、待办正确渲染、**控制台零报错** |
+
+未实现的路由统一返回 `501 该接口尚未实现: Ctrl.method`，便于对照 `analysis/api-map.json` 逐条推进。
+
+
+| 批次 | 内容 | 状态 |
+|---|---|---|
+| A | Anonymous/login-config、RBAC 权限判定、MFA | 进行中（登录/菜单/资料/待办已完成） |
+| B | 用户/用户组/角色/组角色 CRUD | 待办 |
+| C | 集群纳管 + client-go 工厂 + 集群缓存 + 同步任务 | 待办 |
+| D | `/k8s-api/**` 代理、node/proxy/shell/cd/vue | 待办 |
+| E | Helm（28 条）+ Helm Market | 待办 |
+| F | MCP 服务端：33 个工具 + 危险等级/dryRun/作用域 + plan 审批流 | 待办 |
+| G | system-config、audit、diagnostics、license、backup、SSE | 待办 |
+
+未实现的路由会返回 **501**（`该接口尚未实现: Ctrl.method`），
+便于对照 `analysis/api-map.json` 逐条推进。

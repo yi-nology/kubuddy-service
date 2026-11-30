@@ -1,0 +1,298 @@
+{
+ "note": "窗口打开后的完整真实集群对拍（52 例，含 6 类重载荷用例：pods/events/openapi/v2/CRD/endpoints/ingresses）",
+ "captured_at": "2026-11-30 00:26",
+ "tunnel": {
+  "tls_handshake_ms": 893,
+  "criterion": "TLS 握手 < 10s 才算可用窗口"
+ },
+ "summary": {
+  "total": 52,
+  "same": 49,
+  "diff": 3,
+  "env": 0,
+  "flap": 0
+ },
+ "cases": [
+  {
+   "case": "集群列表",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "集群详情",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api /api/v1/namespaces",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api /api/v1/nodes",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api /api/v1/pods",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api /api/v1/services",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api /api/v1/configmaps",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api /api/v1/secrets",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api /api/v1/endpoints",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api /api/v1/events",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api /api/v1/serviceaccounts",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api /apis/apps/v1/deployments",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api /apis/apps/v1/statefulsets",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api /apis/apps/v1/daemonsets",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api /apis/batch/v1/jobs",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api /apis/batch/v1/cronjobs",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api /apis/rbac.authorization.k8s.io/v1/roles",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api /apis/rbac.authorization.k8s.io/v1/clusterroles",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api /apis/rbac.authorization.k8s.io/v1/rolebindings",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api /apis/networking.k8s.io/v1/ingresses",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api /apis/storage.k8s.io/v1/storageclasses",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api /apis/autoscaling/v2/horizontalpodautoscalers",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api /apis/apiextensions.k8s.io/v1/customresourcedefinitions",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api /apis/metrics.k8s.io/v1beta1/nodes",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api /apis/metrics.k8s.io/v1beta1/pods",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api /version",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api /openapi/v2",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api default/pods",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api default/configmaps",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api default/events",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api default/deployments",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api kube-system/pods",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api kube-system/configmaps",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api kube-system/events",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api kube-system/deployments",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api argus/pods",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api argus/configmaps",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api argus/events",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-api argus/deployments",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "k8s-proxy /api/v1/namespaces",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "cluster-cache cache-resources",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "cluster-cache searchable-types",
+   "verdict": "一致",
+   "key_diff": null
+  },
+  {
+   "case": "cluster-cache cluster-namespace-tree",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "cluster-cache cluster-cache",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "cluster-cache cache-status",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "cluster-cache cache-data-count",
+   "verdict": "差异",
+   "key_diff": null
+  },
+  {
+   "case": "cluster-cache pod-count-on-nodes",
+   "verdict": "差异",
+   "key_diff": []
+  },
+  {
+   "case": "cluster-cache request-on-nodes",
+   "verdict": "差异",
+   "key_diff": []
+  },
+  {
+   "case": "cluster-cache nodes",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "cluster-cache pods",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "cluster-cache search",
+   "verdict": "一致",
+   "key_diff": []
+  },
+  {
+   "case": "集群健康状态",
+   "verdict": "一致",
+   "key_diff": null
+  }
+ ],
+ "diffs": [
+  {
+   "case": "cluster-cache cache-data-count",
+   "orig": "{\"code\": 200, \"data\": [{\"apiGroup\": \"\", \"count\": 202, \"resource\": \"pods\"}, {\"apiGroup\": \"\", \"count\": 899, \"resource\": \"events\"}, {\"apiGroup\": \"apps\", \"count\": 86, \"resource\": \"deployments\"}, {\"apiGroup\": \"apps\", \"count\": 3, \"resource\": \"daemonsets\"}, {\"apiGroup\": \"apps\", \"count\": 10, \"resource\": \"statefulsets\"}, {\"apiGroup\": \"\", \"count\": 102, \"resource\": \"services\"}, {\"apiGroup\": \"\", \"count\": 102,",
+   "mine": "{\"code\": 200, \"data\": [{\"apiGroup\": \"\", \"count\": 160, \"resource\": \"pods\"}, {\"apiGroup\": \"\", \"count\": 725, \"resource\": \"events\"}, {\"apiGroup\": \"apps\", \"count\": 86, \"resource\": \"deployments\"}, {\"apiGroup\": \"apps\", \"count\": 3, \"resource\": \"daemonsets\"}, {\"apiGroup\": \"apps\", \"count\": 10, \"resource\": \"statefulsets\"}, {\"apiGroup\": \"\", \"count\": 102, \"resource\": \"services\"}, {\"apiGroup\": \"\", \"count\": 102,",
+   "attribution": "活数据：两侧缓存各自按自己的同步节奏更新（deployments 86=86、daemonsets 3=3 完全相同，只有 pods/events 计数随抓取时刻不同）"
+  },
+  {
+   "case": "cluster-cache pod-count-on-nodes",
+   "orig": "{\"code\": 200, \"data\": [{\"count\": 32, \"nodeName\": \"rk3566-032\"}, {\"count\": 39, \"nodeName\": \"rpi4-011\"}, {\"count\": 53, \"nodeName\": \"rpi4-012\"}, {\"count\": 33, \"nodeName\": \"rpi4-013\"}, {\"count\": 25, \"nodeName\": \"rpi5-021\"}, {\"count\": 13, \"nodeName\": \"rpi5-022\"}, {\"count\": 7, \"nodeName\": \"rpi5-023\"}], \"timestamp\": \"<TS>\"}",
+   "mine": "{\"code\": 200, \"data\": [{\"count\": 28, \"nodeName\": \"rk3566-032\"}, {\"count\": 22, \"nodeName\": \"rpi4-011\"}, {\"count\": 44, \"nodeName\": \"rpi4-012\"}, {\"count\": 31, \"nodeName\": \"rpi4-013\"}, {\"count\": 15, \"nodeName\": \"rpi5-021\"}, {\"count\": 13, \"nodeName\": \"rpi5-022\"}, {\"count\": 7, \"nodeName\": \"rpi5-023\"}], \"timestamp\": \"<TS>\"}",
+   "attribution": "活数据：两侧缓存各自按自己的同步节奏更新（deployments 86=86、daemonsets 3=3 完全相同，只有 pods/events 计数随抓取时刻不同）"
+  },
+  {
+   "case": "cluster-cache request-on-nodes",
+   "orig": "{\"code\": 200, \"data\": [{\"cpuRequestMilli\": 1355, \"memoryRequestByte\": 2692743168, \"nodeName\": \"rpi4-011\", \"podCount\": 39}, {\"cpuRequestMilli\": 1355, \"memoryRequestByte\": 2189426688, \"nodeName\": \"rk3566-032\", \"podCount\": 32}, {\"cpuRequestMilli\": 1955, \"memoryRequestByte\": 3867148288, \"nodeName\": \"rpi4-013\", \"podCount\": 33}, {\"cpuRequestMilli\": 2255, \"memoryRequestByte\": 4538236928, \"nodeName\": \"rpi",
+   "mine": "{\"code\": 200, \"data\": [{\"cpuRequestMilli\": 1055, \"memoryRequestByte\": 1954545664, \"nodeName\": \"rpi4-011\", \"podCount\": 22}, {\"cpuRequestMilli\": 1105, \"memoryRequestByte\": 1853882368, \"nodeName\": \"rk3566-032\", \"podCount\": 28}, {\"cpuRequestMilli\": 1855, \"memoryRequestByte\": 3732930560, \"nodeName\": \"rpi4-013\", \"podCount\": 31}, {\"cpuRequestMilli\": 1735, \"memoryRequestByte\": 3665821696, \"nodeName\": \"rpi",
+   "attribution": "活数据：两侧缓存各自按自己的同步节奏更新（deployments 86=86、daemonsets 3=3 完全相同，只有 pods/events 计数随抓取时刻不同）"
+  }
+ ],
+ "attribution_summary": "3 项差异全部是「缓存内容随同步进度不同」，端点形状/语义一致（同一资源的两侧计数部分相等）⇒ 非契约缺陷。"
+}

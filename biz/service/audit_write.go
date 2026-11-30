@@ -1,0 +1,840 @@
+// 审计事件写入 —— 对齐原 cn.kuboard.audit.filter.AuditFilter + AuditLogDbAppender。
+//
+// 原链路：AuditFilter(order=100, /api/* + /k8s-api/*，在 Security 之后) 收集
+// AuditEventEntry → auditLogger → AuditLogDbAppender.append（同步）→ 按月分表
+// kb_audit_event_<yyyyMM>。Go 侧等价：挂在 NewAuth 之后的 Hertz 中间件，
+// 同步写库；写失败仅记日志（对齐原版 catch Throwable）。
+//
+// isPassed 门（原 AuditFilter.isPassed）：scopeType 解析不出 ⇒ 不审计；
+// 规则命中且 action=block ⇒ **排除**；不命中任何规则 ⇒ 审计。
+//
+// ⚠️ 已知近似：原版 AuditFilter 在 DispatcherServlet 之前 ⇒ 404/405 也被审计
+// （orig 库 404 行实证）；Go 挂在 NewAuth 之后 ⇒ contract 闸拦下的 401/405
+// 不经过本中间件；404（NoRoute 走全链）仍会审计。
+package service
+
+import (
+	"bytes"
+	"compress/zlib"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"os"
+	"regexp"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/oekit/logx"
+
+	"github.com/cloudwego/hertz/pkg/app"
+
+	"github.com/oekit/concurrency/async"
+	"github.com/oekit/timertask/local"
+
+	"github.com/kuboard/kubuddy/pkg/auth"
+	"github.com/kuboard/kubuddy/pkg/db"
+	"github.com/kuboard/kubuddy/pkg/response"
+	"github.com/kuboard/kubuddy/pkg/sysconf"
+)
+
+// auditAppName 对齐 spring.application.name（orig 库实测 app_name）。
+const auditAppName = "KuboardServer"
+
+// auditHostName 进程启动时取一次（对齐 AuditFilter 构造器；失败值对齐原版 typo）。
+var auditHostName = func() string {
+	h, err := os.Hostname()
+	if err != nil || h == "" {
+		return "Unkown" //nolint:misspell // 对齐原版 typo
+	}
+	return h
+}()
+
+// auditAPIPathRe 匹配 /api/{group}.kuboard.cn/v4/{resource}[/{uid...}]。
+var auditAPIPathRe = regexp.MustCompile(`^/api/([a-z0-9-]+)\.kuboard\.cn/v4/([^/]+)(?:/(.+))?$`)
+
+// NewAudit 审计写入中间件（挂 NewAuth 之后、static 之前）。
+func (s *Services) NewAudit() app.HandlerFunc {
+	return func(ctx context.Context, c *app.RequestContext) {
+		path := string(c.Request.URI().Path())
+		if !strings.HasPrefix(path, "/api/") && !strings.HasPrefix(path, "/k8s-api/") {
+			c.Next(ctx)
+			return
+		}
+		reqTime := time.Now()
+		c.Next(ctx)
+		// 原为 shouldLog/write 各解析一遍（正则 3 次 + 路径切分 2 次）；
+		// 解析是 (path,method) 纯函数 ⇒ cfg 门后求一次、两处共用。
+		cfg := s.Conf.LoadConfigAudit()
+		if !cfg.EnableDatabaseLogger {
+			return
+		}
+		p := parseAudit(path, string(c.Request.Header.Method()))
+		if p.scope == "" {
+			// 对齐 isPassed 第一步：scopeType 解析不出 ⇒ 不审计
+			return
+		}
+		if !auditIsPassed(cfg, p.scope, p.group, p.resource, p.clusterID, p.namespace, p.verb) {
+			return
+		}
+		s.auditWrite(ctx, c, reqTime, p)
+	}
+}
+
+// auditParsed 是一次请求的路径/方法解析结果。
+type auditParsed struct {
+	path, method                                 string
+	scope, group, resource, clusterID, namespace string
+	verb                                         string
+	instance                                     *string // URL uid 段首级（原 auditInstance）
+}
+
+// parseAudit 单次解析：正则只跑一遍，verb/instance 从同一 submatch 派生
+// （原为每个 /api、/k8s-api 请求跑 3 次正则 + 2 次路径切分）。
+func parseAudit(path, method string) auditParsed {
+	m := auditAPIPathRe.FindStringSubmatch(path)
+	p := auditParsed{path: path, method: method}
+	p.scope, p.group, p.resource, p.clusterID, p.namespace = auditParsePathM(path, m)
+	p.verb = auditVerbM(method, m)
+	p.instance = auditInstanceM(m)
+	// 原版 /api/ 分支的三处特例与短路径（KuboardUrlAnalyzeUtil:78-107），
+	// 此前 Go 全部按通用口径解析 ⇒ 审计行的 verb/resource 与原版分叉。
+	if m != nil {
+		switch {
+		case m[1] == "mcp" && m[2] == "change-plans":
+			// mcp.kuboard.cn/change-plans 特例：resource 恒为 "plans"；
+			// POST 带 uid ⇒ update（通用口径是 create）
+			p.resource = "plans"
+			if p.verb == "create" && m[3] != "" {
+				p.verb = "update"
+			}
+		case m[2] == "cluster-cache":
+			// cluster-cache 特例（原分支提前 return）：分组改写为
+			// cluster.kuboard.cn、动词恒 list、**不提取 uid**（containsUid 未置）
+			p.group = "cluster.kuboard.cn"
+			p.verb = "list"
+			p.instance = nil
+		default:
+			// 通用分支：段数 >6（rest = uid/子资源 两段以上）⇒ resource = 资源/子资源
+			if segs := strings.Split(m[3], "/"); m[3] != "" && len(segs) >= 2 {
+				p.resource = m[2] + "/" + segs[1]
+			}
+		}
+	} else if strings.HasPrefix(path, "/api/") {
+		// 短 /api/ 路径（段数 <5）：原版在长度校验**之前**已置 scopeType=kuboard，
+		// 随后提前返回 ⇒ group/resource/verb 全为 null 但**仍落审计行**
+		//（AuditFilter 只在 scopeType==null 时跳过）。Go 此前正则不匹配 ⇒
+		// scope="" ⇒ 直接跳过 ⇒ 漏记这类行。
+		p.scope = "kuboard"
+		p.verb = "" // 原版 verb 未赋值（null），规则匹配按空串走
+	}
+	return p
+}
+
+// auditIsPassed 对齐 isPassed 规则遍历：命中 block ⇒ 排除；命中非 block ⇒ 审计；
+// 不命中 ⇒ 审计。
+func auditIsPassed(cfg *sysconf.ConfigAudit, scope, group, resource, clusterID, namespace, verb string) bool {
+	contains := func(list []string, v string) bool {
+		for _, x := range list {
+			if x == "*" || x == v {
+				return true
+			}
+		}
+		return false
+	}
+	switch scope {
+	case "kuboard":
+		for _, r := range cfg.KuboardRules {
+			if auditResourceMatched(r.APIGroup, r.Resources, group, resource) && contains(r.Verbs, verb) {
+				return r.Action != sysconf.ConfigAuditActionBlock
+			}
+		}
+	case "cluster":
+		for _, r := range cfg.ClusterRules {
+			if r.Clusters == nil {
+				continue
+			}
+			if !contains(r.Clusters, clusterID) {
+				continue
+			}
+			if auditResourceMatched(r.APIGroup, nil, group, resource) && contains(r.Verbs, verb) {
+				return r.Action != sysconf.ConfigAuditActionBlock
+			}
+		}
+	case "namespace":
+		for _, r := range cfg.NamespaceRules {
+			if r.Cluster == "" || (r.Cluster != "*" && r.Cluster != clusterID) {
+				continue
+			}
+			if r.Namespaces == nil {
+				if r.Cluster != "*" {
+					continue
+				}
+			} else if !contains(r.Namespaces, namespace) {
+				continue
+			}
+			if auditResourceMatched(r.APIGroup, r.Resources, group, resource) && contains(r.Verbs, verb) {
+				return r.Action != sysconf.ConfigAuditActionBlock
+			}
+		}
+	}
+	return true
+}
+
+// auditResourceMatched 对齐 resourceMatched：group 通配/相等；core 组 "" 与 "api" 等价。
+func auditResourceMatched(ruleGroup string, ruleResources []string, group, resource string) bool {
+	groupMatched := ruleGroup == "*" || ruleGroup == group || (group == "" && ruleGroup == "api")
+	if !groupMatched {
+		return false
+	}
+	if ruleResources == nil {
+		return ruleGroup == "*"
+	}
+	for _, r := range ruleResources {
+		if r == "*" || r == resource {
+			return true
+		}
+	}
+	return false
+}
+
+// auditParsePath 解析审计字段（scope/group/resource/clusterID/namespace）。
+//
+//	/api/{group}.kuboard.cn/v4/...        ⇒ kuboard 域
+//	/k8s-api/{cid}/api/v1/{res}/...       ⇒ cluster 域 core 组
+//	/k8s-api/{cid}/apis/{g}/{v}/{res}/... ⇒ cluster 域
+//	/k8s-proxy/{cid}/...                  ⇒ cluster 域
+func auditParsePathM(path string, m []string) (scope, group, resource, clusterID, namespace string) {
+	if m != nil {
+		return "kuboard", m[1] + ".kuboard.cn", m[2], "", ""
+	}
+	if after, ok := strings.CutPrefix(path, "/k8s-api/"); ok {
+		segs := strings.Split(after, "/")
+		if len(segs) >= 1 && segs[0] != "" {
+			cid := segs[0]
+			rest := segs[1:]
+			g, r := "", ""
+			if len(rest) >= 3 && rest[0] == "api" {
+				g, r = "", rest[2]
+			} else if len(rest) >= 4 && rest[0] == "apis" {
+				g, r = rest[1], rest[3]
+			}
+			return "cluster", g, r, cid, ""
+		}
+	}
+	if after, ok := strings.CutPrefix(path, "/k8s-proxy/"); ok {
+		segs := strings.Split(after, "/")
+		if len(segs) >= 1 && segs[0] != "" {
+			return "cluster", "", "", segs[0], ""
+		}
+	}
+	return "", "", "", "", ""
+}
+
+// auditVerb 对齐 KuboardUrlAnalyzeUtil.mapKuboardMethodToVerb：
+// GET+尾段 ⇒ get / GET ⇒ list；POST ⇒ create；PUT/PATCH ⇒ update；DELETE ⇒ delete。
+func auditVerbM(method string, m []string) string {
+	containsUID := m != nil && m[3] != ""
+	switch method {
+	case "GET":
+		if containsUID {
+			return "get"
+		}
+		return "list"
+	case "POST":
+		return "create"
+	case "PUT", "PATCH":
+		return "update"
+	case "DELETE":
+		return "delete"
+	}
+	return method
+}
+
+// auditWrite 收集字段并同步写库（失败仅记日志，对齐原版 catch Throwable）。
+func (s *Services) auditWrite(ctx context.Context, c *app.RequestContext, reqTime time.Time, p auditParsed) {
+	path, method := p.path, p.method
+	scope, group, resource, clusterID, namespace := p.scope, p.group, p.resource, p.clusterID, p.namespace
+	verb := p.verb
+
+	entry := &db.TableAuditEvent{
+		ID:        authNextUid(),
+		RequestID: string(c.Response.Header.Peek("Kb-Request-Id")),
+		AppName:   auditAppName,
+		HostName:  strPtr(auditHostName),
+		Method:    strPtr(method),
+		Verb:      strPtr(verb),
+		ScopeType: strPtr(scope),
+		APIGroup:  strPtr(group),
+		Resource:  strPtr(resource),
+		ClusterID: strPtr(clusterID),
+		Namespace: strPtr(namespace),
+	}
+	// 匿名（如 login）：对齐 Java——AnonymousAuthenticationToken 也构建 reader ⇒
+	// user_id="anonymousUser"、user_name="unkownUser"（typo 对齐）、source 默认 "dao"；
+	// login 请求随后在 reqBody 分支被查库结果覆盖（见 auditLoginFill）。
+	userID, userName, userSource := "anonymousUser", "unkownUser", "dao" //nolint:misspell
+	if u := auth.FromContext(ctx); u != nil {
+		userID, userName = u.ID, u.Username
+		if u.Source != "" {
+			userSource = u.Source
+		}
+	}
+	entry.UserID = strPtr(userID)
+	entry.UserName = strPtr(userName)
+	entry.UserSource = strPtr(userSource)
+	// access_key_id：对齐原版 AuditFilter:96-103 + AuditAccessKeyResolver:14-31——
+	// 每请求解析 Authorization（Bearer <AK>.<SK> 取点号前段）或 Kb-Access-Key 头并落库。
+	// ⚠️ 普通 JWT 也会按同规则取到 header 段（原版就这样，哪怕像 bug，照抄）。
+	if ak := auditResolveAccessKey(
+		string(c.Request.Header.Peek("Authorization")),
+		string(c.Request.Header.Peek("Kb-Access-Key"))); ak != "" {
+		entry.AccessKeyID = strPtr(ak)
+	}
+	entry.UserAgent = strPtr(string(c.Request.Header.UserAgent()))
+	entry.RemoteIP = strPtr(auditRemoteIP(c))
+	entry.Instance = p.instance
+	entry.RequestURI = strPtr(auditFullURL(c, path))
+	entry.ReqTime = &reqTime
+
+	reqBody, respBody := s.auditBodies(c, path, scope, group, resource, verb)
+	if path == "/api/login.kuboard.cn/v4/login" {
+		s.auditLoginFill(entry, reqBody)
+	}
+	entry.ReqBody = zlibCompress(reqBody)
+	entry.RespBody = zlibCompress(respBody)
+
+	respTime := time.Now()
+	entry.RespTime = &respTime
+	dur := respTime.Sub(reqTime).Milliseconds()
+	entry.Duration = &dur
+	st := c.Response.Header.StatusCode()
+	entry.Status = &st
+
+	s.auditExtractUID(c, entry, scope, method, path)
+
+	if err := s.auditInsert(entry); err != nil {
+		logx.Warn("审计事件写入失败", "path", path, "err", err)
+	}
+}
+
+// auditWriteWsDeniedEvent 写一条「WebSocket 拒绝访问」的审计事件。
+//
+// 对齐原版：
+//   - cn/kuboard/k8s/websocket/K8sLogWebSocket.java:452-468 logAuditEvent()
+//   - cn/kuboard/k8s/websocket/K8sExecWebSocket.java:327-349 logAuditEvent(...)
+//
+// 两处都在**拒绝连接**时落审计（不只是放行时）：
+// resource=pods/log|pods/exec、clusterId、namespace、instance=podName、
+// method="GET"、verb=get、status=403、reqTime/respTime/duration。
+//
+// ⚠️ 这两个服务跑在 :19095 的**标准库 http.Server** 上，与 Hertz 的
+// NewAudit() 中间件（依赖 app.RequestContext）不通 ⇒ 需要一个
+// 不依赖 RequestContext 的入口。
+//
+// ⚠️ 审计的 verb 与**授权**动词不同：原版 exec 的授权动词是 create，
+// 但审计条目里写的是 get（K8sExecWebSocket.java:337）——照抄。
+func (s *Services) auditWriteWsDeniedEvent(userID, userName, userSource, resource, clusterID, namespace, instance string, status int, reqTime time.Time, respMsg string) {
+	// 审计是**尽力而为**的旁路：写失败绝不能把请求带崩（原版 AuditFilter 也是
+	// catch 住异常继续）。这里显式 recover，覆盖 DDL/驱动层的 panic。
+	defer func() {
+		if rec := recover(); rec != nil {
+			logx.Warn("审计事件写入 panic", "resource", resource, "panic", rec)
+		}
+	}()
+	entry := &db.TableAuditEvent{
+		ID:         authNextUid(),
+		RequestID:  response.NewRequestID(),
+		AppName:    auditAppName,
+		HostName:   strPtr(auditHostName),
+		Method:     strPtr("GET"),
+		Verb:       strPtr("get"),
+		ScopeType:  strPtr("namespace"),
+		APIGroup:   strPtr(""),
+		Resource:   strPtr(resource),
+		ClusterID:  strPtr(clusterID),
+		Namespace:  strPtr(namespace),
+		UserID:     strPtr(userID),
+		UserName:   strPtr(userName),
+		UserSource: strPtr(userSource),
+		Instance:   strPtr(instance),
+		ReqTime:    &reqTime,
+	}
+	if respMsg != "" {
+		entry.RespBody = zlibCompress([]byte(respMsg))
+	}
+	respTime := time.Now()
+	entry.RespTime = &respTime
+	dur := respTime.Sub(reqTime).Milliseconds()
+	entry.Duration = &dur
+	entry.Status = &status
+	if err := s.auditInsert(entry); err != nil {
+		logx.Warn("审计事件写入失败", "resource", resource, "err", err)
+	}
+}
+
+// auditWriteMfaEvent 对齐原版 MfaEnrollmentService.writeAuditEvent
+// （auth/mfa/MfaEnrollmentService.java:258-285；四个调用点 :105 绑定 / :132 解绑 /
+// :177 重生成恢复码 / :227 管理员重置）：MFA 的**请求内副作用**不在 AuditFilter
+// 的请求级审计覆盖面里，必须由业务侧自写一条 kb_audit_event 行。
+//
+// 字段口径与原版逐项一致：scope_type=kuboard、method=verb 名、status=200、
+// instance=明细文案、req/resp 同刻、duration=0；user 三元组取当前认证上下文
+// （原版从 SecurityContextHolder 取，读不到就不写这些列）。
+func (s *Services) auditWriteMfaEvent(ctx context.Context, apiGroup, resource, verb, instance string) {
+	// 尽力而为：写失败/DDL panic 绝不能把业务请求带崩（原版 catch Throwable 后 warn）。
+	defer func() {
+		if rec := recover(); rec != nil {
+			logx.Warn("MFA 审计事件写入 panic", "instance", instance, "panic", rec)
+		}
+	}()
+	status := http.StatusOK
+	reqTime := time.Now()
+	entry := &db.TableAuditEvent{
+		ID:        authNextUid(),
+		RequestID: response.NewRequestID(),
+		AppName:   auditAppName,
+		HostName:  strPtr(auditHostName),
+		Method:    strPtr(verb),
+		Verb:      strPtr(verb),
+		ScopeType: strPtr("kuboard"),
+		APIGroup:  strPtr(apiGroup),
+		Resource:  strPtr(resource),
+		Instance:  strPtr(instance),
+		Status:    &status,
+		ReqTime:   &reqTime,
+	}
+	respTime := time.Now()
+	entry.RespTime = &respTime
+	var dur int64
+	entry.Duration = &dur
+	if u := auth.FromContext(ctx); u != nil {
+		entry.UserID = strPtr(u.ID)
+		entry.UserName = strPtr(u.Username)
+		src := u.Source
+		if src == "" {
+			src = "dao"
+		}
+		entry.UserSource = strPtr(src)
+	}
+	if err := s.auditInsert(entry); err != nil {
+		logx.Warn("MFA 审计事件写入失败", "instance", instance, "err", err)
+	}
+}
+
+// auditBodies 抓取请求/响应体（仅 text/json CT；含脱敏，对齐 AuditFilter 两段逻辑）。
+func (s *Services) auditBodies(c *app.RequestContext, path, scope, group, resource, verb string) (reqBody, respBody []byte) {
+	reqCT := string(c.Request.Header.ContentType())
+	respCT := string(c.Response.Header.ContentType())
+	reqText := strings.Contains(reqCT, "text") || strings.Contains(reqCT, "json")
+	respText := strings.Contains(respCT, "text") || strings.Contains(respCT, "json")
+
+	if reqText {
+		reqBody = append([]byte(nil), c.Request.Body()...)
+		switch {
+		case path == "/api/login.kuboard.cn/v4/login":
+			var obj map[string]any
+			if json.Unmarshal(reqBody, &obj) == nil {
+				obj["password"] = "<encrpyted>" //nolint:misspell // 对齐原版 typo
+				reqBody = jsonMarshalNoEscape(obj)
+			}
+		case path == "/api/config.kuboard.cn/v4/backup":
+			reqBody = []byte("<config-snapshot>")
+		case scope == "kuboard" && group != "" && group == "cluster.kuboard.cn" &&
+			(verb == "create" && (resource == "cluster" || resource == "ping-apiserver")):
+			var obj map[string]any
+			if json.Unmarshal(reqBody, &obj) == nil {
+				if spec, ok := obj["spec"].(map[string]any); ok {
+					spec["importSecretInfo"] = "<encrypted>"
+				}
+				reqBody = jsonMarshalNoEscape(obj)
+			}
+		}
+	}
+
+	grabResp := scope == "kuboard" || verb != "get" && verb != "list"
+	if respText && grabResp {
+		if v, ok := c.Get(response.AuditRespBodyKey); ok {
+			if b, ok2 := v.([]byte); ok2 {
+				respBody = append([]byte(nil), b...)
+			}
+		}
+		switch {
+		case path == "/api/login.kuboard.cn/v4/login":
+			var obj map[string]any
+			if json.Unmarshal(respBody, &obj) == nil {
+				if data, ok := obj["data"].(map[string]any); ok {
+					data["accessToken"] = "<encrypted>"
+				}
+				respBody = jsonMarshalNoEscape(obj)
+			}
+		case path == "/api/config.kuboard.cn/v4/backup":
+			respBody = []byte("<config-snapshot>")
+		case strings.HasPrefix(path, "/api/login.kuboard.cn/v4/user-key-secret") && verb == "get":
+			// 对齐原版 AuditFilter:183-192：GET user-key-secret/{uid} 的
+			// data.spec.secret 掩成原版占位串（原版拼写 typo，照抄，见下行）//nolint:misspell
+			// 否则密钥明文进审计表。
+			// 与原版的唯一差别：原版 spec 为 null 会 NPE 冲掉审计，这里判空兜底。
+			var obj map[string]any
+			if json.Unmarshal(respBody, &obj) == nil {
+				if data, ok := obj["data"].(map[string]any); ok {
+					if spec, ok := data["spec"].(map[string]any); ok {
+						spec["secret"] = "<encrpyted>" //nolint:misspell // 对齐原版 typo
+					}
+				}
+				respBody = jsonMarshalNoEscape(obj)
+			}
+		}
+	}
+	return reqBody, respBody
+}
+
+// auditInstance 对齐 auditEntry.setInstance(apiResource.getUid())：URL 里的 uid 段。
+func auditInstanceM(m []string) *string {
+	if m != nil && m[3] != "" {
+		// 多级路径取第一级子段（与原版「uid 段」口径近似）
+		first, _, _ := strings.Cut(m[3], "/")
+		return strPtr(first)
+	}
+	return strPtr("")
+}
+
+// auditFullURL 对齐 getFullUrl：login-update-password 的 query 脱敏。
+func auditFullURL(c *app.RequestContext, path string) string {
+	if path == "/api/login.kuboard.cn/v4/login-update-password" {
+		return path + "?password=<encrypted>"
+	}
+	if qs := string(c.Request.QueryString()); qs != "" {
+		return path + "?" + qs
+	}
+	return path
+}
+
+// auditRemoteIP 对齐 getRemoteIp：XFF 首段 → 代理头 → ClientIP。
+func auditRemoteIP(c *app.RequestContext) string {
+	for _, h := range []string{"X-Forwarded-For", "Proxy-Client-IP", "WL-Proxy-Client-IP"} {
+		v := string(c.Request.Header.Peek(h))
+		if v != "" && v != "unknown" {
+			return strings.TrimSpace(strings.Split(v, ",")[0])
+		}
+	}
+	return c.ClientIP()
+}
+
+// auditExtractUID cluster/namespace scope 写方法 + cd 域：从响应提取 uid/instance。
+func (s *Services) auditExtractUID(c *app.RequestContext, e *db.TableAuditEvent, scope, method, path string) {
+	isCD := strings.HasPrefix(path, "/api/cd.kuboard.cn/")
+	if scope == "kuboard" && !isCD {
+		return
+	}
+	if scope != "kuboard" && (method == "GET") {
+		return
+	}
+	var obj map[string]any
+	// ⚠️ 不得用 c.Response.Body()——chunked 响应体是 SetBodyStream 流，
+	// 中间件后置读取会消费并关闭流 ⇒ 网络层丢 Transfer-Encoding。
+	// 用 Emit 写出时存入的 AuditRespBodyKey 旁路捕获。
+	var respRaw []byte
+	if v, ok := c.Get(response.AuditRespBodyKey); ok {
+		if b, ok2 := v.([]byte); ok2 {
+			respRaw = b
+		}
+	}
+	if len(respRaw) == 0 || json.Unmarshal(respRaw, &obj) != nil {
+		return
+	}
+	var meta map[string]any
+	if isCD {
+		if data, ok := obj["data"].(map[string]any); ok {
+			meta, _ = data["metadata"].(map[string]any)
+			if n, _ := meta["name"].(string); n != "" {
+				e.Instance = strPtr(n)
+			}
+			return
+		}
+		return
+	}
+	meta, _ = obj["metadata"].(map[string]any)
+	if meta == nil {
+		return
+	}
+	if uid, _ := meta["uid"].(string); uid != "" {
+		e.UID = strPtr(uid)
+	}
+	if name, _ := meta["name"].(string); name != "" {
+		e.Instance = strPtr(name)
+	}
+}
+
+// jsonMarshalNoEscape 序列化且不做 HTML 转义（Java ObjectMapper 默认不转义 <>&；
+// Go json.Marshal 默认转义成 \u003c ⇒ 落库形态不同）。
+func jsonMarshalNoEscape(v any) []byte {
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+	_ = enc.Encode(v)
+	return bytes.TrimRight(buf.Bytes(), "\n")
+}
+
+// zlibCompress zlib 压缩（空输入返回 nil，落库 NULL；对齐 AuditLogUtils.compress 空语义）。
+func zlibCompress(src []byte) []byte {
+	if len(src) == 0 {
+		return nil
+	}
+	var buf bytes.Buffer
+	w := zlib.NewWriter(&buf)
+	_, _ = w.Write(src)
+	_ = w.Close()
+	return buf.Bytes()
+}
+
+// auditInsert 按月分表写入（reqTime 决定表名，对齐 AuditLogUtils.getTableName）。
+func (s *Services) auditInsert(e *db.TableAuditEvent) error {
+	if e.ReqTime == nil {
+		return nil
+	}
+	table := db.AuditEventTableName(*e.ReqTime)
+	if err := s.ensureAuditTable(table); err != nil {
+		return err
+	}
+	return s.DB.Table(table).Create(e).Error
+}
+
+// auditEnsureTablesMu 防并发 DDL：锁必须覆盖「读缓存 → DDL → 写缓存」**整段**。
+// 旧实现只在读缓存时持锁、Exec 在锁外 ⇒ 两个请求同时 miss 会并发跑 CREATE TABLE，
+// PG 下竞态错误（42P07）会被当作真失败返回 ⇒ 该请求的审计事件只记 warn 不落库。
+var auditEnsureTablesMu sync.Mutex
+
+// auditEnsureTablesDone 已确认存在的月表集合（进程内缓存，避免每请求 DDL）。
+var auditEnsureTablesDone = map[string]bool{}
+
+// auditPGIndexCols 是 PG 分支建表后要补的 12 个二级索引列：
+// createTable 的 createIndex×11（仅 postgre 分支，逐字对齐）+ session_id
+// （原版单独走 addSessionIdIndex，AuditEventTableOperator:373-404，
+// **mysql/postgre 两个分支都建** —— Go 的 MySQL 内联 DDL 本来就有，
+// PG 清单此前漏了它）。
+// 与 MySQL 分支的差别：原版 PG 的 CREATE TABLE 只有主键，索引要单独建。
+var auditPGIndexCols = []string{
+	"user_id", "user_name", "verb", "scope_type", "api_group", "resource",
+	"cluster_id", "namespace", "instance", "status", "req_time", "session_id",
+}
+
+// ensureAuditTable 幂等建月表（DDL 与 AuditEventTableOperator 同款）。
+//
+// 两处对齐原版的关键语义：
+//  1. PG 分支把「已存在类错误」当成功（isTableAlreadyExists），并发建表不丢事件；
+//  2. PG 建表后补 11 个二级索引（CREATE INDEX IF NOT EXISTS 幂等）。
+func (s *Services) ensureAuditTable(table string) error {
+	auditEnsureTablesMu.Lock()
+	defer auditEnsureTablesMu.Unlock()
+	if auditEnsureTablesDone[table] {
+		return nil
+	}
+	pg := strings.Contains(s.Cfg.DBDriver, "postgres") || strings.Contains(s.Cfg.DBDriver, "opengauss")
+	var stmt string
+	if pg {
+		stmt = "CREATE TABLE IF NOT EXISTS " + table + " (" +
+			"id varchar(36) NOT NULL, request_id varchar(36) NOT NULL, app_name varchar(42) NOT NULL, host_name varchar(128), " +
+			"user_id varchar(36), user_name varchar(120), user_agent varchar(512), user_source varchar(10), remote_ip varchar(40), " +
+			"verb varchar(64), method varchar(64), scope_type varchar(10), api_group varchar(128), resource varchar(64), " +
+			"cluster_id varchar(36), namespace varchar(64), instance TEXT, req_body bytea, resp_body bytea, request_uri TEXT, " +
+			"status INT, req_time TIMESTAMP(3) NULL, resp_time TIMESTAMP(3) NULL, duration BIGINT, " +
+			"uid varchar(36) NULL, client_kind varchar(32) NULL, client_name varchar(64) NULL, client_version varchar(64) NULL, " +
+			"session_id varchar(64) NULL, access_key_id varchar(64) NULL, session_id_origin varchar(128) NULL, " +
+			"plan_id varchar(64) NULL, plan_step_id varchar(64) NULL, " +
+			"CONSTRAINT " + table + "_PK PRIMARY KEY (id))"
+	} else {
+		stmt = "CREATE TABLE IF NOT EXISTS `" + table + "` (" +
+			"id varchar(36) NOT NULL, request_id varchar(36) NOT NULL, app_name varchar(42) NOT NULL, host_name varchar(128), " +
+			"user_id varchar(36), user_name varchar(120), user_agent varchar(512), user_source varchar(10), remote_ip varchar(40), " +
+			"verb varchar(64), method varchar(64), scope_type varchar(10), api_group varchar(128), resource varchar(64), " +
+			"cluster_id varchar(36), namespace varchar(64), instance TEXT, req_body MEDIUMBLOB, resp_body MEDIUMBLOB, request_uri TEXT, " +
+			"status INT, req_time TIMESTAMP(3) NULL, resp_time TIMESTAMP(3) NULL, duration BIGINT, " +
+			"uid varchar(36) NULL, client_kind varchar(32) NULL, client_name varchar(64) NULL, client_version varchar(64) NULL, " +
+			"session_id varchar(64) NULL, access_key_id varchar(64) NULL, session_id_origin varchar(128) NULL, " +
+			"plan_id varchar(64) NULL, plan_step_id varchar(64) NULL, " +
+			"CONSTRAINT kb_audit_event_PK PRIMARY KEY (id), " +
+			"INDEX kb_audit_event_req_id_IDX (request_id), INDEX kb_audit_event_user_id_IDX (user_id), " +
+			"INDEX kb_audit_event_user_name_IDX (user_name), INDEX kb_audit_event_verb_IDX (verb), " +
+			"INDEX kb_audit_event_scope_type_IDX (scope_type), INDEX kb_audit_event_api_group_IDX (api_group), " +
+			"INDEX kb_audit_event_resource_IDX (resource), INDEX kb_audit_event_cluster_id_IDX (cluster_id), " +
+			"INDEX kb_audit_event_namespace_IDX (namespace), INDEX kb_audit_event_instance_IDX (instance(191)), " +
+			"INDEX kb_audit_event_status_IDX (status), INDEX kb_audit_event_req_time_IDX (req_time), " +
+			"INDEX kb_audit_event_access_key_id_IDX (access_key_id), INDEX kb_audit_event_session_id_IDX (session_id))"
+	}
+	if err := s.DB.Exec(stmt).Error; err != nil && (!pg || !auditTableAlreadyExists(err)) {
+		// 非「已存在」错误（或 MySQL 分支）⇒ 原样上抛，且**不写缓存**（下次重试）
+		return err
+	}
+	if pg {
+		// PG 补 11 个二级索引（原版 createIndex×11；IF NOT EXISTS 吃掉重复建，
+		// 其余错误仍按 isTableAlreadyExists 口径吞掉已存在类竞态）
+		for _, col := range auditPGIndexCols {
+			idxSQL := "CREATE INDEX IF NOT EXISTS " + table + "_" + col + "_IDX ON " +
+				table + " (" + col + ")"
+			if err := s.DB.Exec(idxSQL).Error; err != nil && !auditTableAlreadyExists(err) {
+				return err
+			}
+		}
+	}
+	auditEnsureTablesDone[table] = true
+	return nil
+}
+
+// auditTableAlreadyExists 复刻原版 AuditEventTableOperator.isTableAlreadyExists：
+// 沿错误链逐层判断，命中任一即视为「对象已存在」——
+//   - SQLState 42P07（PG duplicate_table）/ 23505（unique_violation，建表竞态撞主键）；
+//   - 错误消息（小写）含 already exists / same table in parallel / pg_type_typname_nsp_index。
+//
+// 并发建表时这类错误说明表已经建好，当成功处理，避免 PG 42P07 把审计事件丢掉。
+func auditTableAlreadyExists(err error) bool {
+	for e := err; e != nil; e = errors.Unwrap(e) {
+		if st, ok := e.(interface{ SQLState() string }); ok {
+			switch st.SQLState() {
+			case "42P07", "23505":
+				return true
+			}
+		}
+		msg := strings.ToLower(e.Error())
+		if strings.Contains(msg, "already exists") ||
+			strings.Contains(msg, "same table in parallel") ||
+			strings.Contains(msg, "pg_type_typname_nsp_index") {
+			return true
+		}
+	}
+	return false
+}
+
+// StartAuditTableWorker 每小时预建当月+下月表（对齐 AuditEventTableOperator cron）。
+func (s *Services) StartAuditTableWorker() {
+	build := func() {
+		// 调度 leader 才预建/清理审计月表（对齐原版 AuditEventTableOperator 的
+		// SchedulerLeaderGate.isLeader() 前置判断）
+		if !s.isLeader() {
+			return
+		}
+		now := time.Now()
+		for _, t := range []time.Time{now, now.AddDate(0, 1, 0)} {
+			table := db.AuditEventTableName(t)
+			if err := s.ensureAuditTable(table); err != nil {
+				logx.Warn("预建审计月表失败", "table", table, "err", err)
+			}
+		}
+		// 滚动删除（对齐 AuditEventTableOperator：monthsToReserve+1..+12 个月前）
+		s.auditDropOldTables()
+		// 顺带清理过期 JWT 黑名单（对齐 JwtBlacklistCleanupTask：同为整点 cron +
+		// leader 门控；挂在本 worker 可复用同一把 leader 判定与调度器，无需 main.go 改动）
+		s.cleanupExpiredJwtBlacklist()
+	}
+	build()
+	// oekit timertask/local：@hourly 整点触发（对齐 Java @Scheduled(cron="0 0 * * * *")
+	// 的整点语义；ticker 从启动时刻起算，会漂移）；单轮 RunSafe 隔离 panic。
+	sched, err := local.New(local.Config{Concurrency: 1})
+	if err != nil {
+		logx.Warn("审计月表调度器创建失败，退化为 ticker", "err", err)
+		s.goWorker(func(ctx context.Context) {
+			tk := time.NewTicker(time.Hour)
+			defer tk.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-tk.C:
+					async.RunSafe(build)
+				}
+			}
+		})
+		return
+	}
+	_ = sched.Schedule("@hourly", func(context.Context, time.Time) error {
+		async.RunSafe(build)
+		return nil
+	})
+	// 关停时 workerCtx 被取消 ⇒ 调度器随之收束（ISSUE-046）。
+	s.goWorker(func(ctx context.Context) {
+		_ = sched.Start(ctx)
+	})
+}
+
+// auditResolveAccessKey 复刻原版 AuditAccessKeyResolver.resolveAccessKeyId：
+//
+//	Authorization 以 "Bearer " 开头（忽略大小写）⇒ 取令牌点号前段；
+//	    令牌无点号/点号在首位 ⇒ 返回空（原版 null）⇒ 继续看下一个头；
+//	否则看 Kb-Access-Key：trim 后有 "."（且不在首位）⇒ 取点号前段，
+//	    **无点号则返回整段**（原版此处与 Bearer 分支不对称，照抄）；
+//	两头都取不到 ⇒ 空串（原版 null ⇒ 不写 access_key_id）。
+//
+// 注意：普通 JWT（header.payload.signature）会取到 header 段并落进
+// access_key_id——原版 AuditFilter 就是这么落库的，保持一致。
+func auditResolveAccessKey(authorization, kbAccessKey string) string {
+	const bearer = "Bearer "
+	if len(authorization) >= len(bearer) && strings.EqualFold(authorization[:len(bearer)], bearer) {
+		token := strings.TrimSpace(authorization[len(bearer):])
+		if dot := strings.IndexByte(token, '.'); dot > 0 {
+			return token[:dot]
+		}
+		// 无点号 ⇒ 原版 extractFromAuthHeader 返回 null ⇒ 落到 Kb-Access-Key 分支
+	}
+	trimmed := strings.TrimSpace(kbAccessKey)
+	if trimmed == "" {
+		return ""
+	}
+	if dot := strings.IndexByte(trimmed, '.'); dot > 0 {
+		return trimmed[:dot]
+	}
+	return trimmed
+}
+
+// cleanupExpiredJwtBlacklist 对齐原版 JwtBlacklistCleanupTask.cleanup：
+// 删除 expires_at 已过期的黑名单行（原 SQL：
+// DELETE FROM kb_jwt_blacklist WHERE expires_at IS NOT NULL AND expires_at < now）。
+// 黑名单表只增不减会无限堆积；过期行也已无判别意义（查询侧只认 expires_at > now）。
+func (s *Services) cleanupExpiredJwtBlacklist() {
+	res := s.DB.Where("expires_at IS NOT NULL AND expires_at < ?", time.Now()).
+		Delete(&db.TableJwtBlacklist{})
+	if res.Error != nil {
+		logx.Warn("JWT 黑名单清理失败", "err", res.Error)
+		return
+	}
+	if res.RowsAffected > 0 {
+		logx.Info(fmt.Sprintf("JwtBlacklistCleanupTask: deleted %d expired blacklist entries", res.RowsAffected))
+	}
+}
+
+// auditLoginFill 对齐 AuditFilter login 分支：用请求 username 查库回填
+// userId（登录成功/失败都回填，与原版一致——收集发生在认证之前）。
+func (s *Services) auditLoginFill(e *db.TableAuditEvent, reqBody []byte) {
+	var obj map[string]any
+	if json.Unmarshal(reqBody, &obj) != nil {
+		return
+	}
+	un, _ := obj["username"].(string)
+	if un != "" {
+		e.UserName = strPtr(un)
+		var u db.TableUser
+		if err := s.DB.Where("username = ?", un).First(&u).Error; err == nil {
+			e.UserID = strPtr(u.ID)
+		}
+	}
+}
+
+// auditDropOldTables 对齐 AuditEventTableOperator.createTables 尾部：
+// monthsToReserve(默认6) > 0 时，删第 monthsToReserve+1 .. monthsToReserve+12 个月前的月表
+// （i > reserve && i <= reserve+12 ⇒ 删近一年内的过期月表）。
+func (s *Services) auditDropOldTables() {
+	cfg := s.Conf.LoadConfigAudit()
+	if cfg.MonthsToReserve <= 0 {
+		return
+	}
+	// 对齐原版 AuditEventTableOperator.dropTable：LocalDate.now() 用**系统默认时区**。
+	// 旧实现硬编码 +8（CST），在非东八区机器上会按错误月份删表。
+	now := time.Now()
+	for i := cfg.MonthsToReserve + 1; i <= cfg.MonthsToReserve+12; i++ {
+		month := now.AddDate(0, -i, 0).Format("200601")
+		if err := s.DB.Exec("DROP TABLE IF EXISTS kb_audit_event_" + month).Error; err != nil {
+			logx.Warn("删除过期审计月表失败", "table", "kb_audit_event_"+month, "err", err)
+		}
+	}
+}

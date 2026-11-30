@@ -1,0 +1,202 @@
+// Kuboard v4 — Go (cloudwego/hz) 复刻版服务端入口。
+//
+// ⚠️ 本文件是**模板**：hz new 会重新生成 main.go，
+//
+//	因此真实内容放在 tools/templates/main.go.tmpl，由 tools/gen.sh 在生成后拷回 main.go。
+package main
+
+import (
+	"context"
+	"flag"
+	"log/slog"
+	"os"
+	"strconv"
+	"time"
+
+	"github.com/cloudwego/hertz/pkg/app"
+	"github.com/cloudwego/hertz/pkg/app/server"
+	hzconfig "github.com/cloudwego/hertz/pkg/common/config"
+
+	"github.com/oekit/bootstrap"
+	"github.com/oekit/hertz"
+	"github.com/oekit/logx"
+
+	"github.com/kuboard/kubuddy/biz/service"
+	"github.com/kuboard/kubuddy/pkg/auth"
+	"github.com/kuboard/kubuddy/pkg/config"
+	"github.com/kuboard/kubuddy/pkg/db"
+	"github.com/kuboard/kubuddy/pkg/ddl"
+	"github.com/kuboard/kubuddy/pkg/middleware"
+	"github.com/kuboard/kubuddy/pkg/static"
+)
+
+var (
+	configFile = flag.String("conf", "conf/config.yaml", "配置文件路径")
+	skipDDL    = flag.Bool("skip-ddl", false, "跳过数据库建表/升级脚本")
+)
+
+func main() {
+	flag.Parse()
+	setupLogger()
+
+	cfg, err := config.Load(*configFile)
+	if err != nil {
+		logx.Error("加载配置失败", "err", err)
+		os.Exit(1)
+	}
+	logx.Info("配置就绪", "port", cfg.Port, "db", cfg.Redact(), "sqlMode", cfg.SQLMode)
+
+	// ---- 数据库 ----
+	database, err := db.New(cfg)
+	if err != nil {
+		logx.Error("连接数据库失败", "err", err)
+		os.Exit(1)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	if err := db.Ping(ctx, database); err != nil {
+		cancel()
+		logx.Error("数据库探活失败", "err", err)
+		os.Exit(1)
+	}
+	cancel()
+
+	if !*skipDDL {
+		if err := ddl.Run(database, string(cfg.SQLMode)); err != nil {
+			logx.Error("执行数据库脚本失败", "err", err)
+			os.Exit(1)
+		}
+	}
+
+	svc := service.New(database, cfg)
+	service.SetGlobal(svc)
+	// 多端登录开关（对齐原版 KuboardUserAuthorityCacheSupport:91-97 的
+	// staleLoginEnabled = !configLogin.isAllowMultipleLogins()）：
+	// 置 true ⇒ 不再把"其他窗口登录"的旧会话踢出。
+	auth.SetAllowMultipleLoginsProvider(func() bool {
+		return svc.Conf.LoadConfigLogin().AllowMultipleLogins
+	})
+	// 弱密钥自愈（ISSUE-012，原 DelegateJwtEncoder/Decoder @PostConstruct）：
+	// 行缺失 ⇒ 终止启动（IllegalStateException 等价）；其余失败不阻断。
+	if err := svc.HealSecurityConfig(); err != nil {
+		logx.Error("SECURITY: JWT 密钥自愈失败，终止启动", "err", err)
+		os.Exit(1)
+	}
+	// 调度 leader 租约（ISSUE-007）：抢占 kb_instance_runtime 单槽位。
+	// 单实例部署 ⇒ 恒为 leader（与原版 SingleInstanceSchedulerLeader 恒真一致）；
+	// 多实例部署 ⇒ 只有租约持有者执行调度类 worker。
+	svc.StartLeaderLease()
+	// 集群健康检查后台 worker（原版 ClusterHealthChecker @Scheduled(fixedRate=30s)）
+	svc.StartHealthWorker()
+	svc.StartClusterSyncWorker()
+	// 审计月表运维 worker（原 AuditEventTableOperator @Scheduled(cron 每小时)）
+	svc.StartAuditTableWorker()
+	// deleted-data 清理 worker（原 SyncTaskDeletedDataCleanup @Scheduled(cron 每日3:15)）
+	svc.StartSyncDeletedCleanupWorker()
+	// 变更计划崩溃恢复（ISSUE-010，原 McpChangePlanRecoveryTask @Scheduled(fixedDelay=60s)）
+	svc.StartChangePlanRecoveryWorker()
+	// 独立日志流式端口（ISSUE-004：Hertz(netpoll) 下 chunked/hijack 不工作，标准库实现）
+	svc.StartLogStreamServer()
+
+	// ---- HTTP 服务 ----
+	h := server.New(
+		server.WithHostPorts(":"+strconv.Itoa(cfg.Port)),
+		// 原 spring.servlet.multipart.max-file-size=50MB / max-request-size=55MB，
+		// 这里留出余量；读写超时对齐原 request-timeout: 1800000（30 分钟）。
+		server.WithMaxRequestBodySize(64<<20),
+		server.WithReadTimeout(cfg.RequestIdle),
+		server.WithWriteTimeout(cfg.RequestIdle),
+		// Spring 的 PathPatternParser 默认**不匹配尾斜杠**（/api/x/ → 404），
+		// 而 Hertz 默认会把 /api/x/ 301 重定向到 /api/x。关掉才与原版一致。
+		server.WithRedirectTrailingSlash(false),
+		// 原版（Tomcat）响应无 Server 头；hertz 默认写 "Server: hertz" ⇒ 关掉。
+		hzconfig.Option{F: func(o *hzconfig.Options) { o.NoDefaultServerHeader = true }},
+	)
+	h.Use(middleware.RequestID())
+	h.Use(middleware.Recovery())
+	// MCP 总开关与请求体上限（对齐原版 McpAuthenticationFilter 的前两个分支）。
+	// 必须排在 Contract 之前：原版「未启用 ⇒ 404」与「请求体超限 ⇒ 413」
+	// 都排在「无凭据 ⇒ 401」之前。
+	h.Use(middleware.McpGuard(svc.Conf))
+	// CORS：原版只在 MCP 安全链上注册 CorsFilter（白名单取自
+	// ConfigMcp.corsAllowedOrigins，空表 ⇒ 全部跨域请求 403）；
+	// 非 MCP 路径**不发任何** Access-Control-* 头。
+	h.Use(middleware.McpCORS(svc.Conf))
+	h.Use(middleware.Timeout(cfg.RequestIdle))
+	// 登录/OIDC 限流（对齐原 LoginRateLimitFilter / OidcRateLimitFilter）。
+	// 429 直接短路 ⇒ 不带 RID/安全 6 头（与原版过滤器落盘形态一致）。
+	h.Use(middleware.LoginRateLimit(svc.Conf))
+	h.Use(middleware.OidcRateLimit(svc.Conf))
+	// 契约预检闸：方法闸/mcp 闸/RID+安全6+Bearer/CSRF/授权/at/K8s 边界/
+	// 405·400 预检（对齐原 Spring SecurityFilterChain + AuditFilter + 框架层）。
+	// 终止链路在此内联发响应（形态见 pkg/response/render.go）。
+	h.Use(middleware.Contract(svc.Keys, cfg.StaticDir, database))
+	// gzip 响应压缩（ISSUE-048，原版 Tomcat compression.enabled）：紧跟 Contract
+	// 之后、业务 handler 之前——本中间件的 c.Next 包住 Auth/审计/静态/路由，
+	// 后置压缩在响应全部成型后执行；Hertz 的响应头序列化发生在整条链跑完之后
+	// （http1/resp/response.go Write，按最终 body 长度回填 CL），此时改 CL 有效。
+	// ⚠️ Hertz c.Abort 语义：Contract 自身短路的响应不再推进链 ⇒ 不经本中间件
+	//（其短路体均为固定小 JSON 或 problem+json，不在 7-mime 列表，无实际缺口）。
+	// ⚠️ 本段必须与 tools/templates/main.go.tmpl 逐字一致（gen.sh 门禁）。
+	h.Use(middleware.Gzip())
+	h.Use(middleware.NewAuth(svc.Keys, database).Handler())
+	// 审计写入（对齐原 AuditFilter：/api/* + /k8s-api/*，认证后收集，同步落月表）
+	h.Use(svc.NewAudit())
+
+	// 静态资源 + SPA 兜底（forward:/index.html）
+	h.Use(static.New(cfg.StaticDir).Handler())
+
+	register(h)
+	svc.RegisterRoutes(h)
+	// 无路由命中（POST/PUT/… 页面域、未注册路径）⇒ 静态资源处理器（404nost / 405spa）
+	h.NoRoute(func(ctx context.Context, c *app.RequestContext) { static.NotFound(c) })
+
+	logx.Info("Kuboard 服务启动", "addr", ":"+strconv.Itoa(cfg.Port), "version", service.Version)
+
+	// ---- 生命周期（oekit bootstrap + hertz RunServer）----
+	// bootstrap.Run 阻塞到 SIGINT/SIGTERM 后执行优雅关闭序列；
+	// h.Shutdown 经 RunServer 注册为生命周期资源。
+	// ⚠️ RunServer 之后必须阻塞到 app.Context().Done()——直接 return
+	// 等于主动关机，服务会启动即退出。
+	b, err := bootstrap.New(
+		bootstrap.WithServiceName("kuboard"),
+		// 原 Shutdown 用 context.Background()（无超时上限）；这里保守取 30s 兜底，
+		// 避免 SSE 长连接把关停拖到不确定时长。
+		bootstrap.WithShutdownTimeout(30*time.Second),
+		// 优雅关闭时释放 leader 单槽位（对齐原版 MultiInstanceDetector.stop → release）：
+		// 另一实例可立即接管，不必等 TTL 自然过期。
+		// 关停次序（ISSUE-046）：先停后台 worker → 释放租约 → 关 HTTP。
+		// bootstrap 钩子按注册顺序（FIFO）执行，故本钩子必须排在 leader-lease 之前。
+		bootstrap.WithShutdownHook("stop-workers", func(ctx context.Context) error {
+			return svc.StopWorkers(ctx)
+		}),
+		bootstrap.WithShutdownHook("leader-lease", func(ctx context.Context) error {
+			return svc.ReleaseLeaderLease()
+		}),
+	)
+	if err != nil {
+		logx.Error("初始化生命周期失败", "err", err)
+		os.Exit(1)
+	}
+	if err := b.Run(func(app *bootstrap.App) error {
+		hertz.RunServer(app, "hertz", h, hertz.WithOnReady(func(context.Context) { app.Ready() }))
+		<-app.Context().Done()
+		return nil
+	}); err != nil {
+		logx.Error("服务异常退出", "err", err)
+		os.Exit(1)
+	}
+}
+
+func setupLogger() {
+	// 日志门面 = oekit logx：业务调用统一经 logx 分发，后端仍是原 TextHandler
+	//（日志格式不变）；logx 每行附加 service/caller 字段（logx 标准口径）。
+	// 级别双闸门等价：logx 在 emit 前 ShouldLog 判级（BaseLogger.Level，
+	// 由 NewSlogLogger 构造时读 LOG_LEVEL），slog Handler 端再判一次
+	//（恒 Debug = 不拦）——原版语义是 Handler 单闸，两闸对最终输出的过滤
+	// 效果一致，差别只是双保险。KUBOARD_LOG_LEVEL=debug 兼容映射 LOG_LEVEL。
+	if os.Getenv("KUBOARD_LOG_LEVEL") == "debug" && os.Getenv("LOG_LEVEL") == "" {
+		_ = os.Setenv("LOG_LEVEL", "DEBUG")
+	}
+	handler := slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelDebug})
+	logx.SetDefault(logx.NewSlogLogger("kuboard", logx.WithHandler(handler)))
+}

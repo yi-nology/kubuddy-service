@@ -1,0 +1,1173 @@
+{
+ "base": "http://127.0.0.1:19090",
+ "cases": [
+  {
+   "id": "A_ROLE_01_empty",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "ct": "application/json",
+   "status": 400,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Invalid request content.",
+    "instance": "/api/auth.kuboard.cn/v4/role"
+   }
+  },
+  {
+   "id": "A_ROLE_02_meta_empty",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "ct": "application/json",
+   "status": 400,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Invalid request content.",
+    "instance": "/api/auth.kuboard.cn/v4/role"
+   }
+  },
+  {
+   "id": "A_ROLE_03_meta_null",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "ct": "application/json",
+   "status": 400,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Invalid request content.",
+    "instance": "/api/auth.kuboard.cn/v4/role"
+   }
+  },
+  {
+   "id": "A_ROLE_04_spec_empty",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "ct": "application/json",
+   "status": 400,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Invalid request content.",
+    "instance": "/api/auth.kuboard.cn/v4/role"
+   }
+  },
+  {
+   "id": "A_ROLE_05_spec_desc",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "ct": "application/json",
+   "status": 400,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Invalid request content.",
+    "instance": "/api/auth.kuboard.cn/v4/role"
+   }
+  },
+  {
+   "id": "A_ROLE_06_spec_ok",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "ct": "application/json",
+   "status": 200,
+   "uid": "a28ba6yrn2m8",
+   "body": {
+    "code": 200,
+    "data": "<uid>",
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "A_ROLE_07_full",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "ct": "application/json",
+   "status": 200,
+   "uid": "a28ba6z44kcg",
+   "body": {
+    "code": 200,
+    "data": "<uid>",
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "A_ROLE_08_status_null",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "ct": "application/json",
+   "status": 400,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Invalid request content.",
+    "instance": "/api/auth.kuboard.cn/v4/role"
+   }
+  },
+  {
+   "id": "A_ROLE_09_name_null",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "ct": "application/json",
+   "status": 500,
+   "uid": null,
+   "body": {
+    "message": "<token>",
+    "code": 500,
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "A_ROLE_10_update",
+   "method": "PUT",
+   "path": "/api/auth.kuboard.cn/v4/role/a28ba6z44kcg",
+   "ct": "application/json",
+   "status": 400,
+   "uid": null,
+   "body": {
+    "message": "请求路径中的 uid 与请求报文体中的 .metadata.uid 字段不匹配",
+    "code": 400,
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "A_ROLE_11_update_rename",
+   "method": "PUT",
+   "path": "/api/auth.kuboard.cn/v4/role/a28ba6z44kcg",
+   "ct": "application/json",
+   "status": 200,
+   "uid": "success",
+   "body": {
+    "code": 200,
+    "data": "<uid>",
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "A_ROLE_12_get_after_rename",
+   "method": "GET",
+   "path": "/api/auth.kuboard.cn/v4/role/a28ba6z44kcg",
+   "ct": "absent",
+   "status": 200,
+   "uid": null,
+   "body": {
+    "code": 200,
+    "data": {
+     "metadata": {
+      "name": "<TAG>-role-07",
+      "uid": "<uid>",
+      "resourceVersion": 1,
+      "createTime": "<ts>",
+      "updateTime": "<ts>"
+     },
+     "spec": {
+      "description": "d",
+      "scopeType": "kuboard",
+      "rules": []
+     },
+     "status": {
+      "status": "<uid>"
+     },
+     "kind": "Role",
+     "apiVersion": "auth.kuboard.cn/v4"
+    },
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "A_GROUP_01_empty",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/group",
+   "ct": "application/json",
+   "status": 500,
+   "uid": null,
+   "body": {
+    "message": "<token>",
+    "code": 500,
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "A_GROUP_02_meta_empty",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/group",
+   "ct": "application/json",
+   "status": 500,
+   "uid": null,
+   "body": {
+    "message": "<token>",
+    "code": 500,
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "A_GROUP_03_meta_null",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/group",
+   "ct": "application/json",
+   "status": 400,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Invalid request content.",
+    "instance": "/api/auth.kuboard.cn/v4/group"
+   }
+  },
+  {
+   "id": "A_GROUP_04_meta_name",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/group",
+   "ct": "application/json",
+   "status": 500,
+   "uid": null,
+   "body": {
+    "message": "<token>",
+    "code": 500,
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "A_GROUP_05_spec_desc",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/group",
+   "ct": "application/json",
+   "status": 200,
+   "uid": "a28ba723i77k",
+   "body": {
+    "code": 200,
+    "data": "<uid>",
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "A_GROUP_06_spec_null",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/group",
+   "ct": "application/json",
+   "status": 400,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Invalid request content.",
+    "instance": "/api/auth.kuboard.cn/v4/group"
+   }
+  },
+  {
+   "id": "A_GROUP_07_status_null",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/group",
+   "ct": "application/json",
+   "status": 400,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Invalid request content.",
+    "instance": "/api/auth.kuboard.cn/v4/group"
+   }
+  },
+  {
+   "id": "A_GROUP_08_update",
+   "method": "PUT",
+   "path": "/api/auth.kuboard.cn/v4/group/missing",
+   "ct": "application/json",
+   "status": 400,
+   "uid": null,
+   "body": {
+    "message": "请求路径中的 uid 与请求报文体中的 .metadata.uid 字段不匹配",
+    "code": 400,
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "A_GROUP_09_update_rename",
+   "method": "PUT",
+   "path": "/api/auth.kuboard.cn/v4/group/missing",
+   "ct": "application/json",
+   "status": 500,
+   "uid": null,
+   "body": {
+    "message": "有可能是其他人更新了此对象，或者对象已被删除，请刷新页面后，基于最新的数据进行更新。",
+    "code": 500,
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "A_GROUP_10_get_after_rename",
+   "method": "GET",
+   "path": "/api/auth.kuboard.cn/v4/group/missing",
+   "ct": "absent",
+   "status": 404,
+   "uid": null,
+   "body": {
+    "message": "auth.kuboard.cn/v4/Group/missing is not found.",
+    "code": 404,
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "A_USER_01_empty",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/users",
+   "ct": "application/json",
+   "status": 400,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Invalid request content.",
+    "instance": "/api/auth.kuboard.cn/v4/users"
+   }
+  },
+  {
+   "id": "A_USER_02_meta_empty",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/users",
+   "ct": "application/json",
+   "status": 400,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Invalid request content.",
+    "instance": "/api/auth.kuboard.cn/v4/users"
+   }
+  },
+  {
+   "id": "A_USER_03_meta_null",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/users",
+   "ct": "application/json",
+   "status": 400,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Invalid request content.",
+    "instance": "/api/auth.kuboard.cn/v4/users"
+   }
+  },
+  {
+   "id": "A_USER_04_spec_empty",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/users",
+   "ct": "application/json",
+   "status": 400,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Invalid request content.",
+    "instance": "/api/auth.kuboard.cn/v4/users"
+   }
+  },
+  {
+   "id": "A_USER_05_full",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/users",
+   "ct": "application/json",
+   "status": 200,
+   "uid": "a28ba77zrklc",
+   "body": {
+    "code": 200,
+    "data": "<uid>",
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "A_USER_06_no_name",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/users",
+   "ct": "application/json",
+   "status": 200,
+   "uid": "a28ba7blmakg",
+   "body": {
+    "code": 200,
+    "data": "<uid>",
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "A_USER_07_name_null",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/users",
+   "ct": "application/json",
+   "status": 200,
+   "uid": "a28ba7fcgt8g",
+   "body": {
+    "code": 200,
+    "data": "<uid>",
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "A_USER_08_email_number",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/users",
+   "ct": "application/json",
+   "status": 200,
+   "uid": "a28ba7j3bbwg",
+   "body": {
+    "code": 200,
+    "data": "<uid>",
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "A_ROLE_13_name_number",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "ct": "application/json",
+   "status": 200,
+   "uid": "a28ba7jiapz4",
+   "body": {
+    "code": 200,
+    "data": "<uid>",
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "A_ROLE_14_dup_name",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "ct": "application/json",
+   "status": 409,
+   "uid": null,
+   "body": {
+    "message": "RoleEntity <TAG>-role-07 AlreadyExist",
+    "code": 409,
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "A_GROUP_09_dup_name",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/group",
+   "ct": "application/json",
+   "status": 500,
+   "uid": null,
+   "body": {
+    "message": "<token>",
+    "code": 500,
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "A_USER_09_dup_name",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/users",
+   "ct": "application/json",
+   "status": 409,
+   "uid": null,
+   "body": {
+    "message": "UserEntityAlreadyExist",
+    "code": 409,
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "A_UKS_01_empty",
+   "method": "POST",
+   "path": "/api/login.kuboard.cn/v4/user-key-secret",
+   "ct": "application/json",
+   "status": 400,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Invalid request content.",
+    "instance": "/api/login.kuboard.cn/v4/user-key-secret"
+   }
+  },
+  {
+   "id": "A_UKS_02_meta_empty",
+   "method": "POST",
+   "path": "/api/login.kuboard.cn/v4/user-key-secret",
+   "ct": "application/json",
+   "status": 400,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Invalid request content.",
+    "instance": "/api/login.kuboard.cn/v4/user-key-secret"
+   }
+  },
+  {
+   "id": "A_UKS_03_meta_name",
+   "method": "POST",
+   "path": "/api/login.kuboard.cn/v4/user-key-secret",
+   "ct": "application/json",
+   "status": 400,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Invalid request content.",
+    "instance": "/api/login.kuboard.cn/v4/user-key-secret"
+   }
+  },
+  {
+   "id": "L_LOGIN_01_no_ct_no_body",
+   "method": "POST",
+   "path": "/api/login.kuboard.cn/v4/login",
+   "ct": "absent",
+   "status": 500,
+   "uid": null,
+   "body": {
+    "timestamp": "<ts>",
+    "status": 500,
+    "error": "Internal Server Error",
+    "path": "/api/login.kuboard.cn/v4/login"
+   }
+  },
+  {
+   "id": "L_LOGIN_02_empty_ct_no_body",
+   "method": "POST",
+   "path": "/api/login.kuboard.cn/v4/login",
+   "ct": "",
+   "status": 400,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Failed to read request",
+    "instance": "/api/login.kuboard.cn/v4/login"
+   }
+  },
+  {
+   "id": "L_LOGIN_03_no_ct_body",
+   "method": "POST",
+   "path": "/api/login.kuboard.cn/v4/login",
+   "ct": "absent",
+   "status": 415,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Unsupported Media Type",
+    "status": 415,
+    "detail": "Content-Type 'application/octet-stream' is not supported.",
+    "instance": "/api/login.kuboard.cn/v4/login"
+   }
+  },
+  {
+   "id": "L_LOGIN_04_empty_ct_body",
+   "method": "POST",
+   "path": "/api/login.kuboard.cn/v4/login",
+   "ct": "",
+   "status": 415,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Unsupported Media Type",
+    "status": 415,
+    "detail": "Content-Type 'application/octet-stream' is not supported.",
+    "instance": "/api/login.kuboard.cn/v4/login"
+   }
+  },
+  {
+   "id": "L_LOGIN_05_text_ct_body",
+   "method": "POST",
+   "path": "/api/login.kuboard.cn/v4/login",
+   "ct": "text/plain",
+   "status": 415,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Unsupported Media Type",
+    "status": 415,
+    "detail": "Content-Type 'text/plain;charset=UTF-8' is not supported.",
+    "instance": "/api/login.kuboard.cn/v4/login"
+   }
+  },
+  {
+   "id": "L_LOGIN_06_form_ct_body",
+   "method": "POST",
+   "path": "/api/login.kuboard.cn/v4/login",
+   "ct": "application/x-www-form-urlencoded",
+   "status": 415,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Unsupported Media Type",
+    "status": 415,
+    "detail": "Content-Type 'application/x-www-form-urlencoded;charset=UTF-8' is not supported.",
+    "instance": "/api/login.kuboard.cn/v4/login"
+   }
+  },
+  {
+   "id": "L_LOGIN_07_json_body",
+   "method": "POST",
+   "path": "/api/login.kuboard.cn/v4/login",
+   "ct": "application/json",
+   "status": 200,
+   "uid": null,
+   "body": {
+    "code": 200,
+    "data": {
+     "accessToken": "<token>",
+     "tokenId": "<tokenid>",
+     "mfaRecoveryCodesRemaining": 0
+    },
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "T_ROLE_CT_unparsable_word",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "ct": "empty",
+   "status": 415,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Unsupported Media Type",
+    "status": 415,
+    "detail": "Could not parse Content-Type.",
+    "instance": "/api/auth.kuboard.cn/v4/role"
+   }
+  },
+  {
+   "id": "T_ROLE_CT_unparsable_text",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "ct": "text",
+   "status": 415,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Unsupported Media Type",
+    "status": 415,
+    "detail": "Could not parse Content-Type.",
+    "instance": "/api/auth.kuboard.cn/v4/role"
+   }
+  },
+  {
+   "id": "T_ROLE_CT_parsable_custom",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "ct": "foo/bar",
+   "status": 415,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Unsupported Media Type",
+    "status": 415,
+    "detail": "Content-Type 'foo/bar;charset=UTF-8' is not supported.",
+    "instance": "/api/auth.kuboard.cn/v4/role"
+   }
+  },
+  {
+   "id": "T_ROLE_CT_json_upper",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "ct": "APPLICATION/JSON",
+   "status": 200,
+   "uid": "a28ba7vatgqo",
+   "body": {
+    "code": 200,
+    "data": "<uid>",
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "T_ROLE_CT_json_space_param",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "ct": "application/json; charset=utf-8",
+   "status": 200,
+   "uid": "a28ba7vnaygw",
+   "body": {
+    "code": 200,
+    "data": "<uid>",
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "T_ROLE_CT_vnd_json_param",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "ct": "application/vnd.api+json;charset=utf-8",
+   "status": 200,
+   "uid": "a28ba7vzsg74",
+   "body": {
+    "code": 200,
+    "data": "<uid>",
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "T_ROLE_CT_json_bad_param",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "ct": "application/json;;",
+   "status": 200,
+   "uid": "a28ba7wc9xxc",
+   "body": {
+    "code": 200,
+    "data": "<uid>",
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "T_ROLE_CT_param_no_eq",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "ct": "application/json;foo",
+   "status": 200,
+   "uid": "a28ba7wr9c00",
+   "body": {
+    "code": 200,
+    "data": "<uid>",
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "T_ROLE_CT_param_no_value",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "ct": "application/json;charset",
+   "status": 200,
+   "uid": "a28ba7x68q2o",
+   "body": {
+    "code": 200,
+    "data": "<uid>",
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "T_ROLE_CT_empty_subtype",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "ct": "application/",
+   "status": 415,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Unsupported Media Type",
+    "status": 415,
+    "detail": "Could not parse Content-Type.",
+    "instance": "/api/auth.kuboard.cn/v4/role"
+   }
+  },
+  {
+   "id": "T_ROLE_CT_empty_type",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "ct": "/json",
+   "status": 415,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Unsupported Media Type",
+    "status": 415,
+    "detail": "Could not parse Content-Type.",
+    "instance": "/api/auth.kuboard.cn/v4/role"
+   }
+  },
+  {
+   "id": "T_ROLE_CT_trailing_space",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "ct": "application/json ",
+   "status": 200,
+   "uid": "a28ba7y07i80",
+   "body": {
+    "code": 200,
+    "data": "<uid>",
+    "timestamp": "<ts>"
+   }
+  },
+  {
+   "id": "T_ROLE_CT_slash_only",
+   "method": "POST",
+   "path": "/api/auth.kuboard.cn/v4/role",
+   "ct": "/",
+   "status": 415,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Unsupported Media Type",
+    "status": 415,
+    "detail": "Could not parse Content-Type.",
+    "instance": "/api/auth.kuboard.cn/v4/role"
+   }
+  },
+  {
+   "id": "C_full_absent",
+   "method": "POST",
+   "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+   "ct": "absent",
+   "status": 415,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Unsupported Media Type",
+    "status": 415,
+    "detail": "Content-Type 'application/octet-stream' is not supported.",
+    "instance": "/api/cd.kuboard.cn/v4/update-image-tag"
+   }
+  },
+  {
+   "id": "C_full_empty",
+   "method": "POST",
+   "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+   "ct": "",
+   "status": 415,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Unsupported Media Type",
+    "status": 415,
+    "detail": "Content-Type 'application/octet-stream' is not supported.",
+    "instance": "/api/cd.kuboard.cn/v4/update-image-tag"
+   }
+  },
+  {
+   "id": "C_full_json",
+   "method": "POST",
+   "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+   "ct": "application/json",
+   "status": 400,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Failed to read request",
+    "instance": "/api/cd.kuboard.cn/v4/update-image-tag"
+   }
+  },
+  {
+   "id": "C_full_json_charset",
+   "method": "POST",
+   "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+   "ct": "application/json;charset=UTF-8",
+   "status": 400,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Failed to read request",
+    "instance": "/api/cd.kuboard.cn/v4/update-image-tag"
+   }
+  },
+  {
+   "id": "C_full_vnd_json",
+   "method": "POST",
+   "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+   "ct": "application/vnd.kuboard+json",
+   "status": 400,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Failed to read request",
+    "instance": "/api/cd.kuboard.cn/v4/update-image-tag"
+   }
+  },
+  {
+   "id": "C_full_text",
+   "method": "POST",
+   "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+   "ct": "text/plain",
+   "status": 415,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Unsupported Media Type",
+    "status": 415,
+    "detail": "Content-Type 'text/plain;charset=UTF-8' is not supported.",
+    "instance": "/api/cd.kuboard.cn/v4/update-image-tag"
+   }
+  },
+  {
+   "id": "C_full_form",
+   "method": "POST",
+   "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+   "ct": "application/x-www-form-urlencoded",
+   "status": 415,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Unsupported Media Type",
+    "status": 415,
+    "detail": "Content-Type 'application/x-www-form-urlencoded;charset=UTF-8' is not supported.",
+    "instance": "/api/cd.kuboard.cn/v4/update-image-tag"
+   }
+  },
+  {
+   "id": "C_full_octet",
+   "method": "POST",
+   "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+   "ct": "application/octet-stream",
+   "status": 415,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Unsupported Media Type",
+    "status": 415,
+    "detail": "Content-Type 'application/octet-stream;charset=UTF-8' is not supported.",
+    "instance": "/api/cd.kuboard.cn/v4/update-image-tag"
+   }
+  },
+  {
+   "id": "C_missing_absent",
+   "method": "POST",
+   "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+   "ct": "absent",
+   "status": 500,
+   "uid": null,
+   "body": {
+    "timestamp": "<ts>",
+    "status": 500,
+    "error": "Internal Server Error",
+    "path": "/api/cd.kuboard.cn/v4/update-image-tag"
+   }
+  },
+  {
+   "id": "C_missing_empty",
+   "method": "POST",
+   "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+   "ct": "",
+   "status": 415,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Unsupported Media Type",
+    "status": 415,
+    "detail": "Content-Type 'application/octet-stream' is not supported.",
+    "instance": "/api/cd.kuboard.cn/v4/update-image-tag"
+   }
+  },
+  {
+   "id": "C_missing_json",
+   "method": "POST",
+   "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+   "ct": "application/json",
+   "status": 500,
+   "uid": null,
+   "body": {
+    "timestamp": "<ts>",
+    "status": 500,
+    "error": "Internal Server Error",
+    "path": "/api/cd.kuboard.cn/v4/update-image-tag"
+   }
+  },
+  {
+   "id": "C_missing_json_charset",
+   "method": "POST",
+   "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+   "ct": "application/json;charset=UTF-8",
+   "status": 500,
+   "uid": null,
+   "body": {
+    "timestamp": "<ts>",
+    "status": 500,
+    "error": "Internal Server Error",
+    "path": "/api/cd.kuboard.cn/v4/update-image-tag"
+   }
+  },
+  {
+   "id": "C_missing_vnd_json",
+   "method": "POST",
+   "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+   "ct": "application/vnd.kuboard+json",
+   "status": 500,
+   "uid": null,
+   "body": {
+    "timestamp": "<ts>",
+    "status": 500,
+    "error": "Internal Server Error",
+    "path": "/api/cd.kuboard.cn/v4/update-image-tag"
+   }
+  },
+  {
+   "id": "C_missing_text",
+   "method": "POST",
+   "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+   "ct": "text/plain",
+   "status": 500,
+   "uid": null,
+   "body": {
+    "timestamp": "<ts>",
+    "status": 500,
+    "error": "Internal Server Error",
+    "path": "/api/cd.kuboard.cn/v4/update-image-tag"
+   }
+  },
+  {
+   "id": "C_missing_form",
+   "method": "POST",
+   "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+   "ct": "application/x-www-form-urlencoded",
+   "status": 415,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Unsupported Media Type",
+    "status": 415,
+    "detail": "Content-Type 'application/x-www-form-urlencoded;charset=UTF-8' is not supported.",
+    "instance": "/api/cd.kuboard.cn/v4/update-image-tag"
+   }
+  },
+  {
+   "id": "C_missing_octet",
+   "method": "POST",
+   "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+   "ct": "application/octet-stream",
+   "status": 415,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Unsupported Media Type",
+    "status": 415,
+    "detail": "Content-Type 'application/octet-stream;charset=UTF-8' is not supported.",
+    "instance": "/api/cd.kuboard.cn/v4/update-image-tag"
+   }
+  },
+  {
+   "id": "C_notjson_absent",
+   "method": "POST",
+   "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+   "ct": "absent",
+   "status": 500,
+   "uid": null,
+   "body": {
+    "timestamp": "<ts>",
+    "status": 500,
+    "error": "Internal Server Error",
+    "path": "/api/cd.kuboard.cn/v4/update-image-tag"
+   }
+  },
+  {
+   "id": "C_notjson_empty",
+   "method": "POST",
+   "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+   "ct": "",
+   "status": 415,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Unsupported Media Type",
+    "status": 415,
+    "detail": "Content-Type 'application/octet-stream' is not supported.",
+    "instance": "/api/cd.kuboard.cn/v4/update-image-tag"
+   }
+  },
+  {
+   "id": "C_notjson_json",
+   "method": "POST",
+   "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+   "ct": "application/json",
+   "status": 500,
+   "uid": null,
+   "body": {
+    "timestamp": "<ts>",
+    "status": 500,
+    "error": "Internal Server Error",
+    "path": "/api/cd.kuboard.cn/v4/update-image-tag"
+   }
+  },
+  {
+   "id": "C_notjson_json_charset",
+   "method": "POST",
+   "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+   "ct": "application/json;charset=UTF-8",
+   "status": 500,
+   "uid": null,
+   "body": {
+    "timestamp": "<ts>",
+    "status": 500,
+    "error": "Internal Server Error",
+    "path": "/api/cd.kuboard.cn/v4/update-image-tag"
+   }
+  },
+  {
+   "id": "C_notjson_vnd_json",
+   "method": "POST",
+   "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+   "ct": "application/vnd.kuboard+json",
+   "status": 500,
+   "uid": null,
+   "body": {
+    "timestamp": "<ts>",
+    "status": 500,
+    "error": "Internal Server Error",
+    "path": "/api/cd.kuboard.cn/v4/update-image-tag"
+   }
+  },
+  {
+   "id": "C_notjson_text",
+   "method": "POST",
+   "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+   "ct": "text/plain",
+   "status": 500,
+   "uid": null,
+   "body": {
+    "timestamp": "<ts>",
+    "status": 500,
+    "error": "Internal Server Error",
+    "path": "/api/cd.kuboard.cn/v4/update-image-tag"
+   }
+  },
+  {
+   "id": "C_notjson_form",
+   "method": "POST",
+   "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+   "ct": "application/x-www-form-urlencoded",
+   "status": 415,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Unsupported Media Type",
+    "status": 415,
+    "detail": "Content-Type 'application/x-www-form-urlencoded;charset=UTF-8' is not supported.",
+    "instance": "/api/cd.kuboard.cn/v4/update-image-tag"
+   }
+  },
+  {
+   "id": "C_notjson_octet",
+   "method": "POST",
+   "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+   "ct": "application/octet-stream",
+   "status": 415,
+   "uid": null,
+   "body": {
+    "type": "about:blank",
+    "title": "Unsupported Media Type",
+    "status": 415,
+    "detail": "Content-Type 'application/octet-stream;charset=UTF-8' is not supported.",
+    "instance": "/api/cd.kuboard.cn/v4/update-image-tag"
+   }
+  }
+ ]
+}

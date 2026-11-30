@@ -1,0 +1,20 @@
+{
+ "java_count": 163,
+ "go_count": 168,
+ "go_extra_count": 0,
+ "java_forward": [
+  "/*",
+  "/audit/event",
+  "/auth/*",
+  "/cluster/*",
+  "/config/*",
+  "/helm/*",
+  "/home/*",
+  "/k8s/*",
+  "/login/*",
+  "/profile",
+  "/profile/*"
+ ],
+ "java_only": [],
+ "go_only": []
+}

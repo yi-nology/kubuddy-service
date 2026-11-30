@@ -1,0 +1,1 @@
+import{Br as e}from"../jse/index-index-Bvv_1kz-.js";var t=class extends Error{constructor(e){super(e),this.name=`ElementPlusError`}};function n(e,n){throw new t(`[${e}] ${n}`)}function r(n,r){{let i=e(n)?new t(`[${n}] ${r}`):n;console.warn(i)}}var i=[``,`default`,`small`,`large`];export{r as n,n as r,i as t};

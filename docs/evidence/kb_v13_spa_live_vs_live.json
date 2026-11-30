@@ -1,0 +1,22 @@
+{
+  "note": "819 契约『实时对实时』对比结果（原版 19080 实时采集 vs 复刻 19090 实时采集），用于替代对 11-28 金文件的比对",
+  "captured_at": "2026-11-29 23:05",
+  "capture_cmd": "probe_spa_contract.py <base> <out.json>",
+  "compare_cmd": "probe_spa_contract.py http://127.0.0.1:19080 /tmp/spa_orig_live.json http://127.0.0.1:19090 /tmp/spa_mine_live.json --compare",
+  "result": {"total": 819, "mismatch": 4, "match": 815},
+  "mismatches": [
+    {
+      "case": "DELETE /k8s-api/zzz/version [token]",
+      "orig": {"status": 500, "body": "{\"code\": 500, \"timestamp\": \"<ts>\"}"},
+      "mine": {"status": 500, "body": "{\"message\": \"Cannot invoke \\\"String.equals(Object)\\\" because the return value of \\\"cn.kuboard.security.KuboardUrlApiResourceRuntime.getGroup()\\\" is null\", \"code\": 500, \"timestamp\": \"<ts>\"}"},
+      "attribution": "原版自身状态相关：其鉴权先走运行时注册的 ApiResourceResolver（命中 ⇒ group=null ⇒ evaluate() NPE，11-28 金文件即此形态）；今天该 resolver 不再命中（集群登记 10:46 重导入 ⇒ uid 变化）⇒ 回落静态分析器 ⇒ 不再 NPE ⇒ 500 无 message。影响面仅限写方法打到非资源路径。"
+    },
+    {"case": "PATCH /k8s-api/zzz/version [token]", "attribution": "同上"},
+    {"case": "POST /k8s-api/zzz/version [token]", "attribution": "同上"},
+    {"case": "PUT /k8s-api/zzz/version [token]", "attribution": "同上"}
+  ],
+  "notes": [
+    "旧金文件（spa-golden-orig.json，11-28 采集，含旧集群 URL/uid）对拍只报 1 条 MISMATCH（集群列表）⇒ 掩盖了以上 4 条与 ISSUE-091 的代理失败渲染差异。",
+    "金文件里**一个 502 样本都没有**（当时集群可达）⇒ 代理传输失败这一最常见真实故障从未被验证过。"
+  ]
+}

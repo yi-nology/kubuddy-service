@@ -1,0 +1,2846 @@
+{
+ "GET /api/audit.kuboard.cn/v4/audit-event": {
+  "controller": "AuditEventController",
+  "method": "listAuditEvent",
+  "params": [
+   {
+    "name": "pageNum",
+    "java_type": "int",
+    "required": false,
+    "default": "1",
+    "min": 1,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "pageSize",
+    "java_type": "int",
+    "required": false,
+    "default": "10",
+    "min": 1,
+    "max": 100,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "userId",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "scopeType",
+    "java_type": "KuboardAuthScopeTypeEnum",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": [
+     "kuboard",
+     "cluster",
+     "namespace"
+    ]
+   },
+   {
+    "name": "scopeCluster",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "scopeNamespace",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "apiGroup",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "resource",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "resources",
+    "java_type": "List<String>",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "name",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "clientKind",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "clientName",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "planId",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "sessionId",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "accessKeyId",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "verb",
+    "java_type": "KuboardRoleSpecRuleVerbEnum",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": [
+     "get",
+     "list",
+     "create",
+     "update",
+     "delete"
+    ]
+   },
+   {
+    "name": "verbs",
+    "java_type": "List<KuboardRoleSpecRuleVerbEnum>",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "status",
+    "java_type": "Integer",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "startTime",
+    "java_type": "Date",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+    "enum_values": []
+   },
+   {
+    "name": "endTime",
+    "java_type": "Date",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/audit.kuboard.cn/v4/revision-history": {
+  "controller": "AuditEventController",
+  "method": "listRevisionHistory",
+  "params": [
+   {
+    "name": "pageNum",
+    "java_type": "int",
+    "required": false,
+    "default": "1",
+    "min": 1,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "pageSize",
+    "java_type": "int",
+    "required": false,
+    "default": "10",
+    "min": 1,
+    "max": 100,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "scopeType",
+    "java_type": "KuboardAuthScopeTypeEnum",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": [
+     "kuboard",
+     "cluster",
+     "namespace"
+    ]
+   },
+   {
+    "name": "scopeCluster",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "scopeNamespace",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "apiGroup",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "resource",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "name",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "verbs",
+    "java_type": "List<KuboardRoleSpecRuleVerbEnum>",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "status",
+    "java_type": "Integer",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "startTime",
+    "java_type": "Date",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+    "enum_values": []
+   },
+   {
+    "name": "endTime",
+    "java_type": "Date",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/audit.kuboard.cn/v4/audit-event/{uid}": {
+  "controller": "AuditEventController",
+  "method": "getAuditEvent",
+  "params": [
+   {
+    "name": "requestTime",
+    "java_type": "Date",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/audit.kuboard.cn/v4/audit-event/session-summary": {
+  "controller": "AuditEventController",
+  "method": "listAuditSessionSummary",
+  "params": [
+   {
+    "name": "pageNum",
+    "java_type": "int",
+    "required": false,
+    "default": "1",
+    "min": 1,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "pageSize",
+    "java_type": "int",
+    "required": false,
+    "default": "10",
+    "min": 1,
+    "max": 100,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "userId",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "scopeType",
+    "java_type": "KuboardAuthScopeTypeEnum",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": [
+     "kuboard",
+     "cluster",
+     "namespace"
+    ]
+   },
+   {
+    "name": "scopeCluster",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "scopeNamespace",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "apiGroup",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "resource",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "resources",
+    "java_type": "List<String>",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "name",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "clientKind",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "clientName",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "planId",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "sessionId",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "accessKeyId",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "verb",
+    "java_type": "KuboardRoleSpecRuleVerbEnum",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": [
+     "get",
+     "list",
+     "create",
+     "update",
+     "delete"
+    ]
+   },
+   {
+    "name": "verbs",
+    "java_type": "List<KuboardRoleSpecRuleVerbEnum>",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "status",
+    "java_type": "Integer",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "startTime",
+    "java_type": "Date",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+    "enum_values": []
+   },
+   {
+    "name": "endTime",
+    "java_type": "Date",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/auth.kuboard.cn/v4/authority-option": {
+  "controller": "AuthorityOptionController",
+  "method": "getAuthorityOptions",
+  "params": [
+   {
+    "name": "type",
+    "java_type": "KuboardAuthScopeTypeEnum",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": [
+     "kuboard",
+     "cluster",
+     "namespace"
+    ]
+   },
+   {
+    "name": "clusterIds",
+    "java_type": "List<String>",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "hideItemsForAllUser",
+    "java_type": "Boolean",
+    "required": false,
+    "default": "true",
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/auth.kuboard.cn/v4/authority-option/catalog": {
+  "controller": "AuthorityOptionController",
+  "method": "getAuthorityCatalog",
+  "params": [
+   {
+    "name": "type",
+    "java_type": "KuboardAuthScopeTypeEnum",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": [
+     "kuboard",
+     "cluster",
+     "namespace"
+    ]
+   },
+   {
+    "name": "clusterIds",
+    "java_type": "List<String>",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "hideItemsForAllUser",
+    "java_type": "Boolean",
+    "required": false,
+    "default": "true",
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/auth.kuboard.cn/v4/group": {
+  "controller": "GroupController",
+  "method": "listGroup",
+  "params": [
+   {
+    "name": "pageNum",
+    "java_type": "int",
+    "required": false,
+    "default": "1",
+    "min": 1,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "pageSize",
+    "java_type": "int",
+    "required": false,
+    "default": "10",
+    "min": 1,
+    "max": 100,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "uid",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "name",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "status",
+    "java_type": "KuboardGroupStatusEnum",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": [
+     "enabled",
+     "disabled"
+    ]
+   },
+   {
+    "name": "excludeUser",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "excludeRole",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "startTime",
+    "java_type": "Date",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+    "enum_values": []
+   },
+   {
+    "name": "endTime",
+    "java_type": "Date",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/auth.kuboard.cn/v4/group-role": {
+  "controller": "GroupRoleController",
+  "method": "listGroupRole",
+  "params": [
+   {
+    "name": "pageNum",
+    "java_type": "int",
+    "required": false,
+    "default": "1",
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "pageSize",
+    "java_type": "int",
+    "required": false,
+    "default": "10",
+    "min": null,
+    "max": 100,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "groupUid",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "roleUid",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "groupStatus",
+    "java_type": "KuboardGroupStatusEnum",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": [
+     "enabled",
+     "disabled"
+    ]
+   }
+  ]
+ },
+ "DELETE /api/auth.kuboard.cn/v4/group-role": {
+  "controller": "GroupRoleController",
+  "method": "deleteGroupRoleByUid",
+  "params": [
+   {
+    "name": "uid",
+    "java_type": "List<String>",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/auth.kuboard.cn/v4/role": {
+  "controller": "RoleController",
+  "method": "listRole",
+  "params": [
+   {
+    "name": "pageNum",
+    "java_type": "int",
+    "required": false,
+    "default": "1",
+    "min": 1,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "pageSize",
+    "java_type": "int",
+    "required": false,
+    "default": "10",
+    "min": 1,
+    "max": 100,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "uid",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "name",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "excludeGroup",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "scopeType",
+    "java_type": "KuboardAuthScopeTypeEnum",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": [
+     "kuboard",
+     "cluster",
+     "namespace"
+    ]
+   },
+   {
+    "name": "startTime",
+    "java_type": "Date",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+    "enum_values": []
+   },
+   {
+    "name": "endTime",
+    "java_type": "Date",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+    "enum_values": []
+   }
+  ]
+ },
+ "DELETE /api/auth.kuboard.cn/v4/role": {
+  "controller": "RoleController",
+  "method": "deleteRoleByUid",
+  "params": [
+   {
+    "name": "uid",
+    "java_type": "List<String>",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/auth.kuboard.cn/v4/users": {
+  "controller": "UserController",
+  "method": "listUser",
+  "params": [
+   {
+    "name": "pageNum",
+    "java_type": "int",
+    "required": false,
+    "default": "1",
+    "min": 1,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "pageSize",
+    "java_type": "int",
+    "required": false,
+    "default": "10",
+    "min": 1,
+    "max": 100,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "source",
+    "java_type": "KuboardAuthenticationReader.KuboardUserSourceEnum",
+    "required": false,
+    "default": "dao",
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "uid",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "name",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "excludeGroup",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "status",
+    "java_type": "KuboardUserStatusEnum",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": [
+     "enabled",
+     "disabled"
+    ]
+   },
+   {
+    "name": "startTime",
+    "java_type": "Date",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+    "enum_values": []
+   },
+   {
+    "name": "endTime",
+    "java_type": "Date",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/auth.kuboard.cn/v4/users/{uid}": {
+  "controller": "UserController",
+  "method": "getUserByUid",
+  "params": [
+   {
+    "name": "source",
+    "java_type": "KuboardAuthenticationReader.KuboardUserSourceEnum",
+    "required": false,
+    "default": "dao",
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "DELETE /api/auth.kuboard.cn/v4/users": {
+  "controller": "UserController",
+  "method": "deleteUserByUid",
+  "params": [
+   {
+    "name": "uid",
+    "java_type": "List<String>",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/auth.kuboard.cn/v4/users/{uid}/review-access-rule": {
+  "controller": "UserController",
+  "method": "reviewUserAccessRule",
+  "params": [
+   {
+    "name": "userSource",
+    "java_type": "KuboardAuthenticationReader.KuboardUserSourceEnum",
+    "required": false,
+    "default": "dao",
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/auth.kuboard.cn/v4/user-group": {
+  "controller": "UserGroupController",
+  "method": "listUserGroup",
+  "params": [
+   {
+    "name": "pageNum",
+    "java_type": "int",
+    "required": false,
+    "default": "1",
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "pageSize",
+    "java_type": "int",
+    "required": false,
+    "default": "10",
+    "min": null,
+    "max": 100,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "groupUid",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "userUid",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "status",
+    "java_type": "KuboardUserGroupStatusEnum",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": [
+     "enabled",
+     "disabled"
+    ]
+   },
+   {
+    "name": "userStatus",
+    "java_type": "KuboardUserStatusEnum",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": [
+     "enabled",
+     "disabled"
+    ]
+   },
+   {
+    "name": "groupStatus",
+    "java_type": "KuboardGroupStatusEnum",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": [
+     "enabled",
+     "disabled"
+    ]
+   },
+   {
+    "name": "expiryStartDate",
+    "java_type": "Date",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+    "enum_values": []
+   },
+   {
+    "name": "expiryEndDate",
+    "java_type": "Date",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+    "enum_values": []
+   }
+  ]
+ },
+ "DELETE /api/auth.kuboard.cn/v4/user-group": {
+  "controller": "UserGroupController",
+  "method": "deleteUserGroupByUid",
+  "params": [
+   {
+    "name": "uid",
+    "java_type": "List<String>",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/anonymous.kuboard.cn/v4/oidc/login-start": {
+  "controller": "OidcLoginController",
+  "method": "loginStart",
+  "params": [
+   {
+    "name": "origin",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "requireMfa",
+    "java_type": "boolean",
+    "required": false,
+    "default": "false",
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/anonymous.kuboard.cn/v4/oidc/callback": {
+  "controller": "OidcLoginController",
+  "method": "callback",
+  "params": [
+   {
+    "name": "code",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "state",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "error",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "POST /api/anonymous.kuboard.cn/v4/oidc/finish": {
+  "controller": "OidcLoginController",
+  "method": "finish",
+  "params": [
+   {
+    "name": "code",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "state",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/config.kuboard.cn/v4/backup": {
+  "controller": "BackupController",
+  "method": "exportSnapshot",
+  "params": [
+   {
+    "name": "sections",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "includeMfa",
+    "java_type": "boolean",
+    "required": false,
+    "default": "false",
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "includeClusterSecret",
+    "java_type": "boolean",
+    "required": false,
+    "default": "false",
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "includeHelmPassword",
+    "java_type": "boolean",
+    "required": false,
+    "default": "false",
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster": {
+  "controller": "ClusterController",
+  "method": "listClusters",
+  "params": [
+   {
+    "name": "pageNum",
+    "java_type": "int",
+    "required": false,
+    "default": "1",
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "pageSize",
+    "java_type": "int",
+    "required": false,
+    "default": "10",
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "uid",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "name",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "importType",
+    "java_type": "KuboardClusterImportTypeEnum",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": [
+     "kubeconfig",
+     "token"
+    ]
+   },
+   {
+    "name": "importStatus",
+    "java_type": "KuboardClusterImportStatusEnum",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": [
+     "failed",
+     "importing",
+     "success"
+    ]
+   },
+   {
+    "name": "healthStatus",
+    "java_type": "KuboardClusterHealthStatusEnum",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": [
+     "error",
+     "ready",
+     "unknown"
+    ]
+   },
+   {
+    "name": "startTime",
+    "java_type": "Date",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+    "enum_values": []
+   },
+   {
+    "name": "endTime",
+    "java_type": "Date",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+    "enum_values": []
+   }
+  ]
+ },
+ "DELETE /api/cluster.kuboard.cn/v4/cluster": {
+  "controller": "ClusterController",
+  "method": "deleteClusterById",
+  "params": [
+   {
+    "name": "uid",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster/{uid}/sync-task-logs": {
+  "controller": "ClusterController",
+  "method": "listSyncTaskLogs",
+  "params": [
+   {
+    "name": "limit",
+    "java_type": "Integer",
+    "required": false,
+    "default": null,
+    "min": 1,
+    "max": 200,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "stack",
+    "java_type": "Boolean",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/cluster.kuboard.cn/v4/k8s-capability": {
+  "controller": "K8sCapabilityController",
+  "method": "getCapabilities",
+  "params": [
+   {
+    "name": "clusterId",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "features",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache": {
+  "controller": "ClusterCacheController",
+  "method": "listK8sObjectInCache",
+  "params": [
+   {
+    "name": "pageNum",
+    "java_type": "int",
+    "required": false,
+    "default": "1",
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "pageSize",
+    "java_type": "int",
+    "required": false,
+    "default": "10",
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "apiGroup",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "resource",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "namespaced",
+    "java_type": "boolean",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "name",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "clusterId",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "clusterIdNamespaces",
+    "java_type": "List<String>",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "ownerUid1",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "ownerUid2",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "ownerUid3",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "column1",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "column2",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "column3",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "createTimeStart",
+    "java_type": "Date",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+    "enum_values": []
+   },
+   {
+    "name": "createTimeEnd",
+    "java_type": "Date",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+    "enum_values": []
+   },
+   {
+    "name": "aliveType",
+    "java_type": "CacheAliveTypeEnum",
+    "required": false,
+    "default": "alive",
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": [
+     "alive",
+     "dead"
+    ]
+   },
+   {
+    "name": "deleteTimeStart",
+    "java_type": "Date",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+    "enum_values": []
+   },
+   {
+    "name": "deleteTimeEnd",
+    "java_type": "Date",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+    "enum_values": []
+   },
+   {
+    "name": "orderBy",
+    "java_type": "String",
+    "required": false,
+    "default": "name",
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "abnormalWorkloadFirst",
+    "java_type": "boolean",
+    "required": false,
+    "default": "false",
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "onlyAbnormal",
+    "java_type": "boolean",
+    "required": false,
+    "default": "false",
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "DELETE /api/cluster.kuboard.cn/v4/cluster-cache/cluster-cache": {
+  "controller": "ClusterCacheController",
+  "method": "deleteClusterCacheItems",
+  "params": [
+   {
+    "name": "ids",
+    "java_type": "List<String>",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/cluster-namespace-tree": {
+  "controller": "ClusterCacheController",
+  "method": "getClusterNamespaceTree",
+  "params": [
+   {
+    "name": "apiGroupName",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "resource",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "namespaced",
+    "java_type": "boolean",
+    "required": false,
+    "default": "true",
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/crd-printer-columns": {
+  "controller": "ClusterCacheController",
+  "method": "crdPrinterColumns",
+  "params": [
+   {
+    "name": "clusterId",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "apiVersion",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/kind-to-resource-name": {
+  "controller": "ClusterCacheController",
+  "method": "mapKindToResourceName",
+  "params": [
+   {
+    "name": "clusterId",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "apiVersion",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "kind",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/resource-name-to-kind": {
+  "controller": "ClusterCacheController",
+  "method": "mapResourceNameToKind",
+  "params": [
+   {
+    "name": "clusterId",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "apiGroup",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "resource",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/direct": {
+  "controller": "ClusterCacheController",
+  "method": "listK8sObjectDirectly",
+  "params": [
+   {
+    "name": "clusterId",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "apiVersion",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "resource",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "namespace",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "name",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "ownerUid",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "limit",
+    "java_type": "Integer",
+    "required": false,
+    "default": null,
+    "min": 1,
+    "max": 2000,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "continueToken",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/select-namespace": {
+  "controller": "ClusterCacheController",
+  "method": "selectNamespace",
+  "params": [
+   {
+    "name": "clusterId",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "authApiGroup",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "authResource",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "authVerb",
+    "java_type": "KuboardRoleSpecRuleVerbEnum",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": [
+     "get",
+     "list",
+     "create",
+     "update",
+     "delete"
+    ]
+   }
+  ]
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/select-cluster": {
+  "controller": "ClusterCacheController",
+  "method": "selectCluster",
+  "params": [
+   {
+    "name": "authScopeType",
+    "java_type": "KuboardAuthScopeTypeEnum",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": [
+     "kuboard",
+     "cluster",
+     "namespace"
+    ]
+   },
+   {
+    "name": "authApiGroup",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "authResource",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "authVerb",
+    "java_type": "KuboardRoleSpecRuleVerbEnum",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": [
+     "get",
+     "list",
+     "create",
+     "update",
+     "delete"
+    ]
+   },
+   {
+    "name": "readyStatusOnly",
+    "java_type": "boolean",
+    "required": false,
+    "default": "false",
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/cache-status": {
+  "controller": "ClusterCacheController",
+  "method": "cacheStatus",
+  "params": [
+   {
+    "name": "apiGroup",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "resource",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/searchable-types": {
+  "controller": "ClusterCacheController",
+  "method": "searchableTypes",
+  "params": [
+   {
+    "name": "clusterIds",
+    "java_type": "List<String>",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/search": {
+  "controller": "ClusterCacheController",
+  "method": "search",
+  "params": [
+   {
+    "name": "clusterIds",
+    "java_type": "List<String>",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "clusterIdNamespaces",
+    "java_type": "List<String>",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "apiGroups",
+    "java_type": "List<String>",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "resources",
+    "java_type": "List<String>",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "limit",
+    "java_type": "int",
+    "required": false,
+    "default": "5",
+    "min": 1,
+    "max": 20,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "globalLimit",
+    "java_type": "int",
+    "required": false,
+    "default": "30",
+    "min": 1,
+    "max": 100,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/cache-data-count": {
+  "controller": "ClusterCacheController",
+  "method": "cacheDataCount",
+  "params": [
+   {
+    "name": "clusterId",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "namespace",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/pod-count-on-nodes": {
+  "controller": "ClusterCacheController",
+  "method": "podCountOnNodes",
+  "params": [
+   {
+    "name": "clusterId",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "nodeName",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/request-on-nodes": {
+  "controller": "ClusterCacheController",
+  "method": "requestOnNodes",
+  "params": [
+   {
+    "name": "clusterId",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "nodeName",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/pods": {
+  "controller": "MetricsServerController",
+  "method": "pods",
+  "params": [
+   {
+    "name": "name",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/dashboard": {
+  "controller": "MetricsServerController",
+  "method": "dashboard",
+  "params": [
+   {
+    "name": "targetType",
+    "java_type": "String",
+    "required": false,
+    "default": "pod",
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "metric",
+    "java_type": "String",
+    "required": false,
+    "default": "cpu",
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/cluster.kuboard.cn/v4/cluster-cache/prometheus/query-range": {
+  "controller": "PrometheusController",
+  "method": "queryRange",
+  "params": [
+   {
+    "name": "step",
+    "java_type": "String",
+    "required": false,
+    "default": "60s",
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/events": {
+  "controller": "HelmController",
+  "method": "streamEvents",
+  "params": [
+   {
+    "name": "sessionId",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "POST /api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/chart-upload": {
+  "controller": "HelmController",
+  "method": "uploadChart",
+  "params": [
+   {
+    "name": "file",
+    "java_type": "MultipartFile",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/helm.kuboard.cn/v4/charts": {
+  "controller": "HelmMarketController",
+  "method": "listCharts",
+  "params": [
+   {
+    "name": "keyword",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "repoName",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/helm.kuboard.cn/v4/charts/{repo}/{name}/readme": {
+  "controller": "HelmMarketController",
+  "method": "readMe",
+  "params": [
+   {
+    "name": "version",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/helm.kuboard.cn/v4/charts/{repo}/{name}/values": {
+  "controller": "HelmMarketController",
+  "method": "values",
+  "params": [
+   {
+    "name": "version",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/charts/{repo}/{name}/values-schema": {
+  "controller": "HelmMarketController",
+  "method": "getValuesSchema",
+  "params": [
+   {
+    "name": "version",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/helm.kuboard.cn/v4/charts/{repo}/{name}/chart-info": {
+  "controller": "HelmMarketController",
+  "method": "chartInfo",
+  "params": [
+   {
+    "name": "version",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/k8s.kuboard.cn/v4/list-nodes": {
+  "controller": "NodeInfoController",
+  "method": "listNodes",
+  "params": [
+   {
+    "name": "clusterId",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "namespace",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "apiGroup",
+    "java_type": "String",
+    "required": false,
+    "default": "apps",
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "resource",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "resourceName",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "DELETE /api/cluster.kuboard.cn/v4/node-shell/{podName}": {
+  "controller": "NodeShellController",
+  "method": "cleanup",
+  "params": [
+   {
+    "name": "clusterId",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "namespace",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/cluster.kuboard.cn/v4/node-shell": {
+  "controller": "NodeShellController",
+  "method": "listActive",
+  "params": [
+   {
+    "name": "clusterId",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "node",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/license.kuboard.cn/v4/license": {
+  "controller": "LicenseController",
+  "method": "listLicenses",
+  "params": [
+   {
+    "name": "pageNum",
+    "java_type": "int",
+    "required": false,
+    "default": "1",
+    "min": 1,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "pageSize",
+    "java_type": "int",
+    "required": false,
+    "default": "10",
+    "min": 1,
+    "max": 100,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "statuses",
+    "java_type": "List<KuboardLicenseStatusEnum>",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "POST /api/login.kuboard.cn/v4/login-update-password": {
+  "controller": "LoginController",
+  "method": "updateUserPassword",
+  "params": [
+   {
+    "name": "password",
+    "java_type": "String",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/login.kuboard.cn/v4/login-list-user-group": {
+  "controller": "LoginController",
+  "method": "listLoginUserUserGroup",
+  "params": [
+   {
+    "name": "pageNum",
+    "java_type": "int",
+    "required": false,
+    "default": "1",
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "pageSize",
+    "java_type": "int",
+    "required": false,
+    "default": "10",
+    "min": null,
+    "max": 100,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "status",
+    "java_type": "KuboardUserGroupStatusEnum",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": [
+     "enabled",
+     "disabled"
+    ]
+   },
+   {
+    "name": "groupStatus",
+    "java_type": "KuboardGroupStatusEnum",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": [
+     "enabled",
+     "disabled"
+    ]
+   },
+   {
+    "name": "expiryStartDate",
+    "java_type": "Date",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+    "enum_values": []
+   },
+   {
+    "name": "expiryEndDate",
+    "java_type": "Date",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/login.kuboard.cn/v4/user-key-secret": {
+  "controller": "UserKeySecretController",
+  "method": "listUserKeySecret",
+  "params": [
+   {
+    "name": "pageNum",
+    "java_type": "int",
+    "required": false,
+    "default": "1",
+    "min": 1,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "pageSize",
+    "java_type": "int",
+    "required": false,
+    "default": "10",
+    "min": 1,
+    "max": 100,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "uid",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "description",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "status",
+    "java_type": "KuboardUserKeySecretStatusEnum",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": [
+     "expired",
+     "active",
+     "disabled"
+    ]
+   }
+  ]
+ },
+ "DELETE /api/login.kuboard.cn/v4/user-key-secret": {
+  "controller": "UserKeySecretController",
+  "method": "deleteUserKeySecretByUid",
+  "params": [
+   {
+    "name": "uid",
+    "java_type": "List<String>",
+    "required": true,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /api/mcp.kuboard.cn/v4/change-plans": {
+  "controller": "ChangePlanController",
+  "method": "listPlans",
+  "params": [
+   {
+    "name": "status",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "planId",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "clientName",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "pageNum",
+    "java_type": "int",
+    "required": false,
+    "default": "1",
+    "min": 1,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   },
+   {
+    "name": "pageSize",
+    "java_type": "int",
+    "required": false,
+    "default": "20",
+    "min": 1,
+    "max": 100,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ },
+ "GET /mcp-subscriptions/{subscriptionId}": {
+  "controller": "McpResourceSubscriptionSseController",
+  "method": "subscribeSse",
+  "params": [
+   {
+    "name": "sessionId",
+    "java_type": "String",
+    "required": false,
+    "default": null,
+    "min": null,
+    "max": null,
+    "date_format": null,
+    "enum_values": []
+   }
+  ]
+ }
+}

@@ -1,0 +1,49 @@
+{
+  "issue": "ISSUE-091",
+  "title": "k8s-api 代理写方法传输失败的响应体形状与原版不一致",
+  "found_at": "2026-11-29 23:0x",
+  "found_by": "819 契约改为『实时对实时』对比后暴露（对金文件的旧快照掩盖了此类差异）",
+  "java_truth": {
+    "note": "原版 KubeApiController 有两条失败渲染，按方法分流",
+    "get_branch": {
+      "ref": "KubeApiController.java:234-250 (WebClient + emitter)",
+      "applies_to": "GET",
+      "response": "502 + Kuboard 信封 {\"message\":\"连接[<clusterId> - <apiServer>]失败<异常简单名>\",\"code\":502,\"timestamp\":...}",
+      "content_type": "无（响应头不带 Content-Type）"
+    },
+    "write_branch": {
+      "ref": "KubeApiController.java:489-493 (RestTemplate catch RestClientException)",
+      "applies_to": "POST/PUT/PATCH/DELETE",
+      "response": "502 + k8s Status 体",
+      "content_type": "application/octet-stream (byte[] 响应体)"
+    }
+  },
+  "before_fix": {
+    "mine_write_failure": {
+      "status": 502,
+      "content_type": "(无)",
+      "body": "{\"message\":\"连接[a29g4mbwn75s - https://10.10.10.20:6443]失败java.net.SocketTimeoutException\",\"code\":502,\"timestamp\":\"...\"}",
+      "why": "复刻写方法与 GET 共用一条失败分支（k8s_proxy.go），一律用 GET 的 Kuboard 信封 + 自造中文文案"
+    },
+    "orig_write_failure": {
+      "status": 502,
+      "content_type": "application/octet-stream",
+      "body": "{\"kind\":\"Status\",\"apiVersion\":\"v1\",\"metadata\":{},\"status\":\"Failure\",\"message\":\"Kuboard proxy failed to connect to cluster: I/O error on DELETE request for \\\"https://10.10.10.20:6443/api/v1/namespaces/kube-system\\\": cluster a29g3g20iayo health circuit is open, fast-fail\",\"reason\":\"ProxyError\",\"code\":502}"
+    }
+  },
+  "after_fix": {
+    "mine_write_failure": {
+      "status": 502,
+      "content_type": "application/octet-stream",
+      "body": "{\"kind\":\"Status\",\"apiVersion\":\"v1\",\"metadata\":{},\"status\":\"Failure\",\"message\":\"Kuboard proxy failed to connect to cluster: I/O error on DELETE request for \\\"https://10.10.10.20:6443/api/v1/namespaces/kube-system\\\": cluster a29g4mbwn75s health circuit is open, fast-fail\",\"reason\":\"ProxyError\",\"code\":502}"
+    },
+    "verdict": "与原版逐字同形（仅集群 id 不同）"
+  },
+  "discriminating_experiment": "先对复刻侧制造 3 次出站失败打开熔断 ⇒ 两侧都必然传输失败 ⇒ 同因同态下比对渲染，避免『原版走到 apiserver、复刻超时』这类伪差",
+  "test": "biz/service/k8s_proxy_write_failure_test.go",
+  "files_changed": [
+    "biz/service/k8s_proxy.go",
+    "biz/service/cluster_cache2.go",
+    "biz/service/k8s_proxy_write_failure_test.go"
+  ]
+}

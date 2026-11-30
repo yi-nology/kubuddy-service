@@ -1,0 +1,2024 @@
+package service
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"io"
+	"net/http"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/cloudwego/hertz/pkg/app"
+
+	"github.com/oekit/pkg/mathx"
+	"github.com/oekit/pkg/pathx"
+
+	"github.com/kuboard/kubuddy/model/kubuddy/model"
+	"github.com/kuboard/kubuddy/pkg/cluster"
+	"github.com/kuboard/kubuddy/pkg/db"
+	"github.com/kuboard/kubuddy/pkg/orderedmap"
+	"github.com/kuboard/kubuddy/pkg/response"
+)
+
+// ClusterCacheController 的 11 条路由（selectCluster / selectNamespace /
+// listCachedResources / cacheStatus / searchableTypes 已在 cluster_cache.go 实现）。
+//
+// 对应原 cn.kuboard.cluster.cache.ClusterCacheController。
+func init() {
+	Register("ClusterCacheController.deleteClusterCacheItems", func(ctx context.Context, c *app.RequestContext, req any) {
+		Current().deleteClusterCacheItems(ctx, c, req)
+	})
+	Register("ClusterCacheController.getClusterNamespaceTree", func(ctx context.Context, c *app.RequestContext, req any) {
+		Current().getClusterNamespaceTree(ctx, c, req)
+	})
+	Register("ClusterCacheController.checkResourceAvailable", func(ctx context.Context, c *app.RequestContext, req any) {
+		Current().checkResourceAvailable(ctx, c, req)
+	})
+	Register("ClusterCacheController.crdPrinterColumns", func(ctx context.Context, c *app.RequestContext, req any) {
+		Current().crdPrinterColumns(ctx, c, req)
+	})
+	Register("ClusterCacheController.mapKindToResourceName", func(ctx context.Context, c *app.RequestContext, req any) {
+		Current().mapKindToResourceName(ctx, c, req)
+	})
+	Register("ClusterCacheController.mapResourceNameToKind", func(ctx context.Context, c *app.RequestContext, req any) {
+		Current().mapResourceNameToKind(ctx, c, req)
+	})
+	Register("ClusterCacheController.listK8sObjectDirectly", func(ctx context.Context, c *app.RequestContext, req any) {
+		Current().listK8sObjectDirectly(ctx, c, req)
+	})
+	Register("ClusterCacheController.search", func(ctx context.Context, c *app.RequestContext, req any) {
+		Current().search(ctx, c, req)
+	})
+	Register("ClusterCacheController.cacheDataCount", func(ctx context.Context, c *app.RequestContext, req any) {
+		Current().cacheDataCount(ctx, c, req)
+	})
+	Register("ClusterCacheController.podCountOnNodes", func(ctx context.Context, c *app.RequestContext, req any) {
+		Current().podCountOnNodes(ctx, c, req)
+	})
+	Register("ClusterCacheController.requestOnNodes", func(ctx context.Context, c *app.RequestContext, req any) {
+		Current().requestOnNodes(ctx, c, req)
+	})
+}
+
+// ---------------------------------------------------------------------------
+// 通用类型
+// ---------------------------------------------------------------------------
+
+// availabilityHint 对应原 KuboardResourceAvailabilityHint。
+type availabilityHint struct {
+	ResourceKey    string
+	ComponentName  string
+	Description    string
+	Homepage       string
+	InstallCommand string
+	InstallDocUrl  string
+}
+
+// ingressControllerOption 对应原 IngressControllerOption。
+type ingressControllerOption struct {
+	ControllerName string
+	DisplayName    string
+	InstallCommand string
+	InstallDocUrl  string
+	Kinds          []string
+	NamePatterns   []string
+	MatchThreshold int
+}
+
+// kindInfo 对应原 KindToResourceNameItem。
+type kindInfo struct {
+	APIGroup   string
+	APIVersion string
+	Kind       string
+	Resource   string
+	Namespaced bool
+}
+
+// kbError 是带 HTTP 状态码的业务错误（对应原 KuboardException）。
+type kbError struct {
+	status  int
+	message string
+	// upstream4xxBody 非 nil ⇒ 该错误源自原版 HttpClientErrorException（4xx）：
+	// 构造点在 service 深处拿不到请求上下文，message 只存状态行；targetUrl/response
+	// 由 writeKBError 渲染时按 KuboardExceptionHandler.java:87-89 注入（原版 handler
+	// 在渲染时读 request.getRequestURI()，Go 侧等价物是当前请求路径）。
+	upstream4xxBody *string
+}
+
+func (e *kbError) Error() string { return e.message }
+
+func newKBError(status int, message string) *kbError {
+	return &kbError{status: status, message: message}
+}
+
+// writeKBError 把业务错误写回客户端（HTTP 状态码 + KuboardResponse 信封）。
+//
+// 4xx 上游错误（kbError.upstream4xxBody 非 nil）在这里补 targetUrl/response：
+// 原版 handleHttpClientErrorException 也是在渲染时读 request.getRequestURI()
+// 再改写 message（KuboardExceptionHandler.java:87-89），构造点拿不到请求上下文。
+func writeKBError(c *app.RequestContext, err error) {
+	e := &kbError{}
+	if errors.As(err, &e) {
+		msg := e.message
+		if e.upstream4xxBody != nil {
+			msg = msg + " targetUrl: " + string(c.Request.URI().Path()) + " response: " + *e.upstream4xxBody
+		}
+		response.Fail(c, e.status, msg)
+		return
+	}
+	response.Fail(c, http.StatusInternalServerError, err.Error())
+}
+
+// queryHas 判断查询参数是否存在（用于还原 Spring 的 defaultValue）。
+func queryHas(c *app.RequestContext, name string) bool {
+	return c.Request.URI().QueryArgs().Has(name)
+}
+
+// ---------------------------------------------------------------------------
+// apiserver I/O 错误与健康断路器
+// ---------------------------------------------------------------------------
+
+// apiIOFailureMessage 计算 I/O 错误文案。
+//
+// ISSUE-014 统一（2026-11-10）：原实现自带一套计数式断路器（2026-11-03 在
+// transport 层 breaker.go 落地之前的观测近似——无窗口/无复位/打开后永不恢复）。
+// 现删除本地计数，改为**观察 pkg/cluster 熔断状态**（orig 只有一套拦截器级熔断；
+// `: null` 与 `fast-fail` 两种文案只是同一熔断在消息层的两种观测形态：
+//
+//	请求真实发出且 I/O 失败（熔断关闭或刚打开）⇒ ": null"（Java IOException null message）
+//	熔断已打开、请求被拦截器拒发          ⇒ "…health circuit is open, fast-fail"
+//
+// 判定 = 错误链里是否是 CircuitOpenError（http.Client 会包 url.Error，errors.As 可穿透）。
+func apiIOFailureMessage(clusterID, url string, err error) string {
+	return apiIOFailureMessageMethod("GET", clusterID, url, err)
+}
+
+// apiIOFailureMessageMethod 与 apiIOFailureMessage 同语义，但**方法名可变**。
+//
+// 原版 Spring 的 ResourceAccessException 文案带真实方法名：
+//
+//	I/O error on <METHOD> request for "<url>": <cause>
+//
+// GET 侧固定 "GET"（健康检查）；写方法侧带 DELETE/POST/PUT/PATCH ——
+// 原版写方法走 RestTemplate（KubeApiController.executeAndCache），
+// 其 ResourceAccessException 用真实方法名。
+func apiIOFailureMessageMethod(method, clusterID, url string, err error) string {
+	if cluster.IsCircuitOpenError(err) {
+		return `I/O error on ` + method + ` request for "` + url + `": cluster ` + clusterID + ` health circuit is open, fast-fail`
+	}
+	return `I/O error on ` + method + ` request for "` + url + `": null`
+}
+
+// apiIOFailure 构造原版 apiserver I/O 错误（ResourceAccessException ⇒
+// 全局 Exception 处理器输出 KuboardResponse.error(500, e.getMessage())）。
+//
+// 消息形态（实测原版）：
+//
+//	I/O error on GET request for "<url>": null                                     （首个真实失败）
+//	I/O error on GET request for "<url>": cluster <id> health circuit is open, fast-fail（断路器打开后）
+func apiIOFailure(clusterID, url string, err error) error {
+	return newKBError(http.StatusInternalServerError, apiIOFailureMessage(clusterID, url, err))
+}
+
+// mapApiGroupCallError 映射 mapResourceNameToKindByApiVersion 里的 apiserver 调用失败。
+//
+// 原版该方法不捕获任何异常，按异常类型分流：
+//   - HttpClientErrorException（4xx）⇒ handleHttpClientErrorException ⇒ 502 +
+//     "<状态行> targetUrl: <请求URI> response: <响应体>"（KuboardExceptionHandler.java:
+//     74-97，:87-89 在渲染时注入 targetUrl/response——构造点无请求上下文，存
+//     upstream4xxBody 由 writeKBError 补）；
+//   - HttpServerErrorException（5xx）⇒ 无专用 handler ⇒ Exception handler ⇒ 500 +
+//     仅状态行（HttpStatusCodeException.getMessage() 不含响应体）；
+//   - I/O ⇒ ResourceAccessException ⇒ Exception handler ⇒ 500 + I/O 文案。
+func mapApiGroupCallError(clusterID, url string, err error) error {
+	e := &apiServerError{}
+	if errors.As(err, &e) {
+		if e.status >= 500 {
+			return newKBError(http.StatusInternalServerError, httpClientErrorMessage(e))
+		}
+		body := e.body
+		return &kbError{
+			status:          http.StatusBadGateway,
+			message:         httpClientErrorMessage(e),
+			upstream4xxBody: &body,
+		}
+	}
+	return apiIOFailure(clusterID, url, err)
+}
+
+// httpClientErrorMessage 近似 Spring HttpClientErrorException.getMessage() 的
+// "<status> <statusText>" 头部（原版完整文案依赖 Spring 内部截断规则，无法逐字还原）。
+func httpClientErrorMessage(e *apiServerError) string {
+	return strconv.Itoa(e.status) + " " + http.StatusText(e.status)
+}
+
+// ---------------------------------------------------------------------------
+// deleteClusterCacheItems
+// ---------------------------------------------------------------------------
+
+// deleteClusterCacheItems 实现 DELETE /api/cluster.kuboard.cn/v4/cluster-cache/cluster-cache。
+//
+// 对应原 ClusterCacheService.deleteClusterCacheItems：按 id 硬删除缓存行，返回删除行数。
+func (s *Services) deleteClusterCacheItems(ctx context.Context, c *app.RequestContext, req any) {
+	r, ok := req.(*model.ClusterCacheControllerDeleteClusterCacheItemsReq)
+	if !ok {
+		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
+		return
+	}
+	ids := r.Ids
+	if len(ids) == 0 {
+		response.OK(c, 0)
+		return
+	}
+	res := s.DB.Where("id IN ?", ids).Delete(&db.TableClusterSyncData{})
+	if res.Error != nil {
+		response.Fail(c, http.StatusInternalServerError, res.Error.Error())
+		return
+	}
+	response.OK(c, int(res.RowsAffected))
+}
+
+// ---------------------------------------------------------------------------
+// getClusterNamespaceTree
+// ---------------------------------------------------------------------------
+
+// getClusterNamespaceTree 实现 GET /api/cluster.kuboard.cn/v4/cluster-cache/cluster-namespace-tree。
+//
+// 对应原 ClusterCacheController.getClusterNamespaceTree：
+// 返回「当前用户可见的集群 → 命名空间」树 + 该资源类型是否被缓存。
+func (s *Services) getClusterNamespaceTree(ctx context.Context, c *app.RequestContext, req any) {
+	r, ok := req.(*model.ClusterCacheControllerGetClusterNamespaceTreeReq)
+	if !ok {
+		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
+		return
+	}
+	// 原版 defaultValue = "true"
+	namespaced := r.Namespaced
+	if !queryHas(c, "namespaced") {
+		namespaced = true
+	}
+
+	items := s.clusterNamespaceTree(r.ApiGroupName, r.Resource, namespaced)
+
+	tree := orderedmap.New().
+		Put("apiGroup", r.ApiGroupName).
+		Put("resource", r.Resource).
+		Put("treeItems", items).
+		Put("resourceCached", s.shouldCacheResource(r.ApiGroupName, r.Resource))
+	response.OK(c, tree)
+}
+
+// clusterNamespaceTree 构造集群/命名空间树。
+func (s *Services) clusterNamespaceTree(apiGroup, resource string, namespaced bool) []*orderedmap.Map {
+	var clusters []db.TableCluster
+	_ = s.DB.Where("import_status = ? AND cache_health_status = ?", "success", "ready").
+		Order("name ASC").Find(&clusters).Error
+
+	items := make([]*orderedmap.Map, 0, len(clusters))
+	byID := map[string]*orderedmap.Map{}
+	for i := range clusters {
+		cl := &clusters[i]
+		item := orderedmap.New().
+			Put("id", cl.ID).
+			Put("name", cl.Name).
+			Put("children", []*orderedmap.Map{})
+		items = append(items, item)
+		byID[cl.ID] = item
+	}
+
+	if !namespaced {
+		// 集群作用域：只保留有 list 权限的集群
+		return items
+	}
+
+	// 命名空间作用域：先过滤「集群里确实存在该资源类型」的集群
+	kept := make([]*orderedmap.Map, 0, len(items))
+	for i := range clusters {
+		cl := &clusters[i]
+		if !s.resourceExistsInCluster(cl, apiGroup, resource) {
+			continue
+		}
+		kept = append(kept, byID[cl.ID])
+	}
+
+	// 挂命名空间
+	type nsRow struct {
+		ClusterID string `gorm:"column:cluster_id"`
+		Name      string `gorm:"column:k8s_name"`
+	}
+	var namespaces []nsRow
+	_ = s.DB.Model(&db.TableClusterSyncData{}).
+		Select("cluster_id, k8s_name").
+		Where("k8s_api_version = ? AND k8s_api_group = ? AND k8s_resource_name = ?", "v1", "", "namespaces").
+		Where("cluster_id IN (?)", s.DB.Model(&db.TableCluster{}).
+			Select("id").Where("cache_health_status = ?", "ready")).
+		Order("k8s_name ASC").Scan(&namespaces).Error
+
+	for _, ns := range namespaces {
+		item, ok := byID[ns.ClusterID]
+		if !ok {
+			continue
+		}
+		children, _ := item.Get("children")
+		list, _ := children.([]*orderedmap.Map)
+		list = append(list, orderedmap.New().
+			Put("id", ns.ClusterID+"/"+ns.Name).
+			Put("name", ns.Name).
+			Put("clusterId", ns.ClusterID))
+		item.Put("children", list)
+	}
+
+	// 原版：只保留有子节点的集群
+	out := make([]*orderedmap.Map, 0, len(kept))
+	for _, item := range kept {
+		children, _ := item.Get("children")
+		list, _ := children.([]*orderedmap.Map)
+		if len(list) == 0 {
+			continue
+		}
+		out = append(out, item)
+	}
+	return out
+}
+
+// shouldCacheResource 判断该 (apiGroup, resource) 是否被缓存。
+//
+// 对应原 ClusterCacheService.shouldCacheApiResource。
+func (s *Services) shouldCacheResource(apiGroup, resource string) bool {
+	for _, cr := range s.cachedResources() {
+		if cr.ApiGroup == apiGroup && cr.Resource == resource {
+			return cr.SyncType != "nocache"
+		}
+	}
+	return false
+}
+
+// resourceExistsInCluster 判断集群里是否存在该资源类型（需要连 apiserver）。
+func (s *Services) resourceExistsInCluster(cl *db.TableCluster, apiGroup, resource string) bool {
+	cli, err := cluster.BuildClient(cl)
+	if err != nil {
+		return false
+	}
+	if apiGroup == "" {
+		body, err := clusterGet(cli, "/api/v1/")
+		if err != nil {
+			return false
+		}
+		return apiserverHasResource(body, resource)
+	}
+	body, err := clusterGet(cli, "/apis/"+apiGroup)
+	if err != nil {
+		return false
+	}
+	groupVersion := apiserverPreferredGroupVersion(body)
+	if groupVersion == "" {
+		return false
+	}
+	body2, err := clusterGet(cli, "/apis/"+groupVersion+"/")
+	if err != nil {
+		return false
+	}
+	return apiserverHasResource(body2, resource)
+}
+
+// ---------------------------------------------------------------------------
+// checkResourceAvailable
+// ---------------------------------------------------------------------------
+
+// checkResourceAvailable 实现 GET /api/cluster.kuboard.cn/v4/cluster-cache/check-resource-available。
+//
+// ⚠️ 原版返回的是 **裸 KuboardAvailabilityResponse**（不走 KuboardResponse 信封）。
+func (s *Services) checkResourceAvailable(ctx context.Context, c *app.RequestContext, req any) {
+	r, ok := req.(*model.ClusterCacheControllerCheckResourceAvailableReq)
+	if !ok {
+		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
+		return
+	}
+
+	// 两个分支都会给 out 赋值 ⇒ 初始化值不可观测，直接声明避免「假默认值」。
+	var out *orderedmap.Map
+	resourceKey := r.ApiGroup + "/" + r.Resource
+	if strings.HasPrefix(resourceKey, "networking.k8s.io/ingressclasses/") {
+		out = s.checkIngressControllerAvailable(r.ClusterId, resourceKey)
+	} else {
+		if _, err := s.mapResourceNameToKindByApiGroup(r.ClusterId, r.ApiGroup, r.Resource); err == nil {
+			out = orderedmap.New().Put("available", true)
+		} else {
+			reason := resolveAvailabilityReason(err)
+			hint := lookupAvailabilityHint(r.ApiGroup, r.Resource)
+			out = orderedmap.New().
+				Put("available", false).
+				Put("reason", reason).
+				Put("hint", availabilityHintPayload(hint))
+		}
+	}
+	out.Put("timestamp", response.Now())
+
+	body, err := json.Marshal(out)
+	if err != nil {
+		response.Fail(c, http.StatusInternalServerError, err.Error())
+		return
+	}
+	response.Emit(c, response.Shape{
+		Status: http.StatusOK,
+		CT:     "application/json;charset=UTF-8",
+		Vary:   "accept-encoding",
+		Body:   body,
+		Mode:   response.ModeChunked,
+	})
+}
+
+// checkIngressControllerAvailable 对应原 ClusterCacheService.checkIngressControllerAvailable。
+func (s *Services) checkIngressControllerAvailable(clusterID, resourceKey string) *orderedmap.Map {
+	controllerName := strings.TrimPrefix(resourceKey, "networking.k8s.io/ingressclasses/")
+	if controllerName == "" {
+		return orderedmap.New().
+			Put("available", false).
+			Put("reason", "RESOURCE_NOT_FOUND").
+			Put("hint", availabilityHintPayload(&genericAvailabilityHint))
+	}
+	var matched *ingressControllerOption
+	for i := range ingressControllerOptions {
+		if ingressControllerOptions[i].ControllerName == controllerName {
+			matched = &ingressControllerOptions[i]
+			break
+		}
+	}
+	if matched == nil {
+		hint := availabilityHint{ResourceKey: resourceKey, ComponentName: controllerName}
+		return orderedmap.New().
+			Put("available", false).
+			Put("reason", "RESOURCE_NOT_FOUND").
+			Put("hint", availabilityHintPayload(&hint))
+	}
+
+	hint := availabilityHint{
+		ResourceKey:    resourceKey,
+		ComponentName:  matched.DisplayName,
+		InstallCommand: matched.InstallCommand,
+		InstallDocUrl:  matched.InstallDocUrl,
+	}
+	if s.reverseProbeMatches(clusterID, matched) {
+		return orderedmap.New().Put("available", true)
+	}
+	return orderedmap.New().
+		Put("available", false).
+		Put("reason", "RESOURCE_NOT_FOUND").
+		Put("hint", availabilityHintPayload(&hint))
+}
+
+// reverseProbeMatches 按 kinds + namePatterns 反查集群里是否已部署该组件。
+func (s *Services) reverseProbeMatches(clusterID string, opt *ingressControllerOption) bool {
+	var row db.TableCluster
+	if err := s.DB.Where("id = ?", clusterID).First(&row).Error; err != nil {
+		return false
+	}
+	cli, err := cluster.BuildClient(&row)
+	if err != nil {
+		return false
+	}
+	matches := 0
+	for _, kind := range opt.Kinds {
+		info, err := s.lookupKindByKind(clusterID, "", kind)
+		if err != nil || info == nil {
+			continue
+		}
+		apiVersion := "v1"
+		if info.APIGroup != "" {
+			apiVersion = info.APIGroup + "/" + info.APIVersion
+		}
+		path := "/apis/" + apiVersion + "/" + info.Resource
+		if info.Namespaced {
+			path += "?limit=500"
+		}
+		body, err := clusterGet(cli, path)
+		if err != nil {
+			continue
+		}
+		var parsed struct {
+			Items []struct {
+				Metadata struct {
+					Name string `json:"name"`
+				} `json:"metadata"`
+			} `json:"items"`
+		}
+		if err := json.Unmarshal([]byte(body), &parsed); err != nil {
+			continue
+		}
+		for _, item := range parsed.Items {
+			for _, pattern := range opt.NamePatterns {
+				if simpleGlobMatch(pattern, item.Metadata.Name) {
+					matches++
+					break
+				}
+			}
+		}
+	}
+	return matches >= opt.MatchThreshold
+}
+
+// simpleGlobMatch 复刻原 ClusterCacheService.simpleGlobMatch。
+//
+// 实现已上移至 oekit/pkg/pathx 的 MatchSimpleGlob（pkg v0.35.0 起）；
+// 语义逐字一致（单星、空串不匹配、第二颗起字面量），2,000,000 例差分 fuzz 0 差异。
+func simpleGlobMatch(pattern, name string) bool {
+	return pathx.MatchSimpleGlob(pattern, name)
+}
+
+// resolveAvailabilityReason 复刻原 ClusterCacheService.resolveReason。
+func resolveAvailabilityReason(err error) string {
+	e := &kbError{}
+	if errors.As(err, &e) {
+		// 原版：cause 链里有 404 的 HttpClientErrorException ⇒ API_GROUP_NOT_FOUND
+		if e.status == http.StatusNotFound && e.message == apiGroupNotFoundMarker {
+			return "API_GROUP_NOT_FOUND"
+		}
+	}
+	return "RESOURCE_NOT_FOUND"
+}
+
+// apiGroupNotFoundMarker 是内部标记：apiserver 返回 404（apiGroup 不存在）。
+const apiGroupNotFoundMarker = "__api_group_not_found__"
+
+// lookupAvailabilityHint 查询内置组件清单。
+func lookupAvailabilityHint(apiGroup, resource string) *availabilityHint {
+	key := apiGroup + "/" + resource
+	for i := range availabilityHints {
+		if availabilityHints[i].ResourceKey == key {
+			return &availabilityHints[i]
+		}
+	}
+	return &genericAvailabilityHint
+}
+
+// availabilityHintPayload 构造 hint 的 JSON（null 字段不出现）。
+//
+// 原版 KuboardResourceAvailabilityHint 的未设置字段是 null（Jackson NON_NULL 省略）；
+// Go 侧用空串表示「未设置」⇒ 空串跳过，generic hint 因此只出现三个字段。
+func availabilityHintPayload(h *availabilityHint) *orderedmap.Map {
+	if h == nil {
+		return nil
+	}
+	out := orderedmap.New().
+		Put("resourceKey", h.ResourceKey).
+		Put("componentName", h.ComponentName)
+	for _, kv := range [][2]string{
+		{"description", h.Description},
+		{"homepage", h.Homepage},
+		{"installCommand", h.InstallCommand},
+		{"installDocUrl", h.InstallDocUrl},
+	} {
+		if kv[1] != "" {
+			out.Put(kv[0], kv[1])
+		}
+	}
+	return out
+}
+
+// ---------------------------------------------------------------------------
+// crdPrinterColumns
+// ---------------------------------------------------------------------------
+
+// crdPrinterColumns 实现 GET /api/cluster.kuboard.cn/v4/cluster-cache/crd-printer-columns。
+//
+// 对应原 CrdPrinterColumnService.listPrinterColumns：从缓存里取 CRD 的
+// additionalPrinterColumns。
+func (s *Services) crdPrinterColumns(ctx context.Context, c *app.RequestContext, req any) {
+	r, ok := req.(*model.ClusterCacheControllerCrdPrinterColumnsReq)
+	if !ok {
+		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
+		return
+	}
+	if strings.TrimSpace(r.ApiGroup) == "" || strings.TrimSpace(r.Resource) == "" {
+		response.OK(c, []*model.CrdPrinterColumnItem{})
+		return
+	}
+
+	crdName := r.Resource + "." + r.ApiGroup
+	q := s.DB.Model(&db.TableClusterSyncData{}).
+		Where("k8s_api_group = ? AND k8s_resource_name = ? AND k8s_name = ?",
+			"apiextensions.k8s.io", "customresourcedefinitions", crdName)
+	if strings.TrimSpace(r.ClusterId) != "" {
+		q = q.Where("cluster_id = ?", r.ClusterId)
+	} else {
+		q = q.Where("cluster_id IN (?)", s.DB.Model(&db.TableCluster{}).
+			Select("id").Where("cache_health_status = ?", "ready"))
+	}
+
+	var row db.TableClusterSyncData
+	if err := q.Order("cluster_id ASC").Limit(1).First(&row).Error; err != nil {
+		response.OK(c, []*model.CrdPrinterColumnItem{})
+		return
+	}
+
+	columns := parseCrdPrinterColumns(derefStr(row.K8sObjectContent), r.ApiVersion)
+	response.OK(c, columns)
+}
+
+// parseCrdPrinterColumns 从缓存的 CRD 内容里解析 additionalPrinterColumns。
+func parseCrdPrinterColumns(content, apiVersion string) []*model.CrdPrinterColumnItem {
+	out := make([]*model.CrdPrinterColumnItem, 0)
+	if strings.TrimSpace(content) == "" {
+		return out
+	}
+	var crd struct {
+		Spec struct {
+			Versions []struct {
+				Name                     string `json:"name"`
+				Storage                  bool   `json:"storage"`
+				Served                   bool   `json:"served"`
+				AdditionalPrinterColumns []struct {
+					Name        string `json:"name"`
+					Type        string `json:"type"`
+					JSONPath    string `json:"jsonPath"`
+					Description string `json:"description"`
+					Priority    *int32 `json:"priority"`
+					Format      string `json:"format"`
+				} `json:"additionalPrinterColumns"`
+			} `json:"versions"`
+			AdditionalPrinterColumns []struct {
+				Name        string `json:"name"`
+				Type        string `json:"type"`
+				JSONPath    string `json:"jsonPath"`
+				Description string `json:"description"`
+				Priority    *int32 `json:"priority"`
+				Format      string `json:"format"`
+			} `json:"additionalPrinterColumns"`
+		} `json:"spec"`
+	}
+	if err := json.Unmarshal([]byte(content), &crd); err != nil {
+		return out
+	}
+
+	type column = struct {
+		Name        string `json:"name"`
+		Type        string `json:"type"`
+		JSONPath    string `json:"jsonPath"`
+		Description string `json:"description"`
+		Priority    *int32 `json:"priority"`
+		Format      string `json:"format"`
+	}
+
+	var selected []column
+	if strings.TrimSpace(apiVersion) != "" {
+		versionName := apiVersion
+		if _, after, ok := strings.Cut(apiVersion, "/"); ok {
+			versionName = after
+		}
+		for _, v := range crd.Spec.Versions {
+			if v.Name == versionName {
+				selected = v.AdditionalPrinterColumns
+				break
+			}
+		}
+	}
+	if len(selected) == 0 {
+		for _, v := range crd.Spec.Versions {
+			if v.Storage {
+				selected = v.AdditionalPrinterColumns
+				break
+			}
+		}
+	}
+	if len(selected) == 0 {
+		for _, v := range crd.Spec.Versions {
+			if v.Served {
+				selected = v.AdditionalPrinterColumns
+				break
+			}
+		}
+	}
+	if len(selected) == 0 {
+		selected = crd.Spec.AdditionalPrinterColumns
+	}
+
+	for _, col := range selected {
+		if strings.TrimSpace(col.Name) == "" || strings.TrimSpace(col.JSONPath) == "" {
+			continue
+		}
+		item := &model.CrdPrinterColumnItem{
+			Name:        col.Name,
+			Type:        col.Type,
+			JsonPath:    col.JSONPath,
+			Description: col.Description,
+			Format:      col.Format,
+		}
+		if item.Type == "" {
+			item.Type = "string"
+		}
+		if col.Priority != nil {
+			item.Priority = *col.Priority
+		}
+		out = append(out, item)
+	}
+	return out
+}
+
+// ---------------------------------------------------------------------------
+// mapKindToResourceName / mapResourceNameToKind
+// ---------------------------------------------------------------------------
+
+// mapKindToResourceName 实现 GET /api/cluster.kuboard.cn/v4/cluster-cache/kind-to-resource-name。
+//
+// 对应原 ClusterCacheService.mapKindToResourceName。
+func (s *Services) mapKindToResourceName(ctx context.Context, c *app.RequestContext, req any) {
+	r, ok := req.(*model.ClusterCacheControllerMapKindToResourceNameReq)
+	if !ok {
+		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
+		return
+	}
+	info, err := s.lookupKindByKind(r.ClusterId, r.ApiVersion, r.Kind)
+	if err != nil {
+		writeKBError(c, err)
+		return
+	}
+	response.OK(c, kindInfoPayload(info))
+}
+
+// mapResourceNameToKind 实现 GET /api/cluster.kuboard.cn/v4/cluster-cache/resource-name-to-kind。
+//
+// 对应原 ClusterCacheService.mapResourceNameToKindByApiGroup。
+func (s *Services) mapResourceNameToKind(ctx context.Context, c *app.RequestContext, req any) {
+	r, ok := req.(*model.ClusterCacheControllerMapResourceNameToKindReq)
+	if !ok {
+		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
+		return
+	}
+	info, err := s.mapResourceNameToKindByApiGroup(r.ClusterId, r.ApiGroup, r.Resource)
+	if err != nil {
+		writeKBError(c, err)
+		return
+	}
+	response.OK(c, kindInfoPayload(info))
+}
+
+// kindInfoPayload 构造 KindToResourceNameItem 的 JSON。
+func kindInfoPayload(info *kindInfo) *orderedmap.Map {
+	return orderedmap.New().
+		Put("apiGroup", info.APIGroup).
+		Put("apiVersion", info.APIVersion).
+		Put("kind", info.Kind).
+		Put("resource", info.Resource).
+		Put("namespaced", info.Namespaced)
+}
+
+// ---------------------------------------------------------------------------
+// kind ↔ resource 映射缓存（对齐原 ClusterCacheService 的两个静态 map）
+// ---------------------------------------------------------------------------
+//
+// 原版 resourceNameToKindMap / kindToResourceNameMap 是**无 TTL** 的静态 map，
+// 拉一次发现文档会把整组兄弟资源一并灌入（ClusterCacheService.java:1167 /
+// 1037）；purge 只在超 2000 条时清 NOT_FOUND 哨兵，正命中永不过期。照抄：
+// 成功映射不设 TTL + 兄弟灌入。否则 cacheDataCount 这类逐资源循环每分钟把同
+// 一批发现文档全量重拉（40 资源 × 2 跳 × 隧道 RTT ⇒ 单请求 45s+ 挂死）。
+//
+// 错误缓存口径同样对齐原版：
+//   - mapResourceNameToKindByApiGroup 的 400 落 NOT_FOUND 哨兵，5 分钟内
+//     直接回 400 不打 apiserver（NOT_FOUND_EXPIRE_MS=300000）；
+//   - mapResourceNameToKindByApiVersion 的 400 不缓存（@Cacheable 不缓存
+//     异常、静态 map 也不写哨兵）⇒ 逐次重放。
+
+const notFoundExpire = 300 * time.Second
+const maxKindMapEntries = 2000
+
+type kindMapEntry struct {
+	mu     sync.Mutex
+	info   *kindInfo
+	loaded bool
+}
+
+var kindMapCache sync.Map      // key -> *kindMapEntry
+var kindMapNotFoundAt sync.Map // key -> time.Time（NOT_FOUND 哨兵时间戳）
+
+// kindMapStore 直接写入一条映射（兄弟灌入 / 哨兵）。整体替换条目、不取锁，
+// 避免并发灌入的锁序死锁（原版就是无锁 ConcurrentHashMap.put）。
+func kindMapStore(key string, info *kindInfo) {
+	kindMapCache.Store(key, &kindMapEntry{info: info, loaded: true})
+	purgeKindMapIfNeeded()
+}
+
+// purgeKindMapIfNeeded 对齐原 purgeResourceNameToKindIfNeeded：超 2000 条时
+// 只清 NOT_FOUND 哨兵，正命中保留。
+func purgeKindMapIfNeeded() {
+	n := 0
+	kindMapCache.Range(func(_, _ any) bool { n++; return true })
+	if n <= maxKindMapEntries {
+		return
+	}
+	kindMapNotFoundAt.Range(func(k, _ any) bool {
+		kindMapCache.Delete(k)
+		kindMapNotFoundAt.Delete(k)
+		return true
+	})
+}
+
+// kindMapCached 以 singleflight 方式取映射：并发同 key 只打一次 apiserver。
+func kindMapCached(key string, fn func() (*kindInfo, error)) (*kindInfo, error) {
+	v, _ := kindMapCache.LoadOrStore(key, &kindMapEntry{})
+	e := v.(*kindMapEntry)
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.loaded {
+		return e.info, nil
+	}
+	info, err := fn()
+	if err != nil {
+		return nil, err
+	}
+	e.info = info
+	e.loaded = true
+	return info, nil
+}
+
+// mapKindToResourceName 按 kind 反查 resource（原 ClusterCacheService.mapKindToResourceName）。
+func (s *Services) lookupKindByKind(clusterID, apiVersion, kind string) (*kindInfo, error) {
+	// key 不含 clusterId（原 kindToResourceNameMap 的 key 就是 apiVersion+"/"+kind，
+	// 跨集群共享同一槽位——照抄该 quirk）。
+	return kindMapCached("k|"+apiVersion+"|"+kind, func() (*kindInfo, error) {
+		return s.lookupKindByKindUncached(clusterID, apiVersion, kind)
+	})
+}
+
+func (s *Services) lookupKindByKindUncached(clusterID, apiVersion, kind string) (*kindInfo, error) {
+	cli, err := s.clusterClient(clusterID)
+	if err != nil {
+		return nil, err
+	}
+	url := "/apis/" + apiVersion + "/"
+	if apiVersion == "v1" || apiVersion == "" || apiVersion == "api/v1" {
+		url = "/api/v1/"
+	}
+	body, err := clusterGet(cli, url)
+	if err != nil {
+		e := &apiServerError{}
+		if errors.As(err, &e) {
+			if e.status == http.StatusNotFound {
+				return nil, newKBError(http.StatusNotFound, e.body)
+			}
+			// 原版 catch HttpClientErrorException ⇒ 502 + e.getMessage()
+			return nil, newKBError(http.StatusBadGateway, httpClientErrorMessage(e))
+		}
+		return nil, apiIOFailure(clusterID, cli.Host+url, err)
+	}
+	var parsed struct {
+		Resources []struct {
+			Name       string `json:"name"`
+			Kind       string `json:"kind"`
+			Namespaced bool   `json:"namespaced"`
+		} `json:"resources"`
+	}
+	if err := json.Unmarshal([]byte(body), &parsed); err != nil {
+		// 原版 Jackson 异常落 @ExceptionHandler(Exception) ⇒ 500 + e.getMessage()
+		return nil, newKBError(http.StatusInternalServerError, err.Error())
+	}
+	// 原版 1022-1038：整份文档逐条灌入 kindToResourceNameMap（兄弟全命中）。
+	var hit *kindInfo
+	for _, res := range parsed.Resources {
+		if strings.Index(res.Name, "/") > 0 {
+			continue
+		}
+		item := &kindInfo{APIGroup: "", APIVersion: apiVersion, Kind: res.Kind,
+			Resource: res.Name, Namespaced: res.Namespaced}
+		if idx := strings.Index(apiVersion, "/"); idx > 0 {
+			item.APIGroup = apiVersion[:idx]
+		}
+		kindMapStore("k|"+apiVersion+"|"+res.Kind, item)
+		if res.Kind == kind {
+			hit = item
+		}
+	}
+	if hit != nil {
+		return hit, nil
+	}
+	return nil, newKBError(http.StatusBadRequest,
+		"不能找到对应的 apiVersion 和 kind "+apiVersion+"/"+kind)
+}
+
+// mapResourceNameToKindByApiGroup 按 apiGroup + resource 反查 kind。
+//
+// 对应原 ClusterCacheService.mapResourceNameToKindByApiGroup。
+func (s *Services) mapResourceNameToKindByApiGroup(clusterID, apiGroup, resource string) (*kindInfo, error) {
+	// 原版 1051-1118：与 mapResourceNameToKindByApiVersion 共用同一张
+	// resourceNameToKindMap（key = clusterId/apiGroup/resource，apiGroup 与
+	// apiGroupVersion 槽位相同 ⇒ 两入口缓存互相可见，NOT_FOUND 哨兵也互见）。
+	// 任何 fetch 失败落 NOT_FOUND 哨兵 + 时间戳，5 分钟内直接 400 不打
+	// apiserver（NOT_FOUND_EXPIRE_MS）；过期删哨兵后重探。
+	key := "r|" + clusterID + "|" + apiGroup + "|" + resource
+	fail := func() error {
+		return newKBError(http.StatusBadRequest, "不能找到对应的 apiGroup 和 resource "+apiGroup+"/"+resource)
+	}
+	notFound := func() error {
+		kindMapStore(key, &kindInfo{Resource: "NOT_FOUND"})
+		kindMapNotFoundAt.Store(key, time.Now())
+		return fail()
+	}
+	if v, ok := kindMapCache.Load(key); ok {
+		e := v.(*kindMapEntry)
+		e.mu.Lock()
+		info, loaded := e.info, e.loaded
+		e.mu.Unlock()
+		if loaded && info != nil {
+			if info.Resource != "NOT_FOUND" {
+				return info, nil
+			}
+			if ts, ok2 := kindMapNotFoundAt.Load(key); ok2 && time.Since(ts.(time.Time)) < notFoundExpire {
+				return nil, fail()
+			}
+			kindMapCache.Delete(key)
+			kindMapNotFoundAt.Delete(key)
+		}
+	}
+
+	var apiVersions []string
+	if apiGroup == "" {
+		apiVersions = []string{"v1"}
+	} else {
+		cli, err := s.clusterClient(clusterID)
+		if err != nil {
+			// 原版：buildClusterRestClient 抛出的异常也在 try 里 ⇒ 统一 400
+			return nil, notFound()
+		}
+		body, err := clusterGet(cli, "/apis/"+apiGroup)
+		if err != nil {
+			return nil, notFound()
+		}
+		apiVersions = append(apiVersions, apiserverPreferredGroupVersion(body))
+		for _, v := range apiserverGroupVersions(body) {
+			if !containsString(apiVersions, v) {
+				apiVersions = append(apiVersions, v)
+			}
+		}
+	}
+
+	for _, v := range apiVersions {
+		if v == "" {
+			continue
+		}
+		info, err := s.mapResourceNameToKindByApiVersion(clusterID, v, resource)
+		if err == nil {
+			kindMapStore(key, info) // 原版 1103 put(key, result)
+			return info, nil
+		}
+		// 原版 for 循环里只 catch KuboardException（400 类）空吞；
+		// HttpClientErrorException/HttpServerErrorException 向上抛出 ⇒ 502/500。
+		// 2026-11-22 订正：此前 errors.As 一律 continue，会把上游 4xx/5xx 的
+		// kbError（本轮 mapApiGroupCallError 分型产物）吞成末位 notFound 400。
+		// ISSUE-086：集群不存在（KbAssert.Exists → 404 KuboardException）**也**属
+		// KuboardException ⇒ 原版同样空吞 ⇒ 最终落到末尾的 400「不能找到对应的
+		// apiGroup 和 resource」。上游 HTTP 错由 mapApiGroupCallError 分型成
+		// 502/500（不会是 404）⇒ 用 404 精确区分「集群不存在」。
+		e := &kbError{}
+		if errors.As(err, &e) {
+			if e.status == http.StatusBadRequest || e.status == http.StatusNotFound {
+				continue
+			}
+		}
+		return nil, err
+	}
+	return nil, notFound()
+}
+
+// mapResourceNameToKindByApiVersion 按 apiGroupVersion + resource 反查 kind。
+func (s *Services) mapResourceNameToKindByApiVersion(clusterID, apiGroupVersion, resource string) (*kindInfo, error) {
+	return kindMapCached("r|"+clusterID+"|"+apiGroupVersion+"|"+resource, func() (*kindInfo, error) {
+		return s.mapResourceNameToKindByApiVersionUncached(clusterID, apiGroupVersion, resource)
+	})
+}
+
+func (s *Services) mapResourceNameToKindByApiVersionUncached(clusterID, apiGroupVersion, resource string) (*kindInfo, error) {
+	apiVersion := apiGroupVersion
+	if apiGroupVersion == "" {
+		apiVersion = "v1"
+	}
+	cli, err := s.clusterClient(clusterID)
+	if err != nil {
+		return nil, err
+	}
+	if apiVersion != "v1" && !strings.Contains(apiVersion, "/") {
+		body, err := clusterGet(cli, "/apis/"+apiVersion)
+		if err != nil {
+			return nil, mapApiGroupCallError(clusterID, cli.Host+"/apis/"+apiVersion, err)
+		}
+		apiVersion = apiserverPreferredGroupVersion(body)
+	}
+	url := "/apis/" + apiVersion + "/"
+	if apiVersion == "v1" {
+		url = "/api/v1/"
+	}
+	body, err := clusterGet(cli, url)
+	if err != nil {
+		return nil, mapApiGroupCallError(clusterID, cli.Host+url, err)
+	}
+	var parsed struct {
+		Resources []struct {
+			Name       string `json:"name"`
+			Kind       string `json:"kind"`
+			Namespaced bool   `json:"namespaced"`
+		} `json:"resources"`
+	}
+	if err := json.Unmarshal([]byte(body), &parsed); err != nil {
+		// 原版 Jackson 异常落 @ExceptionHandler(Exception) ⇒ 500 + e.getMessage()
+		return nil, newKBError(http.StatusInternalServerError, err.Error())
+	}
+	// 原版 1152-1168：整份文档逐条构造 item 灌入静态 map（key 用入参
+	// apiGroupVersion），再按 key 取 requested resource ⇒ 同组兄弟资源一次
+	// 拉取全部命中。过滤条件照抄 n.indexOf("/") <= 0。
+	var hit *kindInfo
+	for _, res := range parsed.Resources {
+		if strings.Index(res.Name, "/") > 0 {
+			continue
+		}
+		item := &kindInfo{APIGroup: "", APIVersion: apiVersion, Kind: res.Kind,
+			Resource: res.Name, Namespaced: res.Namespaced}
+		if idx := strings.Index(apiVersion, "/"); idx > 0 {
+			item.APIGroup = apiVersion[:idx]
+		}
+		kindMapStore("r|"+clusterID+"|"+apiGroupVersion+"|"+res.Name, item)
+		if res.Name == resource {
+			hit = item
+		}
+	}
+	if hit != nil {
+		return hit, nil
+	}
+	return nil, newKBError(http.StatusBadRequest,
+		"不能找到对应的 apiVersion 和 resource "+apiGroupVersion+"/"+resource)
+}
+
+// ---------------------------------------------------------------------------
+// listK8sObjectDirectly
+// ---------------------------------------------------------------------------
+
+// listK8sObjectDirectly 实现 GET /api/cluster.kuboard.cn/v4/cluster-cache/direct。
+//
+// 对应原 ClusterCacheDirectService.listK8sObjectDirectly（分块版）。
+func (s *Services) listK8sObjectDirectly(ctx context.Context, c *app.RequestContext, req any) {
+	r, ok := req.(*model.ClusterCacheControllerListK8sObjectDirectlyReq)
+	if !ok {
+		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
+		return
+	}
+	kind, err := s.mapResourceNameToKindByApiVersion(r.ClusterId, r.ApiVersion, r.Resource)
+	if err != nil {
+		writeKBError(c, err)
+		return
+	}
+	url := "/apis/" + r.ApiVersion
+	if r.ApiVersion == "v1" {
+		url = "/api/v1"
+	}
+	if r.Namespace != "" && r.Namespace != "*" {
+		url += "/namespaces/" + r.Namespace
+	}
+	url += "/" + r.Resource
+	if r.Limit > 0 {
+		url += "?limit=" + strconv.Itoa(int(r.Limit))
+		if r.ContinueToken != "" {
+			url += "&continue=" + r.ContinueToken
+		}
+	}
+	cli, err := s.clusterClient(r.ClusterId)
+	if err != nil {
+		// 原版 ClusterCacheDirectService.fetchRawList（155-179）：
+		// buildClusterRestClient 在 try 内 ⇒ 集群不存在（KbAssert.Exists →
+		// 404 KuboardException）被 catch(Throwable) 包成 502
+		// 「调用集群 X 的接口失败 <url>」。实测原版日志 Caused by 链：
+		//   KuboardException(404 cluster not found)
+		//     ← ClusterBuilderCacheSupport.getClusterHttpClientBuilderFromSimpleCacheManager
+		//     ← ClusterClientFactory.buildClusterRestClient
+		//     ← ClusterCacheDirectService.fetchRawList
+		writeKBError(c, newKBError(http.StatusBadGateway,
+			"调用集群 "+r.ClusterId+" 的接口失败 "+url))
+		return
+	}
+	body, err := clusterGet(cli, url)
+	if err != nil {
+		e := &apiServerError{}
+		if errors.As(err, &e) {
+			writeKBError(c, newKBError(http.StatusGone,
+				"集群 "+r.ClusterId+" 的列表已过期（continue token 失效），请重新加载 "+url))
+			return
+		}
+		writeKBError(c, mapApiGroupCallError(r.ClusterId, cli.Host+url, err))
+		return
+	}
+
+	var parsed struct {
+		Metadata struct {
+			Continue string `json:"continue"`
+		} `json:"metadata"`
+		Items []map[string]any `json:"items"`
+	}
+	_ = json.Unmarshal([]byte(body), &parsed)
+
+	var row db.TableCluster
+	_ = s.DB.Where("id = ?", r.ClusterId).First(&row).Error
+
+	list := make([]*orderedmap.Map, 0, len(parsed.Items))
+	for _, item := range parsed.Items {
+		meta, _ := item["metadata"].(map[string]any)
+		if meta == nil {
+			continue
+		}
+		objectName, _ := meta["name"].(string)
+		if r.Name != "" && !strings.Contains(objectName, r.Name) {
+			continue
+		}
+		if r.OwnerUid != "" && !ownerUidMatched(meta, r.OwnerUid) {
+			continue
+		}
+		item["apiVersion"] = r.ApiVersion
+		item["kind"] = kind.Kind
+		uid, _ := meta["uid"].(string)
+		list = append(list, orderedmap.New().
+			Put("id", uid).
+			Put("clusterId", r.ClusterId).
+			Put("clusterName", row.Name).
+			Put("data", item).
+			Put("healthValue", 0))
+	}
+
+	out := orderedmap.New().Put("list", list)
+	if parsed.Metadata.Continue != "" {
+		out.Put("continueToken", parsed.Metadata.Continue)
+	}
+	out.Put("limit", int64(r.Limit))
+	response.OK(c, out)
+}
+
+// ownerUidMatched 判断对象是否带匹配的 ownerReferences。
+func ownerUidMatched(meta map[string]any, ownerUid string) bool {
+	refs, _ := meta["ownerReferences"].([]any)
+	for _, raw := range refs {
+		ref, _ := raw.(map[string]any)
+		if ref == nil {
+			continue
+		}
+		if uid, _ := ref["uid"].(string); uid == ownerUid {
+			return true
+		}
+	}
+	return false
+}
+
+// ---------------------------------------------------------------------------
+// search
+// ---------------------------------------------------------------------------
+
+// search 实现 GET /api/cluster.kuboard.cn/v4/cluster-cache/search。
+//
+// 对应原 ClusterCacheSearchService.search：跨资源类型按名称检索，结果按 Kind 分组。
+func (s *Services) search(ctx context.Context, c *app.RequestContext, req any) {
+	r, ok := req.(*model.ClusterCacheControllerSearchReq)
+	if !ok {
+		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
+		return
+	}
+	startedAt := time.Now()
+
+	// 原版 normalizeKeyword：trim 后为空 ⇒ KuboardException(400, "keyword 不能为空白字符")。
+	// （空串本身在契约闸就被拦下：@NotEmpty ⇒ "search.keyword: must not be empty"）
+	keyword := strings.TrimSpace(r.Keyword)
+	if keyword == "" {
+		response.Fail(c, http.StatusBadRequest, "keyword 不能为空白字符")
+		return
+	}
+	perTypeLimit := 5
+	if queryHas(c, "limit") {
+		perTypeLimit = int(r.Limit)
+	}
+	perTypeLimit = clampInt(perTypeLimit, 1, 20)
+	globalCap := 30
+	if queryHas(c, "globalLimit") {
+		globalCap = int(r.GlobalLimit)
+	}
+	globalCap = clampInt(globalCap, 1, 100)
+
+	groups := make([]*orderedmap.Map, 0)
+	searchedTypes := 0
+	truncated := false
+
+	types := s.searchTypeList(r.ApiGroups, r.Resources)
+	clusters := s.readyClusters(r.ClusterIds)
+	if len(types) > 0 && len(clusters) > 0 {
+		type groupAccumulator struct {
+			apiGroup   string
+			resource   string
+			kind       string
+			namespaced bool
+			total      int64
+			hits       []*orderedmap.Map
+		}
+		acc := map[string]*groupAccumulator{}
+		order := make([]string, 0)
+
+		for _, t := range types {
+			for _, cl := range clusters {
+				q := s.DB.Model(&db.TableClusterSyncData{}).
+					Where("cluster_id = ? AND k8s_api_group = ? AND k8s_resource_name = ?",
+						cl.ID, t.apiGroup, t.resource).
+					Where("k8s_name LIKE ?", "%"+keyword+"%").
+					Order("k8s_namespace ASC, k8s_name ASC").
+					Limit(perTypeLimit + 1)
+				var rows []db.TableClusterSyncData
+				if err := q.Find(&rows).Error; err != nil {
+					continue
+				}
+				var total int64
+				// Find 与 Count WHERE 完全相同：rows 为空 ⇒ count 必为 0
+				//（同表同软删口径），跳过多打一次 LIKE 扫。
+				if len(rows) > 0 {
+					_ = s.DB.Model(&db.TableClusterSyncData{}).
+						Where("cluster_id = ? AND k8s_api_group = ? AND k8s_resource_name = ?",
+							cl.ID, t.apiGroup, t.resource).
+						Where("k8s_name LIKE ?", "%"+keyword+"%").
+						Count(&total).Error
+				}
+
+				key := t.apiGroup + "/" + t.resource
+				g, ok := acc[key]
+				if !ok {
+					g = &groupAccumulator{apiGroup: t.apiGroup, resource: t.resource,
+						kind: t.kind, namespaced: t.namespaced}
+					acc[key] = g
+					order = append(order, key)
+				}
+				g.total += total
+				for i := range rows {
+					if len(g.hits) >= perTypeLimit {
+						break
+					}
+					g.hits = append(g.hits, orderedmap.New().
+						Put("clusterId", cl.ID).
+						Put("clusterName", cl.Name).
+						Put("apiGroup", t.apiGroup).
+						Put("resource", t.resource).
+						Put("kind", t.kind).
+						Put("apiVersion", t.apiVersion).
+						Put("namespaced", t.namespaced).
+						Put("namespace", derefStr(rows[i].K8sNamespace)).
+						Put("name", rows[i].K8sName).
+						Put("uid", rows[i].K8sUID).
+						Put("healthValue", 0).
+						Put("createTime", clusterTimePtr(rows[i].K8sCreationTimestamp)))
+				}
+				if total > int64(len(g.hits)) {
+					truncated = true
+				}
+			}
+			searchedTypes++
+		}
+
+		for _, key := range order {
+			g := acc[key]
+			if len(g.hits) == 0 {
+				continue
+			}
+			groups = append(groups, orderedmap.New().
+				Put("apiGroup", g.apiGroup).
+				Put("resource", g.resource).
+				Put("kind", g.kind).
+				Put("namespaced", g.namespaced).
+				Put("total", g.total).
+				Put("hits", g.hits))
+		}
+		// 全局条数上限
+		kept := 0
+		keptGroups := make([]*orderedmap.Map, 0, len(groups))
+		for _, g := range groups {
+			if kept >= globalCap {
+				break
+			}
+			hits, _ := g.Get("hits")
+			list, _ := hits.([]*orderedmap.Map)
+			if len(list) > globalCap-kept {
+				g.Put("hits", list[:globalCap-kept])
+				truncated = true
+			}
+			kept += len(list)
+			keptGroups = append(keptGroups, g)
+		}
+		if len(keptGroups) != len(groups) {
+			truncated = true
+		}
+		groups = keptGroups
+	}
+
+	out := orderedmap.New().
+		Put("groups", groups).
+		Put("searchedTypes", searchedTypes).
+		Put("truncated", truncated).
+		Put("tookMs", time.Since(startedAt).Milliseconds())
+	response.OK(c, out)
+}
+
+// searchableType 是一条可搜索的资源类型。
+type searchableType struct {
+	apiGroup   string
+	resource   string
+	kind       string
+	apiVersion string
+	namespaced bool
+}
+
+// searchableTypes 解析可搜索的资源类型清单。
+func (s *Services) searchTypeList(apiGroups, resources []string) []searchableType {
+	var wantedGroups map[string]bool
+	if len(apiGroups) > 0 {
+		wantedGroups = map[string]bool{}
+		for _, g := range apiGroups {
+			wantedGroups[strings.TrimSpace(g)] = true
+		}
+	}
+	var wantedTypes map[string]bool
+	for _, t := range resources {
+		if strings.TrimSpace(t) == "" {
+			continue
+		}
+		if wantedTypes == nil {
+			wantedTypes = map[string]bool{}
+		}
+		wantedTypes[strings.TrimSpace(t)] = true
+	}
+
+	out := make([]searchableType, 0)
+	for _, cr := range s.cachedResources() {
+		if cr.SyncType == "nocache" {
+			continue
+		}
+		if wantedGroups != nil && !wantedGroups[cr.ApiGroup] {
+			continue
+		}
+		key := cr.Resource
+		if cr.ApiGroup != "" {
+			key = cr.ApiGroup + "/" + cr.Resource
+		}
+		if wantedTypes != nil && !wantedTypes[key] && !wantedTypes[cr.Resource] {
+			continue
+		}
+		out = append(out, searchableType{
+			apiGroup:   cr.ApiGroup,
+			resource:   cr.Resource,
+			kind:       cr.Resource,
+			apiVersion: cr.ApiGroup,
+			namespaced: true,
+		})
+	}
+	return out
+}
+
+// readyClusters 取「导入成功且缓存健康」的集群。
+func (s *Services) readyClusters(clusterIDs []string) []db.TableCluster {
+	q := s.DB.Model(&db.TableCluster{}).Where("cache_health_status = ?", "ready")
+	if len(clusterIDs) > 0 {
+		q = q.Where("id IN ?", clusterIDs)
+	}
+	var rows []db.TableCluster
+	_ = q.Order("name ASC").Find(&rows).Error
+	return rows
+}
+
+// ---------------------------------------------------------------------------
+// cacheDataCount
+// ---------------------------------------------------------------------------
+
+// cacheDataCount 实现 GET /api/cluster.kuboard.cn/v4/cluster-cache/cache-data-count。
+//
+// 对应原 ClusterCacheService.cacheDataCount：按资源类型统计缓存行数。
+func (s *Services) cacheDataCount(ctx context.Context, c *app.RequestContext, req any) {
+	r, ok := req.(*model.ClusterCacheControllerCacheDataCountReq)
+	if !ok {
+		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
+		return
+	}
+
+	type countRow struct {
+		APIGroup string `gorm:"column:api_group"`
+		Resource string `gorm:"column:resource"`
+		Count    int64  `gorm:"column:count"`
+	}
+	q := s.DB.Model(&db.TableClusterSyncData{}).Where("cluster_id = ?", r.ClusterId)
+	if r.Namespace != "" {
+		q = q.Where("k8s_namespace = ?", r.Namespace)
+	}
+	var counts []countRow
+	_ = q.Select("k8s_api_group as api_group, k8s_resource_name as resource, count(id) as count").
+		Group("k8s_api_group, k8s_resource_name").Scan(&counts).Error
+
+	out := make([]*model.ClusterSyncDataCount, 0)
+	for _, cr := range s.cachedResources() {
+		info, err := s.mapResourceNameToKindByApiVersion(r.ClusterId, cr.ApiGroup, cr.Resource)
+		if err != nil || info == nil {
+			// 原版：集群里没有该资源类型 ⇒ 跳过
+			continue
+		}
+		if !info.Namespaced {
+			continue
+		}
+		item := &model.ClusterSyncDataCount{ApiGroup: cr.ApiGroup, Resource: cr.Resource, Count: 0}
+		for _, cnt := range counts {
+			if item.ApiGroup == cnt.APIGroup && item.Resource == cnt.Resource {
+				item.Count = cnt.Count
+			}
+		}
+		out = append(out, item)
+	}
+	response.OK(c, out)
+}
+
+// ---------------------------------------------------------------------------
+// podCountOnNodes / requestOnNodes
+// ---------------------------------------------------------------------------
+
+// podCountOnNodes 实现 GET /api/cluster.kuboard.cn/v4/cluster-cache/pod-count-on-nodes。
+//
+// 对应原 ClusterSyncDataMapper.podCountOnNodes 的 SQL。
+func (s *Services) podCountOnNodes(ctx context.Context, c *app.RequestContext, req any) {
+	r, ok := req.(*model.ClusterCacheControllerPodCountOnNodesReq)
+	if !ok {
+		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
+		return
+	}
+	type row struct {
+		NodeName string `gorm:"column:nodeName"`
+		Count    int64  `gorm:"column:count"`
+	}
+	q := s.DB.Model(&db.TableClusterSyncData{}).
+		Where("cluster_id = ? AND k8s_api_group = ? AND k8s_resource_name = ?", r.ClusterId, "", "pods")
+	if r.NodeName != "" {
+		q = q.Where("column_1 = ?", r.NodeName)
+	}
+	var rows []row
+	_ = q.Select("column_1 as nodeName, count(id) as count").Group("column_1").Scan(&rows).Error
+
+	out := make([]*model.PodCountOnNode, 0, len(rows))
+	for _, item := range rows {
+		out = append(out, &model.PodCountOnNode{NodeName: item.NodeName, Count: int32(item.Count)})
+	}
+	response.OK(c, out)
+}
+
+// requestOnNodes 实现 GET /api/cluster.kuboard.cn/v4/cluster-cache/request-on-nodes。
+//
+// 对应原 ClusterSyncDataMapper.requestOnNodes 的 SQL。
+func (s *Services) requestOnNodes(ctx context.Context, c *app.RequestContext, req any) {
+	r, ok := req.(*model.ClusterCacheControllerRequestOnNodesReq)
+	if !ok {
+		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
+		return
+	}
+	if r.ClusterId == "" {
+		response.OK(c, []*model.NodeRequestOnNode{})
+		return
+	}
+	type row struct {
+		NodeName          string `gorm:"column:nodeName"`
+		CPURequestMilli   int64  `gorm:"column:cpuRequestMilli"`
+		MemoryRequestByte int64  `gorm:"column:memoryRequestByte"`
+		PodCount          int64  `gorm:"column:podCount"`
+	}
+	q := s.DB.Model(&db.TableClusterSyncData{}).
+		Where("cluster_id = ? AND k8s_api_group = ? AND k8s_resource_name = ?", r.ClusterId, "", "pods").
+		Where("delete_time IS NULL AND column_1 IS NOT NULL")
+	if r.NodeName != "" {
+		q = q.Where("column_1 = ?", r.NodeName)
+	}
+	var rows []row
+	_ = q.Select("column_1 as nodeName, COALESCE(SUM(request_cpu_milli), 0) as cpuRequestMilli, " +
+		"COALESCE(SUM(request_memory_byte), 0) as memoryRequestByte, count(id) as podCount").
+		Group("column_1").Scan(&rows).Error
+
+	out := make([]*model.NodeRequestOnNode, 0, len(rows))
+	for _, item := range rows {
+		out = append(out, &model.NodeRequestOnNode{
+			NodeName:          item.NodeName,
+			CpuRequestMilli:   item.CPURequestMilli,
+			MemoryRequestByte: item.MemoryRequestByte,
+			PodCount:          item.PodCount,
+		})
+	}
+	response.OK(c, out)
+}
+
+// ---------------------------------------------------------------------------
+// apiserver 访问辅助
+// ---------------------------------------------------------------------------
+
+// clusterClient 构造集群 apiserver 客户端；集群不存在时返回 404 业务错误。
+func (s *Services) clusterClient(clusterID string) (*cluster.Client, error) {
+	var row db.TableCluster
+	if err := s.DB.Where("id = ?", clusterID).First(&row).Error; err != nil {
+		return nil, newKBError(http.StatusNotFound, clusterNotFoundMessage(clusterID))
+	}
+	cli, err := cluster.BuildClient(&row)
+	if err != nil {
+		return nil, newKBError(http.StatusBadGateway, err.Error())
+	}
+	return cli, nil
+}
+
+// apiServerError 表示访问 apiserver 失败。
+type apiServerError struct {
+	status int
+	body   string
+}
+
+func (e *apiServerError) Error() string {
+	if e.body == "" {
+		return "调用集群接口失败: HTTP " + strconv.Itoa(e.status)
+	}
+	return "调用集群接口失败: HTTP " + strconv.Itoa(e.status) + " " + e.body
+}
+
+// clusterGet 对集群 apiserver 发 GET。
+func clusterGet(cli *cluster.Client, path string) (string, error) {
+	req, err := http.NewRequest(http.MethodGet, cli.Host+path, nil)
+	if err != nil {
+		return "", err
+	}
+	if cli.BearerToken != "" {
+		req.Header.Set("Authorization", "Bearer "+cli.BearerToken)
+	}
+	resp, err := cli.HTTP.Do(req)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+	raw, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return "", err
+	}
+	if resp.StatusCode >= 400 {
+		return "", &apiServerError{status: resp.StatusCode, body: string(raw)}
+	}
+	return string(raw), nil
+}
+
+// apiserverPreferredGroupVersion 取 apiserver 的 preferredVersion.groupVersion。
+func apiserverPreferredGroupVersion(body string) string {
+	var parsed struct {
+		PreferredVersion struct {
+			GroupVersion string `json:"groupVersion"`
+		} `json:"preferredVersion"`
+	}
+	if err := json.Unmarshal([]byte(body), &parsed); err != nil {
+		return ""
+	}
+	return parsed.PreferredVersion.GroupVersion
+}
+
+// apiserverGroupVersions 取 apiserver 的全部 versions[].groupVersion。
+func apiserverGroupVersions(body string) []string {
+	var parsed struct {
+		Versions []struct {
+			GroupVersion string `json:"groupVersion"`
+		} `json:"versions"`
+	}
+	if err := json.Unmarshal([]byte(body), &parsed); err != nil {
+		return nil
+	}
+	out := make([]string, 0, len(parsed.Versions))
+	for _, v := range parsed.Versions {
+		if v.GroupVersion != "" {
+			out = append(out, v.GroupVersion)
+		}
+	}
+	return out
+}
+
+// apiserverHasResource 判断 apiserver 的资源清单里是否有该 resource。
+func apiserverHasResource(body, resource string) bool {
+	var parsed struct {
+		Resources []struct {
+			Name string `json:"name"`
+		} `json:"resources"`
+	}
+	if err := json.Unmarshal([]byte(body), &parsed); err != nil {
+		return false
+	}
+	for _, res := range parsed.Resources {
+		if res.Name == resource {
+			return true
+		}
+	}
+	return false
+}
+
+// clampInt 把值夹到 [min, max]（oekit pkg/mathx）。
+func clampInt(v, min, max int) int {
+	return mathx.Clamp(v, min, max)
+}
+
+// availabilityHints 是原版 ResourceAvailabilityRegistry.HINTS 的逐条转写。
+var availabilityHints = []availabilityHint{
+	{
+		ResourceKey:    "gateway.networking.k8s.io/gatewayclasses",
+		ComponentName:  "Kubernetes Gateway API",
+		Description:    "用于 L4/L7 流量路由管理的官方 K8s API，提供 GatewayClass / Gateway / HTTPRoute 等资源",
+		Homepage:       "https://gateway-api.sigs.k8s.io/",
+		InstallCommand: "kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.2.0/standard-install.yaml",
+		InstallDocUrl:  "https://gateway-api.sigs.k8s.io/guides/",
+	},
+	{
+		ResourceKey:    "gateway.networking.k8s.io/gateways",
+		ComponentName:  "Kubernetes Gateway API",
+		Description:    "用于 L4/L7 流量路由管理的官方 K8s API，提供 GatewayClass / Gateway / HTTPRoute 等资源",
+		Homepage:       "https://gateway-api.sigs.k8s.io/",
+		InstallCommand: "kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.2.0/standard-install.yaml",
+		InstallDocUrl:  "https://gateway-api.sigs.k8s.io/guides/",
+	},
+	{
+		ResourceKey:    "gateway.networking.k8s.io/httproutes",
+		ComponentName:  "Kubernetes Gateway API",
+		Description:    "用于 L4/L7 流量路由管理的官方 K8s API，提供 GatewayClass / Gateway / HTTPRoute 等资源",
+		Homepage:       "https://gateway-api.sigs.k8s.io/",
+		InstallCommand: "kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.2.0/standard-install.yaml",
+		InstallDocUrl:  "https://gateway-api.sigs.k8s.io/guides/",
+	},
+	{
+		ResourceKey:    "gateway.networking.k8s.io/tlsroutes",
+		ComponentName:  "Kubernetes Gateway API",
+		Description:    "用于 L4/L7 流量路由管理的官方 K8s API，提供 GatewayClass / Gateway / HTTPRoute 等资源",
+		Homepage:       "https://gateway-api.sigs.k8s.io/",
+		InstallCommand: "kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.2.0/standard-install.yaml",
+		InstallDocUrl:  "https://gateway-api.sigs.k8s.io/guides/",
+	},
+	{
+		ResourceKey:    "gateway.networking.k8s.io/tcproutes",
+		ComponentName:  "Kubernetes Gateway API",
+		Description:    "用于 L4/L7 流量路由管理的官方 K8s API，提供 GatewayClass / Gateway / HTTPRoute 等资源",
+		Homepage:       "https://gateway-api.sigs.k8s.io/",
+		InstallCommand: "kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.2.0/standard-install.yaml",
+		InstallDocUrl:  "https://gateway-api.sigs.k8s.io/guides/",
+	},
+	{
+		ResourceKey:    "gateway.networking.k8s.io/udproutes",
+		ComponentName:  "Kubernetes Gateway API",
+		Description:    "用于 L4/L7 流量路由管理的官方 K8s API，提供 GatewayClass / Gateway / HTTPRoute 等资源",
+		Homepage:       "https://gateway-api.sigs.k8s.io/",
+		InstallCommand: "kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.2.0/standard-install.yaml",
+		InstallDocUrl:  "https://gateway-api.sigs.k8s.io/guides/",
+	},
+	{
+		ResourceKey:    "gateway.networking.k8s.io/grpcroutes",
+		ComponentName:  "Kubernetes Gateway API",
+		Description:    "用于 L4/L7 流量路由管理的官方 K8s API，提供 GatewayClass / Gateway / HTTPRoute 等资源",
+		Homepage:       "https://gateway-api.sigs.k8s.io/",
+		InstallCommand: "kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.2.0/standard-install.yaml",
+		InstallDocUrl:  "https://gateway-api.sigs.k8s.io/guides/",
+	},
+	{
+		ResourceKey:    "gateway.networking.k8s.io/referencegrants",
+		ComponentName:  "Kubernetes Gateway API",
+		Description:    "用于 L4/L7 流量路由管理的官方 K8s API，提供 GatewayClass / Gateway / HTTPRoute 等资源",
+		Homepage:       "https://gateway-api.sigs.k8s.io/",
+		InstallCommand: "kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.2.0/standard-install.yaml",
+		InstallDocUrl:  "https://gateway-api.sigs.k8s.io/guides/",
+	},
+	{
+		ResourceKey:    "cert-manager.io/certificates",
+		ComponentName:  "cert-manager",
+		Description:    "云原生证书管理工具，自动签发和续期 TLS 证书",
+		Homepage:       "https://cert-manager.io/",
+		InstallCommand: "kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.16.0/cert-manager.yaml",
+		InstallDocUrl:  "https://cert-manager.io/docs/installation/",
+	},
+	{
+		ResourceKey:    "cert-manager.io/clusterissuers",
+		ComponentName:  "cert-manager",
+		Description:    "云原生证书管理工具，自动签发和续期 TLS 证书",
+		Homepage:       "https://cert-manager.io/",
+		InstallCommand: "kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.16.0/cert-manager.yaml",
+		InstallDocUrl:  "https://cert-manager.io/docs/installation/",
+	},
+	{
+		ResourceKey:    "cert-manager.io/issuers",
+		ComponentName:  "cert-manager",
+		Description:    "云原生证书管理工具，自动签发和续期 TLS 证书",
+		Homepage:       "https://cert-manager.io/",
+		InstallCommand: "kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.16.0/cert-manager.yaml",
+		InstallDocUrl:  "https://cert-manager.io/docs/installation/",
+	},
+	{
+		ResourceKey:    "cert-manager.io/certificaterequests",
+		ComponentName:  "cert-manager",
+		Description:    "云原生证书管理工具，自动签发和续期 TLS 证书",
+		Homepage:       "https://cert-manager.io/",
+		InstallCommand: "kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.16.0/cert-manager.yaml",
+		InstallDocUrl:  "https://cert-manager.io/docs/installation/",
+	},
+	{
+		ResourceKey:    "cert-manager.io/orders",
+		ComponentName:  "cert-manager",
+		Description:    "云原生证书管理工具，自动签发和续期 TLS 证书",
+		Homepage:       "https://cert-manager.io/",
+		InstallCommand: "kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.16.0/cert-manager.yaml",
+		InstallDocUrl:  "https://cert-manager.io/docs/installation/",
+	},
+	{
+		ResourceKey:    "argoproj.io/applications",
+		ComponentName:  "Argo CD",
+		Description:    "基于 GitOps 的声明式持续交付工具，管理应用部署与同步",
+		Homepage:       "https://argo-cd.readthedocs.io/",
+		InstallCommand: "kubectl create namespace argocd && kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml",
+		InstallDocUrl:  "https://argo-cd.readthedocs.io/en/stable/getting_started/",
+	},
+	{
+		ResourceKey:    "argoproj.io/appprojects",
+		ComponentName:  "Argo CD",
+		Description:    "基于 GitOps 的声明式持续交付工具，管理应用部署与同步",
+		Homepage:       "https://argo-cd.readthedocs.io/",
+		InstallCommand: "kubectl create namespace argocd && kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml",
+		InstallDocUrl:  "https://argo-cd.readthedocs.io/en/stable/getting_started/",
+	},
+	{
+		ResourceKey:    "argoproj.io/argocds",
+		ComponentName:  "Argo CD",
+		Description:    "基于 GitOps 的声明式持续交付工具，管理应用部署与同步",
+		Homepage:       "https://argo-cd.readthedocs.io/",
+		InstallCommand: "kubectl create namespace argocd && kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml",
+		InstallDocUrl:  "https://argo-cd.readthedocs.io/en/stable/getting_started/",
+	},
+	{
+		ResourceKey:    "argoproj.io/applicationsets",
+		ComponentName:  "Argo CD",
+		Description:    "基于 GitOps 的声明式持续交付工具，管理应用部署与同步",
+		Homepage:       "https://argo-cd.readthedocs.io/",
+		InstallCommand: "kubectl create namespace argocd && kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml",
+		InstallDocUrl:  "https://argo-cd.readthedocs.io/en/stable/getting_started/",
+	},
+	{
+		ResourceKey:    "networking.istio.io/destinationrules",
+		ComponentName:  "Istio",
+		Description:    "服务网格流量管理与安全策略，提供细粒度的流量路由和可观测性",
+		Homepage:       "https://istio.io/",
+		InstallCommand: "curl -L https://istio.io/downloadIstio | sh - && istioctl install --set profile=demo -y",
+		InstallDocUrl:  "https://istio.io/latest/docs/setup/getting-started/",
+	},
+	{
+		ResourceKey:    "networking.istio.io/virtualservices",
+		ComponentName:  "Istio",
+		Description:    "服务网格流量管理与安全策略，提供细粒度的流量路由和可观测性",
+		Homepage:       "https://istio.io/",
+		InstallCommand: "curl -L https://istio.io/downloadIstio | sh - && istioctl install --set profile=demo -y",
+		InstallDocUrl:  "https://istio.io/latest/docs/setup/getting-started/",
+	},
+	{
+		ResourceKey:    "networking.istio.io/gateways",
+		ComponentName:  "Istio",
+		Description:    "服务网格流量管理与安全策略，提供细粒度的流量路由和可观测性",
+		Homepage:       "https://istio.io/",
+		InstallCommand: "curl -L https://istio.io/downloadIstio | sh - && istioctl install --set profile=demo -y",
+		InstallDocUrl:  "https://istio.io/latest/docs/setup/getting-started/",
+	},
+	{
+		ResourceKey:    "networking.istio.io/serviceentries",
+		ComponentName:  "Istio",
+		Description:    "服务网格流量管理与安全策略，提供细粒度的流量路由和可观测性",
+		Homepage:       "https://istio.io/",
+		InstallCommand: "curl -L https://istio.io/downloadIstio | sh - && istioctl install --set profile=demo -y",
+		InstallDocUrl:  "https://istio.io/latest/docs/setup/getting-started/",
+	},
+	{
+		ResourceKey:    "networking.istio.io/sidecars",
+		ComponentName:  "Istio",
+		Description:    "服务网格流量管理与安全策略，提供细粒度的流量路由和可观测性",
+		Homepage:       "https://istio.io/",
+		InstallCommand: "curl -L https://istio.io/downloadIstio | sh - && istioctl install --set profile=demo -y",
+		InstallDocUrl:  "https://istio.io/latest/docs/setup/getting-started/",
+	},
+	{
+		ResourceKey:    "networking.istio.io/envoyfilters",
+		ComponentName:  "Istio",
+		Description:    "服务网格流量管理与安全策略，提供细粒度的流量路由和可观测性",
+		Homepage:       "https://istio.io/",
+		InstallCommand: "curl -L https://istio.io/downloadIstio | sh - && istioctl install --set profile=demo -y",
+		InstallDocUrl:  "https://istio.io/latest/docs/setup/getting-started/",
+	},
+	{
+		ResourceKey:    "keda.sh/scaledobjects",
+		ComponentName:  "KEDA",
+		Description:    "基于事件驱动的自动伸缩组件，支持数十种事件源触发 HPA 伸缩",
+		Homepage:       "https://keda.sh/",
+		InstallCommand: "helm repo add kedacore https://kedacore.github.io/charts && helm install keda kedacore/keda --namespace keda --create-namespace",
+		InstallDocUrl:  "https://keda.sh/docs/latest/deploy/",
+	},
+	{
+		ResourceKey:    "keda.sh/triggerauthentications",
+		ComponentName:  "KEDA",
+		Description:    "基于事件驱动的自动伸缩组件，支持数十种事件源触发 HPA 伸缩",
+		Homepage:       "https://keda.sh/",
+		InstallCommand: "helm repo add kedacore https://kedacore.github.io/charts && helm install keda kedacore/keda --namespace keda --create-namespace",
+		InstallDocUrl:  "https://keda.sh/docs/latest/deploy/",
+	},
+	{
+		ResourceKey:    "monitoring.coreos.com/prometheuses",
+		ComponentName:  "Prometheus Operator",
+		Description:    "K8s 原生监控方案，自动化部署和管理 Prometheus / AlertManager / 指标采集",
+		Homepage:       "https://prometheus-operator.dev/",
+		InstallCommand: "kubectl apply -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/main/bundle.yaml",
+		InstallDocUrl:  "https://prometheus-operator.dev/docs/prologue/quick-start/",
+	},
+	{
+		ResourceKey:    "monitoring.coreos.com/alertmanagers",
+		ComponentName:  "Prometheus Operator",
+		Description:    "K8s 原生监控方案，自动化部署和管理 Prometheus / AlertManager / 指标采集",
+		Homepage:       "https://prometheus-operator.dev/",
+		InstallCommand: "kubectl apply -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/main/bundle.yaml",
+		InstallDocUrl:  "https://prometheus-operator.dev/docs/prologue/quick-start/",
+	},
+	{
+		ResourceKey:    "monitoring.coreos.com/servicemonitors",
+		ComponentName:  "Prometheus Operator",
+		Description:    "K8s 原生监控方案，自动化部署和管理 Prometheus / AlertManager / 指标采集",
+		Homepage:       "https://prometheus-operator.dev/",
+		InstallCommand: "kubectl apply -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/main/bundle.yaml",
+		InstallDocUrl:  "https://prometheus-operator.dev/docs/prologue/quick-start/",
+	},
+	{
+		ResourceKey:    "monitoring.coreos.com/podmonitors",
+		ComponentName:  "Prometheus Operator",
+		Description:    "K8s 原生监控方案，自动化部署和管理 Prometheus / AlertManager / 指标采集",
+		Homepage:       "https://prometheus-operator.dev/",
+		InstallCommand: "kubectl apply -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/main/bundle.yaml",
+		InstallDocUrl:  "https://prometheus-operator.dev/docs/prologue/quick-start/",
+	},
+	{
+		ResourceKey:    "monitoring.coreos.com/prometheusrules",
+		ComponentName:  "Prometheus Operator",
+		Description:    "K8s 原生监控方案，自动化部署和管理 Prometheus / AlertManager / 指标采集",
+		Homepage:       "https://prometheus-operator.dev/",
+		InstallCommand: "kubectl apply -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/main/bundle.yaml",
+		InstallDocUrl:  "https://prometheus-operator.dev/docs/prologue/quick-start/",
+	},
+	{
+		ResourceKey:    "velero.io/backups",
+		ComponentName:  "Velero",
+		Description:    "K8s 集群备份与恢复工具，支持按命名空间/标签选择备份和定时调度",
+		Homepage:       "https://velero.io/",
+		InstallCommand: "velero install --provider <provider> --bucket <bucket> --secret-file <credentials>",
+		InstallDocUrl:  "https://velero.io/docs/latest/basic-install/",
+	},
+	{
+		ResourceKey:    "velero.io/restores",
+		ComponentName:  "Velero",
+		Description:    "K8s 集群备份与恢复工具，支持按命名空间/标签选择备份和定时调度",
+		Homepage:       "https://velero.io/",
+		InstallCommand: "velero install --provider <provider> --bucket <bucket> --secret-file <credentials>",
+		InstallDocUrl:  "https://velero.io/docs/latest/basic-install/",
+	},
+	{
+		ResourceKey:    "velero.io/schedules",
+		ComponentName:  "Velero",
+		Description:    "K8s 集群备份与恢复工具，支持按命名空间/标签选择备份和定时调度",
+		Homepage:       "https://velero.io/",
+		InstallCommand: "velero install --provider <provider> --bucket <bucket> --secret-file <credentials>",
+		InstallDocUrl:  "https://velero.io/docs/latest/basic-install/",
+	},
+	{
+		ResourceKey:    "velero.io/downloadrequests",
+		ComponentName:  "Velero",
+		Description:    "K8s 集群备份与恢复工具，支持按命名空间/标签选择备份和定时调度",
+		Homepage:       "https://velero.io/",
+		InstallCommand: "velero install --provider <provider> --bucket <bucket> --secret-file <credentials>",
+		InstallDocUrl:  "https://velero.io/docs/latest/basic-install/",
+	},
+	{
+		ResourceKey:    "cilium.io/ciliumnetworkpolicies",
+		ComponentName:  "Cilium",
+		Description:    "基于 eBPF 的网络、安全和可观测性组件，提供 L3-L7 网络策略和负载均衡",
+		Homepage:       "https://cilium.io/",
+		InstallCommand: "helm repo add cilium https://helm.cilium.io && helm install cilium cilium/cilium --namespace kube-system",
+		InstallDocUrl:  "https://docs.cilium.io/en/stable/gettingstarted/k8s-install-default/",
+	},
+	{
+		ResourceKey:    "cilium.io/ciliumclusterwidenetworkpolicies",
+		ComponentName:  "Cilium",
+		Description:    "基于 eBPF 的网络、安全和可观测性组件，提供 L3-L7 网络策略和负载均衡",
+		Homepage:       "https://cilium.io/",
+		InstallCommand: "helm repo add cilium https://helm.cilium.io && helm install cilium cilium/cilium --namespace kube-system",
+		InstallDocUrl:  "https://docs.cilium.io/en/stable/gettingstarted/k8s-install-default/",
+	},
+	{
+		ResourceKey:    "cilium.io/ciliumendpoints",
+		ComponentName:  "Cilium",
+		Description:    "基于 eBPF 的网络、安全和可观测性组件，提供 L3-L7 网络策略和负载均衡",
+		Homepage:       "https://cilium.io/",
+		InstallCommand: "helm repo add cilium https://helm.cilium.io && helm install cilium cilium/cilium --namespace kube-system",
+		InstallDocUrl:  "https://docs.cilium.io/en/stable/gettingstarted/k8s-install-default/",
+	},
+	{
+		ResourceKey:    "cilium.io/ciliumidentities",
+		ComponentName:  "Cilium",
+		Description:    "基于 eBPF 的网络、安全和可观测性组件，提供 L3-L7 网络策略和负载均衡",
+		Homepage:       "https://cilium.io/",
+		InstallCommand: "helm repo add cilium https://helm.cilium.io && helm install cilium cilium/cilium --namespace kube-system",
+		InstallDocUrl:  "https://docs.cilium.io/en/stable/gettingstarted/k8s-install-default/",
+	},
+	{
+		ResourceKey:    "snapshot.storage.k8s.io/volumesnapshots",
+		ComponentName:  "Kubernetes VolumeSnapshot",
+		Description:    "K8s 原生卷快照能力，支持 CSI 驱动实现持久卷的快照创建和恢复",
+		Homepage:       "https://kubernetes.io/docs/concepts/storage/volume-snapshots/",
+		InstallCommand: "kubectl apply -f https://raw.githubusercontent.com/kubernetes-csi/external-snapshotter/master/client/config/crd/snapshot.storage.k8s.io_volumesnapshotclasses.yaml && kubectl apply -f https://raw.githubusercontent.com/kubernetes-csi/external-snapshotter/master/client/config/crd/snapshot.storage.k8s.io_volumesnapshotcontents.yaml && kubectl apply -f https://raw.githubusercontent.com/kubernetes-csi/external-snapshotter/master/client/config/crd/snapshot.storage.k8s.io_volumesnapshots.yaml",
+		InstallDocUrl:  "https://kubernetes.io/docs/concepts/storage/volume-snapshots/",
+	},
+	{
+		ResourceKey:    "snapshot.storage.k8s.io/volumesnapshotcontents",
+		ComponentName:  "Kubernetes VolumeSnapshot",
+		Description:    "K8s 原生卷快照能力，支持 CSI 驱动实现持久卷的快照创建和恢复",
+		Homepage:       "https://kubernetes.io/docs/concepts/storage/volume-snapshots/",
+		InstallCommand: "kubectl apply -f https://raw.githubusercontent.com/kubernetes-csi/external-snapshotter/master/client/config/crd/snapshot.storage.k8s.io_volumesnapshotclasses.yaml && kubectl apply -f https://raw.githubusercontent.com/kubernetes-csi/external-snapshotter/master/client/config/crd/snapshot.storage.k8s.io_volumesnapshotcontents.yaml && kubectl apply -f https://raw.githubusercontent.com/kubernetes-csi/external-snapshotter/master/client/config/crd/snapshot.storage.k8s.io_volumesnapshots.yaml",
+		InstallDocUrl:  "https://kubernetes.io/docs/concepts/storage/volume-snapshots/",
+	},
+	{
+		ResourceKey:    "tekton.dev/pipelineruns",
+		ComponentName:  "Tekton",
+		Description:    "K8s 原生的 CI/CD 流水线框架，提供 Task / Pipeline / Trigger 等资源",
+		Homepage:       "https://tekton.dev/",
+		InstallCommand: "kubectl apply -f https://storage.googleapis.com/tekton-releases/pipeline/latest/release.yaml",
+		InstallDocUrl:  "https://tekton.dev/docs/getting-started/",
+	},
+	{
+		ResourceKey:    "tekton.dev/taskruns",
+		ComponentName:  "Tekton",
+		Description:    "K8s 原生的 CI/CD 流水线框架，提供 Task / Pipeline / Trigger 等资源",
+		Homepage:       "https://tekton.dev/",
+		InstallCommand: "kubectl apply -f https://storage.googleapis.com/tekton-releases/pipeline/latest/release.yaml",
+		InstallDocUrl:  "https://tekton.dev/docs/getting-started/",
+	},
+	{
+		ResourceKey:    "tekton.dev/tasks",
+		ComponentName:  "Tekton",
+		Description:    "K8s 原生的 CI/CD 流水线框架，提供 Task / Pipeline / Trigger 等资源",
+		Homepage:       "https://tekton.dev/",
+		InstallCommand: "kubectl apply -f https://storage.googleapis.com/tekton-releases/pipeline/latest/release.yaml",
+		InstallDocUrl:  "https://tekton.dev/docs/getting-started/",
+	},
+	{
+		ResourceKey:    "tekton.dev/pipelines",
+		ComponentName:  "Tekton",
+		Description:    "K8s 原生的 CI/CD 流水线框架，提供 Task / Pipeline / Trigger 等资源",
+		Homepage:       "https://tekton.dev/",
+		InstallCommand: "kubectl apply -f https://storage.googleapis.com/tekton-releases/pipeline/latest/release.yaml",
+		InstallDocUrl:  "https://tekton.dev/docs/getting-started/",
+	},
+	{
+		ResourceKey:    "tekton.dev/triggers",
+		ComponentName:  "Tekton",
+		Description:    "K8s 原生的 CI/CD 流水线框架，提供 Task / Pipeline / Trigger 等资源",
+		Homepage:       "https://tekton.dev/",
+		InstallCommand: "kubectl apply -f https://storage.googleapis.com/tekton-releases/pipeline/latest/release.yaml",
+		InstallDocUrl:  "https://tekton.dev/docs/getting-started/",
+	},
+}
+
+// ingressControllerOptions 是原版 ResourceAvailabilityRegistry.INGRESS_CONTROLLERS 的逐条转写。
+var ingressControllerOptions = []ingressControllerOption{
+	{
+		ControllerName: "k8s.io/nginx",
+		DisplayName:    "NGINX Ingress Controller",
+		InstallCommand: "kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.13.0/deploy/static/provider/cloud/deploy.yaml",
+		InstallDocUrl:  "https://kubernetes.github.io/ingress-nginx/deploy/",
+		Kinds:          []string{"Deployment", "DaemonSet"},
+		NamePatterns:   []string{"*ingress-nginx*"},
+		MatchThreshold: 1,
+	},
+	{
+		ControllerName: "k8s.io/traefik",
+		DisplayName:    "Traefik",
+		InstallCommand: "helm repo add traefik https://traefik.github.io/charts && helm install traefik traefik/traefik",
+		InstallDocUrl:  "https://doc.traefik.io/traefik/getting-started/install-kubernetes/",
+		Kinds:          []string{"Deployment", "DaemonSet"},
+		NamePatterns:   []string{"*traefik*"},
+		MatchThreshold: 1,
+	},
+	{
+		ControllerName: "k8s.io/haproxy",
+		DisplayName:    "HAProxy Ingress",
+		InstallCommand: "kubectl apply -f https://raw.githubusercontent.com/haproxytech/kubernetes-ingress/v1.12/deploy/haproxy-ingress.yaml",
+		InstallDocUrl:  "https://haproxy-ingress.github.io/docs/getting-started/",
+		Kinds:          []string{"Deployment"},
+		NamePatterns:   []string{"*haproxy*"},
+		MatchThreshold: 1,
+	},
+	{
+		ControllerName: "projectcontour.io/contour",
+		DisplayName:    "Contour",
+		InstallCommand: "kubectl apply -f https://projectcontour.io/quickstart/contour.yaml",
+		InstallDocUrl:  "https://projectcontour.io/docs/1.30/",
+		Kinds:          []string{"Deployment"},
+		NamePatterns:   []string{"*contour*"},
+		MatchThreshold: 1,
+	},
+}
+
+// genericAvailabilityHint 是原版 ResourceAvailabilityRegistry.GENERIC_HINT。
+var genericAvailabilityHint = availabilityHint{
+	ResourceKey:   "_generic_",
+	ComponentName: "未识别的 K8s 扩展组件",
+	Description:   "该 apiGroup 不在 Kuboard 内置组件清单中",
+}

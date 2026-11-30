@@ -1,0 +1,15 @@
+-- 为 kb_audit_event_<yyyy_MM> 增加 access_key_id / session_id_origin 两列。
+-- 用途与 mysql/upgrade/v4.2.2.0/kb_audit_event_add_access_key_id.sql 一致，
+-- 详见该文件注释。
+--
+-- 真正的运行时补列由 cn.kuboard.audit.appender.AuditEventTableOperator
+-- 的 addAccessKeyIdColumns(month) 在 afterPropertiesSet 与每小时 cron 里
+-- 按月迭代执行，与既有 addMcpAuditColumns 同一幂等模式。
+--
+-- 若需要手工对历史月份执行，请用以下 SQL（替换 <yyyy_MM>）：
+--
+-- ALTER TABLE kb_audit_event_<yyyy_MM>
+--   ADD COLUMN IF NOT EXISTS access_key_id VARCHAR(64) NULL,
+--   ADD COLUMN IF NOT EXISTS session_id_origin VARCHAR(128) NULL;
+-- CREATE INDEX IF NOT EXISTS idx_access_key_id
+--   ON kb_audit_event_<yyyy_MM> (access_key_id);

@@ -1,0 +1,458 @@
+[
+ {
+  "case": "集群列表",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "{\"code\": 200, \"data\": {\"list\": [{\"apiVersion\": \"cluster.kuboard.cn/v4\", \"kind\": \"Cluster\", \"metadata\": {\"createTime\": \"<TS>\", \"name\": \"prod-home\", \"updateTime\": \"<TS>\"}, \"spec\": {\"apiServerSkipVerifyHostname\": false, \"apiServerUrl\": \"https://10.10.10.20:6443\", \"importType\": \"kubeconfig\", \"timeZone\": \"Asia/Shanghai\"}, \"status\": {\"healthStatusLastCheckTime\": \"<TS>\", \"importStatus\": \"success\", \"k8sVersion\": {\"buildDate\": \"<TS>\", \"compiler\": \"gc\", \"gitCommit\": \"f6973cb850e9b245585363d15bde80904ac862fd\", \"gitTreeState\": \"clean\", \"gitVersion\": \"v1.37.2+k3s1\", \"goVersion\": \"go1.26.10\", \"major\": \"1\", \"minor\": \"37\", \"platform\": \"linux/arm64\"}, \"status\": \"ready\"}}], \"pageNum\": 1, \"pageSize\": 50, \"total\": 1}, \"timestamp\": \"<TS>\"}",
+  "mine": "{\"code\": 200, \"data\": {\"list\": [{\"apiVersion\": \"cluster.kuboard.cn/v4\", \"kind\": \"Cluster\", \"metadata\": {\"createTime\": \"<TS>\", \"name\": \"prod-home\", \"updateTime\": \"<TS>\"}, \"spec\": {\"apiServerSkipVerifyHostname\": false, \"apiServerUrl\": \"https://10.10.10.20:6443\", \"importType\": \"kubeconfig\", \"timeZone\": \"Asia/Shanghai\"}, \"status\": {\"healthStatusLastCheckTime\": \"<TS>\", \"importStatus\": \"success\", \"k8sVersion\": {\"buildDate\": \"<TS>\", \"compiler\": \"gc\", \"gitCommit\": \"f6973cb850e9b245585363d15bde80904ac862fd\", \"gitTreeState\": \"clean\", \"gitVersion\": \"v1.37.2+k3s1\", \"goVersion\": \"go1.26.10\", \"major\": \"1\", \"minor\": \"37\", \"platform\": \"linux/arm64\"}, \"status\": \"ready\"}}], \"pageNum\": 1, \"pageSize\": 50, \"total\": 1}, \"timestamp\": \"<TS>\"}",
+  "orig_len": 854,
+  "mine_len": 854
+ },
+ {
+  "case": "集群详情",
+  "same": false,
+  "key_diff": [],
+  "env": false,
+  "orig": "{\"code\": 200, \"data\": {\"apiVersion\": \"cluster.kuboard.cn/v4\", \"kind\": \"Cluster\", \"metadata\": {\"createTime\": \"<TS>\", \"name\": \"prod-home\", \"updateTime\": \"<TS>\"}, \"spec\": {\"apiServerSkipVerifyHostname\": false, \"apiServerUrl\": \"https://10.10.10.20:6443\", \"importType\": \"kubeconfig\", \"timeZone\": \"Asia/Shanghai\"}, \"status\": {\"healthStatusLastCheckTime\": \"<TS>\", \"importStatus\": \"success\", \"k8sVersion\": {\"buildDate\": \"<TS>\", \"compiler\": \"gc\", \"gitCommit\": \"f6973cb850e9b245585363d15bde80904ac862fd\", \"gitTreeState\": \"clean\", \"gitVersion\": \"v1.37.2+k3s1\", \"goVersion\": \"go1.26.10\", \"major\": \"1\", \"minor\": \"37\", \"platform\": \"linux/arm64\"}, \"status\": \"ready\", \"synchronizeStatus\": [{\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"apiSyncTaskManger\", \"k8sApiVersion\": \"apiSyncTaskManger\", \"k8sKind\": \"ApiSyncTaskManger\", \"k8sResourceName\": \"\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_apps/v1_daemonsets\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"apps\", \"k8sApiVersion\": \"apps/v1\", \"k8sKind\": \"DaemonSet\", \"k8sResourceName\": \"daemonsets\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_apps/v1_deployments\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"apps\", \"k8sApiVersion\": \"apps/v1\", \"k8sKind\": \"Deployment\", \"k8sResourceName\": \"deployments\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_apps/v1_statefulsets\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"apps\", \"k8sApiVersion\": \"apps/v1\", \"k8sKind\": \"StatefulSet\", \"k8sResourceName\": \"statefulsets\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_autoscaling/v2_horizontalpodautoscalers\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"autoscaling\", \"k8sApiVersion\": \"autoscaling/v2\", \"k8sKind\": \"HorizontalPodAutoscaler\", \"k8sResourceName\": \"horizontalpodautoscalers\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_batch/v1_cronjobs\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"batch\", \"k8sApiVersion\": \"batch/v1\", \"k8sKind\": \"CronJob\", \"k8sResourceName\": \"cronjobs\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_batch/v1_jobs\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"batch\", \"k8sApiVersion\": \"batch/v1\", \"k8sKind\": \"Job\", \"k8sResourceName\": \"jobs\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_networking.k8s.io/v1_ingresses\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"networking.k8s.io\", \"k8sApiVersion\": \"networking.k8s.io/v1\", \"k8sKind\": \"Ingress\", \"k8sResourceName\": \"ingresses\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_networking.k8s.io/v1_networkpolicies\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"networking.k8s.io\", \"k8sApiVersion\": \"networking.k8s.io/v1\", \"k8sKind\": \"NetworkPolicy\", \"k8sResourceName\": \"networkpolicies\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_rbac.authorization.k8s.io/v1_rolebindings\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"rbac.authorization.k8s.io\", \"k8sApiVersion\": \"rbac.authorization.k8s.io/v1\", \"k8sKind\": \"RoleBinding\", \"k8sResourceName\": \"rolebindings\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_rbac.authorization.k8s.io/v1_roles\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"rbac.authorization.k8s.io\", \"k8sApiVersion\": \"rbac.authorization.k8s.io/v1\", \"k8sKind\": \"Role\", \"k8sResourceName\": \"roles\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_admissionregistration.k8s.io/v1_mutatingwebhookconfigurations\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"admissionregistration.k8s.io\", \"k8sApiVersion\": \"admissionregistration.k8s.io/v1\", \"k8sKind\": \"MutatingWebhookConfiguration\", \"k8sResourceName\": \"mutatingwebhookconfigurations\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_admissionregistration.k8s.io/v1_validatingadmissionpolicies\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"admissionregistration.k8s.io\", \"k8sApiVersion\": \"admissionregistration.k8s.io/v1\", \"k8sKind\": \"ValidatingAdmissionPolicy\", \"k8sResourceName\": \"validatingadmissionpolicies\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_admissionregistration.k8s.io/v1_validatingadmissionpolicybindings\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"admissionregistration.k8s.io\", \"k8sApiVersion\": \"admissionregistration.k8s.io/v1\", \"k8sKind\": \"ValidatingAdmissionPolicyBinding\", \"k8sResourceName\": \"validatingadmissionpolicybindings\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_admissionregistration.k8s.io/v1_validatingwebhookconfigurations\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"admissionregistration.k8s.io\", \"k8sApiVersion\": \"admissionregistration.k8s.io/v1\", \"k8sKind\": \"ValidatingWebhookConfiguration\", \"k8sResourceName\": \"validatingwebhookconfigurations\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_apiextensions.k8s.io/v1_customresourcedefinitions\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"apiextensions.k8s.io\", \"k8sApiVersion\": \"apiextensions.k8s.io/v1\", \"k8sKind\": \"CustomResourceDefinition\", \"k8sResourceName\": \"customresourcedefinitions\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_node.k8s.io/v1_runtimeclasses\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"node.k8s.io\", \"k8sApiVersion\": \"node.k8s.io/v1\", \"k8sKind\": \"RuntimeClass\", \"k8sResourceName\": \"runtimeclasses\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_discovery.k8s.io/v1_endpointslices\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"discovery.k8s.io\", \"k8sApiVersion\": \"discovery.k8s.io/v1\", \"k8sKind\": \"EndpointSlice\", \"k8sResourceName\": \"endpointslices\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_resource.k8s.io/v1_resourceclaims\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"resource.k8s.io\", \"k8sApiVersion\": \"resource.k8s.io/v1\", \"k8sKind\": \"ResourceClaim\", \"k8sResourceName\": \"resourceclaims\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_resource.k8s.io/v1_resourceclaimtemplates\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"resource.k8s.io\", \"k8sApiVersion\": \"resource.k8s.io/v1\", \"k8sKind\": \"ResourceClaimTemplate\", \"k8sResourceName\": \"resourceclaimtemplates\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_resource.k8s.io/v1_resourceslices\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"resource.k8s.io\", \"k8sApiVersion\": \"resource.k8s.io/v1\", \"k8sKind\": \"ResourceSlice\", \"k8sResourceName\": \"resourceslices\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_flowcontrol.apiserver.k8s.io/v1_flowschemas\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"flowcontrol.apiserver.k8s.io\", \"k8sApiVersion\": \"flowcontrol.apiserver.k8s.io/v1\", \"k8sKind\": \"FlowSchema\", \"k8sResourceName\": \"flowschemas\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_flowcontrol.apiserver.k8s.io/v1_prioritylevelconfigurations\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"flowcontrol.apiserver.k8s.io\", \"k8sApiVersion\": \"flowcontrol.apiserver.k8s.io/v1\", \"k8sKind\": \"PriorityLevelConfiguration\", \"k8sResourceName\": \"prioritylevelconfigurations\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_v1_configmaps\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"\", \"k8sApiVersion\": \"v1\", \"k8sKind\": \"ConfigMap\", \"k8sResourceName\": \"configmaps\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_v1_endpoints\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"\", \"k8sApiVersion\": \"v1\", \"k8sKind\": \"Endpoints\", \"k8sResourceName\": \"endpoints\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_v1_events\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"\", \"k8sApiVersion\": \"v1\", \"k8sKind\": \"Event\", \"k8sResourceName\": \"events\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_v1_namespaces\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"\", \"k8sApiVersion\": \"v1\", \"k8sKind\": \"Namespace\", \"k8sResourceName\": \"namespaces\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_v1_persistentvolumeclaims\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"\", \"k8sApiVersion\": \"v1\", \"k8sKind\": \"PersistentVolumeClaim\", \"k8sResourceName\": \"persistentvolumeclaims\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_v1_pods\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"\", \"k8sApiVersion\": \"v1\", \"k8sKind\": \"Pod\", \"k8sResourceName\": \"pods\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_v1_secrets\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"\", \"k8sApiVersion\": \"v1\", \"k8sKind\": \"Secret\", \"k8sResourceName\": \"secrets\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_v1_serviceaccounts\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"\", \"k8sApiVersion\": \"v1\", \"k8sKind\": \"ServiceAccount\", \"k8sResourceName\": \"serviceaccounts\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_v1_services\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"\", \"k8sApiVersion\": \"v1\", \"k8sKind\": \"Service\", \"k8sResourceName\": \"services\"}]}}, \"timestamp\": \"<TS>\"}",
+  "mine": "{\"code\": 200, \"data\": {\"apiVersion\": \"cluster.kuboard.cn/v4\", \"kind\": \"Cluster\", \"metadata\": {\"createTime\": \"<TS>\", \"name\": \"prod-home\", \"updateTime\": \"<TS>\"}, \"spec\": {\"apiServerSkipVerifyHostname\": false, \"apiServerUrl\": \"https://10.10.10.20:6443\", \"importType\": \"kubeconfig\", \"timeZone\": \"Asia/Shanghai\"}, \"status\": {\"healthStatusLastCheckTime\": \"<TS>\", \"importStatus\": \"success\", \"k8sVersion\": {\"buildDate\": \"<TS>\", \"compiler\": \"gc\", \"gitCommit\": \"f6973cb850e9b245585363d15bde80904ac862fd\", \"gitTreeState\": \"clean\", \"gitVersion\": \"v1.37.2+k3s1\", \"goVersion\": \"go1.26.10\", \"major\": \"1\", \"minor\": \"37\", \"platform\": \"linux/arm64\"}, \"status\": \"ready\", \"synchronizeStatus\": [{\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"apiSyncTaskManger\", \"k8sApiVersion\": \"apiSyncTaskManger\", \"k8sKind\": \"ApiSyncTaskManger\", \"k8sResourceName\": \"\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_apps/v1_daemonsets\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"apps\", \"k8sApiVersion\": \"apps/v1\", \"k8sKind\": \"DaemonSet\", \"k8sResourceName\": \"daemonsets\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_apps/v1_deployments\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"apps\", \"k8sApiVersion\": \"apps/v1\", \"k8sKind\": \"Deployment\", \"k8sResourceName\": \"deployments\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_apps/v1_statefulsets\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"apps\", \"k8sApiVersion\": \"apps/v1\", \"k8sKind\": \"StatefulSet\", \"k8sResourceName\": \"statefulsets\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_autoscaling/v2_horizontalpodautoscalers\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"autoscaling\", \"k8sApiVersion\": \"autoscaling/v2\", \"k8sKind\": \"HorizontalPodAutoscaler\", \"k8sResourceName\": \"horizontalpodautoscalers\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_batch/v1_cronjobs\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"batch\", \"k8sApiVersion\": \"batch/v1\", \"k8sKind\": \"CronJob\", \"k8sResourceName\": \"cronjobs\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_batch/v1_jobs\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"batch\", \"k8sApiVersion\": \"batch/v1\", \"k8sKind\": \"Job\", \"k8sResourceName\": \"jobs\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_networking.k8s.io/v1_ingresses\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"networking.k8s.io\", \"k8sApiVersion\": \"networking.k8s.io/v1\", \"k8sKind\": \"Ingress\", \"k8sResourceName\": \"ingresses\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_networking.k8s.io/v1_networkpolicies\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"networking.k8s.io\", \"k8sApiVersion\": \"networking.k8s.io/v1\", \"k8sKind\": \"NetworkPolicy\", \"k8sResourceName\": \"networkpolicies\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_rbac.authorization.k8s.io/v1_rolebindings\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"rbac.authorization.k8s.io\", \"k8sApiVersion\": \"rbac.authorization.k8s.io/v1\", \"k8sKind\": \"RoleBinding\", \"k8sResourceName\": \"rolebindings\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_rbac.authorization.k8s.io/v1_roles\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"rbac.authorization.k8s.io\", \"k8sApiVersion\": \"rbac.authorization.k8s.io/v1\", \"k8sKind\": \"Role\", \"k8sResourceName\": \"roles\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_admissionregistration.k8s.io/v1_mutatingwebhookconfigurations\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"admissionregistration.k8s.io\", \"k8sApiVersion\": \"admissionregistration.k8s.io/v1\", \"k8sKind\": \"MutatingWebhookConfiguration\", \"k8sResourceName\": \"mutatingwebhookconfigurations\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_admissionregistration.k8s.io/v1_validatingadmissionpolicies\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"admissionregistration.k8s.io\", \"k8sApiVersion\": \"admissionregistration.k8s.io/v1\", \"k8sKind\": \"ValidatingAdmissionPolicy\", \"k8sResourceName\": \"validatingadmissionpolicies\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_admissionregistration.k8s.io/v1_validatingadmissionpolicybindings\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"admissionregistration.k8s.io\", \"k8sApiVersion\": \"admissionregistration.k8s.io/v1\", \"k8sKind\": \"ValidatingAdmissionPolicyBinding\", \"k8sResourceName\": \"validatingadmissionpolicybindings\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_admissionregistration.k8s.io/v1_validatingwebhookconfigurations\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"admissionregistration.k8s.io\", \"k8sApiVersion\": \"admissionregistration.k8s.io/v1\", \"k8sKind\": \"ValidatingWebhookConfiguration\", \"k8sResourceName\": \"validatingwebhookconfigurations\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_apiextensions.k8s.io/v1_customresourcedefinitions\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"apiextensions.k8s.io\", \"k8sApiVersion\": \"apiextensions.k8s.io/v1\", \"k8sKind\": \"CustomResourceDefinition\", \"k8sResourceName\": \"customresourcedefinitions\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_node.k8s.io/v1_runtimeclasses\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"node.k8s.io\", \"k8sApiVersion\": \"node.k8s.io/v1\", \"k8sKind\": \"RuntimeClass\", \"k8sResourceName\": \"runtimeclasses\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_discovery.k8s.io/v1_endpointslices\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"discovery.k8s.io\", \"k8sApiVersion\": \"discovery.k8s.io/v1\", \"k8sKind\": \"EndpointSlice\", \"k8sResourceName\": \"endpointslices\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_resource.k8s.io/v1_resourceclaims\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"resource.k8s.io\", \"k8sApiVersion\": \"resource.k8s.io/v1\", \"k8sKind\": \"ResourceClaim\", \"k8sResourceName\": \"resourceclaims\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_resource.k8s.io/v1_resourceclaimtemplates\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"resource.k8s.io\", \"k8sApiVersion\": \"resource.k8s.io/v1\", \"k8sKind\": \"ResourceClaimTemplate\", \"k8sResourceName\": \"resourceclaimtemplates\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_resource.k8s.io/v1_resourceslices\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"resource.k8s.io\", \"k8sApiVersion\": \"resource.k8s.io/v1\", \"k8sKind\": \"ResourceSlice\", \"k8sResourceName\": \"resourceslices\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_flowcontrol.apiserver.k8s.io/v1_flowschemas\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"flowcontrol.apiserver.k8s.io\", \"k8sApiVersion\": \"flowcontrol.apiserver.k8s.io/v1\", \"k8sKind\": \"FlowSchema\", \"k8sResourceName\": \"flowschemas\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_flowcontrol.apiserver.k8s.io/v1_prioritylevelconfigurations\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"flowcontrol.apiserver.k8s.io\", \"k8sApiVersion\": \"flowcontrol.apiserver.k8s.io/v1\", \"k8sKind\": \"PriorityLevelConfiguration\", \"k8sResourceName\": \"prioritylevelconfigurations\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_v1_configmaps\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"\", \"k8sApiVersion\": \"v1\", \"k8sKind\": \"ConfigMap\", \"k8sResourceName\": \"configmaps\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_v1_endpoints\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"\", \"k8sApiVersion\": \"v1\", \"k8sKind\": \"Endpoints\", \"k8sResourceName\": \"endpoints\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_v1_events\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"\", \"k8sApiVersion\": \"v1\", \"k8sKind\": \"Event\", \"k8sResourceName\": \"events\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_v1_namespaces\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"\", \"k8sApiVersion\": \"v1\", \"k8sKind\": \"Namespace\", \"k8sResourceName\": \"namespaces\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_v1_persistentvolumeclaims\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"\", \"k8sApiVersion\": \"v1\", \"k8sKind\": \"PersistentVolumeClaim\", \"k8sResourceName\": \"persistentvolumeclaims\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_v1_pods\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"\", \"k8sApiVersion\": \"v1\", \"k8sKind\": \"Pod\", \"k8sResourceName\": \"pods\"}, {\"clusterId\": \"<CID>\", \"createTime\": \"<TS>\", \"fullSyncStartTime\": \"<TS>\", \"id\": \"<CID>_v1_secrets\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"\", \"k8sApiVersion\": \"v1\", \"k8sKind\": \"Secret\", \"k8sResourceName\": \"secrets\"}]}}, \"timestamp\": \"<TS>\"}",
+  "orig_len": 19835,
+  "mine_len": 18410
+ },
+ {
+  "case": "k8s-api /api/v1/namespaces",
+  "same": false,
+  "key_diff": [],
+  "env": true,
+  "orig": "<nonjson:9>",
+  "mine": "{\"code\": 502, \"message\": \"连接[<CID> - https://10.10.10.20:6443]失败Get \\\"https://10.10.10.20:6443/api/v1/namespaces\\\": cluster <CID> health circuit is open, fast-fail\", \"timestamp\": \"<TS>\"}",
+  "orig_len": 9,
+  "mine_len": 228
+ },
+ {
+  "case": "k8s-api /api/v1/nodes",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "<nonjson:9>",
+  "mine": "<nonjson:9>",
+  "orig_len": 9,
+  "mine_len": 9
+ },
+ {
+  "case": "k8s-api /api/v1/services",
+  "same": false,
+  "key_diff": [],
+  "env": true,
+  "orig": "<nonjson:9>",
+  "mine": "{\"code\": 502, \"message\": \"连接[<CID> - https://10.10.10.20:6443]失败Get \\\"https://10.10.10.20:6443/api/v1/services\\\": cluster <CID> health circuit is open, fast-fail\", \"timestamp\": \"<TS>\"}",
+  "orig_len": 9,
+  "mine_len": 226
+ },
+ {
+  "case": "k8s-api /api/v1/configmaps",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "<nonjson:9>",
+  "mine": "<nonjson:9>",
+  "orig_len": 9,
+  "mine_len": 9
+ },
+ {
+  "case": "k8s-api /api/v1/secrets",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "<nonjson:9>",
+  "mine": "<nonjson:9>",
+  "orig_len": 9,
+  "mine_len": 9
+ },
+ {
+  "case": "k8s-api /api/v1/serviceaccounts",
+  "same": false,
+  "key_diff": [],
+  "env": true,
+  "orig": "<nonjson:9>",
+  "mine": "{\"code\": 502, \"message\": \"连接[<CID> - https://10.10.10.20:6443]失败Get \\\"https://10.10.10.20:6443/api/v1/serviceaccounts\\\": cluster <CID> health circuit is open, fast-fail\", \"timestamp\": \"<TS>\"}",
+  "orig_len": 9,
+  "mine_len": 233
+ },
+ {
+  "case": "k8s-api /apis/apps/v1/deployments",
+  "same": false,
+  "key_diff": [],
+  "env": true,
+  "orig": "<nonjson:9>",
+  "mine": "{\"code\": 502, \"message\": \"连接[<CID> - https://10.10.10.20:6443]失败Get \\\"https://10.10.10.20:6443/apis/apps/v1/deployments\\\": cluster <CID> health circuit is open, fast-fail\", \"timestamp\": \"<TS>\"}",
+  "orig_len": 9,
+  "mine_len": 235
+ },
+ {
+  "case": "k8s-api /apis/apps/v1/statefulsets",
+  "same": false,
+  "key_diff": [],
+  "env": true,
+  "orig": "<nonjson:9>",
+  "mine": "{\"code\": 502, \"message\": \"连接[<CID> - https://10.10.10.20:6443]失败Get \\\"https://10.10.10.20:6443/apis/apps/v1/statefulsets\\\": cluster <CID> health circuit is open, fast-fail\", \"timestamp\": \"<TS>\"}",
+  "orig_len": 9,
+  "mine_len": 236
+ },
+ {
+  "case": "k8s-api /apis/apps/v1/daemonsets",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "<nonjson:9>",
+  "mine": "<nonjson:9>",
+  "orig_len": 9,
+  "mine_len": 9
+ },
+ {
+  "case": "k8s-api /apis/batch/v1/jobs",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "<nonjson:9>",
+  "mine": "<nonjson:9>",
+  "orig_len": 9,
+  "mine_len": 9
+ },
+ {
+  "case": "k8s-api /apis/batch/v1/cronjobs",
+  "same": false,
+  "key_diff": [],
+  "env": true,
+  "orig": "<nonjson:9>",
+  "mine": "{\"code\": 502, \"message\": \"连接[<CID> - https://10.10.10.20:6443]失败Get \\\"https://10.10.10.20:6443/apis/batch/v1/cronjobs\\\": cluster <CID> health circuit is open, fast-fail\", \"timestamp\": \"<TS>\"}",
+  "orig_len": 9,
+  "mine_len": 233
+ },
+ {
+  "case": "k8s-api /apis/rbac.authorization.k8s.io/v1/roles",
+  "same": false,
+  "key_diff": [],
+  "env": true,
+  "orig": "<nonjson:9>",
+  "mine": "{\"apiVersion\": \"rbac.authorization.k8s.io/v1\", \"items\": [{\"metadata\": {\"labels\": {\"app.kubernetes.io/component\": \"application-controller\", \"app.kubernetes.io/name\": \"argocd-application-controller\", \"app.kubernetes.io/part-of\": \"argocd\"}, \"name\": \"argocd-application-controller\", \"namespace\": \"argocd\"}, \"rules\": [{\"apiGroups\": [\"\"], \"resources\": [\"secrets\", \"configmaps\"], \"verbs\": [\"get\", \"list\", \"watch\"]}, {\"apiGroups\": [\"argoproj.io\"], \"resources\": [\"applications\", \"applicationsets\", \"appprojects\"], \"verbs\": [\"create\", \"get\", \"list\", \"watch\", \"update\", \"patch\", \"delete\"]}, {\"apiGroups\": [\"\"], \"resources\": [\"events\"], \"verbs\": [\"create\", \"list\"]}, {\"apiGroups\": [\"apps\"], \"resources\": [\"deployments\"], \"verbs\": [\"get\", \"list\", \"watch\"]}]}, {\"metadata\": {\"labels\": {\"app.kubernetes.io/component\": \"applicationset-controller\", \"app.kubernetes.io/name\": \"argocd-applicationset-controller\", \"app.kubernetes.io/part-of\": \"argocd\"}, \"name\": \"argocd-applicationset-controller\", \"namespace\": \"argocd\"}, \"rules\": [{\"apiGroups\": [\"argoproj.io\"], \"resources\": [\"applications\", \"applicationsets\", \"applicationsets/finalizers\"], \"verbs\": [\"create\", \"delete\", \"get\", \"list\", \"patch\", \"update\", \"watch\"]}, {\"apiGroups\": [\"argoproj.io\"], \"resources\": [\"appprojects\"], \"verbs\": [\"get\", \"list\", \"watch\"]}, {\"apiGroups\": [\"argoproj.io\"], \"resources\": [\"applicationsets/status\"], \"verbs\": [\"get\", \"patch\", \"update\"]}, {\"apiGroups\": [\"\"], \"resources\": [\"events\"], \"verbs\": [\"create\", \"get\", \"list\", \"patch\", \"watch\"]}, {\"apiGroups\": [\"\"], \"resources\": [\"secrets\", \"configmaps\"], \"verbs\": [\"get\", \"list\", \"watch\"]}, {\"apiGroups\": [\"coordination.k8s.io\"], \"resources\": [\"leases\"], \"verbs\": [\"create\"]}, {\"apiGroups\": [\"coordination.k8s.io\"], \"resourceNames\": [\"58ac56fa.applicationsets.argoproj.io\"], \"resources\": [\"leases\"], \"verbs\": [\"get\", \"update\", \"create\"]}]}, {\"metadata\": {\"labels\": {\"app.kubernetes.io/component\": \"dex-server\", \"app.kubernetes.io/name\": \"argocd-dex-server\", \"app.kubernetes.io/part-of\": \"argocd\"}, \"name\": \"argocd-dex-server\", \"namespace\": \"argocd\"}, \"rules\": [{\"apiGroups\": [\"\"], \"resources\": [\"secrets\", \"configmaps\"], \"verbs\": [\"get\", \"list\", \"watch\"]}]}, {\"metadata\": {\"labels\": {\"app.kubernetes.io/component\": \"notifications-controller\", \"app.kubernetes.io/name\": \"argocd-notifications-controller\", \"app.kubernetes.io/part-of\": \"argocd\"}, \"name\": \"argocd-notifications-controller\", \"namespace\": \"argocd\"}, \"rules\": [{\"apiGroups\": [\"argoproj.io\"], \"resources\": [\"applications\", \"appprojects\"], \"verbs\": [\"get\", \"list\", \"watch\", \"update\", \"patch\"]}, {\"apiGroups\": [\"\"], \"resources\": [\"configmaps\", \"secrets\"], \"verbs\": [\"list\", \"watch\"]}, {\"apiGroups\": [\"\"], \"resourceNames\": [\"argocd-notifications-cm\"], \"resources\": [\"configmaps\"], \"verbs\": [\"get\"]}, {\"apiGroups\": [\"\"], \"resourceNames\": [\"argocd-notifications-secret\"], \"resources\": [\"secrets\"], \"verbs\": [\"get\"]}]}, {\"metadata\": {\"labels\": {\"app.kubernetes.io/component\": \"redis\", \"app.kubernetes.io/name\": \"argocd-redis\", \"app.kubernetes.io/part-of\": \"argocd\"}, \"name\": \"argocd-redis\", \"namespace\": \"argocd\"}, \"rules\": [{\"apiGroups\": [\"\"], \"resourceNames\": [\"argocd-redis\"], \"resources\": [\"secrets\"], \"verbs\": [\"get\"]}, {\"apiGroups\": [\"\"], \"resources\": [\"secrets\"], \"verbs\": [\"create\"]}]}, {\"metadata\": {\"labels\": {\"app.kubernetes.io/component\": \"server\", \"app.kubernetes.io/name\": \"argocd-server\", \"app.kubernetes.io/part-of\": \"argocd\"}, \"name\": \"argocd-server\", \"namespace\": \"argocd\"}, \"rules\": [{\"apiGroups\": [\"\"], \"resources\": [\"secrets\", \"configmaps\"], \"verbs\": [\"create\", \"get\", \"list\", \"watch\", \"update\", \"patch\", \"delete\"]}, {\"apiGroups\": [\"argoproj.io\"], \"resources\": [\"applications\", \"appprojects\", \"applicationsets\"], \"verbs\": [\"create\", \"get\", \"list\", \"watch\", \"update\", \"delete\", \"patch\"]}, {\"apiGroups\": [\"\"], \"resources\": [\"events\"], \"verbs\": [\"create\", \"list\"]}]}, {\"metadata\": {\"labels\": {\"app\": \"startupapicheck\", \"app.kubernetes.io/component\": \"startupapicheck\", \"app.kubernetes.io/instance\": \"cert-manager\", \"app.kubernetes.io/managed-by\": \"Helm\", \"app.kubernetes.io/name\": \"startupapicheck\", \"app.kubernetes.io/version\": \"v1.17.3\", \"helm.sh/chart\": \"cert-manager-v1.17.3\"}, \"name\": \"cert-manager-startupapicheck:create-cert\", \"namespace\": \"cert-manager\"}, \"rules\": [{\"apiGroups\": [\"cert-manager.io\"], \"resources\": [\"certificaterequests\"], \"verbs\": [\"create\"]}]}, {\"metadata\": {\"labels\": {\"app\": \"cert-manager\", \"app.kubernetes.io/component\": \"controller\", \"app.kubernetes.io/instance\": \"cert-manager\", \"app.kubernetes.io/managed-by\": \"Helm\", \"app.kubernetes.io/name\": \"cert-manager\", \"app.kubernetes.io/version\": \"v1.17.3\", \"helm.sh/chart\": \"cert-manager-v1.17.3\"}, \"name\": \"cert-manager-tokenrequest\", \"namespace\": \"cert-manager\"}, \"rules\": [{\"apiGroups\": [\"\"], \"resourceNames\": [\"cert-manager\"], \"resources\": [\"serviceaccounts/token\"], \"verbs\": [\"create\"]}]}, {\"metadata\": {\"labels\": {\"app\": \"webhook\", \"app.kubernetes.io/component\": \"webhook\", \"app.kubernetes.io/instance\": \"cert-manager\", \"app.kubernetes.io/managed-by\": \"Helm\", \"app.kubernetes.io/name\": \"webhook\", \"app.kubernetes.io/version\": \"v1.17.3\", \"helm.sh/chart\": \"cert-manager-v1.17.3\"}, \"name\": \"cert-manager-webhook:dynamic-serving\", \"namespace\": \"cert-manager\"}, \"rules\": [{\"apiGroups\": [\"\"], \"resourceNames\": [\"cert-manager-webhook-ca\"], \"resources\": [\"secrets\"], \"verbs\": [\"get\", \"list\", \"watch\", \"update\"]}, {\"apiGroups\": [\"\"], \"resources\": [\"secrets\"], \"verbs\": [\"create\"]}]}, {\"metadata\": {\"name\": \"fuxi-alert-watcher\", \"namespace\": \"fuxi\"}, \"rules\": [{\"apiGroups\": [\"\"], \"resources\": [\"pods\"], \"verbs\": [\"get\", \"list\"]}, {\"apiGroups\": [\"batch\"], \"resources\": [\"jobs\"], \"verbs\": [\"get\", \"list\"]}, {\"apiGroups\": [\"\"], \"resources\": [\"events\"], \"verbs\": [\"create\"]}, {\"apiGroups\": [\"batch\"], \"resources\": [\"cronjobs\"], \"verbs\": [\"get\", \"list\"]}, {\"apiGroups\": [\"batch\"], \"resourceNames\": [\"fuxi-alert-watcher\"], \"resources\": [\"cronjobs\"], \"verbs\": [\"patch\"]}]}, {\"metadata\": {\"name\": \"woodpecker-agent\", \"namespace\": \"fuxi\"}, \"rules\": [{\"apiGroups\": [\"\"], \"resources\": [\"pods\", \"pods/log\", \"secrets\", \"configmaps\", \"persistentvolumeclaims\"], \"verbs\": [\"create\", \"delete\", \"get\", \"list\", \"patch\", \"update\", \"watch\"]}, {\"apiGroups\": [\"apps\"], \"resources\": [\"deployments\"], \"verbs\": [\"create\", \"delete\", \"get\", \"list\", \"patch\", \"update\", \"watch\"]}]}, {\"metadata\": {\"labels\": {\"kubernetes.io/bootstrapping\": \"rbac-defaults\"}, \"name\": \"system:controller:bootstrap-signer\", \"namespace\": \"kube-public\"}, \"rules\": [{\"apiGroups\": [\"\"], \"resources\": [\"configmaps\"], \"verbs\": [\"get\", \"list\", \"watch\"]}, {\"apiGroups\": [\"\"], \"resourceNames\": [\"cluster-info\"], \"resources\": [\"configmaps\"], \"verbs\": [\"update\"]}, {\"apiGroups\": [\"\", \"events.k8s.io\"], \"resources\": [\"events\"], \"verbs\": [\"create\", \"patch\", \"update\"]}]}, {\"metadata\": {\"labels\": {\"app\": \"cainjector\", \"app.kubernetes.io/component\": \"cainjector\", \"app.kubernetes.io/instance\": \"cert-manager\", \"app.kubernetes.io/managed-by\": \"Helm\", \"app.kubernetes.io/name\": \"cainjector\", \"app.kubernetes.io/version\": \"v1.17.3\", \"helm.sh/chart\": \"cert-manager-v1.17.3\"}, \"name\": \"cert-manager-cainjector:leaderelection\", \"namespace\": \"kube-system\"}, \"rules\": [{\"apiGroups\": [\"coordination.k8s.io\"], \"resourceNames\": [\"cert-manager-cainjector-leader-election\", \"cert-manager-cainjector-leader-election-core\"], \"resources\": [\"leases\"], \"verbs\": [\"get\", \"update\", \"patch\"]}, {\"apiGroups\": [\"coordination.k8s.io\"], \"resources\": [\"leases\"], \"verbs\": [\"create\"]}]}, {\"metadata\": {\"labels\": {\"app\": \"cert-manager\", \"app.kubernetes.io/component\": \"controller\", \"app.kubernetes.io/instance\": \"cert-manager\", \"app.kubernetes.io/managed-by\": \"Helm\", \"app.kubernetes.io/name\": \"cert-manager\", \"app.kubernetes.io/version\": \"v1.17.3\", \"helm.sh/chart\": \"cert-manager-v1.17.3\"}, \"name\": \"cert-manager:leaderelection\", \"namespace\": \"kube-system\"}, \"rules\": [{\"apiGroups\": [\"coordination.k8s.io\"], \"resourceNames\": [\"cert-manager-controller\"], \"resources\": [\"leases\"], \"verbs\": [\"get\", \"update\", \"patch\"]}, {\"apiGroups\": [\"coordination.k8s.io\"], \"resources\": [\"leases\"], \"verbs\": [\"create\"]}]}, {\"metadata\": {\"labels\": {\"kubernetes.io/bootstrapping\": \"rbac-defaults\"}, \"name\": \"extension-apiserver-authentication-reader\", \"namespace\": \"kube-system\"}, \"rules\": [{\"apiGroups\": [\"\"], \"resourceNames\": [\"extension-apiserver-authentication\"], \"resources\": [\"configmaps\"], \"verbs\": [\"get\", \"list\", \"watch\"]}]}, {\"metadata\": {\"labels\": {\"kubernetes.io/bootstrapping\": \"rbac-defaults\"}, \"name\": \"system::leader-locking-kube-controller-manager\", \"namespace\": \"kube-system\"}, \"rules\": [{\"apiGroups\": [\"coordination.k8s.io\"], \"resources\": [\"leases\"], \"verbs\": [\"create\", \"get\", \"list\", \"update\", \"watch\"]}, {\"apiGroups\": [\"coordination.k8s.io\"], \"resources\": [\"leasecandidates\"], \"verbs\": [\"create\", \"get\", \"list\", \"update\", \"watch\"]}]}, {\"metadata\": {\"labels\": {\"kubernetes.io/bootstrapping\": \"rbac-defaults\"}, \"name\": \"system::leader-locking-kube-scheduler\", \"namespace\": \"kube-system\"}, \"rules\": [{\"apiGroups\": [\"coordination.k8s.io\"], \"resources\": [\"leases\"], \"verbs\": [\"create\", \"get\", \"list\", \"update\", \"watch\"]}, {\"apiGroups\": [\"coordination.k8s.io\"], \"resources\": [\"leasecandidates\"], \"verbs\": [\"create\", \"get\", \"list\", \"update\", \"watch\"]}]}, {\"metadata\": {\"labels\": {\"kubernetes.io/bootstrapping\": \"rbac-defaults\"}, \"name\": \"system:controller:bootstrap-signer\", \"namespace\": \"kube-system\"}, \"rules\": [{\"apiGroups\": [\"\"], \"resources\": [\"secrets\"], \"verbs\": [\"get\", \"list\", \"watch\"]}]}, {\"metadata\": {\"labels\": {\"kubernetes.io/bootstrapping\": \"rbac-defaults\"}, \"name\": \"system:controller:cloud-provider\", \"namespace\": \"kube-system\"}, \"rules\": [{\"apiGroups\": [\"\"], \"resources\": [\"configmaps\"], \"verbs\": [\"create\", \"get\", \"list\", \"watch\"]}]}, {\"metadata\": {\"labels\": {\"kubernetes.io/bootstrapping\": \"rbac-defaults\"}, \"name\": \"system:controller:token-cleaner\", \"namespace\": \"kube-system\"}, \"rules\": [{\"apiGroups\": [\"\"], \"resources\": [\"secrets\"], \"verbs\": [\"delete\", \"get\", \"list\", \"watch\"]}, {\"apiGroups\": [\"\", \"events.k8s.io\"], \"resources\": [\"events\"], \"verbs\": [\"create\", \"patch\", \"update\"]}]}, {\"metadata\": {\"labels\": {\"app\": \"nfs-subdir-external-provisioner\", \"app.kubernetes.io/managed-by\": \"Helm\", \"chart\": \"nfs-subdir-external-provisioner-4.0.18\", \"heritage\": \"Helm\", \"release\": \"nfs-subdir-external-provisioner\"}, \"name\": \"leader-locking-nfs-subdir-external-provisioner\", \"namespace\": \"nfs-provisioner\"}, \"rules\": [{\"apiGroups\": [\"\"], \"resources\": [\"endpoints\"], \"verbs\": [\"get\", \"list\", \"watch\", \"create\", \"update\", \"patch\"]}]}, {\"metadata\": {\"labels\": {\"app.kubernetes.io/managed-by\": \"Helm\"}, \"name\": \"leader-election-role\", \"namespace\": \"rbd-system\"}, \"rules\": [{\"apiGroups\": [\"\"], \"resources\": [\"nodes\"], \"verbs\": [\"get\", \"list\", \"watch\"]}, {\"apiGroups\": [\"batch\"], \"resources\": [\"jobs\"], \"verbs\": [\"delete\", \"get\", \"list\", \"watch\"]}, {\"apiGroups\": [\"\", \"coordination.k8s.io\"], \"resources\": [\"configmaps\", \"leases\"], \"verbs\": [\"get\", \"list\", \"watch\", \"create\", \"update\", \"patch\", \"delete\"]}, {\"apiGroups\": [\"\"], \"resources\": [\"events\"], \"verbs\": [\"create\", \"patch\"]}]}, {\"metadata\": {\"name\": \"local-path-provisioner-role\", \"namespace\": \"rbd-system\"}, \"rules\": [{\"apiGroups\": [\"\"], \"resources\": [\"pods\"], \"verbs\": [\"get\", \"list\", \"watch\", \"create\", \"patch\", \"update\", \"delete\"]}]}, {\"metadata\": {\"name\": \"zeus-deployer\", \"namespace\": \"zeus\"}, \"rules\": [{\"apiGroups\": [\"apps\"], \"resources\": [\"deployments\", \"deployments/scale\"], \"verbs\": [\"get\", \"list\", \"watch\", \"patch\", \"update\"]}, {\"apiGroups\": [\"\"], \"resources\": [\"pods\", \"services\"], \"verbs\": [\"get\", \"list\", \"watch\"]}, {\"apiGroups\": [\"\"], \"resources\": [\"pods/log\"], \"verbs\": [\"get\"]}]}], \"kind\": \"RoleList\", \"metadata\": {}}",
+  "orig_len": 9,
+  "mine_len": 25471
+ },
+ {
+  "case": "k8s-api /apis/rbac.authorization.k8s.io/v1/clusterroles",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "<nonjson:9>",
+  "mine": "<nonjson:9>",
+  "orig_len": 9,
+  "mine_len": 9
+ },
+ {
+  "case": "k8s-api /apis/rbac.authorization.k8s.io/v1/rolebindings",
+  "same": false,
+  "key_diff": [],
+  "env": true,
+  "orig": "<nonjson:9>",
+  "mine": "{\"code\": 502, \"message\": \"连接[<CID> - https://10.10.10.20:6443]失败Get \\\"https://10.10.10.20:6443/apis/rbac.authorization.k8s.io/v1/rolebindings\\\": cluster <CID> health circuit is open, fast-fail\", \"timestamp\": \"<TS>\"}",
+  "orig_len": 9,
+  "mine_len": 257
+ },
+ {
+  "case": "k8s-api /apis/storage.k8s.io/v1/storageclasses",
+  "same": false,
+  "key_diff": [],
+  "env": true,
+  "orig": "<nonjson:9>",
+  "mine": "{\"code\": 502, \"message\": \"连接[<CID> - https://10.10.10.20:6443]失败Get \\\"https://10.10.10.20:6443/apis/storage.k8s.io/v1/storageclasses\\\": cluster <CID> health circuit is open, fast-fail\", \"timestamp\": \"<TS>\"}",
+  "orig_len": 9,
+  "mine_len": 248
+ },
+ {
+  "case": "k8s-api /apis/autoscaling/v2/horizontalpodautoscalers",
+  "same": false,
+  "key_diff": [],
+  "env": true,
+  "orig": "<nonjson:9>",
+  "mine": "{\"code\": 502, \"message\": \"连接[<CID> - https://10.10.10.20:6443]失败Get \\\"https://10.10.10.20:6443/apis/autoscaling/v2/horizontalpodautoscalers\\\": cluster <CID> health circuit is open, fast-fail\", \"timestamp\": \"<TS>\"}",
+  "orig_len": 9,
+  "mine_len": 255
+ },
+ {
+  "case": "k8s-api /apis/metrics.k8s.io/v1beta1/nodes",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "<nonjson:9>",
+  "mine": "<nonjson:9>",
+  "orig_len": 9,
+  "mine_len": 9
+ },
+ {
+  "case": "k8s-api /apis/metrics.k8s.io/v1beta1/pods",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "<nonjson:9>",
+  "mine": "<nonjson:9>",
+  "orig_len": 9,
+  "mine_len": 9
+ },
+ {
+  "case": "k8s-api /version",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "<nonjson:9>",
+  "mine": "<nonjson:9>",
+  "orig_len": 9,
+  "mine_len": 9
+ },
+ {
+  "case": "k8s-api default/pods",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "<nonjson:9>",
+  "mine": "<nonjson:9>",
+  "orig_len": 9,
+  "mine_len": 9
+ },
+ {
+  "case": "k8s-api default/configmaps",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "<nonjson:9>",
+  "mine": "<nonjson:9>",
+  "orig_len": 9,
+  "mine_len": 9
+ },
+ {
+  "case": "k8s-api default/events",
+  "same": false,
+  "key_diff": [],
+  "env": true,
+  "orig": "<nonjson:9>",
+  "mine": "{\"code\": 502, \"message\": \"连接[<CID> - https://10.10.10.20:6443]失败Get \\\"https://10.10.10.20:6443/api/v1/namespaces/default/events\\\": cluster <CID> health circuit is open, fast-fail\", \"timestamp\": \"<TS>\"}",
+  "orig_len": 9,
+  "mine_len": 243
+ },
+ {
+  "case": "k8s-api default/deployments",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "<nonjson:9>",
+  "mine": "<nonjson:9>",
+  "orig_len": 9,
+  "mine_len": 9
+ },
+ {
+  "case": "k8s-api kube-system/pods",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "<nonjson:9>",
+  "mine": "<nonjson:9>",
+  "orig_len": 9,
+  "mine_len": 9
+ },
+ {
+  "case": "k8s-api kube-system/configmaps",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "<nonjson:9>",
+  "mine": "<nonjson:9>",
+  "orig_len": 9,
+  "mine_len": 9
+ },
+ {
+  "case": "k8s-api kube-system/events",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "<nonjson:9>",
+  "mine": "<nonjson:9>",
+  "orig_len": 9,
+  "mine_len": 9
+ },
+ {
+  "case": "k8s-api kube-system/deployments",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "<nonjson:9>",
+  "mine": "<nonjson:9>",
+  "orig_len": 9,
+  "mine_len": 9
+ },
+ {
+  "case": "k8s-api argus/pods",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "<nonjson:9>",
+  "mine": "<nonjson:9>",
+  "orig_len": 9,
+  "mine_len": 9
+ },
+ {
+  "case": "k8s-api argus/configmaps",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "<nonjson:9>",
+  "mine": "<nonjson:9>",
+  "orig_len": 9,
+  "mine_len": 9
+ },
+ {
+  "case": "k8s-api argus/events",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "<nonjson:9>",
+  "mine": "<nonjson:9>",
+  "orig_len": 9,
+  "mine_len": 9
+ },
+ {
+  "case": "k8s-api argus/deployments",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "<nonjson:9>",
+  "mine": "<nonjson:9>",
+  "orig_len": 9,
+  "mine_len": 9
+ },
+ {
+  "case": "k8s-proxy /api/v1/namespaces",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "{\"detail\": \"No static resource k8s-proxy/<CID>/api/v1/namespaces.\", \"instance\": \"/k8s-proxy/<CID>/api/v1/namespaces\", \"status\": 404, \"title\": \"Not Found\", \"type\": \"about:blank\"}",
+  "mine": "{\"detail\": \"No static resource k8s-proxy/<CID>/api/v1/namespaces.\", \"instance\": \"/k8s-proxy/<CID>/api/v1/namespaces\", \"status\": 404, \"title\": \"Not Found\", \"type\": \"about:blank\"}",
+  "orig_len": 182,
+  "mine_len": 182
+ },
+ {
+  "case": "cluster-cache cache-resources",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "{\"code\": 200, \"data\": [{\"apiGroup\": \"\", \"resource\": \"pods\", \"syncType\": \"watch\"}, {\"apiGroup\": \"\", \"resource\": \"namespaces\", \"syncType\": \"polling\"}, {\"apiGroup\": \"\", \"resource\": \"events\", \"syncType\": \"watch\"}, {\"apiGroup\": \"apps\", \"resource\": \"deployments\", \"syncType\": \"watch\"}, {\"apiGroup\": \"apps\", \"resource\": \"daemonsets\", \"syncType\": \"watch\"}, {\"apiGroup\": \"apps\", \"resource\": \"statefulsets\", \"syncType\": \"watch\"}, {\"apiGroup\": \"apiextensions.k8s.io\", \"resource\": \"customresourcedefinitions\", \"syncType\": \"polling\"}, {\"apiGroup\": \"\", \"resource\": \"services\", \"syncType\": \"watch\"}, {\"apiGroup\": \"\", \"resource\": \"endpoints\", \"syncType\": \"watch\"}, {\"apiGroup\": \"discovery.k8s.io\", \"resource\": \"endpointslices\", \"syncType\": \"watch\"}, {\"apiGroup\": \"\", \"resource\": \"configmaps\", \"syncType\": \"polling\"}, {\"apiGroup\": \"\", \"resource\": \"secrets\", \"syncType\": \"polling\"}, {\"apiGroup\": \"\", \"resource\": \"persistentvolumeclaims\", \"syncType\": \"polling\"}, {\"apiGroup\": \"networking.k8s.io\", \"resource\": \"ingresses\", \"syncType\": \"polling\"}, {\"apiGroup\": \"networking.k8s.io\", \"resource\": \"networkpolicies\", \"syncType\": \"polling\"}, {\"apiGroup\": \"autoscaling\", \"resource\": \"horizontalpodautoscalers\", \"syncType\": \"polling\"}, {\"apiGroup\": \"batch\", \"resource\": \"jobs\", \"syncType\": \"polling\"}, {\"apiGroup\": \"batch\", \"resource\": \"cronjobs\", \"syncType\": \"polling\"}, {\"apiGroup\": \"rbac.authorization.k8s.io\", \"resource\": \"roles\", \"syncType\": \"polling\"}, {\"apiGroup\": \"rbac.authorization.k8s.io\", \"resource\": \"rolebindings\", \"syncType\": \"polling\"}, {\"apiGroup\": \"\", \"resource\": \"serviceaccounts\", \"syncType\": \"polling\"}, {\"apiGroup\": \"admissionregistration.k8s.io\", \"resource\": \"mutatingwebhookconfigurations\", \"syncType\": \"polling\"}, {\"apiGroup\": \"admissionregistration.k8s.io\", \"resource\": \"validatingwebhookconfigurations\", \"syncType\": \"polling\"}, {\"apiGroup\": \"admissionregistration.k8s.io\", \"resource\": \"validatingadmissionpolicies\", \"syncType\": \"polling\"}, {\"apiGroup\": \"admissionregistration.k8s.io\", \"resource\": \"validatingadmissionpolicybindings\", \"syncType\": \"polling\"}, {\"apiGroup\": \"flowcontrol.apiserver.k8s.io\", \"resource\": \"flowschemas\", \"syncType\": \"polling\"}, {\"apiGroup\": \"flowcontrol.apiserver.k8s.io\", \"resource\": \"prioritylevelconfigurations\", \"syncType\": \"polling\"}, {\"apiGroup\": \"node.k8s.io\", \"resource\": \"runtimeclasses\", \"syncType\": \"polling\"}, {\"apiGroup\": \"resource.k8s.io\", \"resource\": \"resourceclaims\", \"syncType\": \"watch\"}, {\"apiGroup\": \"resource.k8s.io\", \"resource\": \"resourceclaimtemplates\", \"syncType\": \"watch\"}, {\"apiGroup\": \"resource.k8s.io\", \"resource\": \"resourceslices\", \"syncType\": \"watch\"}, {\"apiGroup\": \"resource.k8s.io\", \"resource\": \"podschedulingreadiness\", \"syncType\": \"watch\"}], \"timestamp\": \"<TS>\"}",
+  "mine": "{\"code\": 200, \"data\": [{\"apiGroup\": \"\", \"resource\": \"pods\", \"syncType\": \"watch\"}, {\"apiGroup\": \"\", \"resource\": \"namespaces\", \"syncType\": \"polling\"}, {\"apiGroup\": \"\", \"resource\": \"events\", \"syncType\": \"watch\"}, {\"apiGroup\": \"apps\", \"resource\": \"deployments\", \"syncType\": \"watch\"}, {\"apiGroup\": \"apps\", \"resource\": \"daemonsets\", \"syncType\": \"watch\"}, {\"apiGroup\": \"apps\", \"resource\": \"statefulsets\", \"syncType\": \"watch\"}, {\"apiGroup\": \"apiextensions.k8s.io\", \"resource\": \"customresourcedefinitions\", \"syncType\": \"polling\"}, {\"apiGroup\": \"\", \"resource\": \"services\", \"syncType\": \"watch\"}, {\"apiGroup\": \"\", \"resource\": \"endpoints\", \"syncType\": \"watch\"}, {\"apiGroup\": \"discovery.k8s.io\", \"resource\": \"endpointslices\", \"syncType\": \"watch\"}, {\"apiGroup\": \"\", \"resource\": \"configmaps\", \"syncType\": \"polling\"}, {\"apiGroup\": \"\", \"resource\": \"secrets\", \"syncType\": \"polling\"}, {\"apiGroup\": \"\", \"resource\": \"persistentvolumeclaims\", \"syncType\": \"polling\"}, {\"apiGroup\": \"networking.k8s.io\", \"resource\": \"ingresses\", \"syncType\": \"polling\"}, {\"apiGroup\": \"networking.k8s.io\", \"resource\": \"networkpolicies\", \"syncType\": \"polling\"}, {\"apiGroup\": \"autoscaling\", \"resource\": \"horizontalpodautoscalers\", \"syncType\": \"polling\"}, {\"apiGroup\": \"batch\", \"resource\": \"jobs\", \"syncType\": \"polling\"}, {\"apiGroup\": \"batch\", \"resource\": \"cronjobs\", \"syncType\": \"polling\"}, {\"apiGroup\": \"rbac.authorization.k8s.io\", \"resource\": \"roles\", \"syncType\": \"polling\"}, {\"apiGroup\": \"rbac.authorization.k8s.io\", \"resource\": \"rolebindings\", \"syncType\": \"polling\"}, {\"apiGroup\": \"\", \"resource\": \"serviceaccounts\", \"syncType\": \"polling\"}, {\"apiGroup\": \"admissionregistration.k8s.io\", \"resource\": \"mutatingwebhookconfigurations\", \"syncType\": \"polling\"}, {\"apiGroup\": \"admissionregistration.k8s.io\", \"resource\": \"validatingwebhookconfigurations\", \"syncType\": \"polling\"}, {\"apiGroup\": \"admissionregistration.k8s.io\", \"resource\": \"validatingadmissionpolicies\", \"syncType\": \"polling\"}, {\"apiGroup\": \"admissionregistration.k8s.io\", \"resource\": \"validatingadmissionpolicybindings\", \"syncType\": \"polling\"}, {\"apiGroup\": \"flowcontrol.apiserver.k8s.io\", \"resource\": \"flowschemas\", \"syncType\": \"polling\"}, {\"apiGroup\": \"flowcontrol.apiserver.k8s.io\", \"resource\": \"prioritylevelconfigurations\", \"syncType\": \"polling\"}, {\"apiGroup\": \"node.k8s.io\", \"resource\": \"runtimeclasses\", \"syncType\": \"polling\"}, {\"apiGroup\": \"resource.k8s.io\", \"resource\": \"resourceclaims\", \"syncType\": \"watch\"}, {\"apiGroup\": \"resource.k8s.io\", \"resource\": \"resourceclaimtemplates\", \"syncType\": \"watch\"}, {\"apiGroup\": \"resource.k8s.io\", \"resource\": \"resourceslices\", \"syncType\": \"watch\"}, {\"apiGroup\": \"resource.k8s.io\", \"resource\": \"podschedulingreadiness\", \"syncType\": \"watch\"}], \"timestamp\": \"<TS>\"}",
+  "orig_len": 2549,
+  "mine_len": 2549
+ },
+ {
+  "case": "cluster-cache searchable-types",
+  "same": false,
+  "flap": false,
+  "orig": "{\"code\": 200, \"data\": [{\"apiGroup\": \"\", \"clusters\": [], \"resource\": \"pods\", \"syncType\": \"watch\"}, {\"apiGroup\": \"\", \"clusters\": [], \"resource\": \"namespaces\", \"syncType\": \"polling\"}, {\"apiGroup\": \"\", \"clusters\": [], \"resource\": \"events\", \"syncType\": \"watch\"}, {\"apiGroup\": \"apps\", \"clusters\": [], \"resource\": \"deployments\", \"syncType\": \"watch\"}, {\"apiGroup\": \"apps\", \"clusters\": [], \"resource\": \"daemonsets\", \"syncType\": \"watch\"}, {\"apiGroup\": \"apps\", \"clusters\": [], \"resource\": \"statefulsets\", \"syncType\": \"watch\"}, {\"apiGroup\": \"apiextensions.k8s.io\", \"clusters\": [], \"resource\": \"customresourcedefinitions\", \"syncType\": \"polling\"}, {\"apiGroup\": \"\", \"clusters\": [], \"resource\": \"services\", \"syncType\": \"watch\"}, {\"apiGroup\": \"\", \"clusters\": [], \"resource\": \"endpoints\", \"syncType\": \"watch\"}, {\"apiGroup\": \"discovery.k8s.io\", \"clusters\": [], \"resource\": \"endpointslices\", \"syncType\": \"watch\"}, {\"apiGroup\": \"\", \"clusters\": [], \"resource\": \"configmaps\", \"syncType\": \"polling\"}, {\"apiGroup\": \"\", \"clusters\": [], \"resource\": \"secrets\", \"syncType\": \"polling\"}, {\"apiGroup\": \"\", \"clusters\": [], \"resource\": \"persistentvolumeclaims\", \"syncType\": \"polling\"}, {\"apiGroup\": \"networking.k8s.io\", \"clusters\": [], \"resource\": \"ingresses\", \"syncType\": \"polling\"}, {\"apiGroup\": \"networking.k8s.io\", \"clusters\": [], \"resource\": \"networkpolicies\", \"syncType\": \"polling\"}, {\"apiGroup\": \"autoscaling\", \"clusters\": [], \"resource\": \"horizontalpodautoscalers\", \"syncType\": \"polling\"}, {\"apiGroup\": \"batch\", \"clusters\": [], \"resource\": \"jobs\", \"syncType\": \"polling\"}, {\"apiGroup\": \"batch\", \"clusters\": [], \"resource\": \"cronjobs\", \"syncType\": \"polling\"}, {\"apiGroup\": \"rbac.authorization.k8s.io\", \"clusters\": [], \"resource\": \"roles\", \"syncType\": \"polling\"}, {\"apiGroup\": \"rbac.authorization.k8s.io\", \"clusters\": [], \"resource\": \"rolebindings\", \"syncType\": \"polling\"}, {\"apiGroup\": \"\", \"clusters\": [], \"resource\": \"serviceaccounts\", \"syncType\": \"polling\"}, {\"apiGroup\": \"admissionregistration.k8s.io\", \"clusters\": [], \"resource\": \"mutatingwebhookconfigurations\", \"syncType\": \"polling\"}, {\"apiGroup\": \"admissionregistration.k8s.io\", \"clusters\": [], \"resource\": \"validatingwebhookconfigurations\", \"syncType\": \"polling\"}, {\"apiGroup\": \"admissionregistration.k8s.io\", \"clusters\": [], \"resource\": \"validatingadmissionpolicies\", \"syncType\": \"polling\"}, {\"apiGroup\": \"admissionregistration.k8s.io\", \"clusters\": [], \"resource\": \"validatingadmissionpolicybindings\", \"syncType\": \"polling\"}, {\"apiGroup\": \"flowcontrol.apiserver.k8s.io\", \"clusters\": [], \"resource\": \"flowschemas\", \"syncType\": \"polling\"}, {\"apiGroup\": \"flowcontrol.apiserver.k8s.io\", \"clusters\": [], \"resource\": \"prioritylevelconfigurations\", \"syncType\": \"polling\"}, {\"apiGroup\": \"node.k8s.io\", \"clusters\": [], \"resource\": \"runtimeclasses\", \"syncType\": \"polling\"}, {\"apiGroup\": \"resource.k8s.io\", \"clusters\": [], \"resource\": \"resourceclaims\", \"syncType\": \"watch\"}, {\"apiGroup\": \"resource.k8s.io\", \"clusters\": [], \"resource\": \"resourceclaimtemplates\", \"syncType\": \"watch\"}, {\"apiGroup\": \"resource.k8s.io\", \"clusters\": [], \"resource\": \"resourceslices\", \"syncType\": \"watch\"}, {\"apiGroup\": \"resource.k8s.io\", \"clusters\": [], \"resource\": \"podschedulingreadiness\", \"syncType\": \"watch\"}], \"timestamp\": \"<TS>\"}",
+  "mine": "{\"code\": 200, \"data\": [{\"apiGroup\": \"\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"pods\", \"syncType\": \"watch\"}, {\"apiGroup\": \"\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"namespaces\", \"syncType\": \"polling\"}, {\"apiGroup\": \"\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"events\", \"syncType\": \"watch\"}, {\"apiGroup\": \"apps\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"deployments\", \"syncType\": \"watch\"}, {\"apiGroup\": \"apps\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"daemonsets\", \"syncType\": \"watch\"}, {\"apiGroup\": \"apps\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"statefulsets\", \"syncType\": \"watch\"}, {\"apiGroup\": \"apiextensions.k8s.io\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"customresourcedefinitions\", \"syncType\": \"polling\"}, {\"apiGroup\": \"\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"services\", \"syncType\": \"watch\"}, {\"apiGroup\": \"\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"endpoints\", \"syncType\": \"watch\"}, {\"apiGroup\": \"discovery.k8s.io\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"endpointslices\", \"syncType\": \"watch\"}, {\"apiGroup\": \"\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"supported\"}], \"resource\": \"configmaps\", \"syncType\": \"polling\"}, {\"apiGroup\": \"\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"secrets\", \"syncType\": \"polling\"}, {\"apiGroup\": \"\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"persistentvolumeclaims\", \"syncType\": \"polling\"}, {\"apiGroup\": \"networking.k8s.io\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"ingresses\", \"syncType\": \"polling\"}, {\"apiGroup\": \"networking.k8s.io\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"networkpolicies\", \"syncType\": \"polling\"}, {\"apiGroup\": \"autoscaling\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"horizontalpodautoscalers\", \"syncType\": \"polling\"}, {\"apiGroup\": \"batch\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"jobs\", \"syncType\": \"polling\"}, {\"apiGroup\": \"batch\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"cronjobs\", \"syncType\": \"polling\"}, {\"apiGroup\": \"rbac.authorization.k8s.io\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"roles\", \"syncType\": \"polling\"}, {\"apiGroup\": \"rbac.authorization.k8s.io\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"rolebindings\", \"syncType\": \"polling\"}, {\"apiGroup\": \"\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"serviceaccounts\", \"syncType\": \"polling\"}, {\"apiGroup\": \"admissionregistration.k8s.io\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"mutatingwebhookconfigurations\", \"syncType\": \"polling\"}, {\"apiGroup\": \"admissionregistration.k8s.io\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"validatingwebhookconfigurations\", \"syncType\": \"polling\"}, {\"apiGroup\": \"admissionregistration.k8s.io\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"validatingadmissionpolicies\", \"syncType\": \"polling\"}, {\"apiGroup\": \"admissionregistration.k8s.io\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"validatingadmissionpolicybindings\", \"syncType\": \"polling\"}, {\"apiGroup\": \"flowcontrol.apiserver.k8s.io\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"flowschemas\", \"syncType\": \"polling\"}, {\"apiGroup\": \"flowcontrol.apiserver.k8s.io\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"prioritylevelconfigurations\", \"syncType\": \"polling\"}, {\"apiGroup\": \"node.k8s.io\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"runtimeclasses\", \"syncType\": \"polling\"}, {\"apiGroup\": \"resource.k8s.io\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"resourceclaims\", \"syncType\": \"watch\"}, {\"apiGroup\": \"resource.k8s.io\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"resourceclaimtemplates\", \"syncType\": \"watch\"}, {\"apiGroup\": \"resource.k8s.io\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"resourceslices\", \"syncType\": \"watch\"}, {\"apiGroup\": \"resource.k8s.io\", \"clusters\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"state\": \"unsupported\"}], \"resource\": \"podschedulingreadiness\", \"syncType\": \"watch\"}], \"timestamp\": \"<TS>\"}",
+  "orig_variants": 1,
+  "mine_variants": 1
+ },
+ {
+  "case": "cluster-cache cluster-namespace-tree",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "{\"detail\": \"Required parameter 'apiGroupName' is not present.\", \"instance\": \"/api/cluster.kuboard.cn/v4/cluster-cache/cluster-namespace-tree\", \"status\": 400, \"title\": \"Bad Request\", \"type\": \"about:blank\"}",
+  "mine": "{\"detail\": \"Required parameter 'apiGroupName' is not present.\", \"instance\": \"/api/cluster.kuboard.cn/v4/cluster-cache/cluster-namespace-tree\", \"status\": 400, \"title\": \"Bad Request\", \"type\": \"about:blank\"}",
+  "orig_len": 195,
+  "mine_len": 195
+ },
+ {
+  "case": "cluster-cache cluster-cache",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "{\"detail\": \"Method 'GET' is not supported.\", \"instance\": \"/api/cluster.kuboard.cn/v4/cluster-cache/cluster-cache\", \"status\": 405, \"title\": \"Method Not Allowed\", \"type\": \"about:blank\"}",
+  "mine": "{\"detail\": \"Method 'GET' is not supported.\", \"instance\": \"/api/cluster.kuboard.cn/v4/cluster-cache/cluster-cache\", \"status\": 405, \"title\": \"Method Not Allowed\", \"type\": \"about:blank\"}",
+  "orig_len": 174,
+  "mine_len": 174
+ },
+ {
+  "case": "cluster-cache cache-status",
+  "same": false,
+  "key_diff": [],
+  "env": true,
+  "orig": "{\"code\": 200, \"data\": {\"items\": [{\"clusterId\": \"<CID>\", \"clusterName\": \"prod-home\", \"fullSyncStartTime\": \"<TS>\", \"healthStatus\": \"error\", \"healthStatusLastCheckTime\": \"<TS>\", \"id\": \"<CID>_apps/v1_deployments\", \"incrementalSyncEndTime\": \"<TS>\", \"incrementalSyncStartTime\": \"<TS>\", \"k8sApiGroup\": \"apps\", \"k8sKind\": \"Deployment\", \"k8sResourceName\": \"deployments\"}], \"pollingIntervalInMinutes\": 0, \"type\": \"watch\"}, \"timestamp\": \"<TS>\"}",
+  "mine": "{\"code\": 200, \"data\": {\"items\": [], \"pollingIntervalInMinutes\": 0, \"type\": \"watch\"}, \"timestamp\": \"<TS>\"}",
+  "orig_len": 824,
+  "mine_len": 120
+ },
+ {
+  "case": "cluster-cache cache-data-count",
+  "same": true,
+  "flap": false,
+  "orig": "{\"code\": 200, \"data\": [], \"timestamp\": \"<TS>\"}",
+  "mine": "{\"code\": 200, \"data\": [], \"timestamp\": \"<TS>\"}",
+  "round": 1
+ },
+ {
+  "case": "cluster-cache pod-count-on-nodes",
+  "same": false,
+  "key_diff": [],
+  "env": false,
+  "orig": "{\"code\": 200, \"data\": [], \"timestamp\": \"<TS>\"}",
+  "mine": "{\"code\": 200, \"data\": [{\"count\": 27, \"nodeName\": \"rk3566-032\"}, {\"count\": 20, \"nodeName\": \"rpi4-011\"}, {\"count\": 44, \"nodeName\": \"rpi4-012\"}, {\"count\": 35, \"nodeName\": \"rpi4-013\"}, {\"count\": 15, \"nodeName\": \"rpi5-021\"}, {\"count\": 13, \"nodeName\": \"rpi5-022\"}, {\"count\": 7, \"nodeName\": \"rpi5-023\"}], \"timestamp\": \"<TS>\"}",
+  "orig_len": 66,
+  "mine_len": 311
+ },
+ {
+  "case": "cluster-cache request-on-nodes",
+  "same": false,
+  "key_diff": [],
+  "env": false,
+  "orig": "{\"code\": 200, \"data\": [], \"timestamp\": \"<TS>\"}",
+  "mine": "{\"code\": 200, \"data\": [{\"cpuRequestMilli\": 905, \"memoryRequestByte\": 2021654528, \"nodeName\": \"rpi4-011\", \"podCount\": 20}, {\"cpuRequestMilli\": 1055, \"memoryRequestByte\": 1786773504, \"nodeName\": \"rk3566-032\", \"podCount\": 27}, {\"cpuRequestMilli\": 2005, \"memoryRequestByte\": 3934257152, \"nodeName\": \"rpi4-013\", \"podCount\": 35}, {\"cpuRequestMilli\": 1785, \"memoryRequestByte\": 3464495104, \"nodeName\": \"rpi4-012\", \"podCount\": 44}, {\"cpuRequestMilli\": 605, \"memoryRequestByte\": 1228931072, \"nodeName\": \"rpi5-022\", \"podCount\": 13}, {\"cpuRequestMilli\": 655, \"memoryRequestByte\": 1686110208, \"nodeName\": \"rpi5-023\", \"podCount\": 7}, {\"cpuRequestMilli\": 1455, \"memoryRequestByte\": 6585057280, \"nodeName\": \"rpi5-021\", \"podCount\": 15}], \"timestamp\": \"<TS>\"}",
+  "orig_len": 66,
+  "mine_len": 707
+ },
+ {
+  "case": "cluster-cache nodes",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "{\"code\": 200, \"data\": {\"clusterId\": \"<CID>\", \"errorCode\": \"MS_QUERY_ERROR\", \"message\": \"I/O error on GET request for \\\"https://10.10.10.20:6443/apis/metrics.k8s.io/v1beta1/nodes\\\": cluster <CID> health circuit is open, fast-fail\"}, \"timestamp\": \"<TS>\"}",
+  "mine": "{\"code\": 200, \"data\": {\"clusterId\": \"<CID>\", \"errorCode\": \"MS_QUERY_ERROR\", \"message\": \"I/O error on GET request for \\\"https://10.10.10.20:6443/apis/metrics.k8s.io/v1beta1/nodes\\\": cluster <CID> health circuit is open, fast-fail\"}, \"timestamp\": \"<TS>\"}",
+  "orig_len": 281,
+  "mine_len": 281
+ },
+ {
+  "case": "cluster-cache pods",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "{\"detail\": \"Required parameter 'namespace' is not present.\", \"instance\": \"/api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/pods\", \"status\": 400, \"title\": \"Bad Request\", \"type\": \"about:blank\"}",
+  "mine": "{\"detail\": \"Required parameter 'namespace' is not present.\", \"instance\": \"/api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/pods\", \"status\": 400, \"title\": \"Bad Request\", \"type\": \"about:blank\"}",
+  "orig_len": 189,
+  "mine_len": 189
+ },
+ {
+  "case": "cluster-cache search",
+  "same": true,
+  "key_diff": [],
+  "env": false,
+  "orig": "{\"code\": 400, \"message\": \"search.keyword: must not be empty\", \"timestamp\": \"<TS>\"}",
+  "mine": "{\"code\": 400, \"message\": \"search.keyword: must not be empty\", \"timestamp\": \"<TS>\"}",
+  "orig_len": 102,
+  "mine_len": 102
+ },
+ {
+  "case": "集群健康状态",
+  "same": false,
+  "flap": false,
+  "orig": "{\"healthStatus\": null, \"importStatus\": \"success\", \"k8sVersion\": {\"buildDate\": \"2026-11-03T17:23:09Z\", \"compiler\": \"gc\", \"gitCommit\": \"f6973cb850e9b245585363d15bde80904ac862fd\", \"gitTreeState\": \"clean\", \"gitVersion\": \"v1.37.2+k3s1\", \"goVersion\": \"go1.26.10\", \"major\": \"1\", \"minor\": \"37\", \"platform\": \"linux/arm64\"}}",
+  "mine": "{\"healthStatus\": null, \"importStatus\": \"failed\", \"k8sVersion\": {\"buildDate\": \"2026-11-03T17:23:09Z\", \"compiler\": \"gc\", \"gitCommit\": \"f6973cb850e9b245585363d15bde80904ac862fd\", \"gitTreeState\": \"clean\", \"gitVersion\": \"v1.37.2+k3s1\", \"goVersion\": \"go1.26.10\", \"major\": \"1\", \"minor\": \"37\", \"platform\": \"linux/arm64\"}}",
+  "orig_variants": 1,
+  "mine_variants": 1
+ }
+]

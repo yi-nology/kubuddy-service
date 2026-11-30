@@ -1,0 +1,48 @@
+*.o
+*.a
+*.so
+_obj
+_test
+*.[568vq]
+[568vq].out
+*.cgo1.go
+*.cgo2.c
+_cgo_defun.c
+_cgo_gotypes.go
+_cgo_export.*
+_testmain.go
+*.exe
+*.exe~
+*.test
+*.prof
+*.rar
+*.zip
+*.gz
+*.psd
+*.bmd
+*.cfg
+*.pptx
+*.log
+*nohup.out
+*settings.pyc
+*.sublime-project
+*.sublime-workspace
+!.gitkeep
+.DS_Store
+/.idea
+/.vscode
+/output
+*.local.yml
+dumped_hertz_remote_config.json
+
+# ---- kuboard-go 复刻版：本地构建产物与历史备份（不入库）----
+# 顶层旧二进制（本地 go build 产物，>100MB）
+/kuboard-go
+# 前端静态目录的历史备份（public.bak-<stamp>，每个 ~17MB × 117 个 ≈ 2GB）
+/public.bak-*
+# 本地工具状态目录
+/.v2c/
+/.video_agent/
+# 部署产物包
+/kuboard-bundle.tgz
+*.tar.gz

@@ -1,0 +1,603 @@
+k8sResources:
+  /k8s/api/nodes:
+    - apiGroup: ""
+      resource: nodes
+      namespaced: false
+      coreResource: true
+      svgicon: nodes
+      title: 节点
+      titleEn: Nodes
+      hasDetailsPage: true
+      hasEditPage: false
+      hasCreatePage: false
+      canCreateFromYaml: false
+      canCreateFromEditPage: false
+    - apiGroup: node.k8s.io
+      resource: runtimeclasses
+      namespaced: false
+      coreResource: false
+      svgicon: nodes
+      title: 运行时类
+      titleEn: Runtime Classes
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+      canCreateFromYaml: true
+  /k8s/storage:
+    - apiGroup: storage.k8s.io
+      resource: storageclasses
+      namespaced: false
+      coreResource: true
+      svgicon: sc
+      title: 存储类
+      titleEn: Storage Classes
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+    - apiGroup: ""
+      resource: persistentvolumes
+      namespaced: false
+      coreResource: true
+      svgicon: pv
+      title: 存储卷
+      titleEn: Persistent Volumes
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+    - apiGroup: ""
+      resource: persistentvolumeclaims
+      namespaced: true
+      coreResource: true
+      svgicon: pvc
+      title: 存储卷声明
+      titleEn: Persistent Volume Claims
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+    - apiGroup: snapshot.storage.k8s.io
+      resource: volumesnapshotclasses
+      namespaced: false
+      coreResource: false
+      svgicon: Storage
+      title: 存储快照类
+      titleEn: Volume Snapshot Classes
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+    - apiGroup: snapshot.storage.k8s.io
+      resource: volumesnapshots
+      namespaced: true
+      coreResource: false
+      svgicon: vol
+      title: 存储快照
+      titleEn: Volume Snapshots
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+    - apiGroup: storage.k8s.io
+      resource: csidrivers
+      namespaced: false
+      coreResource: false
+      svgicon: Storage
+      title: CSI 驱动程序
+      titleEn: CSI Drivers
+      hasDetailsPage: true
+      hasEditPage: false
+      hasCreatePage: false
+    - apiGroup: storage.k8s.io
+      resource: csinodes
+      namespaced: false
+      coreResource: false
+      svgicon: Storage
+      title: CSI 节点
+      titleEn: CSI Nodes
+      hasDetailsPage: true
+      hasEditPage: false
+      hasCreatePage: false
+    - apiGroup: storage.k8s.io
+      resource: csistoragecapacities
+      namespaced: true
+      coreResource: false
+      svgicon: Storage
+      title: CSI 存储容量
+      titleEn: CSI Storage Capacities
+      hasDetailsPage: true
+      hasEditPage: false
+      hasCreatePage: false
+    - apiGroup: storage.k8s.io
+      resource: volumeattachments
+      namespaced: false
+      coreResource: false
+      svgicon: vol
+      title: 卷挂载
+      titleEn: Volume Attachments
+      hasDetailsPage: true
+      hasEditPage: false
+      hasCreatePage: false
+  /k8s/api/namespaces:
+    - apiGroup: ""
+      resource: namespaces
+      namespaced: false
+      coreResource: true
+      svgicon: ns
+      title: 名称空间
+      titleEn: Namespaces
+      hasDetailsPage: true
+      hasEditPage: false
+      hasCreatePage: true
+    - apiGroup: ""
+      resource: limitranges
+      namespaced: true
+      coreResource: false
+      svgicon: limits
+      title: 限制范围
+      titleEn: Limit Ranges
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+    - apiGroup: ""
+      resource: resourcequotas
+      namespaced: true
+      coreResource: false
+      svgicon: quota
+      title: 资源配额
+      titleEn: Resource Quotas
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+    - apiGroup: ""
+      resource: serviceaccounts
+      namespaced: true
+      coreResource: false
+      svgicon: sa
+      title: 服务账户
+      titleEn: Service Accounts
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+  /k8s/workload:
+    - apiGroup: apps
+      resource: deployments
+      namespaced: true
+      coreResource: true
+      svgicon: deploy
+      title: 部署
+      titleEn: Deployments
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+    - apiGroup: apps
+      resource: statefulsets
+      namespaced: true
+      coreResource: true
+      svgicon: sts
+      title: 有状态副本集
+      titleEn: Stateful Sets
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+    - apiGroup: autoscaling
+      resource: horizontalpodautoscalers
+      namespaced: true
+      coreResource: true
+      svgicon: hpa
+      title: 自动伸缩
+      titleEn: Pod Auto Scalers
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+      canCreateFromYaml: true
+    - apiGroup: apps
+      resource: daemonsets
+      namespaced: true
+      coreResource: true
+      svgicon: ds
+      title: 守护进程集
+      titleEn: Daemon Sets
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+    - apiGroup: "batch"
+      resource: jobs
+      namespaced: true
+      coreResource: true
+      svgicon: job
+      title: 任务
+      titleEn: Jobs
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+    - apiGroup: "batch"
+      resource: cronjobs
+      namespaced: true
+      coreResource: true
+      svgicon: cronjob
+      title: 定时任务
+      titleEn: Cron Jobs
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+    - apiGroup: ""
+      resource: pods
+      namespaced: true
+      coreResource: true
+      svgicon: pod
+      title: 容器组
+      titleEn: Pods
+      hasDetailsPage: true
+      hasEditPage: false
+      hasCreatePage: false
+  /k8s/api/config:
+    - apiGroup: ""
+      resource: configmaps
+      namespaced: true
+      coreResource: true
+      svgicon: cm
+      title: 配置字典
+      titleEn: Config Maps
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+    - apiGroup: ""
+      resource: secrets
+      namespaced: true
+      coreResource: true
+      svgicon: secret
+      title: 密文
+      titleEn: Secrets
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+  /k8s/networking.k8s.io:
+    - apiGroup: "networking.k8s.io"
+      resource: networkpolicies
+      namespaced: true
+      coreResource: true
+      svgicon: netpol
+      title: 网络策略
+      titleEn: Network Policies
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+  /k8s/services-routing:
+    - apiGroup: ""
+      resource: services
+      namespaced: true
+      coreResource: true
+      svgicon: svc
+      title: 服务
+      titleEn: Services
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+    - apiGroup: networking.k8s.io
+      resource: ingresses
+      namespaced: true
+      coreResource: true
+      svgicon: ing
+      title: 路由
+      titleEn: Ingresses
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+      canCreateFromYaml: true
+    - apiGroup: networking.k8s.io
+      resource: ingressclasses
+      namespaced: false
+      coreResource: true
+      svgicon: ing
+      title: Ingress 类
+      titleEn: IngressClasses
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+      canCreateFromYaml: true
+  /k8s/gateway-api:
+    - apiGroup: gateway.networking.k8s.io
+      resource: gatewayclasses
+      namespaced: false
+      coreResource: false
+      svgicon: gateway
+      title: 网关类
+      titleEn: GatewayClasses
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+      canCreateFromYaml: true
+    - apiGroup: gateway.networking.k8s.io
+      resource: gateways
+      namespaced: true
+      coreResource: false
+      svgicon: gateway
+      title: 网关
+      titleEn: Gateways
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+      canCreateFromYaml: true
+    - apiGroup: gateway.networking.k8s.io
+      resource: httproutes
+      namespaced: true
+      coreResource: false
+      svgicon: ing
+      title: HTTP 路由
+      titleEn: HTTP Routes
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+      canCreateFromYaml: true
+    - apiGroup: gateway.networking.k8s.io
+      resource: tlsroutes
+      namespaced: true
+      coreResource: false
+      svgicon: ing
+      title: TLS 路由
+      titleEn: TLS Routes
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+      canCreateFromYaml: true
+    - apiGroup: gateway.networking.k8s.io
+      resource: tcproutes
+      namespaced: true
+      coreResource: false
+      svgicon: ing
+      title: TCP 路由
+      titleEn: TCP Routes
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+      canCreateFromYaml: true
+    - apiGroup: gateway.networking.k8s.io
+      resource: udproutes
+      namespaced: true
+      coreResource: false
+      svgicon: ing
+      title: UDP 路由
+      titleEn: UDP Routes
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+      canCreateFromYaml: true
+    - apiGroup: gateway.networking.k8s.io
+      resource: grpcroutes
+      namespaced: true
+      coreResource: false
+      svgicon: ing
+      title: gRPC 路由
+      titleEn: GRPC Routes
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+      canCreateFromYaml: true
+    - apiGroup: gateway.networking.k8s.io
+      resource: referencegrants
+      namespaced: true
+      coreResource: false
+      svgicon: gateway
+      title: 跨命名空间引用授权
+      titleEn: Reference Grants
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+      canCreateFromYaml: true
+  /k8s/api/events:
+    - apiGroup: ""
+      resource: events
+      namespaced: true
+      coreResource: true
+      svgicon: menu_events
+      title: 事件
+      titleEn: Events
+      hasDetailsPage: false
+      hasEditPage: false
+      hasCreatePage: false
+      canCreateFromYaml: false
+  /k8s/scheduling:
+    - apiGroup: scheduling.k8s.io
+      resource: priorityclasses
+      namespaced: false
+      coreResource: false
+      svgicon: service
+      title: 优先级类
+      titleEn: Priority Classes
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+  /k8s/policy:
+    - apiGroup: policy
+      resource: poddisruptionbudgets
+      namespaced: true
+      coreResource: false
+      svgicon: psp
+      title: Pod 中断预算
+      titleEn: Pod Disruption Budgets
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+  /k8s/rbac.authorization.k8s.io:
+    - apiGroup: rbac.authorization.k8s.io
+      resource: roles
+      namespaced: true
+      coreResource: false
+      svgicon: role
+      title: 角色
+      titleEn: Roles
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+    - apiGroup: rbac.authorization.k8s.io
+      resource: rolebindings
+      namespaced: true
+      coreResource: false
+      svgicon: rb
+      title: 角色绑定
+      titleEn: Role Bindings
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+    - apiGroup: rbac.authorization.k8s.io
+      resource: clusterroles
+      namespaced: false
+      coreResource: false
+      svgicon: c-role
+      title: 集群角色
+      titleEn: Cluster Roles
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+    - apiGroup: rbac.authorization.k8s.io
+      resource: clusterrolebindings
+      namespaced: false
+      coreResource: false
+      svgicon: crb
+      title: 集群角色绑定
+      titleEn: Cluster Role Bindings
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+  /k8s/discovery:
+    - apiGroup: discovery.k8s.io
+      resource: endpointslices
+      namespaced: true
+      coreResource: false
+      svgicon: ep
+      title: 端点切片
+      titleEn: Endpoint Slices
+      hasDetailsPage: true
+      hasEditPage: false
+      hasCreatePage: false
+  /k8s/coordination:
+    - apiGroup: coordination.k8s.io
+      resource: leases
+      namespaced: true
+      coreResource: false
+      svgicon: service
+      title: 租约
+      titleEn: Leases
+      hasDetailsPage: true
+      hasEditPage: false
+      hasCreatePage: false
+  /k8s/apiextensions.k8s.io:
+    - apiGroup: "apiextensions.k8s.io"
+      resource: customresourcedefinitions
+      namespaced: false
+      coreResource: false
+      svgicon: crd
+      title: 定制资源定义
+      titleEn: Custom Resource Definition
+      hasDetailsPage:  false
+      hasEditPage: false
+      hasCreatePage: false
+  /k8s/admissionregistration.k8s.io:
+    - apiGroup: admissionregistration.k8s.io
+      resource: mutatingwebhookconfigurations
+      namespaced: false
+      coreResource: false
+      svgicon: service
+      title: 变更 Webhook
+      titleEn: Mutating Webhook Configurations
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+      canCreateFromYaml: true
+    - apiGroup: admissionregistration.k8s.io
+      resource: validatingwebhookconfigurations
+      namespaced: false
+      coreResource: false
+      svgicon: service
+      title: 验证 Webhook
+      titleEn: Validating Webhook Configurations
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+      canCreateFromYaml: true
+    - apiGroup: admissionregistration.k8s.io
+      resource: validatingadmissionpolicies
+      namespaced: false
+      coreResource: false
+      svgicon: service
+      title: 验证准入策略
+      titleEn: Validating Admission Policies
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+      canCreateFromYaml: true
+    - apiGroup: admissionregistration.k8s.io
+      resource: validatingadmissionpolicybindings
+      namespaced: false
+      coreResource: false
+      svgicon: service
+      title: 验证准入策略绑定
+      titleEn: Validating Admission Policy Bindings
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+      canCreateFromYaml: true
+  /k8s/resource.k8s.io:
+    - apiGroup: resource.k8s.io
+      resource: resourceclaims
+      namespaced: true
+      coreResource: false
+      svgicon: service
+      title: 资源声明
+      titleEn: Resource Claims
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+      canCreateFromYaml: true
+    - apiGroup: resource.k8s.io
+      resource: resourceclaimtemplates
+      namespaced: true
+      coreResource: false
+      svgicon: service
+      title: 资源声明模板
+      titleEn: Resource Claim Templates
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+      canCreateFromYaml: true
+    - apiGroup: resource.k8s.io
+      resource: resourceslices
+      namespaced: false
+      coreResource: false
+      svgicon: service
+      title: 资源切片
+      titleEn: Resource Slices
+      hasDetailsPage: true
+      hasEditPage: false
+      hasCreatePage: false
+    - apiGroup: resource.k8s.io
+      resource: podschedulingreadiness
+      namespaced: true
+      coreResource: false
+      svgicon: service
+      title: Pod 调度就绪
+      titleEn: Pod Scheduling Readiness
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+      canCreateFromYaml: true
+  /k8s/flowcontrol.apiserver.k8s.io:
+    - apiGroup: flowcontrol.apiserver.k8s.io
+      resource: flowschemas
+      namespaced: false
+      coreResource: false
+      svgicon: service
+      title: 流量模式
+      titleEn: Flow Schemas
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+      canCreateFromYaml: true
+    - apiGroup: flowcontrol.apiserver.k8s.io
+      resource: prioritylevelconfigurations
+      namespaced: false
+      coreResource: false
+      svgicon: service
+      title: 优先级级别
+      titleEn: Priority Level Configurations
+      hasDetailsPage: true
+      hasEditPage: true
+      hasCreatePage: true
+      canCreateFromYaml: true

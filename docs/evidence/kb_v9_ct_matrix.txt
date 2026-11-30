@@ -1,0 +1,10 @@
+ORIG(19080)  真无 CT              role               -> 415 {"type":"about:blank","title":"Unsupported Media Type","status":415,"detail":"Content-Type 'application/octet-stream' is not supported.","instance":"/
+ORIG(19080)  空 CT               role               -> 415 {"type":"about:blank","title":"Unsupported Media Type","status":415,"detail":"Content-Type 'application/octet-stream' is not supported.","instance":"/
+ORIG(19080)  form-urlencoded    role               -> 415 {"type":"about:blank","title":"Unsupported Media Type","status":415,"detail":"Content-Type 'application/x-www-form-urlencoded;charset=UTF-8' is not su
+ORIG(19080)  text/plain         role               -> 415 {"type":"about:blank","title":"Unsupported Media Type","status":415,"detail":"Content-Type 'text/plain;charset=UTF-8' is not supported.","instance":"/
+ORIG(19080)  application/json   role               -> 400 {"type":"about:blank","title":"Bad Request","status":400,"detail":"Invalid request content.","instance":"/api/auth.kuboard.cn/v4/role"}
+MINE(19090)  真无 CT              role               -> 415 {"type":"about:blank","title":"Unsupported Media Type","status":415,"detail":"Content-Type 'application/octet-stream' is not supported.","instance":"/
+MINE(19090)  空 CT               role               -> 415 {"type":"about:blank","title":"Unsupported Media Type","status":415,"detail":"Content-Type 'application/octet-stream' is not supported.","instance":"/
+MINE(19090)  form-urlencoded    role               -> 415 {"type":"about:blank","title":"Unsupported Media Type","status":415,"detail":"Content-Type 'application/x-www-form-urlencoded;charset=UTF-8' is not su
+MINE(19090)  text/plain         role               -> 415 {"type":"about:blank","title":"Unsupported Media Type","status":415,"detail":"Content-Type 'text/plain;charset=UTF-8' is not supported.","instance":"/
+MINE(19090)  application/json   role               -> 400 {"type":"about:blank","title":"Bad Request","status":400,"detail":"Invalid request content.","instance":"/api/auth.kuboard.cn/v4/role"}

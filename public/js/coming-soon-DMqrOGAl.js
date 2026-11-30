@@ -1,0 +1,1 @@
+import{Dn as e,Kn as t,Or as n,yn as r}from"../jse/index-index-Bvv_1kz-.js";import{t as i}from"./fallback-gutQJEOd.js";var a=e({__name:`coming-soon`,setup(e){return(e,a)=>(t(),r(n(i),{status:`coming-soon`}))}});export{a as default};

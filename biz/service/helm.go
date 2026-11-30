@@ -1733,8 +1733,18 @@ var (
 func (s *Services) helmStartHeartbeat(session *helmSession, actionName string, timeoutSec int) func() {
 	start := time.Now()
 	stop := make(chan struct{})
+	// 间隔在**调用方**线程取一次再进 goroutine。
+	//
+	// 为什么：helmHeartbeatInterval 是测试可调的包级旋钮，若留到 goroutine 里再读，
+	// 「测试改值」与「goroutine 读值」之间没有 happens-before 边 ⇒ go test -race 直接
+	// 报 DATA RACE（实测：TestHelmHeartbeatEventFields 改间隔时，被上一个用例
+	// TestHelmRunInstallUploadPath 启动的心跳 goroutine 读到同一地址）。
+	//
+	// 语义不变：ticker 一旦建成，间隔就固定了，这两次读取的差别只在『建表前那一刻』
+	// 取到的是调用时刻的值还是 goroutine 首次调度的值——后者更不确定。
+	interval := helmHeartbeatInterval
 	go func() {
-		t := time.NewTicker(helmHeartbeatInterval)
+		t := time.NewTicker(interval)
 		defer t.Stop()
 		for {
 			select {
@@ -1764,8 +1774,10 @@ func (s *Services) helmStartHeartbeat(session *helmSession, actionName string, t
 // poll 由调用方注入（生产传 helmPollResourceStatus 的闭包）。返回停止函数。
 func (s *Services) helmStartResourceMonitor(session *helmSession, actionName string, poll func() []helmResourceStatusOut) func() {
 	stop := make(chan struct{})
+	// 同 helmStartHeartbeat：间隔在调用方线程取一次，避免与测试改值构成 data race。
+	interval := helmResourcePollInterval
 	go func() {
-		t := time.NewTicker(helmResourcePollInterval)
+		t := time.NewTicker(interval)
 		defer t.Stop()
 		for {
 			select {

@@ -1,0 +1,84 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '要发布的 tag（如 v0.1.0）'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Resolve version
+        id: version
+        run: |
+          raw_tag="${{ inputs.tag }}"
+          [ -z "$raw_tag" ] && raw_tag="${GITHUB_REF_NAME}"
+          [ "${raw_tag:0:1}" = "v" ] || raw_tag="v${raw_tag}"
+          echo "tag=${raw_tag}" >> "$GITHUB_OUTPUT"
+          echo "version=${raw_tag#v}" >> "$GITHUB_OUTPUT"
+
+      # 版本号唯一真相源是 tag：它必须与兜底常量、CHANGELOG 对齐
+      - name: Verify version consistency
+        env:
+          EXPECT_VERSION: ${{ steps.version.outputs.tag }}
+        run: ./scripts/check-version-consistency.sh
+
+      - name: Verify CHANGELOG is in sync with tags
+        run: ./scripts/gen-changelog.sh --check
+
+      - name: Build binaries
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          for target in linux/amd64 linux/arm64 darwin/arm64; do
+            os="${target%/*}"; arch="${target#*/}"
+            GOOS="$os" GOARCH="$arch" CGO_ENABLED=0 \
+              go build -trimpath -tags timetzdata \
+              -ldflags "-s -w -X github.com/yi-nology/kubuddy-service/pkg/version.version=${{ steps.version.outputs.tag }}" \
+              -o "dist/kubuddy-${os}-${arch}" .
+          done
+          ( cd dist && shasum -a 256 ./* > kubuddy-checksums.txt )
+
+      - name: Upload binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: kubuddy-binaries
+          path: dist/
+          retention-days: 30
+
+      - name: Generate release notes
+        run: ./scripts/release-notes.sh ${{ steps.version.outputs.tag }}
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: KuBuddy Server ${{ steps.version.outputs.tag }}
+          body_path: release-notes.md
+          files: |
+            dist/kubuddy-*
+            dist/kubuddy-checksums.txt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

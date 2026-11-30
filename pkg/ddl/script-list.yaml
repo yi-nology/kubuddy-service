@@ -33,3 +33,4 @@ upgrade:
   - upgrade/v4.3.2.0/kb_cluster_sync_data_add_request.sql
   - upgrade/v4.3.3.0/kb_backup_record.sql
   - upgrade/v4.3.3.0/kb_u_user.sql
+  - upgrade/v4.3.3.0/kb_system_config_branding.sql

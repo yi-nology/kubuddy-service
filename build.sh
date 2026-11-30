@@ -1,5 +1,5 @@
 #!/bin/bash
-RUN_NAME=kuboard
+RUN_NAME=kubuddy
 mkdir -p output/bin
 cp script/* output 2>/dev/null
 chmod +x output/bootstrap.sh

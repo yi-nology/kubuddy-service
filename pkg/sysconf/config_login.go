@@ -159,7 +159,7 @@ type ConfigBranding struct {
 // DefaultBranding 返回原实现的默认品牌配置。
 func DefaultBranding() *ConfigBranding {
 	return &ConfigBranding{
-		Title:         "Kuboard",
+		Title:         "KuBuddy",
 		ProductName:   "Kubernetes 多集群管理",
 		Foot:          "https://kuboard.cn",
 		TerminalTheme: DefaultTerminalTheme(),

@@ -282,7 +282,7 @@ const (
 // ConfigBranding：产品名 / 站点地址 / favicon。
 // favicon 是一段 45KB 的 base64 PNG，单独拆出来避免超长行。
 const (
-	defaultConfigBrandingHead = `{"title":"Kuboard","productName":"Kubernetes 多集群管理","foot":"https://kuboard.cn","favicon":"` +
+	defaultConfigBrandingHead = `{"title":"KuBuddy","productName":"Kubernetes 多集群管理","foot":"https://kuboard.cn","favicon":"` +
 		`data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAAFoCAYAAAB65WHVAAAAAXNSR0IArs4c6QAAAAlwSFlzAAALEwAACxMBAJqcGAAAAVlpVF` +
 		`h0WE1MOmNvbS5hZG9iZS54bXAAAAAAADx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IlhNUCBDb3JlIDUuNC4wIj4KICAgPH` +
 		`JkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICAgICAgPHJkZjpEZXNjcmlwdGlvbiByZG` +

@@ -141,7 +141,7 @@ func (s *Services) mfaGetEnroll(ctx context.Context, c *app.RequestContext, req 
 
 	out := orderedmap.New().
 		Put("secret", secret).
-		Put("otpauthUri", mfaGenerateOtpauthUri(derefStr(user.Username), secret, "Kuboard"))
+		Put("otpauthUri", mfaGenerateOtpauthUri(derefStr(user.Username), secret, "KuBuddy"))
 	if policy.MfaRecoveryCodesEnabled {
 		codes := mfaGenerateRecoveryCodes()
 		out.Put("recoveryCodes", codes).
@@ -205,7 +205,7 @@ func (s *Services) mfaPostEnroll(ctx context.Context, c *app.RequestContext, req
 	}
 	out := orderedmap.New().
 		Put("secret", secret).
-		Put("otpauthUri", mfaGenerateOtpauthUri(derefStr(user.Username), secret, "Kuboard"))
+		Put("otpauthUri", mfaGenerateOtpauthUri(derefStr(user.Username), secret, "KuBuddy"))
 	if policy.MfaRecoveryCodesEnabled {
 		codes := mfaGenerateRecoveryCodes()
 		updates["mfa_recovery_codes"] = mfaHashRecoveryCodes(codes)

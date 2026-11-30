@@ -48,7 +48,7 @@ done
 #  起 TProtocol 全面 context 化，与本仓生成物 API 形状对不上 ⇒ 只能钉死 v0.13.0。
 # 改用 slim 后 apache/thrift 整个依赖面可删，版本天花板消失。
 hz new -f -I idl --idl idl/kubuddy.thrift --service kubuddy \
-  --module github.com/kuboard/kubuddy \
+  --module github.com/yi-nology/kubuddy-service \
   --model_dir model --handler_dir biz/handler --router_dir router \
   --out_dir . --thriftgo 'template=slim'
 
@@ -88,7 +88,7 @@ echo "==> 3.8/4 统一导入分组（与 .golangci.yml 的 goimports 同口径�
 # gofmt 不分组；goimports -local 才会把本仓包单独分组。若流水线只跑 gofmt，
 # 产物与仓内树会在 import 块上不一致 ⇒ 「重跑流水线」无法复现提交物。
 if command -v goimports >/dev/null 2>&1; then
-  goimports -local github.com/kuboard/kubuddy -w router.go router/kubuddy biz/handler model/kubuddy
+  goimports -local github.com/yi-nology/kubuddy-service -w router.go router/kubuddy biz/handler model/kubuddy
 else
   echo "  (未找到 goimports，跳过；装：go install golang.org/x/tools/cmd/goimports@latest)"
 fi

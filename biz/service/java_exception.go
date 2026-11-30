@@ -6,7 +6,7 @@ import (
 	"net"
 	"net/url"
 
-	"github.com/kuboard/kubuddy/pkg/cluster"
+	"github.com/yi-nology/kubuddy-service/pkg/cluster"
 )
 
 // javaExceptionSimpleName 把 Go 传输层错误映射成原版（Spring WebClient）抛出的

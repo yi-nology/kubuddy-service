@@ -4,8 +4,8 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"gorm.io/gorm"
 
-	"github.com/kuboard/kubuddy/pkg/auth"
-	"github.com/kuboard/kubuddy/pkg/authz"
+	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/yi-nology/kubuddy-service/pkg/authz"
 )
 
 // apiRBACGate 对齐原版 KuboardAuthorizationManagerUrl.checkAuthority 在

@@ -40,8 +40,8 @@ import (
 
 	"github.com/oekit/logx"
 
-	"github.com/kuboard/kubuddy/pkg/cluster"
-	"github.com/kuboard/kubuddy/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/cluster"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
 const healthCheckInterval = 30 * time.Second

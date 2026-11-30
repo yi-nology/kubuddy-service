@@ -24,7 +24,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/kuboard/kubuddy/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
 // SystemConfigMeta 描述一条系统配置的「身份」（uid / 名称 / 生效目标）。

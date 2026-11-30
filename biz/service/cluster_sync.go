@@ -20,10 +20,10 @@ import (
 	"github.com/oekit/concurrency/async"
 	"github.com/oekit/concurrency/retry"
 
-	"github.com/kuboard/kubuddy/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
 
-	"github.com/kuboard/kubuddy/pkg/cluster"
-	"github.com/kuboard/kubuddy/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/cluster"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
 // 集群缓存全量同步 —— 对齐原版 cn.kuboard.cluster.task.SyncTaskFullSyncResource。

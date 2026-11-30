@@ -20,8 +20,8 @@ import (
 
 	"github.com/oekit/logx"
 
-	"github.com/kuboard/kubuddy/pkg/db"
-	"github.com/kuboard/kubuddy/pkg/orderedmap"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
 )
 
 // planRecoveryStuckThreshold 对齐原 STUCK_THRESHOLD = 10 分钟。

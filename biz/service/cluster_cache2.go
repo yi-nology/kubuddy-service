@@ -16,11 +16,11 @@ import (
 	"github.com/oekit/pkg/mathx"
 	"github.com/oekit/pkg/pathx"
 
-	"github.com/kuboard/kubuddy/model/kubuddy/model"
-	"github.com/kuboard/kubuddy/pkg/cluster"
-	"github.com/kuboard/kubuddy/pkg/db"
-	"github.com/kuboard/kubuddy/pkg/orderedmap"
-	"github.com/kuboard/kubuddy/pkg/response"
+	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/pkg/cluster"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/yi-nology/kubuddy-service/pkg/response"
 )
 
 // ClusterCacheController 的 11 条路由（selectCluster / selectNamespace /

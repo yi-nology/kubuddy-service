@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"strconv"
 
-	"github.com/kuboard/kubuddy/pkg/auth"
+	"github.com/yi-nology/kubuddy-service/pkg/auth"
 )
 
 // parseToken 优先按 JWT 解析，失败回退 API Key。

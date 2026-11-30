@@ -21,11 +21,11 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"golang.org/x/crypto/bcrypt"
 
-	"github.com/kuboard/kubuddy/model/kubuddy/model"
-	"github.com/kuboard/kubuddy/pkg/auth"
-	"github.com/kuboard/kubuddy/pkg/config"
-	"github.com/kuboard/kubuddy/pkg/db"
-	"github.com/kuboard/kubuddy/pkg/sysconf"
+	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/yi-nology/kubuddy-service/pkg/config"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
 )
 
 // loginTestEnvelope 解出响应的 code/message/content-type。

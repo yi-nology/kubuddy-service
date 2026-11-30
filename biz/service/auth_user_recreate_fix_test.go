@@ -18,10 +18,10 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/kuboard/kubuddy/model/kubuddy/model"
-	"github.com/kuboard/kubuddy/pkg/auth"
-	"github.com/kuboard/kubuddy/pkg/db"
-	"github.com/kuboard/kubuddy/pkg/sysconf"
+	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
 )
 
 // softDeleteUserByUid 走真实删除路径软删一个用户并断言 200。

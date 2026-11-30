@@ -16,7 +16,7 @@ import (
 
 	sqlitedrv "github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/kuboard/kubuddy/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
 // newAuthorityTestDB 每个用例一份独立内存库（sqlite shared-cache ⇒ 名字必须唯一）。

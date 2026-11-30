@@ -19,10 +19,10 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/kuboard/kubuddy/pkg/auth"
-	"github.com/kuboard/kubuddy/pkg/db"
-	"github.com/kuboard/kubuddy/pkg/mcp"
-	"github.com/kuboard/kubuddy/pkg/orderedmap"
+	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/mcp"
+	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
 )
 
 // MCP plan 审批流工具（对应原版 cn.kuboard.mcp.tool.PlanToolset）。

@@ -30,7 +30,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/kuboard/kubuddy/pkg/sysconf"
+	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
 )
 
 type mcpUserWindow struct {

@@ -13,10 +13,10 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/kuboard/kubuddy/pkg/auth"
-	"github.com/kuboard/kubuddy/pkg/authz"
-	"github.com/kuboard/kubuddy/pkg/db"
-	"github.com/kuboard/kubuddy/pkg/orderedmap"
+	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/yi-nology/kubuddy-service/pkg/authz"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
 )
 
 // MCP K8s 资源 / 事件 / 指标 / Prometheus 类工具实现。

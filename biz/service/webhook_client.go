@@ -43,8 +43,8 @@ import (
 	"github.com/oekit/pkg/timex"
 	"github.com/oekit/pkg/webhook"
 
-	"github.com/kuboard/kubuddy/pkg/db"
-	"github.com/kuboard/kubuddy/pkg/orderedmap"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
 )
 
 // webhook 协议信封（KuboardWebhookResponse<T>）。

@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kuboard/kubuddy/model/kubuddy/model"
-	"github.com/kuboard/kubuddy/pkg/auth"
-	"github.com/kuboard/kubuddy/pkg/db"
+	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
 // mfaFixCtx 带已认证用户的请求上下文。

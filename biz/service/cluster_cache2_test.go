@@ -5,7 +5,7 @@ import (
 	"net/url"
 	"testing"
 
-	"github.com/kuboard/kubuddy/pkg/cluster"
+	"github.com/yi-nology/kubuddy-service/pkg/cluster"
 )
 
 // TestApiIOFailureMessageUnified（ISSUE-014）钉住消息两形态：

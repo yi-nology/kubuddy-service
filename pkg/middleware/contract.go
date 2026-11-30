@@ -25,11 +25,11 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"gorm.io/gorm"
 
-	"github.com/kuboard/kubuddy/pkg/auth"
-	"github.com/kuboard/kubuddy/pkg/authz"
-	"github.com/kuboard/kubuddy/pkg/response"
-	"github.com/kuboard/kubuddy/pkg/routemeta"
-	"github.com/kuboard/kubuddy/pkg/static"
+	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/yi-nology/kubuddy-service/pkg/authz"
+	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/yi-nology/kubuddy-service/pkg/routemeta"
+	"github.com/yi-nology/kubuddy-service/pkg/static"
 )
 
 const (

@@ -17,9 +17,9 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
-	"github.com/kuboard/kubuddy/pkg/cluster"
-	"github.com/kuboard/kubuddy/pkg/config"
-	"github.com/kuboard/kubuddy/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/cluster"
+	"github.com/yi-nology/kubuddy-service/pkg/config"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
 // testRedis 返回可用的测试 Redis；不可达则跳过。

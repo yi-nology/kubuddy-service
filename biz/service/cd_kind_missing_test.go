@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kuboard/kubuddy/pkg/config"
-	"github.com/kuboard/kubuddy/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/config"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
 // kind 形态三分（ISSUE-045 留档「kind 空串形态未读到决定性证据」的收口）：

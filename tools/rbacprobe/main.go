@@ -8,7 +8,7 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
-	"github.com/kuboard/kubuddy/pkg/authz"
+	"github.com/yi-nology/kubuddy-service/pkg/authz"
 )
 
 func main() {

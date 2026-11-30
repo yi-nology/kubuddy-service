@@ -10,9 +10,9 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/kuboard/kubuddy/pkg/auth"
-	"github.com/kuboard/kubuddy/pkg/db"
-	"github.com/kuboard/kubuddy/pkg/response"
+	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/response"
 )
 
 // init 注册待办与备份提醒相关路由。

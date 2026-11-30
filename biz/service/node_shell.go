@@ -41,11 +41,11 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/kuboard/kubuddy/model/kubuddy/model"
-	"github.com/kuboard/kubuddy/pkg/cluster"
-	"github.com/kuboard/kubuddy/pkg/db"
-	"github.com/kuboard/kubuddy/pkg/orderedmap"
-	"github.com/kuboard/kubuddy/pkg/response"
+	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/pkg/cluster"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/yi-nology/kubuddy-service/pkg/response"
 )
 
 func init() {

@@ -5,8 +5,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kuboard/kubuddy/pkg/auth"
-	"github.com/kuboard/kubuddy/pkg/response"
+	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/yi-nology/kubuddy-service/pkg/response"
 )
 
 // Kb-Auth-Time 的签名与入站校验（ISSUE-047）。

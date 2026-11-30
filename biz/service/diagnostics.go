@@ -17,12 +17,13 @@ import (
 
 	"github.com/oekit/pkg/encoding"
 
-	"github.com/kuboard/kubuddy/pkg/auth"
-	"github.com/kuboard/kubuddy/pkg/config"
-	"github.com/kuboard/kubuddy/pkg/db"
-	"github.com/kuboard/kubuddy/pkg/orderedmap"
-	"github.com/kuboard/kubuddy/pkg/resources"
-	"github.com/kuboard/kubuddy/pkg/response"
+	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/yi-nology/kubuddy-service/pkg/config"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/yi-nology/kubuddy-service/pkg/resources"
+	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/yi-nology/kubuddy-service/pkg/version"
 )
 
 // init 注册健康诊断与反向代理探测路由。
@@ -154,7 +155,12 @@ type diagnosticsDatabaseOut struct {
 
 // diagnosticsPlatformOut 是 KuboardDiagnosticsPlatform。
 type diagnosticsPlatformOut struct {
-	Version              string                  `json:"version"`
+	// Version 是**上游基线版本**（Kuboard v4.3.3.0）—— 与原版逐字一致，
+	// 差分门禁照常比对，是「与原版对齐」的证据之一。
+	Version string `json:"version"`
+	// ProductVersion 是**本产品版本**（KuBuddy）—— 原版没有此字段 ⇒
+	// 差分台按「存在性豁免」处理（见 tools/diff_probe.py）。
+	ProductVersion       string                  `json:"productVersion,omitempty"`
 	StartedAt            string                  `json:"startedAt"`
 	UptimeSeconds        int64                   `json:"uptimeSeconds"`
 	CacheProvider        string                  `json:"cacheProvider"`
@@ -356,7 +362,10 @@ func (s *Services) buildDiagnosticsPlatform() *diagnosticsPlatformOut {
 	runtime.ReadMemStats(&mem)
 
 	platform := &diagnosticsPlatformOut{
-		Version:           Version,
+		// version 字段保持上游基线（对打契约，不改）
+		Version: Version,
+		// 本产品版本单独一个字段（原版无此字段 ⇒ 存在性豁免）
+		ProductVersion:    version.Version(),
 		StartedAt:         response.FormatTime(processStartedAt),
 		UptimeSeconds:     int64(now.Sub(processStartedAt).Seconds()),
 		CacheProvider:     s.Cfg.CacheProvider,

@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kuboard/kubuddy/pkg/response"
+	"github.com/yi-nology/kubuddy-service/pkg/response"
 )
 
 // TestClusterFormatTimeKeepsWallClock 钉住 clusterFormatTime 只改时区标签、不改摆钟。

@@ -15,10 +15,11 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/kuboard/kubuddy/pkg/auth"
-	"github.com/kuboard/kubuddy/pkg/config"
-	"github.com/kuboard/kubuddy/pkg/leader"
-	"github.com/kuboard/kubuddy/pkg/sysconf"
+	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/yi-nology/kubuddy-service/pkg/config"
+	"github.com/yi-nology/kubuddy-service/pkg/leader"
+	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/yi-nology/kubuddy-service/pkg/version"
 )
 
 // Services 汇总全部业务服务。
@@ -119,5 +120,16 @@ func (s *Services) isLeader() bool {
 	return s.Leader.IsLeader()
 }
 
-// Version 与原 application.yaml 的 banner.version 保持一致。
-const Version = "v4.3.3.0"
+// Version 是**被复刻的上游版本基线**（Kuboard v4.3.3.0）。
+//
+// ⚠️ 这是**接口契约常量**，不是本产品版本：
+//
+//	· 备份导出的 metadata.kuboardVersion 记的是「产出这份快照的上游基线」，
+//	  与原版逐字一致 ⇒ 差分门禁不报差异；
+//	· 本产品发版**不改**它。
+//
+// 本产品的版本号见 ProductVersion（与 pkg/version 是同一真相源）。
+const Version = version.UpstreamVersion
+
+// ProductVersion 是本产品（KuBuddy）的版本号，由构建期 ldflags 注入。
+const ProductVersion = version.DefaultVersion

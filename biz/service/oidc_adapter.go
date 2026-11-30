@@ -22,7 +22,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/kuboard/kubuddy/pkg/sysconf"
+	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
 )
 
 // oidcIdpFlavor 对齐原版枚举 IdpFlavor（provider/IdpFlavor.java，11 值）。

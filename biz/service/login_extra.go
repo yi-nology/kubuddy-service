@@ -34,12 +34,12 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"gorm.io/gorm"
 
-	"github.com/kuboard/kubuddy/model/kubuddy/model"
-	"github.com/kuboard/kubuddy/pkg/auth"
-	"github.com/kuboard/kubuddy/pkg/db"
-	"github.com/kuboard/kubuddy/pkg/problem"
-	"github.com/kuboard/kubuddy/pkg/response"
-	"github.com/kuboard/kubuddy/pkg/sysconf"
+	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
 )
 
 // init 注册 LoginController 的 4 条路由。

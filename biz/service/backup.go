@@ -16,10 +16,10 @@ import (
 
 	"slices"
 
-	"github.com/kuboard/kubuddy/pkg/db"
-	"github.com/kuboard/kubuddy/pkg/orderedmap"
-	"github.com/kuboard/kubuddy/pkg/response"
-	"github.com/kuboard/kubuddy/pkg/sysconf"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
 )
 
 // init 注册配置导出 / 导入路由。

@@ -17,13 +17,13 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"gorm.io/gorm"
 
-	"github.com/kuboard/kubuddy/pkg/auth"
-	"github.com/kuboard/kubuddy/pkg/db"
-	"github.com/kuboard/kubuddy/pkg/middleware"
-	"github.com/kuboard/kubuddy/pkg/orderedmap"
-	"github.com/kuboard/kubuddy/pkg/resources"
-	"github.com/kuboard/kubuddy/pkg/response"
-	"github.com/kuboard/kubuddy/pkg/sysconf"
+	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/middleware"
+	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/yi-nology/kubuddy-service/pkg/resources"
+	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
 )
 
 // init 注册菜单与个人资料相关路由。

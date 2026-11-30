@@ -14,7 +14,7 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
-	"github.com/kuboard/kubuddy/pkg/config"
+	"github.com/yi-nology/kubuddy-service/pkg/config"
 )
 
 // New 打开数据库连接。

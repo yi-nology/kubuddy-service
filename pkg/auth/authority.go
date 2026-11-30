@@ -26,7 +26,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/kuboard/kubuddy/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
 // ErrStaleLogin 对齐原 AccessDeniedException("[StaleLogin] …")。

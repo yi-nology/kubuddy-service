@@ -8,8 +8,8 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	handler "github.com/kuboard/kubuddy/biz/handler"
-	"github.com/kuboard/kubuddy/biz/service"
+	handler "github.com/yi-nology/kubuddy-service/biz/handler"
+	"github.com/yi-nology/kubuddy-service/biz/service"
 )
 
 // customizeRegister registers customize routers.

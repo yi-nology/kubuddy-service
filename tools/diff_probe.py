@@ -120,7 +120,12 @@ PATH_EXEMPT_RE = [re.compile(r"^\.data\.secret$"),
 # 存在性也豁免的字段：值在 ENV_FIELDS 里（不参与比对），但**在不在**也随运行态翻转。
 # incrementalSyncStatus：原版的同步任务状态在 processing / null 之间周期翻转，
 # 且落在哪一条 syncTask 上不固定 ⇒ 逐下标比对必然偶发假红（ISSUE-076）。
-PRESENCE_EXEMPT_KEYS = {"incrementalSyncStatus"}
+PRESENCE_EXEMPT_KEYS = {"incrementalSyncStatus",
+                          # productVersion：KuBuddy 本产品版本（KuBuddy v0.1.0）——
+                          # **原版没有这个字段**（原版只有 platform.version = 上游基线
+                          # v4.3.3.0，那个字段仍照常比对 ⇒ 对打能力零损失）。
+                          # 这里豁免的是「单侧多出的键」这一存在性差异，值不比。
+                          "productVersion"}
 
 _TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$")
 

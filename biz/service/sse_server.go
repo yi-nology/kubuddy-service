@@ -32,7 +32,7 @@ import (
 	"github.com/gorilla/websocket"
 	"github.com/oekit/logx"
 
-	"github.com/kuboard/kubuddy/pkg/auth"
+	"github.com/yi-nology/kubuddy-service/pkg/auth"
 )
 
 const (

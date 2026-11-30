@@ -14,7 +14,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/kuboard/kubuddy/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
 // ResolveAccessKey 按 `<AK>.<SK>` 解析 API Key；命中返回用户。

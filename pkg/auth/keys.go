@@ -13,8 +13,8 @@ import (
 
 	"github.com/oekit/kitx/uidgen"
 
-	"github.com/kuboard/kubuddy/pkg/db"
-	"github.com/kuboard/kubuddy/pkg/sysconf"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
 )
 
 // 弱密钥自愈阈值（对齐原 KeyRotationService 常量）。

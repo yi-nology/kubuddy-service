@@ -14,7 +14,7 @@ package service
 import (
 	"github.com/oekit/logx"
 
-	"github.com/kuboard/kubuddy/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
 // planSseTopicKind 对齐原版 ChangePlanSseNotifier.TOPIC_KIND = "change-plan"。

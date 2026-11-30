@@ -6,7 +6,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/kuboard/kubuddy/pkg/sysconf"
+	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
 )
 
 // McpGuard 对齐原版 McpAuthenticationFilter.doFilterInternal 的**前两个分支**

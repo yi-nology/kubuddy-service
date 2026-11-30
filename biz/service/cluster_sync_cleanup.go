@@ -9,7 +9,7 @@ import (
 	"github.com/oekit/concurrency/async"
 	"github.com/oekit/timertask/local"
 
-	"github.com/kuboard/kubuddy/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
 // syncDeletedCleanupRetentionDays 对齐原 kuboard.sync.deleted-data-ttl-days 默认 30 天。

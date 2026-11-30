@@ -25,7 +25,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kuboard/kubuddy/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
 // KubeConfig 对应原 cn.kuboard.cluster.model.KubeConfig。

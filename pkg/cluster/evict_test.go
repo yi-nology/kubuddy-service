@@ -8,7 +8,7 @@ package cluster
 import (
 	"testing"
 
-	"github.com/kuboard/kubuddy/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
 // cachedKeys 返回当前缓存的全部指纹（测试专用，不导出到生产面）。

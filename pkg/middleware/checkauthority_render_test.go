@@ -6,7 +6,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/kuboard/kubuddy/pkg/auth"
+	"github.com/yi-nology/kubuddy-service/pkg/auth"
 )
 
 // CheckAuthority 拒绝的两族渲染（ISSUE-050 收口）：

@@ -16,7 +16,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kuboard/kubuddy/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
 // TestMcpEvictApiVersionFromGate 钉住门三态 → eviction body/URL/summary。

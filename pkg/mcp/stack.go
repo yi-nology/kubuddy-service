@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"strconv"
 
-	"github.com/kuboard/kubuddy/pkg/orderedmap"
+	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
 )
 
 // springStackJSON 是原版 Spring 白标错误体的 stackTrace 数组

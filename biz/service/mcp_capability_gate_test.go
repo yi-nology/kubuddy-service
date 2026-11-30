@@ -14,8 +14,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kuboard/kubuddy/pkg/mcp"
-	"github.com/kuboard/kubuddy/pkg/sysconf"
+	"github.com/yi-nology/kubuddy-service/pkg/mcp"
+	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
 )
 
 // setGateResolve 注入门的 resolve 接缝并在子测试结束还原。

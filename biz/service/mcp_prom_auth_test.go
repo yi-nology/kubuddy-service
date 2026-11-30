@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kuboard/kubuddy/pkg/authz"
-	"github.com/kuboard/kubuddy/pkg/sysconf"
+	"github.com/yi-nology/kubuddy-service/pkg/authz"
+	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
 )
 
 // ---------- PromQL 解析器（PromqlResourceParser 移植） ----------

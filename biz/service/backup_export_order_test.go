@@ -18,9 +18,9 @@ import (
 	"github.com/oekit/gormx/sqlitedrv"
 	"gorm.io/gorm"
 
-	"github.com/kuboard/kubuddy/model/kubuddy/model"
-	"github.com/kuboard/kubuddy/pkg/db"
-	"github.com/kuboard/kubuddy/pkg/response"
+	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/response"
 )
 
 func newExportTestDB(t *testing.T, models ...any) *gorm.DB {

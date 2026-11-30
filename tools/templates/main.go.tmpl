@@ -21,13 +21,13 @@ import (
 	"github.com/oekit/hertz"
 	"github.com/oekit/logx"
 
-	"github.com/kuboard/kubuddy/biz/service"
-	"github.com/kuboard/kubuddy/pkg/auth"
-	"github.com/kuboard/kubuddy/pkg/config"
-	"github.com/kuboard/kubuddy/pkg/db"
-	"github.com/kuboard/kubuddy/pkg/ddl"
-	"github.com/kuboard/kubuddy/pkg/middleware"
-	"github.com/kuboard/kubuddy/pkg/static"
+	"github.com/yi-nology/kubuddy-service/biz/service"
+	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/yi-nology/kubuddy-service/pkg/config"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/ddl"
+	"github.com/yi-nology/kubuddy-service/pkg/middleware"
+	"github.com/yi-nology/kubuddy-service/pkg/static"
 )
 
 var (

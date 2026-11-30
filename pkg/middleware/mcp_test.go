@@ -7,7 +7,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/kuboard/kubuddy/pkg/sysconf"
+	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
 )
 
 // TestMcpGuard 钉住 MCP 总开关与请求体上限（2026-11-21 高危修复）。

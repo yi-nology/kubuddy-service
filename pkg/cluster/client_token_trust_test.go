@@ -23,7 +23,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kuboard/kubuddy/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
 // newSelfSignedTLSServer 起一个自签证书的假 apiserver，/version 返回最小 JSON。

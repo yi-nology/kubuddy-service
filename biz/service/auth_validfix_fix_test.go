@@ -29,8 +29,8 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/kuboard/kubuddy/model/kubuddy/model"
-	"github.com/kuboard/kubuddy/pkg/db"
+	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
 // ---------- 实测 ground truth 常量（JDK27 对原版编译产物跑 toGenericString） ----------

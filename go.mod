@@ -1,4 +1,4 @@
-module github.com/kuboard/kubuddy
+module github.com/yi-nology/kubuddy-service
 
 go 1.27.4
 

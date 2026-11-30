@@ -16,7 +16,7 @@ import (
 
 	"github.com/oekit/logx"
 
-	"github.com/kuboard/kubuddy/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
 // backupApplyUsers 对齐 applyUsers：按 (username, source) 自然键 upsert。

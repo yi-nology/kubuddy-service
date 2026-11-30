@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kuboard/kubuddy/pkg/cluster"
+	"github.com/yi-nology/kubuddy-service/pkg/cluster"
 )
 
 // TestK8sProxyWriteFailureBody 钉住 ISSUE-091 的判据：

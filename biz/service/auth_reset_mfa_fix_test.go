@@ -18,8 +18,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kuboard/kubuddy/model/kubuddy/model"
-	"github.com/kuboard/kubuddy/pkg/db"
+	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
 // resetMfaGeneric 是 resetMfa 端点的 toGenericString。

@@ -3,8 +3,8 @@ package service
 import (
 	"time"
 
-	"github.com/kuboard/kubuddy/pkg/mcp"
-	"github.com/kuboard/kubuddy/pkg/orderedmap"
+	"github.com/yi-nology/kubuddy-service/pkg/mcp"
+	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
 )
 
 // MCP 结果信封 —— 对齐原版 cn.kuboard.mcp.result.KuboardMcpResult。

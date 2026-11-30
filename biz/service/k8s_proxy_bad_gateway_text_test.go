@@ -26,9 +26,9 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/kuboard/kubuddy/model/kubuddy/model"
-	"github.com/kuboard/kubuddy/pkg/config"
-	"github.com/kuboard/kubuddy/pkg/db"
+	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/pkg/config"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
 // TestK8sProxyBadGatewayTextMatchesOriginal 钉代理 502 的 message 与 Content-Type。

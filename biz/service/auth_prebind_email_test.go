@@ -18,8 +18,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kuboard/kubuddy/model/kubuddy/model"
-	"github.com/kuboard/kubuddy/pkg/db"
+	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
 // TestPrebindEmailInvalidFormatEnvelope 钉住非法格式 email ⇒ 400 信封整串

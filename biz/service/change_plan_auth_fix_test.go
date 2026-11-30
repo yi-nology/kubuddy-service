@@ -13,7 +13,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/kuboard/kubuddy/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
 )
 
 func TestPlanMethodsUnauthenticatedNoEnvelope(t *testing.T) {

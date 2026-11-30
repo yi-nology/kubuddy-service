@@ -16,9 +16,9 @@ import (
 
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/kuboard/kubuddy/pkg/auth"
-	"github.com/kuboard/kubuddy/pkg/db"
-	"github.com/kuboard/kubuddy/pkg/sysconf"
+	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
 )
 
 // newBackupImportServices 起一套内存库上的服务集合。

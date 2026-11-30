@@ -3,8 +3,8 @@ package service
 import (
 	"testing"
 
-	"github.com/kuboard/kubuddy/pkg/authz"
-	"github.com/kuboard/kubuddy/pkg/sysconf"
+	"github.com/yi-nology/kubuddy-service/pkg/authz"
+	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
 )
 
 // ---- 构造授权集的辅助 ----

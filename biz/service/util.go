@@ -9,8 +9,8 @@ import (
 	"github.com/oekit/pkg/encoding"
 	"github.com/oekit/pkg/ptrx"
 
-	"github.com/kuboard/kubuddy/pkg/orderedmap"
-	"github.com/kuboard/kubuddy/pkg/response"
+	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/yi-nology/kubuddy-service/pkg/response"
 )
 
 // newOrderedMap 创建一个保序 JSON 对象。

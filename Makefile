@@ -1,0 +1,67 @@
+.PHONY: help check build test vet fmt lint version version-check changelog docker clean run
+
+# ── 版本号单一真相源 ─────────────────────────────────────────────────────
+#
+# VERSION 由 git tag 派生（git describe），无 tag 时回退到 dev。
+# 发布流程：**只改一处** —— 打 tag：
+#     git tag v0.1.0 && git push origin v0.1.0
+# 构建期用 -X 注入到 pkg/version（见 pkg/version/version.go）。
+#
+# ⚠️ pkg/version.DefaultVersion 是**兜底常量**（go run / 无 tag 构建时用），
+#    两者一致由 make version-check 门禁保证（scripts/check-version-consistency.sh）。
+VERSION    ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
+GIT_COMMIT ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
+GIT_BRANCH ?= $(shell git rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)
+BUILD_TIME ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
+
+PKG_VERSION := github.com/yi-nology/kubuddy-service/pkg/version
+BINARY      ?= kubuddy
+
+LDFLAGS := -s -w \
+	-X $(PKG_VERSION).version=$(VERSION) \
+	-X $(PKG_VERSION).commit=$(GIT_COMMIT) \
+	-X $(PKG_VERSION).buildTime=$(BUILD_TIME)
+
+help:
+	@echo "make build         构建二进制（注入版本号）"
+	@echo "make test          单元测试"
+	@echo "make check         全量门禁（vet + test + fmt + version-check）"
+	@echo "make version       打印当前版本"
+	@echo "make version-check 版本一致性门禁（tag vs 兜底常量）"
+	@echo "make changelog     生成 CHANGELOG.md（按 tag 汇总提交）"
+
+version:
+	@echo "version    = $(VERSION)"
+	@echo "commit     = $(GIT_COMMIT)"
+	@echo "branch     = $(GIT_BRANCH)"
+	@echo "buildTime  = $(BUILD_TIME)"
+
+build:
+	CGO_ENABLED=0 go build -trimpath -ldflags "$(LDFLAGS)" -o bin/$(BINARY) .
+
+run:
+	go run .
+
+vet:
+	go vet ./...
+
+test:
+	go test ./pkg/... ./biz/... -count=1 -timeout 300s
+
+fmt:
+	@out=$$(git ls-files '*.go' | grep -v '^vendor/' | xargs gofmt -l 2>/dev/null); \
+	if [ -n "$$out" ]; then echo "gofmt 未通过:"; echo "$$out"; exit 1; fi
+
+version-check:
+	@./scripts/check-version-consistency.sh
+
+check: vet test fmt version-check
+
+changelog:
+	@./scripts/gen-changelog.sh
+
+docker:
+	CGO_ENABLED=0 docker build -t kubuddy:$(VERSION) .
+
+clean:
+	rm -rf bin

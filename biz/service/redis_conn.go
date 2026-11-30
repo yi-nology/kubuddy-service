@@ -15,7 +15,7 @@ import (
 	"github.com/oekit/logx"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/kuboard/kubuddy/pkg/config"
+	"github.com/yi-nology/kubuddy-service/pkg/config"
 )
 
 // redisCmdTimeout 是单次发布命令的上下文预算。

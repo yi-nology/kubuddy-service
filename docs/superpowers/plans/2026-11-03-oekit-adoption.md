@@ -1447,7 +1447,7 @@ func TestCtxHelpersDoNotPanic(t *testing.T) {
 ```bash
 cd ~/kuboard/kuboard-go && go test ./pkg/logging/... -v
 ```
-Expected: FAIL —— `no required module provides package github.com/kuboard/kubuddy/pkg/logging`
+Expected: FAIL —— `no required module provides package github.com/yi-nology/kubuddy-service/pkg/logging`
 
 - [ ] **Step 4: 实现**
 
@@ -1467,7 +1467,7 @@ cd ~/kuboard/kuboard-go && grep -rl 'log/slog' --include='*.go' pkg/ biz/ main.g
 ```
 对每个文件：
 1. 删掉 `"log/slog"` import
-2. 加 `"github.com/kuboard/kubuddy/pkg/logging"`
+2. 加 `"github.com/yi-nology/kubuddy-service/pkg/logging"`
 3. `slog.Info(` → `logging.Info(`；`slog.Warn(` → `logging.Warn(`；`slog.Error(` → `logging.Error(`；`slog.Debug(` → `logging.Debug(`
 4. 有 ctx 的调用点改用 `logging.CtxInfo(ctx, ...)` 等
 
@@ -1526,7 +1526,7 @@ package db
 import (
 	"testing"
 
-	"github.com/kuboard/kubuddy/pkg/config"
+	"github.com/yi-nology/kubuddy-service/pkg/config"
 )
 
 func TestNewAppliesConnectionPool(t *testing.T) {

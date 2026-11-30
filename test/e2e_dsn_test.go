@@ -32,25 +32,32 @@ func testEnv(key, def string) string {
 }
 
 // mysqlTestDSN 构造 E2E 用的 MySQL DSN。
+//
+// 账号/口令/库名可按库单独覆盖（KB_TEST_MYSQL_USER / _PASS / _DB），
+// 未覆盖时回落到通用变量（KB_TEST_USER / _PASS / _DB）。
+// 为什么需要按库覆盖：真实场景里两个库的账号常常不同——例如复用某个已有
+// MySQL 实例时，业务库账号未必有建表权限，只能另给一套账号。
 func mysqlTestDSN() string {
 	return fmt.Sprintf(
 		"mysql://%s:%s@%s:%s/%s",
-		testEnv("KB_TEST_USER", defaultTestDBUser),
-		testEnv("KB_TEST_PASS", defaultTestDBPass),
+		testEnv("KB_TEST_MYSQL_USER", testEnv("KB_TEST_USER", defaultTestDBUser)),
+		testEnv("KB_TEST_MYSQL_PASS", testEnv("KB_TEST_PASS", defaultTestDBPass)),
 		testEnv("KB_TEST_HOST", defaultTestDBHost),
 		testEnv("KB_TEST_MYSQL_PORT", defaultMySQLPort),
-		testEnv("KB_TEST_DB", defaultTestDBName),
+		testEnv("KB_TEST_MYSQL_DB", testEnv("KB_TEST_DB", defaultTestDBName)),
 	)
 }
 
 // postgresTestDSN 构造 E2E 用的 PostgreSQL DSN（key=value 形态）。
+//
+// 同样支持按库覆盖（KB_TEST_PG_USER / _PASS / _DB），未覆盖时回落通用变量。
 func postgresTestDSN() string {
 	return fmt.Sprintf(
 		"host=%s port=%s user=%s password=%s dbname=%s sslmode=disable",
 		testEnv("KB_TEST_HOST", defaultTestDBHost),
 		testEnv("KB_TEST_PG_PORT", defaultPostgresPort),
-		testEnv("KB_TEST_USER", defaultTestDBUser),
-		testEnv("KB_TEST_PASS", defaultTestDBPass),
-		testEnv("KB_TEST_DB", defaultTestDBName),
+		testEnv("KB_TEST_PG_USER", testEnv("KB_TEST_USER", defaultTestDBUser)),
+		testEnv("KB_TEST_PG_PASS", testEnv("KB_TEST_PASS", defaultTestDBPass)),
+		testEnv("KB_TEST_PG_DB", testEnv("KB_TEST_DB", defaultTestDBName)),
 	)
 }

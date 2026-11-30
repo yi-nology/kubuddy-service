@@ -24,23 +24,15 @@ import (
 // 权限仍然生效（越权）。本测试逐条钉住。
 func TestLoadAuthorityFilters(t *testing.T) {
 	cases := []struct {
-		name   string
-		driver string
-		url    string
-		mode   config.SQLMode
+		name string
+		cfg  *config.Config
 	}{
-		{"mysql", "mysql", mysqlTestDSN(), config.SQLModeMySQL},
-		{"postgres", "postgres", postgresTestDSN(), config.SQLModePostgre},
+		{"mysql", mysqlTestConfig()},
+		{"postgres", postgresTestConfig()},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			cfg := &config.Config{
-				SQLMode:    tc.mode,
-				DBDriver:   tc.driver,
-				DBURL:      "jdbc:" + tc.url,
-				DBUser:     "kuboard",
-				DBPassword: "Kuboard123",
-			}
+			cfg := tc.cfg
 			d, err := db.New(cfg)
 			if err != nil {
 				t.Fatalf("连接失败: %v", err)
@@ -127,13 +119,7 @@ func TestLoadAuthorityFilters(t *testing.T) {
 // 同一用户对不同 (分组,资源,动词) 组合的放行/拒绝必须逐条不同，
 // 否则 /api/ 域的 RBAC 闸会变成"一刀切"。
 func TestAuthorityEvaluateGranularity(t *testing.T) {
-	cfg := &config.Config{
-		SQLMode:    config.SQLModeMySQL,
-		DBDriver:   "mysql",
-		DBURL:      "jdbc:" + mysqlTestDSN(),
-		DBUser:     testEnv("KB_TEST_USER", defaultTestDBUser),
-		DBPassword: testEnv("KB_TEST_PASS", defaultTestDBPass),
-	}
+	cfg := mysqlTestConfig()
 	d, err := db.New(cfg)
 	if err != nil {
 		t.Fatalf("连接失败: %v", err)

@@ -16,23 +16,15 @@ import (
 // TestDDLApply 用**原始 DDL 脚本**建库，验证 Go 侧执行器与双轨方言。
 func TestDDLApply(t *testing.T) {
 	cases := []struct {
-		name    string
-		driver  string
-		url     string
-		sqlMode config.SQLMode
+		name string
+		cfg  *config.Config
 	}{
-		{"mysql", "mysql", mysqlTestDSN(), config.SQLModeMySQL},
-		{"postgres", "postgres", postgresTestDSN(), config.SQLModePostgre},
+		{"mysql", mysqlTestConfig()},
+		{"postgres", postgresTestConfig()},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			cfg := &config.Config{
-				SQLMode:    tc.sqlMode,
-				DBDriver:   tc.driver,
-				DBURL:      "jdbc:" + tc.url,
-				DBUser:     "kuboard",
-				DBPassword: "Kuboard123",
-			}
+			cfg := tc.cfg
 			d, err := db.New(cfg)
 			if err != nil {
 				t.Fatalf("连接失败: %v", err)
@@ -42,14 +34,14 @@ func TestDDLApply(t *testing.T) {
 			if err := db.Ping(ctx, d); err != nil {
 				t.Fatalf("探活失败: %v", err)
 			}
-			if err := ddl.Run(d, string(tc.sqlMode)); err != nil {
+			if err := ddl.Run(d, string(tc.cfg.SQLMode)); err != nil {
 				t.Fatalf("执行 DDL 失败: %v", err)
 			}
 			// 幂等：再跑一遍必须不报错
-			if err := ddl.Run(d, string(tc.sqlMode)); err != nil {
+			if err := ddl.Run(d, string(tc.cfg.SQLMode)); err != nil {
 				t.Fatalf("DDL 二次执行（幂等）失败: %v", err)
 			}
-			assertTables(t, d, tc.sqlMode)
+			assertTables(t, d, tc.cfg.SQLMode)
 		})
 	}
 }

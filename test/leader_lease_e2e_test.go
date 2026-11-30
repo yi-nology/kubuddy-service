@@ -16,23 +16,15 @@ import (
 // 覆盖：A 抢占 ⇒ B 抢不到 ⇒ A 释放 ⇒ B 立即接管 ⇒ 心跳过期后可被接管。
 func TestLeaderLease(t *testing.T) {
 	cases := []struct {
-		name   string
-		driver string
-		url    string
-		mode   config.SQLMode
+		name string
+		cfg  *config.Config
 	}{
-		{"mysql", "mysql", mysqlTestDSN(), config.SQLModeMySQL},
-		{"postgres", "postgres", postgresTestDSN(), config.SQLModePostgre},
+		{"mysql", mysqlTestConfig()},
+		{"postgres", postgresTestConfig()},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			cfg := &config.Config{
-				SQLMode:    tc.mode,
-				DBDriver:   tc.driver,
-				DBURL:      "jdbc:" + tc.url,
-				DBUser:     "kuboard",
-				DBPassword: "Kuboard123",
-			}
+			cfg := tc.cfg
 			d, err := db.New(cfg)
 			if err != nil {
 				t.Fatalf("连接失败: %v", err)

@@ -47,24 +47,34 @@ func TestMain(m *testing.M) {
 }
 
 // mysqlTestConfig 构造 MySQL 模式的测试配置（DSN 与端口均可由环境变量覆盖）。
+//
+// ⚠ DBUser/DBPassword 必须与 DSN 里的账号**同源**：GORM 最终用的驱动 DSN 里
+// user= 由 config.DBUser 决定（DSN 内嵌的账号会被它覆盖）——两者不一致时
+// 会以「Access denied for user 'X'」的形式炸在连接阶段，而不是报错说配置矛盾。
 func mysqlTestConfig() *config.Config {
 	return &config.Config{
-		SQLMode:    config.SQLModeMySQL,
-		DBDriver:   "mysql",
-		DBURL:      "jdbc:" + mysqlTestDSN(),
-		DBUser:     testEnv("KB_TEST_USER", defaultTestDBUser),
-		DBPassword: testEnv("KB_TEST_PASS", defaultTestDBPass),
+		SQLMode:  config.SQLModeMySQL,
+		DBDriver: "mysql",
+		DBURL:    "jdbc:" + mysqlTestDSN(),
+		DBUser: testEnv("KB_TEST_MYSQL_USER",
+			testEnv("KB_TEST_USER", defaultTestDBUser)),
+		DBPassword: testEnv("KB_TEST_MYSQL_PASS",
+			testEnv("KB_TEST_PASS", defaultTestDBPass)),
 	}
 }
 
 // postgresTestConfig 构造 PostgreSQL 模式的测试配置。
+//
+// DBUser/DBPassword 与 DSN 同源（理由同 mysqlTestConfig 的注释）。
 func postgresTestConfig() *config.Config {
 	return &config.Config{
-		SQLMode:    config.SQLModePostgre,
-		DBDriver:   "postgres",
-		DBURL:      "jdbc:" + postgresTestDSN(),
-		DBUser:     testEnv("KB_TEST_USER", defaultTestDBUser),
-		DBPassword: testEnv("KB_TEST_PASS", defaultTestDBPass),
+		SQLMode:  config.SQLModePostgre,
+		DBDriver: "postgres",
+		DBURL:    "jdbc:" + postgresTestDSN(),
+		DBUser: testEnv("KB_TEST_PG_USER",
+			testEnv("KB_TEST_USER", defaultTestDBUser)),
+		DBPassword: testEnv("KB_TEST_PG_PASS",
+			testEnv("KB_TEST_PASS", defaultTestDBPass)),
 	}
 }
 

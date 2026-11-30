@@ -14,24 +14,16 @@ import (
 // 全链路（ISSUE-006），跑在真实数据库 + 真实 ConfigOidc 密钥上。
 func TestOidcClientSecretCipherE2E(t *testing.T) {
 	cases := []struct {
-		name   string
-		driver string
-		url    string
-		mode   config.SQLMode
+		name string
+		cfg  *config.Config
 	}{
-		{"mysql", "mysql", mysqlTestDSN(), config.SQLModeMySQL},
-		{"postgres", "postgres", postgresTestDSN(), config.SQLModePostgre},
+		{"mysql", mysqlTestConfig()},
+		{"postgres", postgresTestConfig()},
 	}
 	const plain = "e2e-client-secret-值"
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			cfg := &config.Config{
-				SQLMode:    tc.mode,
-				DBDriver:   tc.driver,
-				DBURL:      "jdbc:" + tc.url,
-				DBUser:     "kuboard",
-				DBPassword: "Kuboard123",
-			}
+			cfg := tc.cfg
 			d, err := db.New(cfg)
 			if err != nil {
 				t.Fatalf("连接失败: %v", err)

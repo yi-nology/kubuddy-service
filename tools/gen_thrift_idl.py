@@ -564,7 +564,7 @@ def main() -> int:
     L.append("// 来源：Kuboard v4.3.3.0 反编译 Java 源码（652 文件） + 路由表（168 条）")
     L.append("// 生成器：tools/gen_thrift_idl.py")
     L.append("")
-    L.append("namespace go kuboard.model")
+    L.append("namespace go kubuddy.model")
     L.append("")
 
     emitted = set()

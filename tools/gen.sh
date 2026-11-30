@@ -35,10 +35,10 @@ python3 tools/gen_thrift_idl.py "$JAVA_ROOT" "$OUT" idl/kubuddy.thrift idl/route
 echo "==> 3/4 生成 Hertz 工程"
 # hz 的 -f 不会清掉旧 handler 文件（会追加），所以先移除上一轮产物
 TRASH="$HOME/.minimax/bin/mavis-trash"
-for d in biz/handler/kuboard model/kuboard router/kuboard; do
+for d in biz/handler/kubuddy model/kubuddy router/kubuddy; do
   [ -e "$d" ] && "$TRASH" -- "$ROOT/$d" >/dev/null
 done
-for f in router_gen.go router.go main.go biz/handler/ping.go; do
+for f in router_gen.go router.go router/register.go main.go biz/handler/ping.go; do
   [ -e "$f" ] && "$TRASH" -- "$ROOT/$f" >/dev/null
 done
 
@@ -47,7 +47,7 @@ done
 #  全仓零引用），留着会把 github.com/apache/thrift 拖进依赖面 —— 而 thrift v0.14.0
 #  起 TProtocol 全面 context 化，与本仓生成物 API 形状对不上 ⇒ 只能钉死 v0.13.0。
 # 改用 slim 后 apache/thrift 整个依赖面可删，版本天花板消失。
-hz new -f -I idl --idl idl/kubuddy.thrift --service kuboard \
+hz new -f -I idl --idl idl/kubuddy.thrift --service kubuddy \
   --module github.com/kuboard/kubuddy \
   --model_dir model --handler_dir biz/handler --router_dir router \
   --out_dir . --thriftgo 'template=slim'
@@ -88,13 +88,13 @@ echo "==> 3.8/4 统一导入分组（与 .golangci.yml 的 goimports 同口径�
 # gofmt 不分组；goimports -local 才会把本仓包单独分组。若流水线只跑 gofmt，
 # 产物与仓内树会在 import 块上不一致 ⇒ 「重跑流水线」无法复现提交物。
 if command -v goimports >/dev/null 2>&1; then
-  goimports -local github.com/kuboard/kubuddy -w router.go router/kuboard biz/handler model/kuboard
+  goimports -local github.com/kuboard/kubuddy -w router.go router/kubuddy biz/handler model/kubuddy
 else
   echo "  (未找到 goimports，跳过；装：go install golang.org/x/tools/cmd/goimports@latest)"
 fi
-gofmt -w router.go router/kuboard biz/handler model/kuboard >/dev/null
+gofmt -w router.go router/kubuddy biz/handler model/kubuddy >/dev/null
 
 echo "==> 4/4 编译校验"
 go build ./...
 
-echo "OK: $(grep -cE '\.(GET|POST|PUT|DELETE|PATCH)\(' router/kubuddy/model/kuboard.go) 条路由已注册"
+echo "OK: $(grep -cE '\.(GET|POST|PUT|DELETE|PATCH)\(' router/kubuddy/model/kubuddy.go) 条路由已注册"

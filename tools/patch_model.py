@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL = ROOT / "model" / "kuboard" / "model" / "kuboard.go"
+MODEL = ROOT / "model" / "kubuddy" / "model" / "kubuddy.go"
 
 # (结构体名, 字段名, 期望 Go 类型)
 JSON_RAW_FIELDS = [

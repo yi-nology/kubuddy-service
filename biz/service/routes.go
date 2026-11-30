@@ -26,6 +26,9 @@ import (
 //	  （platform.version / uptimeSeconds / 数据库连接池）。
 func (s *Services) RegisterRoutes(h *server.Hertz) {
 	registerHeadForGet(h)
+	// 品牌域名别名（*.kubuddy.cn）补注册 —— 必须在 HEAD 补齐之后，
+	// 否则 HEAD 路由的别名副本会漏掉。
+	registerDomainAlias(h)
 }
 
 // registerHeadForGet 为所有已注册的 GET 路由补一份 HEAD。

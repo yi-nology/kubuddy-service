@@ -3,7 +3,7 @@
 // 来源：Kuboard v4.3.3.0 反编译 Java 源码（652 文件） + 路由表（168 条）
 // 生成器：tools/gen_thrift_idl.py
 
-namespace go kuboard.model
+namespace go kubuddy.model
 
 // cn.kuboard.audit.model.AuditEvent
 struct AuditEvent {

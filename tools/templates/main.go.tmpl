@@ -113,6 +113,10 @@ func main() {
 	)
 	h.Use(middleware.RequestID())
 	h.Use(middleware.Recovery())
+	// 域名别名层：把品牌域名段（*.kubuddy.cn）改写为契约域名段（*.kuboard.cn），
+	// 使新旧两套域名共用同一棵路由树与同一套框架判定（认证/RBAC/限流/审计）。
+	// ⚠️ 必须排在 Contract 之前 —— Contract 内部的路径判定以契约域名段为准。
+	h.Use(middleware.DomainAlias())
 	// MCP 总开关与请求体上限（对齐原版 McpAuthenticationFilter 的前两个分支）。
 	// 必须排在 Contract 之前：原版「未启用 ⇒ 404」与「请求体超限 ⇒ 413」
 	// 都排在「无凭据 ⇒ 401」之前。

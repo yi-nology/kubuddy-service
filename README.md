@@ -1,6 +1,16 @@
-# KuBuddy — Go (cloudwego/hz) + Vue 复刻版
+# KuBuddy 服务端 — Go (cloudwego/hz)
 
-把 Kuboard v4.3.3.0（Spring Boot + Vue 3）复刻成 **Go / Hertz(hz)** 后端 + **Vue 3 + Vite** 前端。
+把 Kuboard v4.3.3.0（Spring Boot + Vue 3）复刻成 **Go / Hertz(hz)** 后端。
+
+> **官网与文档**：<https://yi-nology.github.io/kubuddy-site/>
+>
+> | 仓 | 内容 |
+> | --- | --- |
+> | [yi-nology/kubuddy-service](https://github.com/yi-nology/kubuddy-service)（本仓） | 服务端 |
+> | [yi-nology/kubuddy-frontend](https://github.com/yi-nology/kubuddy-frontend) | 控制台前端 |
+> | [yi-nology/kubuddy-site](https://github.com/yi-nology/kubuddy-site) | 官网 · 文档 · 版本页 · K8s 部署清单 |
+>
+> 三仓**版本同轨**，版本页见 <https://yi-nology.github.io/kubuddy-site/changelog/>。
 
 > **命名说明**：本项目代号 **KuBuddy**（KuBuddy 是 Kuboard v4 的 Go 重写，独立品牌）。
 > 复刻来源 Kuboard 是上游项目，其**接口契约保持不变**：

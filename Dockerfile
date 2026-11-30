@@ -2,7 +2,7 @@
 #
 # 用法：make docker（产物镜像名 kubuddy:<version>）
 #
-# 部署时**不走镜像**（见 kubuddy-site 的 deploy/ 清单：镜像仓库需认证、
+# 部署时**不走镜像**（见 kubuddy 的 deploy/ 清单：镜像仓库需认证、
 # 节点 SSH 不通 ⇒ 改为「静态二进制 + 前端 dist 打包 → kubectl cp 进 PVC」）。
 # 本文件用于本地验证与自建镜像仓库场景。
 

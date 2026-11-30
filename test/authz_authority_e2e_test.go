@@ -6,9 +6,9 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/kuboard/kubuddy/pkg/authz"
-	"github.com/kuboard/kubuddy/pkg/config"
-	"github.com/kuboard/kubuddy/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/authz"
+	"github.com/yi-nology/kubuddy-service/pkg/config"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
 // TestLoadAuthorityFilters 钉住规则装配的过滤口径。

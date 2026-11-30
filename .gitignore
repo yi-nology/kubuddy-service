@@ -48,3 +48,7 @@ dumped_hertz_remote_config.json
 /kuboard-bundle.tgz
 /kubuddy-bundle.tgz
 *.tar.gz
+
+# 前端静态目录（**派生产物**）：由 kubuddy-frontend 构建产出后同步到此供本地运行；
+# 不入库 —— 它的来源是前端仓，部署时从 kubuddy-frontend/dist 组包。
+/public/

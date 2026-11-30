@@ -7,6 +7,7 @@
 
 ### 新增
 
+- 版本号体系重构 + module 迁到 yi-nology/kubuddy-service (b1197dd)
 - 品牌文案改 KuBuddy + 存量库 branding 升级脚本 (082d836)
 - Go 复刻版后端入库 + 修复 logstream 漏带集群凭据 (aefaa00)
 

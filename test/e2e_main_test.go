@@ -24,9 +24,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kuboard/kubuddy/pkg/config"
-	"github.com/kuboard/kubuddy/pkg/db"
-	"github.com/kuboard/kubuddy/pkg/ddl"
+	"github.com/yi-nology/kubuddy-service/pkg/config"
+	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/ddl"
 )
 
 // TestMain 预置 schema 后再跑用例。

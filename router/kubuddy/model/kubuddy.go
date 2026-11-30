@@ -5,7 +5,7 @@ package model
 import (
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	model "github.com/kuboard/kubuddy/biz/handler/kubuddy/model"
+	model "github.com/yi-nology/kubuddy-service/biz/handler/kubuddy/model"
 )
 
 /*

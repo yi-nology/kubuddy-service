@@ -29,8 +29,8 @@ func TestLoadAuthorityFilters(t *testing.T) {
 		url    string
 		mode   config.SQLMode
 	}{
-		{"mysql", "mysql", "mysql://kuboard:Kuboard123@127.0.0.1:13306/kuboard", config.SQLModeMySQL},
-		{"postgres", "postgres", "host=127.0.0.1 port=15432 user=kuboard password=Kuboard123 dbname=kuboard sslmode=disable", config.SQLModePostgre},
+		{"mysql", "mysql", mysqlTestDSN(), config.SQLModeMySQL},
+		{"postgres", "postgres", postgresTestDSN(), config.SQLModePostgre},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -130,9 +130,9 @@ func TestAuthorityEvaluateGranularity(t *testing.T) {
 	cfg := &config.Config{
 		SQLMode:    config.SQLModeMySQL,
 		DBDriver:   "mysql",
-		DBURL:      "jdbc:mysql://kuboard:Kuboard123@127.0.0.1:13306/kuboard",
-		DBUser:     "kuboard",
-		DBPassword: "Kuboard123",
+		DBURL:      "jdbc:" + mysqlTestDSN(),
+		DBUser:     testEnv("KB_TEST_USER", defaultTestDBUser),
+		DBPassword: testEnv("KB_TEST_PASS", defaultTestDBPass),
 	}
 	d, err := db.New(cfg)
 	if err != nil {

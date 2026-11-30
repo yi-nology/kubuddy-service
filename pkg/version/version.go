@@ -4,13 +4,17 @@
 //
 //	· Version —— **KuBuddy 自己的产品版本**（semver，带 v 前缀）。
 //	  由构建期 ldflags 注入（见 build.sh / Makefile），未注入时回退到
-//	  DefaultVersion。官网版本页、登录页、诊断接口的 platform.version
-//	  都读它。
+//	  DefaultVersion。**所有对外暴露的版本号都是它**：诊断接口的
+//	  platform.version、备份导出的 metadata.kubuddyVersion、
+//	  官网版本页、登录页、「关于」页。
 //
 //	· UpstreamVersion —— **被复刻的上游版本**（Kuboard v4.3.3.0）。
-//	  本项目是上游的 Go 重写，API 契约与上游保持一致 ⇒ 导出配置的
-//	  kuboardVersion 记的是**产出这份快照的上游基线**，不是本产品版本。
-//	  改它会让与原版的差分门禁报差异 ⇒ 视为契约常量，不随发版变动。
+//	  本项目是上游的 Go 重写，API 契约与上游保持一致。
+//	  ⚠️ 它是**对打用的内部契约常量**，不再出现在任何对外响应里
+//	  （对外只说 KuBuddy 自己的版本）。它的对外落点是**发布元数据**：
+//	  官网版本页的「上游基线」字段、版本清单 data/releases.json 的
+//	  upstreamBaseline、差分台的基线对账。
+//	  它不随本产品发版变动 —— 变它意味着「不再对齐这个上游版本」。
 //
 // 另有一组构建元信息（Commit / BuildTime），供诊断与官网版本页展示。
 package version
@@ -29,9 +33,12 @@ const (
 
 	// UpstreamVersion 是被复刻的上游（Kuboard）版本基线。
 	//
-	// ⚠️ 这是**接口契约常量**：备份导出的 kuboardVersion 与诊断接口的
-	// platform.version 都要与原版逐字一致 ⇒ 差分门禁才不报差异。
-	// 本产品发版**不改**它。
+	// ⚠️ 这是**对打契约常量**，不是对外版本号：
+	//   · 它决定「本版对齐上游的哪个发布」，对打台据此判定基线；
+	//   · 本产品发版**不改**它（改了就等于换了对齐目标）。
+	//
+	// 对外响应里**不再**出现它（平台版本一律是 KuBuddy 自己的版本），
+	// 它的落点是发布元数据：官网版本页 + 版本清单的 upstreamBaseline。
 	UpstreamVersion = "v4.3.3.0"
 )
 
@@ -60,11 +67,12 @@ func BuildTime() string { return buildTime }
 
 // Info 是版本信息的完整视图，用于诊断输出与官网版本页。
 type Info struct {
-	Version     string `json:"version"`
-	Commit      string `json:"commit,omitempty"`
-	BuildTime   string `json:"buildTime,omitempty"`
-	GoVersion   string `json:"goVersion"`
-	Platform    string `json:"platform"`
+	Version   string `json:"version"`
+	Commit    string `json:"commit,omitempty"`
+	BuildTime string `json:"buildTime,omitempty"`
+	GoVersion string `json:"goVersion"`
+	Platform  string `json:"platform"`
+	// UpstreamVer 是被复刻的上游基线（仅供内部对账，不进对外响应）。
 	UpstreamVer string `json:"upstreamVersion"`
 }
 

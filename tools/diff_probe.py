@@ -56,7 +56,12 @@ ENV_FIELDS = {"lastLoginIp", "remoteIp", "hostName", "host", "port",
                "database", "jvmHeapMaxBytes", "jvmHeapUsedBytes",
                "jvmProcessorCount", "jvmThreadCount", "startedAt",
                "uptimeSeconds", "clientIp", "remoteAddr",
-               "plainRequestCount", "idle", "max"}
+               "plainRequestCount", "idle", "max",
+               # 备份导出的 metadata 版本键：原版是 kuboardVersion，
+               # KuBuddy 改成 kubuddyVersion 且值是本产品版本 ⇒
+               # 键名与值都不同 ⇒ 两侧各缺一个键 ⇒ 靠 PRESENCE_EXEMPT_KEYS
+               # 豁免「存在性差异」；这里同时豁免值（万一某天键名对上了）。
+               "kuboardVersion", "kubuddyVersion"}
 
 # 历史相关字段：值随本实例的更新历史累积（CAS 递增），跨实例无法相等，只比存在性
 # （递增语义本身由专项写路径用例验证：缺版本 500 NPE / 正确版本 +1 / 错版本 500 冲突）
@@ -115,17 +120,26 @@ PATH_EXEMPT_RE = [re.compile(r"^\.data\.secret$"),
                    # /health/diagnostics 的 .data.findings = **本实例**的自诊断结论
                    # （实测同一次差分里原版 9 条、复刻 2 条：原版在劣化隧道上
                    #  一堆同步失败 ⇒ findings 多；内容 action.kind 也随之不同）
-                   re.compile(r"^\.data\.findings$")]
+                   re.compile(r"^\.data\.findings$"),
+                   # /health/diagnostics 的 .data.platform.version = **本产品版本**
+                   # （KuBuddy v0.1.0）。原版这里是它的上游基线（v4.3.3.0）——
+                   # 「本产品是另一个产品」这件事必然导致值不同 ⇒ 路径级豁免。
+                   # ⚠️ 为什么不放 ENV_FIELDS：那里按**末段键名**匹配，
+                   #    加 "version" 会把全仓所有叫 version 的键一起豁免
+                   #    （resourceVersion 之类）⇒ 豁免面失控。
+                   re.compile(r"^\.data\.platform\.version$")]
 
 # 存在性也豁免的字段：值在 ENV_FIELDS 里（不参与比对），但**在不在**也随运行态翻转。
 # incrementalSyncStatus：原版的同步任务状态在 processing / null 之间周期翻转，
 # 且落在哪一条 syncTask 上不固定 ⇒ 逐下标比对必然偶发假红（ISSUE-076）。
 PRESENCE_EXEMPT_KEYS = {"incrementalSyncStatus",
-                          # productVersion：KuBuddy 本产品版本（KuBuddy v0.1.0）——
-                          # **原版没有这个字段**（原版只有 platform.version = 上游基线
-                          # v4.3.3.0，那个字段仍照常比对 ⇒ 对打能力零损失）。
-                          # 这里豁免的是「单侧多出的键」这一存在性差异，值不比。
-                          "productVersion"}
+                          # 备份导出的 metadata 版本键：原版 kuboardVersion、
+                          # KuBuddy kubuddyVersion ⇒ 两侧各缺一个键 ⇒
+                          # 豁免「存在性差异」（值本来也在 ENV_FIELDS 里）。
+                          # ⚠️ platform.version **不走这里**：它是路径级豁免
+                          #    （PATH_EXEMPT_RE 的 ^\.data\.platform\.version$），
+                          #    因为原版那个键**同名**，只能按路径精确豁免。
+                          "kuboardVersion", "kubuddyVersion"}
 
 _TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$")
 

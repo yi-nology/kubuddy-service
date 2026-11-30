@@ -155,12 +155,14 @@ type diagnosticsDatabaseOut struct {
 
 // diagnosticsPlatformOut 是 KuboardDiagnosticsPlatform。
 type diagnosticsPlatformOut struct {
-	// Version 是**上游基线版本**（Kuboard v4.3.3.0）—— 与原版逐字一致，
-	// 差分门禁照常比对，是「与原版对齐」的证据之一。
-	Version string `json:"version"`
-	// ProductVersion 是**本产品版本**（KuBuddy）—— 原版没有此字段 ⇒
-	// 差分台按「存在性豁免」处理（见 tools/diff_probe.py）。
-	ProductVersion       string                  `json:"productVersion,omitempty"`
+	// Version 是**本产品版本**（KuBuddy v0.1.0）—— 对外只报自己的版本，
+	// 不再冒充上游 Kuboard 的版本号。
+	//
+	// 与原版的差异：原版这里是它的上游基线（v4.3.3.0）⇒ 值必然不同 ⇒
+	// 差分台按**路径级豁免**处理（见 tools/diff_probe.py 的
+	// PATH_EXEMPT_RE）。「本版对齐上游哪个发布」改由发布元数据承载
+	// （官网版本页的「上游基线」+ 版本清单的 upstreamBaseline）。
+	Version              string                  `json:"version"`
 	StartedAt            string                  `json:"startedAt"`
 	UptimeSeconds        int64                   `json:"uptimeSeconds"`
 	CacheProvider        string                  `json:"cacheProvider"`
@@ -362,10 +364,8 @@ func (s *Services) buildDiagnosticsPlatform() *diagnosticsPlatformOut {
 	runtime.ReadMemStats(&mem)
 
 	platform := &diagnosticsPlatformOut{
-		// version 字段保持上游基线（对打契约，不改）
-		Version: Version,
-		// 本产品版本单独一个字段（原版无此字段 ⇒ 存在性豁免）
-		ProductVersion:    version.Version(),
+		// 对外只报本产品版本（上游基线不进响应，见 UpstreamVersion 的说明）
+		Version:           version.Version(),
 		StartedAt:         response.FormatTime(processStartedAt),
 		UptimeSeconds:     int64(now.Sub(processStartedAt).Seconds()),
 		CacheProvider:     s.Cfg.CacheProvider,

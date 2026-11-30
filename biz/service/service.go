@@ -120,16 +120,13 @@ func (s *Services) isLeader() bool {
 	return s.Leader.IsLeader()
 }
 
-// Version 是**被复刻的上游版本基线**（Kuboard v4.3.3.0）。
+// Version 返回本产品（KuBuddy）的版本号，由构建期 ldflags 注入。
 //
-// ⚠️ 这是**接口契约常量**，不是本产品版本：
+// ⚠️ 对外暴露的版本号**一律是它**：
 //
-//	· 备份导出的 metadata.kuboardVersion 记的是「产出这份快照的上游基线」，
-//	  与原版逐字一致 ⇒ 差分门禁不报差异；
-//	· 本产品发版**不改**它。
+//	· 诊断接口的 platform.version；
+//	· 备份导出的 metadata.kubuddyVersion。
 //
-// 本产品的版本号见 ProductVersion（与 pkg/version 是同一真相源）。
-const Version = version.UpstreamVersion
-
-// ProductVersion 是本产品（KuBuddy）的版本号，由构建期 ldflags 注入。
-const ProductVersion = version.DefaultVersion
+// 上游基线（被复刻的 Kuboard 版本）见 version.UpstreamVersion ——
+// 那是**对打用的内部契约常量**，不出现在任何对外响应里。
+func Version() string { return version.Version() }

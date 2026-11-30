@@ -154,7 +154,7 @@ func main() {
 	// 无路由命中（POST/PUT/… 页面域、未注册路径）⇒ 静态资源处理器（404nost / 405spa）
 	h.NoRoute(func(ctx context.Context, c *app.RequestContext) { static.NotFound(c) })
 
-	logx.Info("Kuboard 服务启动", "addr", ":"+strconv.Itoa(cfg.Port), "version", service.Version)
+	logx.Info("KuBuddy 服务启动", "addr", ":"+strconv.Itoa(cfg.Port), "version", service.Version())
 
 	// ---- 生命周期（oekit bootstrap + hertz RunServer）----
 	// bootstrap.Run 阻塞到 SIGINT/SIGTERM 后执行优雅关闭序列；

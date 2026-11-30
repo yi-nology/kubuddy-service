@@ -35,7 +35,7 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      # make check = vet + test + fmt + version-check
+      # make check = vet + test + fmt + version-check + diff-gate
       - name: Run gates
         run: make check
 

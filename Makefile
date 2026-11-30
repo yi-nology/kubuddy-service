@@ -1,4 +1,4 @@
-.PHONY: help check build test vet fmt lint version version-check changelog docker clean run
+.PHONY: help check build test vet fmt lint version version-check changelog docker clean run diff-gate
 
 # ── 版本号单一真相源 ─────────────────────────────────────────────────────
 #
@@ -25,7 +25,7 @@ LDFLAGS := -s -w \
 help:
 	@echo "make build         构建二进制（注入版本号）"
 	@echo "make test          单元测试"
-	@echo "make check         全量门禁（vet + test + fmt + version-check）"
+	@echo "make check         全量门禁（vet + test + fmt + version-check + diff-gate）"
 	@echo "make version       打印当前版本"
 	@echo "make version-check 版本一致性门禁（tag vs 兜底常量）"
 	@echo "make changelog     生成 CHANGELOG.md（按 tag 汇总提交）"
@@ -55,7 +55,13 @@ fmt:
 version-check:
 	@./scripts/check-version-consistency.sh
 
-check: vet test fmt version-check
+# 差分台豁免规则的判据测试：豁免写宽了 ⇒ 真实差异被吞（假绿），
+# 写窄了 ⇒ 必然差异被报（假红）。两者只有靠变异验证才能发现 ——
+# 测试里每条「豁免生效」都配一条「撤掉豁免必须报出」的断言。
+diff-gate:
+	@PYTHONDONTWRITEBYTECODE=1 python3 tools/test_diff_probe.py
+
+check: vet test fmt version-check diff-gate
 
 changelog:
 	@./scripts/gen-changelog.sh

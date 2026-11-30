@@ -20,6 +20,7 @@ import (
 	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
 	"github.com/yi-nology/kubuddy-service/pkg/response"
 	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/yi-nology/kubuddy-service/pkg/version"
 )
 
 // init 注册配置导出 / 导入路由。
@@ -305,10 +306,15 @@ type snapshotSpecOut struct {
 
 // snapshotMetadataOut 是 KuboardConfigSnapshotMetadata。
 type snapshotMetadataOut struct {
-	Name            string          `json:"name"`
-	SnapshotID      string          `json:"snapshotId"`
-	CreateTime      string          `json:"createTime"`
-	KuboardVersion  string          `json:"kuboardVersion"`
+	Name       string `json:"name"`
+	SnapshotID string `json:"snapshotId"`
+	CreateTime string `json:"createTime"`
+	// KubuddyVersion 是**产出这份快照的本产品版本**（KuBuddy v0.1.0）。
+	//
+	// ⚠️ 键名从上游的 kuboardVersion 改为 kubuddyVersion：对外只说 KuBuddy
+	// 自己的版本，不再冒充上游 Kuboard。与原版的键名/值差异由差分台按
+	// 「存在性豁免」处理（见 tools/diff_probe.py）。
+	KubuddyVersion  string          `json:"kubuddyVersion"`
 	DbDriver        string          `json:"dbDriver"`
 	Sections        []string        `json:"sections"`
 	Options         map[string]bool `json:"options"`
@@ -342,7 +348,7 @@ func (s *Services) exportSnapshot(ctx context.Context, c *app.RequestContext) {
 			Name:           "kuboard-config-snapshot",
 			SnapshotID:     newSnapshotID(),
 			CreateTime:     response.FormatTime(time.Now()),
-			KuboardVersion: Version,
+			KubuddyVersion: version.Version(),
 			DbDriver:       currentDbDriver(s.Cfg.DBDriver, s.Cfg.DBURL),
 			Sections:       sections,
 			Options: map[string]bool{

@@ -10,16 +10,16 @@ include "model.thrift"
 include "systemconfig.thrift"
 
 // cn.kuboard.login.KuboardMenu
-struct KuboardMenu {
-  1: list<KuboardMenuItem> menus,
-  2: list<auth.KuboardAuthAccessRules> accessRules,
+struct KubuddyMenu {
+  1: list<KubuddyMenuItem> menus,
+  2: list<auth.KubuddyAuthAccessRules> accessRules,
   3: string authTimeAndSign,
-  4: KuboardGlobalSettings globalSettings,
+  4: KubuddyGlobalSettings globalSettings,
   5: string extraData,
 }
 
 // cn.kuboard.login.KuboardMenu.KuboardGlobalSettings
-struct KuboardGlobalSettings {
+struct KubuddyGlobalSettings {
   1: bool enableUserRepositoryWebhook,
   2: bool enableMfa,
   3: bool mfaBindRequired,
@@ -27,7 +27,7 @@ struct KuboardGlobalSettings {
 }
 
 // cn.kuboard.login.KuboardMenu.KuboardMenuAuth
-struct KuboardMenuAuth {
+struct KubuddyMenuAuth {
   1: string scopeType,
   2: string apiGroup,
   3: string resource,
@@ -35,18 +35,18 @@ struct KuboardMenuAuth {
 }
 
 // cn.kuboard.login.KuboardMenu.KuboardMenuItem
-struct KuboardMenuItem {
+struct KubuddyMenuItem {
   1: string path,
   2: string name,
   3: string component,
   4: string redirect,
-  5: KuboardMenuAuth auth,
-  6: KuboardMenuMetaProps meta,
-  7: list<KuboardMenuItem> children,
+  5: KubuddyMenuAuth auth,
+  6: KubuddyMenuMetaProps meta,
+  7: list<KubuddyMenuItem> children,
 }
 
 // cn.kuboard.login.KuboardMenu.KuboardMenuMetaProps
-struct KuboardMenuMetaProps {
+struct KubuddyMenuMetaProps {
   1: string icon,
   2: string svgicon,
   3: string title,
@@ -78,16 +78,16 @@ struct MfaUnbindRequest {
 }
 
 // cn.kuboard.login.model.KuboardUserKeySecret
-struct KuboardUserKeySecret {
-  1: KuboardUserKeySecretSpec spec,
-  2: KuboardUserKeySecretStatus status,
-  3: model.KuboardMetadata metadata,
+struct KubuddyUserKeySecret {
+  1: KubuddyUserKeySecretSpec spec,
+  2: KubuddyUserKeySecretStatus status,
+  3: model.KubuddyMetadata metadata,
   4: string apiVersion,
   5: string kind,
 }
 
 // cn.kuboard.login.model.KuboardUserKeySecretSpec
-struct KuboardUserKeySecretSpec {
+struct KubuddyUserKeySecretSpec {
   1: string userId,
   2: string key,
   3: string secret,
@@ -96,13 +96,13 @@ struct KuboardUserKeySecretSpec {
 }
 
 // cn.kuboard.login.model.KuboardUserKeySecretStatus
-struct KuboardUserKeySecretStatus {
+struct KubuddyUserKeySecretStatus {
   1: string status,
 }
 
 // KuboardPage<KuboardUserKeySecret> 具体化
-struct KuboardPage_KuboardUserKeySecret {
-  1: list<KuboardUserKeySecret> list,
+struct KubuddyPage_KubuddyUserKeySecret {
+  1: list<KubuddyUserKeySecret> list,
   2: i64 pageNum,
   3: i64 pageSize,
   4: i64 total,
@@ -139,9 +139,9 @@ struct LoginController_updateUserPassword_req {
 
 // cn/kuboard/login/LoginController.java :: LoginController.updateUserProfile
 struct LoginController_updateUserProfile_req {
-  1: auth.KuboardUserSpec spec (api.body = "spec");
-  2: auth.KuboardUserStatus status (api.body = "status");
-  3: model.KuboardMetadata metadata (api.body = "metadata");
+  1: auth.KubuddyUserSpec spec (api.body = "spec");
+  2: auth.KubuddyUserStatus status (api.body = "status");
+  3: model.KubuddyMetadata metadata (api.body = "metadata");
   4: string apiVersion (api.body = "apiVersion");
   5: string kind (api.body = "kind");
 }
@@ -173,18 +173,18 @@ struct LoginController_getBackupReminderStatus_req {
 }
 
 service LoginController {
-  auth.KuboardLoginResponse LoginControllerLogin(1: LoginController_login_req req) (api.post = "/api/login.kuboard.cn/v4/login");
-  auth.KuboardLoginResponse LoginControllerLoginRefreshToken(1: LoginController_loginRefreshToken_req req) (api.post = "/api/login.kuboard.cn/v4/login-refresh-token");
+  auth.KubuddyLoginResponse LoginControllerLogin(1: LoginController_login_req req) (api.post = "/api/login.kuboard.cn/v4/login");
+  auth.KubuddyLoginResponse LoginControllerLoginRefreshToken(1: LoginController_loginRefreshToken_req req) (api.post = "/api/login.kuboard.cn/v4/login-refresh-token");
   string LoginControllerLogout(1: LoginController_logout_req req) (api.post = "/api/login.kuboard.cn/v4/logout");
-  KuboardMenu LoginControllerGetAuthorizedMenuList(1: LoginController_getAuthorizedMenuList_req req) (api.get = "/api/login.kuboard.cn/v4/login-menu");
+  KubuddyMenu LoginControllerGetAuthorizedMenuList(1: LoginController_getAuthorizedMenuList_req req) (api.get = "/api/login.kuboard.cn/v4/login-menu");
   systemconfig.ConfigLoginPasswordPolicy LoginControllerGetPasswordPolicy(1: LoginController_getPasswordPolicy_req req) (api.get = "/api/login.kuboard.cn/v4/login-password-policy");
   string LoginControllerUpdateUserPassword(1: LoginController_updateUserPassword_req req) (api.post = "/api/login.kuboard.cn/v4/login-update-password");
   string LoginControllerUpdateUserProfile(1: LoginController_updateUserProfile_req req) (api.post = "/api/login.kuboard.cn/v4/login-update-profile");
-  auth.KuboardUser LoginControllerGetLoginUserProfile(1: LoginController_getLoginUserProfile_req req) (api.get = "/api/login.kuboard.cn/v4/login-get-profile");
-  auth.KuboardPage_KuboardUserGroup LoginControllerListLoginUserUserGroup(1: LoginController_listLoginUserUserGroup_req req) (api.get = "/api/login.kuboard.cn/v4/login-list-user-group");
-  list<auth.KuboardTodo> LoginControllerListTodo(1: LoginController_listTodo_req req) (api.get = "/api/login.kuboard.cn/v4/login-todo-list");
+  auth.KubuddyUser LoginControllerGetLoginUserProfile(1: LoginController_getLoginUserProfile_req req) (api.get = "/api/login.kuboard.cn/v4/login-get-profile");
+  auth.KubuddyPage_KubuddyUserGroup LoginControllerListLoginUserUserGroup(1: LoginController_listLoginUserUserGroup_req req) (api.get = "/api/login.kuboard.cn/v4/login-list-user-group");
+  list<auth.KubuddyTodo> LoginControllerListTodo(1: LoginController_listTodo_req req) (api.get = "/api/login.kuboard.cn/v4/login-todo-list");
   string LoginControllerMuteBackupReminder(1: LoginController_muteBackupReminder_req req) (api.post = "/api/login.kuboard.cn/v4/login-backup-reminder/mute");
-  backup.KuboardBackupReminderStatus LoginControllerGetBackupReminderStatus(1: LoginController_getBackupReminderStatus_req req) (api.get = "/api/login.kuboard.cn/v4/login-backup-reminder/status");
+  backup.KubuddyBackupReminderStatus LoginControllerGetBackupReminderStatus(1: LoginController_getBackupReminderStatus_req req) (api.get = "/api/login.kuboard.cn/v4/login-backup-reminder/status");
 }
 
 // cn/kuboard/login/LoginControllerMfa.java :: LoginControllerMfa.getEnroll
@@ -216,9 +216,9 @@ service LoginControllerMfa {
 
 // cn/kuboard/login/UserKeySecretController.java :: UserKeySecretController.createUserKeySecret
 struct UserKeySecretController_createUserKeySecret_req {
-  1: KuboardUserKeySecretSpec spec (api.body = "spec");
-  2: KuboardUserKeySecretStatus status (api.body = "status");
-  3: model.KuboardMetadata metadata (api.body = "metadata");
+  1: KubuddyUserKeySecretSpec spec (api.body = "spec");
+  2: KubuddyUserKeySecretStatus status (api.body = "status");
+  3: model.KubuddyMetadata metadata (api.body = "metadata");
   4: string apiVersion (api.body = "apiVersion");
   5: string kind (api.body = "kind");
 }
@@ -240,9 +240,9 @@ struct UserKeySecretController_getUserKeySecretByUid_req {
 // cn/kuboard/login/UserKeySecretController.java :: UserKeySecretController.updateUserKeySecret
 struct UserKeySecretController_updateUserKeySecret_req {
   1: string uid (api.path = "uid");
-  2: KuboardUserKeySecretSpec spec (api.body = "spec");
-  3: KuboardUserKeySecretStatus status (api.body = "status");
-  4: model.KuboardMetadata metadata (api.body = "metadata");
+  2: KubuddyUserKeySecretSpec spec (api.body = "spec");
+  3: KubuddyUserKeySecretStatus status (api.body = "status");
+  4: model.KubuddyMetadata metadata (api.body = "metadata");
   5: string apiVersion (api.body = "apiVersion");
   6: string kind (api.body = "kind");
 }
@@ -260,8 +260,8 @@ struct UserKeySecretController_deleteUserKeySecretByUid_req {
 
 service UserKeySecretController {
   string UserKeySecretControllerCreateUserKeySecret(1: UserKeySecretController_createUserKeySecret_req req) (api.post = "/api/login.kuboard.cn/v4/user-key-secret");
-  KuboardPage_KuboardUserKeySecret UserKeySecretControllerListUserKeySecret(1: UserKeySecretController_listUserKeySecret_req req) (api.get = "/api/login.kuboard.cn/v4/user-key-secret");
-  KuboardUserKeySecret UserKeySecretControllerGetUserKeySecretByUid(1: UserKeySecretController_getUserKeySecretByUid_req req) (api.get = "/api/login.kuboard.cn/v4/user-key-secret/:uid");
+  KubuddyPage_KubuddyUserKeySecret UserKeySecretControllerListUserKeySecret(1: UserKeySecretController_listUserKeySecret_req req) (api.get = "/api/login.kuboard.cn/v4/user-key-secret");
+  KubuddyUserKeySecret UserKeySecretControllerGetUserKeySecretByUid(1: UserKeySecretController_getUserKeySecretByUid_req req) (api.get = "/api/login.kuboard.cn/v4/user-key-secret/:uid");
   string UserKeySecretControllerUpdateUserKeySecret(1: UserKeySecretController_updateUserKeySecret_req req) (api.put = "/api/login.kuboard.cn/v4/user-key-secret/:uid");
   string UserKeySecretControllerUpdateUserKeySecretStatus(1: UserKeySecretController_updateUserKeySecretStatus_req req) (api.put = "/api/login.kuboard.cn/v4/user-key-secret/:uid/status");
   i32 UserKeySecretControllerDeleteUserKeySecretByUid(1: UserKeySecretController_deleteUserKeySecretByUid_req req) (api.delete = "/api/login.kuboard.cn/v4/user-key-secret");

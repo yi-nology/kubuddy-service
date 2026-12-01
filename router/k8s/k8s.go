@@ -89,7 +89,7 @@ func Register(r *server.Hertz) {
 									_name := _resource.Group("/:name", _nameMw()...)
 									{
 										_proxy_discover := _name.Group("/proxy-discover", _proxy_discoverMw()...)
-										_proxy_discover.GET("/:port", append(_kuboardproxycontrollerproxydiscoverMw(), k8s.KuboardProxyControllerProxyDiscover)...)
+										_proxy_discover.GET("/:port", append(_kubuddyproxycontrollerproxydiscoverMw(), k8s.KubuddyProxyControllerProxyDiscover)...)
 									}
 								}
 							}
@@ -114,11 +114,11 @@ func Register(r *server.Hertz) {
 									_protocol_name_port := _resource0.Group("/:protocol_name_port", _protocol_name_portMw()...)
 									{
 										_proxy := _protocol_name_port.Group("/proxy", _proxyMw()...)
-										_proxy.DELETE("/*path", append(_kuboardproxycontrollerdeleteMw(), k8s.KuboardProxyControllerDelete)...)
-										_proxy.GET("/*path", append(_kuboardproxycontrollergetMw(), k8s.KuboardProxyControllerGet)...)
-										_proxy.PATCH("/*path", append(_kuboardproxycontrollerpatchMw(), k8s.KuboardProxyControllerPatch)...)
-										_proxy.POST("/*path", append(_kuboardproxycontrollerpostMw(), k8s.KuboardProxyControllerPost)...)
-										_proxy.PUT("/*path", append(_kuboardproxycontrollerputMw(), k8s.KuboardProxyControllerPut)...)
+										_proxy.DELETE("/*path", append(_kubuddyproxycontrollerdeleteMw(), k8s.KubuddyProxyControllerDelete)...)
+										_proxy.GET("/*path", append(_kubuddyproxycontrollergetMw(), k8s.KubuddyProxyControllerGet)...)
+										_proxy.PATCH("/*path", append(_kubuddyproxycontrollerpatchMw(), k8s.KubuddyProxyControllerPatch)...)
+										_proxy.POST("/*path", append(_kubuddyproxycontrollerpostMw(), k8s.KubuddyProxyControllerPost)...)
+										_proxy.PUT("/*path", append(_kubuddyproxycontrollerputMw(), k8s.KubuddyProxyControllerPut)...)
 									}
 								}
 							}

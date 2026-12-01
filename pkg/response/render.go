@@ -163,8 +163,8 @@ func Emit(c *app.RequestContext, sh Shape) {
 
 // ---------- 固定形状（逐字段对齐黄金矩阵） ----------
 
-// KuboardJSON 是 {"message","code","timestamp"} 形状。
-func KuboardJSON(c *app.RequestContext, status int, message string, mode int, bigCharset bool, cookie bool) {
+// KubuddyJSON 是 {"message","code","timestamp"} 形状。
+func KubuddyJSON(c *app.RequestContext, status int, message string, mode int, bigCharset bool, cookie bool) {
 	ct := "application/json;charset=utf-8"
 	if bigCharset {
 		ct = "application/json;charset=UTF-8"

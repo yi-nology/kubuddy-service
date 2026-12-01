@@ -13,206 +13,206 @@ import (
 )
 
 // cn.kuboard.login.KuboardMenu
-type KuboardMenu struct {
-	Menus           []*KuboardMenuItem             `thrift:"menus,1,default,list<KuboardMenuItem>" form:"menus" json:"menus" query:"menus"`
-	AccessRules     []*auth.KuboardAuthAccessRules `thrift:"accessRules,2,default,list<auth.KuboardAuthAccessRules>" form:"accessRules" json:"accessRules" query:"accessRules"`
+type KubuddyMenu struct {
+	Menus           []*KubuddyMenuItem             `thrift:"menus,1,default,list<KubuddyMenuItem>" form:"menus" json:"menus" query:"menus"`
+	AccessRules     []*auth.KubuddyAuthAccessRules `thrift:"accessRules,2,default,list<auth.KubuddyAuthAccessRules>" form:"accessRules" json:"accessRules" query:"accessRules"`
 	AuthTimeAndSign string                         `thrift:"authTimeAndSign,3" form:"authTimeAndSign" json:"authTimeAndSign" query:"authTimeAndSign"`
-	GlobalSettings  *KuboardGlobalSettings         `thrift:"globalSettings,4" form:"globalSettings" json:"globalSettings" query:"globalSettings"`
+	GlobalSettings  *KubuddyGlobalSettings         `thrift:"globalSettings,4" form:"globalSettings" json:"globalSettings" query:"globalSettings"`
 	ExtraData       string                         `thrift:"extraData,5" form:"extraData" json:"extraData" query:"extraData"`
 }
 
-func NewKuboardMenu() *KuboardMenu {
-	return &KuboardMenu{}
+func NewKubuddyMenu() *KubuddyMenu {
+	return &KubuddyMenu{}
 }
 
-func (p *KuboardMenu) InitDefault() {
+func (p *KubuddyMenu) InitDefault() {
 }
 
-func (p *KuboardMenu) GetMenus() (v []*KuboardMenuItem) {
+func (p *KubuddyMenu) GetMenus() (v []*KubuddyMenuItem) {
 	return p.Menus
 }
 
-func (p *KuboardMenu) GetAccessRules() (v []*auth.KuboardAuthAccessRules) {
+func (p *KubuddyMenu) GetAccessRules() (v []*auth.KubuddyAuthAccessRules) {
 	return p.AccessRules
 }
 
-func (p *KuboardMenu) GetAuthTimeAndSign() (v string) {
+func (p *KubuddyMenu) GetAuthTimeAndSign() (v string) {
 	return p.AuthTimeAndSign
 }
 
-var KuboardMenu_GlobalSettings_DEFAULT *KuboardGlobalSettings
+var KubuddyMenu_GlobalSettings_DEFAULT *KubuddyGlobalSettings
 
-func (p *KuboardMenu) GetGlobalSettings() (v *KuboardGlobalSettings) {
+func (p *KubuddyMenu) GetGlobalSettings() (v *KubuddyGlobalSettings) {
 	if !p.IsSetGlobalSettings() {
-		return KuboardMenu_GlobalSettings_DEFAULT
+		return KubuddyMenu_GlobalSettings_DEFAULT
 	}
 	return p.GlobalSettings
 }
 
-func (p *KuboardMenu) GetExtraData() (v string) {
+func (p *KubuddyMenu) GetExtraData() (v string) {
 	return p.ExtraData
 }
 
-func (p *KuboardMenu) IsSetGlobalSettings() bool {
+func (p *KubuddyMenu) IsSetGlobalSettings() bool {
 	return p.GlobalSettings != nil
 }
 
-func (p *KuboardMenu) String() string {
+func (p *KubuddyMenu) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardMenu(%+v)", *p)
+	return fmt.Sprintf("KubuddyMenu(%+v)", *p)
 }
 
 // cn.kuboard.login.KuboardMenu.KuboardGlobalSettings
-type KuboardGlobalSettings struct {
+type KubuddyGlobalSettings struct {
 	EnableUserRepositoryWebhook bool `thrift:"enableUserRepositoryWebhook,1" form:"enableUserRepositoryWebhook" json:"enableUserRepositoryWebhook" query:"enableUserRepositoryWebhook"`
 	EnableMfa                   bool `thrift:"enableMfa,2" form:"enableMfa" json:"enableMfa" query:"enableMfa"`
 	MfaBindRequired             bool `thrift:"mfaBindRequired,3" form:"mfaBindRequired" json:"mfaBindRequired" query:"mfaBindRequired"`
 	EnableOidc                  bool `thrift:"enableOidc,4" form:"enableOidc" json:"enableOidc" query:"enableOidc"`
 }
 
-func NewKuboardGlobalSettings() *KuboardGlobalSettings {
-	return &KuboardGlobalSettings{}
+func NewKubuddyGlobalSettings() *KubuddyGlobalSettings {
+	return &KubuddyGlobalSettings{}
 }
 
-func (p *KuboardGlobalSettings) InitDefault() {
+func (p *KubuddyGlobalSettings) InitDefault() {
 }
 
-func (p *KuboardGlobalSettings) GetEnableUserRepositoryWebhook() (v bool) {
+func (p *KubuddyGlobalSettings) GetEnableUserRepositoryWebhook() (v bool) {
 	return p.EnableUserRepositoryWebhook
 }
 
-func (p *KuboardGlobalSettings) GetEnableMfa() (v bool) {
+func (p *KubuddyGlobalSettings) GetEnableMfa() (v bool) {
 	return p.EnableMfa
 }
 
-func (p *KuboardGlobalSettings) GetMfaBindRequired() (v bool) {
+func (p *KubuddyGlobalSettings) GetMfaBindRequired() (v bool) {
 	return p.MfaBindRequired
 }
 
-func (p *KuboardGlobalSettings) GetEnableOidc() (v bool) {
+func (p *KubuddyGlobalSettings) GetEnableOidc() (v bool) {
 	return p.EnableOidc
 }
 
-func (p *KuboardGlobalSettings) String() string {
+func (p *KubuddyGlobalSettings) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardGlobalSettings(%+v)", *p)
+	return fmt.Sprintf("KubuddyGlobalSettings(%+v)", *p)
 }
 
 // cn.kuboard.login.KuboardMenu.KuboardMenuAuth
-type KuboardMenuAuth struct {
+type KubuddyMenuAuth struct {
 	ScopeType string `thrift:"scopeType,1" form:"scopeType" json:"scopeType" query:"scopeType"`
 	ApiGroup  string `thrift:"apiGroup,2" form:"apiGroup" json:"apiGroup" query:"apiGroup"`
 	Resource  string `thrift:"resource,3" form:"resource" json:"resource" query:"resource"`
 	Verb      string `thrift:"verb,4" form:"verb" json:"verb" query:"verb"`
 }
 
-func NewKuboardMenuAuth() *KuboardMenuAuth {
-	return &KuboardMenuAuth{}
+func NewKubuddyMenuAuth() *KubuddyMenuAuth {
+	return &KubuddyMenuAuth{}
 }
 
-func (p *KuboardMenuAuth) InitDefault() {
+func (p *KubuddyMenuAuth) InitDefault() {
 }
 
-func (p *KuboardMenuAuth) GetScopeType() (v string) {
+func (p *KubuddyMenuAuth) GetScopeType() (v string) {
 	return p.ScopeType
 }
 
-func (p *KuboardMenuAuth) GetApiGroup() (v string) {
+func (p *KubuddyMenuAuth) GetApiGroup() (v string) {
 	return p.ApiGroup
 }
 
-func (p *KuboardMenuAuth) GetResource() (v string) {
+func (p *KubuddyMenuAuth) GetResource() (v string) {
 	return p.Resource
 }
 
-func (p *KuboardMenuAuth) GetVerb() (v string) {
+func (p *KubuddyMenuAuth) GetVerb() (v string) {
 	return p.Verb
 }
 
-func (p *KuboardMenuAuth) String() string {
+func (p *KubuddyMenuAuth) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardMenuAuth(%+v)", *p)
+	return fmt.Sprintf("KubuddyMenuAuth(%+v)", *p)
 }
 
 // cn.kuboard.login.KuboardMenu.KuboardMenuItem
-type KuboardMenuItem struct {
+type KubuddyMenuItem struct {
 	Path      string                `thrift:"path,1" form:"path" json:"path" query:"path"`
 	Name      string                `thrift:"name,2" form:"name" json:"name" query:"name"`
 	Component string                `thrift:"component,3" form:"component" json:"component" query:"component"`
 	Redirect  string                `thrift:"redirect,4" form:"redirect" json:"redirect" query:"redirect"`
-	Auth      *KuboardMenuAuth      `thrift:"auth,5" form:"auth" json:"auth" query:"auth"`
-	Meta      *KuboardMenuMetaProps `thrift:"meta,6" form:"meta" json:"meta" query:"meta"`
-	Children  []*KuboardMenuItem    `thrift:"children,7,default,list<KuboardMenuItem>" form:"children" json:"children" query:"children"`
+	Auth      *KubuddyMenuAuth      `thrift:"auth,5" form:"auth" json:"auth" query:"auth"`
+	Meta      *KubuddyMenuMetaProps `thrift:"meta,6" form:"meta" json:"meta" query:"meta"`
+	Children  []*KubuddyMenuItem    `thrift:"children,7,default,list<KubuddyMenuItem>" form:"children" json:"children" query:"children"`
 }
 
-func NewKuboardMenuItem() *KuboardMenuItem {
-	return &KuboardMenuItem{}
+func NewKubuddyMenuItem() *KubuddyMenuItem {
+	return &KubuddyMenuItem{}
 }
 
-func (p *KuboardMenuItem) InitDefault() {
+func (p *KubuddyMenuItem) InitDefault() {
 }
 
-func (p *KuboardMenuItem) GetPath() (v string) {
+func (p *KubuddyMenuItem) GetPath() (v string) {
 	return p.Path
 }
 
-func (p *KuboardMenuItem) GetName() (v string) {
+func (p *KubuddyMenuItem) GetName() (v string) {
 	return p.Name
 }
 
-func (p *KuboardMenuItem) GetComponent() (v string) {
+func (p *KubuddyMenuItem) GetComponent() (v string) {
 	return p.Component
 }
 
-func (p *KuboardMenuItem) GetRedirect() (v string) {
+func (p *KubuddyMenuItem) GetRedirect() (v string) {
 	return p.Redirect
 }
 
-var KuboardMenuItem_Auth_DEFAULT *KuboardMenuAuth
+var KubuddyMenuItem_Auth_DEFAULT *KubuddyMenuAuth
 
-func (p *KuboardMenuItem) GetAuth() (v *KuboardMenuAuth) {
+func (p *KubuddyMenuItem) GetAuth() (v *KubuddyMenuAuth) {
 	if !p.IsSetAuth() {
-		return KuboardMenuItem_Auth_DEFAULT
+		return KubuddyMenuItem_Auth_DEFAULT
 	}
 	return p.Auth
 }
 
-var KuboardMenuItem_Meta_DEFAULT *KuboardMenuMetaProps
+var KubuddyMenuItem_Meta_DEFAULT *KubuddyMenuMetaProps
 
-func (p *KuboardMenuItem) GetMeta() (v *KuboardMenuMetaProps) {
+func (p *KubuddyMenuItem) GetMeta() (v *KubuddyMenuMetaProps) {
 	if !p.IsSetMeta() {
-		return KuboardMenuItem_Meta_DEFAULT
+		return KubuddyMenuItem_Meta_DEFAULT
 	}
 	return p.Meta
 }
 
-func (p *KuboardMenuItem) GetChildren() (v []*KuboardMenuItem) {
+func (p *KubuddyMenuItem) GetChildren() (v []*KubuddyMenuItem) {
 	return p.Children
 }
 
-func (p *KuboardMenuItem) IsSetAuth() bool {
+func (p *KubuddyMenuItem) IsSetAuth() bool {
 	return p.Auth != nil
 }
 
-func (p *KuboardMenuItem) IsSetMeta() bool {
+func (p *KubuddyMenuItem) IsSetMeta() bool {
 	return p.Meta != nil
 }
 
-func (p *KuboardMenuItem) String() string {
+func (p *KubuddyMenuItem) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardMenuItem(%+v)", *p)
+	return fmt.Sprintf("KubuddyMenuItem(%+v)", *p)
 }
 
 // cn.kuboard.login.KuboardMenu.KuboardMenuMetaProps
-type KuboardMenuMetaProps struct {
+type KubuddyMenuMetaProps struct {
 	Icon              string `thrift:"icon,1" form:"icon" json:"icon" query:"icon"`
 	Svgicon           string `thrift:"svgicon,2" form:"svgicon" json:"svgicon" query:"svgicon"`
 	Title             string `thrift:"title,3" form:"title" json:"title" query:"title"`
@@ -232,86 +232,86 @@ type KuboardMenuMetaProps struct {
 	Scope             string `thrift:"scope,17" form:"scope" json:"scope" query:"scope"`
 }
 
-func NewKuboardMenuMetaProps() *KuboardMenuMetaProps {
-	return &KuboardMenuMetaProps{}
+func NewKubuddyMenuMetaProps() *KubuddyMenuMetaProps {
+	return &KubuddyMenuMetaProps{}
 }
 
-func (p *KuboardMenuMetaProps) InitDefault() {
+func (p *KubuddyMenuMetaProps) InitDefault() {
 }
 
-func (p *KuboardMenuMetaProps) GetIcon() (v string) {
+func (p *KubuddyMenuMetaProps) GetIcon() (v string) {
 	return p.Icon
 }
 
-func (p *KuboardMenuMetaProps) GetSvgicon() (v string) {
+func (p *KubuddyMenuMetaProps) GetSvgicon() (v string) {
 	return p.Svgicon
 }
 
-func (p *KuboardMenuMetaProps) GetTitle() (v string) {
+func (p *KubuddyMenuMetaProps) GetTitle() (v string) {
 	return p.Title
 }
 
-func (p *KuboardMenuMetaProps) GetTitleEn() (v string) {
+func (p *KubuddyMenuMetaProps) GetTitleEn() (v string) {
 	return p.TitleEn
 }
 
-func (p *KuboardMenuMetaProps) GetActiveMenu() (v string) {
+func (p *KubuddyMenuMetaProps) GetActiveMenu() (v string) {
 	return p.ActiveMenu
 }
 
-func (p *KuboardMenuMetaProps) GetIsLink() (v string) {
+func (p *KubuddyMenuMetaProps) GetIsLink() (v string) {
 	return p.IsLink
 }
 
-func (p *KuboardMenuMetaProps) GetIsHide() (v bool) {
+func (p *KubuddyMenuMetaProps) GetIsHide() (v bool) {
 	return p.IsHide
 }
 
-func (p *KuboardMenuMetaProps) GetIsFull() (v bool) {
+func (p *KubuddyMenuMetaProps) GetIsFull() (v bool) {
 	return p.IsFull
 }
 
-func (p *KuboardMenuMetaProps) GetIsAffix() (v bool) {
+func (p *KubuddyMenuMetaProps) GetIsAffix() (v bool) {
 	return p.IsAffix
 }
 
-func (p *KuboardMenuMetaProps) GetIsKeepAlive() (v bool) {
+func (p *KubuddyMenuMetaProps) GetIsKeepAlive() (v bool) {
 	return p.IsKeepAlive
 }
 
-func (p *KuboardMenuMetaProps) GetHasDetailsPage() (v bool) {
+func (p *KubuddyMenuMetaProps) GetHasDetailsPage() (v bool) {
 	return p.HasDetailsPage
 }
 
-func (p *KuboardMenuMetaProps) GetHasEditPage() (v bool) {
+func (p *KubuddyMenuMetaProps) GetHasEditPage() (v bool) {
 	return p.HasEditPage
 }
 
-func (p *KuboardMenuMetaProps) GetCanCreateFromForm() (v bool) {
+func (p *KubuddyMenuMetaProps) GetCanCreateFromForm() (v bool) {
 	return p.CanCreateFromForm
 }
 
-func (p *KuboardMenuMetaProps) GetCanCreateFromYaml() (v bool) {
+func (p *KubuddyMenuMetaProps) GetCanCreateFromYaml() (v bool) {
 	return p.CanCreateFromYaml
 }
 
-func (p *KuboardMenuMetaProps) GetDisableable() (v bool) {
+func (p *KubuddyMenuMetaProps) GetDisableable() (v bool) {
 	return p.Disableable
 }
 
-func (p *KuboardMenuMetaProps) GetLevel() (v int32) {
+func (p *KubuddyMenuMetaProps) GetLevel() (v int32) {
 	return p.Level
 }
 
-func (p *KuboardMenuMetaProps) GetScope() (v string) {
+func (p *KubuddyMenuMetaProps) GetScope() (v string) {
 	return p.Scope
 }
 
-func (p *KuboardMenuMetaProps) String() string {
+func (p *KubuddyMenuMetaProps) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardMenuMetaProps(%+v)", *p)
+	return fmt.Sprintf("KubuddyMenuMetaProps(%+v)", *p)
 }
 
 // cn.kuboard.login.LoginControllerMfa.MfaEnrollRequest
@@ -366,77 +366,77 @@ func (p *MfaUnbindRequest) String() string {
 }
 
 // cn.kuboard.login.model.KuboardUserKeySecret
-type KuboardUserKeySecret struct {
-	Spec       *KuboardUserKeySecretSpec   `thrift:"spec,1" form:"spec" json:"spec" query:"spec"`
-	Status     *KuboardUserKeySecretStatus `thrift:"status,2" form:"status" json:"status" query:"status"`
-	Metadata   *model.KuboardMetadata      `thrift:"metadata,3" form:"metadata" json:"metadata" query:"metadata"`
+type KubuddyUserKeySecret struct {
+	Spec       *KubuddyUserKeySecretSpec   `thrift:"spec,1" form:"spec" json:"spec" query:"spec"`
+	Status     *KubuddyUserKeySecretStatus `thrift:"status,2" form:"status" json:"status" query:"status"`
+	Metadata   *model.KubuddyMetadata      `thrift:"metadata,3" form:"metadata" json:"metadata" query:"metadata"`
 	ApiVersion string                      `thrift:"apiVersion,4" form:"apiVersion" json:"apiVersion" query:"apiVersion"`
 	Kind       string                      `thrift:"kind,5" form:"kind" json:"kind" query:"kind"`
 }
 
-func NewKuboardUserKeySecret() *KuboardUserKeySecret {
-	return &KuboardUserKeySecret{}
+func NewKubuddyUserKeySecret() *KubuddyUserKeySecret {
+	return &KubuddyUserKeySecret{}
 }
 
-func (p *KuboardUserKeySecret) InitDefault() {
+func (p *KubuddyUserKeySecret) InitDefault() {
 }
 
-var KuboardUserKeySecret_Spec_DEFAULT *KuboardUserKeySecretSpec
+var KubuddyUserKeySecret_Spec_DEFAULT *KubuddyUserKeySecretSpec
 
-func (p *KuboardUserKeySecret) GetSpec() (v *KuboardUserKeySecretSpec) {
+func (p *KubuddyUserKeySecret) GetSpec() (v *KubuddyUserKeySecretSpec) {
 	if !p.IsSetSpec() {
-		return KuboardUserKeySecret_Spec_DEFAULT
+		return KubuddyUserKeySecret_Spec_DEFAULT
 	}
 	return p.Spec
 }
 
-var KuboardUserKeySecret_Status_DEFAULT *KuboardUserKeySecretStatus
+var KubuddyUserKeySecret_Status_DEFAULT *KubuddyUserKeySecretStatus
 
-func (p *KuboardUserKeySecret) GetStatus() (v *KuboardUserKeySecretStatus) {
+func (p *KubuddyUserKeySecret) GetStatus() (v *KubuddyUserKeySecretStatus) {
 	if !p.IsSetStatus() {
-		return KuboardUserKeySecret_Status_DEFAULT
+		return KubuddyUserKeySecret_Status_DEFAULT
 	}
 	return p.Status
 }
 
-var KuboardUserKeySecret_Metadata_DEFAULT *model.KuboardMetadata
+var KubuddyUserKeySecret_Metadata_DEFAULT *model.KubuddyMetadata
 
-func (p *KuboardUserKeySecret) GetMetadata() (v *model.KuboardMetadata) {
+func (p *KubuddyUserKeySecret) GetMetadata() (v *model.KubuddyMetadata) {
 	if !p.IsSetMetadata() {
-		return KuboardUserKeySecret_Metadata_DEFAULT
+		return KubuddyUserKeySecret_Metadata_DEFAULT
 	}
 	return p.Metadata
 }
 
-func (p *KuboardUserKeySecret) GetApiVersion() (v string) {
+func (p *KubuddyUserKeySecret) GetApiVersion() (v string) {
 	return p.ApiVersion
 }
 
-func (p *KuboardUserKeySecret) GetKind() (v string) {
+func (p *KubuddyUserKeySecret) GetKind() (v string) {
 	return p.Kind
 }
 
-func (p *KuboardUserKeySecret) IsSetSpec() bool {
+func (p *KubuddyUserKeySecret) IsSetSpec() bool {
 	return p.Spec != nil
 }
 
-func (p *KuboardUserKeySecret) IsSetStatus() bool {
+func (p *KubuddyUserKeySecret) IsSetStatus() bool {
 	return p.Status != nil
 }
 
-func (p *KuboardUserKeySecret) IsSetMetadata() bool {
+func (p *KubuddyUserKeySecret) IsSetMetadata() bool {
 	return p.Metadata != nil
 }
 
-func (p *KuboardUserKeySecret) String() string {
+func (p *KubuddyUserKeySecret) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardUserKeySecret(%+v)", *p)
+	return fmt.Sprintf("KubuddyUserKeySecret(%+v)", *p)
 }
 
 // cn.kuboard.login.model.KuboardUserKeySecretSpec
-type KuboardUserKeySecretSpec struct {
+type KubuddyUserKeySecretSpec struct {
 	UserId      string `thrift:"userId,1" form:"userId" json:"userId" query:"userId"`
 	Key         string `thrift:"key,2" form:"key" json:"key" query:"key"`
 	Secret      string `thrift:"secret,3" form:"secret" json:"secret" query:"secret"`
@@ -444,99 +444,99 @@ type KuboardUserKeySecretSpec struct {
 	ExpiryDate  string `thrift:"expiryDate,5" form:"expiryDate" json:"expiryDate" query:"expiryDate"`
 }
 
-func NewKuboardUserKeySecretSpec() *KuboardUserKeySecretSpec {
-	return &KuboardUserKeySecretSpec{}
+func NewKubuddyUserKeySecretSpec() *KubuddyUserKeySecretSpec {
+	return &KubuddyUserKeySecretSpec{}
 }
 
-func (p *KuboardUserKeySecretSpec) InitDefault() {
+func (p *KubuddyUserKeySecretSpec) InitDefault() {
 }
 
-func (p *KuboardUserKeySecretSpec) GetUserId() (v string) {
+func (p *KubuddyUserKeySecretSpec) GetUserId() (v string) {
 	return p.UserId
 }
 
-func (p *KuboardUserKeySecretSpec) GetKey() (v string) {
+func (p *KubuddyUserKeySecretSpec) GetKey() (v string) {
 	return p.Key
 }
 
-func (p *KuboardUserKeySecretSpec) GetSecret() (v string) {
+func (p *KubuddyUserKeySecretSpec) GetSecret() (v string) {
 	return p.Secret
 }
 
-func (p *KuboardUserKeySecretSpec) GetDescription() (v string) {
+func (p *KubuddyUserKeySecretSpec) GetDescription() (v string) {
 	return p.Description
 }
 
-func (p *KuboardUserKeySecretSpec) GetExpiryDate() (v string) {
+func (p *KubuddyUserKeySecretSpec) GetExpiryDate() (v string) {
 	return p.ExpiryDate
 }
 
-func (p *KuboardUserKeySecretSpec) String() string {
+func (p *KubuddyUserKeySecretSpec) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardUserKeySecretSpec(%+v)", *p)
+	return fmt.Sprintf("KubuddyUserKeySecretSpec(%+v)", *p)
 }
 
 // cn.kuboard.login.model.KuboardUserKeySecretStatus
-type KuboardUserKeySecretStatus struct {
+type KubuddyUserKeySecretStatus struct {
 	Status string `thrift:"status,1" form:"status" json:"status" query:"status"`
 }
 
-func NewKuboardUserKeySecretStatus() *KuboardUserKeySecretStatus {
-	return &KuboardUserKeySecretStatus{}
+func NewKubuddyUserKeySecretStatus() *KubuddyUserKeySecretStatus {
+	return &KubuddyUserKeySecretStatus{}
 }
 
-func (p *KuboardUserKeySecretStatus) InitDefault() {
+func (p *KubuddyUserKeySecretStatus) InitDefault() {
 }
 
-func (p *KuboardUserKeySecretStatus) GetStatus() (v string) {
+func (p *KubuddyUserKeySecretStatus) GetStatus() (v string) {
 	return p.Status
 }
 
-func (p *KuboardUserKeySecretStatus) String() string {
+func (p *KubuddyUserKeySecretStatus) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardUserKeySecretStatus(%+v)", *p)
+	return fmt.Sprintf("KubuddyUserKeySecretStatus(%+v)", *p)
 }
 
 // KuboardPage<KuboardUserKeySecret> 具体化
-type KuboardPageKuboardUserKeySecret struct {
-	List     []*KuboardUserKeySecret `thrift:"list,1,default,list<KuboardUserKeySecret>" form:"list" json:"list" query:"list"`
+type KubuddyPageKubuddyUserKeySecret struct {
+	List     []*KubuddyUserKeySecret `thrift:"list,1,default,list<KubuddyUserKeySecret>" form:"list" json:"list" query:"list"`
 	PageNum  int64                   `thrift:"pageNum,2" form:"pageNum" json:"pageNum" query:"pageNum"`
 	PageSize int64                   `thrift:"pageSize,3" form:"pageSize" json:"pageSize" query:"pageSize"`
 	Total    int64                   `thrift:"total,4" form:"total" json:"total" query:"total"`
 }
 
-func NewKuboardPageKuboardUserKeySecret() *KuboardPageKuboardUserKeySecret {
-	return &KuboardPageKuboardUserKeySecret{}
+func NewKubuddyPageKubuddyUserKeySecret() *KubuddyPageKubuddyUserKeySecret {
+	return &KubuddyPageKubuddyUserKeySecret{}
 }
 
-func (p *KuboardPageKuboardUserKeySecret) InitDefault() {
+func (p *KubuddyPageKubuddyUserKeySecret) InitDefault() {
 }
 
-func (p *KuboardPageKuboardUserKeySecret) GetList() (v []*KuboardUserKeySecret) {
+func (p *KubuddyPageKubuddyUserKeySecret) GetList() (v []*KubuddyUserKeySecret) {
 	return p.List
 }
 
-func (p *KuboardPageKuboardUserKeySecret) GetPageNum() (v int64) {
+func (p *KubuddyPageKubuddyUserKeySecret) GetPageNum() (v int64) {
 	return p.PageNum
 }
 
-func (p *KuboardPageKuboardUserKeySecret) GetPageSize() (v int64) {
+func (p *KubuddyPageKubuddyUserKeySecret) GetPageSize() (v int64) {
 	return p.PageSize
 }
 
-func (p *KuboardPageKuboardUserKeySecret) GetTotal() (v int64) {
+func (p *KubuddyPageKubuddyUserKeySecret) GetTotal() (v int64) {
 	return p.Total
 }
 
-func (p *KuboardPageKuboardUserKeySecret) String() string {
+func (p *KubuddyPageKubuddyUserKeySecret) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardPageKuboardUserKeySecret(%+v)", *p)
+	return fmt.Sprintf("KubuddyPageKubuddyUserKeySecret(%+v)", *p)
 }
 
 // cn/kuboard/login/LoginController.java :: LoginController.login
@@ -674,9 +674,9 @@ func (p *LoginControllerUpdateUserPasswordReq) String() string {
 
 // cn/kuboard/login/LoginController.java :: LoginController.updateUserProfile
 type LoginControllerUpdateUserProfileReq struct {
-	Spec       *auth.KuboardUserSpec   `thrift:"spec,1" form:"spec" json:"spec"`
-	Status     *auth.KuboardUserStatus `thrift:"status,2" form:"status" json:"status"`
-	Metadata   *model.KuboardMetadata  `thrift:"metadata,3" form:"metadata" json:"metadata"`
+	Spec       *auth.KubuddyUserSpec   `thrift:"spec,1" form:"spec" json:"spec"`
+	Status     *auth.KubuddyUserStatus `thrift:"status,2" form:"status" json:"status"`
+	Metadata   *model.KubuddyMetadata  `thrift:"metadata,3" form:"metadata" json:"metadata"`
 	ApiVersion string                  `thrift:"apiVersion,4" form:"apiVersion" json:"apiVersion"`
 	Kind       string                  `thrift:"kind,5" form:"kind" json:"kind"`
 }
@@ -688,27 +688,27 @@ func NewLoginControllerUpdateUserProfileReq() *LoginControllerUpdateUserProfileR
 func (p *LoginControllerUpdateUserProfileReq) InitDefault() {
 }
 
-var LoginControllerUpdateUserProfileReq_Spec_DEFAULT *auth.KuboardUserSpec
+var LoginControllerUpdateUserProfileReq_Spec_DEFAULT *auth.KubuddyUserSpec
 
-func (p *LoginControllerUpdateUserProfileReq) GetSpec() (v *auth.KuboardUserSpec) {
+func (p *LoginControllerUpdateUserProfileReq) GetSpec() (v *auth.KubuddyUserSpec) {
 	if !p.IsSetSpec() {
 		return LoginControllerUpdateUserProfileReq_Spec_DEFAULT
 	}
 	return p.Spec
 }
 
-var LoginControllerUpdateUserProfileReq_Status_DEFAULT *auth.KuboardUserStatus
+var LoginControllerUpdateUserProfileReq_Status_DEFAULT *auth.KubuddyUserStatus
 
-func (p *LoginControllerUpdateUserProfileReq) GetStatus() (v *auth.KuboardUserStatus) {
+func (p *LoginControllerUpdateUserProfileReq) GetStatus() (v *auth.KubuddyUserStatus) {
 	if !p.IsSetStatus() {
 		return LoginControllerUpdateUserProfileReq_Status_DEFAULT
 	}
 	return p.Status
 }
 
-var LoginControllerUpdateUserProfileReq_Metadata_DEFAULT *model.KuboardMetadata
+var LoginControllerUpdateUserProfileReq_Metadata_DEFAULT *model.KubuddyMetadata
 
-func (p *LoginControllerUpdateUserProfileReq) GetMetadata() (v *model.KuboardMetadata) {
+func (p *LoginControllerUpdateUserProfileReq) GetMetadata() (v *model.KubuddyMetadata) {
 	if !p.IsSetMetadata() {
 		return LoginControllerUpdateUserProfileReq_Metadata_DEFAULT
 	}
@@ -956,9 +956,9 @@ func (p *LoginControllerMfaPostLoginMfaRecoveryCodesRegenerateReq) String() stri
 
 // cn/kuboard/login/UserKeySecretController.java :: UserKeySecretController.createUserKeySecret
 type UserKeySecretControllerCreateUserKeySecretReq struct {
-	Spec       *KuboardUserKeySecretSpec   `thrift:"spec,1" form:"spec" json:"spec"`
-	Status     *KuboardUserKeySecretStatus `thrift:"status,2" form:"status" json:"status"`
-	Metadata   *model.KuboardMetadata      `thrift:"metadata,3" form:"metadata" json:"metadata"`
+	Spec       *KubuddyUserKeySecretSpec   `thrift:"spec,1" form:"spec" json:"spec"`
+	Status     *KubuddyUserKeySecretStatus `thrift:"status,2" form:"status" json:"status"`
+	Metadata   *model.KubuddyMetadata      `thrift:"metadata,3" form:"metadata" json:"metadata"`
 	ApiVersion string                      `thrift:"apiVersion,4" form:"apiVersion" json:"apiVersion"`
 	Kind       string                      `thrift:"kind,5" form:"kind" json:"kind"`
 }
@@ -970,27 +970,27 @@ func NewUserKeySecretControllerCreateUserKeySecretReq() *UserKeySecretController
 func (p *UserKeySecretControllerCreateUserKeySecretReq) InitDefault() {
 }
 
-var UserKeySecretControllerCreateUserKeySecretReq_Spec_DEFAULT *KuboardUserKeySecretSpec
+var UserKeySecretControllerCreateUserKeySecretReq_Spec_DEFAULT *KubuddyUserKeySecretSpec
 
-func (p *UserKeySecretControllerCreateUserKeySecretReq) GetSpec() (v *KuboardUserKeySecretSpec) {
+func (p *UserKeySecretControllerCreateUserKeySecretReq) GetSpec() (v *KubuddyUserKeySecretSpec) {
 	if !p.IsSetSpec() {
 		return UserKeySecretControllerCreateUserKeySecretReq_Spec_DEFAULT
 	}
 	return p.Spec
 }
 
-var UserKeySecretControllerCreateUserKeySecretReq_Status_DEFAULT *KuboardUserKeySecretStatus
+var UserKeySecretControllerCreateUserKeySecretReq_Status_DEFAULT *KubuddyUserKeySecretStatus
 
-func (p *UserKeySecretControllerCreateUserKeySecretReq) GetStatus() (v *KuboardUserKeySecretStatus) {
+func (p *UserKeySecretControllerCreateUserKeySecretReq) GetStatus() (v *KubuddyUserKeySecretStatus) {
 	if !p.IsSetStatus() {
 		return UserKeySecretControllerCreateUserKeySecretReq_Status_DEFAULT
 	}
 	return p.Status
 }
 
-var UserKeySecretControllerCreateUserKeySecretReq_Metadata_DEFAULT *model.KuboardMetadata
+var UserKeySecretControllerCreateUserKeySecretReq_Metadata_DEFAULT *model.KubuddyMetadata
 
-func (p *UserKeySecretControllerCreateUserKeySecretReq) GetMetadata() (v *model.KuboardMetadata) {
+func (p *UserKeySecretControllerCreateUserKeySecretReq) GetMetadata() (v *model.KubuddyMetadata) {
 	if !p.IsSetMetadata() {
 		return UserKeySecretControllerCreateUserKeySecretReq_Metadata_DEFAULT
 	}
@@ -1093,9 +1093,9 @@ func (p *UserKeySecretControllerGetUserKeySecretByUidReq) String() string {
 // cn/kuboard/login/UserKeySecretController.java :: UserKeySecretController.updateUserKeySecret
 type UserKeySecretControllerUpdateUserKeySecretReq struct {
 	UID        string                      `thrift:"uid,1" json:"uid" path:"uid"`
-	Spec       *KuboardUserKeySecretSpec   `thrift:"spec,2" form:"spec" json:"spec"`
-	Status     *KuboardUserKeySecretStatus `thrift:"status,3" form:"status" json:"status"`
-	Metadata   *model.KuboardMetadata      `thrift:"metadata,4" form:"metadata" json:"metadata"`
+	Spec       *KubuddyUserKeySecretSpec   `thrift:"spec,2" form:"spec" json:"spec"`
+	Status     *KubuddyUserKeySecretStatus `thrift:"status,3" form:"status" json:"status"`
+	Metadata   *model.KubuddyMetadata      `thrift:"metadata,4" form:"metadata" json:"metadata"`
 	ApiVersion string                      `thrift:"apiVersion,5" form:"apiVersion" json:"apiVersion"`
 	Kind       string                      `thrift:"kind,6" form:"kind" json:"kind"`
 }
@@ -1111,27 +1111,27 @@ func (p *UserKeySecretControllerUpdateUserKeySecretReq) GetUID() (v string) {
 	return p.UID
 }
 
-var UserKeySecretControllerUpdateUserKeySecretReq_Spec_DEFAULT *KuboardUserKeySecretSpec
+var UserKeySecretControllerUpdateUserKeySecretReq_Spec_DEFAULT *KubuddyUserKeySecretSpec
 
-func (p *UserKeySecretControllerUpdateUserKeySecretReq) GetSpec() (v *KuboardUserKeySecretSpec) {
+func (p *UserKeySecretControllerUpdateUserKeySecretReq) GetSpec() (v *KubuddyUserKeySecretSpec) {
 	if !p.IsSetSpec() {
 		return UserKeySecretControllerUpdateUserKeySecretReq_Spec_DEFAULT
 	}
 	return p.Spec
 }
 
-var UserKeySecretControllerUpdateUserKeySecretReq_Status_DEFAULT *KuboardUserKeySecretStatus
+var UserKeySecretControllerUpdateUserKeySecretReq_Status_DEFAULT *KubuddyUserKeySecretStatus
 
-func (p *UserKeySecretControllerUpdateUserKeySecretReq) GetStatus() (v *KuboardUserKeySecretStatus) {
+func (p *UserKeySecretControllerUpdateUserKeySecretReq) GetStatus() (v *KubuddyUserKeySecretStatus) {
 	if !p.IsSetStatus() {
 		return UserKeySecretControllerUpdateUserKeySecretReq_Status_DEFAULT
 	}
 	return p.Status
 }
 
-var UserKeySecretControllerUpdateUserKeySecretReq_Metadata_DEFAULT *model.KuboardMetadata
+var UserKeySecretControllerUpdateUserKeySecretReq_Metadata_DEFAULT *model.KubuddyMetadata
 
-func (p *UserKeySecretControllerUpdateUserKeySecretReq) GetMetadata() (v *model.KuboardMetadata) {
+func (p *UserKeySecretControllerUpdateUserKeySecretReq) GetMetadata() (v *model.KubuddyMetadata) {
 	if !p.IsSetMetadata() {
 		return UserKeySecretControllerUpdateUserKeySecretReq_Metadata_DEFAULT
 	}
@@ -1217,13 +1217,13 @@ func (p *UserKeySecretControllerDeleteUserKeySecretByUidReq) String() string {
 }
 
 type LoginController interface {
-	LoginControllerLogin(ctx context.Context, req *LoginControllerLoginReq) (r *auth.KuboardLoginResponse, err error)
+	LoginControllerLogin(ctx context.Context, req *LoginControllerLoginReq) (r *auth.KubuddyLoginResponse, err error)
 
-	LoginControllerLoginRefreshToken(ctx context.Context, req *LoginControllerLoginRefreshTokenReq) (r *auth.KuboardLoginResponse, err error)
+	LoginControllerLoginRefreshToken(ctx context.Context, req *LoginControllerLoginRefreshTokenReq) (r *auth.KubuddyLoginResponse, err error)
 
 	LoginControllerLogout(ctx context.Context, req *LoginControllerLogoutReq) (r string, err error)
 
-	LoginControllerGetAuthorizedMenuList(ctx context.Context, req *LoginControllerGetAuthorizedMenuListReq) (r *KuboardMenu, err error)
+	LoginControllerGetAuthorizedMenuList(ctx context.Context, req *LoginControllerGetAuthorizedMenuListReq) (r *KubuddyMenu, err error)
 
 	LoginControllerGetPasswordPolicy(ctx context.Context, req *LoginControllerGetPasswordPolicyReq) (r *systemconfig.ConfigLoginPasswordPolicy, err error)
 
@@ -1231,15 +1231,15 @@ type LoginController interface {
 
 	LoginControllerUpdateUserProfile(ctx context.Context, req *LoginControllerUpdateUserProfileReq) (r string, err error)
 
-	LoginControllerGetLoginUserProfile(ctx context.Context, req *LoginControllerGetLoginUserProfileReq) (r *auth.KuboardUser, err error)
+	LoginControllerGetLoginUserProfile(ctx context.Context, req *LoginControllerGetLoginUserProfileReq) (r *auth.KubuddyUser, err error)
 
-	LoginControllerListLoginUserUserGroup(ctx context.Context, req *LoginControllerListLoginUserUserGroupReq) (r *auth.KuboardPageKuboardUserGroup, err error)
+	LoginControllerListLoginUserUserGroup(ctx context.Context, req *LoginControllerListLoginUserUserGroupReq) (r *auth.KubuddyPageKubuddyUserGroup, err error)
 
-	LoginControllerListTodo(ctx context.Context, req *LoginControllerListTodoReq) (r []*auth.KuboardTodo, err error)
+	LoginControllerListTodo(ctx context.Context, req *LoginControllerListTodoReq) (r []*auth.KubuddyTodo, err error)
 
 	LoginControllerMuteBackupReminder(ctx context.Context, req *LoginControllerMuteBackupReminderReq) (r string, err error)
 
-	LoginControllerGetBackupReminderStatus(ctx context.Context, req *LoginControllerGetBackupReminderStatusReq) (r *backup.KuboardBackupReminderStatus, err error)
+	LoginControllerGetBackupReminderStatus(ctx context.Context, req *LoginControllerGetBackupReminderStatusReq) (r *backup.KubuddyBackupReminderStatus, err error)
 }
 
 type LoginControllerMfa interface {
@@ -1255,9 +1255,9 @@ type LoginControllerMfa interface {
 type UserKeySecretController interface {
 	UserKeySecretControllerCreateUserKeySecret(ctx context.Context, req *UserKeySecretControllerCreateUserKeySecretReq) (r string, err error)
 
-	UserKeySecretControllerListUserKeySecret(ctx context.Context, req *UserKeySecretControllerListUserKeySecretReq) (r *KuboardPageKuboardUserKeySecret, err error)
+	UserKeySecretControllerListUserKeySecret(ctx context.Context, req *UserKeySecretControllerListUserKeySecretReq) (r *KubuddyPageKubuddyUserKeySecret, err error)
 
-	UserKeySecretControllerGetUserKeySecretByUid(ctx context.Context, req *UserKeySecretControllerGetUserKeySecretByUidReq) (r *KuboardUserKeySecret, err error)
+	UserKeySecretControllerGetUserKeySecretByUid(ctx context.Context, req *UserKeySecretControllerGetUserKeySecretByUidReq) (r *KubuddyUserKeySecret, err error)
 
 	UserKeySecretControllerUpdateUserKeySecret(ctx context.Context, req *UserKeySecretControllerUpdateUserKeySecretReq) (r string, err error)
 

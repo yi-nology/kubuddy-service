@@ -4068,7 +4068,7 @@
       "http_method": "GET",
       "spring_path": "/k8s-proxy/{clusterId}/api/v1/namespaces/{namespace}/{resource}/{name}/proxy-discover/{port}",
       "hertz_path": "/k8s-proxy/:clusterId/api/v1/namespaces/:namespace/:resource/:name/proxy-discover/:port",
-      "request_struct": "KuboardProxyController_proxyDiscover_req",
+      "request_struct": "KubuddyProxyController_proxyDiscover_req",
       "merged_segments": {},
       "regex_vars": {},
       "raw_body": false,
@@ -4120,7 +4120,7 @@
       "http_method": "GET",
       "spring_path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
       "hertz_path": "/k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path",
-      "request_struct": "KuboardProxyController_get_req",
+      "request_struct": "KubuddyProxyController_get_req",
       "merged_segments": {
         "protocol_name_port": [
           "protocol",
@@ -4185,7 +4185,7 @@
       "http_method": "POST",
       "spring_path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
       "hertz_path": "/k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path",
-      "request_struct": "KuboardProxyController_post_req",
+      "request_struct": "KubuddyProxyController_post_req",
       "merged_segments": {
         "protocol_name_port": [
           "protocol",
@@ -4250,7 +4250,7 @@
       "http_method": "PATCH",
       "spring_path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
       "hertz_path": "/k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path",
-      "request_struct": "KuboardProxyController_patch_req",
+      "request_struct": "KubuddyProxyController_patch_req",
       "merged_segments": {
         "protocol_name_port": [
           "protocol",
@@ -4315,7 +4315,7 @@
       "http_method": "DELETE",
       "spring_path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
       "hertz_path": "/k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path",
-      "request_struct": "KuboardProxyController_delete_req",
+      "request_struct": "KubuddyProxyController_delete_req",
       "merged_segments": {
         "protocol_name_port": [
           "protocol",
@@ -4380,7 +4380,7 @@
       "http_method": "PUT",
       "spring_path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
       "hertz_path": "/k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path",
-      "request_struct": "KuboardProxyController_put_req",
+      "request_struct": "KubuddyProxyController_put_req",
       "merged_segments": {
         "protocol_name_port": [
           "protocol",

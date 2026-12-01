@@ -13,143 +13,143 @@ import (
 // 生成器：tools/gen_thrift_idl.py
 // 域：diagnostics（上游 Java 包 cn.kuboard.diagnostics.*）
 // cn.kuboard.diagnostics.model.KuboardDiagnostics
-type KuboardDiagnostics struct {
+type KubuddyDiagnostics struct {
 	Timestamp      string                             `thrift:"timestamp,1" form:"timestamp" json:"timestamp" query:"timestamp"`
-	Platform       *KuboardDiagnosticsPlatform        `thrift:"platform,2" form:"platform" json:"platform" query:"platform"`
-	License        *KuboardDiagnosticsLicense         `thrift:"license,3" form:"license" json:"license" query:"license"`
-	Proxy          *KuboardDiagnosticsProxy           `thrift:"proxy,4" form:"proxy" json:"proxy" query:"proxy"`
-	WebSocket      *KuboardDiagnosticsWebSocket       `thrift:"webSocket,5" form:"webSocket" json:"webSocket" query:"webSocket"`
-	ProxyProbe     *KuboardDiagnosticsProxyProbe      `thrift:"proxyProbe,6" form:"proxyProbe" json:"proxyProbe" query:"proxyProbe"`
-	Clusters       []*KuboardDiagnosticsCluster       `thrift:"clusters,7,default,list<KuboardDiagnosticsCluster>" form:"clusters" json:"clusters" query:"clusters"`
-	CacheResources []*KuboardDiagnosticsCacheResource `thrift:"cacheResources,8,default,list<KuboardDiagnosticsCacheResource>" form:"cacheResources" json:"cacheResources" query:"cacheResources"`
-	Findings       []*KuboardDiagnosticsFinding       `thrift:"findings,9,default,list<KuboardDiagnosticsFinding>" form:"findings" json:"findings" query:"findings"`
+	Platform       *KubuddyDiagnosticsPlatform        `thrift:"platform,2" form:"platform" json:"platform" query:"platform"`
+	License        *KubuddyDiagnosticsLicense         `thrift:"license,3" form:"license" json:"license" query:"license"`
+	Proxy          *KubuddyDiagnosticsProxy           `thrift:"proxy,4" form:"proxy" json:"proxy" query:"proxy"`
+	WebSocket      *KubuddyDiagnosticsWebSocket       `thrift:"webSocket,5" form:"webSocket" json:"webSocket" query:"webSocket"`
+	ProxyProbe     *KubuddyDiagnosticsProxyProbe      `thrift:"proxyProbe,6" form:"proxyProbe" json:"proxyProbe" query:"proxyProbe"`
+	Clusters       []*KubuddyDiagnosticsCluster       `thrift:"clusters,7,default,list<KubuddyDiagnosticsCluster>" form:"clusters" json:"clusters" query:"clusters"`
+	CacheResources []*KubuddyDiagnosticsCacheResource `thrift:"cacheResources,8,default,list<KubuddyDiagnosticsCacheResource>" form:"cacheResources" json:"cacheResources" query:"cacheResources"`
+	Findings       []*KubuddyDiagnosticsFinding       `thrift:"findings,9,default,list<KubuddyDiagnosticsFinding>" form:"findings" json:"findings" query:"findings"`
 }
 
-func NewKuboardDiagnostics() *KuboardDiagnostics {
-	return &KuboardDiagnostics{}
+func NewKubuddyDiagnostics() *KubuddyDiagnostics {
+	return &KubuddyDiagnostics{}
 }
 
-func (p *KuboardDiagnostics) InitDefault() {
+func (p *KubuddyDiagnostics) InitDefault() {
 }
 
-func (p *KuboardDiagnostics) GetTimestamp() (v string) {
+func (p *KubuddyDiagnostics) GetTimestamp() (v string) {
 	return p.Timestamp
 }
 
-var KuboardDiagnostics_Platform_DEFAULT *KuboardDiagnosticsPlatform
+var KubuddyDiagnostics_Platform_DEFAULT *KubuddyDiagnosticsPlatform
 
-func (p *KuboardDiagnostics) GetPlatform() (v *KuboardDiagnosticsPlatform) {
+func (p *KubuddyDiagnostics) GetPlatform() (v *KubuddyDiagnosticsPlatform) {
 	if !p.IsSetPlatform() {
-		return KuboardDiagnostics_Platform_DEFAULT
+		return KubuddyDiagnostics_Platform_DEFAULT
 	}
 	return p.Platform
 }
 
-var KuboardDiagnostics_License_DEFAULT *KuboardDiagnosticsLicense
+var KubuddyDiagnostics_License_DEFAULT *KubuddyDiagnosticsLicense
 
-func (p *KuboardDiagnostics) GetLicense() (v *KuboardDiagnosticsLicense) {
+func (p *KubuddyDiagnostics) GetLicense() (v *KubuddyDiagnosticsLicense) {
 	if !p.IsSetLicense() {
-		return KuboardDiagnostics_License_DEFAULT
+		return KubuddyDiagnostics_License_DEFAULT
 	}
 	return p.License
 }
 
-var KuboardDiagnostics_Proxy_DEFAULT *KuboardDiagnosticsProxy
+var KubuddyDiagnostics_Proxy_DEFAULT *KubuddyDiagnosticsProxy
 
-func (p *KuboardDiagnostics) GetProxy() (v *KuboardDiagnosticsProxy) {
+func (p *KubuddyDiagnostics) GetProxy() (v *KubuddyDiagnosticsProxy) {
 	if !p.IsSetProxy() {
-		return KuboardDiagnostics_Proxy_DEFAULT
+		return KubuddyDiagnostics_Proxy_DEFAULT
 	}
 	return p.Proxy
 }
 
-var KuboardDiagnostics_WebSocket_DEFAULT *KuboardDiagnosticsWebSocket
+var KubuddyDiagnostics_WebSocket_DEFAULT *KubuddyDiagnosticsWebSocket
 
-func (p *KuboardDiagnostics) GetWebSocket() (v *KuboardDiagnosticsWebSocket) {
+func (p *KubuddyDiagnostics) GetWebSocket() (v *KubuddyDiagnosticsWebSocket) {
 	if !p.IsSetWebSocket() {
-		return KuboardDiagnostics_WebSocket_DEFAULT
+		return KubuddyDiagnostics_WebSocket_DEFAULT
 	}
 	return p.WebSocket
 }
 
-var KuboardDiagnostics_ProxyProbe_DEFAULT *KuboardDiagnosticsProxyProbe
+var KubuddyDiagnostics_ProxyProbe_DEFAULT *KubuddyDiagnosticsProxyProbe
 
-func (p *KuboardDiagnostics) GetProxyProbe() (v *KuboardDiagnosticsProxyProbe) {
+func (p *KubuddyDiagnostics) GetProxyProbe() (v *KubuddyDiagnosticsProxyProbe) {
 	if !p.IsSetProxyProbe() {
-		return KuboardDiagnostics_ProxyProbe_DEFAULT
+		return KubuddyDiagnostics_ProxyProbe_DEFAULT
 	}
 	return p.ProxyProbe
 }
 
-func (p *KuboardDiagnostics) GetClusters() (v []*KuboardDiagnosticsCluster) {
+func (p *KubuddyDiagnostics) GetClusters() (v []*KubuddyDiagnosticsCluster) {
 	return p.Clusters
 }
 
-func (p *KuboardDiagnostics) GetCacheResources() (v []*KuboardDiagnosticsCacheResource) {
+func (p *KubuddyDiagnostics) GetCacheResources() (v []*KubuddyDiagnosticsCacheResource) {
 	return p.CacheResources
 }
 
-func (p *KuboardDiagnostics) GetFindings() (v []*KuboardDiagnosticsFinding) {
+func (p *KubuddyDiagnostics) GetFindings() (v []*KubuddyDiagnosticsFinding) {
 	return p.Findings
 }
 
-func (p *KuboardDiagnostics) IsSetPlatform() bool {
+func (p *KubuddyDiagnostics) IsSetPlatform() bool {
 	return p.Platform != nil
 }
 
-func (p *KuboardDiagnostics) IsSetLicense() bool {
+func (p *KubuddyDiagnostics) IsSetLicense() bool {
 	return p.License != nil
 }
 
-func (p *KuboardDiagnostics) IsSetProxy() bool {
+func (p *KubuddyDiagnostics) IsSetProxy() bool {
 	return p.Proxy != nil
 }
 
-func (p *KuboardDiagnostics) IsSetWebSocket() bool {
+func (p *KubuddyDiagnostics) IsSetWebSocket() bool {
 	return p.WebSocket != nil
 }
 
-func (p *KuboardDiagnostics) IsSetProxyProbe() bool {
+func (p *KubuddyDiagnostics) IsSetProxyProbe() bool {
 	return p.ProxyProbe != nil
 }
 
-func (p *KuboardDiagnostics) String() string {
+func (p *KubuddyDiagnostics) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardDiagnostics(%+v)", *p)
+	return fmt.Sprintf("KubuddyDiagnostics(%+v)", *p)
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsAction
-type KuboardDiagnosticsAction struct {
+type KubuddyDiagnosticsAction struct {
 	Kind   string            `thrift:"kind,1" form:"kind" json:"kind" query:"kind"`
 	Params map[string]string `thrift:"params,2" form:"params" json:"params" query:"params"`
 }
 
-func NewKuboardDiagnosticsAction() *KuboardDiagnosticsAction {
-	return &KuboardDiagnosticsAction{}
+func NewKubuddyDiagnosticsAction() *KubuddyDiagnosticsAction {
+	return &KubuddyDiagnosticsAction{}
 }
 
-func (p *KuboardDiagnosticsAction) InitDefault() {
+func (p *KubuddyDiagnosticsAction) InitDefault() {
 }
 
-func (p *KuboardDiagnosticsAction) GetKind() (v string) {
+func (p *KubuddyDiagnosticsAction) GetKind() (v string) {
 	return p.Kind
 }
 
-func (p *KuboardDiagnosticsAction) GetParams() (v map[string]string) {
+func (p *KubuddyDiagnosticsAction) GetParams() (v map[string]string) {
 	return p.Params
 }
 
-func (p *KuboardDiagnosticsAction) String() string {
+func (p *KubuddyDiagnosticsAction) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardDiagnosticsAction(%+v)", *p)
+	return fmt.Sprintf("KubuddyDiagnosticsAction(%+v)", *p)
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsActionResult
-type KuboardDiagnosticsActionResult struct {
+type KubuddyDiagnosticsActionResult struct {
 	Action  string            `thrift:"action,1" form:"action" json:"action" query:"action"`
 	Success bool              `thrift:"success,2" form:"success" json:"success" query:"success"`
 	Message string            `thrift:"message,3" form:"message" json:"message" query:"message"`
@@ -157,80 +157,80 @@ type KuboardDiagnosticsActionResult struct {
 	Data    map[string]string `thrift:"data,5" form:"data" json:"data" query:"data"`
 }
 
-func NewKuboardDiagnosticsActionResult() *KuboardDiagnosticsActionResult {
-	return &KuboardDiagnosticsActionResult{}
+func NewKubuddyDiagnosticsActionResult() *KubuddyDiagnosticsActionResult {
+	return &KubuddyDiagnosticsActionResult{}
 }
 
-func (p *KuboardDiagnosticsActionResult) InitDefault() {
+func (p *KubuddyDiagnosticsActionResult) InitDefault() {
 }
 
-func (p *KuboardDiagnosticsActionResult) GetAction() (v string) {
+func (p *KubuddyDiagnosticsActionResult) GetAction() (v string) {
 	return p.Action
 }
 
-func (p *KuboardDiagnosticsActionResult) GetSuccess() (v bool) {
+func (p *KubuddyDiagnosticsActionResult) GetSuccess() (v bool) {
 	return p.Success
 }
 
-func (p *KuboardDiagnosticsActionResult) GetMessage() (v string) {
+func (p *KubuddyDiagnosticsActionResult) GetMessage() (v string) {
 	return p.Message
 }
 
-func (p *KuboardDiagnosticsActionResult) GetScope() (v string) {
+func (p *KubuddyDiagnosticsActionResult) GetScope() (v string) {
 	return p.Scope
 }
 
-func (p *KuboardDiagnosticsActionResult) GetData() (v map[string]string) {
+func (p *KubuddyDiagnosticsActionResult) GetData() (v map[string]string) {
 	return p.Data
 }
 
-func (p *KuboardDiagnosticsActionResult) String() string {
+func (p *KubuddyDiagnosticsActionResult) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardDiagnosticsActionResult(%+v)", *p)
+	return fmt.Sprintf("KubuddyDiagnosticsActionResult(%+v)", *p)
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsCacheResource
-type KuboardDiagnosticsCacheResource struct {
+type KubuddyDiagnosticsCacheResource struct {
 	ApiGroup                 string `thrift:"apiGroup,1" form:"apiGroup" json:"apiGroup" query:"apiGroup"`
 	Resource                 string `thrift:"resource,2" form:"resource" json:"resource" query:"resource"`
 	SyncType                 string `thrift:"syncType,3" form:"syncType" json:"syncType" query:"syncType"`
 	PollingIntervalInMinutes int32  `thrift:"pollingIntervalInMinutes,4" form:"pollingIntervalInMinutes" json:"pollingIntervalInMinutes" query:"pollingIntervalInMinutes"`
 }
 
-func NewKuboardDiagnosticsCacheResource() *KuboardDiagnosticsCacheResource {
-	return &KuboardDiagnosticsCacheResource{}
+func NewKubuddyDiagnosticsCacheResource() *KubuddyDiagnosticsCacheResource {
+	return &KubuddyDiagnosticsCacheResource{}
 }
 
-func (p *KuboardDiagnosticsCacheResource) InitDefault() {
+func (p *KubuddyDiagnosticsCacheResource) InitDefault() {
 }
 
-func (p *KuboardDiagnosticsCacheResource) GetApiGroup() (v string) {
+func (p *KubuddyDiagnosticsCacheResource) GetApiGroup() (v string) {
 	return p.ApiGroup
 }
 
-func (p *KuboardDiagnosticsCacheResource) GetResource() (v string) {
+func (p *KubuddyDiagnosticsCacheResource) GetResource() (v string) {
 	return p.Resource
 }
 
-func (p *KuboardDiagnosticsCacheResource) GetSyncType() (v string) {
+func (p *KubuddyDiagnosticsCacheResource) GetSyncType() (v string) {
 	return p.SyncType
 }
 
-func (p *KuboardDiagnosticsCacheResource) GetPollingIntervalInMinutes() (v int32) {
+func (p *KubuddyDiagnosticsCacheResource) GetPollingIntervalInMinutes() (v int32) {
 	return p.PollingIntervalInMinutes
 }
 
-func (p *KuboardDiagnosticsCacheResource) String() string {
+func (p *KubuddyDiagnosticsCacheResource) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardDiagnosticsCacheResource(%+v)", *p)
+	return fmt.Sprintf("KubuddyDiagnosticsCacheResource(%+v)", *p)
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsCluster
-type KuboardDiagnosticsCluster struct {
+type KubuddyDiagnosticsCluster struct {
 	UID                       string                        `thrift:"uid,1" form:"uid" json:"uid" query:"uid"`
 	Name                      string                        `thrift:"name,2" form:"name" json:"name" query:"name"`
 	K8sVersion                string                        `thrift:"k8sVersion,3" form:"k8sVersion" json:"k8sVersion" query:"k8sVersion"`
@@ -242,73 +242,73 @@ type KuboardDiagnosticsCluster struct {
 	ApiServerHost             string                        `thrift:"apiServerHost,9" form:"apiServerHost" json:"apiServerHost" query:"apiServerHost"`
 	CachedObjectCount         int64                         `thrift:"cachedObjectCount,10" form:"cachedObjectCount" json:"cachedObjectCount" query:"cachedObjectCount"`
 	LastFullSyncEndTime       string                        `thrift:"lastFullSyncEndTime,11" form:"lastFullSyncEndTime" json:"lastFullSyncEndTime" query:"lastFullSyncEndTime"`
-	SyncTasks                 []*KuboardDiagnosticsSyncTask `thrift:"syncTasks,12,default,list<KuboardDiagnosticsSyncTask>" form:"syncTasks" json:"syncTasks" query:"syncTasks"`
+	SyncTasks                 []*KubuddyDiagnosticsSyncTask `thrift:"syncTasks,12,default,list<KubuddyDiagnosticsSyncTask>" form:"syncTasks" json:"syncTasks" query:"syncTasks"`
 }
 
-func NewKuboardDiagnosticsCluster() *KuboardDiagnosticsCluster {
-	return &KuboardDiagnosticsCluster{}
+func NewKubuddyDiagnosticsCluster() *KubuddyDiagnosticsCluster {
+	return &KubuddyDiagnosticsCluster{}
 }
 
-func (p *KuboardDiagnosticsCluster) InitDefault() {
+func (p *KubuddyDiagnosticsCluster) InitDefault() {
 }
 
-func (p *KuboardDiagnosticsCluster) GetUID() (v string) {
+func (p *KubuddyDiagnosticsCluster) GetUID() (v string) {
 	return p.UID
 }
 
-func (p *KuboardDiagnosticsCluster) GetName() (v string) {
+func (p *KubuddyDiagnosticsCluster) GetName() (v string) {
 	return p.Name
 }
 
-func (p *KuboardDiagnosticsCluster) GetK8sVersion() (v string) {
+func (p *KubuddyDiagnosticsCluster) GetK8sVersion() (v string) {
 	return p.K8sVersion
 }
 
-func (p *KuboardDiagnosticsCluster) GetImportStatus() (v string) {
+func (p *KubuddyDiagnosticsCluster) GetImportStatus() (v string) {
 	return p.ImportStatus
 }
 
-func (p *KuboardDiagnosticsCluster) GetHealthStatus() (v string) {
+func (p *KubuddyDiagnosticsCluster) GetHealthStatus() (v string) {
 	return p.HealthStatus
 }
 
-func (p *KuboardDiagnosticsCluster) GetHealthStatusReason() (v string) {
+func (p *KubuddyDiagnosticsCluster) GetHealthStatusReason() (v string) {
 	return p.HealthStatusReason
 }
 
-func (p *KuboardDiagnosticsCluster) GetHealthStatusLastCheckTime() (v string) {
+func (p *KubuddyDiagnosticsCluster) GetHealthStatusLastCheckTime() (v string) {
 	return p.HealthStatusLastCheckTime
 }
 
-func (p *KuboardDiagnosticsCluster) GetCacheLastUpdateTime() (v string) {
+func (p *KubuddyDiagnosticsCluster) GetCacheLastUpdateTime() (v string) {
 	return p.CacheLastUpdateTime
 }
 
-func (p *KuboardDiagnosticsCluster) GetApiServerHost() (v string) {
+func (p *KubuddyDiagnosticsCluster) GetApiServerHost() (v string) {
 	return p.ApiServerHost
 }
 
-func (p *KuboardDiagnosticsCluster) GetCachedObjectCount() (v int64) {
+func (p *KubuddyDiagnosticsCluster) GetCachedObjectCount() (v int64) {
 	return p.CachedObjectCount
 }
 
-func (p *KuboardDiagnosticsCluster) GetLastFullSyncEndTime() (v string) {
+func (p *KubuddyDiagnosticsCluster) GetLastFullSyncEndTime() (v string) {
 	return p.LastFullSyncEndTime
 }
 
-func (p *KuboardDiagnosticsCluster) GetSyncTasks() (v []*KuboardDiagnosticsSyncTask) {
+func (p *KubuddyDiagnosticsCluster) GetSyncTasks() (v []*KubuddyDiagnosticsSyncTask) {
 	return p.SyncTasks
 }
 
-func (p *KuboardDiagnosticsCluster) String() string {
+func (p *KubuddyDiagnosticsCluster) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardDiagnosticsCluster(%+v)", *p)
+	return fmt.Sprintf("KubuddyDiagnosticsCluster(%+v)", *p)
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsDatabase
-type KuboardDiagnosticsDatabase struct {
+type KubuddyDiagnosticsDatabase struct {
 	Driver  string `thrift:"driver,1" form:"driver" json:"driver" query:"driver"`
 	Host    string `thrift:"host,2" form:"host" json:"host" query:"host"`
 	Active  int32  `thrift:"active,3" form:"active" json:"active" query:"active"`
@@ -317,98 +317,98 @@ type KuboardDiagnosticsDatabase struct {
 	Pending int32  `thrift:"pending,6" form:"pending" json:"pending" query:"pending"`
 }
 
-func NewKuboardDiagnosticsDatabase() *KuboardDiagnosticsDatabase {
-	return &KuboardDiagnosticsDatabase{}
+func NewKubuddyDiagnosticsDatabase() *KubuddyDiagnosticsDatabase {
+	return &KubuddyDiagnosticsDatabase{}
 }
 
-func (p *KuboardDiagnosticsDatabase) InitDefault() {
+func (p *KubuddyDiagnosticsDatabase) InitDefault() {
 }
 
-func (p *KuboardDiagnosticsDatabase) GetDriver() (v string) {
+func (p *KubuddyDiagnosticsDatabase) GetDriver() (v string) {
 	return p.Driver
 }
 
-func (p *KuboardDiagnosticsDatabase) GetHost() (v string) {
+func (p *KubuddyDiagnosticsDatabase) GetHost() (v string) {
 	return p.Host
 }
 
-func (p *KuboardDiagnosticsDatabase) GetActive() (v int32) {
+func (p *KubuddyDiagnosticsDatabase) GetActive() (v int32) {
 	return p.Active
 }
 
-func (p *KuboardDiagnosticsDatabase) GetIdle() (v int32) {
+func (p *KubuddyDiagnosticsDatabase) GetIdle() (v int32) {
 	return p.Idle
 }
 
-func (p *KuboardDiagnosticsDatabase) GetMax() (v int32) {
+func (p *KubuddyDiagnosticsDatabase) GetMax() (v int32) {
 	return p.Max
 }
 
-func (p *KuboardDiagnosticsDatabase) GetPending() (v int32) {
+func (p *KubuddyDiagnosticsDatabase) GetPending() (v int32) {
 	return p.Pending
 }
 
-func (p *KuboardDiagnosticsDatabase) String() string {
+func (p *KubuddyDiagnosticsDatabase) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardDiagnosticsDatabase(%+v)", *p)
+	return fmt.Sprintf("KubuddyDiagnosticsDatabase(%+v)", *p)
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsFinding
-type KuboardDiagnosticsFinding struct {
+type KubuddyDiagnosticsFinding struct {
 	ID       string                    `thrift:"id,1" form:"id" json:"id" query:"id"`
 	Severity string                    `thrift:"severity,2" form:"severity" json:"severity" query:"severity"`
-	Action   *KuboardDiagnosticsAction `thrift:"action,3" form:"action" json:"action" query:"action"`
+	Action   *KubuddyDiagnosticsAction `thrift:"action,3" form:"action" json:"action" query:"action"`
 	Message  string                    `thrift:"message,4" form:"message" json:"message" query:"message"`
 	Evidence map[string]string         `thrift:"evidence,5" form:"evidence" json:"evidence" query:"evidence"`
 }
 
-func NewKuboardDiagnosticsFinding() *KuboardDiagnosticsFinding {
-	return &KuboardDiagnosticsFinding{}
+func NewKubuddyDiagnosticsFinding() *KubuddyDiagnosticsFinding {
+	return &KubuddyDiagnosticsFinding{}
 }
 
-func (p *KuboardDiagnosticsFinding) InitDefault() {
+func (p *KubuddyDiagnosticsFinding) InitDefault() {
 }
 
-func (p *KuboardDiagnosticsFinding) GetID() (v string) {
+func (p *KubuddyDiagnosticsFinding) GetID() (v string) {
 	return p.ID
 }
 
-func (p *KuboardDiagnosticsFinding) GetSeverity() (v string) {
+func (p *KubuddyDiagnosticsFinding) GetSeverity() (v string) {
 	return p.Severity
 }
 
-var KuboardDiagnosticsFinding_Action_DEFAULT *KuboardDiagnosticsAction
+var KubuddyDiagnosticsFinding_Action_DEFAULT *KubuddyDiagnosticsAction
 
-func (p *KuboardDiagnosticsFinding) GetAction() (v *KuboardDiagnosticsAction) {
+func (p *KubuddyDiagnosticsFinding) GetAction() (v *KubuddyDiagnosticsAction) {
 	if !p.IsSetAction() {
-		return KuboardDiagnosticsFinding_Action_DEFAULT
+		return KubuddyDiagnosticsFinding_Action_DEFAULT
 	}
 	return p.Action
 }
 
-func (p *KuboardDiagnosticsFinding) GetMessage() (v string) {
+func (p *KubuddyDiagnosticsFinding) GetMessage() (v string) {
 	return p.Message
 }
 
-func (p *KuboardDiagnosticsFinding) GetEvidence() (v map[string]string) {
+func (p *KubuddyDiagnosticsFinding) GetEvidence() (v map[string]string) {
 	return p.Evidence
 }
 
-func (p *KuboardDiagnosticsFinding) IsSetAction() bool {
+func (p *KubuddyDiagnosticsFinding) IsSetAction() bool {
 	return p.Action != nil
 }
 
-func (p *KuboardDiagnosticsFinding) String() string {
+func (p *KubuddyDiagnosticsFinding) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardDiagnosticsFinding(%+v)", *p)
+	return fmt.Sprintf("KubuddyDiagnosticsFinding(%+v)", *p)
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsLicense
-type KuboardDiagnosticsLicense struct {
+type KubuddyDiagnosticsLicense struct {
 	Status       string           `thrift:"status,1" form:"status" json:"status" query:"status"`
 	ValidUntil   string           `thrift:"validUntil,2" form:"validUntil" json:"validUntil" query:"validUntil"`
 	IssueDate    string           `thrift:"issueDate,3" form:"issueDate" json:"issueDate" query:"issueDate"`
@@ -418,56 +418,56 @@ type KuboardDiagnosticsLicense struct {
 	PerSite      map[string]int32 `thrift:"perSite,7" form:"perSite" json:"perSite" query:"perSite"`
 }
 
-func NewKuboardDiagnosticsLicense() *KuboardDiagnosticsLicense {
-	return &KuboardDiagnosticsLicense{}
+func NewKubuddyDiagnosticsLicense() *KubuddyDiagnosticsLicense {
+	return &KubuddyDiagnosticsLicense{}
 }
 
-func (p *KuboardDiagnosticsLicense) InitDefault() {
+func (p *KubuddyDiagnosticsLicense) InitDefault() {
 }
 
-func (p *KuboardDiagnosticsLicense) GetStatus() (v string) {
+func (p *KubuddyDiagnosticsLicense) GetStatus() (v string) {
 	return p.Status
 }
 
-func (p *KuboardDiagnosticsLicense) GetValidUntil() (v string) {
+func (p *KubuddyDiagnosticsLicense) GetValidUntil() (v string) {
 	return p.ValidUntil
 }
 
-func (p *KuboardDiagnosticsLicense) GetIssueDate() (v string) {
+func (p *KubuddyDiagnosticsLicense) GetIssueDate() (v string) {
 	return p.IssueDate
 }
 
-func (p *KuboardDiagnosticsLicense) GetCountPerSite() (v int32) {
+func (p *KubuddyDiagnosticsLicense) GetCountPerSite() (v int32) {
 	return p.CountPerSite
 }
 
-func (p *KuboardDiagnosticsLicense) GetClusterCount() (v int32) {
+func (p *KubuddyDiagnosticsLicense) GetClusterCount() (v int32) {
 	return p.ClusterCount
 }
 
-func (p *KuboardDiagnosticsLicense) GetHost() (v string) {
+func (p *KubuddyDiagnosticsLicense) GetHost() (v string) {
 	return p.Host
 }
 
-func (p *KuboardDiagnosticsLicense) GetPerSite() (v map[string]int32) {
+func (p *KubuddyDiagnosticsLicense) GetPerSite() (v map[string]int32) {
 	return p.PerSite
 }
 
-func (p *KuboardDiagnosticsLicense) String() string {
+func (p *KubuddyDiagnosticsLicense) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardDiagnosticsLicense(%+v)", *p)
+	return fmt.Sprintf("KubuddyDiagnosticsLicense(%+v)", *p)
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsPlatform
-type KuboardDiagnosticsPlatform struct {
+type KubuddyDiagnosticsPlatform struct {
 	Version                 string                      `thrift:"version,1" form:"version" json:"version" query:"version"`
 	StartedAt               string                      `thrift:"startedAt,2" form:"startedAt" json:"startedAt" query:"startedAt"`
 	UptimeSeconds           int64                       `thrift:"uptimeSeconds,3" form:"uptimeSeconds" json:"uptimeSeconds" query:"uptimeSeconds"`
 	CacheProvider           string                      `thrift:"cacheProvider,4" form:"cacheProvider" json:"cacheProvider" query:"cacheProvider"`
 	SchedulerLeader         bool                        `thrift:"schedulerLeader,5" form:"schedulerLeader" json:"schedulerLeader" query:"schedulerLeader"`
-	Database                *KuboardDiagnosticsDatabase `thrift:"database,6" form:"database" json:"database" query:"database"`
+	Database                *KubuddyDiagnosticsDatabase `thrift:"database,6" form:"database" json:"database" query:"database"`
 	JvmHeapUsedBytes        int64                       `thrift:"jvmHeapUsedBytes,7" form:"jvmHeapUsedBytes" json:"jvmHeapUsedBytes" query:"jvmHeapUsedBytes"`
 	JvmHeapMaxBytes         int64                       `thrift:"jvmHeapMaxBytes,8" form:"jvmHeapMaxBytes" json:"jvmHeapMaxBytes" query:"jvmHeapMaxBytes"`
 	JvmThreadCount          int32                       `thrift:"jvmThreadCount,9" form:"jvmThreadCount" json:"jvmThreadCount" query:"jvmThreadCount"`
@@ -479,91 +479,91 @@ type KuboardDiagnosticsPlatform struct {
 	AuditWritesInLastMinute int32                       `thrift:"auditWritesInLastMinute,15" form:"auditWritesInLastMinute" json:"auditWritesInLastMinute" query:"auditWritesInLastMinute"`
 }
 
-func NewKuboardDiagnosticsPlatform() *KuboardDiagnosticsPlatform {
-	return &KuboardDiagnosticsPlatform{}
+func NewKubuddyDiagnosticsPlatform() *KubuddyDiagnosticsPlatform {
+	return &KubuddyDiagnosticsPlatform{}
 }
 
-func (p *KuboardDiagnosticsPlatform) InitDefault() {
+func (p *KubuddyDiagnosticsPlatform) InitDefault() {
 }
 
-func (p *KuboardDiagnosticsPlatform) GetVersion() (v string) {
+func (p *KubuddyDiagnosticsPlatform) GetVersion() (v string) {
 	return p.Version
 }
 
-func (p *KuboardDiagnosticsPlatform) GetStartedAt() (v string) {
+func (p *KubuddyDiagnosticsPlatform) GetStartedAt() (v string) {
 	return p.StartedAt
 }
 
-func (p *KuboardDiagnosticsPlatform) GetUptimeSeconds() (v int64) {
+func (p *KubuddyDiagnosticsPlatform) GetUptimeSeconds() (v int64) {
 	return p.UptimeSeconds
 }
 
-func (p *KuboardDiagnosticsPlatform) GetCacheProvider() (v string) {
+func (p *KubuddyDiagnosticsPlatform) GetCacheProvider() (v string) {
 	return p.CacheProvider
 }
 
-func (p *KuboardDiagnosticsPlatform) GetSchedulerLeader() (v bool) {
+func (p *KubuddyDiagnosticsPlatform) GetSchedulerLeader() (v bool) {
 	return p.SchedulerLeader
 }
 
-var KuboardDiagnosticsPlatform_Database_DEFAULT *KuboardDiagnosticsDatabase
+var KubuddyDiagnosticsPlatform_Database_DEFAULT *KubuddyDiagnosticsDatabase
 
-func (p *KuboardDiagnosticsPlatform) GetDatabase() (v *KuboardDiagnosticsDatabase) {
+func (p *KubuddyDiagnosticsPlatform) GetDatabase() (v *KubuddyDiagnosticsDatabase) {
 	if !p.IsSetDatabase() {
-		return KuboardDiagnosticsPlatform_Database_DEFAULT
+		return KubuddyDiagnosticsPlatform_Database_DEFAULT
 	}
 	return p.Database
 }
 
-func (p *KuboardDiagnosticsPlatform) GetJvmHeapUsedBytes() (v int64) {
+func (p *KubuddyDiagnosticsPlatform) GetJvmHeapUsedBytes() (v int64) {
 	return p.JvmHeapUsedBytes
 }
 
-func (p *KuboardDiagnosticsPlatform) GetJvmHeapMaxBytes() (v int64) {
+func (p *KubuddyDiagnosticsPlatform) GetJvmHeapMaxBytes() (v int64) {
 	return p.JvmHeapMaxBytes
 }
 
-func (p *KuboardDiagnosticsPlatform) GetJvmThreadCount() (v int32) {
+func (p *KubuddyDiagnosticsPlatform) GetJvmThreadCount() (v int32) {
 	return p.JvmThreadCount
 }
 
-func (p *KuboardDiagnosticsPlatform) GetJvmProcessorCount() (v int32) {
+func (p *KubuddyDiagnosticsPlatform) GetJvmProcessorCount() (v int32) {
 	return p.JvmProcessorCount
 }
 
-func (p *KuboardDiagnosticsPlatform) GetSseConnections() (v int32) {
+func (p *KubuddyDiagnosticsPlatform) GetSseConnections() (v int32) {
 	return p.SseConnections
 }
 
-func (p *KuboardDiagnosticsPlatform) GetSseSubscriptions() (v int32) {
+func (p *KubuddyDiagnosticsPlatform) GetSseSubscriptions() (v int32) {
 	return p.SseSubscriptions
 }
 
-func (p *KuboardDiagnosticsPlatform) GetWebsocketConnections() (v int32) {
+func (p *KubuddyDiagnosticsPlatform) GetWebsocketConnections() (v int32) {
 	return p.WebsocketConnections
 }
 
-func (p *KuboardDiagnosticsPlatform) GetAuditEventsWritten() (v int64) {
+func (p *KubuddyDiagnosticsPlatform) GetAuditEventsWritten() (v int64) {
 	return p.AuditEventsWritten
 }
 
-func (p *KuboardDiagnosticsPlatform) GetAuditWritesInLastMinute() (v int32) {
+func (p *KubuddyDiagnosticsPlatform) GetAuditWritesInLastMinute() (v int32) {
 	return p.AuditWritesInLastMinute
 }
 
-func (p *KuboardDiagnosticsPlatform) IsSetDatabase() bool {
+func (p *KubuddyDiagnosticsPlatform) IsSetDatabase() bool {
 	return p.Database != nil
 }
 
-func (p *KuboardDiagnosticsPlatform) String() string {
+func (p *KubuddyDiagnosticsPlatform) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardDiagnosticsPlatform(%+v)", *p)
+	return fmt.Sprintf("KubuddyDiagnosticsPlatform(%+v)", *p)
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsProxy
-type KuboardDiagnosticsProxy struct {
+type KubuddyDiagnosticsProxy struct {
 	Host            string `thrift:"host,1" form:"host" json:"host" query:"host"`
 	XForwardedHost  string `thrift:"xForwardedHost,2" form:"xForwardedHost" json:"xForwardedHost" query:"xForwardedHost"`
 	XForwardedProto string `thrift:"xForwardedProto,3" form:"xForwardedProto" json:"xForwardedProto" query:"xForwardedProto"`
@@ -574,54 +574,54 @@ type KuboardDiagnosticsProxy struct {
 	BehindProxy     bool   `thrift:"behindProxy,8" form:"behindProxy" json:"behindProxy" query:"behindProxy"`
 }
 
-func NewKuboardDiagnosticsProxy() *KuboardDiagnosticsProxy {
-	return &KuboardDiagnosticsProxy{}
+func NewKubuddyDiagnosticsProxy() *KubuddyDiagnosticsProxy {
+	return &KubuddyDiagnosticsProxy{}
 }
 
-func (p *KuboardDiagnosticsProxy) InitDefault() {
+func (p *KubuddyDiagnosticsProxy) InitDefault() {
 }
 
-func (p *KuboardDiagnosticsProxy) GetHost() (v string) {
+func (p *KubuddyDiagnosticsProxy) GetHost() (v string) {
 	return p.Host
 }
 
-func (p *KuboardDiagnosticsProxy) GetXForwardedHost() (v string) {
+func (p *KubuddyDiagnosticsProxy) GetXForwardedHost() (v string) {
 	return p.XForwardedHost
 }
 
-func (p *KuboardDiagnosticsProxy) GetXForwardedProto() (v string) {
+func (p *KubuddyDiagnosticsProxy) GetXForwardedProto() (v string) {
 	return p.XForwardedProto
 }
 
-func (p *KuboardDiagnosticsProxy) GetXForwardedFor() (v string) {
+func (p *KubuddyDiagnosticsProxy) GetXForwardedFor() (v string) {
 	return p.XForwardedFor
 }
 
-func (p *KuboardDiagnosticsProxy) GetClientIp() (v string) {
+func (p *KubuddyDiagnosticsProxy) GetClientIp() (v string) {
 	return p.ClientIp
 }
 
-func (p *KuboardDiagnosticsProxy) GetRemoteAddr() (v string) {
+func (p *KubuddyDiagnosticsProxy) GetRemoteAddr() (v string) {
 	return p.RemoteAddr
 }
 
-func (p *KuboardDiagnosticsProxy) GetScheme() (v string) {
+func (p *KubuddyDiagnosticsProxy) GetScheme() (v string) {
 	return p.Scheme
 }
 
-func (p *KuboardDiagnosticsProxy) GetBehindProxy() (v bool) {
+func (p *KubuddyDiagnosticsProxy) GetBehindProxy() (v bool) {
 	return p.BehindProxy
 }
 
-func (p *KuboardDiagnosticsProxy) String() string {
+func (p *KubuddyDiagnosticsProxy) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardDiagnosticsProxy(%+v)", *p)
+	return fmt.Sprintf("KubuddyDiagnosticsProxy(%+v)", *p)
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsProxyProbe
-type KuboardDiagnosticsProxyProbe struct {
+type KubuddyDiagnosticsProxyProbe struct {
 	Status           string `thrift:"status,1" form:"status" json:"status" query:"status"`
 	ReachedBackend   bool   `thrift:"reachedBackend,2" form:"reachedBackend" json:"reachedBackend" query:"reachedBackend"`
 	UpgradeForwarded bool   `thrift:"upgradeForwarded,3" form:"upgradeForwarded" json:"upgradeForwarded" query:"upgradeForwarded"`
@@ -632,54 +632,54 @@ type KuboardDiagnosticsProxyProbe struct {
 	Message          string `thrift:"message,8" form:"message" json:"message" query:"message"`
 }
 
-func NewKuboardDiagnosticsProxyProbe() *KuboardDiagnosticsProxyProbe {
-	return &KuboardDiagnosticsProxyProbe{}
+func NewKubuddyDiagnosticsProxyProbe() *KubuddyDiagnosticsProxyProbe {
+	return &KubuddyDiagnosticsProxyProbe{}
 }
 
-func (p *KuboardDiagnosticsProxyProbe) InitDefault() {
+func (p *KubuddyDiagnosticsProxyProbe) InitDefault() {
 }
 
-func (p *KuboardDiagnosticsProxyProbe) GetStatus() (v string) {
+func (p *KubuddyDiagnosticsProxyProbe) GetStatus() (v string) {
 	return p.Status
 }
 
-func (p *KuboardDiagnosticsProxyProbe) GetReachedBackend() (v bool) {
+func (p *KubuddyDiagnosticsProxyProbe) GetReachedBackend() (v bool) {
 	return p.ReachedBackend
 }
 
-func (p *KuboardDiagnosticsProxyProbe) GetUpgradeForwarded() (v bool) {
+func (p *KubuddyDiagnosticsProxyProbe) GetUpgradeForwarded() (v bool) {
 	return p.UpgradeForwarded
 }
 
-func (p *KuboardDiagnosticsProxyProbe) GetAuthForwarded() (v bool) {
+func (p *KubuddyDiagnosticsProxyProbe) GetAuthForwarded() (v bool) {
 	return p.AuthForwarded
 }
 
-func (p *KuboardDiagnosticsProxyProbe) GetPath() (v string) {
+func (p *KubuddyDiagnosticsProxyProbe) GetPath() (v string) {
 	return p.Path
 }
 
-func (p *KuboardDiagnosticsProxyProbe) GetBrowserScheme() (v string) {
+func (p *KubuddyDiagnosticsProxyProbe) GetBrowserScheme() (v string) {
 	return p.BrowserScheme
 }
 
-func (p *KuboardDiagnosticsProxyProbe) GetTimestamp() (v string) {
+func (p *KubuddyDiagnosticsProxyProbe) GetTimestamp() (v string) {
 	return p.Timestamp
 }
 
-func (p *KuboardDiagnosticsProxyProbe) GetMessage() (v string) {
+func (p *KubuddyDiagnosticsProxyProbe) GetMessage() (v string) {
 	return p.Message
 }
 
-func (p *KuboardDiagnosticsProxyProbe) String() string {
+func (p *KubuddyDiagnosticsProxyProbe) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardDiagnosticsProxyProbe(%+v)", *p)
+	return fmt.Sprintf("KubuddyDiagnosticsProxyProbe(%+v)", *p)
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsSyncTask
-type KuboardDiagnosticsSyncTask struct {
+type KubuddyDiagnosticsSyncTask struct {
 	ID                        string `thrift:"id,1" form:"id" json:"id" query:"id"`
 	ApiGroup                  string `thrift:"apiGroup,2" form:"apiGroup" json:"apiGroup" query:"apiGroup"`
 	Resource                  string `thrift:"resource,3" form:"resource" json:"resource" query:"resource"`
@@ -695,74 +695,74 @@ type KuboardDiagnosticsSyncTask struct {
 	ObjectCount               int64  `thrift:"objectCount,13" form:"objectCount" json:"objectCount" query:"objectCount"`
 }
 
-func NewKuboardDiagnosticsSyncTask() *KuboardDiagnosticsSyncTask {
-	return &KuboardDiagnosticsSyncTask{}
+func NewKubuddyDiagnosticsSyncTask() *KubuddyDiagnosticsSyncTask {
+	return &KubuddyDiagnosticsSyncTask{}
 }
 
-func (p *KuboardDiagnosticsSyncTask) InitDefault() {
+func (p *KubuddyDiagnosticsSyncTask) InitDefault() {
 }
 
-func (p *KuboardDiagnosticsSyncTask) GetID() (v string) {
+func (p *KubuddyDiagnosticsSyncTask) GetID() (v string) {
 	return p.ID
 }
 
-func (p *KuboardDiagnosticsSyncTask) GetApiGroup() (v string) {
+func (p *KubuddyDiagnosticsSyncTask) GetApiGroup() (v string) {
 	return p.ApiGroup
 }
 
-func (p *KuboardDiagnosticsSyncTask) GetResource() (v string) {
+func (p *KubuddyDiagnosticsSyncTask) GetResource() (v string) {
 	return p.Resource
 }
 
-func (p *KuboardDiagnosticsSyncTask) GetKind() (v string) {
+func (p *KubuddyDiagnosticsSyncTask) GetKind() (v string) {
 	return p.Kind
 }
 
-func (p *KuboardDiagnosticsSyncTask) GetSyncType() (v string) {
+func (p *KubuddyDiagnosticsSyncTask) GetSyncType() (v string) {
 	return p.SyncType
 }
 
-func (p *KuboardDiagnosticsSyncTask) GetFullSyncStatus() (v string) {
+func (p *KubuddyDiagnosticsSyncTask) GetFullSyncStatus() (v string) {
 	return p.FullSyncStatus
 }
 
-func (p *KuboardDiagnosticsSyncTask) GetFullSyncStartTime() (v string) {
+func (p *KubuddyDiagnosticsSyncTask) GetFullSyncStartTime() (v string) {
 	return p.FullSyncStartTime
 }
 
-func (p *KuboardDiagnosticsSyncTask) GetFullSyncEndTime() (v string) {
+func (p *KubuddyDiagnosticsSyncTask) GetFullSyncEndTime() (v string) {
 	return p.FullSyncEndTime
 }
 
-func (p *KuboardDiagnosticsSyncTask) GetIncrementalSyncStatus() (v string) {
+func (p *KubuddyDiagnosticsSyncTask) GetIncrementalSyncStatus() (v string) {
 	return p.IncrementalSyncStatus
 }
 
-func (p *KuboardDiagnosticsSyncTask) GetIncrementalSyncStartTime() (v string) {
+func (p *KubuddyDiagnosticsSyncTask) GetIncrementalSyncStartTime() (v string) {
 	return p.IncrementalSyncStartTime
 }
 
-func (p *KuboardDiagnosticsSyncTask) GetIncrementalSyncEndTime() (v string) {
+func (p *KubuddyDiagnosticsSyncTask) GetIncrementalSyncEndTime() (v string) {
 	return p.IncrementalSyncEndTime
 }
 
-func (p *KuboardDiagnosticsSyncTask) GetIncrementalSyncCycleCount() (v int64) {
+func (p *KubuddyDiagnosticsSyncTask) GetIncrementalSyncCycleCount() (v int64) {
 	return p.IncrementalSyncCycleCount
 }
 
-func (p *KuboardDiagnosticsSyncTask) GetObjectCount() (v int64) {
+func (p *KubuddyDiagnosticsSyncTask) GetObjectCount() (v int64) {
 	return p.ObjectCount
 }
 
-func (p *KuboardDiagnosticsSyncTask) String() string {
+func (p *KubuddyDiagnosticsSyncTask) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardDiagnosticsSyncTask(%+v)", *p)
+	return fmt.Sprintf("KubuddyDiagnosticsSyncTask(%+v)", *p)
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsWebSocket
-type KuboardDiagnosticsWebSocket struct {
+type KubuddyDiagnosticsWebSocket struct {
 	UpgradeLostCount            int64             `thrift:"upgradeLostCount,1" form:"upgradeLostCount" json:"upgradeLostCount" query:"upgradeLostCount"`
 	UpgradeLostLastTime         string            `thrift:"upgradeLostLastTime,2" form:"upgradeLostLastTime" json:"upgradeLostLastTime" query:"upgradeLostLastTime"`
 	UpgradeLostSamplePath       string            `thrift:"upgradeLostSamplePath,3" form:"upgradeLostSamplePath" json:"upgradeLostSamplePath" query:"upgradeLostSamplePath"`
@@ -773,50 +773,50 @@ type KuboardDiagnosticsWebSocket struct {
 	UpgradeLostSampleHeaders    map[string]string `thrift:"upgradeLostSampleHeaders,8" form:"upgradeLostSampleHeaders" json:"upgradeLostSampleHeaders" query:"upgradeLostSampleHeaders"`
 }
 
-func NewKuboardDiagnosticsWebSocket() *KuboardDiagnosticsWebSocket {
-	return &KuboardDiagnosticsWebSocket{}
+func NewKubuddyDiagnosticsWebSocket() *KubuddyDiagnosticsWebSocket {
+	return &KubuddyDiagnosticsWebSocket{}
 }
 
-func (p *KuboardDiagnosticsWebSocket) InitDefault() {
+func (p *KubuddyDiagnosticsWebSocket) InitDefault() {
 }
 
-func (p *KuboardDiagnosticsWebSocket) GetUpgradeLostCount() (v int64) {
+func (p *KubuddyDiagnosticsWebSocket) GetUpgradeLostCount() (v int64) {
 	return p.UpgradeLostCount
 }
 
-func (p *KuboardDiagnosticsWebSocket) GetUpgradeLostLastTime() (v string) {
+func (p *KubuddyDiagnosticsWebSocket) GetUpgradeLostLastTime() (v string) {
 	return p.UpgradeLostLastTime
 }
 
-func (p *KuboardDiagnosticsWebSocket) GetUpgradeLostSamplePath() (v string) {
+func (p *KubuddyDiagnosticsWebSocket) GetUpgradeLostSamplePath() (v string) {
 	return p.UpgradeLostSamplePath
 }
 
-func (p *KuboardDiagnosticsWebSocket) GetHandshakeRejectedCount() (v int64) {
+func (p *KubuddyDiagnosticsWebSocket) GetHandshakeRejectedCount() (v int64) {
 	return p.HandshakeRejectedCount
 }
 
-func (p *KuboardDiagnosticsWebSocket) GetHandshakeRejectedLastTime() (v string) {
+func (p *KubuddyDiagnosticsWebSocket) GetHandshakeRejectedLastTime() (v string) {
 	return p.HandshakeRejectedLastTime
 }
 
-func (p *KuboardDiagnosticsWebSocket) GetHandshakeRejectedLastStatus() (v int32) {
+func (p *KubuddyDiagnosticsWebSocket) GetHandshakeRejectedLastStatus() (v int32) {
 	return p.HandshakeRejectedLastStatus
 }
 
-func (p *KuboardDiagnosticsWebSocket) GetPlainRequestCount() (v int64) {
+func (p *KubuddyDiagnosticsWebSocket) GetPlainRequestCount() (v int64) {
 	return p.PlainRequestCount
 }
 
-func (p *KuboardDiagnosticsWebSocket) GetUpgradeLostSampleHeaders() (v map[string]string) {
+func (p *KubuddyDiagnosticsWebSocket) GetUpgradeLostSampleHeaders() (v map[string]string) {
 	return p.UpgradeLostSampleHeaders
 }
 
-func (p *KuboardDiagnosticsWebSocket) String() string {
+func (p *KubuddyDiagnosticsWebSocket) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardDiagnosticsWebSocket(%+v)", *p)
+	return fmt.Sprintf("KubuddyDiagnosticsWebSocket(%+v)", *p)
 }
 
 // cn/kuboard/diagnostics/DiagnosticsController.java :: DiagnosticsController.getDiagnostics
@@ -937,9 +937,9 @@ func (p *ProxyProbeControllerProbeReachabilityReq) String() string {
 }
 
 type DiagnosticsController interface {
-	DiagnosticsControllerGetDiagnostics(ctx context.Context, req *DiagnosticsControllerGetDiagnosticsReq) (r *KuboardDiagnostics, err error)
+	DiagnosticsControllerGetDiagnostics(ctx context.Context, req *DiagnosticsControllerGetDiagnosticsReq) (r *KubuddyDiagnostics, err error)
 
-	DiagnosticsControllerExecuteAction(ctx context.Context, req *DiagnosticsControllerExecuteActionReq) (r *KuboardDiagnosticsActionResult, err error)
+	DiagnosticsControllerExecuteAction(ctx context.Context, req *DiagnosticsControllerExecuteActionReq) (r *KubuddyDiagnosticsActionResult, err error)
 
 	DiagnosticsControllerReportProxyProbe(ctx context.Context, req *DiagnosticsControllerReportProxyProbeReq) (r map[string]string, err error)
 }

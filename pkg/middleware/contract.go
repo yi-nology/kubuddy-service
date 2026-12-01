@@ -834,7 +834,7 @@ func deniedRender(c *app.RequestContext, path, method, userName string) {
 			resource = segs[4] + "/" + segs[6]
 		}
 		msg := "用户[" + denyUserName(userName) + "]没有权限对接口分组[" + group + "]中的资源[" + resource + "]执行[" + v + "]操作"
-		response.KuboardJSON(c, 403, msg, response.ModeClose, false, true)
+		response.KubuddyJSON(c, 403, msg, response.ModeClose, false, true)
 		return
 	}
 	// k8s 前缀：用分析器判定 scopeType ⇒ 决定 403deny 的文案形态。
@@ -861,7 +861,7 @@ func deniedRender(c *app.RequestContext, path, method, userName string) {
 				msg = "用户[" + denyUserName(userName) + "]没有权限对集群[" + res.Cluster + "]接口分组[" + group +
 					"]中的资源[" + res.Resource + "]执行[" + string(res.Verb) + "]操作"
 			}
-			response.KuboardJSON(c, 403, msg, response.ModeClose, false, true)
+			response.KubuddyJSON(c, 403, msg, response.ModeClose, false, true)
 			return
 		}
 	}
@@ -898,7 +898,7 @@ func full401(c *app.RequestContext) {
 }
 
 func unsup403(c *app.RequestContext, path string) {
-	response.KuboardJSON(c, 403, "不支持此类请求URL "+path, response.ModeClose, false, false)
+	response.KubuddyJSON(c, 403, "不支持此类请求URL "+path, response.ModeClose, false, false)
 }
 
 func white500(c *app.RequestContext, path string, charsetUTF8, cookie bool) {

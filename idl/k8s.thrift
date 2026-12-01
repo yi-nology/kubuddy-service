@@ -33,7 +33,7 @@ struct UpdateImageTagRequest {
 }
 
 // cn.kuboard.k8s.proxy.KuboardProxyDiscoveryResult
-struct KuboardProxyDiscoveryResult {
+struct KubuddyProxyDiscoveryResult {
   1: string service,
   2: string sign,
   3: string cookieTTL,
@@ -128,7 +128,7 @@ service KubeApiController {
 }
 
 // cn/kuboard/k8s/proxy/KuboardProxyController.java :: KuboardProxyController.proxyDiscover
-struct KuboardProxyController_proxyDiscover_req {
+struct KubuddyProxyController_proxyDiscover_req {
   1: string clusterId (api.path = "clusterId");
   2: string namespace (api.path = "namespace");
   3: string resource (api.path = "resource");
@@ -137,7 +137,7 @@ struct KuboardProxyController_proxyDiscover_req {
 }
 
 // cn/kuboard/k8s/proxy/KuboardProxyController.java :: KuboardProxyController.get
-struct KuboardProxyController_get_req {
+struct KubuddyProxyController_get_req {
   1: string protocol_name_port (api.path = "protocol_name_port");
   2: string clusterIdOrName (api.path = "clusterIdOrName");
   3: string namespace (api.path = "namespace");
@@ -147,7 +147,7 @@ struct KuboardProxyController_get_req {
 }
 
 // cn/kuboard/k8s/proxy/KuboardProxyController.java :: KuboardProxyController.post
-struct KuboardProxyController_post_req {
+struct KubuddyProxyController_post_req {
   1: string protocol_name_port (api.path = "protocol_name_port");
   2: string clusterIdOrName (api.path = "clusterIdOrName");
   3: string namespace (api.path = "namespace");
@@ -157,7 +157,7 @@ struct KuboardProxyController_post_req {
 }
 
 // cn/kuboard/k8s/proxy/KuboardProxyController.java :: KuboardProxyController.patch
-struct KuboardProxyController_patch_req {
+struct KubuddyProxyController_patch_req {
   1: string protocol_name_port (api.path = "protocol_name_port");
   2: string clusterIdOrName (api.path = "clusterIdOrName");
   3: string namespace (api.path = "namespace");
@@ -167,7 +167,7 @@ struct KuboardProxyController_patch_req {
 }
 
 // cn/kuboard/k8s/proxy/KuboardProxyController.java :: KuboardProxyController.delete
-struct KuboardProxyController_delete_req {
+struct KubuddyProxyController_delete_req {
   1: string protocol_name_port (api.path = "protocol_name_port");
   2: string clusterIdOrName (api.path = "clusterIdOrName");
   3: string namespace (api.path = "namespace");
@@ -177,7 +177,7 @@ struct KuboardProxyController_delete_req {
 }
 
 // cn/kuboard/k8s/proxy/KuboardProxyController.java :: KuboardProxyController.put
-struct KuboardProxyController_put_req {
+struct KubuddyProxyController_put_req {
   1: string protocol_name_port (api.path = "protocol_name_port");
   2: string clusterIdOrName (api.path = "clusterIdOrName");
   3: string namespace (api.path = "namespace");
@@ -186,13 +186,13 @@ struct KuboardProxyController_put_req {
   6: binary body (api.body = "body");
 }
 
-service KuboardProxyController {
-  KuboardProxyDiscoveryResult KuboardProxyControllerProxyDiscover(1: KuboardProxyController_proxyDiscover_req req) (api.get = "/k8s-proxy/:clusterId/api/v1/namespaces/:namespace/:resource/:name/proxy-discover/:port");
-  string KuboardProxyControllerGet(1: KuboardProxyController_get_req req) (api.get = "/k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path");
-  string KuboardProxyControllerPost(1: KuboardProxyController_post_req req) (api.post = "/k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path");
-  string KuboardProxyControllerPatch(1: KuboardProxyController_patch_req req) (api.patch = "/k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path");
-  string KuboardProxyControllerDelete(1: KuboardProxyController_delete_req req) (api.delete = "/k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path");
-  string KuboardProxyControllerPut(1: KuboardProxyController_put_req req) (api.put = "/k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path");
+service KubuddyProxyController {
+  KubuddyProxyDiscoveryResult KubuddyProxyControllerProxyDiscover(1: KubuddyProxyController_proxyDiscover_req req) (api.get = "/k8s-proxy/:clusterId/api/v1/namespaces/:namespace/:resource/:name/proxy-discover/:port");
+  string KubuddyProxyControllerGet(1: KubuddyProxyController_get_req req) (api.get = "/k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path");
+  string KubuddyProxyControllerPost(1: KubuddyProxyController_post_req req) (api.post = "/k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path");
+  string KubuddyProxyControllerPatch(1: KubuddyProxyController_patch_req req) (api.patch = "/k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path");
+  string KubuddyProxyControllerDelete(1: KubuddyProxyController_delete_req req) (api.delete = "/k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path");
+  string KubuddyProxyControllerPut(1: KubuddyProxyController_put_req req) (api.put = "/k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path");
 }
 
 // cn/kuboard/k8s/api/v1/node/NodeInfoController.java :: NodeInfoController.listNodes

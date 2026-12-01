@@ -38,7 +38,7 @@ def model_files() -> list[Path]:
 
 # (结构体名, 字段名, 期望 Go 类型)
 JSON_RAW_FIELDS = [
-    ("KuboardSystemConfigSpec", "Data", "json.RawMessage"),
+    ("KubuddySystemConfigSpec", "Data", "json.RawMessage"),
 ]
 
 

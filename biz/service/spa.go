@@ -138,4 +138,4 @@ func (s *Services) spaMenuPaths() map[string]bool {
 }
 
 // 编译期确保生成的模型被引用（避免 model 包被裁剪）
-var _ = model.KuboardMetadata{}
+var _ = model.KubuddyMetadata{}

@@ -5,33 +5,33 @@
 // 域：model（上游 Java 包 cn.kuboard.model.*）
 
 // cn.kuboard.model.KuboardAvailabilityResponse
-struct KuboardAvailabilityResponse {
+struct KubuddyAvailabilityResponse {
   1: bool available,
   2: string reason,
-  3: KuboardResourceAvailabilityHint hint,
+  3: KubuddyResourceAvailabilityHint hint,
   4: string timestamp,
 }
 
 // cn.kuboard.model.KuboardMetadata
-struct KuboardMetadata {
+struct KubuddyMetadata {
   1: string cluster,
   2: string name,
   3: string uid,
   4: i64 resourceVersion,
   5: string createTime,
   6: string updateTime,
-  7: list<KuboardReference> ownerReferences,
+  7: list<KubuddyReference> ownerReferences,
 }
 
 // cn.kuboard.model.KuboardObject
-struct KuboardObject {
+struct KubuddyObject {
   1: string spec,
   2: string status,
-  3: KuboardMetadata metadata,
+  3: KubuddyMetadata metadata,
 }
 
 // cn.kuboard.model.KuboardPage
-struct KuboardPage {
+struct KubuddyPage {
   1: i64 pageNum,
   2: i64 pageSize,
   3: i64 total,
@@ -39,7 +39,7 @@ struct KuboardPage {
 }
 
 // cn.kuboard.model.KuboardReference
-struct KuboardReference {
+struct KubuddyReference {
   1: string apiVersion,
   2: string kind,
   3: string cluster,
@@ -48,7 +48,7 @@ struct KuboardReference {
 }
 
 // cn.kuboard.model.KuboardResourceAvailabilityHint
-struct KuboardResourceAvailabilityHint {
+struct KubuddyResourceAvailabilityHint {
   1: string resourceKey,
   2: string componentName,
   3: string description,
@@ -66,6 +66,6 @@ struct AvailableCheck {
 }
 
 // cn.kuboard.model.KuboardStatus
-struct KuboardStatus {
+struct KubuddyStatus {
   1: string status,
 }

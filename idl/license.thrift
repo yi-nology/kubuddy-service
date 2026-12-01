@@ -7,16 +7,16 @@
 include "model.thrift"
 
 // cn.kuboard.license.model.KuboardLicense
-struct KuboardLicense {
-  1: KuboardLicenseSpec spec,
-  2: KuboardLicenseStatus status,
-  3: model.KuboardMetadata metadata,
+struct KubuddyLicense {
+  1: KubuddyLicenseSpec spec,
+  2: KubuddyLicenseStatus status,
+  3: model.KubuddyMetadata metadata,
   4: string apiVersion,
   5: string kind,
 }
 
 // cn.kuboard.license.model.KuboardLicenseContent
-struct KuboardLicenseContent {
+struct KubuddyLicenseContent {
   1: string productId,
   2: string orderId,
   3: string orderItemId,
@@ -31,30 +31,30 @@ struct KuboardLicenseContent {
   12: string validUntil,
   13: string issueDate,
   14: string licenseId,
-  15: map<string,list<KuboardLicenseFeature>> metadata,
+  15: map<string,list<KubuddyLicenseFeature>> metadata,
 }
 
 // cn.kuboard.license.model.KuboardLicenseFeature
-struct KuboardLicenseFeature {
+struct KubuddyLicenseFeature {
   1: string description,
   2: string color,
 }
 
 // cn.kuboard.license.model.KuboardLicenseSpec
-struct KuboardLicenseSpec {
+struct KubuddyLicenseSpec {
   1: string content,
   2: string signData,
 }
 
 // cn.kuboard.license.model.KuboardLicenseStatus
-struct KuboardLicenseStatus {
+struct KubuddyLicenseStatus {
   1: string status,
-  2: KuboardLicenseContent content,
+  2: KubuddyLicenseContent content,
 }
 
 // KuboardPage<KuboardLicense> 具体化
-struct KuboardPage_KuboardLicense {
-  1: list<KuboardLicense> list,
+struct KubuddyPage_KubuddyLicense {
+  1: list<KubuddyLicense> list,
   2: i64 pageNum,
   3: i64 pageSize,
   4: i64 total,
@@ -74,9 +74,9 @@ struct LicenseController_getLicenseById_req {
 
 // cn/kuboard/license/LicenseController.java :: LicenseController.importLicense
 struct LicenseController_importLicense_req {
-  1: KuboardLicenseSpec spec (api.body = "spec");
-  2: KuboardLicenseStatus status (api.body = "status");
-  3: model.KuboardMetadata metadata (api.body = "metadata");
+  1: KubuddyLicenseSpec spec (api.body = "spec");
+  2: KubuddyLicenseStatus status (api.body = "status");
+  3: model.KubuddyMetadata metadata (api.body = "metadata");
   4: string apiVersion (api.body = "apiVersion");
   5: string kind (api.body = "kind");
 }
@@ -87,8 +87,8 @@ struct LicenseController_deleteLicenseById_req {
 }
 
 service LicenseController {
-  KuboardPage_KuboardLicense LicenseControllerListLicenses(1: LicenseController_listLicenses_req req) (api.get = "/api/license.kuboard.cn/v4/license");
-  KuboardLicense LicenseControllerGetLicenseById(1: LicenseController_getLicenseById_req req) (api.get = "/api/license.kuboard.cn/v4/license/:uid");
-  KuboardLicense LicenseControllerImportLicense(1: LicenseController_importLicense_req req) (api.post = "/api/license.kuboard.cn/v4/license");
+  KubuddyPage_KubuddyLicense LicenseControllerListLicenses(1: LicenseController_listLicenses_req req) (api.get = "/api/license.kuboard.cn/v4/license");
+  KubuddyLicense LicenseControllerGetLicenseById(1: LicenseController_getLicenseById_req req) (api.get = "/api/license.kuboard.cn/v4/license/:uid");
+  KubuddyLicense LicenseControllerImportLicense(1: LicenseController_importLicense_req req) (api.post = "/api/license.kuboard.cn/v4/license");
   string LicenseControllerDeleteLicenseById(1: LicenseController_deleteLicenseById_req req) (api.delete = "/api/license.kuboard.cn/v4/license/:uid");
 }

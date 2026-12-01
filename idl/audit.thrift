@@ -10,7 +10,7 @@ include "model.thrift"
 struct AuditEvent {
   1: AuditEventSpec spec,
   2: AuditEventStatus status,
-  3: model.KuboardMetadata metadata,
+  3: model.KubuddyMetadata metadata,
   4: string apiVersion,
   5: string kind,
 }
@@ -88,7 +88,7 @@ struct AuditSessionSummary {
 }
 
 // KuboardPage<AuditSessionSummary> 具体化
-struct KuboardPage_AuditSessionSummary {
+struct KubuddyPage_AuditSessionSummary {
   1: list<AuditSessionSummary> list,
   2: i64 pageNum,
   3: i64 pageSize,
@@ -169,5 +169,5 @@ service AuditEventController {
   AuditResponse AuditEventControllerListAuditEvent(1: AuditEventController_listAuditEvent_req req) (api.get = "/api/audit.kuboard.cn/v4/audit-event");
   AuditResponse AuditEventControllerListRevisionHistory(1: AuditEventController_listRevisionHistory_req req) (api.get = "/api/audit.kuboard.cn/v4/revision-history");
   AuditEvent AuditEventControllerGetAuditEvent(1: AuditEventController_getAuditEvent_req req) (api.get = "/api/audit.kuboard.cn/v4/audit-event/:uid");
-  KuboardPage_AuditSessionSummary AuditEventControllerListAuditSessionSummary(1: AuditEventController_listAuditSessionSummary_req req) (api.get = "/api/audit.kuboard.cn/v4/audit-event/session-summary");
+  KubuddyPage_AuditSessionSummary AuditEventControllerListAuditSessionSummary(1: AuditEventController_listAuditSessionSummary_req req) (api.get = "/api/audit.kuboard.cn/v4/audit-event/session-summary");
 }

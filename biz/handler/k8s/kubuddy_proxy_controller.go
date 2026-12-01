@@ -12,11 +12,11 @@ import (
 	"github.com/yi-nology/kubuddy-service/pkg/problem"
 )
 
-// KuboardProxyControllerProxyDiscover .
+// KubuddyProxyControllerProxyDiscover .
 // @router /k8s-proxy/:clusterId/api/v1/namespaces/:namespace/:resource/:name/proxy-discover/:port [GET]
-func KuboardProxyControllerProxyDiscover(ctx context.Context, c *app.RequestContext) {
+func KubuddyProxyControllerProxyDiscover(ctx context.Context, c *app.RequestContext) {
 	var err error
-	var req k8s.KuboardProxyControllerProxyDiscoverReq
+	var req k8s.KubuddyProxyControllerProxyDiscoverReq
 	err = service.BindLoose(c, &req)
 	if err != nil {
 		// query 参数类型转换失败 ⇒ 原版 MethodArgumentTypeMismatchException
@@ -31,14 +31,14 @@ func KuboardProxyControllerProxyDiscover(ctx context.Context, c *app.RequestCont
 		problem.BadRequest(c, "Failed to read request")
 		return
 	}
-	service.Invoke(ctx, c, "KuboardProxyController.proxyDiscover", &req)
+	service.Invoke(ctx, c, "KubuddyProxyController.proxyDiscover", &req)
 }
 
-// KuboardProxyControllerGet .
+// KubuddyProxyControllerGet .
 // @router /k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path [GET]
-func KuboardProxyControllerGet(ctx context.Context, c *app.RequestContext) {
+func KubuddyProxyControllerGet(ctx context.Context, c *app.RequestContext) {
 	var err error
-	var req k8s.KuboardProxyControllerGetReq
+	var req k8s.KubuddyProxyControllerGetReq
 	err = service.BindLoose(c, &req)
 	if err != nil {
 		// query 参数类型转换失败 ⇒ 原版 MethodArgumentTypeMismatchException
@@ -53,14 +53,14 @@ func KuboardProxyControllerGet(ctx context.Context, c *app.RequestContext) {
 		problem.BadRequest(c, "Failed to read request")
 		return
 	}
-	service.Invoke(ctx, c, "KuboardProxyController.get", &req)
+	service.Invoke(ctx, c, "KubuddyProxyController.get", &req)
 }
 
-// KuboardProxyControllerPost .
+// KubuddyProxyControllerPost .
 // @router /k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path [POST]
-func KuboardProxyControllerPost(ctx context.Context, c *app.RequestContext) {
+func KubuddyProxyControllerPost(ctx context.Context, c *app.RequestContext) {
 	var err error
-	var req k8s.KuboardProxyControllerPostReq
+	var req k8s.KubuddyProxyControllerPostReq
 	err = service.BindLoose(c, &req)
 	if err != nil {
 		// query 参数类型转换失败 ⇒ 原版 MethodArgumentTypeMismatchException
@@ -75,14 +75,14 @@ func KuboardProxyControllerPost(ctx context.Context, c *app.RequestContext) {
 		problem.BadRequest(c, "Failed to read request")
 		return
 	}
-	service.Invoke(ctx, c, "KuboardProxyController.post", &req)
+	service.Invoke(ctx, c, "KubuddyProxyController.post", &req)
 }
 
-// KuboardProxyControllerPatch .
+// KubuddyProxyControllerPatch .
 // @router /k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path [PATCH]
-func KuboardProxyControllerPatch(ctx context.Context, c *app.RequestContext) {
+func KubuddyProxyControllerPatch(ctx context.Context, c *app.RequestContext) {
 	var err error
-	var req k8s.KuboardProxyControllerPatchReq
+	var req k8s.KubuddyProxyControllerPatchReq
 	err = service.BindLoose(c, &req)
 	if err != nil {
 		// query 参数类型转换失败 ⇒ 原版 MethodArgumentTypeMismatchException
@@ -97,14 +97,14 @@ func KuboardProxyControllerPatch(ctx context.Context, c *app.RequestContext) {
 		problem.BadRequest(c, "Failed to read request")
 		return
 	}
-	service.Invoke(ctx, c, "KuboardProxyController.patch", &req)
+	service.Invoke(ctx, c, "KubuddyProxyController.patch", &req)
 }
 
-// KuboardProxyControllerDelete .
+// KubuddyProxyControllerDelete .
 // @router /k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path [DELETE]
-func KuboardProxyControllerDelete(ctx context.Context, c *app.RequestContext) {
+func KubuddyProxyControllerDelete(ctx context.Context, c *app.RequestContext) {
 	var err error
-	var req k8s.KuboardProxyControllerDeleteReq
+	var req k8s.KubuddyProxyControllerDeleteReq
 	err = service.BindLoose(c, &req)
 	if err != nil {
 		// query 参数类型转换失败 ⇒ 原版 MethodArgumentTypeMismatchException
@@ -119,14 +119,14 @@ func KuboardProxyControllerDelete(ctx context.Context, c *app.RequestContext) {
 		problem.BadRequest(c, "Failed to read request")
 		return
 	}
-	service.Invoke(ctx, c, "KuboardProxyController.delete", &req)
+	service.Invoke(ctx, c, "KubuddyProxyController.delete", &req)
 }
 
-// KuboardProxyControllerPut .
+// KubuddyProxyControllerPut .
 // @router /k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path [PUT]
-func KuboardProxyControllerPut(ctx context.Context, c *app.RequestContext) {
+func KubuddyProxyControllerPut(ctx context.Context, c *app.RequestContext) {
 	var err error
-	var req k8s.KuboardProxyControllerPutReq
+	var req k8s.KubuddyProxyControllerPutReq
 	err = service.BindLoose(c, &req)
 	if err != nil {
 		// query 参数类型转换失败 ⇒ 原版 MethodArgumentTypeMismatchException
@@ -141,5 +141,5 @@ func KuboardProxyControllerPut(ctx context.Context, c *app.RequestContext) {
 		problem.BadRequest(c, "Failed to read request")
 		return
 	}
-	service.Invoke(ctx, c, "KuboardProxyController.put", &req)
+	service.Invoke(ctx, c, "KubuddyProxyController.put", &req)
 }

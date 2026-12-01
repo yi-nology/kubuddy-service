@@ -25,7 +25,7 @@ type ToolMeta struct {
 	DangerLevel string
 	// DryRunSupported 是否支持 dryRun 预演。
 	DryRunSupported bool
-	// KubuddySkipRbac 是否跳过 Kuboard 自身 RBAC（如 plan 工具）。
+	// KubuddySkipRbac 是否跳过 KuBuddy 自身 RBAC（如 plan 工具）。
 	KubuddySkipRbac bool
 }
 
@@ -360,7 +360,7 @@ var Tools = []Tool{
 	},
 	{
 		Name:        "finalize_plan",
-		Description: "把 plan 从 CREATED 原子转 PENDING。此操作后用户即可在 KuBuddy UI 看到该 plan 并进行审批/拒绝/取消。PENDING 状态的 plan 不能再 append_step_to_plan；如需追加对象请先 cancel 再重新 create_plan。",
+		Description: "把 plan 从 CREATED 原子转 PENDING。此操作后用户即可在 Kuboard UI 看到该 plan 并进行审批/拒绝/取消。PENDING 状态的 plan 不能再 append_step_to_plan；如需追加对象请先 cancel 再重新 create_plan。",
 		InputSchema: json.RawMessage("{\"type\": \"object\", \"properties\": {\"planId\": {\"type\": \"string\", \"description\": \"planId（来自 create_plan）\"}}, \"required\": [\"planId\"], \"additionalProperties\": false}"),
 		Meta: ToolMeta{
 			ScopeType:       "kuboard",

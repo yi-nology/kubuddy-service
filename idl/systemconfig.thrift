@@ -58,16 +58,16 @@ struct TerminalTheme {
 }
 
 // cn.kuboard.systemconfig.model.KuboardSystemConfig
-struct KuboardSystemConfig {
-  1: KuboardSystemConfigSpec spec,
-  2: KuboardSystemConfigStatus status,
-  3: model.KuboardMetadata metadata,
+struct KubuddySystemConfig {
+  1: KubuddySystemConfigSpec spec,
+  2: KubuddySystemConfigStatus status,
+  3: model.KubuddyMetadata metadata,
   4: string apiVersion,
   5: string kind,
 }
 
 // cn.kuboard.systemconfig.model.KuboardSystemConfigSpec
-struct KuboardSystemConfigSpec {
+struct KubuddySystemConfigSpec {
   1: string data,
   2: string targetService,
   3: string targetType,
@@ -76,9 +76,9 @@ struct KuboardSystemConfigSpec {
 }
 
 // cn.kuboard.systemconfig.model.KuboardSystemConfigStatus
-struct KuboardSystemConfigStatus {
+struct KubuddySystemConfigStatus {
   1: string status,
-  2: list<KuboardSystemConfigSpec> history,
+  2: list<KubuddySystemConfigSpec> history,
 }
 
 // cn/kuboard/systemconfig/K8sResourceController.java :: K8sResourceController.getDisableable
@@ -112,15 +112,15 @@ struct SystemConfigController_getSystemConfigsById_req {
 // cn/kuboard/systemconfig/SystemConfigController.java :: SystemConfigController.updateSystemConfigById
 struct SystemConfigController_updateSystemConfigById_req {
   1: string uid (api.path = "uid");
-  2: KuboardSystemConfigSpec spec (api.body = "spec");
-  3: KuboardSystemConfigStatus status (api.body = "status");
-  4: model.KuboardMetadata metadata (api.body = "metadata");
+  2: KubuddySystemConfigSpec spec (api.body = "spec");
+  3: KubuddySystemConfigStatus status (api.body = "status");
+  4: model.KubuddyMetadata metadata (api.body = "metadata");
   5: string apiVersion (api.body = "apiVersion");
   6: string kind (api.body = "kind");
 }
 
 service SystemConfigController {
-  list<KuboardSystemConfig> SystemConfigControllerListSystemConfigs(1: SystemConfigController_listSystemConfigs_req req) (api.get = "/api/config.kuboard.cn/v4/system-config");
-  KuboardSystemConfig SystemConfigControllerGetSystemConfigsById(1: SystemConfigController_getSystemConfigsById_req req) (api.get = "/api/config.kuboard.cn/v4/system-config/:uid");
+  list<KubuddySystemConfig> SystemConfigControllerListSystemConfigs(1: SystemConfigController_listSystemConfigs_req req) (api.get = "/api/config.kuboard.cn/v4/system-config");
+  KubuddySystemConfig SystemConfigControllerGetSystemConfigsById(1: SystemConfigController_getSystemConfigsById_req req) (api.get = "/api/config.kuboard.cn/v4/system-config/:uid");
   string SystemConfigControllerUpdateSystemConfigById(1: SystemConfigController_updateSystemConfigById_req req) (api.put = "/api/config.kuboard.cn/v4/system-config/:uid");
 }

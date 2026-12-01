@@ -38,18 +38,18 @@ struct RegenerateRecoveryCodesRequest {
 }
 
 // cn.kuboard.auth.model.KuboardAuthAccessRules
-struct KuboardAuthAccessRules {
+struct KubuddyAuthAccessRules {
   1: string scopeType,
   2: string scopeCluster,
   3: string scopeClusterName,
   4: string scopeNamespace,
   5: list<string> derivedFromGroup,
   6: list<string> derivedFromRole,
-  7: list<KuboardRoleSpecRule> rules,
+  7: list<KubuddyRoleSpecRule> rules,
 }
 
 // cn.kuboard.auth.model.KuboardAuthorityCatalogNode
-struct KuboardAuthorityCatalogNode {
+struct KubuddyAuthorityCatalogNode {
   1: string key,
   2: string title,
   3: string titleEn,
@@ -59,18 +59,18 @@ struct KuboardAuthorityCatalogNode {
   7: string apiGroup,
   8: string resource,
   9: list<string> verbs,
-  10: list<KuboardAuthorityCatalogNode> children,
+  10: list<KubuddyAuthorityCatalogNode> children,
 }
 
 // cn.kuboard.auth.model.KuboardAuthorityOption
-struct KuboardAuthorityOption {
+struct KubuddyAuthorityOption {
   1: string group,
   2: string groupVersion,
-  3: list<KuboardAuthorityOptionResource> resources,
+  3: list<KubuddyAuthorityOptionResource> resources,
 }
 
 // cn.kuboard.auth.model.KuboardAuthorityOptionResource
-struct KuboardAuthorityOptionResource {
+struct KubuddyAuthorityOptionResource {
   1: string groupName,
   2: string name,
   3: string singularName,
@@ -83,16 +83,16 @@ struct KuboardAuthorityOptionResource {
 }
 
 // cn.kuboard.auth.model.KuboardGroup
-struct KuboardGroup {
-  1: KuboardGroupSpec spec,
-  2: KuboardGroupStatus status,
-  3: model.KuboardMetadata metadata,
+struct KubuddyGroup {
+  1: KubuddyGroupSpec spec,
+  2: KubuddyGroupStatus status,
+  3: model.KubuddyMetadata metadata,
   4: string apiVersion,
   5: string kind,
 }
 
 // cn.kuboard.auth.model.KuboardGroupRole
-struct KuboardGroupRole {
+struct KubuddyGroupRole {
   1: string id,
   2: string kbGroupId,
   3: string kbRoleId,
@@ -108,7 +108,7 @@ struct KuboardGroupRole {
 }
 
 // cn.kuboard.auth.model.KuboardGroupRoleCreate
-struct KuboardGroupRoleCreate {
+struct KubuddyGroupRoleCreate {
   1: string roleId,
   2: string groupId,
   3: string scopeCluster,
@@ -116,17 +116,17 @@ struct KuboardGroupRoleCreate {
 }
 
 // cn.kuboard.auth.model.KuboardGroupSpec
-struct KuboardGroupSpec {
+struct KubuddyGroupSpec {
   1: string description,
 }
 
 // cn.kuboard.auth.model.KuboardGroupStatus
-struct KuboardGroupStatus {
+struct KubuddyGroupStatus {
   1: string status,
 }
 
 // cn.kuboard.auth.model.KuboardLoginRequest
-struct KuboardLoginRequest {
+struct KubuddyLoginRequest {
   1: string password,
   2: string username,
   3: string totpCode,
@@ -134,7 +134,7 @@ struct KuboardLoginRequest {
 }
 
 // cn.kuboard.auth.model.KuboardLoginResponse
-struct KuboardLoginResponse {
+struct KubuddyLoginResponse {
   1: string accessToken,
   2: string tokenId,
   3: bool mfaRequired,
@@ -144,36 +144,36 @@ struct KuboardLoginResponse {
 }
 
 // cn.kuboard.auth.model.KuboardOidcPrebindRequest
-struct KuboardOidcPrebindRequest {
+struct KubuddyOidcPrebindRequest {
   1: string email,
   2: string fullName,
 }
 
 // cn.kuboard.auth.model.KuboardRole
-struct KuboardRole {
-  1: KuboardRoleSpec spec,
-  2: model.KuboardStatus status,
-  3: model.KuboardMetadata metadata,
+struct KubuddyRole {
+  1: KubuddyRoleSpec spec,
+  2: model.KubuddyStatus status,
+  3: model.KubuddyMetadata metadata,
   4: string apiVersion,
   5: string kind,
 }
 
 // cn.kuboard.auth.model.KuboardRoleSpec
-struct KuboardRoleSpec {
+struct KubuddyRoleSpec {
   1: string description,
   2: string scopeType,
-  3: list<KuboardRoleSpecRule> rules,
+  3: list<KubuddyRoleSpecRule> rules,
 }
 
 // cn.kuboard.auth.model.KuboardRoleSpecRule
-struct KuboardRoleSpecRule {
+struct KubuddyRoleSpecRule {
   1: string apiGroup,
   2: string resource,
   3: list<string> verbs,
 }
 
 // cn.kuboard.auth.model.KuboardTodo
-struct KuboardTodo {
+struct KubuddyTodo {
   1: string type,
   2: string description,
   3: bool actionable,
@@ -181,16 +181,16 @@ struct KuboardTodo {
 }
 
 // cn.kuboard.auth.model.KuboardUser
-struct KuboardUser {
-  1: KuboardUserSpec spec,
-  2: KuboardUserStatus status,
-  3: model.KuboardMetadata metadata,
+struct KubuddyUser {
+  1: KubuddyUserSpec spec,
+  2: KubuddyUserStatus status,
+  3: model.KubuddyMetadata metadata,
   4: string apiVersion,
   5: string kind,
 }
 
 // cn.kuboard.auth.model.KuboardUserGroup
-struct KuboardUserGroup {
+struct KubuddyUserGroup {
   1: string id,
   2: string kbUserSource,
   3: string kbUserId,
@@ -209,7 +209,7 @@ struct KuboardUserGroup {
 }
 
 // cn.kuboard.auth.model.KuboardUserGroupCreate
-struct KuboardUserGroupCreate {
+struct KubuddyUserGroupCreate {
   1: string userSource,
   2: string userId,
   3: string groupId,
@@ -217,7 +217,7 @@ struct KuboardUserGroupCreate {
 }
 
 // cn.kuboard.auth.model.KuboardUserSpec
-struct KuboardUserSpec {
+struct KubuddyUserSpec {
   1: string fullName,
   2: string email,
   3: string password,
@@ -227,7 +227,7 @@ struct KuboardUserSpec {
 }
 
 // cn.kuboard.auth.model.KuboardUserStatus
-struct KuboardUserStatus {
+struct KubuddyUserStatus {
   1: string status,
   2: list<string> externalGroups,
   3: string passwordExpiryDate,
@@ -243,40 +243,40 @@ struct KuboardUserStatus {
 }
 
 // KuboardPage<KuboardGroup> 具体化
-struct KuboardPage_KuboardGroup {
-  1: list<KuboardGroup> list,
+struct KubuddyPage_KubuddyGroup {
+  1: list<KubuddyGroup> list,
   2: i64 pageNum,
   3: i64 pageSize,
   4: i64 total,
 }
 
 // KuboardPage<KuboardGroupRole> 具体化
-struct KuboardPage_KuboardGroupRole {
-  1: list<KuboardGroupRole> list,
+struct KubuddyPage_KubuddyGroupRole {
+  1: list<KubuddyGroupRole> list,
   2: i64 pageNum,
   3: i64 pageSize,
   4: i64 total,
 }
 
 // KuboardPage<KuboardRole> 具体化
-struct KuboardPage_KuboardRole {
-  1: list<KuboardRole> list,
+struct KubuddyPage_KubuddyRole {
+  1: list<KubuddyRole> list,
   2: i64 pageNum,
   3: i64 pageSize,
   4: i64 total,
 }
 
 // KuboardPage<KuboardUser> 具体化
-struct KuboardPage_KuboardUser {
-  1: list<KuboardUser> list,
+struct KubuddyPage_KubuddyUser {
+  1: list<KubuddyUser> list,
   2: i64 pageNum,
   3: i64 pageSize,
   4: i64 total,
 }
 
 // KuboardPage<KuboardUserGroup> 具体化
-struct KuboardPage_KuboardUserGroup {
-  1: list<KuboardUserGroup> list,
+struct KubuddyPage_KubuddyUserGroup {
+  1: list<KubuddyUserGroup> list,
   2: i64 pageNum,
   3: i64 pageSize,
   4: i64 total,
@@ -297,15 +297,15 @@ struct AuthorityOptionController_getAuthorityCatalog_req {
 }
 
 service AuthorityOptionController {
-  list<KuboardAuthorityOption> AuthorityOptionControllerGetAuthorityOptions(1: AuthorityOptionController_getAuthorityOptions_req req) (api.get = "/api/auth.kuboard.cn/v4/authority-option");
-  list<KuboardAuthorityCatalogNode> AuthorityOptionControllerGetAuthorityCatalog(1: AuthorityOptionController_getAuthorityCatalog_req req) (api.get = "/api/auth.kuboard.cn/v4/authority-option/catalog");
+  list<KubuddyAuthorityOption> AuthorityOptionControllerGetAuthorityOptions(1: AuthorityOptionController_getAuthorityOptions_req req) (api.get = "/api/auth.kuboard.cn/v4/authority-option");
+  list<KubuddyAuthorityCatalogNode> AuthorityOptionControllerGetAuthorityCatalog(1: AuthorityOptionController_getAuthorityCatalog_req req) (api.get = "/api/auth.kuboard.cn/v4/authority-option/catalog");
 }
 
 // cn/kuboard/auth/GroupController.java :: GroupController.createGroup
 struct GroupController_createGroup_req {
-  1: KuboardGroupSpec spec (api.body = "spec");
-  2: KuboardGroupStatus status (api.body = "status");
-  3: model.KuboardMetadata metadata (api.body = "metadata");
+  1: KubuddyGroupSpec spec (api.body = "spec");
+  2: KubuddyGroupStatus status (api.body = "status");
+  3: model.KubuddyMetadata metadata (api.body = "metadata");
   4: string apiVersion (api.body = "apiVersion");
   5: string kind (api.body = "kind");
 }
@@ -331,9 +331,9 @@ struct GroupController_getGroupByUid_req {
 // cn/kuboard/auth/GroupController.java :: GroupController.updateGroup
 struct GroupController_updateGroup_req {
   1: string uid (api.path = "uid");
-  2: KuboardGroupSpec spec (api.body = "spec");
-  3: KuboardGroupStatus status (api.body = "status");
-  4: model.KuboardMetadata metadata (api.body = "metadata");
+  2: KubuddyGroupSpec spec (api.body = "spec");
+  3: KubuddyGroupStatus status (api.body = "status");
+  4: model.KubuddyMetadata metadata (api.body = "metadata");
   5: string apiVersion (api.body = "apiVersion");
   6: string kind (api.body = "kind");
 }
@@ -350,16 +350,16 @@ struct GroupController_deleteGroupByUid_req {
 
 service GroupController {
   string GroupControllerCreateGroup(1: GroupController_createGroup_req req) (api.post = "/api/auth.kuboard.cn/v4/group");
-  KuboardPage_KuboardGroup GroupControllerListGroup(1: GroupController_listGroup_req req) (api.get = "/api/auth.kuboard.cn/v4/group");
-  KuboardGroup GroupControllerGetGroupByUid(1: GroupController_getGroupByUid_req req) (api.get = "/api/auth.kuboard.cn/v4/group/:uid");
+  KubuddyPage_KubuddyGroup GroupControllerListGroup(1: GroupController_listGroup_req req) (api.get = "/api/auth.kuboard.cn/v4/group");
+  KubuddyGroup GroupControllerGetGroupByUid(1: GroupController_getGroupByUid_req req) (api.get = "/api/auth.kuboard.cn/v4/group/:uid");
   string GroupControllerUpdateGroup(1: GroupController_updateGroup_req req) (api.put = "/api/auth.kuboard.cn/v4/group/:uid");
-  list<KuboardAuthAccessRules> GroupControllerReviewGroupAccessRule(1: GroupController_reviewGroupAccessRule_req req) (api.get = "/api/auth.kuboard.cn/v4/group/:uid/review-access-rule");
+  list<KubuddyAuthAccessRules> GroupControllerReviewGroupAccessRule(1: GroupController_reviewGroupAccessRule_req req) (api.get = "/api/auth.kuboard.cn/v4/group/:uid/review-access-rule");
   i32 GroupControllerDeleteGroupByUid(1: GroupController_deleteGroupByUid_req req) (api.delete = "/api/auth.kuboard.cn/v4/group");
 }
 
 // cn/kuboard/auth/GroupRoleController.java :: GroupRoleController.createGroupRole
 struct GroupRoleController_createGroupRole_req {
-  1: list<KuboardGroupRoleCreate> body (api.body = "body");
+  1: list<KubuddyGroupRoleCreate> body (api.body = "body");
 }
 
 // cn/kuboard/auth/GroupRoleController.java :: GroupRoleController.listGroupRole
@@ -378,7 +378,7 @@ struct GroupRoleController_deleteGroupRoleByUid_req {
 
 service GroupRoleController {
   i32 GroupRoleControllerCreateGroupRole(1: GroupRoleController_createGroupRole_req req) (api.post = "/api/auth.kuboard.cn/v4/group-role");
-  KuboardPage_KuboardGroupRole GroupRoleControllerListGroupRole(1: GroupRoleController_listGroupRole_req req) (api.get = "/api/auth.kuboard.cn/v4/group-role");
+  KubuddyPage_KubuddyGroupRole GroupRoleControllerListGroupRole(1: GroupRoleController_listGroupRole_req req) (api.get = "/api/auth.kuboard.cn/v4/group-role");
   i32 GroupRoleControllerDeleteGroupRoleByUid(1: GroupRoleController_deleteGroupRoleByUid_req req) (api.delete = "/api/auth.kuboard.cn/v4/group-role");
 }
 
@@ -408,7 +408,7 @@ struct OidcLoginController_logout_req {
 service OidcLoginController {
   string OidcLoginControllerLoginStart(1: OidcLoginController_loginStart_req req) (api.get = "/api/anonymous.kuboard.cn/v4/oidc/login-start");
   string OidcLoginControllerCallback(1: OidcLoginController_callback_req req) (api.get = "/api/anonymous.kuboard.cn/v4/oidc/callback");
-  KuboardLoginResponse OidcLoginControllerFinish(1: OidcLoginController_finish_req req) (api.post = "/api/anonymous.kuboard.cn/v4/oidc/finish");
+  KubuddyLoginResponse OidcLoginControllerFinish(1: OidcLoginController_finish_req req) (api.post = "/api/anonymous.kuboard.cn/v4/oidc/finish");
   string OidcLoginControllerLogout(1: OidcLoginController_logout_req req) (api.post = "/api/anonymous.kuboard.cn/v4/oidc/logout");
 }
 
@@ -421,15 +421,15 @@ struct OidcSilentRefreshController_logout_req {
 }
 
 service OidcSilentRefreshController {
-  KuboardLoginResponse OidcSilentRefreshControllerSilentRefresh(1: OidcSilentRefreshController_silentRefresh_req req) (api.post = "/api/auth.kuboard.cn/v4/oidc/silent-refresh");
+  KubuddyLoginResponse OidcSilentRefreshControllerSilentRefresh(1: OidcSilentRefreshController_silentRefresh_req req) (api.post = "/api/auth.kuboard.cn/v4/oidc/silent-refresh");
   string OidcSilentRefreshControllerLogout(1: OidcSilentRefreshController_logout_req req) (api.post = "/api/auth.kuboard.cn/v4/oidc/logout");
 }
 
 // cn/kuboard/auth/RoleController.java :: RoleController.createRole
 struct RoleController_createRole_req {
-  1: KuboardRoleSpec spec (api.body = "spec");
-  2: model.KuboardStatus status (api.body = "status");
-  3: model.KuboardMetadata metadata (api.body = "metadata");
+  1: KubuddyRoleSpec spec (api.body = "spec");
+  2: model.KubuddyStatus status (api.body = "status");
+  3: model.KubuddyMetadata metadata (api.body = "metadata");
   4: string apiVersion (api.body = "apiVersion");
   5: string kind (api.body = "kind");
 }
@@ -459,17 +459,17 @@ struct RoleController_deleteRoleByUid_req {
 // cn/kuboard/auth/RoleController.java :: RoleController.updateRole
 struct RoleController_updateRole_req {
   1: string uid (api.path = "uid");
-  2: KuboardRoleSpec spec (api.body = "spec");
-  3: model.KuboardStatus status (api.body = "status");
-  4: model.KuboardMetadata metadata (api.body = "metadata");
+  2: KubuddyRoleSpec spec (api.body = "spec");
+  3: model.KubuddyStatus status (api.body = "status");
+  4: model.KubuddyMetadata metadata (api.body = "metadata");
   5: string apiVersion (api.body = "apiVersion");
   6: string kind (api.body = "kind");
 }
 
 service RoleController {
   string RoleControllerCreateRole(1: RoleController_createRole_req req) (api.post = "/api/auth.kuboard.cn/v4/role");
-  KuboardPage_KuboardRole RoleControllerListRole(1: RoleController_listRole_req req) (api.get = "/api/auth.kuboard.cn/v4/role");
-  KuboardRole RoleControllerGetRoleByUid(1: RoleController_getRoleByUid_req req) (api.get = "/api/auth.kuboard.cn/v4/role/:uid");
+  KubuddyPage_KubuddyRole RoleControllerListRole(1: RoleController_listRole_req req) (api.get = "/api/auth.kuboard.cn/v4/role");
+  KubuddyRole RoleControllerGetRoleByUid(1: RoleController_getRoleByUid_req req) (api.get = "/api/auth.kuboard.cn/v4/role/:uid");
   i32 RoleControllerDeleteRoleByUid(1: RoleController_deleteRoleByUid_req req) (api.delete = "/api/auth.kuboard.cn/v4/role");
   string RoleControllerUpdateRole(1: RoleController_updateRole_req req) (api.put = "/api/auth.kuboard.cn/v4/role/:uid");
 }
@@ -483,9 +483,9 @@ struct UserController_resetMfa_req {
 
 // cn/kuboard/auth/UserController.java :: UserController.createUser
 struct UserController_createUser_req {
-  1: KuboardUserSpec spec (api.body = "spec");
-  2: KuboardUserStatus status (api.body = "status");
-  3: model.KuboardMetadata metadata (api.body = "metadata");
+  1: KubuddyUserSpec spec (api.body = "spec");
+  2: KubuddyUserStatus status (api.body = "status");
+  3: model.KubuddyMetadata metadata (api.body = "metadata");
   4: string apiVersion (api.body = "apiVersion");
   5: string kind (api.body = "kind");
 }
@@ -518,9 +518,9 @@ struct UserController_getUserByUid_req {
 // cn/kuboard/auth/UserController.java :: UserController.updateUser
 struct UserController_updateUser_req {
   1: string uid (api.path = "uid");
-  2: KuboardUserSpec spec (api.body = "spec");
-  3: KuboardUserStatus status (api.body = "status");
-  4: model.KuboardMetadata metadata (api.body = "metadata");
+  2: KubuddyUserSpec spec (api.body = "spec");
+  3: KubuddyUserStatus status (api.body = "status");
+  4: model.KubuddyMetadata metadata (api.body = "metadata");
   5: string apiVersion (api.body = "apiVersion");
   6: string kind (api.body = "kind");
 }
@@ -549,19 +549,19 @@ struct UserController_reviewUserAccessRule_req {
 service UserController {
   AdminResetMfaResult UserControllerResetMfa(1: UserController_resetMfa_req req) (api.post = "/api/auth.kuboard.cn/v4/users/:uid/reset-mfa");
   string UserControllerCreateUser(1: UserController_createUser_req req) (api.post = "/api/auth.kuboard.cn/v4/users");
-  KuboardUser UserControllerPrebindOidcUser(1: UserController_prebindOidcUser_req req) (api.post = "/api/auth.kuboard.cn/v4/users/prebind-oidc");
-  KuboardPage_KuboardUser UserControllerListUser(1: UserController_listUser_req req) (api.get = "/api/auth.kuboard.cn/v4/users");
-  KuboardUser UserControllerGetUserByUid(1: UserController_getUserByUid_req req) (api.get = "/api/auth.kuboard.cn/v4/users/:uid");
+  KubuddyUser UserControllerPrebindOidcUser(1: UserController_prebindOidcUser_req req) (api.post = "/api/auth.kuboard.cn/v4/users/prebind-oidc");
+  KubuddyPage_KubuddyUser UserControllerListUser(1: UserController_listUser_req req) (api.get = "/api/auth.kuboard.cn/v4/users");
+  KubuddyUser UserControllerGetUserByUid(1: UserController_getUserByUid_req req) (api.get = "/api/auth.kuboard.cn/v4/users/:uid");
   string UserControllerUpdateUser(1: UserController_updateUser_req req) (api.put = "/api/auth.kuboard.cn/v4/users/:uid");
   string UserControllerUnlock(1: UserController_unlock_req req) (api.post = "/api/auth.kuboard.cn/v4/users/:uid/unlock");
   string UserControllerResetUserPassword(1: UserController_resetUserPassword_req req) (api.post = "/api/auth.kuboard.cn/v4/users/:uid/reset-password");
   i32 UserControllerDeleteUserByUid(1: UserController_deleteUserByUid_req req) (api.delete = "/api/auth.kuboard.cn/v4/users");
-  list<KuboardAuthAccessRules> UserControllerReviewUserAccessRule(1: UserController_reviewUserAccessRule_req req) (api.get = "/api/auth.kuboard.cn/v4/users/:uid/review-access-rule");
+  list<KubuddyAuthAccessRules> UserControllerReviewUserAccessRule(1: UserController_reviewUserAccessRule_req req) (api.get = "/api/auth.kuboard.cn/v4/users/:uid/review-access-rule");
 }
 
 // cn/kuboard/auth/UserGroupController.java :: UserGroupController.createUserGroup
 struct UserGroupController_createUserGroup_req {
-  1: list<KuboardUserGroupCreate> body (api.body = "body");
+  1: list<KubuddyUserGroupCreate> body (api.body = "body");
 }
 
 // cn/kuboard/auth/UserGroupController.java :: UserGroupController.listUserGroup
@@ -604,7 +604,7 @@ struct UserGroupController_deleteUserGroupByUid_req {
 
 service UserGroupController {
   i32 UserGroupControllerCreateUserGroup(1: UserGroupController_createUserGroup_req req) (api.post = "/api/auth.kuboard.cn/v4/user-group");
-  KuboardPage_KuboardUserGroup UserGroupControllerListUserGroup(1: UserGroupController_listUserGroup_req req) (api.get = "/api/auth.kuboard.cn/v4/user-group");
+  KubuddyPage_KubuddyUserGroup UserGroupControllerListUserGroup(1: UserGroupController_listUserGroup_req req) (api.get = "/api/auth.kuboard.cn/v4/user-group");
   i32 UserGroupControllerUpdateUserGroup(1: UserGroupController_updateUserGroup_req req) (api.put = "/api/auth.kuboard.cn/v4/user-group/:uid");
   i32 UserGroupControllerDeleteUserGroupByUid(1: UserGroupController_deleteUserGroupByUid_req req) (api.delete = "/api/auth.kuboard.cn/v4/user-group");
 }

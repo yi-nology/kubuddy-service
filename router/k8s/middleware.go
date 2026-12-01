@@ -191,7 +191,7 @@ func _proxy_discoverMw() []app.HandlerFunc {
 	return nil
 }
 
-func _kuboardproxycontrollerproxydiscoverMw() []app.HandlerFunc {
+func _kubuddyproxycontrollerproxydiscoverMw() []app.HandlerFunc {
 	// your code...
 	return nil
 }
@@ -236,27 +236,27 @@ func _proxyMw() []app.HandlerFunc {
 	return nil
 }
 
-func _kuboardproxycontrollerdeleteMw() []app.HandlerFunc {
+func _kubuddyproxycontrollerdeleteMw() []app.HandlerFunc {
 	// your code...
 	return nil
 }
 
-func _kuboardproxycontrollergetMw() []app.HandlerFunc {
+func _kubuddyproxycontrollergetMw() []app.HandlerFunc {
 	// your code...
 	return nil
 }
 
-func _kuboardproxycontrollerpatchMw() []app.HandlerFunc {
+func _kubuddyproxycontrollerpatchMw() []app.HandlerFunc {
 	// your code...
 	return nil
 }
 
-func _kuboardproxycontrollerpostMw() []app.HandlerFunc {
+func _kubuddyproxycontrollerpostMw() []app.HandlerFunc {
 	// your code...
 	return nil
 }
 
-func _kuboardproxycontrollerputMw() []app.HandlerFunc {
+func _kubuddyproxycontrollerputMw() []app.HandlerFunc {
 	// your code...
 	return nil
 }

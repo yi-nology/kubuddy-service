@@ -26,6 +26,9 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from brandname import local_type_name  # noqa: E402  命名规则的单一真相源
+
 # ---------------------------------------------------------------- Java 解析
 
 PKG_RE = re.compile(r"^\s*package\s+([\w.]+)\s*;", re.M)
@@ -312,7 +315,8 @@ class TypeResolver:
         return None
 
     def thrift_name(self, fqn: str) -> str:
-        return self.names.get(fqn, fqn.split(".")[-1])
+        # 本地名出口 ⇒ 统一过品牌化规则（上游名仍留在 names 之外：溯源注释用 c.fqn）
+        return local_type_name(self.names.get(fqn, fqn.split(".")[-1]))
 
     @staticmethod
     def substitute(jtype: str, mapping: dict) -> str:
@@ -361,6 +365,17 @@ class TypeResolver:
 #    Go 包名。所以 IDL 文件名必须与目标包名逐字一致（auth.thrift ⇒ package auth）。
 
 
+# ---- 本地类型名的品牌化规则 ----------------------------------------------
+#
+# 上游 Java 的类名带 Kuboard 前缀（KuboardUser / KuboardMetadata /
+# KuboardPage / KuboardProxyController …）。**本地发射名**一律改用品牌
+# Kubuddy：本地名是我们自己的命名，上游名是**关于上游的事实**，两者分开：
+#
+#   · 本地名（IDL 的 struct / service / 请求结构体 / 方法名）⇒ Kubuddy*
+#   · 上游名（IDL 里的溯源注释、routes.meta.json 的 controller 字段、
+#     泛型检测用的 KuboardResponse / KuboardPage）⇒ 原样保留。
+#
+# 规则本体在 tools/brandname.py（生成器与 patch_handlers.py 共用一份）。
 def domain_of_fqn(fqn: str) -> str:
     """Java FQN → 域。cn.kuboard.<domain>.* ⇒ <domain>。"""
     parts = (fqn or "").split(".")
@@ -706,14 +721,16 @@ def main() -> int:
     VERB = {"GET": "get", "POST": "post", "PUT": "put", "DELETE": "delete", "PATCH": "patch"}
 
     for ctrl in sorted(ctrl_routes):
-        svc_name = ctrl
+        # ctrl 是**上游**控制器名 ⇒ 本地 service 名品牌化；上游拼写仍留在
+        # 下面的溯源注释（// <file> :: <ctrl>.<method>）与 routes.meta.json 里
+        svc_name = local_type_name(ctrl)
         req_structs = []
         domain = domain_of_route(ctrl_routes[ctrl][0])
         ctx = EmitCtx(domain)
         for r in ctrl_routes[ctrl]:
             hz_path, merged, regex_vars = spring_path_to_hertz(r["path"])
             method = r["java_method"] or "handler"
-            req_name = f"{ctrl}_{method}_req"
+            req_name = f"{local_type_name(ctrl)}_{method}_req"
 
             path_vars = set(re.findall(r"\{([^}]+)\}", r["path"]))
             path_vars = {split_var(v)[0] for v in path_vars if not v.startswith("*")}
@@ -803,7 +820,7 @@ def main() -> int:
             resp = response_thrift(r, resolver, ctx, page_specs)
             # hz 把同一 IDL 里的 service 放进同一个 Go 包 ⇒ 方法名必须包内唯一。
             # 用 <Controller><Method> 前缀消歧（KubeApiControllerGet vs KuboardProxyControllerGet）。
-            emit(domain, f"  {resp} {go_method_name(ctrl, r['java_method'])}"
+            emit(domain, f"  {resp} {go_method_name(local_type_name(ctrl), r['java_method'])}"
                          f"(1: {req_name} req) (api.{verb} = \"{hz_path}\");")
         emit(domain, "}")
         emit(domain, "")
@@ -893,8 +910,8 @@ def go_method_name(ctrl: str, java_method: str) -> str:
     """thrift 方法名 ⇒ 唯一且合法的 Go 导出名。
 
     hz 会把同一 IDL 里所有 service 的 handler 放进**同一个** Go 包，
-    因此方法名必须全局唯一：'get' 在 KubeApiController 与 KuboardProxyController
-    都存在 ⇒ 用 '<Controller><Method>' 消歧。
+    因此方法名必须全局唯一：'get' 在 KubeApiController 与 KubuddyProxyController
+    都存在 ⇒ 用 '<Controller><Method>' 消歧（本地名已品牌化 ⇒ KubuddyProxyController）。
     """
     m = (java_method or "handler").strip()
     if not m:
@@ -903,7 +920,8 @@ def go_method_name(ctrl: str, java_method: str) -> str:
 
 
 def page_struct_name(base: str, payload: str) -> str:
-    return f"{base}_{re.sub(r'[^A-Za-z0-9_]', '_', payload)}"
+    # base/payload 进来时是**上游**拼写（KuboardPage<KuboardCluster>）⇒ 本地名品牌化
+    return f"{local_type_name(base)}_{re.sub(r'[^A-Za-z0-9_]', '_', local_type_name(payload))}"
 
 
 def page_owner(base: str, payload: str, resolver: TypeResolver, fallback: str) -> str:

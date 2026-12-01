@@ -7,7 +7,7 @@
 include "auth.thrift"
 
 // cn.kuboard.backup.model.KuboardBackupReminderStatus
-struct KuboardBackupReminderStatus {
+struct KubuddyBackupReminderStatus {
   1: bool enabled,
   2: i32 reminderIntervalDays,
   3: i32 criticalThresholdDays,
@@ -18,7 +18,7 @@ struct KuboardBackupReminderStatus {
 }
 
 // cn.kuboard.backup.model.KuboardConfigImportDiffItem
-struct KuboardConfigImportDiffItem {
+struct KubuddyConfigImportDiffItem {
   1: string section,
   2: string key,
   3: string action,
@@ -26,24 +26,24 @@ struct KuboardConfigImportDiffItem {
 }
 
 // cn.kuboard.backup.model.KuboardConfigImportRequest
-struct KuboardConfigImportRequest {
-  1: KuboardConfigSnapshot snapshot,
+struct KubuddyConfigImportRequest {
+  1: KubuddyConfigSnapshot snapshot,
   2: string mode,
   3: bool dryRun,
   4: bool overwrite,
 }
 
 // cn.kuboard.backup.model.KuboardConfigImportResult
-struct KuboardConfigImportResult {
+struct KubuddyConfigImportResult {
   1: string mode,
   2: bool dryRun,
-  3: list<KuboardConfigImportDiffItem> items,
-  4: KuboardConfigImportSummary summary,
+  3: list<KubuddyConfigImportDiffItem> items,
+  4: KubuddyConfigImportSummary summary,
   5: list<string> warnings,
 }
 
 // cn.kuboard.backup.model.KuboardConfigImportSummary
-struct KuboardConfigImportSummary {
+struct KubuddyConfigImportSummary {
   1: i32 created,
   2: i32 updated,
   3: i32 unchanged,
@@ -53,15 +53,15 @@ struct KuboardConfigImportSummary {
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshot
-struct KuboardConfigSnapshot {
+struct KubuddyConfigSnapshot {
   1: string apiVersion,
   2: string kind,
-  3: KuboardConfigSnapshotMetadata metadata,
-  4: KuboardConfigSnapshotSpec spec,
+  3: KubuddyConfigSnapshotMetadata metadata,
+  4: KubuddyConfigSnapshotSpec spec,
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotCluster
-struct KuboardConfigSnapshotCluster {
+struct KubuddyConfigSnapshotCluster {
   1: string name,
   2: string description,
   3: string importType,
@@ -74,7 +74,7 @@ struct KuboardConfigSnapshotCluster {
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotGroup
-struct KuboardConfigSnapshotGroup {
+struct KubuddyConfigSnapshotGroup {
   1: string name,
   2: string description,
   3: string status,
@@ -82,7 +82,7 @@ struct KuboardConfigSnapshotGroup {
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotGroupRole
-struct KuboardConfigSnapshotGroupRole {
+struct KubuddyConfigSnapshotGroupRole {
   1: string groupName,
   2: string roleName,
   3: string scopeCluster,
@@ -90,7 +90,7 @@ struct KuboardConfigSnapshotGroupRole {
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotHelmRepo
-struct KuboardConfigSnapshotHelmRepo {
+struct KubuddyConfigSnapshotHelmRepo {
   1: string name,
   2: string url,
   3: string username,
@@ -100,7 +100,7 @@ struct KuboardConfigSnapshotHelmRepo {
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotKeySecret
-struct KuboardConfigSnapshotKeySecret {
+struct KubuddyConfigSnapshotKeySecret {
   1: string id,
   2: string username,
   3: string source,
@@ -111,7 +111,7 @@ struct KuboardConfigSnapshotKeySecret {
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotLicense
-struct KuboardConfigSnapshotLicense {
+struct KubuddyConfigSnapshotLicense {
   1: string name,
   2: string content,
   3: string signData,
@@ -119,7 +119,7 @@ struct KuboardConfigSnapshotLicense {
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotMetadata
-struct KuboardConfigSnapshotMetadata {
+struct KubuddyConfigSnapshotMetadata {
   1: string name,
   2: string snapshotId,
   3: string createTime,
@@ -132,30 +132,30 @@ struct KuboardConfigSnapshotMetadata {
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotRole
-struct KuboardConfigSnapshotRole {
+struct KubuddyConfigSnapshotRole {
   1: string name,
   2: string description,
   3: string scopeType,
   4: i64 resourceVersion,
-  5: list<auth.KuboardRoleSpecRule> rules,
+  5: list<auth.KubuddyRoleSpecRule> rules,
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotSpec
-struct KuboardConfigSnapshotSpec {
-  1: list<KuboardConfigSnapshotRole> roles,
-  2: list<KuboardConfigSnapshotGroup> groups,
-  3: list<KuboardConfigSnapshotGroupRole> groupRoles,
-  4: list<KuboardConfigSnapshotUserGroup> userGroups,
-  5: list<KuboardConfigSnapshotUser> users,
-  6: list<KuboardConfigSnapshotSystemConfig> systemConfigs,
-  7: list<KuboardConfigSnapshotCluster> clusters,
-  8: list<KuboardConfigSnapshotHelmRepo> helmRepos,
-  9: list<KuboardConfigSnapshotLicense> licenses,
-  10: list<KuboardConfigSnapshotKeySecret> keySecrets,
+struct KubuddyConfigSnapshotSpec {
+  1: list<KubuddyConfigSnapshotRole> roles,
+  2: list<KubuddyConfigSnapshotGroup> groups,
+  3: list<KubuddyConfigSnapshotGroupRole> groupRoles,
+  4: list<KubuddyConfigSnapshotUserGroup> userGroups,
+  5: list<KubuddyConfigSnapshotUser> users,
+  6: list<KubuddyConfigSnapshotSystemConfig> systemConfigs,
+  7: list<KubuddyConfigSnapshotCluster> clusters,
+  8: list<KubuddyConfigSnapshotHelmRepo> helmRepos,
+  9: list<KubuddyConfigSnapshotLicense> licenses,
+  10: list<KubuddyConfigSnapshotKeySecret> keySecrets,
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotSystemConfig
-struct KuboardConfigSnapshotSystemConfig {
+struct KubuddyConfigSnapshotSystemConfig {
   1: string uid,
   2: string name,
   3: string targetType,
@@ -163,7 +163,7 @@ struct KuboardConfigSnapshotSystemConfig {
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotUser
-struct KuboardConfigSnapshotUser {
+struct KubuddyConfigSnapshotUser {
   1: string source,
   2: string username,
   3: string fullName,
@@ -180,7 +180,7 @@ struct KuboardConfigSnapshotUser {
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotUserGroup
-struct KuboardConfigSnapshotUserGroup {
+struct KubuddyConfigSnapshotUserGroup {
   1: string source,
   2: string username,
   3: string groupName,
@@ -197,13 +197,13 @@ struct BackupController_exportSnapshot_req {
 
 // cn/kuboard/backup/BackupController.java :: BackupController.importSnapshot
 struct BackupController_importSnapshot_req {
-  1: KuboardConfigSnapshot snapshot (api.body = "snapshot");
+  1: KubuddyConfigSnapshot snapshot (api.body = "snapshot");
   2: string mode (api.body = "mode");
   3: bool dryRun (api.body = "dryRun");
   4: bool overwrite (api.body = "overwrite");
 }
 
 service BackupController {
-  KuboardConfigSnapshot BackupControllerExportSnapshot(1: BackupController_exportSnapshot_req req) (api.get = "/api/config.kuboard.cn/v4/backup");
-  KuboardConfigImportResult BackupControllerImportSnapshot(1: BackupController_importSnapshot_req req) (api.post = "/api/config.kuboard.cn/v4/backup");
+  KubuddyConfigSnapshot BackupControllerExportSnapshot(1: BackupController_exportSnapshot_req req) (api.get = "/api/config.kuboard.cn/v4/backup");
+  KubuddyConfigImportResult BackupControllerImportSnapshot(1: BackupController_importSnapshot_req req) (api.post = "/api/config.kuboard.cn/v4/backup");
 }

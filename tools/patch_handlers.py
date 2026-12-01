@@ -40,6 +40,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import brandname  # noqa: E402  命名规则的单一真相源（与 gen_thrift_idl.py 共用）
 import dommap  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -70,11 +71,11 @@ LIST_TARGETS = {
     "GroupRoleControllerCreateGroupRole": (
         "GroupRoleControllerCreateGroupRoleReq",
         "GroupRoleController.createGroupRole",
-        "KuboardGroupRoleCreate"),
+        "KubuddyGroupRoleCreate"),
     "UserGroupControllerCreateUserGroup": (
         "UserGroupControllerCreateUserGroupReq",
         "UserGroupController.createUserGroup",
-        "KuboardUserGroupCreate"),
+        "KubuddyUserGroupCreate"),
 }
 
 CD_BODY = (
@@ -119,9 +120,14 @@ def build_key_map(meta_path):
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
     out = {}
     for r in meta["routes"]:
-        name = go_name(r["controller"], r["java_method"])
+        # ⚠️ routes.meta.json 里记的是**上游**控制器名，而生成出来的函数名是
+        #    **本地**名（IDL 的 service 名已品牌化）⇒ 两边都要过同一条规则，
+        #    否则 keymap 匹配不上生成函数 ⇒ 整段改写被静默跳过
+        #    （handler 退回 hz 原始形态：绑定与错误语义全变）。
+        ctrl = brandname.local_type_name(r["controller"])
+        name = go_name(ctrl, r["java_method"])
         out[name] = {
-            "key": r["controller"] + "." + r["java_method"],
+            "key": ctrl + "." + r["java_method"],
             "required_query": r.get("required_query") or [],
         }
     return out

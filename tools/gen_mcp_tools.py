@@ -86,8 +86,8 @@ def main() -> int:
         "\tDangerLevel string",
         "\t// DryRunSupported 是否支持 dryRun 预演。",
         "\tDryRunSupported bool",
-        "\t// KuboardSkipRbac 是否跳过 Kuboard 自身 RBAC（如 plan 工具）。",
-        "\tKuboardSkipRbac bool",
+        "\t// KubuddySkipRbac 是否跳过 KuBuddy 自身 RBAC（如 plan 工具）。",
+        "\tKubuddySkipRbac bool",
         "}",
         "",
         "// Tool 是一个 MCP 工具的声明。",
@@ -140,7 +140,7 @@ def main() -> int:
         lines.append(f"\t\t\tVerb:            {go_str(tool_verb(meta))},")
         lines.append(f"\t\t\tDangerLevel:     {go_str(clean_enum(meta.get('dangerLevel')))},")
         lines.append(f"\t\t\tDryRunSupported: {str(bool(meta.get('dryRunSupported'))).lower()},")
-        lines.append(f"\t\t\tKuboardSkipRbac: {str(bool(meta.get('kuboardSkipRbac'))).lower()},")
+        lines.append(f"\t\t\tKubuddySkipRbac: {str(bool(meta.get('kuboardSkipRbac'))).lower()},")
         lines.append("\t\t},")
         lines.append("\t},")
     lines.append("}")
@@ -169,7 +169,7 @@ def main() -> int:
         lines.append(f"\t\t\tVerb:            {go_str(tool_verb(meta))},")
         lines.append(f"\t\t\tDangerLevel:     {go_str(clean_enum(meta.get('dangerLevel')))},")
         lines.append(f"\t\t\tDryRunSupported: {str(bool(meta.get('dryRunSupported'))).lower()},")
-        lines.append(f"\t\t\tKuboardSkipRbac: {str(bool(meta.get('kuboardSkipRbac'))).lower()},")
+        lines.append(f"\t\t\tKubuddySkipRbac: {str(bool(meta.get('kuboardSkipRbac'))).lower()},")
         lines.append("\t\t},")
         lines.append("\t\tPlanOnly: true,")
         lines.append("\t},")

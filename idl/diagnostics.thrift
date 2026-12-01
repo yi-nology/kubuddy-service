@@ -5,26 +5,26 @@
 // 域：diagnostics（上游 Java 包 cn.kuboard.diagnostics.*）
 
 // cn.kuboard.diagnostics.model.KuboardDiagnostics
-struct KuboardDiagnostics {
+struct KubuddyDiagnostics {
   1: string timestamp,
-  2: KuboardDiagnosticsPlatform platform,
-  3: KuboardDiagnosticsLicense license,
-  4: KuboardDiagnosticsProxy proxy,
-  5: KuboardDiagnosticsWebSocket webSocket,
-  6: KuboardDiagnosticsProxyProbe proxyProbe,
-  7: list<KuboardDiagnosticsCluster> clusters,
-  8: list<KuboardDiagnosticsCacheResource> cacheResources,
-  9: list<KuboardDiagnosticsFinding> findings,
+  2: KubuddyDiagnosticsPlatform platform,
+  3: KubuddyDiagnosticsLicense license,
+  4: KubuddyDiagnosticsProxy proxy,
+  5: KubuddyDiagnosticsWebSocket webSocket,
+  6: KubuddyDiagnosticsProxyProbe proxyProbe,
+  7: list<KubuddyDiagnosticsCluster> clusters,
+  8: list<KubuddyDiagnosticsCacheResource> cacheResources,
+  9: list<KubuddyDiagnosticsFinding> findings,
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsAction
-struct KuboardDiagnosticsAction {
+struct KubuddyDiagnosticsAction {
   1: string kind,
   2: map<string,string> params,
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsActionResult
-struct KuboardDiagnosticsActionResult {
+struct KubuddyDiagnosticsActionResult {
   1: string action,
   2: bool success,
   3: string message,
@@ -33,7 +33,7 @@ struct KuboardDiagnosticsActionResult {
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsCacheResource
-struct KuboardDiagnosticsCacheResource {
+struct KubuddyDiagnosticsCacheResource {
   1: string apiGroup,
   2: string resource,
   3: string syncType,
@@ -41,7 +41,7 @@ struct KuboardDiagnosticsCacheResource {
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsCluster
-struct KuboardDiagnosticsCluster {
+struct KubuddyDiagnosticsCluster {
   1: string uid,
   2: string name,
   3: string k8sVersion,
@@ -53,11 +53,11 @@ struct KuboardDiagnosticsCluster {
   9: string apiServerHost,
   10: i64 cachedObjectCount,
   11: string lastFullSyncEndTime,
-  12: list<KuboardDiagnosticsSyncTask> syncTasks,
+  12: list<KubuddyDiagnosticsSyncTask> syncTasks,
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsDatabase
-struct KuboardDiagnosticsDatabase {
+struct KubuddyDiagnosticsDatabase {
   1: string driver,
   2: string host,
   3: i32 active,
@@ -67,16 +67,16 @@ struct KuboardDiagnosticsDatabase {
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsFinding
-struct KuboardDiagnosticsFinding {
+struct KubuddyDiagnosticsFinding {
   1: string id,
   2: string severity,
-  3: KuboardDiagnosticsAction action,
+  3: KubuddyDiagnosticsAction action,
   4: string message,
   5: map<string,string> evidence,
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsLicense
-struct KuboardDiagnosticsLicense {
+struct KubuddyDiagnosticsLicense {
   1: string status,
   2: string validUntil,
   3: string issueDate,
@@ -87,13 +87,13 @@ struct KuboardDiagnosticsLicense {
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsPlatform
-struct KuboardDiagnosticsPlatform {
+struct KubuddyDiagnosticsPlatform {
   1: string version,
   2: string startedAt,
   3: i64 uptimeSeconds,
   4: string cacheProvider,
   5: bool schedulerLeader,
-  6: KuboardDiagnosticsDatabase database,
+  6: KubuddyDiagnosticsDatabase database,
   7: i64 jvmHeapUsedBytes,
   8: i64 jvmHeapMaxBytes,
   9: i32 jvmThreadCount,
@@ -106,7 +106,7 @@ struct KuboardDiagnosticsPlatform {
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsProxy
-struct KuboardDiagnosticsProxy {
+struct KubuddyDiagnosticsProxy {
   1: string host,
   2: string xForwardedHost,
   3: string xForwardedProto,
@@ -118,7 +118,7 @@ struct KuboardDiagnosticsProxy {
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsProxyProbe
-struct KuboardDiagnosticsProxyProbe {
+struct KubuddyDiagnosticsProxyProbe {
   1: string status,
   2: bool reachedBackend,
   3: bool upgradeForwarded,
@@ -130,7 +130,7 @@ struct KuboardDiagnosticsProxyProbe {
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsSyncTask
-struct KuboardDiagnosticsSyncTask {
+struct KubuddyDiagnosticsSyncTask {
   1: string id,
   2: string apiGroup,
   3: string resource,
@@ -147,7 +147,7 @@ struct KuboardDiagnosticsSyncTask {
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsWebSocket
-struct KuboardDiagnosticsWebSocket {
+struct KubuddyDiagnosticsWebSocket {
   1: i64 upgradeLostCount,
   2: string upgradeLostLastTime,
   3: string upgradeLostSamplePath,
@@ -180,8 +180,8 @@ struct DiagnosticsController_reportProxyProbe_req {
 }
 
 service DiagnosticsController {
-  KuboardDiagnostics DiagnosticsControllerGetDiagnostics(1: DiagnosticsController_getDiagnostics_req req) (api.get = "/api/health.kuboard.cn/v4/diagnostics");
-  KuboardDiagnosticsActionResult DiagnosticsControllerExecuteAction(1: DiagnosticsController_executeAction_req req) (api.post = "/api/health.kuboard.cn/v4/diagnostics/actions");
+  KubuddyDiagnostics DiagnosticsControllerGetDiagnostics(1: DiagnosticsController_getDiagnostics_req req) (api.get = "/api/health.kuboard.cn/v4/diagnostics");
+  KubuddyDiagnosticsActionResult DiagnosticsControllerExecuteAction(1: DiagnosticsController_executeAction_req req) (api.post = "/api/health.kuboard.cn/v4/diagnostics/actions");
   map<string,string> DiagnosticsControllerReportProxyProbe(1: DiagnosticsController_reportProxyProbe_req req) (api.post = "/api/health.kuboard.cn/v4/diagnostics/proxy-probe");
 }
 

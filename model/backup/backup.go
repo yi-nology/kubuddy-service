@@ -10,7 +10,7 @@ import (
 )
 
 // cn.kuboard.backup.model.KuboardBackupReminderStatus
-type KuboardBackupReminderStatus struct {
+type KubuddyBackupReminderStatus struct {
 	Enabled               bool   `thrift:"enabled,1" form:"enabled" json:"enabled" query:"enabled"`
 	ReminderIntervalDays  int32  `thrift:"reminderIntervalDays,2" form:"reminderIntervalDays" json:"reminderIntervalDays" query:"reminderIntervalDays"`
 	CriticalThresholdDays int32  `thrift:"criticalThresholdDays,3" form:"criticalThresholdDays" json:"criticalThresholdDays" query:"criticalThresholdDays"`
@@ -20,187 +20,187 @@ type KuboardBackupReminderStatus struct {
 	MenuDisabled          bool   `thrift:"menuDisabled,7" form:"menuDisabled" json:"menuDisabled" query:"menuDisabled"`
 }
 
-func NewKuboardBackupReminderStatus() *KuboardBackupReminderStatus {
-	return &KuboardBackupReminderStatus{}
+func NewKubuddyBackupReminderStatus() *KubuddyBackupReminderStatus {
+	return &KubuddyBackupReminderStatus{}
 }
 
-func (p *KuboardBackupReminderStatus) InitDefault() {
+func (p *KubuddyBackupReminderStatus) InitDefault() {
 }
 
-func (p *KuboardBackupReminderStatus) GetEnabled() (v bool) {
+func (p *KubuddyBackupReminderStatus) GetEnabled() (v bool) {
 	return p.Enabled
 }
 
-func (p *KuboardBackupReminderStatus) GetReminderIntervalDays() (v int32) {
+func (p *KubuddyBackupReminderStatus) GetReminderIntervalDays() (v int32) {
 	return p.ReminderIntervalDays
 }
 
-func (p *KuboardBackupReminderStatus) GetCriticalThresholdDays() (v int32) {
+func (p *KubuddyBackupReminderStatus) GetCriticalThresholdDays() (v int32) {
 	return p.CriticalThresholdDays
 }
 
-func (p *KuboardBackupReminderStatus) GetLastExportTime() (v string) {
+func (p *KubuddyBackupReminderStatus) GetLastExportTime() (v string) {
 	return p.LastExportTime
 }
 
-func (p *KuboardBackupReminderStatus) GetDaysSinceLastExport() (v int64) {
+func (p *KubuddyBackupReminderStatus) GetDaysSinceLastExport() (v int64) {
 	return p.DaysSinceLastExport
 }
 
-func (p *KuboardBackupReminderStatus) GetMutedUntil() (v string) {
+func (p *KubuddyBackupReminderStatus) GetMutedUntil() (v string) {
 	return p.MutedUntil
 }
 
-func (p *KuboardBackupReminderStatus) GetMenuDisabled() (v bool) {
+func (p *KubuddyBackupReminderStatus) GetMenuDisabled() (v bool) {
 	return p.MenuDisabled
 }
 
-func (p *KuboardBackupReminderStatus) String() string {
+func (p *KubuddyBackupReminderStatus) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardBackupReminderStatus(%+v)", *p)
+	return fmt.Sprintf("KubuddyBackupReminderStatus(%+v)", *p)
 }
 
 // cn.kuboard.backup.model.KuboardConfigImportDiffItem
-type KuboardConfigImportDiffItem struct {
+type KubuddyConfigImportDiffItem struct {
 	Section string `thrift:"section,1" form:"section" json:"section" query:"section"`
 	Key     string `thrift:"key,2" form:"key" json:"key" query:"key"`
 	Action  string `thrift:"action,3" form:"action" json:"action" query:"action"`
 	Reason  string `thrift:"reason,4" form:"reason" json:"reason" query:"reason"`
 }
 
-func NewKuboardConfigImportDiffItem() *KuboardConfigImportDiffItem {
-	return &KuboardConfigImportDiffItem{}
+func NewKubuddyConfigImportDiffItem() *KubuddyConfigImportDiffItem {
+	return &KubuddyConfigImportDiffItem{}
 }
 
-func (p *KuboardConfigImportDiffItem) InitDefault() {
+func (p *KubuddyConfigImportDiffItem) InitDefault() {
 }
 
-func (p *KuboardConfigImportDiffItem) GetSection() (v string) {
+func (p *KubuddyConfigImportDiffItem) GetSection() (v string) {
 	return p.Section
 }
 
-func (p *KuboardConfigImportDiffItem) GetKey() (v string) {
+func (p *KubuddyConfigImportDiffItem) GetKey() (v string) {
 	return p.Key
 }
 
-func (p *KuboardConfigImportDiffItem) GetAction() (v string) {
+func (p *KubuddyConfigImportDiffItem) GetAction() (v string) {
 	return p.Action
 }
 
-func (p *KuboardConfigImportDiffItem) GetReason() (v string) {
+func (p *KubuddyConfigImportDiffItem) GetReason() (v string) {
 	return p.Reason
 }
 
-func (p *KuboardConfigImportDiffItem) String() string {
+func (p *KubuddyConfigImportDiffItem) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardConfigImportDiffItem(%+v)", *p)
+	return fmt.Sprintf("KubuddyConfigImportDiffItem(%+v)", *p)
 }
 
 // cn.kuboard.backup.model.KuboardConfigImportRequest
-type KuboardConfigImportRequest struct {
-	Snapshot  *KuboardConfigSnapshot `thrift:"snapshot,1" form:"snapshot" json:"snapshot" query:"snapshot"`
+type KubuddyConfigImportRequest struct {
+	Snapshot  *KubuddyConfigSnapshot `thrift:"snapshot,1" form:"snapshot" json:"snapshot" query:"snapshot"`
 	Mode      string                 `thrift:"mode,2" form:"mode" json:"mode" query:"mode"`
 	DryRun    bool                   `thrift:"dryRun,3" form:"dryRun" json:"dryRun" query:"dryRun"`
 	Overwrite bool                   `thrift:"overwrite,4" form:"overwrite" json:"overwrite" query:"overwrite"`
 }
 
-func NewKuboardConfigImportRequest() *KuboardConfigImportRequest {
-	return &KuboardConfigImportRequest{}
+func NewKubuddyConfigImportRequest() *KubuddyConfigImportRequest {
+	return &KubuddyConfigImportRequest{}
 }
 
-func (p *KuboardConfigImportRequest) InitDefault() {
+func (p *KubuddyConfigImportRequest) InitDefault() {
 }
 
-var KuboardConfigImportRequest_Snapshot_DEFAULT *KuboardConfigSnapshot
+var KubuddyConfigImportRequest_Snapshot_DEFAULT *KubuddyConfigSnapshot
 
-func (p *KuboardConfigImportRequest) GetSnapshot() (v *KuboardConfigSnapshot) {
+func (p *KubuddyConfigImportRequest) GetSnapshot() (v *KubuddyConfigSnapshot) {
 	if !p.IsSetSnapshot() {
-		return KuboardConfigImportRequest_Snapshot_DEFAULT
+		return KubuddyConfigImportRequest_Snapshot_DEFAULT
 	}
 	return p.Snapshot
 }
 
-func (p *KuboardConfigImportRequest) GetMode() (v string) {
+func (p *KubuddyConfigImportRequest) GetMode() (v string) {
 	return p.Mode
 }
 
-func (p *KuboardConfigImportRequest) GetDryRun() (v bool) {
+func (p *KubuddyConfigImportRequest) GetDryRun() (v bool) {
 	return p.DryRun
 }
 
-func (p *KuboardConfigImportRequest) GetOverwrite() (v bool) {
+func (p *KubuddyConfigImportRequest) GetOverwrite() (v bool) {
 	return p.Overwrite
 }
 
-func (p *KuboardConfigImportRequest) IsSetSnapshot() bool {
+func (p *KubuddyConfigImportRequest) IsSetSnapshot() bool {
 	return p.Snapshot != nil
 }
 
-func (p *KuboardConfigImportRequest) String() string {
+func (p *KubuddyConfigImportRequest) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardConfigImportRequest(%+v)", *p)
+	return fmt.Sprintf("KubuddyConfigImportRequest(%+v)", *p)
 }
 
 // cn.kuboard.backup.model.KuboardConfigImportResult
-type KuboardConfigImportResult struct {
+type KubuddyConfigImportResult struct {
 	Mode     string                         `thrift:"mode,1" form:"mode" json:"mode" query:"mode"`
 	DryRun   bool                           `thrift:"dryRun,2" form:"dryRun" json:"dryRun" query:"dryRun"`
-	Items    []*KuboardConfigImportDiffItem `thrift:"items,3,default,list<KuboardConfigImportDiffItem>" form:"items" json:"items" query:"items"`
-	Summary  *KuboardConfigImportSummary    `thrift:"summary,4" form:"summary" json:"summary" query:"summary"`
+	Items    []*KubuddyConfigImportDiffItem `thrift:"items,3,default,list<KubuddyConfigImportDiffItem>" form:"items" json:"items" query:"items"`
+	Summary  *KubuddyConfigImportSummary    `thrift:"summary,4" form:"summary" json:"summary" query:"summary"`
 	Warnings []string                       `thrift:"warnings,5,default,list<string>" form:"warnings" json:"warnings" query:"warnings"`
 }
 
-func NewKuboardConfigImportResult() *KuboardConfigImportResult {
-	return &KuboardConfigImportResult{}
+func NewKubuddyConfigImportResult() *KubuddyConfigImportResult {
+	return &KubuddyConfigImportResult{}
 }
 
-func (p *KuboardConfigImportResult) InitDefault() {
+func (p *KubuddyConfigImportResult) InitDefault() {
 }
 
-func (p *KuboardConfigImportResult) GetMode() (v string) {
+func (p *KubuddyConfigImportResult) GetMode() (v string) {
 	return p.Mode
 }
 
-func (p *KuboardConfigImportResult) GetDryRun() (v bool) {
+func (p *KubuddyConfigImportResult) GetDryRun() (v bool) {
 	return p.DryRun
 }
 
-func (p *KuboardConfigImportResult) GetItems() (v []*KuboardConfigImportDiffItem) {
+func (p *KubuddyConfigImportResult) GetItems() (v []*KubuddyConfigImportDiffItem) {
 	return p.Items
 }
 
-var KuboardConfigImportResult_Summary_DEFAULT *KuboardConfigImportSummary
+var KubuddyConfigImportResult_Summary_DEFAULT *KubuddyConfigImportSummary
 
-func (p *KuboardConfigImportResult) GetSummary() (v *KuboardConfigImportSummary) {
+func (p *KubuddyConfigImportResult) GetSummary() (v *KubuddyConfigImportSummary) {
 	if !p.IsSetSummary() {
-		return KuboardConfigImportResult_Summary_DEFAULT
+		return KubuddyConfigImportResult_Summary_DEFAULT
 	}
 	return p.Summary
 }
 
-func (p *KuboardConfigImportResult) GetWarnings() (v []string) {
+func (p *KubuddyConfigImportResult) GetWarnings() (v []string) {
 	return p.Warnings
 }
 
-func (p *KuboardConfigImportResult) IsSetSummary() bool {
+func (p *KubuddyConfigImportResult) IsSetSummary() bool {
 	return p.Summary != nil
 }
 
-func (p *KuboardConfigImportResult) String() string {
+func (p *KubuddyConfigImportResult) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardConfigImportResult(%+v)", *p)
+	return fmt.Sprintf("KubuddyConfigImportResult(%+v)", *p)
 }
 
 // cn.kuboard.backup.model.KuboardConfigImportSummary
-type KuboardConfigImportSummary struct {
+type KubuddyConfigImportSummary struct {
 	Created   int32 `thrift:"created,1" form:"created" json:"created" query:"created"`
 	Updated   int32 `thrift:"updated,2" form:"updated" json:"updated" query:"updated"`
 	Unchanged int32 `thrift:"unchanged,3" form:"unchanged" json:"unchanged" query:"unchanged"`
@@ -209,102 +209,102 @@ type KuboardConfigImportSummary struct {
 	Deleted   int32 `thrift:"deleted,6" form:"deleted" json:"deleted" query:"deleted"`
 }
 
-func NewKuboardConfigImportSummary() *KuboardConfigImportSummary {
-	return &KuboardConfigImportSummary{}
+func NewKubuddyConfigImportSummary() *KubuddyConfigImportSummary {
+	return &KubuddyConfigImportSummary{}
 }
 
-func (p *KuboardConfigImportSummary) InitDefault() {
+func (p *KubuddyConfigImportSummary) InitDefault() {
 }
 
-func (p *KuboardConfigImportSummary) GetCreated() (v int32) {
+func (p *KubuddyConfigImportSummary) GetCreated() (v int32) {
 	return p.Created
 }
 
-func (p *KuboardConfigImportSummary) GetUpdated() (v int32) {
+func (p *KubuddyConfigImportSummary) GetUpdated() (v int32) {
 	return p.Updated
 }
 
-func (p *KuboardConfigImportSummary) GetUnchanged() (v int32) {
+func (p *KubuddyConfigImportSummary) GetUnchanged() (v int32) {
 	return p.Unchanged
 }
 
-func (p *KuboardConfigImportSummary) GetConflicts() (v int32) {
+func (p *KubuddyConfigImportSummary) GetConflicts() (v int32) {
 	return p.Conflicts
 }
 
-func (p *KuboardConfigImportSummary) GetSkipped() (v int32) {
+func (p *KubuddyConfigImportSummary) GetSkipped() (v int32) {
 	return p.Skipped
 }
 
-func (p *KuboardConfigImportSummary) GetDeleted() (v int32) {
+func (p *KubuddyConfigImportSummary) GetDeleted() (v int32) {
 	return p.Deleted
 }
 
-func (p *KuboardConfigImportSummary) String() string {
+func (p *KubuddyConfigImportSummary) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardConfigImportSummary(%+v)", *p)
+	return fmt.Sprintf("KubuddyConfigImportSummary(%+v)", *p)
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshot
-type KuboardConfigSnapshot struct {
+type KubuddyConfigSnapshot struct {
 	ApiVersion string                         `thrift:"apiVersion,1" form:"apiVersion" json:"apiVersion" query:"apiVersion"`
 	Kind       string                         `thrift:"kind,2" form:"kind" json:"kind" query:"kind"`
-	Metadata   *KuboardConfigSnapshotMetadata `thrift:"metadata,3" form:"metadata" json:"metadata" query:"metadata"`
-	Spec       *KuboardConfigSnapshotSpec     `thrift:"spec,4" form:"spec" json:"spec" query:"spec"`
+	Metadata   *KubuddyConfigSnapshotMetadata `thrift:"metadata,3" form:"metadata" json:"metadata" query:"metadata"`
+	Spec       *KubuddyConfigSnapshotSpec     `thrift:"spec,4" form:"spec" json:"spec" query:"spec"`
 }
 
-func NewKuboardConfigSnapshot() *KuboardConfigSnapshot {
-	return &KuboardConfigSnapshot{}
+func NewKubuddyConfigSnapshot() *KubuddyConfigSnapshot {
+	return &KubuddyConfigSnapshot{}
 }
 
-func (p *KuboardConfigSnapshot) InitDefault() {
+func (p *KubuddyConfigSnapshot) InitDefault() {
 }
 
-func (p *KuboardConfigSnapshot) GetApiVersion() (v string) {
+func (p *KubuddyConfigSnapshot) GetApiVersion() (v string) {
 	return p.ApiVersion
 }
 
-func (p *KuboardConfigSnapshot) GetKind() (v string) {
+func (p *KubuddyConfigSnapshot) GetKind() (v string) {
 	return p.Kind
 }
 
-var KuboardConfigSnapshot_Metadata_DEFAULT *KuboardConfigSnapshotMetadata
+var KubuddyConfigSnapshot_Metadata_DEFAULT *KubuddyConfigSnapshotMetadata
 
-func (p *KuboardConfigSnapshot) GetMetadata() (v *KuboardConfigSnapshotMetadata) {
+func (p *KubuddyConfigSnapshot) GetMetadata() (v *KubuddyConfigSnapshotMetadata) {
 	if !p.IsSetMetadata() {
-		return KuboardConfigSnapshot_Metadata_DEFAULT
+		return KubuddyConfigSnapshot_Metadata_DEFAULT
 	}
 	return p.Metadata
 }
 
-var KuboardConfigSnapshot_Spec_DEFAULT *KuboardConfigSnapshotSpec
+var KubuddyConfigSnapshot_Spec_DEFAULT *KubuddyConfigSnapshotSpec
 
-func (p *KuboardConfigSnapshot) GetSpec() (v *KuboardConfigSnapshotSpec) {
+func (p *KubuddyConfigSnapshot) GetSpec() (v *KubuddyConfigSnapshotSpec) {
 	if !p.IsSetSpec() {
-		return KuboardConfigSnapshot_Spec_DEFAULT
+		return KubuddyConfigSnapshot_Spec_DEFAULT
 	}
 	return p.Spec
 }
 
-func (p *KuboardConfigSnapshot) IsSetMetadata() bool {
+func (p *KubuddyConfigSnapshot) IsSetMetadata() bool {
 	return p.Metadata != nil
 }
 
-func (p *KuboardConfigSnapshot) IsSetSpec() bool {
+func (p *KubuddyConfigSnapshot) IsSetSpec() bool {
 	return p.Spec != nil
 }
 
-func (p *KuboardConfigSnapshot) String() string {
+func (p *KubuddyConfigSnapshot) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardConfigSnapshot(%+v)", *p)
+	return fmt.Sprintf("KubuddyConfigSnapshot(%+v)", *p)
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotCluster
-type KuboardConfigSnapshotCluster struct {
+type KubuddyConfigSnapshotCluster struct {
 	Name                        string `thrift:"name,1" form:"name" json:"name" query:"name"`
 	Description                 string `thrift:"description,2" form:"description" json:"description" query:"description"`
 	ImportType                  string `thrift:"importType,3" form:"importType" json:"importType" query:"importType"`
@@ -316,134 +316,134 @@ type KuboardConfigSnapshotCluster struct {
 	ResourceVersion             int64  `thrift:"resourceVersion,9" form:"resourceVersion" json:"resourceVersion" query:"resourceVersion"`
 }
 
-func NewKuboardConfigSnapshotCluster() *KuboardConfigSnapshotCluster {
-	return &KuboardConfigSnapshotCluster{}
+func NewKubuddyConfigSnapshotCluster() *KubuddyConfigSnapshotCluster {
+	return &KubuddyConfigSnapshotCluster{}
 }
 
-func (p *KuboardConfigSnapshotCluster) InitDefault() {
+func (p *KubuddyConfigSnapshotCluster) InitDefault() {
 }
 
-func (p *KuboardConfigSnapshotCluster) GetName() (v string) {
+func (p *KubuddyConfigSnapshotCluster) GetName() (v string) {
 	return p.Name
 }
 
-func (p *KuboardConfigSnapshotCluster) GetDescription() (v string) {
+func (p *KubuddyConfigSnapshotCluster) GetDescription() (v string) {
 	return p.Description
 }
 
-func (p *KuboardConfigSnapshotCluster) GetImportType() (v string) {
+func (p *KubuddyConfigSnapshotCluster) GetImportType() (v string) {
 	return p.ImportType
 }
 
-func (p *KuboardConfigSnapshotCluster) GetApiServerUrl() (v string) {
+func (p *KubuddyConfigSnapshotCluster) GetApiServerUrl() (v string) {
 	return p.ApiServerUrl
 }
 
-func (p *KuboardConfigSnapshotCluster) GetApiServerSkipVerifyHostname() (v bool) {
+func (p *KubuddyConfigSnapshotCluster) GetApiServerSkipVerifyHostname() (v bool) {
 	return p.ApiServerSkipVerifyHostname
 }
 
-func (p *KuboardConfigSnapshotCluster) GetProxyUrl() (v string) {
+func (p *KubuddyConfigSnapshotCluster) GetProxyUrl() (v string) {
 	return p.ProxyUrl
 }
 
-func (p *KuboardConfigSnapshotCluster) GetTimeZone() (v string) {
+func (p *KubuddyConfigSnapshotCluster) GetTimeZone() (v string) {
 	return p.TimeZone
 }
 
-func (p *KuboardConfigSnapshotCluster) GetImportSecretInfo() (v string) {
+func (p *KubuddyConfigSnapshotCluster) GetImportSecretInfo() (v string) {
 	return p.ImportSecretInfo
 }
 
-func (p *KuboardConfigSnapshotCluster) GetResourceVersion() (v int64) {
+func (p *KubuddyConfigSnapshotCluster) GetResourceVersion() (v int64) {
 	return p.ResourceVersion
 }
 
-func (p *KuboardConfigSnapshotCluster) String() string {
+func (p *KubuddyConfigSnapshotCluster) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardConfigSnapshotCluster(%+v)", *p)
+	return fmt.Sprintf("KubuddyConfigSnapshotCluster(%+v)", *p)
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotGroup
-type KuboardConfigSnapshotGroup struct {
+type KubuddyConfigSnapshotGroup struct {
 	Name            string `thrift:"name,1" form:"name" json:"name" query:"name"`
 	Description     string `thrift:"description,2" form:"description" json:"description" query:"description"`
 	Status          string `thrift:"status,3" form:"status" json:"status" query:"status"`
 	ResourceVersion int64  `thrift:"resourceVersion,4" form:"resourceVersion" json:"resourceVersion" query:"resourceVersion"`
 }
 
-func NewKuboardConfigSnapshotGroup() *KuboardConfigSnapshotGroup {
-	return &KuboardConfigSnapshotGroup{}
+func NewKubuddyConfigSnapshotGroup() *KubuddyConfigSnapshotGroup {
+	return &KubuddyConfigSnapshotGroup{}
 }
 
-func (p *KuboardConfigSnapshotGroup) InitDefault() {
+func (p *KubuddyConfigSnapshotGroup) InitDefault() {
 }
 
-func (p *KuboardConfigSnapshotGroup) GetName() (v string) {
+func (p *KubuddyConfigSnapshotGroup) GetName() (v string) {
 	return p.Name
 }
 
-func (p *KuboardConfigSnapshotGroup) GetDescription() (v string) {
+func (p *KubuddyConfigSnapshotGroup) GetDescription() (v string) {
 	return p.Description
 }
 
-func (p *KuboardConfigSnapshotGroup) GetStatus() (v string) {
+func (p *KubuddyConfigSnapshotGroup) GetStatus() (v string) {
 	return p.Status
 }
 
-func (p *KuboardConfigSnapshotGroup) GetResourceVersion() (v int64) {
+func (p *KubuddyConfigSnapshotGroup) GetResourceVersion() (v int64) {
 	return p.ResourceVersion
 }
 
-func (p *KuboardConfigSnapshotGroup) String() string {
+func (p *KubuddyConfigSnapshotGroup) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardConfigSnapshotGroup(%+v)", *p)
+	return fmt.Sprintf("KubuddyConfigSnapshotGroup(%+v)", *p)
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotGroupRole
-type KuboardConfigSnapshotGroupRole struct {
+type KubuddyConfigSnapshotGroupRole struct {
 	GroupName      string `thrift:"groupName,1" form:"groupName" json:"groupName" query:"groupName"`
 	RoleName       string `thrift:"roleName,2" form:"roleName" json:"roleName" query:"roleName"`
 	ScopeCluster   string `thrift:"scopeCluster,3" form:"scopeCluster" json:"scopeCluster" query:"scopeCluster"`
 	ScopeNamespace string `thrift:"scopeNamespace,4" form:"scopeNamespace" json:"scopeNamespace" query:"scopeNamespace"`
 }
 
-func NewKuboardConfigSnapshotGroupRole() *KuboardConfigSnapshotGroupRole {
-	return &KuboardConfigSnapshotGroupRole{}
+func NewKubuddyConfigSnapshotGroupRole() *KubuddyConfigSnapshotGroupRole {
+	return &KubuddyConfigSnapshotGroupRole{}
 }
 
-func (p *KuboardConfigSnapshotGroupRole) InitDefault() {
+func (p *KubuddyConfigSnapshotGroupRole) InitDefault() {
 }
 
-func (p *KuboardConfigSnapshotGroupRole) GetGroupName() (v string) {
+func (p *KubuddyConfigSnapshotGroupRole) GetGroupName() (v string) {
 	return p.GroupName
 }
 
-func (p *KuboardConfigSnapshotGroupRole) GetRoleName() (v string) {
+func (p *KubuddyConfigSnapshotGroupRole) GetRoleName() (v string) {
 	return p.RoleName
 }
 
-func (p *KuboardConfigSnapshotGroupRole) GetScopeCluster() (v string) {
+func (p *KubuddyConfigSnapshotGroupRole) GetScopeCluster() (v string) {
 	return p.ScopeCluster
 }
 
-func (p *KuboardConfigSnapshotGroupRole) GetScopeNamespace() (v string) {
+func (p *KubuddyConfigSnapshotGroupRole) GetScopeNamespace() (v string) {
 	return p.ScopeNamespace
 }
 
-func (p *KuboardConfigSnapshotGroupRole) String() string {
+func (p *KubuddyConfigSnapshotGroupRole) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardConfigSnapshotGroupRole(%+v)", *p)
+	return fmt.Sprintf("KubuddyConfigSnapshotGroupRole(%+v)", *p)
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotHelmRepo
-type KuboardConfigSnapshotHelmRepo struct {
+type KubuddyConfigSnapshotHelmRepo struct {
 	Name                  string `thrift:"name,1" form:"name" json:"name" query:"name"`
 	URL                   string `thrift:"url,2" form:"url" json:"url" query:"url"`
 	Username              string `thrift:"username,3" form:"username" json:"username" query:"username"`
@@ -452,46 +452,46 @@ type KuboardConfigSnapshotHelmRepo struct {
 	PassCredentialsAll    bool   `thrift:"passCredentialsAll,6" form:"passCredentialsAll" json:"passCredentialsAll" query:"passCredentialsAll"`
 }
 
-func NewKuboardConfigSnapshotHelmRepo() *KuboardConfigSnapshotHelmRepo {
-	return &KuboardConfigSnapshotHelmRepo{}
+func NewKubuddyConfigSnapshotHelmRepo() *KubuddyConfigSnapshotHelmRepo {
+	return &KubuddyConfigSnapshotHelmRepo{}
 }
 
-func (p *KuboardConfigSnapshotHelmRepo) InitDefault() {
+func (p *KubuddyConfigSnapshotHelmRepo) InitDefault() {
 }
 
-func (p *KuboardConfigSnapshotHelmRepo) GetName() (v string) {
+func (p *KubuddyConfigSnapshotHelmRepo) GetName() (v string) {
 	return p.Name
 }
 
-func (p *KuboardConfigSnapshotHelmRepo) GetURL() (v string) {
+func (p *KubuddyConfigSnapshotHelmRepo) GetURL() (v string) {
 	return p.URL
 }
 
-func (p *KuboardConfigSnapshotHelmRepo) GetUsername() (v string) {
+func (p *KubuddyConfigSnapshotHelmRepo) GetUsername() (v string) {
 	return p.Username
 }
 
-func (p *KuboardConfigSnapshotHelmRepo) GetPassword() (v string) {
+func (p *KubuddyConfigSnapshotHelmRepo) GetPassword() (v string) {
 	return p.Password
 }
 
-func (p *KuboardConfigSnapshotHelmRepo) GetInsecureSkipTlsVerify() (v bool) {
+func (p *KubuddyConfigSnapshotHelmRepo) GetInsecureSkipTlsVerify() (v bool) {
 	return p.InsecureSkipTlsVerify
 }
 
-func (p *KuboardConfigSnapshotHelmRepo) GetPassCredentialsAll() (v bool) {
+func (p *KubuddyConfigSnapshotHelmRepo) GetPassCredentialsAll() (v bool) {
 	return p.PassCredentialsAll
 }
 
-func (p *KuboardConfigSnapshotHelmRepo) String() string {
+func (p *KubuddyConfigSnapshotHelmRepo) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardConfigSnapshotHelmRepo(%+v)", *p)
+	return fmt.Sprintf("KubuddyConfigSnapshotHelmRepo(%+v)", *p)
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotKeySecret
-type KuboardConfigSnapshotKeySecret struct {
+type KubuddyConfigSnapshotKeySecret struct {
 	ID          string `thrift:"id,1" form:"id" json:"id" query:"id"`
 	Username    string `thrift:"username,2" form:"username" json:"username" query:"username"`
 	Source      string `thrift:"source,3" form:"source" json:"source" query:"source"`
@@ -501,88 +501,88 @@ type KuboardConfigSnapshotKeySecret struct {
 	ExpiryDate  string `thrift:"expiryDate,7" form:"expiryDate" json:"expiryDate" query:"expiryDate"`
 }
 
-func NewKuboardConfigSnapshotKeySecret() *KuboardConfigSnapshotKeySecret {
-	return &KuboardConfigSnapshotKeySecret{}
+func NewKubuddyConfigSnapshotKeySecret() *KubuddyConfigSnapshotKeySecret {
+	return &KubuddyConfigSnapshotKeySecret{}
 }
 
-func (p *KuboardConfigSnapshotKeySecret) InitDefault() {
+func (p *KubuddyConfigSnapshotKeySecret) InitDefault() {
 }
 
-func (p *KuboardConfigSnapshotKeySecret) GetID() (v string) {
+func (p *KubuddyConfigSnapshotKeySecret) GetID() (v string) {
 	return p.ID
 }
 
-func (p *KuboardConfigSnapshotKeySecret) GetUsername() (v string) {
+func (p *KubuddyConfigSnapshotKeySecret) GetUsername() (v string) {
 	return p.Username
 }
 
-func (p *KuboardConfigSnapshotKeySecret) GetSource() (v string) {
+func (p *KubuddyConfigSnapshotKeySecret) GetSource() (v string) {
 	return p.Source
 }
 
-func (p *KuboardConfigSnapshotKeySecret) GetSecret() (v string) {
+func (p *KubuddyConfigSnapshotKeySecret) GetSecret() (v string) {
 	return p.Secret
 }
 
-func (p *KuboardConfigSnapshotKeySecret) GetDescription() (v string) {
+func (p *KubuddyConfigSnapshotKeySecret) GetDescription() (v string) {
 	return p.Description
 }
 
-func (p *KuboardConfigSnapshotKeySecret) GetStatus() (v string) {
+func (p *KubuddyConfigSnapshotKeySecret) GetStatus() (v string) {
 	return p.Status
 }
 
-func (p *KuboardConfigSnapshotKeySecret) GetExpiryDate() (v string) {
+func (p *KubuddyConfigSnapshotKeySecret) GetExpiryDate() (v string) {
 	return p.ExpiryDate
 }
 
-func (p *KuboardConfigSnapshotKeySecret) String() string {
+func (p *KubuddyConfigSnapshotKeySecret) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardConfigSnapshotKeySecret(%+v)", *p)
+	return fmt.Sprintf("KubuddyConfigSnapshotKeySecret(%+v)", *p)
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotLicense
-type KuboardConfigSnapshotLicense struct {
+type KubuddyConfigSnapshotLicense struct {
 	Name       string `thrift:"name,1" form:"name" json:"name" query:"name"`
 	Content    string `thrift:"content,2" form:"content" json:"content" query:"content"`
 	SignData   string `thrift:"signData,3" form:"signData" json:"signData" query:"signData"`
 	ValidUntil string `thrift:"validUntil,4" form:"validUntil" json:"validUntil" query:"validUntil"`
 }
 
-func NewKuboardConfigSnapshotLicense() *KuboardConfigSnapshotLicense {
-	return &KuboardConfigSnapshotLicense{}
+func NewKubuddyConfigSnapshotLicense() *KubuddyConfigSnapshotLicense {
+	return &KubuddyConfigSnapshotLicense{}
 }
 
-func (p *KuboardConfigSnapshotLicense) InitDefault() {
+func (p *KubuddyConfigSnapshotLicense) InitDefault() {
 }
 
-func (p *KuboardConfigSnapshotLicense) GetName() (v string) {
+func (p *KubuddyConfigSnapshotLicense) GetName() (v string) {
 	return p.Name
 }
 
-func (p *KuboardConfigSnapshotLicense) GetContent() (v string) {
+func (p *KubuddyConfigSnapshotLicense) GetContent() (v string) {
 	return p.Content
 }
 
-func (p *KuboardConfigSnapshotLicense) GetSignData() (v string) {
+func (p *KubuddyConfigSnapshotLicense) GetSignData() (v string) {
 	return p.SignData
 }
 
-func (p *KuboardConfigSnapshotLicense) GetValidUntil() (v string) {
+func (p *KubuddyConfigSnapshotLicense) GetValidUntil() (v string) {
 	return p.ValidUntil
 }
 
-func (p *KuboardConfigSnapshotLicense) String() string {
+func (p *KubuddyConfigSnapshotLicense) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardConfigSnapshotLicense(%+v)", *p)
+	return fmt.Sprintf("KubuddyConfigSnapshotLicense(%+v)", *p)
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotMetadata
-type KuboardConfigSnapshotMetadata struct {
+type KubuddyConfigSnapshotMetadata struct {
 	Name            string          `thrift:"name,1" form:"name" json:"name" query:"name"`
 	SnapshotId      string          `thrift:"snapshotId,2" form:"snapshotId" json:"snapshotId" query:"snapshotId"`
 	CreateTime      string          `thrift:"createTime,3" form:"createTime" json:"createTime" query:"createTime"`
@@ -594,207 +594,207 @@ type KuboardConfigSnapshotMetadata struct {
 	Warnings        []string        `thrift:"warnings,9,default,list<string>" form:"warnings" json:"warnings" query:"warnings"`
 }
 
-func NewKuboardConfigSnapshotMetadata() *KuboardConfigSnapshotMetadata {
-	return &KuboardConfigSnapshotMetadata{}
+func NewKubuddyConfigSnapshotMetadata() *KubuddyConfigSnapshotMetadata {
+	return &KubuddyConfigSnapshotMetadata{}
 }
 
-func (p *KuboardConfigSnapshotMetadata) InitDefault() {
+func (p *KubuddyConfigSnapshotMetadata) InitDefault() {
 }
 
-func (p *KuboardConfigSnapshotMetadata) GetName() (v string) {
+func (p *KubuddyConfigSnapshotMetadata) GetName() (v string) {
 	return p.Name
 }
 
-func (p *KuboardConfigSnapshotMetadata) GetSnapshotId() (v string) {
+func (p *KubuddyConfigSnapshotMetadata) GetSnapshotId() (v string) {
 	return p.SnapshotId
 }
 
-func (p *KuboardConfigSnapshotMetadata) GetCreateTime() (v string) {
+func (p *KubuddyConfigSnapshotMetadata) GetCreateTime() (v string) {
 	return p.CreateTime
 }
 
-func (p *KuboardConfigSnapshotMetadata) GetKuboardVersion() (v string) {
+func (p *KubuddyConfigSnapshotMetadata) GetKuboardVersion() (v string) {
 	return p.KuboardVersion
 }
 
-func (p *KuboardConfigSnapshotMetadata) GetDbDriver() (v string) {
+func (p *KubuddyConfigSnapshotMetadata) GetDbDriver() (v string) {
 	return p.DbDriver
 }
 
-func (p *KuboardConfigSnapshotMetadata) GetSections() (v []string) {
+func (p *KubuddyConfigSnapshotMetadata) GetSections() (v []string) {
 	return p.Sections
 }
 
-func (p *KuboardConfigSnapshotMetadata) GetOptions() (v map[string]bool) {
+func (p *KubuddyConfigSnapshotMetadata) GetOptions() (v map[string]bool) {
 	return p.Options
 }
 
-func (p *KuboardConfigSnapshotMetadata) GetExcludedSecrets() (v []string) {
+func (p *KubuddyConfigSnapshotMetadata) GetExcludedSecrets() (v []string) {
 	return p.ExcludedSecrets
 }
 
-func (p *KuboardConfigSnapshotMetadata) GetWarnings() (v []string) {
+func (p *KubuddyConfigSnapshotMetadata) GetWarnings() (v []string) {
 	return p.Warnings
 }
 
-func (p *KuboardConfigSnapshotMetadata) String() string {
+func (p *KubuddyConfigSnapshotMetadata) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardConfigSnapshotMetadata(%+v)", *p)
+	return fmt.Sprintf("KubuddyConfigSnapshotMetadata(%+v)", *p)
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotRole
-type KuboardConfigSnapshotRole struct {
+type KubuddyConfigSnapshotRole struct {
 	Name            string                      `thrift:"name,1" form:"name" json:"name" query:"name"`
 	Description     string                      `thrift:"description,2" form:"description" json:"description" query:"description"`
 	ScopeType       string                      `thrift:"scopeType,3" form:"scopeType" json:"scopeType" query:"scopeType"`
 	ResourceVersion int64                       `thrift:"resourceVersion,4" form:"resourceVersion" json:"resourceVersion" query:"resourceVersion"`
-	Rules           []*auth.KuboardRoleSpecRule `thrift:"rules,5,default,list<auth.KuboardRoleSpecRule>" form:"rules" json:"rules" query:"rules"`
+	Rules           []*auth.KubuddyRoleSpecRule `thrift:"rules,5,default,list<auth.KubuddyRoleSpecRule>" form:"rules" json:"rules" query:"rules"`
 }
 
-func NewKuboardConfigSnapshotRole() *KuboardConfigSnapshotRole {
-	return &KuboardConfigSnapshotRole{}
+func NewKubuddyConfigSnapshotRole() *KubuddyConfigSnapshotRole {
+	return &KubuddyConfigSnapshotRole{}
 }
 
-func (p *KuboardConfigSnapshotRole) InitDefault() {
+func (p *KubuddyConfigSnapshotRole) InitDefault() {
 }
 
-func (p *KuboardConfigSnapshotRole) GetName() (v string) {
+func (p *KubuddyConfigSnapshotRole) GetName() (v string) {
 	return p.Name
 }
 
-func (p *KuboardConfigSnapshotRole) GetDescription() (v string) {
+func (p *KubuddyConfigSnapshotRole) GetDescription() (v string) {
 	return p.Description
 }
 
-func (p *KuboardConfigSnapshotRole) GetScopeType() (v string) {
+func (p *KubuddyConfigSnapshotRole) GetScopeType() (v string) {
 	return p.ScopeType
 }
 
-func (p *KuboardConfigSnapshotRole) GetResourceVersion() (v int64) {
+func (p *KubuddyConfigSnapshotRole) GetResourceVersion() (v int64) {
 	return p.ResourceVersion
 }
 
-func (p *KuboardConfigSnapshotRole) GetRules() (v []*auth.KuboardRoleSpecRule) {
+func (p *KubuddyConfigSnapshotRole) GetRules() (v []*auth.KubuddyRoleSpecRule) {
 	return p.Rules
 }
 
-func (p *KuboardConfigSnapshotRole) String() string {
+func (p *KubuddyConfigSnapshotRole) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardConfigSnapshotRole(%+v)", *p)
+	return fmt.Sprintf("KubuddyConfigSnapshotRole(%+v)", *p)
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotSpec
-type KuboardConfigSnapshotSpec struct {
-	Roles         []*KuboardConfigSnapshotRole         `thrift:"roles,1,default,list<KuboardConfigSnapshotRole>" form:"roles" json:"roles" query:"roles"`
-	Groups        []*KuboardConfigSnapshotGroup        `thrift:"groups,2,default,list<KuboardConfigSnapshotGroup>" form:"groups" json:"groups" query:"groups"`
-	GroupRoles    []*KuboardConfigSnapshotGroupRole    `thrift:"groupRoles,3,default,list<KuboardConfigSnapshotGroupRole>" form:"groupRoles" json:"groupRoles" query:"groupRoles"`
-	UserGroups    []*KuboardConfigSnapshotUserGroup    `thrift:"userGroups,4,default,list<KuboardConfigSnapshotUserGroup>" form:"userGroups" json:"userGroups" query:"userGroups"`
-	Users         []*KuboardConfigSnapshotUser         `thrift:"users,5,default,list<KuboardConfigSnapshotUser>" form:"users" json:"users" query:"users"`
-	SystemConfigs []*KuboardConfigSnapshotSystemConfig `thrift:"systemConfigs,6,default,list<KuboardConfigSnapshotSystemConfig>" form:"systemConfigs" json:"systemConfigs" query:"systemConfigs"`
-	Clusters      []*KuboardConfigSnapshotCluster      `thrift:"clusters,7,default,list<KuboardConfigSnapshotCluster>" form:"clusters" json:"clusters" query:"clusters"`
-	HelmRepos     []*KuboardConfigSnapshotHelmRepo     `thrift:"helmRepos,8,default,list<KuboardConfigSnapshotHelmRepo>" form:"helmRepos" json:"helmRepos" query:"helmRepos"`
-	Licenses      []*KuboardConfigSnapshotLicense      `thrift:"licenses,9,default,list<KuboardConfigSnapshotLicense>" form:"licenses" json:"licenses" query:"licenses"`
-	KeySecrets    []*KuboardConfigSnapshotKeySecret    `thrift:"keySecrets,10,default,list<KuboardConfigSnapshotKeySecret>" form:"keySecrets" json:"keySecrets" query:"keySecrets"`
+type KubuddyConfigSnapshotSpec struct {
+	Roles         []*KubuddyConfigSnapshotRole         `thrift:"roles,1,default,list<KubuddyConfigSnapshotRole>" form:"roles" json:"roles" query:"roles"`
+	Groups        []*KubuddyConfigSnapshotGroup        `thrift:"groups,2,default,list<KubuddyConfigSnapshotGroup>" form:"groups" json:"groups" query:"groups"`
+	GroupRoles    []*KubuddyConfigSnapshotGroupRole    `thrift:"groupRoles,3,default,list<KubuddyConfigSnapshotGroupRole>" form:"groupRoles" json:"groupRoles" query:"groupRoles"`
+	UserGroups    []*KubuddyConfigSnapshotUserGroup    `thrift:"userGroups,4,default,list<KubuddyConfigSnapshotUserGroup>" form:"userGroups" json:"userGroups" query:"userGroups"`
+	Users         []*KubuddyConfigSnapshotUser         `thrift:"users,5,default,list<KubuddyConfigSnapshotUser>" form:"users" json:"users" query:"users"`
+	SystemConfigs []*KubuddyConfigSnapshotSystemConfig `thrift:"systemConfigs,6,default,list<KubuddyConfigSnapshotSystemConfig>" form:"systemConfigs" json:"systemConfigs" query:"systemConfigs"`
+	Clusters      []*KubuddyConfigSnapshotCluster      `thrift:"clusters,7,default,list<KubuddyConfigSnapshotCluster>" form:"clusters" json:"clusters" query:"clusters"`
+	HelmRepos     []*KubuddyConfigSnapshotHelmRepo     `thrift:"helmRepos,8,default,list<KubuddyConfigSnapshotHelmRepo>" form:"helmRepos" json:"helmRepos" query:"helmRepos"`
+	Licenses      []*KubuddyConfigSnapshotLicense      `thrift:"licenses,9,default,list<KubuddyConfigSnapshotLicense>" form:"licenses" json:"licenses" query:"licenses"`
+	KeySecrets    []*KubuddyConfigSnapshotKeySecret    `thrift:"keySecrets,10,default,list<KubuddyConfigSnapshotKeySecret>" form:"keySecrets" json:"keySecrets" query:"keySecrets"`
 }
 
-func NewKuboardConfigSnapshotSpec() *KuboardConfigSnapshotSpec {
-	return &KuboardConfigSnapshotSpec{}
+func NewKubuddyConfigSnapshotSpec() *KubuddyConfigSnapshotSpec {
+	return &KubuddyConfigSnapshotSpec{}
 }
 
-func (p *KuboardConfigSnapshotSpec) InitDefault() {
+func (p *KubuddyConfigSnapshotSpec) InitDefault() {
 }
 
-func (p *KuboardConfigSnapshotSpec) GetRoles() (v []*KuboardConfigSnapshotRole) {
+func (p *KubuddyConfigSnapshotSpec) GetRoles() (v []*KubuddyConfigSnapshotRole) {
 	return p.Roles
 }
 
-func (p *KuboardConfigSnapshotSpec) GetGroups() (v []*KuboardConfigSnapshotGroup) {
+func (p *KubuddyConfigSnapshotSpec) GetGroups() (v []*KubuddyConfigSnapshotGroup) {
 	return p.Groups
 }
 
-func (p *KuboardConfigSnapshotSpec) GetGroupRoles() (v []*KuboardConfigSnapshotGroupRole) {
+func (p *KubuddyConfigSnapshotSpec) GetGroupRoles() (v []*KubuddyConfigSnapshotGroupRole) {
 	return p.GroupRoles
 }
 
-func (p *KuboardConfigSnapshotSpec) GetUserGroups() (v []*KuboardConfigSnapshotUserGroup) {
+func (p *KubuddyConfigSnapshotSpec) GetUserGroups() (v []*KubuddyConfigSnapshotUserGroup) {
 	return p.UserGroups
 }
 
-func (p *KuboardConfigSnapshotSpec) GetUsers() (v []*KuboardConfigSnapshotUser) {
+func (p *KubuddyConfigSnapshotSpec) GetUsers() (v []*KubuddyConfigSnapshotUser) {
 	return p.Users
 }
 
-func (p *KuboardConfigSnapshotSpec) GetSystemConfigs() (v []*KuboardConfigSnapshotSystemConfig) {
+func (p *KubuddyConfigSnapshotSpec) GetSystemConfigs() (v []*KubuddyConfigSnapshotSystemConfig) {
 	return p.SystemConfigs
 }
 
-func (p *KuboardConfigSnapshotSpec) GetClusters() (v []*KuboardConfigSnapshotCluster) {
+func (p *KubuddyConfigSnapshotSpec) GetClusters() (v []*KubuddyConfigSnapshotCluster) {
 	return p.Clusters
 }
 
-func (p *KuboardConfigSnapshotSpec) GetHelmRepos() (v []*KuboardConfigSnapshotHelmRepo) {
+func (p *KubuddyConfigSnapshotSpec) GetHelmRepos() (v []*KubuddyConfigSnapshotHelmRepo) {
 	return p.HelmRepos
 }
 
-func (p *KuboardConfigSnapshotSpec) GetLicenses() (v []*KuboardConfigSnapshotLicense) {
+func (p *KubuddyConfigSnapshotSpec) GetLicenses() (v []*KubuddyConfigSnapshotLicense) {
 	return p.Licenses
 }
 
-func (p *KuboardConfigSnapshotSpec) GetKeySecrets() (v []*KuboardConfigSnapshotKeySecret) {
+func (p *KubuddyConfigSnapshotSpec) GetKeySecrets() (v []*KubuddyConfigSnapshotKeySecret) {
 	return p.KeySecrets
 }
 
-func (p *KuboardConfigSnapshotSpec) String() string {
+func (p *KubuddyConfigSnapshotSpec) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardConfigSnapshotSpec(%+v)", *p)
+	return fmt.Sprintf("KubuddyConfigSnapshotSpec(%+v)", *p)
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotSystemConfig
-type KuboardConfigSnapshotSystemConfig struct {
+type KubuddyConfigSnapshotSystemConfig struct {
 	UID        string            `thrift:"uid,1" form:"uid" json:"uid" query:"uid"`
 	Name       string            `thrift:"name,2" form:"name" json:"name" query:"name"`
 	TargetType string            `thrift:"targetType,3" form:"targetType" json:"targetType" query:"targetType"`
 	Data       map[string]string `thrift:"data,4" form:"data" json:"data" query:"data"`
 }
 
-func NewKuboardConfigSnapshotSystemConfig() *KuboardConfigSnapshotSystemConfig {
-	return &KuboardConfigSnapshotSystemConfig{}
+func NewKubuddyConfigSnapshotSystemConfig() *KubuddyConfigSnapshotSystemConfig {
+	return &KubuddyConfigSnapshotSystemConfig{}
 }
 
-func (p *KuboardConfigSnapshotSystemConfig) InitDefault() {
+func (p *KubuddyConfigSnapshotSystemConfig) InitDefault() {
 }
 
-func (p *KuboardConfigSnapshotSystemConfig) GetUID() (v string) {
+func (p *KubuddyConfigSnapshotSystemConfig) GetUID() (v string) {
 	return p.UID
 }
 
-func (p *KuboardConfigSnapshotSystemConfig) GetName() (v string) {
+func (p *KubuddyConfigSnapshotSystemConfig) GetName() (v string) {
 	return p.Name
 }
 
-func (p *KuboardConfigSnapshotSystemConfig) GetTargetType() (v string) {
+func (p *KubuddyConfigSnapshotSystemConfig) GetTargetType() (v string) {
 	return p.TargetType
 }
 
-func (p *KuboardConfigSnapshotSystemConfig) GetData() (v map[string]string) {
+func (p *KubuddyConfigSnapshotSystemConfig) GetData() (v map[string]string) {
 	return p.Data
 }
 
-func (p *KuboardConfigSnapshotSystemConfig) String() string {
+func (p *KubuddyConfigSnapshotSystemConfig) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardConfigSnapshotSystemConfig(%+v)", *p)
+	return fmt.Sprintf("KubuddyConfigSnapshotSystemConfig(%+v)", *p)
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotUser
-type KuboardConfigSnapshotUser struct {
+type KubuddyConfigSnapshotUser struct {
 	Source             string `thrift:"source,1" form:"source" json:"source" query:"source"`
 	Username           string `thrift:"username,2" form:"username" json:"username" query:"username"`
 	FullName           string `thrift:"fullName,3" form:"fullName" json:"fullName" query:"fullName"`
@@ -810,108 +810,108 @@ type KuboardConfigSnapshotUser struct {
 	ResourceVersion    int64  `thrift:"resourceVersion,13" form:"resourceVersion" json:"resourceVersion" query:"resourceVersion"`
 }
 
-func NewKuboardConfigSnapshotUser() *KuboardConfigSnapshotUser {
-	return &KuboardConfigSnapshotUser{}
+func NewKubuddyConfigSnapshotUser() *KubuddyConfigSnapshotUser {
+	return &KubuddyConfigSnapshotUser{}
 }
 
-func (p *KuboardConfigSnapshotUser) InitDefault() {
+func (p *KubuddyConfigSnapshotUser) InitDefault() {
 }
 
-func (p *KuboardConfigSnapshotUser) GetSource() (v string) {
+func (p *KubuddyConfigSnapshotUser) GetSource() (v string) {
 	return p.Source
 }
 
-func (p *KuboardConfigSnapshotUser) GetUsername() (v string) {
+func (p *KubuddyConfigSnapshotUser) GetUsername() (v string) {
 	return p.Username
 }
 
-func (p *KuboardConfigSnapshotUser) GetFullName() (v string) {
+func (p *KubuddyConfigSnapshotUser) GetFullName() (v string) {
 	return p.FullName
 }
 
-func (p *KuboardConfigSnapshotUser) GetEmail() (v string) {
+func (p *KubuddyConfigSnapshotUser) GetEmail() (v string) {
 	return p.Email
 }
 
-func (p *KuboardConfigSnapshotUser) GetStatus() (v string) {
+func (p *KubuddyConfigSnapshotUser) GetStatus() (v string) {
 	return p.Status
 }
 
-func (p *KuboardConfigSnapshotUser) GetPassword() (v string) {
+func (p *KubuddyConfigSnapshotUser) GetPassword() (v string) {
 	return p.Password
 }
 
-func (p *KuboardConfigSnapshotUser) GetTerminalTheme() (v string) {
+func (p *KubuddyConfigSnapshotUser) GetTerminalTheme() (v string) {
 	return p.TerminalTheme
 }
 
-func (p *KuboardConfigSnapshotUser) GetUserExpiryDate() (v string) {
+func (p *KubuddyConfigSnapshotUser) GetUserExpiryDate() (v string) {
 	return p.UserExpiryDate
 }
 
-func (p *KuboardConfigSnapshotUser) GetPasswordExpiryDate() (v string) {
+func (p *KubuddyConfigSnapshotUser) GetPasswordExpiryDate() (v string) {
 	return p.PasswordExpiryDate
 }
 
-func (p *KuboardConfigSnapshotUser) GetMfaSecret() (v string) {
+func (p *KubuddyConfigSnapshotUser) GetMfaSecret() (v string) {
 	return p.MfaSecret
 }
 
-func (p *KuboardConfigSnapshotUser) GetMfaRecoveryCodes() (v string) {
+func (p *KubuddyConfigSnapshotUser) GetMfaRecoveryCodes() (v string) {
 	return p.MfaRecoveryCodes
 }
 
-func (p *KuboardConfigSnapshotUser) GetMfaEmergencyCodes() (v string) {
+func (p *KubuddyConfigSnapshotUser) GetMfaEmergencyCodes() (v string) {
 	return p.MfaEmergencyCodes
 }
 
-func (p *KuboardConfigSnapshotUser) GetResourceVersion() (v int64) {
+func (p *KubuddyConfigSnapshotUser) GetResourceVersion() (v int64) {
 	return p.ResourceVersion
 }
 
-func (p *KuboardConfigSnapshotUser) String() string {
+func (p *KubuddyConfigSnapshotUser) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardConfigSnapshotUser(%+v)", *p)
+	return fmt.Sprintf("KubuddyConfigSnapshotUser(%+v)", *p)
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotUserGroup
-type KuboardConfigSnapshotUserGroup struct {
+type KubuddyConfigSnapshotUserGroup struct {
 	Source    string `thrift:"source,1" form:"source" json:"source" query:"source"`
 	Username  string `thrift:"username,2" form:"username" json:"username" query:"username"`
 	GroupName string `thrift:"groupName,3" form:"groupName" json:"groupName" query:"groupName"`
 	Status    string `thrift:"status,4" form:"status" json:"status" query:"status"`
 }
 
-func NewKuboardConfigSnapshotUserGroup() *KuboardConfigSnapshotUserGroup {
-	return &KuboardConfigSnapshotUserGroup{}
+func NewKubuddyConfigSnapshotUserGroup() *KubuddyConfigSnapshotUserGroup {
+	return &KubuddyConfigSnapshotUserGroup{}
 }
 
-func (p *KuboardConfigSnapshotUserGroup) InitDefault() {
+func (p *KubuddyConfigSnapshotUserGroup) InitDefault() {
 }
 
-func (p *KuboardConfigSnapshotUserGroup) GetSource() (v string) {
+func (p *KubuddyConfigSnapshotUserGroup) GetSource() (v string) {
 	return p.Source
 }
 
-func (p *KuboardConfigSnapshotUserGroup) GetUsername() (v string) {
+func (p *KubuddyConfigSnapshotUserGroup) GetUsername() (v string) {
 	return p.Username
 }
 
-func (p *KuboardConfigSnapshotUserGroup) GetGroupName() (v string) {
+func (p *KubuddyConfigSnapshotUserGroup) GetGroupName() (v string) {
 	return p.GroupName
 }
 
-func (p *KuboardConfigSnapshotUserGroup) GetStatus() (v string) {
+func (p *KubuddyConfigSnapshotUserGroup) GetStatus() (v string) {
 	return p.Status
 }
 
-func (p *KuboardConfigSnapshotUserGroup) String() string {
+func (p *KubuddyConfigSnapshotUserGroup) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardConfigSnapshotUserGroup(%+v)", *p)
+	return fmt.Sprintf("KubuddyConfigSnapshotUserGroup(%+v)", *p)
 }
 
 // cn/kuboard/backup/BackupController.java :: BackupController.exportSnapshot
@@ -954,7 +954,7 @@ func (p *BackupControllerExportSnapshotReq) String() string {
 
 // cn/kuboard/backup/BackupController.java :: BackupController.importSnapshot
 type BackupControllerImportSnapshotReq struct {
-	Snapshot  *KuboardConfigSnapshot `thrift:"snapshot,1" form:"snapshot" json:"snapshot"`
+	Snapshot  *KubuddyConfigSnapshot `thrift:"snapshot,1" form:"snapshot" json:"snapshot"`
 	Mode      string                 `thrift:"mode,2" form:"mode" json:"mode"`
 	DryRun    bool                   `thrift:"dryRun,3" form:"dryRun" json:"dryRun"`
 	Overwrite bool                   `thrift:"overwrite,4" form:"overwrite" json:"overwrite"`
@@ -967,9 +967,9 @@ func NewBackupControllerImportSnapshotReq() *BackupControllerImportSnapshotReq {
 func (p *BackupControllerImportSnapshotReq) InitDefault() {
 }
 
-var BackupControllerImportSnapshotReq_Snapshot_DEFAULT *KuboardConfigSnapshot
+var BackupControllerImportSnapshotReq_Snapshot_DEFAULT *KubuddyConfigSnapshot
 
-func (p *BackupControllerImportSnapshotReq) GetSnapshot() (v *KuboardConfigSnapshot) {
+func (p *BackupControllerImportSnapshotReq) GetSnapshot() (v *KubuddyConfigSnapshot) {
 	if !p.IsSetSnapshot() {
 		return BackupControllerImportSnapshotReq_Snapshot_DEFAULT
 	}
@@ -1000,7 +1000,7 @@ func (p *BackupControllerImportSnapshotReq) String() string {
 }
 
 type BackupController interface {
-	BackupControllerExportSnapshot(ctx context.Context, req *BackupControllerExportSnapshotReq) (r *KuboardConfigSnapshot, err error)
+	BackupControllerExportSnapshot(ctx context.Context, req *BackupControllerExportSnapshotReq) (r *KubuddyConfigSnapshot, err error)
 
-	BackupControllerImportSnapshot(ctx context.Context, req *BackupControllerImportSnapshotReq) (r *KuboardConfigImportResult, err error)
+	BackupControllerImportSnapshot(ctx context.Context, req *BackupControllerImportSnapshotReq) (r *KubuddyConfigImportResult, err error)
 }

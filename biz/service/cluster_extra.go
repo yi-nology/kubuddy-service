@@ -765,7 +765,7 @@ func (s *Services) listSyncTaskLogs(ctx context.Context, c *app.RequestContext, 
 	var task db.TableClusterSyncTask
 	if err := s.DB.Where("id = ? AND cluster_id = ?", r.ClusterSyncTaskId, r.UID).
 		First(&task).Error; err != nil {
-		response.OK(c, []*cluster.KuboardClusterSyncTaskLog{})
+		response.OK(c, []*cluster.KubuddyClusterSyncTaskLog{})
 		return
 	}
 

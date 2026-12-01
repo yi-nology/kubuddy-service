@@ -10,77 +10,77 @@ import (
 )
 
 // cn.kuboard.license.model.KuboardLicense
-type KuboardLicense struct {
-	Spec       *KuboardLicenseSpec    `thrift:"spec,1" form:"spec" json:"spec" query:"spec"`
-	Status     *KuboardLicenseStatus  `thrift:"status,2" form:"status" json:"status" query:"status"`
-	Metadata   *model.KuboardMetadata `thrift:"metadata,3" form:"metadata" json:"metadata" query:"metadata"`
+type KubuddyLicense struct {
+	Spec       *KubuddyLicenseSpec    `thrift:"spec,1" form:"spec" json:"spec" query:"spec"`
+	Status     *KubuddyLicenseStatus  `thrift:"status,2" form:"status" json:"status" query:"status"`
+	Metadata   *model.KubuddyMetadata `thrift:"metadata,3" form:"metadata" json:"metadata" query:"metadata"`
 	ApiVersion string                 `thrift:"apiVersion,4" form:"apiVersion" json:"apiVersion" query:"apiVersion"`
 	Kind       string                 `thrift:"kind,5" form:"kind" json:"kind" query:"kind"`
 }
 
-func NewKuboardLicense() *KuboardLicense {
-	return &KuboardLicense{}
+func NewKubuddyLicense() *KubuddyLicense {
+	return &KubuddyLicense{}
 }
 
-func (p *KuboardLicense) InitDefault() {
+func (p *KubuddyLicense) InitDefault() {
 }
 
-var KuboardLicense_Spec_DEFAULT *KuboardLicenseSpec
+var KubuddyLicense_Spec_DEFAULT *KubuddyLicenseSpec
 
-func (p *KuboardLicense) GetSpec() (v *KuboardLicenseSpec) {
+func (p *KubuddyLicense) GetSpec() (v *KubuddyLicenseSpec) {
 	if !p.IsSetSpec() {
-		return KuboardLicense_Spec_DEFAULT
+		return KubuddyLicense_Spec_DEFAULT
 	}
 	return p.Spec
 }
 
-var KuboardLicense_Status_DEFAULT *KuboardLicenseStatus
+var KubuddyLicense_Status_DEFAULT *KubuddyLicenseStatus
 
-func (p *KuboardLicense) GetStatus() (v *KuboardLicenseStatus) {
+func (p *KubuddyLicense) GetStatus() (v *KubuddyLicenseStatus) {
 	if !p.IsSetStatus() {
-		return KuboardLicense_Status_DEFAULT
+		return KubuddyLicense_Status_DEFAULT
 	}
 	return p.Status
 }
 
-var KuboardLicense_Metadata_DEFAULT *model.KuboardMetadata
+var KubuddyLicense_Metadata_DEFAULT *model.KubuddyMetadata
 
-func (p *KuboardLicense) GetMetadata() (v *model.KuboardMetadata) {
+func (p *KubuddyLicense) GetMetadata() (v *model.KubuddyMetadata) {
 	if !p.IsSetMetadata() {
-		return KuboardLicense_Metadata_DEFAULT
+		return KubuddyLicense_Metadata_DEFAULT
 	}
 	return p.Metadata
 }
 
-func (p *KuboardLicense) GetApiVersion() (v string) {
+func (p *KubuddyLicense) GetApiVersion() (v string) {
 	return p.ApiVersion
 }
 
-func (p *KuboardLicense) GetKind() (v string) {
+func (p *KubuddyLicense) GetKind() (v string) {
 	return p.Kind
 }
 
-func (p *KuboardLicense) IsSetSpec() bool {
+func (p *KubuddyLicense) IsSetSpec() bool {
 	return p.Spec != nil
 }
 
-func (p *KuboardLicense) IsSetStatus() bool {
+func (p *KubuddyLicense) IsSetStatus() bool {
 	return p.Status != nil
 }
 
-func (p *KuboardLicense) IsSetMetadata() bool {
+func (p *KubuddyLicense) IsSetMetadata() bool {
 	return p.Metadata != nil
 }
 
-func (p *KuboardLicense) String() string {
+func (p *KubuddyLicense) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardLicense(%+v)", *p)
+	return fmt.Sprintf("KubuddyLicense(%+v)", *p)
 }
 
 // cn.kuboard.license.model.KuboardLicenseContent
-type KuboardLicenseContent struct {
+type KubuddyLicenseContent struct {
 	ProductId             string                              `thrift:"productId,1" form:"productId" json:"productId" query:"productId"`
 	OrderId               string                              `thrift:"orderId,2" form:"orderId" json:"orderId" query:"orderId"`
 	OrderItemId           string                              `thrift:"orderItemId,3" form:"orderItemId" json:"orderItemId" query:"orderItemId"`
@@ -95,212 +95,212 @@ type KuboardLicenseContent struct {
 	ValidUntil            string                              `thrift:"validUntil,12" form:"validUntil" json:"validUntil" query:"validUntil"`
 	IssueDate             string                              `thrift:"issueDate,13" form:"issueDate" json:"issueDate" query:"issueDate"`
 	LicenseId             string                              `thrift:"licenseId,14" form:"licenseId" json:"licenseId" query:"licenseId"`
-	Metadata              map[string][]*KuboardLicenseFeature `thrift:"metadata,15,default,map<string:list<KuboardLicenseFeature>>" form:"metadata" json:"metadata" query:"metadata"`
+	Metadata              map[string][]*KubuddyLicenseFeature `thrift:"metadata,15,default,map<string:list<KubuddyLicenseFeature>>" form:"metadata" json:"metadata" query:"metadata"`
 }
 
-func NewKuboardLicenseContent() *KuboardLicenseContent {
-	return &KuboardLicenseContent{}
+func NewKubuddyLicenseContent() *KubuddyLicenseContent {
+	return &KubuddyLicenseContent{}
 }
 
-func (p *KuboardLicenseContent) InitDefault() {
+func (p *KubuddyLicenseContent) InitDefault() {
 }
 
-func (p *KuboardLicenseContent) GetProductId() (v string) {
+func (p *KubuddyLicenseContent) GetProductId() (v string) {
 	return p.ProductId
 }
 
-func (p *KuboardLicenseContent) GetOrderId() (v string) {
+func (p *KubuddyLicenseContent) GetOrderId() (v string) {
 	return p.OrderId
 }
 
-func (p *KuboardLicenseContent) GetOrderItemId() (v string) {
+func (p *KubuddyLicenseContent) GetOrderItemId() (v string) {
 	return p.OrderItemId
 }
 
-func (p *KuboardLicenseContent) GetCompanyName() (v string) {
+func (p *KubuddyLicenseContent) GetCompanyName() (v string) {
 	return p.CompanyName
 }
 
-func (p *KuboardLicenseContent) GetProductName() (v string) {
+func (p *KubuddyLicenseContent) GetProductName() (v string) {
 	return p.ProductName
 }
 
-func (p *KuboardLicenseContent) GetIssuer() (v string) {
+func (p *KubuddyLicenseContent) GetIssuer() (v string) {
 	return p.Issuer
 }
 
-func (p *KuboardLicenseContent) GetFeatures() (v []string) {
+func (p *KubuddyLicenseContent) GetFeatures() (v []string) {
 	return p.Features
 }
 
-func (p *KuboardLicenseContent) GetCompanyId() (v string) {
+func (p *KubuddyLicenseContent) GetCompanyId() (v string) {
 	return p.CompanyId
 }
 
-func (p *KuboardLicenseContent) GetProductVersion() (v string) {
+func (p *KubuddyLicenseContent) GetProductVersion() (v string) {
 	return p.ProductVersion
 }
 
-func (p *KuboardLicenseContent) GetCompanyIcpCode() (v string) {
+func (p *KubuddyLicenseContent) GetCompanyIcpCode() (v string) {
 	return p.CompanyIcpCode
 }
 
-func (p *KuboardLicenseContent) GetKuboardAccessEndpoint() (v string) {
+func (p *KubuddyLicenseContent) GetKuboardAccessEndpoint() (v string) {
 	return p.KuboardAccessEndpoint
 }
 
-func (p *KuboardLicenseContent) GetValidUntil() (v string) {
+func (p *KubuddyLicenseContent) GetValidUntil() (v string) {
 	return p.ValidUntil
 }
 
-func (p *KuboardLicenseContent) GetIssueDate() (v string) {
+func (p *KubuddyLicenseContent) GetIssueDate() (v string) {
 	return p.IssueDate
 }
 
-func (p *KuboardLicenseContent) GetLicenseId() (v string) {
+func (p *KubuddyLicenseContent) GetLicenseId() (v string) {
 	return p.LicenseId
 }
 
-func (p *KuboardLicenseContent) GetMetadata() (v map[string][]*KuboardLicenseFeature) {
+func (p *KubuddyLicenseContent) GetMetadata() (v map[string][]*KubuddyLicenseFeature) {
 	return p.Metadata
 }
 
-func (p *KuboardLicenseContent) String() string {
+func (p *KubuddyLicenseContent) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardLicenseContent(%+v)", *p)
+	return fmt.Sprintf("KubuddyLicenseContent(%+v)", *p)
 }
 
 // cn.kuboard.license.model.KuboardLicenseFeature
-type KuboardLicenseFeature struct {
+type KubuddyLicenseFeature struct {
 	Description string `thrift:"description,1" form:"description" json:"description" query:"description"`
 	Color       string `thrift:"color,2" form:"color" json:"color" query:"color"`
 }
 
-func NewKuboardLicenseFeature() *KuboardLicenseFeature {
-	return &KuboardLicenseFeature{}
+func NewKubuddyLicenseFeature() *KubuddyLicenseFeature {
+	return &KubuddyLicenseFeature{}
 }
 
-func (p *KuboardLicenseFeature) InitDefault() {
+func (p *KubuddyLicenseFeature) InitDefault() {
 }
 
-func (p *KuboardLicenseFeature) GetDescription() (v string) {
+func (p *KubuddyLicenseFeature) GetDescription() (v string) {
 	return p.Description
 }
 
-func (p *KuboardLicenseFeature) GetColor() (v string) {
+func (p *KubuddyLicenseFeature) GetColor() (v string) {
 	return p.Color
 }
 
-func (p *KuboardLicenseFeature) String() string {
+func (p *KubuddyLicenseFeature) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardLicenseFeature(%+v)", *p)
+	return fmt.Sprintf("KubuddyLicenseFeature(%+v)", *p)
 }
 
 // cn.kuboard.license.model.KuboardLicenseSpec
-type KuboardLicenseSpec struct {
+type KubuddyLicenseSpec struct {
 	Content  string `thrift:"content,1" form:"content" json:"content" query:"content"`
 	SignData string `thrift:"signData,2" form:"signData" json:"signData" query:"signData"`
 }
 
-func NewKuboardLicenseSpec() *KuboardLicenseSpec {
-	return &KuboardLicenseSpec{}
+func NewKubuddyLicenseSpec() *KubuddyLicenseSpec {
+	return &KubuddyLicenseSpec{}
 }
 
-func (p *KuboardLicenseSpec) InitDefault() {
+func (p *KubuddyLicenseSpec) InitDefault() {
 }
 
-func (p *KuboardLicenseSpec) GetContent() (v string) {
+func (p *KubuddyLicenseSpec) GetContent() (v string) {
 	return p.Content
 }
 
-func (p *KuboardLicenseSpec) GetSignData() (v string) {
+func (p *KubuddyLicenseSpec) GetSignData() (v string) {
 	return p.SignData
 }
 
-func (p *KuboardLicenseSpec) String() string {
+func (p *KubuddyLicenseSpec) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardLicenseSpec(%+v)", *p)
+	return fmt.Sprintf("KubuddyLicenseSpec(%+v)", *p)
 }
 
 // cn.kuboard.license.model.KuboardLicenseStatus
-type KuboardLicenseStatus struct {
+type KubuddyLicenseStatus struct {
 	Status  string                 `thrift:"status,1" form:"status" json:"status" query:"status"`
-	Content *KuboardLicenseContent `thrift:"content,2" form:"content" json:"content" query:"content"`
+	Content *KubuddyLicenseContent `thrift:"content,2" form:"content" json:"content" query:"content"`
 }
 
-func NewKuboardLicenseStatus() *KuboardLicenseStatus {
-	return &KuboardLicenseStatus{}
+func NewKubuddyLicenseStatus() *KubuddyLicenseStatus {
+	return &KubuddyLicenseStatus{}
 }
 
-func (p *KuboardLicenseStatus) InitDefault() {
+func (p *KubuddyLicenseStatus) InitDefault() {
 }
 
-func (p *KuboardLicenseStatus) GetStatus() (v string) {
+func (p *KubuddyLicenseStatus) GetStatus() (v string) {
 	return p.Status
 }
 
-var KuboardLicenseStatus_Content_DEFAULT *KuboardLicenseContent
+var KubuddyLicenseStatus_Content_DEFAULT *KubuddyLicenseContent
 
-func (p *KuboardLicenseStatus) GetContent() (v *KuboardLicenseContent) {
+func (p *KubuddyLicenseStatus) GetContent() (v *KubuddyLicenseContent) {
 	if !p.IsSetContent() {
-		return KuboardLicenseStatus_Content_DEFAULT
+		return KubuddyLicenseStatus_Content_DEFAULT
 	}
 	return p.Content
 }
 
-func (p *KuboardLicenseStatus) IsSetContent() bool {
+func (p *KubuddyLicenseStatus) IsSetContent() bool {
 	return p.Content != nil
 }
 
-func (p *KuboardLicenseStatus) String() string {
+func (p *KubuddyLicenseStatus) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardLicenseStatus(%+v)", *p)
+	return fmt.Sprintf("KubuddyLicenseStatus(%+v)", *p)
 }
 
 // KuboardPage<KuboardLicense> 具体化
-type KuboardPageKuboardLicense struct {
-	List     []*KuboardLicense `thrift:"list,1,default,list<KuboardLicense>" form:"list" json:"list" query:"list"`
+type KubuddyPageKubuddyLicense struct {
+	List     []*KubuddyLicense `thrift:"list,1,default,list<KubuddyLicense>" form:"list" json:"list" query:"list"`
 	PageNum  int64             `thrift:"pageNum,2" form:"pageNum" json:"pageNum" query:"pageNum"`
 	PageSize int64             `thrift:"pageSize,3" form:"pageSize" json:"pageSize" query:"pageSize"`
 	Total    int64             `thrift:"total,4" form:"total" json:"total" query:"total"`
 }
 
-func NewKuboardPageKuboardLicense() *KuboardPageKuboardLicense {
-	return &KuboardPageKuboardLicense{}
+func NewKubuddyPageKubuddyLicense() *KubuddyPageKubuddyLicense {
+	return &KubuddyPageKubuddyLicense{}
 }
 
-func (p *KuboardPageKuboardLicense) InitDefault() {
+func (p *KubuddyPageKubuddyLicense) InitDefault() {
 }
 
-func (p *KuboardPageKuboardLicense) GetList() (v []*KuboardLicense) {
+func (p *KubuddyPageKubuddyLicense) GetList() (v []*KubuddyLicense) {
 	return p.List
 }
 
-func (p *KuboardPageKuboardLicense) GetPageNum() (v int64) {
+func (p *KubuddyPageKubuddyLicense) GetPageNum() (v int64) {
 	return p.PageNum
 }
 
-func (p *KuboardPageKuboardLicense) GetPageSize() (v int64) {
+func (p *KubuddyPageKubuddyLicense) GetPageSize() (v int64) {
 	return p.PageSize
 }
 
-func (p *KuboardPageKuboardLicense) GetTotal() (v int64) {
+func (p *KubuddyPageKubuddyLicense) GetTotal() (v int64) {
 	return p.Total
 }
 
-func (p *KuboardPageKuboardLicense) String() string {
+func (p *KubuddyPageKubuddyLicense) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardPageKuboardLicense(%+v)", *p)
+	return fmt.Sprintf("KubuddyPageKubuddyLicense(%+v)", *p)
 }
 
 // cn/kuboard/license/LicenseController.java :: LicenseController.listLicenses
@@ -361,9 +361,9 @@ func (p *LicenseControllerGetLicenseByIdReq) String() string {
 
 // cn/kuboard/license/LicenseController.java :: LicenseController.importLicense
 type LicenseControllerImportLicenseReq struct {
-	Spec       *KuboardLicenseSpec    `thrift:"spec,1" form:"spec" json:"spec"`
-	Status     *KuboardLicenseStatus  `thrift:"status,2" form:"status" json:"status"`
-	Metadata   *model.KuboardMetadata `thrift:"metadata,3" form:"metadata" json:"metadata"`
+	Spec       *KubuddyLicenseSpec    `thrift:"spec,1" form:"spec" json:"spec"`
+	Status     *KubuddyLicenseStatus  `thrift:"status,2" form:"status" json:"status"`
+	Metadata   *model.KubuddyMetadata `thrift:"metadata,3" form:"metadata" json:"metadata"`
 	ApiVersion string                 `thrift:"apiVersion,4" form:"apiVersion" json:"apiVersion"`
 	Kind       string                 `thrift:"kind,5" form:"kind" json:"kind"`
 }
@@ -375,27 +375,27 @@ func NewLicenseControllerImportLicenseReq() *LicenseControllerImportLicenseReq {
 func (p *LicenseControllerImportLicenseReq) InitDefault() {
 }
 
-var LicenseControllerImportLicenseReq_Spec_DEFAULT *KuboardLicenseSpec
+var LicenseControllerImportLicenseReq_Spec_DEFAULT *KubuddyLicenseSpec
 
-func (p *LicenseControllerImportLicenseReq) GetSpec() (v *KuboardLicenseSpec) {
+func (p *LicenseControllerImportLicenseReq) GetSpec() (v *KubuddyLicenseSpec) {
 	if !p.IsSetSpec() {
 		return LicenseControllerImportLicenseReq_Spec_DEFAULT
 	}
 	return p.Spec
 }
 
-var LicenseControllerImportLicenseReq_Status_DEFAULT *KuboardLicenseStatus
+var LicenseControllerImportLicenseReq_Status_DEFAULT *KubuddyLicenseStatus
 
-func (p *LicenseControllerImportLicenseReq) GetStatus() (v *KuboardLicenseStatus) {
+func (p *LicenseControllerImportLicenseReq) GetStatus() (v *KubuddyLicenseStatus) {
 	if !p.IsSetStatus() {
 		return LicenseControllerImportLicenseReq_Status_DEFAULT
 	}
 	return p.Status
 }
 
-var LicenseControllerImportLicenseReq_Metadata_DEFAULT *model.KuboardMetadata
+var LicenseControllerImportLicenseReq_Metadata_DEFAULT *model.KubuddyMetadata
 
-func (p *LicenseControllerImportLicenseReq) GetMetadata() (v *model.KuboardMetadata) {
+func (p *LicenseControllerImportLicenseReq) GetMetadata() (v *model.KubuddyMetadata) {
 	if !p.IsSetMetadata() {
 		return LicenseControllerImportLicenseReq_Metadata_DEFAULT
 	}
@@ -453,11 +453,11 @@ func (p *LicenseControllerDeleteLicenseByIdReq) String() string {
 }
 
 type LicenseController interface {
-	LicenseControllerListLicenses(ctx context.Context, req *LicenseControllerListLicensesReq) (r *KuboardPageKuboardLicense, err error)
+	LicenseControllerListLicenses(ctx context.Context, req *LicenseControllerListLicensesReq) (r *KubuddyPageKubuddyLicense, err error)
 
-	LicenseControllerGetLicenseById(ctx context.Context, req *LicenseControllerGetLicenseByIdReq) (r *KuboardLicense, err error)
+	LicenseControllerGetLicenseById(ctx context.Context, req *LicenseControllerGetLicenseByIdReq) (r *KubuddyLicense, err error)
 
-	LicenseControllerImportLicense(ctx context.Context, req *LicenseControllerImportLicenseReq) (r *KuboardLicense, err error)
+	LicenseControllerImportLicense(ctx context.Context, req *LicenseControllerImportLicenseReq) (r *KubuddyLicense, err error)
 
 	LicenseControllerDeleteLicenseById(ctx context.Context, req *LicenseControllerDeleteLicenseByIdReq) (r string, err error)
 }

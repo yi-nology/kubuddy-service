@@ -112,7 +112,7 @@ struct KindToResourceNameItem {
 }
 
 // cn.kuboard.cluster.cache.model.KuboardSearchResult
-struct KuboardSearchResult {
+struct KubuddySearchResult {
   1: i32 searchedTypes,
   2: bool truncated,
   3: i64 tookMs,
@@ -195,16 +195,16 @@ struct PodCountOnNode {
 }
 
 // cn.kuboard.cluster.model.KuboardCluster
-struct KuboardCluster {
-  1: KuboardClusterSpec spec,
-  2: KuboardClusterStatus status,
-  3: model.KuboardMetadata metadata,
+struct KubuddyCluster {
+  1: KubuddyClusterSpec spec,
+  2: KubuddyClusterStatus status,
+  3: model.KubuddyMetadata metadata,
   4: string apiVersion,
   5: string kind,
 }
 
 // cn.kuboard.cluster.model.KuboardClusterCacheK8sVersion
-struct KuboardClusterCacheK8sVersion {
+struct KubuddyClusterCacheK8sVersion {
   1: string major,
   2: string minor,
   3: string gitVersion,
@@ -217,7 +217,7 @@ struct KuboardClusterCacheK8sVersion {
 }
 
 // cn.kuboard.cluster.model.KuboardClusterSpec
-struct KuboardClusterSpec {
+struct KubuddyClusterSpec {
   1: string description,
   2: string importType,
   3: string importSecretInfo,
@@ -228,18 +228,18 @@ struct KuboardClusterSpec {
 }
 
 // cn.kuboard.cluster.model.KuboardClusterStatus
-struct KuboardClusterStatus {
+struct KubuddyClusterStatus {
   1: string status,
   2: string importStatus,
-  3: KuboardClusterCacheK8sVersion k8sVersion,
+  3: KubuddyClusterCacheK8sVersion k8sVersion,
   4: string cacheLastUpdateTime,
-  5: list<KuboardClusterStatusSync> synchronizeStatus,
+  5: list<KubuddyClusterStatusSync> synchronizeStatus,
   6: string healthStatusReason,
   7: string healthStatusLastCheckTime,
 }
 
 // cn.kuboard.cluster.model.KuboardClusterStatusSync
-struct KuboardClusterStatusSync {
+struct KubuddyClusterStatusSync {
   1: string id,
   2: string clusterId,
   3: string k8sApiGroup,
@@ -260,7 +260,7 @@ struct KuboardClusterStatusSync {
 }
 
 // cn.kuboard.cluster.model.KuboardClusterSyncTaskLog
-struct KuboardClusterSyncTaskLog {
+struct KubuddyClusterSyncTaskLog {
   1: string id,
   2: string clusterSyncTaskId,
   3: string syncType,
@@ -273,15 +273,15 @@ struct KuboardClusterSyncTaskLog {
 }
 
 // KuboardPage<KuboardCluster> 具体化
-struct KuboardPage_KuboardCluster {
-  1: list<KuboardCluster> list,
+struct KubuddyPage_KubuddyCluster {
+  1: list<KubuddyCluster> list,
   2: i64 pageNum,
   3: i64 pageSize,
   4: i64 total,
 }
 
 // KuboardPage<ClusterCacheItem> 具体化
-struct KuboardPage_ClusterCacheItem {
+struct KubuddyPage_ClusterCacheItem {
   1: list<ClusterCacheItem> list,
   2: i64 pageNum,
   3: i64 pageSize,
@@ -289,7 +289,7 @@ struct KuboardPage_ClusterCacheItem {
 }
 
 // KuboardContinuePage<ClusterCacheItem> 具体化
-struct KuboardContinuePage_ClusterCacheItem {
+struct KubuddyContinuePage_ClusterCacheItem {
   1: list<ClusterCacheItem> list,
   2: string continueToken,
   3: i64 limit,
@@ -436,20 +436,20 @@ struct ClusterCacheController_requestOnNodes_req {
 }
 
 service ClusterCacheController {
-  KuboardPage_ClusterCacheItem ClusterCacheControllerListK8sObjectInCache(1: ClusterCacheController_listK8sObjectInCache_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache");
+  KubuddyPage_ClusterCacheItem ClusterCacheControllerListK8sObjectInCache(1: ClusterCacheController_listK8sObjectInCache_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache");
   i32 ClusterCacheControllerDeleteClusterCacheItems(1: ClusterCacheController_deleteClusterCacheItems_req req) (api.delete = "/api/cluster.kuboard.cn/v4/cluster-cache/cluster-cache");
   ClusterTree ClusterCacheControllerGetClusterNamespaceTree(1: ClusterCacheController_getClusterNamespaceTree_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache/cluster-namespace-tree");
-  model.KuboardAvailabilityResponse ClusterCacheControllerCheckResourceAvailable(1: ClusterCacheController_checkResourceAvailable_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache/check-resource-available");
+  model.KubuddyAvailabilityResponse ClusterCacheControllerCheckResourceAvailable(1: ClusterCacheController_checkResourceAvailable_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache/check-resource-available");
   list<CrdPrinterColumnItem> ClusterCacheControllerCrdPrinterColumns(1: ClusterCacheController_crdPrinterColumns_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache/crd-printer-columns");
   KindToResourceNameItem ClusterCacheControllerMapKindToResourceName(1: ClusterCacheController_mapKindToResourceName_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache/kind-to-resource-name");
   KindToResourceNameItem ClusterCacheControllerMapResourceNameToKind(1: ClusterCacheController_mapResourceNameToKind_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache/resource-name-to-kind");
-  KuboardContinuePage_ClusterCacheItem ClusterCacheControllerListK8sObjectDirectly(1: ClusterCacheController_listK8sObjectDirectly_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache/direct");
+  KubuddyContinuePage_ClusterCacheItem ClusterCacheControllerListK8sObjectDirectly(1: ClusterCacheController_listK8sObjectDirectly_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache/direct");
   list<SelectNamespaceItem> ClusterCacheControllerSelectNamespace(1: ClusterCacheController_selectNamespace_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache/select-namespace");
   list<SelectClusterItem> ClusterCacheControllerSelectCluster(1: ClusterCacheController_selectCluster_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache/select-cluster");
   CacheStatus ClusterCacheControllerCacheStatus(1: ClusterCacheController_cacheStatus_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache/cache-status");
   list<CachedResourceConfig> ClusterCacheControllerListCachedResources(1: ClusterCacheController_listCachedResources_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache/cache-resources");
   list<SearchableTypeItem> ClusterCacheControllerSearchableTypes(1: ClusterCacheController_searchableTypes_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache/searchable-types");
-  KuboardSearchResult ClusterCacheControllerSearch(1: ClusterCacheController_search_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache/search");
+  KubuddySearchResult ClusterCacheControllerSearch(1: ClusterCacheController_search_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache/search");
   list<ClusterSyncDataCount> ClusterCacheControllerCacheDataCount(1: ClusterCacheController_cacheDataCount_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache/cache-data-count");
   list<PodCountOnNode> ClusterCacheControllerPodCountOnNodes(1: ClusterCacheController_podCountOnNodes_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache/pod-count-on-nodes");
   list<NodeRequestOnNode> ClusterCacheControllerRequestOnNodes(1: ClusterCacheController_requestOnNodes_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache/request-on-nodes");
@@ -508,12 +508,12 @@ struct ClusterController_listSyncTaskLogs_req {
 service ClusterController {
   string ClusterControllerImportCluster(1: ClusterController_importCluster_req req) (api.post = "/api/cluster.kuboard.cn/v4/cluster");
   string ClusterControllerUpdateCluster(1: ClusterController_updateCluster_req req) (api.put = "/api/cluster.kuboard.cn/v4/cluster/:uid");
-  KuboardPage_KuboardCluster ClusterControllerListClusters(1: ClusterController_listClusters_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster");
-  KuboardCluster ClusterControllerGetClusterByUid(1: ClusterController_getClusterByUid_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster/:uid");
+  KubuddyPage_KubuddyCluster ClusterControllerListClusters(1: ClusterController_listClusters_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster");
+  KubuddyCluster ClusterControllerGetClusterByUid(1: ClusterController_getClusterByUid_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster/:uid");
   i32 ClusterControllerDeleteClusterById(1: ClusterController_deleteClusterById_req req) (api.delete = "/api/cluster.kuboard.cn/v4/cluster");
   map<string,string> ClusterControllerPingApiServer(1: ClusterController_pingApiServer_req req) (api.post = "/api/cluster.kuboard.cn/v4/cluster/:uid/ping-apiserver");
   string ClusterControllerRestartFullSync(1: ClusterController_restartFullSync_req req) (api.post = "/api/cluster.kuboard.cn/v4/cluster/:uid/restart-full-sync");
-  list<KuboardClusterSyncTaskLog> ClusterControllerListSyncTaskLogs(1: ClusterController_listSyncTaskLogs_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster/:uid/sync-task-logs");
+  list<KubuddyClusterSyncTaskLog> ClusterControllerListSyncTaskLogs(1: ClusterController_listSyncTaskLogs_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster/:uid/sync-task-logs");
 }
 
 // cn/kuboard/cluster/cache/controller/IngressControllerRegistryController.java :: IngressControllerRegistryController.listIngressControllers

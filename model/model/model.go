@@ -12,187 +12,187 @@ import (
 // 生成器：tools/gen_thrift_idl.py
 // 域：model（上游 Java 包 cn.kuboard.model.*）
 // cn.kuboard.model.KuboardAvailabilityResponse
-type KuboardAvailabilityResponse struct {
+type KubuddyAvailabilityResponse struct {
 	Available bool                             `thrift:"available,1" form:"available" json:"available" query:"available"`
 	Reason    string                           `thrift:"reason,2" form:"reason" json:"reason" query:"reason"`
-	Hint      *KuboardResourceAvailabilityHint `thrift:"hint,3" form:"hint" json:"hint" query:"hint"`
+	Hint      *KubuddyResourceAvailabilityHint `thrift:"hint,3" form:"hint" json:"hint" query:"hint"`
 	Timestamp string                           `thrift:"timestamp,4" form:"timestamp" json:"timestamp" query:"timestamp"`
 }
 
-func NewKuboardAvailabilityResponse() *KuboardAvailabilityResponse {
-	return &KuboardAvailabilityResponse{}
+func NewKubuddyAvailabilityResponse() *KubuddyAvailabilityResponse {
+	return &KubuddyAvailabilityResponse{}
 }
 
-func (p *KuboardAvailabilityResponse) InitDefault() {
+func (p *KubuddyAvailabilityResponse) InitDefault() {
 }
 
-func (p *KuboardAvailabilityResponse) GetAvailable() (v bool) {
+func (p *KubuddyAvailabilityResponse) GetAvailable() (v bool) {
 	return p.Available
 }
 
-func (p *KuboardAvailabilityResponse) GetReason() (v string) {
+func (p *KubuddyAvailabilityResponse) GetReason() (v string) {
 	return p.Reason
 }
 
-var KuboardAvailabilityResponse_Hint_DEFAULT *KuboardResourceAvailabilityHint
+var KubuddyAvailabilityResponse_Hint_DEFAULT *KubuddyResourceAvailabilityHint
 
-func (p *KuboardAvailabilityResponse) GetHint() (v *KuboardResourceAvailabilityHint) {
+func (p *KubuddyAvailabilityResponse) GetHint() (v *KubuddyResourceAvailabilityHint) {
 	if !p.IsSetHint() {
-		return KuboardAvailabilityResponse_Hint_DEFAULT
+		return KubuddyAvailabilityResponse_Hint_DEFAULT
 	}
 	return p.Hint
 }
 
-func (p *KuboardAvailabilityResponse) GetTimestamp() (v string) {
+func (p *KubuddyAvailabilityResponse) GetTimestamp() (v string) {
 	return p.Timestamp
 }
 
-func (p *KuboardAvailabilityResponse) IsSetHint() bool {
+func (p *KubuddyAvailabilityResponse) IsSetHint() bool {
 	return p.Hint != nil
 }
 
-func (p *KuboardAvailabilityResponse) String() string {
+func (p *KubuddyAvailabilityResponse) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardAvailabilityResponse(%+v)", *p)
+	return fmt.Sprintf("KubuddyAvailabilityResponse(%+v)", *p)
 }
 
 // cn.kuboard.model.KuboardMetadata
-type KuboardMetadata struct {
+type KubuddyMetadata struct {
 	Cluster         string              `thrift:"cluster,1" form:"cluster" json:"cluster" query:"cluster"`
 	Name            string              `thrift:"name,2" form:"name" json:"name" query:"name"`
 	UID             string              `thrift:"uid,3" form:"uid" json:"uid" query:"uid"`
 	ResourceVersion int64               `thrift:"resourceVersion,4" form:"resourceVersion" json:"resourceVersion" query:"resourceVersion"`
 	CreateTime      string              `thrift:"createTime,5" form:"createTime" json:"createTime" query:"createTime"`
 	UpdateTime      string              `thrift:"updateTime,6" form:"updateTime" json:"updateTime" query:"updateTime"`
-	OwnerReferences []*KuboardReference `thrift:"ownerReferences,7,default,list<KuboardReference>" form:"ownerReferences" json:"ownerReferences" query:"ownerReferences"`
+	OwnerReferences []*KubuddyReference `thrift:"ownerReferences,7,default,list<KubuddyReference>" form:"ownerReferences" json:"ownerReferences" query:"ownerReferences"`
 }
 
-func NewKuboardMetadata() *KuboardMetadata {
-	return &KuboardMetadata{}
+func NewKubuddyMetadata() *KubuddyMetadata {
+	return &KubuddyMetadata{}
 }
 
-func (p *KuboardMetadata) InitDefault() {
+func (p *KubuddyMetadata) InitDefault() {
 }
 
-func (p *KuboardMetadata) GetCluster() (v string) {
+func (p *KubuddyMetadata) GetCluster() (v string) {
 	return p.Cluster
 }
 
-func (p *KuboardMetadata) GetName() (v string) {
+func (p *KubuddyMetadata) GetName() (v string) {
 	return p.Name
 }
 
-func (p *KuboardMetadata) GetUID() (v string) {
+func (p *KubuddyMetadata) GetUID() (v string) {
 	return p.UID
 }
 
-func (p *KuboardMetadata) GetResourceVersion() (v int64) {
+func (p *KubuddyMetadata) GetResourceVersion() (v int64) {
 	return p.ResourceVersion
 }
 
-func (p *KuboardMetadata) GetCreateTime() (v string) {
+func (p *KubuddyMetadata) GetCreateTime() (v string) {
 	return p.CreateTime
 }
 
-func (p *KuboardMetadata) GetUpdateTime() (v string) {
+func (p *KubuddyMetadata) GetUpdateTime() (v string) {
 	return p.UpdateTime
 }
 
-func (p *KuboardMetadata) GetOwnerReferences() (v []*KuboardReference) {
+func (p *KubuddyMetadata) GetOwnerReferences() (v []*KubuddyReference) {
 	return p.OwnerReferences
 }
 
-func (p *KuboardMetadata) String() string {
+func (p *KubuddyMetadata) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardMetadata(%+v)", *p)
+	return fmt.Sprintf("KubuddyMetadata(%+v)", *p)
 }
 
 // cn.kuboard.model.KuboardObject
-type KuboardObject struct {
+type KubuddyObject struct {
 	Spec     string           `thrift:"spec,1" form:"spec" json:"spec" query:"spec"`
 	Status   string           `thrift:"status,2" form:"status" json:"status" query:"status"`
-	Metadata *KuboardMetadata `thrift:"metadata,3" form:"metadata" json:"metadata" query:"metadata"`
+	Metadata *KubuddyMetadata `thrift:"metadata,3" form:"metadata" json:"metadata" query:"metadata"`
 }
 
-func NewKuboardObject() *KuboardObject {
-	return &KuboardObject{}
+func NewKubuddyObject() *KubuddyObject {
+	return &KubuddyObject{}
 }
 
-func (p *KuboardObject) InitDefault() {
+func (p *KubuddyObject) InitDefault() {
 }
 
-func (p *KuboardObject) GetSpec() (v string) {
+func (p *KubuddyObject) GetSpec() (v string) {
 	return p.Spec
 }
 
-func (p *KuboardObject) GetStatus() (v string) {
+func (p *KubuddyObject) GetStatus() (v string) {
 	return p.Status
 }
 
-var KuboardObject_Metadata_DEFAULT *KuboardMetadata
+var KubuddyObject_Metadata_DEFAULT *KubuddyMetadata
 
-func (p *KuboardObject) GetMetadata() (v *KuboardMetadata) {
+func (p *KubuddyObject) GetMetadata() (v *KubuddyMetadata) {
 	if !p.IsSetMetadata() {
-		return KuboardObject_Metadata_DEFAULT
+		return KubuddyObject_Metadata_DEFAULT
 	}
 	return p.Metadata
 }
 
-func (p *KuboardObject) IsSetMetadata() bool {
+func (p *KubuddyObject) IsSetMetadata() bool {
 	return p.Metadata != nil
 }
 
-func (p *KuboardObject) String() string {
+func (p *KubuddyObject) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardObject(%+v)", *p)
+	return fmt.Sprintf("KubuddyObject(%+v)", *p)
 }
 
 // cn.kuboard.model.KuboardPage
-type KuboardPage struct {
+type KubuddyPage struct {
 	PageNum  int64    `thrift:"pageNum,1" form:"pageNum" json:"pageNum" query:"pageNum"`
 	PageSize int64    `thrift:"pageSize,2" form:"pageSize" json:"pageSize" query:"pageSize"`
 	Total    int64    `thrift:"total,3" form:"total" json:"total" query:"total"`
 	List     []string `thrift:"list,4,default,list<string>" form:"list" json:"list" query:"list"`
 }
 
-func NewKuboardPage() *KuboardPage {
-	return &KuboardPage{}
+func NewKubuddyPage() *KubuddyPage {
+	return &KubuddyPage{}
 }
 
-func (p *KuboardPage) InitDefault() {
+func (p *KubuddyPage) InitDefault() {
 }
 
-func (p *KuboardPage) GetPageNum() (v int64) {
+func (p *KubuddyPage) GetPageNum() (v int64) {
 	return p.PageNum
 }
 
-func (p *KuboardPage) GetPageSize() (v int64) {
+func (p *KubuddyPage) GetPageSize() (v int64) {
 	return p.PageSize
 }
 
-func (p *KuboardPage) GetTotal() (v int64) {
+func (p *KubuddyPage) GetTotal() (v int64) {
 	return p.Total
 }
 
-func (p *KuboardPage) GetList() (v []string) {
+func (p *KubuddyPage) GetList() (v []string) {
 	return p.List
 }
 
-func (p *KuboardPage) String() string {
+func (p *KubuddyPage) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardPage(%+v)", *p)
+	return fmt.Sprintf("KubuddyPage(%+v)", *p)
 }
 
 // cn.kuboard.model.KuboardReference
-type KuboardReference struct {
+type KubuddyReference struct {
 	ApiVersion string `thrift:"apiVersion,1" form:"apiVersion" json:"apiVersion" query:"apiVersion"`
 	Kind       string `thrift:"kind,2" form:"kind" json:"kind" query:"kind"`
 	Cluster    string `thrift:"cluster,3" form:"cluster" json:"cluster" query:"cluster"`
@@ -200,42 +200,42 @@ type KuboardReference struct {
 	UID        string `thrift:"uid,5" form:"uid" json:"uid" query:"uid"`
 }
 
-func NewKuboardReference() *KuboardReference {
-	return &KuboardReference{}
+func NewKubuddyReference() *KubuddyReference {
+	return &KubuddyReference{}
 }
 
-func (p *KuboardReference) InitDefault() {
+func (p *KubuddyReference) InitDefault() {
 }
 
-func (p *KuboardReference) GetApiVersion() (v string) {
+func (p *KubuddyReference) GetApiVersion() (v string) {
 	return p.ApiVersion
 }
 
-func (p *KuboardReference) GetKind() (v string) {
+func (p *KubuddyReference) GetKind() (v string) {
 	return p.Kind
 }
 
-func (p *KuboardReference) GetCluster() (v string) {
+func (p *KubuddyReference) GetCluster() (v string) {
 	return p.Cluster
 }
 
-func (p *KuboardReference) GetName() (v string) {
+func (p *KubuddyReference) GetName() (v string) {
 	return p.Name
 }
 
-func (p *KuboardReference) GetUID() (v string) {
+func (p *KubuddyReference) GetUID() (v string) {
 	return p.UID
 }
 
-func (p *KuboardReference) String() string {
+func (p *KubuddyReference) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardReference(%+v)", *p)
+	return fmt.Sprintf("KubuddyReference(%+v)", *p)
 }
 
 // cn.kuboard.model.KuboardResourceAvailabilityHint
-type KuboardResourceAvailabilityHint struct {
+type KubuddyResourceAvailabilityHint struct {
 	ResourceKey    string          `thrift:"resourceKey,1" form:"resourceKey" json:"resourceKey" query:"resourceKey"`
 	ComponentName  string          `thrift:"componentName,2" form:"componentName" json:"componentName" query:"componentName"`
 	Description    string          `thrift:"description,3" form:"description" json:"description" query:"description"`
@@ -245,55 +245,55 @@ type KuboardResourceAvailabilityHint struct {
 	AvailableCheck *AvailableCheck `thrift:"availableCheck,7" form:"availableCheck" json:"availableCheck" query:"availableCheck"`
 }
 
-func NewKuboardResourceAvailabilityHint() *KuboardResourceAvailabilityHint {
-	return &KuboardResourceAvailabilityHint{}
+func NewKubuddyResourceAvailabilityHint() *KubuddyResourceAvailabilityHint {
+	return &KubuddyResourceAvailabilityHint{}
 }
 
-func (p *KuboardResourceAvailabilityHint) InitDefault() {
+func (p *KubuddyResourceAvailabilityHint) InitDefault() {
 }
 
-func (p *KuboardResourceAvailabilityHint) GetResourceKey() (v string) {
+func (p *KubuddyResourceAvailabilityHint) GetResourceKey() (v string) {
 	return p.ResourceKey
 }
 
-func (p *KuboardResourceAvailabilityHint) GetComponentName() (v string) {
+func (p *KubuddyResourceAvailabilityHint) GetComponentName() (v string) {
 	return p.ComponentName
 }
 
-func (p *KuboardResourceAvailabilityHint) GetDescription() (v string) {
+func (p *KubuddyResourceAvailabilityHint) GetDescription() (v string) {
 	return p.Description
 }
 
-func (p *KuboardResourceAvailabilityHint) GetHomepage() (v string) {
+func (p *KubuddyResourceAvailabilityHint) GetHomepage() (v string) {
 	return p.Homepage
 }
 
-func (p *KuboardResourceAvailabilityHint) GetInstallCommand() (v string) {
+func (p *KubuddyResourceAvailabilityHint) GetInstallCommand() (v string) {
 	return p.InstallCommand
 }
 
-func (p *KuboardResourceAvailabilityHint) GetInstallDocUrl() (v string) {
+func (p *KubuddyResourceAvailabilityHint) GetInstallDocUrl() (v string) {
 	return p.InstallDocUrl
 }
 
-var KuboardResourceAvailabilityHint_AvailableCheck_DEFAULT *AvailableCheck
+var KubuddyResourceAvailabilityHint_AvailableCheck_DEFAULT *AvailableCheck
 
-func (p *KuboardResourceAvailabilityHint) GetAvailableCheck() (v *AvailableCheck) {
+func (p *KubuddyResourceAvailabilityHint) GetAvailableCheck() (v *AvailableCheck) {
 	if !p.IsSetAvailableCheck() {
-		return KuboardResourceAvailabilityHint_AvailableCheck_DEFAULT
+		return KubuddyResourceAvailabilityHint_AvailableCheck_DEFAULT
 	}
 	return p.AvailableCheck
 }
 
-func (p *KuboardResourceAvailabilityHint) IsSetAvailableCheck() bool {
+func (p *KubuddyResourceAvailabilityHint) IsSetAvailableCheck() bool {
 	return p.AvailableCheck != nil
 }
 
-func (p *KuboardResourceAvailabilityHint) String() string {
+func (p *KubuddyResourceAvailabilityHint) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardResourceAvailabilityHint(%+v)", *p)
+	return fmt.Sprintf("KubuddyResourceAvailabilityHint(%+v)", *p)
 }
 
 // cn.kuboard.model.KuboardResourceAvailabilityHint.AvailableCheck
@@ -330,24 +330,24 @@ func (p *AvailableCheck) String() string {
 }
 
 // cn.kuboard.model.KuboardStatus
-type KuboardStatus struct {
+type KubuddyStatus struct {
 	Status string `thrift:"status,1" form:"status" json:"status" query:"status"`
 }
 
-func NewKuboardStatus() *KuboardStatus {
-	return &KuboardStatus{}
+func NewKubuddyStatus() *KubuddyStatus {
+	return &KubuddyStatus{}
 }
 
-func (p *KuboardStatus) InitDefault() {
+func (p *KubuddyStatus) InitDefault() {
 }
 
-func (p *KuboardStatus) GetStatus() (v string) {
+func (p *KubuddyStatus) GetStatus() (v string) {
 	return p.Status
 }
 
-func (p *KuboardStatus) String() string {
+func (p *KubuddyStatus) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardStatus(%+v)", *p)
+	return fmt.Sprintf("KubuddyStatus(%+v)", *p)
 }

@@ -267,77 +267,77 @@ func (p *TerminalTheme) String() string {
 }
 
 // cn.kuboard.systemconfig.model.KuboardSystemConfig
-type KuboardSystemConfig struct {
-	Spec       *KuboardSystemConfigSpec   `thrift:"spec,1" form:"spec" json:"spec" query:"spec"`
-	Status     *KuboardSystemConfigStatus `thrift:"status,2" form:"status" json:"status" query:"status"`
-	Metadata   *model.KuboardMetadata     `thrift:"metadata,3" form:"metadata" json:"metadata" query:"metadata"`
+type KubuddySystemConfig struct {
+	Spec       *KubuddySystemConfigSpec   `thrift:"spec,1" form:"spec" json:"spec" query:"spec"`
+	Status     *KubuddySystemConfigStatus `thrift:"status,2" form:"status" json:"status" query:"status"`
+	Metadata   *model.KubuddyMetadata     `thrift:"metadata,3" form:"metadata" json:"metadata" query:"metadata"`
 	ApiVersion string                     `thrift:"apiVersion,4" form:"apiVersion" json:"apiVersion" query:"apiVersion"`
 	Kind       string                     `thrift:"kind,5" form:"kind" json:"kind" query:"kind"`
 }
 
-func NewKuboardSystemConfig() *KuboardSystemConfig {
-	return &KuboardSystemConfig{}
+func NewKubuddySystemConfig() *KubuddySystemConfig {
+	return &KubuddySystemConfig{}
 }
 
-func (p *KuboardSystemConfig) InitDefault() {
+func (p *KubuddySystemConfig) InitDefault() {
 }
 
-var KuboardSystemConfig_Spec_DEFAULT *KuboardSystemConfigSpec
+var KubuddySystemConfig_Spec_DEFAULT *KubuddySystemConfigSpec
 
-func (p *KuboardSystemConfig) GetSpec() (v *KuboardSystemConfigSpec) {
+func (p *KubuddySystemConfig) GetSpec() (v *KubuddySystemConfigSpec) {
 	if !p.IsSetSpec() {
-		return KuboardSystemConfig_Spec_DEFAULT
+		return KubuddySystemConfig_Spec_DEFAULT
 	}
 	return p.Spec
 }
 
-var KuboardSystemConfig_Status_DEFAULT *KuboardSystemConfigStatus
+var KubuddySystemConfig_Status_DEFAULT *KubuddySystemConfigStatus
 
-func (p *KuboardSystemConfig) GetStatus() (v *KuboardSystemConfigStatus) {
+func (p *KubuddySystemConfig) GetStatus() (v *KubuddySystemConfigStatus) {
 	if !p.IsSetStatus() {
-		return KuboardSystemConfig_Status_DEFAULT
+		return KubuddySystemConfig_Status_DEFAULT
 	}
 	return p.Status
 }
 
-var KuboardSystemConfig_Metadata_DEFAULT *model.KuboardMetadata
+var KubuddySystemConfig_Metadata_DEFAULT *model.KubuddyMetadata
 
-func (p *KuboardSystemConfig) GetMetadata() (v *model.KuboardMetadata) {
+func (p *KubuddySystemConfig) GetMetadata() (v *model.KubuddyMetadata) {
 	if !p.IsSetMetadata() {
-		return KuboardSystemConfig_Metadata_DEFAULT
+		return KubuddySystemConfig_Metadata_DEFAULT
 	}
 	return p.Metadata
 }
 
-func (p *KuboardSystemConfig) GetApiVersion() (v string) {
+func (p *KubuddySystemConfig) GetApiVersion() (v string) {
 	return p.ApiVersion
 }
 
-func (p *KuboardSystemConfig) GetKind() (v string) {
+func (p *KubuddySystemConfig) GetKind() (v string) {
 	return p.Kind
 }
 
-func (p *KuboardSystemConfig) IsSetSpec() bool {
+func (p *KubuddySystemConfig) IsSetSpec() bool {
 	return p.Spec != nil
 }
 
-func (p *KuboardSystemConfig) IsSetStatus() bool {
+func (p *KubuddySystemConfig) IsSetStatus() bool {
 	return p.Status != nil
 }
 
-func (p *KuboardSystemConfig) IsSetMetadata() bool {
+func (p *KubuddySystemConfig) IsSetMetadata() bool {
 	return p.Metadata != nil
 }
 
-func (p *KuboardSystemConfig) String() string {
+func (p *KubuddySystemConfig) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardSystemConfig(%+v)", *p)
+	return fmt.Sprintf("KubuddySystemConfig(%+v)", *p)
 }
 
 // cn.kuboard.systemconfig.model.KuboardSystemConfigSpec
-type KuboardSystemConfigSpec struct {
+type KubuddySystemConfigSpec struct {
 	Data          json.RawMessage `thrift:"data,1" form:"data" json:"data" query:"data"`
 	TargetService string          `thrift:"targetService,2" form:"targetService" json:"targetService" query:"targetService"`
 	TargetType    string          `thrift:"targetType,3" form:"targetType" json:"targetType" query:"targetType"`
@@ -345,66 +345,66 @@ type KuboardSystemConfigSpec struct {
 	Inject        bool            `thrift:"inject,5" form:"inject" json:"inject" query:"inject"`
 }
 
-func NewKuboardSystemConfigSpec() *KuboardSystemConfigSpec {
-	return &KuboardSystemConfigSpec{}
+func NewKubuddySystemConfigSpec() *KubuddySystemConfigSpec {
+	return &KubuddySystemConfigSpec{}
 }
 
-func (p *KuboardSystemConfigSpec) InitDefault() {
+func (p *KubuddySystemConfigSpec) InitDefault() {
 }
 
-func (p *KuboardSystemConfigSpec) GetData() (v string) {
+func (p *KubuddySystemConfigSpec) GetData() (v string) {
 	return string(p.Data)
 }
 
-func (p *KuboardSystemConfigSpec) GetTargetService() (v string) {
+func (p *KubuddySystemConfigSpec) GetTargetService() (v string) {
 	return p.TargetService
 }
 
-func (p *KuboardSystemConfigSpec) GetTargetType() (v string) {
+func (p *KubuddySystemConfigSpec) GetTargetType() (v string) {
 	return p.TargetType
 }
 
-func (p *KuboardSystemConfigSpec) GetIsInject() (v bool) {
+func (p *KubuddySystemConfigSpec) GetIsInject() (v bool) {
 	return p.IsInject
 }
 
-func (p *KuboardSystemConfigSpec) GetInject() (v bool) {
+func (p *KubuddySystemConfigSpec) GetInject() (v bool) {
 	return p.Inject
 }
 
-func (p *KuboardSystemConfigSpec) String() string {
+func (p *KubuddySystemConfigSpec) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardSystemConfigSpec(%+v)", *p)
+	return fmt.Sprintf("KubuddySystemConfigSpec(%+v)", *p)
 }
 
 // cn.kuboard.systemconfig.model.KuboardSystemConfigStatus
-type KuboardSystemConfigStatus struct {
+type KubuddySystemConfigStatus struct {
 	Status  string                     `thrift:"status,1" form:"status" json:"status" query:"status"`
-	History []*KuboardSystemConfigSpec `thrift:"history,2,default,list<KuboardSystemConfigSpec>" form:"history" json:"history" query:"history"`
+	History []*KubuddySystemConfigSpec `thrift:"history,2,default,list<KubuddySystemConfigSpec>" form:"history" json:"history" query:"history"`
 }
 
-func NewKuboardSystemConfigStatus() *KuboardSystemConfigStatus {
-	return &KuboardSystemConfigStatus{}
+func NewKubuddySystemConfigStatus() *KubuddySystemConfigStatus {
+	return &KubuddySystemConfigStatus{}
 }
 
-func (p *KuboardSystemConfigStatus) InitDefault() {
+func (p *KubuddySystemConfigStatus) InitDefault() {
 }
 
-func (p *KuboardSystemConfigStatus) GetStatus() (v string) {
+func (p *KubuddySystemConfigStatus) GetStatus() (v string) {
 	return p.Status
 }
 
-func (p *KuboardSystemConfigStatus) GetHistory() (v []*KuboardSystemConfigSpec) {
+func (p *KubuddySystemConfigStatus) GetHistory() (v []*KubuddySystemConfigSpec) {
 	return p.History
 }
 
-func (p *KuboardSystemConfigStatus) String() string {
+func (p *KubuddySystemConfigStatus) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardSystemConfigStatus(%+v)", *p)
+	return fmt.Sprintf("KubuddySystemConfigStatus(%+v)", *p)
 }
 
 // cn/kuboard/systemconfig/K8sResourceController.java :: K8sResourceController.getDisableable
@@ -510,9 +510,9 @@ func (p *SystemConfigControllerGetSystemConfigsByIdReq) String() string {
 // cn/kuboard/systemconfig/SystemConfigController.java :: SystemConfigController.updateSystemConfigById
 type SystemConfigControllerUpdateSystemConfigByIdReq struct {
 	UID        string                     `thrift:"uid,1" json:"uid" path:"uid"`
-	Spec       *KuboardSystemConfigSpec   `thrift:"spec,2" form:"spec" json:"spec"`
-	Status     *KuboardSystemConfigStatus `thrift:"status,3" form:"status" json:"status"`
-	Metadata   *model.KuboardMetadata     `thrift:"metadata,4" form:"metadata" json:"metadata"`
+	Spec       *KubuddySystemConfigSpec   `thrift:"spec,2" form:"spec" json:"spec"`
+	Status     *KubuddySystemConfigStatus `thrift:"status,3" form:"status" json:"status"`
+	Metadata   *model.KubuddyMetadata     `thrift:"metadata,4" form:"metadata" json:"metadata"`
 	ApiVersion string                     `thrift:"apiVersion,5" form:"apiVersion" json:"apiVersion"`
 	Kind       string                     `thrift:"kind,6" form:"kind" json:"kind"`
 }
@@ -528,27 +528,27 @@ func (p *SystemConfigControllerUpdateSystemConfigByIdReq) GetUID() (v string) {
 	return p.UID
 }
 
-var SystemConfigControllerUpdateSystemConfigByIdReq_Spec_DEFAULT *KuboardSystemConfigSpec
+var SystemConfigControllerUpdateSystemConfigByIdReq_Spec_DEFAULT *KubuddySystemConfigSpec
 
-func (p *SystemConfigControllerUpdateSystemConfigByIdReq) GetSpec() (v *KuboardSystemConfigSpec) {
+func (p *SystemConfigControllerUpdateSystemConfigByIdReq) GetSpec() (v *KubuddySystemConfigSpec) {
 	if !p.IsSetSpec() {
 		return SystemConfigControllerUpdateSystemConfigByIdReq_Spec_DEFAULT
 	}
 	return p.Spec
 }
 
-var SystemConfigControllerUpdateSystemConfigByIdReq_Status_DEFAULT *KuboardSystemConfigStatus
+var SystemConfigControllerUpdateSystemConfigByIdReq_Status_DEFAULT *KubuddySystemConfigStatus
 
-func (p *SystemConfigControllerUpdateSystemConfigByIdReq) GetStatus() (v *KuboardSystemConfigStatus) {
+func (p *SystemConfigControllerUpdateSystemConfigByIdReq) GetStatus() (v *KubuddySystemConfigStatus) {
 	if !p.IsSetStatus() {
 		return SystemConfigControllerUpdateSystemConfigByIdReq_Status_DEFAULT
 	}
 	return p.Status
 }
 
-var SystemConfigControllerUpdateSystemConfigByIdReq_Metadata_DEFAULT *model.KuboardMetadata
+var SystemConfigControllerUpdateSystemConfigByIdReq_Metadata_DEFAULT *model.KubuddyMetadata
 
-func (p *SystemConfigControllerUpdateSystemConfigByIdReq) GetMetadata() (v *model.KuboardMetadata) {
+func (p *SystemConfigControllerUpdateSystemConfigByIdReq) GetMetadata() (v *model.KubuddyMetadata) {
 	if !p.IsSetMetadata() {
 		return SystemConfigControllerUpdateSystemConfigByIdReq_Metadata_DEFAULT
 	}
@@ -591,9 +591,9 @@ type K8sResourceController interface {
 }
 
 type SystemConfigController interface {
-	SystemConfigControllerListSystemConfigs(ctx context.Context, req *SystemConfigControllerListSystemConfigsReq) (r []*KuboardSystemConfig, err error)
+	SystemConfigControllerListSystemConfigs(ctx context.Context, req *SystemConfigControllerListSystemConfigsReq) (r []*KubuddySystemConfig, err error)
 
-	SystemConfigControllerGetSystemConfigsById(ctx context.Context, req *SystemConfigControllerGetSystemConfigsByIdReq) (r *KuboardSystemConfig, err error)
+	SystemConfigControllerGetSystemConfigsById(ctx context.Context, req *SystemConfigControllerGetSystemConfigsByIdReq) (r *KubuddySystemConfig, err error)
 
 	SystemConfigControllerUpdateSystemConfigById(ctx context.Context, req *SystemConfigControllerUpdateSystemConfigByIdReq) (r string, err error)
 }

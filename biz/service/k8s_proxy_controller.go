@@ -49,22 +49,22 @@ import (
 )
 
 func init() {
-	Register("KuboardProxyController.proxyDiscover", func(ctx context.Context, c *app.RequestContext, req any) {
+	Register("KubuddyProxyController.proxyDiscover", func(ctx context.Context, c *app.RequestContext, req any) {
 		Current().proxyDiscover(ctx, c, req)
 	})
-	Register("KuboardProxyController.get", func(ctx context.Context, c *app.RequestContext, req any) {
+	Register("KubuddyProxyController.get", func(ctx context.Context, c *app.RequestContext, req any) {
 		Current().kubuddyProxy(ctx, c, req, http.MethodGet)
 	})
-	Register("KuboardProxyController.post", func(ctx context.Context, c *app.RequestContext, req any) {
+	Register("KubuddyProxyController.post", func(ctx context.Context, c *app.RequestContext, req any) {
 		Current().kubuddyProxy(ctx, c, req, http.MethodPost)
 	})
-	Register("KuboardProxyController.patch", func(ctx context.Context, c *app.RequestContext, req any) {
+	Register("KubuddyProxyController.patch", func(ctx context.Context, c *app.RequestContext, req any) {
 		Current().kubuddyProxy(ctx, c, req, http.MethodPatch)
 	})
-	Register("KuboardProxyController.delete", func(ctx context.Context, c *app.RequestContext, req any) {
+	Register("KubuddyProxyController.delete", func(ctx context.Context, c *app.RequestContext, req any) {
 		Current().kubuddyProxy(ctx, c, req, http.MethodDelete)
 	})
-	Register("KuboardProxyController.put", func(ctx context.Context, c *app.RequestContext, req any) {
+	Register("KubuddyProxyController.put", func(ctx context.Context, c *app.RequestContext, req any) {
 		Current().kubuddyProxy(ctx, c, req, http.MethodPut)
 	})
 }
@@ -165,7 +165,7 @@ func proxyVerbForMethod(method string) authz.Verb {
 //  3. 读对象（services/pods），从 annotations 里取代理头名 / TTL / disable-rebase
 //  4. 用 authTimeSalt 做 HMAC-SHA256 签名，Base64 后返回
 func (s *Services) proxyDiscover(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*k8s.KuboardProxyControllerProxyDiscoverReq)
+	r, ok := req.(*k8s.KubuddyProxyControllerProxyDiscoverReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -326,15 +326,15 @@ type kubuddyProxyReq struct {
 func kubuddyProxyExtract(req any) (kubuddyProxyReq, bool) {
 	var out kubuddyProxyReq
 	switch r := req.(type) {
-	case *k8s.KuboardProxyControllerGetReq:
+	case *k8s.KubuddyProxyControllerGetReq:
 		out = kubuddyProxyReq{r.ClusterIdOrName, r.Namespace, r.Resource, r.ProtocolNamePort, r.Path}
-	case *k8s.KuboardProxyControllerPostReq:
+	case *k8s.KubuddyProxyControllerPostReq:
 		out = kubuddyProxyReq{r.ClusterIdOrName, r.Namespace, r.Resource, r.ProtocolNamePort, r.Path}
-	case *k8s.KuboardProxyControllerPatchReq:
+	case *k8s.KubuddyProxyControllerPatchReq:
 		out = kubuddyProxyReq{r.ClusterIdOrName, r.Namespace, r.Resource, r.ProtocolNamePort, r.Path}
-	case *k8s.KuboardProxyControllerDeleteReq:
+	case *k8s.KubuddyProxyControllerDeleteReq:
 		out = kubuddyProxyReq{r.ClusterIdOrName, r.Namespace, r.Resource, r.ProtocolNamePort, r.Path}
-	case *k8s.KuboardProxyControllerPutReq:
+	case *k8s.KubuddyProxyControllerPutReq:
 		out = kubuddyProxyReq{r.ClusterIdOrName, r.Namespace, r.Resource, r.ProtocolNamePort, r.Path}
 	default:
 		return out, false

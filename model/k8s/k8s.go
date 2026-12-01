@@ -147,7 +147,7 @@ func (p *UpdateImageTagRequest) String() string {
 }
 
 // cn.kuboard.k8s.proxy.KuboardProxyDiscoveryResult
-type KuboardProxyDiscoveryResult struct {
+type KubuddyProxyDiscoveryResult struct {
 	Service       string `thrift:"service,1" form:"service" json:"service" query:"service"`
 	Sign          string `thrift:"sign,2" form:"sign" json:"sign" query:"sign"`
 	CookieTTL     string `thrift:"cookieTTL,3" form:"cookieTTL" json:"cookieTTL" query:"cookieTTL"`
@@ -158,50 +158,50 @@ type KuboardProxyDiscoveryResult struct {
 	ClusterName   string `thrift:"clusterName,8" form:"clusterName" json:"clusterName" query:"clusterName"`
 }
 
-func NewKuboardProxyDiscoveryResult() *KuboardProxyDiscoveryResult {
-	return &KuboardProxyDiscoveryResult{}
+func NewKubuddyProxyDiscoveryResult() *KubuddyProxyDiscoveryResult {
+	return &KubuddyProxyDiscoveryResult{}
 }
 
-func (p *KuboardProxyDiscoveryResult) InitDefault() {
+func (p *KubuddyProxyDiscoveryResult) InitDefault() {
 }
 
-func (p *KuboardProxyDiscoveryResult) GetService() (v string) {
+func (p *KubuddyProxyDiscoveryResult) GetService() (v string) {
 	return p.Service
 }
 
-func (p *KuboardProxyDiscoveryResult) GetSign() (v string) {
+func (p *KubuddyProxyDiscoveryResult) GetSign() (v string) {
 	return p.Sign
 }
 
-func (p *KuboardProxyDiscoveryResult) GetCookieTTL() (v string) {
+func (p *KubuddyProxyDiscoveryResult) GetCookieTTL() (v string) {
 	return p.CookieTTL
 }
 
-func (p *KuboardProxyDiscoveryResult) GetClusterIP() (v string) {
+func (p *KubuddyProxyDiscoveryResult) GetClusterIP() (v string) {
 	return p.ClusterIP
 }
 
-func (p *KuboardProxyDiscoveryResult) GetUserHeader() (v string) {
+func (p *KubuddyProxyDiscoveryResult) GetUserHeader() (v string) {
 	return p.UserHeader
 }
 
-func (p *KuboardProxyDiscoveryResult) GetGroupsHeader() (v string) {
+func (p *KubuddyProxyDiscoveryResult) GetGroupsHeader() (v string) {
 	return p.GroupsHeader
 }
 
-func (p *KuboardProxyDiscoveryResult) GetDisableRebase() (v string) {
+func (p *KubuddyProxyDiscoveryResult) GetDisableRebase() (v string) {
 	return p.DisableRebase
 }
 
-func (p *KuboardProxyDiscoveryResult) GetClusterName() (v string) {
+func (p *KubuddyProxyDiscoveryResult) GetClusterName() (v string) {
 	return p.ClusterName
 }
 
-func (p *KuboardProxyDiscoveryResult) String() string {
+func (p *KubuddyProxyDiscoveryResult) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardProxyDiscoveryResult(%+v)", *p)
+	return fmt.Sprintf("KubuddyProxyDiscoveryResult(%+v)", *p)
 }
 
 // cn.kuboard.k8s.shell.model.DebugContainerRequest
@@ -537,7 +537,7 @@ func (p *KubeApiControllerPatchReq) String() string {
 }
 
 // cn/kuboard/k8s/proxy/KuboardProxyController.java :: KuboardProxyController.proxyDiscover
-type KuboardProxyControllerProxyDiscoverReq struct {
+type KubuddyProxyControllerProxyDiscoverReq struct {
 	ClusterId string `thrift:"clusterId,1" json:"clusterId" path:"clusterId"`
 	Namespace string `thrift:"namespace,2" json:"namespace" path:"namespace"`
 	Resource  string `thrift:"resource,3" json:"resource" path:"resource"`
@@ -545,42 +545,42 @@ type KuboardProxyControllerProxyDiscoverReq struct {
 	Port      string `thrift:"port,5" json:"port" path:"port"`
 }
 
-func NewKuboardProxyControllerProxyDiscoverReq() *KuboardProxyControllerProxyDiscoverReq {
-	return &KuboardProxyControllerProxyDiscoverReq{}
+func NewKubuddyProxyControllerProxyDiscoverReq() *KubuddyProxyControllerProxyDiscoverReq {
+	return &KubuddyProxyControllerProxyDiscoverReq{}
 }
 
-func (p *KuboardProxyControllerProxyDiscoverReq) InitDefault() {
+func (p *KubuddyProxyControllerProxyDiscoverReq) InitDefault() {
 }
 
-func (p *KuboardProxyControllerProxyDiscoverReq) GetClusterId() (v string) {
+func (p *KubuddyProxyControllerProxyDiscoverReq) GetClusterId() (v string) {
 	return p.ClusterId
 }
 
-func (p *KuboardProxyControllerProxyDiscoverReq) GetNamespace() (v string) {
+func (p *KubuddyProxyControllerProxyDiscoverReq) GetNamespace() (v string) {
 	return p.Namespace
 }
 
-func (p *KuboardProxyControllerProxyDiscoverReq) GetResource() (v string) {
+func (p *KubuddyProxyControllerProxyDiscoverReq) GetResource() (v string) {
 	return p.Resource
 }
 
-func (p *KuboardProxyControllerProxyDiscoverReq) GetName() (v string) {
+func (p *KubuddyProxyControllerProxyDiscoverReq) GetName() (v string) {
 	return p.Name
 }
 
-func (p *KuboardProxyControllerProxyDiscoverReq) GetPort() (v string) {
+func (p *KubuddyProxyControllerProxyDiscoverReq) GetPort() (v string) {
 	return p.Port
 }
 
-func (p *KuboardProxyControllerProxyDiscoverReq) String() string {
+func (p *KubuddyProxyControllerProxyDiscoverReq) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardProxyControllerProxyDiscoverReq(%+v)", *p)
+	return fmt.Sprintf("KubuddyProxyControllerProxyDiscoverReq(%+v)", *p)
 }
 
 // cn/kuboard/k8s/proxy/KuboardProxyController.java :: KuboardProxyController.get
-type KuboardProxyControllerGetReq struct {
+type KubuddyProxyControllerGetReq struct {
 	ProtocolNamePort string `thrift:"protocol_name_port,1" json:"protocol_name_port" path:"protocol_name_port"`
 	ClusterIdOrName  string `thrift:"clusterIdOrName,2" json:"clusterIdOrName" path:"clusterIdOrName"`
 	Namespace        string `thrift:"namespace,3" json:"namespace" path:"namespace"`
@@ -589,46 +589,46 @@ type KuboardProxyControllerGetReq struct {
 	Body             []byte `thrift:"body,6" form:"body" json:"body"`
 }
 
-func NewKuboardProxyControllerGetReq() *KuboardProxyControllerGetReq {
-	return &KuboardProxyControllerGetReq{}
+func NewKubuddyProxyControllerGetReq() *KubuddyProxyControllerGetReq {
+	return &KubuddyProxyControllerGetReq{}
 }
 
-func (p *KuboardProxyControllerGetReq) InitDefault() {
+func (p *KubuddyProxyControllerGetReq) InitDefault() {
 }
 
-func (p *KuboardProxyControllerGetReq) GetProtocolNamePort() (v string) {
+func (p *KubuddyProxyControllerGetReq) GetProtocolNamePort() (v string) {
 	return p.ProtocolNamePort
 }
 
-func (p *KuboardProxyControllerGetReq) GetClusterIdOrName() (v string) {
+func (p *KubuddyProxyControllerGetReq) GetClusterIdOrName() (v string) {
 	return p.ClusterIdOrName
 }
 
-func (p *KuboardProxyControllerGetReq) GetNamespace() (v string) {
+func (p *KubuddyProxyControllerGetReq) GetNamespace() (v string) {
 	return p.Namespace
 }
 
-func (p *KuboardProxyControllerGetReq) GetResource() (v string) {
+func (p *KubuddyProxyControllerGetReq) GetResource() (v string) {
 	return p.Resource
 }
 
-func (p *KuboardProxyControllerGetReq) GetPath() (v string) {
+func (p *KubuddyProxyControllerGetReq) GetPath() (v string) {
 	return p.Path
 }
 
-func (p *KuboardProxyControllerGetReq) GetBody() (v []byte) {
+func (p *KubuddyProxyControllerGetReq) GetBody() (v []byte) {
 	return p.Body
 }
 
-func (p *KuboardProxyControllerGetReq) String() string {
+func (p *KubuddyProxyControllerGetReq) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardProxyControllerGetReq(%+v)", *p)
+	return fmt.Sprintf("KubuddyProxyControllerGetReq(%+v)", *p)
 }
 
 // cn/kuboard/k8s/proxy/KuboardProxyController.java :: KuboardProxyController.post
-type KuboardProxyControllerPostReq struct {
+type KubuddyProxyControllerPostReq struct {
 	ProtocolNamePort string `thrift:"protocol_name_port,1" json:"protocol_name_port" path:"protocol_name_port"`
 	ClusterIdOrName  string `thrift:"clusterIdOrName,2" json:"clusterIdOrName" path:"clusterIdOrName"`
 	Namespace        string `thrift:"namespace,3" json:"namespace" path:"namespace"`
@@ -637,46 +637,46 @@ type KuboardProxyControllerPostReq struct {
 	Body             []byte `thrift:"body,6" form:"body" json:"body"`
 }
 
-func NewKuboardProxyControllerPostReq() *KuboardProxyControllerPostReq {
-	return &KuboardProxyControllerPostReq{}
+func NewKubuddyProxyControllerPostReq() *KubuddyProxyControllerPostReq {
+	return &KubuddyProxyControllerPostReq{}
 }
 
-func (p *KuboardProxyControllerPostReq) InitDefault() {
+func (p *KubuddyProxyControllerPostReq) InitDefault() {
 }
 
-func (p *KuboardProxyControllerPostReq) GetProtocolNamePort() (v string) {
+func (p *KubuddyProxyControllerPostReq) GetProtocolNamePort() (v string) {
 	return p.ProtocolNamePort
 }
 
-func (p *KuboardProxyControllerPostReq) GetClusterIdOrName() (v string) {
+func (p *KubuddyProxyControllerPostReq) GetClusterIdOrName() (v string) {
 	return p.ClusterIdOrName
 }
 
-func (p *KuboardProxyControllerPostReq) GetNamespace() (v string) {
+func (p *KubuddyProxyControllerPostReq) GetNamespace() (v string) {
 	return p.Namespace
 }
 
-func (p *KuboardProxyControllerPostReq) GetResource() (v string) {
+func (p *KubuddyProxyControllerPostReq) GetResource() (v string) {
 	return p.Resource
 }
 
-func (p *KuboardProxyControllerPostReq) GetPath() (v string) {
+func (p *KubuddyProxyControllerPostReq) GetPath() (v string) {
 	return p.Path
 }
 
-func (p *KuboardProxyControllerPostReq) GetBody() (v []byte) {
+func (p *KubuddyProxyControllerPostReq) GetBody() (v []byte) {
 	return p.Body
 }
 
-func (p *KuboardProxyControllerPostReq) String() string {
+func (p *KubuddyProxyControllerPostReq) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardProxyControllerPostReq(%+v)", *p)
+	return fmt.Sprintf("KubuddyProxyControllerPostReq(%+v)", *p)
 }
 
 // cn/kuboard/k8s/proxy/KuboardProxyController.java :: KuboardProxyController.patch
-type KuboardProxyControllerPatchReq struct {
+type KubuddyProxyControllerPatchReq struct {
 	ProtocolNamePort string `thrift:"protocol_name_port,1" json:"protocol_name_port" path:"protocol_name_port"`
 	ClusterIdOrName  string `thrift:"clusterIdOrName,2" json:"clusterIdOrName" path:"clusterIdOrName"`
 	Namespace        string `thrift:"namespace,3" json:"namespace" path:"namespace"`
@@ -685,46 +685,46 @@ type KuboardProxyControllerPatchReq struct {
 	Body             []byte `thrift:"body,6" form:"body" json:"body"`
 }
 
-func NewKuboardProxyControllerPatchReq() *KuboardProxyControllerPatchReq {
-	return &KuboardProxyControllerPatchReq{}
+func NewKubuddyProxyControllerPatchReq() *KubuddyProxyControllerPatchReq {
+	return &KubuddyProxyControllerPatchReq{}
 }
 
-func (p *KuboardProxyControllerPatchReq) InitDefault() {
+func (p *KubuddyProxyControllerPatchReq) InitDefault() {
 }
 
-func (p *KuboardProxyControllerPatchReq) GetProtocolNamePort() (v string) {
+func (p *KubuddyProxyControllerPatchReq) GetProtocolNamePort() (v string) {
 	return p.ProtocolNamePort
 }
 
-func (p *KuboardProxyControllerPatchReq) GetClusterIdOrName() (v string) {
+func (p *KubuddyProxyControllerPatchReq) GetClusterIdOrName() (v string) {
 	return p.ClusterIdOrName
 }
 
-func (p *KuboardProxyControllerPatchReq) GetNamespace() (v string) {
+func (p *KubuddyProxyControllerPatchReq) GetNamespace() (v string) {
 	return p.Namespace
 }
 
-func (p *KuboardProxyControllerPatchReq) GetResource() (v string) {
+func (p *KubuddyProxyControllerPatchReq) GetResource() (v string) {
 	return p.Resource
 }
 
-func (p *KuboardProxyControllerPatchReq) GetPath() (v string) {
+func (p *KubuddyProxyControllerPatchReq) GetPath() (v string) {
 	return p.Path
 }
 
-func (p *KuboardProxyControllerPatchReq) GetBody() (v []byte) {
+func (p *KubuddyProxyControllerPatchReq) GetBody() (v []byte) {
 	return p.Body
 }
 
-func (p *KuboardProxyControllerPatchReq) String() string {
+func (p *KubuddyProxyControllerPatchReq) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardProxyControllerPatchReq(%+v)", *p)
+	return fmt.Sprintf("KubuddyProxyControllerPatchReq(%+v)", *p)
 }
 
 // cn/kuboard/k8s/proxy/KuboardProxyController.java :: KuboardProxyController.delete
-type KuboardProxyControllerDeleteReq struct {
+type KubuddyProxyControllerDeleteReq struct {
 	ProtocolNamePort string `thrift:"protocol_name_port,1" json:"protocol_name_port" path:"protocol_name_port"`
 	ClusterIdOrName  string `thrift:"clusterIdOrName,2" json:"clusterIdOrName" path:"clusterIdOrName"`
 	Namespace        string `thrift:"namespace,3" json:"namespace" path:"namespace"`
@@ -733,46 +733,46 @@ type KuboardProxyControllerDeleteReq struct {
 	Body             []byte `thrift:"body,6" form:"body" json:"body"`
 }
 
-func NewKuboardProxyControllerDeleteReq() *KuboardProxyControllerDeleteReq {
-	return &KuboardProxyControllerDeleteReq{}
+func NewKubuddyProxyControllerDeleteReq() *KubuddyProxyControllerDeleteReq {
+	return &KubuddyProxyControllerDeleteReq{}
 }
 
-func (p *KuboardProxyControllerDeleteReq) InitDefault() {
+func (p *KubuddyProxyControllerDeleteReq) InitDefault() {
 }
 
-func (p *KuboardProxyControllerDeleteReq) GetProtocolNamePort() (v string) {
+func (p *KubuddyProxyControllerDeleteReq) GetProtocolNamePort() (v string) {
 	return p.ProtocolNamePort
 }
 
-func (p *KuboardProxyControllerDeleteReq) GetClusterIdOrName() (v string) {
+func (p *KubuddyProxyControllerDeleteReq) GetClusterIdOrName() (v string) {
 	return p.ClusterIdOrName
 }
 
-func (p *KuboardProxyControllerDeleteReq) GetNamespace() (v string) {
+func (p *KubuddyProxyControllerDeleteReq) GetNamespace() (v string) {
 	return p.Namespace
 }
 
-func (p *KuboardProxyControllerDeleteReq) GetResource() (v string) {
+func (p *KubuddyProxyControllerDeleteReq) GetResource() (v string) {
 	return p.Resource
 }
 
-func (p *KuboardProxyControllerDeleteReq) GetPath() (v string) {
+func (p *KubuddyProxyControllerDeleteReq) GetPath() (v string) {
 	return p.Path
 }
 
-func (p *KuboardProxyControllerDeleteReq) GetBody() (v []byte) {
+func (p *KubuddyProxyControllerDeleteReq) GetBody() (v []byte) {
 	return p.Body
 }
 
-func (p *KuboardProxyControllerDeleteReq) String() string {
+func (p *KubuddyProxyControllerDeleteReq) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardProxyControllerDeleteReq(%+v)", *p)
+	return fmt.Sprintf("KubuddyProxyControllerDeleteReq(%+v)", *p)
 }
 
 // cn/kuboard/k8s/proxy/KuboardProxyController.java :: KuboardProxyController.put
-type KuboardProxyControllerPutReq struct {
+type KubuddyProxyControllerPutReq struct {
 	ProtocolNamePort string `thrift:"protocol_name_port,1" json:"protocol_name_port" path:"protocol_name_port"`
 	ClusterIdOrName  string `thrift:"clusterIdOrName,2" json:"clusterIdOrName" path:"clusterIdOrName"`
 	Namespace        string `thrift:"namespace,3" json:"namespace" path:"namespace"`
@@ -781,42 +781,42 @@ type KuboardProxyControllerPutReq struct {
 	Body             []byte `thrift:"body,6" form:"body" json:"body"`
 }
 
-func NewKuboardProxyControllerPutReq() *KuboardProxyControllerPutReq {
-	return &KuboardProxyControllerPutReq{}
+func NewKubuddyProxyControllerPutReq() *KubuddyProxyControllerPutReq {
+	return &KubuddyProxyControllerPutReq{}
 }
 
-func (p *KuboardProxyControllerPutReq) InitDefault() {
+func (p *KubuddyProxyControllerPutReq) InitDefault() {
 }
 
-func (p *KuboardProxyControllerPutReq) GetProtocolNamePort() (v string) {
+func (p *KubuddyProxyControllerPutReq) GetProtocolNamePort() (v string) {
 	return p.ProtocolNamePort
 }
 
-func (p *KuboardProxyControllerPutReq) GetClusterIdOrName() (v string) {
+func (p *KubuddyProxyControllerPutReq) GetClusterIdOrName() (v string) {
 	return p.ClusterIdOrName
 }
 
-func (p *KuboardProxyControllerPutReq) GetNamespace() (v string) {
+func (p *KubuddyProxyControllerPutReq) GetNamespace() (v string) {
 	return p.Namespace
 }
 
-func (p *KuboardProxyControllerPutReq) GetResource() (v string) {
+func (p *KubuddyProxyControllerPutReq) GetResource() (v string) {
 	return p.Resource
 }
 
-func (p *KuboardProxyControllerPutReq) GetPath() (v string) {
+func (p *KubuddyProxyControllerPutReq) GetPath() (v string) {
 	return p.Path
 }
 
-func (p *KuboardProxyControllerPutReq) GetBody() (v []byte) {
+func (p *KubuddyProxyControllerPutReq) GetBody() (v []byte) {
 	return p.Body
 }
 
-func (p *KuboardProxyControllerPutReq) String() string {
+func (p *KubuddyProxyControllerPutReq) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardProxyControllerPutReq(%+v)", *p)
+	return fmt.Sprintf("KubuddyProxyControllerPutReq(%+v)", *p)
 }
 
 // cn/kuboard/k8s/api/v1/node/NodeInfoController.java :: NodeInfoController.listNodes
@@ -1073,18 +1073,18 @@ type KubeApiController interface {
 	KubeApiControllerPatch(ctx context.Context, req *KubeApiControllerPatchReq) (r []byte, err error)
 }
 
-type KuboardProxyController interface {
-	KuboardProxyControllerProxyDiscover(ctx context.Context, req *KuboardProxyControllerProxyDiscoverReq) (r *KuboardProxyDiscoveryResult, err error)
+type KubuddyProxyController interface {
+	KubuddyProxyControllerProxyDiscover(ctx context.Context, req *KubuddyProxyControllerProxyDiscoverReq) (r *KubuddyProxyDiscoveryResult, err error)
 
-	KuboardProxyControllerGet(ctx context.Context, req *KuboardProxyControllerGetReq) (r string, err error)
+	KubuddyProxyControllerGet(ctx context.Context, req *KubuddyProxyControllerGetReq) (r string, err error)
 
-	KuboardProxyControllerPost(ctx context.Context, req *KuboardProxyControllerPostReq) (r string, err error)
+	KubuddyProxyControllerPost(ctx context.Context, req *KubuddyProxyControllerPostReq) (r string, err error)
 
-	KuboardProxyControllerPatch(ctx context.Context, req *KuboardProxyControllerPatchReq) (r string, err error)
+	KubuddyProxyControllerPatch(ctx context.Context, req *KubuddyProxyControllerPatchReq) (r string, err error)
 
-	KuboardProxyControllerDelete(ctx context.Context, req *KuboardProxyControllerDeleteReq) (r string, err error)
+	KubuddyProxyControllerDelete(ctx context.Context, req *KubuddyProxyControllerDeleteReq) (r string, err error)
 
-	KuboardProxyControllerPut(ctx context.Context, req *KuboardProxyControllerPutReq) (r string, err error)
+	KubuddyProxyControllerPut(ctx context.Context, req *KubuddyProxyControllerPutReq) (r string, err error)
 }
 
 type NodeInfoController interface {

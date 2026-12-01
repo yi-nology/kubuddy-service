@@ -279,7 +279,7 @@ func TestProxyDiscoverUpstreamErrorRender(t *testing.T) {
 			s := &Services{DB: d, Cfg: &config.Config{}}
 			ctx := auth.WithUser(context.Background(), &auth.User{ID: "u1", Username: "u1"})
 			c := newFixCtx(http.MethodGet, path)
-			s.proxyDiscover(ctx, c, &k8s.KuboardProxyControllerProxyDiscoverReq{
+			s.proxyDiscover(ctx, c, &k8s.KubuddyProxyControllerProxyDiscoverReq{
 				ClusterId: "c1", Namespace: "ns", Resource: "services", Name: "s1", Port: "80",
 			})
 

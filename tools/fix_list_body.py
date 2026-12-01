@@ -23,10 +23,10 @@ HANDLER_DIR = ROOT / "biz" / "handler"
 TARGETS = {
     "GroupRoleControllerCreateGroupRole": (
         "model.GroupRoleControllerCreateGroupRoleReq",
-        "GroupRoleController.createGroupRole", "KuboardGroupRoleCreate"),
+        "GroupRoleController.createGroupRole", "KubuddyGroupRoleCreate"),
     "UserGroupControllerCreateUserGroup": (
         "model.UserGroupControllerCreateUserGroupReq",
-        "UserGroupController.createUserGroup", "KuboardUserGroupCreate"),
+        "UserGroupController.createUserGroup", "KubuddyUserGroupCreate"),
 }
 
 BODY_TMPL = """\t// 原版 @RequestBody List<{dto}> ⇒ body 是**顶层 JSON 数组**。

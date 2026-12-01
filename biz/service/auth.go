@@ -2705,7 +2705,7 @@ func (s *Services) deleteRoleByUid(ctx context.Context, c *app.RequestContext, r
 //  1. 丢掉 verbs 为空/为 null 的规则
 //  2. 存在 apiGroup=* 且 resource=* 的规则 ⇒ 其它 apiGroup 的相同 verb 被移除
 //  3. 存在 apiGroup≠* 且 resource=* 的规则 ⇒ 同 apiGroup 的其它规则中相同 verb 被移除
-func authBuildRoleRules(rules []*auth.KuboardRoleSpecRule) string {
+func authBuildRoleRules(rules []*auth.KubuddyRoleSpecRule) string {
 	type rule struct {
 		apiGroup string
 		resource string

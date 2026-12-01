@@ -13,7 +13,7 @@ import (
 type AuditEvent struct {
 	Spec       *AuditEventSpec        `thrift:"spec,1" form:"spec" json:"spec" query:"spec"`
 	Status     *AuditEventStatus      `thrift:"status,2" form:"status" json:"status" query:"status"`
-	Metadata   *model.KuboardMetadata `thrift:"metadata,3" form:"metadata" json:"metadata" query:"metadata"`
+	Metadata   *model.KubuddyMetadata `thrift:"metadata,3" form:"metadata" json:"metadata" query:"metadata"`
 	ApiVersion string                 `thrift:"apiVersion,4" form:"apiVersion" json:"apiVersion" query:"apiVersion"`
 	Kind       string                 `thrift:"kind,5" form:"kind" json:"kind" query:"kind"`
 }
@@ -43,9 +43,9 @@ func (p *AuditEvent) GetStatus() (v *AuditEventStatus) {
 	return p.Status
 }
 
-var AuditEvent_Metadata_DEFAULT *model.KuboardMetadata
+var AuditEvent_Metadata_DEFAULT *model.KubuddyMetadata
 
-func (p *AuditEvent) GetMetadata() (v *model.KuboardMetadata) {
+func (p *AuditEvent) GetMetadata() (v *model.KubuddyMetadata) {
 	if !p.IsSetMetadata() {
 		return AuditEvent_Metadata_DEFAULT
 	}
@@ -432,41 +432,41 @@ func (p *AuditSessionSummary) String() string {
 }
 
 // KuboardPage<AuditSessionSummary> 具体化
-type KuboardPageAuditSessionSummary struct {
+type KubuddyPageAuditSessionSummary struct {
 	List     []*AuditSessionSummary `thrift:"list,1,default,list<AuditSessionSummary>" form:"list" json:"list" query:"list"`
 	PageNum  int64                  `thrift:"pageNum,2" form:"pageNum" json:"pageNum" query:"pageNum"`
 	PageSize int64                  `thrift:"pageSize,3" form:"pageSize" json:"pageSize" query:"pageSize"`
 	Total    int64                  `thrift:"total,4" form:"total" json:"total" query:"total"`
 }
 
-func NewKuboardPageAuditSessionSummary() *KuboardPageAuditSessionSummary {
-	return &KuboardPageAuditSessionSummary{}
+func NewKubuddyPageAuditSessionSummary() *KubuddyPageAuditSessionSummary {
+	return &KubuddyPageAuditSessionSummary{}
 }
 
-func (p *KuboardPageAuditSessionSummary) InitDefault() {
+func (p *KubuddyPageAuditSessionSummary) InitDefault() {
 }
 
-func (p *KuboardPageAuditSessionSummary) GetList() (v []*AuditSessionSummary) {
+func (p *KubuddyPageAuditSessionSummary) GetList() (v []*AuditSessionSummary) {
 	return p.List
 }
 
-func (p *KuboardPageAuditSessionSummary) GetPageNum() (v int64) {
+func (p *KubuddyPageAuditSessionSummary) GetPageNum() (v int64) {
 	return p.PageNum
 }
 
-func (p *KuboardPageAuditSessionSummary) GetPageSize() (v int64) {
+func (p *KubuddyPageAuditSessionSummary) GetPageSize() (v int64) {
 	return p.PageSize
 }
 
-func (p *KuboardPageAuditSessionSummary) GetTotal() (v int64) {
+func (p *KubuddyPageAuditSessionSummary) GetTotal() (v int64) {
 	return p.Total
 }
 
-func (p *KuboardPageAuditSessionSummary) String() string {
+func (p *KubuddyPageAuditSessionSummary) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardPageAuditSessionSummary(%+v)", *p)
+	return fmt.Sprintf("KubuddyPageAuditSessionSummary(%+v)", *p)
 }
 
 // cn/kuboard/audit/AuditEventController.java :: AuditEventController.listAuditEvent
@@ -818,5 +818,5 @@ type AuditEventController interface {
 
 	AuditEventControllerGetAuditEvent(ctx context.Context, req *AuditEventControllerGetAuditEventReq) (r *AuditEvent, err error)
 
-	AuditEventControllerListAuditSessionSummary(ctx context.Context, req *AuditEventControllerListAuditSessionSummaryReq) (r *KuboardPageAuditSessionSummary, err error)
+	AuditEventControllerListAuditSessionSummary(ctx context.Context, req *AuditEventControllerListAuditSessionSummaryReq) (r *KubuddyPageAuditSessionSummary, err error)
 }

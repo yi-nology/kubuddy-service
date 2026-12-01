@@ -420,7 +420,7 @@ func TestValidFixCreateRoleMetadataNilDefensive(t *testing.T) {
 	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/role")
 	fixJSONBody(c, `{"spec":{"description":"d","scopeType":"kuboard","rules":[]}}`)
 	s.createRole(context.Background(), c, &auth.RoleControllerCreateRoleReq{
-		Spec: &auth.KuboardRoleSpec{},
+		Spec: &auth.KubuddyRoleSpec{},
 	}) // Metadata = nil
 
 	want := "Validation failed for argument [0] in " + gnCreateRole + ": " +
@@ -439,7 +439,7 @@ func TestValidFixUpdateRoleSpecNilDefensive(t *testing.T) {
 		`"spec":{"description":"d","scopeType":"kuboard","rules":[]}}`)
 	s.updateRole(context.Background(), c, &auth.RoleControllerUpdateRoleReq{
 		UID:      "u1",
-		Metadata: &model.KuboardMetadata{UID: "u1", ResourceVersion: 1},
+		Metadata: &model.KubuddyMetadata{UID: "u1", ResourceVersion: 1},
 	}) // Spec = nil
 
 	want := "Validation failed for argument [1] in " + gnUpdateRole + ": " +

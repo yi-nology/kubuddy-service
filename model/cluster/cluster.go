@@ -522,41 +522,41 @@ func (p *KindToResourceNameItem) String() string {
 }
 
 // cn.kuboard.cluster.cache.model.KuboardSearchResult
-type KuboardSearchResult struct {
+type KubuddySearchResult struct {
 	SearchedTypes int32          `thrift:"searchedTypes,1" form:"searchedTypes" json:"searchedTypes" query:"searchedTypes"`
 	Truncated     bool           `thrift:"truncated,2" form:"truncated" json:"truncated" query:"truncated"`
 	TookMs        int64          `thrift:"tookMs,3" form:"tookMs" json:"tookMs" query:"tookMs"`
 	Groups        []*SearchGroup `thrift:"groups,4,default,list<SearchGroup>" form:"groups" json:"groups" query:"groups"`
 }
 
-func NewKuboardSearchResult() *KuboardSearchResult {
-	return &KuboardSearchResult{}
+func NewKubuddySearchResult() *KubuddySearchResult {
+	return &KubuddySearchResult{}
 }
 
-func (p *KuboardSearchResult) InitDefault() {
+func (p *KubuddySearchResult) InitDefault() {
 }
 
-func (p *KuboardSearchResult) GetSearchedTypes() (v int32) {
+func (p *KubuddySearchResult) GetSearchedTypes() (v int32) {
 	return p.SearchedTypes
 }
 
-func (p *KuboardSearchResult) GetTruncated() (v bool) {
+func (p *KubuddySearchResult) GetTruncated() (v bool) {
 	return p.Truncated
 }
 
-func (p *KuboardSearchResult) GetTookMs() (v int64) {
+func (p *KubuddySearchResult) GetTookMs() (v int64) {
 	return p.TookMs
 }
 
-func (p *KuboardSearchResult) GetGroups() (v []*SearchGroup) {
+func (p *KubuddySearchResult) GetGroups() (v []*SearchGroup) {
 	return p.Groups
 }
 
-func (p *KuboardSearchResult) String() string {
+func (p *KubuddySearchResult) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardSearchResult(%+v)", *p)
+	return fmt.Sprintf("KubuddySearchResult(%+v)", *p)
 }
 
 // cn.kuboard.cluster.cache.model.SearchGroup
@@ -917,77 +917,77 @@ func (p *PodCountOnNode) String() string {
 }
 
 // cn.kuboard.cluster.model.KuboardCluster
-type KuboardCluster struct {
-	Spec       *KuboardClusterSpec    `thrift:"spec,1" form:"spec" json:"spec" query:"spec"`
-	Status     *KuboardClusterStatus  `thrift:"status,2" form:"status" json:"status" query:"status"`
-	Metadata   *model.KuboardMetadata `thrift:"metadata,3" form:"metadata" json:"metadata" query:"metadata"`
+type KubuddyCluster struct {
+	Spec       *KubuddyClusterSpec    `thrift:"spec,1" form:"spec" json:"spec" query:"spec"`
+	Status     *KubuddyClusterStatus  `thrift:"status,2" form:"status" json:"status" query:"status"`
+	Metadata   *model.KubuddyMetadata `thrift:"metadata,3" form:"metadata" json:"metadata" query:"metadata"`
 	ApiVersion string                 `thrift:"apiVersion,4" form:"apiVersion" json:"apiVersion" query:"apiVersion"`
 	Kind       string                 `thrift:"kind,5" form:"kind" json:"kind" query:"kind"`
 }
 
-func NewKuboardCluster() *KuboardCluster {
-	return &KuboardCluster{}
+func NewKubuddyCluster() *KubuddyCluster {
+	return &KubuddyCluster{}
 }
 
-func (p *KuboardCluster) InitDefault() {
+func (p *KubuddyCluster) InitDefault() {
 }
 
-var KuboardCluster_Spec_DEFAULT *KuboardClusterSpec
+var KubuddyCluster_Spec_DEFAULT *KubuddyClusterSpec
 
-func (p *KuboardCluster) GetSpec() (v *KuboardClusterSpec) {
+func (p *KubuddyCluster) GetSpec() (v *KubuddyClusterSpec) {
 	if !p.IsSetSpec() {
-		return KuboardCluster_Spec_DEFAULT
+		return KubuddyCluster_Spec_DEFAULT
 	}
 	return p.Spec
 }
 
-var KuboardCluster_Status_DEFAULT *KuboardClusterStatus
+var KubuddyCluster_Status_DEFAULT *KubuddyClusterStatus
 
-func (p *KuboardCluster) GetStatus() (v *KuboardClusterStatus) {
+func (p *KubuddyCluster) GetStatus() (v *KubuddyClusterStatus) {
 	if !p.IsSetStatus() {
-		return KuboardCluster_Status_DEFAULT
+		return KubuddyCluster_Status_DEFAULT
 	}
 	return p.Status
 }
 
-var KuboardCluster_Metadata_DEFAULT *model.KuboardMetadata
+var KubuddyCluster_Metadata_DEFAULT *model.KubuddyMetadata
 
-func (p *KuboardCluster) GetMetadata() (v *model.KuboardMetadata) {
+func (p *KubuddyCluster) GetMetadata() (v *model.KubuddyMetadata) {
 	if !p.IsSetMetadata() {
-		return KuboardCluster_Metadata_DEFAULT
+		return KubuddyCluster_Metadata_DEFAULT
 	}
 	return p.Metadata
 }
 
-func (p *KuboardCluster) GetApiVersion() (v string) {
+func (p *KubuddyCluster) GetApiVersion() (v string) {
 	return p.ApiVersion
 }
 
-func (p *KuboardCluster) GetKind() (v string) {
+func (p *KubuddyCluster) GetKind() (v string) {
 	return p.Kind
 }
 
-func (p *KuboardCluster) IsSetSpec() bool {
+func (p *KubuddyCluster) IsSetSpec() bool {
 	return p.Spec != nil
 }
 
-func (p *KuboardCluster) IsSetStatus() bool {
+func (p *KubuddyCluster) IsSetStatus() bool {
 	return p.Status != nil
 }
 
-func (p *KuboardCluster) IsSetMetadata() bool {
+func (p *KubuddyCluster) IsSetMetadata() bool {
 	return p.Metadata != nil
 }
 
-func (p *KuboardCluster) String() string {
+func (p *KubuddyCluster) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardCluster(%+v)", *p)
+	return fmt.Sprintf("KubuddyCluster(%+v)", *p)
 }
 
 // cn.kuboard.cluster.model.KuboardClusterCacheK8sVersion
-type KuboardClusterCacheK8sVersion struct {
+type KubuddyClusterCacheK8sVersion struct {
 	Major        string `thrift:"major,1" form:"major" json:"major" query:"major"`
 	Minor        string `thrift:"minor,2" form:"minor" json:"minor" query:"minor"`
 	GitVersion   string `thrift:"gitVersion,3" form:"gitVersion" json:"gitVersion" query:"gitVersion"`
@@ -999,58 +999,58 @@ type KuboardClusterCacheK8sVersion struct {
 	Platform     string `thrift:"platform,9" form:"platform" json:"platform" query:"platform"`
 }
 
-func NewKuboardClusterCacheK8sVersion() *KuboardClusterCacheK8sVersion {
-	return &KuboardClusterCacheK8sVersion{}
+func NewKubuddyClusterCacheK8sVersion() *KubuddyClusterCacheK8sVersion {
+	return &KubuddyClusterCacheK8sVersion{}
 }
 
-func (p *KuboardClusterCacheK8sVersion) InitDefault() {
+func (p *KubuddyClusterCacheK8sVersion) InitDefault() {
 }
 
-func (p *KuboardClusterCacheK8sVersion) GetMajor() (v string) {
+func (p *KubuddyClusterCacheK8sVersion) GetMajor() (v string) {
 	return p.Major
 }
 
-func (p *KuboardClusterCacheK8sVersion) GetMinor() (v string) {
+func (p *KubuddyClusterCacheK8sVersion) GetMinor() (v string) {
 	return p.Minor
 }
 
-func (p *KuboardClusterCacheK8sVersion) GetGitVersion() (v string) {
+func (p *KubuddyClusterCacheK8sVersion) GetGitVersion() (v string) {
 	return p.GitVersion
 }
 
-func (p *KuboardClusterCacheK8sVersion) GetGitCommit() (v string) {
+func (p *KubuddyClusterCacheK8sVersion) GetGitCommit() (v string) {
 	return p.GitCommit
 }
 
-func (p *KuboardClusterCacheK8sVersion) GetGitTreeState() (v string) {
+func (p *KubuddyClusterCacheK8sVersion) GetGitTreeState() (v string) {
 	return p.GitTreeState
 }
 
-func (p *KuboardClusterCacheK8sVersion) GetBuildDate() (v string) {
+func (p *KubuddyClusterCacheK8sVersion) GetBuildDate() (v string) {
 	return p.BuildDate
 }
 
-func (p *KuboardClusterCacheK8sVersion) GetGoVersion() (v string) {
+func (p *KubuddyClusterCacheK8sVersion) GetGoVersion() (v string) {
 	return p.GoVersion
 }
 
-func (p *KuboardClusterCacheK8sVersion) GetCompiler() (v string) {
+func (p *KubuddyClusterCacheK8sVersion) GetCompiler() (v string) {
 	return p.Compiler
 }
 
-func (p *KuboardClusterCacheK8sVersion) GetPlatform() (v string) {
+func (p *KubuddyClusterCacheK8sVersion) GetPlatform() (v string) {
 	return p.Platform
 }
 
-func (p *KuboardClusterCacheK8sVersion) String() string {
+func (p *KubuddyClusterCacheK8sVersion) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardClusterCacheK8sVersion(%+v)", *p)
+	return fmt.Sprintf("KubuddyClusterCacheK8sVersion(%+v)", *p)
 }
 
 // cn.kuboard.cluster.model.KuboardClusterSpec
-type KuboardClusterSpec struct {
+type KubuddyClusterSpec struct {
 	Description                 string `thrift:"description,1" form:"description" json:"description" query:"description"`
 	ImportType                  string `thrift:"importType,2" form:"importType" json:"importType" query:"importType"`
 	ImportSecretInfo            string `thrift:"importSecretInfo,3" form:"importSecretInfo" json:"importSecretInfo" query:"importSecretInfo"`
@@ -1060,112 +1060,112 @@ type KuboardClusterSpec struct {
 	TimeZone                    string `thrift:"timeZone,7" form:"timeZone" json:"timeZone" query:"timeZone"`
 }
 
-func NewKuboardClusterSpec() *KuboardClusterSpec {
-	return &KuboardClusterSpec{}
+func NewKubuddyClusterSpec() *KubuddyClusterSpec {
+	return &KubuddyClusterSpec{}
 }
 
-func (p *KuboardClusterSpec) InitDefault() {
+func (p *KubuddyClusterSpec) InitDefault() {
 }
 
-func (p *KuboardClusterSpec) GetDescription() (v string) {
+func (p *KubuddyClusterSpec) GetDescription() (v string) {
 	return p.Description
 }
 
-func (p *KuboardClusterSpec) GetImportType() (v string) {
+func (p *KubuddyClusterSpec) GetImportType() (v string) {
 	return p.ImportType
 }
 
-func (p *KuboardClusterSpec) GetImportSecretInfo() (v string) {
+func (p *KubuddyClusterSpec) GetImportSecretInfo() (v string) {
 	return p.ImportSecretInfo
 }
 
-func (p *KuboardClusterSpec) GetApiServerUrl() (v string) {
+func (p *KubuddyClusterSpec) GetApiServerUrl() (v string) {
 	return p.ApiServerUrl
 }
 
-func (p *KuboardClusterSpec) GetApiServerSkipVerifyHostname() (v bool) {
+func (p *KubuddyClusterSpec) GetApiServerSkipVerifyHostname() (v bool) {
 	return p.ApiServerSkipVerifyHostname
 }
 
-func (p *KuboardClusterSpec) GetProxyUrl() (v string) {
+func (p *KubuddyClusterSpec) GetProxyUrl() (v string) {
 	return p.ProxyUrl
 }
 
-func (p *KuboardClusterSpec) GetTimeZone() (v string) {
+func (p *KubuddyClusterSpec) GetTimeZone() (v string) {
 	return p.TimeZone
 }
 
-func (p *KuboardClusterSpec) String() string {
+func (p *KubuddyClusterSpec) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardClusterSpec(%+v)", *p)
+	return fmt.Sprintf("KubuddyClusterSpec(%+v)", *p)
 }
 
 // cn.kuboard.cluster.model.KuboardClusterStatus
-type KuboardClusterStatus struct {
+type KubuddyClusterStatus struct {
 	Status                    string                         `thrift:"status,1" form:"status" json:"status" query:"status"`
 	ImportStatus              string                         `thrift:"importStatus,2" form:"importStatus" json:"importStatus" query:"importStatus"`
-	K8sVersion                *KuboardClusterCacheK8sVersion `thrift:"k8sVersion,3" form:"k8sVersion" json:"k8sVersion" query:"k8sVersion"`
+	K8sVersion                *KubuddyClusterCacheK8sVersion `thrift:"k8sVersion,3" form:"k8sVersion" json:"k8sVersion" query:"k8sVersion"`
 	CacheLastUpdateTime       string                         `thrift:"cacheLastUpdateTime,4" form:"cacheLastUpdateTime" json:"cacheLastUpdateTime" query:"cacheLastUpdateTime"`
-	SynchronizeStatus         []*KuboardClusterStatusSync    `thrift:"synchronizeStatus,5,default,list<KuboardClusterStatusSync>" form:"synchronizeStatus" json:"synchronizeStatus" query:"synchronizeStatus"`
+	SynchronizeStatus         []*KubuddyClusterStatusSync    `thrift:"synchronizeStatus,5,default,list<KubuddyClusterStatusSync>" form:"synchronizeStatus" json:"synchronizeStatus" query:"synchronizeStatus"`
 	HealthStatusReason        string                         `thrift:"healthStatusReason,6" form:"healthStatusReason" json:"healthStatusReason" query:"healthStatusReason"`
 	HealthStatusLastCheckTime string                         `thrift:"healthStatusLastCheckTime,7" form:"healthStatusLastCheckTime" json:"healthStatusLastCheckTime" query:"healthStatusLastCheckTime"`
 }
 
-func NewKuboardClusterStatus() *KuboardClusterStatus {
-	return &KuboardClusterStatus{}
+func NewKubuddyClusterStatus() *KubuddyClusterStatus {
+	return &KubuddyClusterStatus{}
 }
 
-func (p *KuboardClusterStatus) InitDefault() {
+func (p *KubuddyClusterStatus) InitDefault() {
 }
 
-func (p *KuboardClusterStatus) GetStatus() (v string) {
+func (p *KubuddyClusterStatus) GetStatus() (v string) {
 	return p.Status
 }
 
-func (p *KuboardClusterStatus) GetImportStatus() (v string) {
+func (p *KubuddyClusterStatus) GetImportStatus() (v string) {
 	return p.ImportStatus
 }
 
-var KuboardClusterStatus_K8sVersion_DEFAULT *KuboardClusterCacheK8sVersion
+var KubuddyClusterStatus_K8sVersion_DEFAULT *KubuddyClusterCacheK8sVersion
 
-func (p *KuboardClusterStatus) GetK8sVersion() (v *KuboardClusterCacheK8sVersion) {
+func (p *KubuddyClusterStatus) GetK8sVersion() (v *KubuddyClusterCacheK8sVersion) {
 	if !p.IsSetK8sVersion() {
-		return KuboardClusterStatus_K8sVersion_DEFAULT
+		return KubuddyClusterStatus_K8sVersion_DEFAULT
 	}
 	return p.K8sVersion
 }
 
-func (p *KuboardClusterStatus) GetCacheLastUpdateTime() (v string) {
+func (p *KubuddyClusterStatus) GetCacheLastUpdateTime() (v string) {
 	return p.CacheLastUpdateTime
 }
 
-func (p *KuboardClusterStatus) GetSynchronizeStatus() (v []*KuboardClusterStatusSync) {
+func (p *KubuddyClusterStatus) GetSynchronizeStatus() (v []*KubuddyClusterStatusSync) {
 	return p.SynchronizeStatus
 }
 
-func (p *KuboardClusterStatus) GetHealthStatusReason() (v string) {
+func (p *KubuddyClusterStatus) GetHealthStatusReason() (v string) {
 	return p.HealthStatusReason
 }
 
-func (p *KuboardClusterStatus) GetHealthStatusLastCheckTime() (v string) {
+func (p *KubuddyClusterStatus) GetHealthStatusLastCheckTime() (v string) {
 	return p.HealthStatusLastCheckTime
 }
 
-func (p *KuboardClusterStatus) IsSetK8sVersion() bool {
+func (p *KubuddyClusterStatus) IsSetK8sVersion() bool {
 	return p.K8sVersion != nil
 }
 
-func (p *KuboardClusterStatus) String() string {
+func (p *KubuddyClusterStatus) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardClusterStatus(%+v)", *p)
+	return fmt.Sprintf("KubuddyClusterStatus(%+v)", *p)
 }
 
 // cn.kuboard.cluster.model.KuboardClusterStatusSync
-type KuboardClusterStatusSync struct {
+type KubuddyClusterStatusSync struct {
 	ID                        string `thrift:"id,1" form:"id" json:"id" query:"id"`
 	ClusterId                 string `thrift:"clusterId,2" form:"clusterId" json:"clusterId" query:"clusterId"`
 	K8sApiGroup               string `thrift:"k8sApiGroup,3" form:"k8sApiGroup" json:"k8sApiGroup" query:"k8sApiGroup"`
@@ -1185,90 +1185,90 @@ type KuboardClusterStatusSync struct {
 	ResourceVersion           int64  `thrift:"resourceVersion,17" form:"resourceVersion" json:"resourceVersion" query:"resourceVersion"`
 }
 
-func NewKuboardClusterStatusSync() *KuboardClusterStatusSync {
-	return &KuboardClusterStatusSync{}
+func NewKubuddyClusterStatusSync() *KubuddyClusterStatusSync {
+	return &KubuddyClusterStatusSync{}
 }
 
-func (p *KuboardClusterStatusSync) InitDefault() {
+func (p *KubuddyClusterStatusSync) InitDefault() {
 }
 
-func (p *KuboardClusterStatusSync) GetID() (v string) {
+func (p *KubuddyClusterStatusSync) GetID() (v string) {
 	return p.ID
 }
 
-func (p *KuboardClusterStatusSync) GetClusterId() (v string) {
+func (p *KubuddyClusterStatusSync) GetClusterId() (v string) {
 	return p.ClusterId
 }
 
-func (p *KuboardClusterStatusSync) GetK8sApiGroup() (v string) {
+func (p *KubuddyClusterStatusSync) GetK8sApiGroup() (v string) {
 	return p.K8sApiGroup
 }
 
-func (p *KuboardClusterStatusSync) GetK8sApiVersion() (v string) {
+func (p *KubuddyClusterStatusSync) GetK8sApiVersion() (v string) {
 	return p.K8sApiVersion
 }
 
-func (p *KuboardClusterStatusSync) GetK8sKind() (v string) {
+func (p *KubuddyClusterStatusSync) GetK8sKind() (v string) {
 	return p.K8sKind
 }
 
-func (p *KuboardClusterStatusSync) GetK8sResourceName() (v string) {
+func (p *KubuddyClusterStatusSync) GetK8sResourceName() (v string) {
 	return p.K8sResourceName
 }
 
-func (p *KuboardClusterStatusSync) GetK8sResourceVersion() (v string) {
+func (p *KubuddyClusterStatusSync) GetK8sResourceVersion() (v string) {
 	return p.K8sResourceVersion
 }
 
-func (p *KuboardClusterStatusSync) GetObjectCount() (v int64) {
+func (p *KubuddyClusterStatusSync) GetObjectCount() (v int64) {
 	return p.ObjectCount
 }
 
-func (p *KuboardClusterStatusSync) GetFullSyncStatus() (v string) {
+func (p *KubuddyClusterStatusSync) GetFullSyncStatus() (v string) {
 	return p.FullSyncStatus
 }
 
-func (p *KuboardClusterStatusSync) GetFullSyncStartTime() (v string) {
+func (p *KubuddyClusterStatusSync) GetFullSyncStartTime() (v string) {
 	return p.FullSyncStartTime
 }
 
-func (p *KuboardClusterStatusSync) GetFullSyncEndTime() (v string) {
+func (p *KubuddyClusterStatusSync) GetFullSyncEndTime() (v string) {
 	return p.FullSyncEndTime
 }
 
-func (p *KuboardClusterStatusSync) GetIncrementalSyncStatus() (v string) {
+func (p *KubuddyClusterStatusSync) GetIncrementalSyncStatus() (v string) {
 	return p.IncrementalSyncStatus
 }
 
-func (p *KuboardClusterStatusSync) GetIncrementalSyncStartTime() (v string) {
+func (p *KubuddyClusterStatusSync) GetIncrementalSyncStartTime() (v string) {
 	return p.IncrementalSyncStartTime
 }
 
-func (p *KuboardClusterStatusSync) GetIncrementalSyncEndTime() (v string) {
+func (p *KubuddyClusterStatusSync) GetIncrementalSyncEndTime() (v string) {
 	return p.IncrementalSyncEndTime
 }
 
-func (p *KuboardClusterStatusSync) GetIncrementalSyncCycleCount() (v int64) {
+func (p *KubuddyClusterStatusSync) GetIncrementalSyncCycleCount() (v int64) {
 	return p.IncrementalSyncCycleCount
 }
 
-func (p *KuboardClusterStatusSync) GetCreateTime() (v string) {
+func (p *KubuddyClusterStatusSync) GetCreateTime() (v string) {
 	return p.CreateTime
 }
 
-func (p *KuboardClusterStatusSync) GetResourceVersion() (v int64) {
+func (p *KubuddyClusterStatusSync) GetResourceVersion() (v int64) {
 	return p.ResourceVersion
 }
 
-func (p *KuboardClusterStatusSync) String() string {
+func (p *KubuddyClusterStatusSync) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardClusterStatusSync(%+v)", *p)
+	return fmt.Sprintf("KubuddyClusterStatusSync(%+v)", *p)
 }
 
 // cn.kuboard.cluster.model.KuboardClusterSyncTaskLog
-type KuboardClusterSyncTaskLog struct {
+type KubuddyClusterSyncTaskLog struct {
 	ID                string `thrift:"id,1" form:"id" json:"id" query:"id"`
 	ClusterSyncTaskId string `thrift:"clusterSyncTaskId,2" form:"clusterSyncTaskId" json:"clusterSyncTaskId" query:"clusterSyncTaskId"`
 	SyncType          string `thrift:"syncType,3" form:"syncType" json:"syncType" query:"syncType"`
@@ -1280,163 +1280,163 @@ type KuboardClusterSyncTaskLog struct {
 	CreateTime        string `thrift:"createTime,9" form:"createTime" json:"createTime" query:"createTime"`
 }
 
-func NewKuboardClusterSyncTaskLog() *KuboardClusterSyncTaskLog {
-	return &KuboardClusterSyncTaskLog{}
+func NewKubuddyClusterSyncTaskLog() *KubuddyClusterSyncTaskLog {
+	return &KubuddyClusterSyncTaskLog{}
 }
 
-func (p *KuboardClusterSyncTaskLog) InitDefault() {
+func (p *KubuddyClusterSyncTaskLog) InitDefault() {
 }
 
-func (p *KuboardClusterSyncTaskLog) GetID() (v string) {
+func (p *KubuddyClusterSyncTaskLog) GetID() (v string) {
 	return p.ID
 }
 
-func (p *KuboardClusterSyncTaskLog) GetClusterSyncTaskId() (v string) {
+func (p *KubuddyClusterSyncTaskLog) GetClusterSyncTaskId() (v string) {
 	return p.ClusterSyncTaskId
 }
 
-func (p *KuboardClusterSyncTaskLog) GetSyncType() (v string) {
+func (p *KubuddyClusterSyncTaskLog) GetSyncType() (v string) {
 	return p.SyncType
 }
 
-func (p *KuboardClusterSyncTaskLog) GetRequestUrl() (v string) {
+func (p *KubuddyClusterSyncTaskLog) GetRequestUrl() (v string) {
 	return p.RequestUrl
 }
 
-func (p *KuboardClusterSyncTaskLog) GetResponseCode() (v int32) {
+func (p *KubuddyClusterSyncTaskLog) GetResponseCode() (v int32) {
 	return p.ResponseCode
 }
 
-func (p *KuboardClusterSyncTaskLog) GetResponse() (v string) {
+func (p *KubuddyClusterSyncTaskLog) GetResponse() (v string) {
 	return p.Response
 }
 
-func (p *KuboardClusterSyncTaskLog) GetExceptionMessage() (v string) {
+func (p *KubuddyClusterSyncTaskLog) GetExceptionMessage() (v string) {
 	return p.ExceptionMessage
 }
 
-func (p *KuboardClusterSyncTaskLog) GetExceptionStack() (v string) {
+func (p *KubuddyClusterSyncTaskLog) GetExceptionStack() (v string) {
 	return p.ExceptionStack
 }
 
-func (p *KuboardClusterSyncTaskLog) GetCreateTime() (v string) {
+func (p *KubuddyClusterSyncTaskLog) GetCreateTime() (v string) {
 	return p.CreateTime
 }
 
-func (p *KuboardClusterSyncTaskLog) String() string {
+func (p *KubuddyClusterSyncTaskLog) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardClusterSyncTaskLog(%+v)", *p)
+	return fmt.Sprintf("KubuddyClusterSyncTaskLog(%+v)", *p)
 }
 
 // KuboardPage<KuboardCluster> 具体化
-type KuboardPageKuboardCluster struct {
-	List     []*KuboardCluster `thrift:"list,1,default,list<KuboardCluster>" form:"list" json:"list" query:"list"`
+type KubuddyPageKubuddyCluster struct {
+	List     []*KubuddyCluster `thrift:"list,1,default,list<KubuddyCluster>" form:"list" json:"list" query:"list"`
 	PageNum  int64             `thrift:"pageNum,2" form:"pageNum" json:"pageNum" query:"pageNum"`
 	PageSize int64             `thrift:"pageSize,3" form:"pageSize" json:"pageSize" query:"pageSize"`
 	Total    int64             `thrift:"total,4" form:"total" json:"total" query:"total"`
 }
 
-func NewKuboardPageKuboardCluster() *KuboardPageKuboardCluster {
-	return &KuboardPageKuboardCluster{}
+func NewKubuddyPageKubuddyCluster() *KubuddyPageKubuddyCluster {
+	return &KubuddyPageKubuddyCluster{}
 }
 
-func (p *KuboardPageKuboardCluster) InitDefault() {
+func (p *KubuddyPageKubuddyCluster) InitDefault() {
 }
 
-func (p *KuboardPageKuboardCluster) GetList() (v []*KuboardCluster) {
+func (p *KubuddyPageKubuddyCluster) GetList() (v []*KubuddyCluster) {
 	return p.List
 }
 
-func (p *KuboardPageKuboardCluster) GetPageNum() (v int64) {
+func (p *KubuddyPageKubuddyCluster) GetPageNum() (v int64) {
 	return p.PageNum
 }
 
-func (p *KuboardPageKuboardCluster) GetPageSize() (v int64) {
+func (p *KubuddyPageKubuddyCluster) GetPageSize() (v int64) {
 	return p.PageSize
 }
 
-func (p *KuboardPageKuboardCluster) GetTotal() (v int64) {
+func (p *KubuddyPageKubuddyCluster) GetTotal() (v int64) {
 	return p.Total
 }
 
-func (p *KuboardPageKuboardCluster) String() string {
+func (p *KubuddyPageKubuddyCluster) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardPageKuboardCluster(%+v)", *p)
+	return fmt.Sprintf("KubuddyPageKubuddyCluster(%+v)", *p)
 }
 
 // KuboardPage<ClusterCacheItem> 具体化
-type KuboardPageClusterCacheItem struct {
+type KubuddyPageClusterCacheItem struct {
 	List     []*ClusterCacheItem `thrift:"list,1,default,list<ClusterCacheItem>" form:"list" json:"list" query:"list"`
 	PageNum  int64               `thrift:"pageNum,2" form:"pageNum" json:"pageNum" query:"pageNum"`
 	PageSize int64               `thrift:"pageSize,3" form:"pageSize" json:"pageSize" query:"pageSize"`
 	Total    int64               `thrift:"total,4" form:"total" json:"total" query:"total"`
 }
 
-func NewKuboardPageClusterCacheItem() *KuboardPageClusterCacheItem {
-	return &KuboardPageClusterCacheItem{}
+func NewKubuddyPageClusterCacheItem() *KubuddyPageClusterCacheItem {
+	return &KubuddyPageClusterCacheItem{}
 }
 
-func (p *KuboardPageClusterCacheItem) InitDefault() {
+func (p *KubuddyPageClusterCacheItem) InitDefault() {
 }
 
-func (p *KuboardPageClusterCacheItem) GetList() (v []*ClusterCacheItem) {
+func (p *KubuddyPageClusterCacheItem) GetList() (v []*ClusterCacheItem) {
 	return p.List
 }
 
-func (p *KuboardPageClusterCacheItem) GetPageNum() (v int64) {
+func (p *KubuddyPageClusterCacheItem) GetPageNum() (v int64) {
 	return p.PageNum
 }
 
-func (p *KuboardPageClusterCacheItem) GetPageSize() (v int64) {
+func (p *KubuddyPageClusterCacheItem) GetPageSize() (v int64) {
 	return p.PageSize
 }
 
-func (p *KuboardPageClusterCacheItem) GetTotal() (v int64) {
+func (p *KubuddyPageClusterCacheItem) GetTotal() (v int64) {
 	return p.Total
 }
 
-func (p *KuboardPageClusterCacheItem) String() string {
+func (p *KubuddyPageClusterCacheItem) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardPageClusterCacheItem(%+v)", *p)
+	return fmt.Sprintf("KubuddyPageClusterCacheItem(%+v)", *p)
 }
 
 // KuboardContinuePage<ClusterCacheItem> 具体化
-type KuboardContinuePageClusterCacheItem struct {
+type KubuddyContinuePageClusterCacheItem struct {
 	List          []*ClusterCacheItem `thrift:"list,1,default,list<ClusterCacheItem>" form:"list" json:"list" query:"list"`
 	ContinueToken string              `thrift:"continueToken,2" form:"continueToken" json:"continueToken" query:"continueToken"`
 	Limit         int64               `thrift:"limit,3" form:"limit" json:"limit" query:"limit"`
 }
 
-func NewKuboardContinuePageClusterCacheItem() *KuboardContinuePageClusterCacheItem {
-	return &KuboardContinuePageClusterCacheItem{}
+func NewKubuddyContinuePageClusterCacheItem() *KubuddyContinuePageClusterCacheItem {
+	return &KubuddyContinuePageClusterCacheItem{}
 }
 
-func (p *KuboardContinuePageClusterCacheItem) InitDefault() {
+func (p *KubuddyContinuePageClusterCacheItem) InitDefault() {
 }
 
-func (p *KuboardContinuePageClusterCacheItem) GetList() (v []*ClusterCacheItem) {
+func (p *KubuddyContinuePageClusterCacheItem) GetList() (v []*ClusterCacheItem) {
 	return p.List
 }
 
-func (p *KuboardContinuePageClusterCacheItem) GetContinueToken() (v string) {
+func (p *KubuddyContinuePageClusterCacheItem) GetContinueToken() (v string) {
 	return p.ContinueToken
 }
 
-func (p *KuboardContinuePageClusterCacheItem) GetLimit() (v int64) {
+func (p *KubuddyContinuePageClusterCacheItem) GetLimit() (v int64) {
 	return p.Limit
 }
 
-func (p *KuboardContinuePageClusterCacheItem) String() string {
+func (p *KubuddyContinuePageClusterCacheItem) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("KuboardContinuePageClusterCacheItem(%+v)", *p)
+	return fmt.Sprintf("KubuddyContinuePageClusterCacheItem(%+v)", *p)
 }
 
 // cn/kuboard/cluster/cache/ClusterCacheController.java :: ClusterCacheController.listK8sObjectInCache
@@ -2551,13 +2551,13 @@ func (p *PrometheusControllerQueryRangeReq) String() string {
 }
 
 type ClusterCacheController interface {
-	ClusterCacheControllerListK8sObjectInCache(ctx context.Context, req *ClusterCacheControllerListK8sObjectInCacheReq) (r *KuboardPageClusterCacheItem, err error)
+	ClusterCacheControllerListK8sObjectInCache(ctx context.Context, req *ClusterCacheControllerListK8sObjectInCacheReq) (r *KubuddyPageClusterCacheItem, err error)
 
 	ClusterCacheControllerDeleteClusterCacheItems(ctx context.Context, req *ClusterCacheControllerDeleteClusterCacheItemsReq) (r int32, err error)
 
 	ClusterCacheControllerGetClusterNamespaceTree(ctx context.Context, req *ClusterCacheControllerGetClusterNamespaceTreeReq) (r *ClusterTree, err error)
 
-	ClusterCacheControllerCheckResourceAvailable(ctx context.Context, req *ClusterCacheControllerCheckResourceAvailableReq) (r *model.KuboardAvailabilityResponse, err error)
+	ClusterCacheControllerCheckResourceAvailable(ctx context.Context, req *ClusterCacheControllerCheckResourceAvailableReq) (r *model.KubuddyAvailabilityResponse, err error)
 
 	ClusterCacheControllerCrdPrinterColumns(ctx context.Context, req *ClusterCacheControllerCrdPrinterColumnsReq) (r []*CrdPrinterColumnItem, err error)
 
@@ -2565,7 +2565,7 @@ type ClusterCacheController interface {
 
 	ClusterCacheControllerMapResourceNameToKind(ctx context.Context, req *ClusterCacheControllerMapResourceNameToKindReq) (r *KindToResourceNameItem, err error)
 
-	ClusterCacheControllerListK8sObjectDirectly(ctx context.Context, req *ClusterCacheControllerListK8sObjectDirectlyReq) (r *KuboardContinuePageClusterCacheItem, err error)
+	ClusterCacheControllerListK8sObjectDirectly(ctx context.Context, req *ClusterCacheControllerListK8sObjectDirectlyReq) (r *KubuddyContinuePageClusterCacheItem, err error)
 
 	ClusterCacheControllerSelectNamespace(ctx context.Context, req *ClusterCacheControllerSelectNamespaceReq) (r []*SelectNamespaceItem, err error)
 
@@ -2577,7 +2577,7 @@ type ClusterCacheController interface {
 
 	ClusterCacheControllerSearchableTypes(ctx context.Context, req *ClusterCacheControllerSearchableTypesReq) (r []*SearchableTypeItem, err error)
 
-	ClusterCacheControllerSearch(ctx context.Context, req *ClusterCacheControllerSearchReq) (r *KuboardSearchResult, err error)
+	ClusterCacheControllerSearch(ctx context.Context, req *ClusterCacheControllerSearchReq) (r *KubuddySearchResult, err error)
 
 	ClusterCacheControllerCacheDataCount(ctx context.Context, req *ClusterCacheControllerCacheDataCountReq) (r []*ClusterSyncDataCount, err error)
 
@@ -2591,9 +2591,9 @@ type ClusterController interface {
 
 	ClusterControllerUpdateCluster(ctx context.Context, req *ClusterControllerUpdateClusterReq) (r string, err error)
 
-	ClusterControllerListClusters(ctx context.Context, req *ClusterControllerListClustersReq) (r *KuboardPageKuboardCluster, err error)
+	ClusterControllerListClusters(ctx context.Context, req *ClusterControllerListClustersReq) (r *KubuddyPageKubuddyCluster, err error)
 
-	ClusterControllerGetClusterByUid(ctx context.Context, req *ClusterControllerGetClusterByUidReq) (r *KuboardCluster, err error)
+	ClusterControllerGetClusterByUid(ctx context.Context, req *ClusterControllerGetClusterByUidReq) (r *KubuddyCluster, err error)
 
 	ClusterControllerDeleteClusterById(ctx context.Context, req *ClusterControllerDeleteClusterByIdReq) (r int32, err error)
 
@@ -2601,7 +2601,7 @@ type ClusterController interface {
 
 	ClusterControllerRestartFullSync(ctx context.Context, req *ClusterControllerRestartFullSyncReq) (r string, err error)
 
-	ClusterControllerListSyncTaskLogs(ctx context.Context, req *ClusterControllerListSyncTaskLogsReq) (r []*KuboardClusterSyncTaskLog, err error)
+	ClusterControllerListSyncTaskLogs(ctx context.Context, req *ClusterControllerListSyncTaskLogsReq) (r []*KubuddyClusterSyncTaskLog, err error)
 }
 
 type IngressControllerRegistryController interface {

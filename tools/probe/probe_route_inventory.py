@@ -8,7 +8,8 @@ r"""路由清单静态对账（2026-11-30 新增，变更 #16）。
   · 本探针**不跑服务、不发请求**，直接静态解析两侧的路由声明做集合差：
       Java：@RestController 类上的 @RequestMapping 前缀 + 方法上的
             @GetMapping/@PostMapping/@PutMapping/@DeleteMapping/@PatchMapping/@RequestMapping
-      Go  ：router/kubuddy/model/kuboard.go 的 Group 树 + 业务层的补充路由
+        Go  ：router/<域>/<域>.go 的 Group 树（14 个域文件，逐个解析后合并）
+              + 业务层的补充路由
 
 解析要点（每一条都是踩过的坑）：
   · **括号/花括号/引号配平**：@GetMapping(value = {"/a"}, produces = {"x"}) 的实参里
@@ -251,6 +252,33 @@ def parse_go(router_file):
     return routes
 
 
+def parse_go_dir(router_root):
+    """解析拆分后的**按域**路由文件（router/<域>/<域>.go），合并成一张表。
+
+    ⚠️ 为什么不能只指向一个文件：IDL 按域拆分后，原来的单体
+    router/kubuddy/model/kuboard.go 已经不存在了（现在是 router/<域>/<域>.go，
+    14 个域各一个文件），而 register.go 只是逐域调 <域>.Register(r)。
+
+    ⚠️ 合并而不是拼字符串：每个域文件里都有一棵**自洽**的 Group 树
+    （root := r.Group("/") 起头），前缀链互不相干 ⇒ 逐文件解析再按 (method, path)
+    合并，不能把 14 个文件拼成一个大文本再按行解析（那样前缀变量会互相覆盖）。
+
+    顺带说明：域目录下的 middleware.go 里没有路由声明，register.go 里只有
+    <域>.Register(r) 调用 ⇒ 一并扫进来不会产生噪声（下面仍显式跳过 register.go）。
+    """
+    routes = {}
+    for dirpath, dirnames, files in os.walk(router_root):
+        dirnames[:] = sorted(d for d in dirnames if not d.startswith("."))
+        for fn in sorted(files):
+            if not fn.endswith(".go") or fn.endswith("_test.go"):
+                continue
+            if fn == "register.go":
+                continue
+            for k, v in parse_go(os.path.join(dirpath, fn)).items():
+                routes.setdefault(k, []).extend(v)
+    return routes
+
+
 def parse_go_extra(root):
     routes = {}
     for dirpath, _, files in os.walk(root):
@@ -258,7 +286,8 @@ def parse_go_extra(root):
             if not fn.endswith(".go") or fn.endswith("_test.go"):
                 continue
             path = os.path.join(dirpath, fn)
-            if os.path.basename(path) == "kuboard.go" and "router" in path:
+            # 路由目录下的文件由 parse_go_dir 负责 ⇒ 这里跳过，避免重复计入
+            if "router" in path.split(os.sep):
                 continue
             with open(path, encoding="utf-8", errors="replace") as fh:
                 text = fh.read()
@@ -276,7 +305,7 @@ def main():
     args = ap.parse_args()
 
     java, java_forwards = parse_java(args.java_root)
-    go = parse_go(os.path.join(args.go_root, "router/kubuddy/model/kuboard.go"))
+    go = parse_go_dir(os.path.join(args.go_root, "router"))
     go_extra = parse_go_extra(os.path.join(args.go_root, "biz"))
 
     jk = set(java.keys())

@@ -35,7 +35,17 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      # make check = vet + test + fmt + version-check + diff-gate
+      # lint 与本地同一套判定：同一份 .golangci.yml + 同一个 golangci-lint 版本。
+      # 版本不重复写死 —— 从 Makefile 的 GOLANGCI_VERSION 读（单一真相源）。
+      - name: Install golangci-lint
+        run: |
+          set -euo pipefail
+          VERSION="$(make -s print-golangci-version)"
+          curl -sSfL "https://raw.githubusercontent.com/golangci/golangci-lint/${VERSION}/install.sh" \
+            | sh -s -- -b "$(go env GOPATH)/bin" "${VERSION}"
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      # make check = vet + test + fmt + lint + version-check + diff-gate
       - name: Run gates
         run: make check
 

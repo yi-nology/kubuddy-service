@@ -1,4 +1,4 @@
-.PHONY: help check build test vet fmt lint version version-check changelog docker clean run diff-gate
+.PHONY: help check build test vet fmt lint print-golangci-version version version-check changelog docker clean run diff-gate
 
 # ── 版本号单一真相源 ─────────────────────────────────────────────────────
 #
@@ -25,7 +25,8 @@ LDFLAGS := -s -w \
 help:
 	@echo "make build         构建二进制（注入版本号）"
 	@echo "make test          单元测试"
-	@echo "make check         全量门禁（vet + test + fmt + version-check + diff-gate）"
+	@echo "make check         全量门禁（vet + test + fmt + lint + version-check + diff-gate）"
+	@echo "make lint          golangci-lint（判定面 = .golangci.yml，与 CI 同一套）"
 	@echo "make version       打印当前版本"
 	@echo "make version-check 版本一致性门禁（tag vs 兜底常量）"
 	@echo "make changelog     生成 CHANGELOG.md（按 tag 汇总提交）"
@@ -53,6 +54,28 @@ fmt:
 	@out=$$(git ls-files '*.go' | grep -v '^vendor/' | xargs gofmt -l 2>/dev/null); \
 	if [ -n "$$out" ]; then echo "gofmt 未通过:"; echo "$$out"; exit 1; fi
 
+# ── lint 门禁 ────────────────────────────────────────────────────────────
+#
+# 与 CI 用**同一套判定**：同一份 .golangci.yml + 同一个 golangci-lint 版本
+# （版本钉在 GOLANGCI_VERSION；CI 从 print-golangci-version 读，不重复写死）。
+# 版本必须钉死：不同版本的 linter 判定会漂 ⇒ 本地绿、CI 红（或反过来）就查不出原因。
+GOLANGCI_VERSION ?= v2.14.0
+
+print-golangci-version:
+	@echo $(GOLANGCI_VERSION)
+
+lint:
+	@command -v golangci-lint >/dev/null 2>&1 || { \
+		echo "缺少 golangci-lint（需 $(GOLANGCI_VERSION)）"; \
+		echo "安装：curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/$(GOLANGCI_VERSION)/install.sh | sh -s -- -b $$(go env GOPATH)/bin $(GOLANGCI_VERSION)"; \
+		exit 1; }
+	@v=$$(golangci-lint version 2>/dev/null | sed -n 's/.*version \([0-9][0-9.]*\).*/\1/p'); \
+	if [ "$$v" != "$(GOLANGCI_VERSION:v%=%)" ]; then \
+		echo "golangci-lint 版本不符：需 $(GOLANGCI_VERSION)，实到 $${v:-未知}"; \
+		exit 1; \
+	fi
+	@golangci-lint run --timeout 10m
+
 version-check:
 	@./scripts/check-version-consistency.sh
 
@@ -62,7 +85,7 @@ version-check:
 diff-gate:
 	@PYTHONDONTWRITEBYTECODE=1 python3 tools/test_diff_probe.py
 
-check: vet test fmt version-check diff-gate
+check: vet test fmt lint version-check diff-gate
 
 changelog:
 	@./scripts/gen-changelog.sh

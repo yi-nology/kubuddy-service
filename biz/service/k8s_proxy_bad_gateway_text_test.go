@@ -26,7 +26,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/k8s"
 	"github.com/yi-nology/kubuddy-service/pkg/config"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
@@ -40,7 +40,7 @@ func TestK8sProxyBadGatewayTextMatchesOriginal(t *testing.T) {
 
 	s := &Services{DB: d, Cfg: &config.Config{}}
 	c := newFixCtx(http.MethodGet, "/k8s-api/c-dead/api/v1/namespaces")
-	s.k8sProxy(context.Background(), c, &model.KubeApiControllerGetReq{ClusterId: "c-dead"}, http.MethodGet)
+	s.k8sProxy(context.Background(), c, &k8s.KubeApiControllerGetReq{ClusterId: "c-dead"}, http.MethodGet)
 
 	if got := c.Response.StatusCode(); got != http.StatusBadGateway {
 		t.Fatalf("状态码 = %d, want 502 (body=%s)", got, c.Response.Body())

@@ -39,7 +39,7 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/login"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
@@ -355,7 +355,7 @@ func uksecEffectiveStatus(e *db.TableUserKeySecret) string {
 //  2. secret 是 32 位随机字母；status 固定 active；user_source 取当前认证来源
 //  3. 返回新建记录的 uid
 func (s *Services) createUserKeySecret(ctx context.Context, c *app.RequestContext, req any) {
-	if _, ok := req.(*model.UserKeySecretControllerCreateUserKeySecretReq); !ok {
+	if _, ok := req.(*login.UserKeySecretControllerCreateUserKeySecretReq); !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
@@ -414,7 +414,7 @@ func (s *Services) createUserKeySecret(ctx context.Context, c *app.RequestContex
 //   - 恒定按 kb_user_id = 当前登录用户过滤
 //   - uid ⇒ id LIKE %uid%；description ⇒ description LIKE %description%；status ⇒ 等值
 func (s *Services) listUserKeySecret(ctx context.Context, c *app.RequestContext, req any) {
-	if _, ok := req.(*model.UserKeySecretControllerListUserKeySecretReq); !ok {
+	if _, ok := req.(*login.UserKeySecretControllerListUserKeySecretReq); !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
@@ -463,7 +463,7 @@ func (s *Services) listUserKeySecret(ctx context.Context, c *app.RequestContext,
 
 // getUserKeySecretByUid 实现 GET /api/login.kuboard.cn/v4/user-key-secret/{uid}。
 func (s *Services) getUserKeySecretByUid(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.UserKeySecretControllerGetUserKeySecretByUidReq)
+	r, ok := req.(*login.UserKeySecretControllerGetUserKeySecretByUidReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -499,7 +499,7 @@ func (s *Services) getUserKeySecretByUid(ctx context.Context, c *app.RequestCont
 //  3. 非本人 ⇒ 403
 //  4. UPDATE 的 WHERE 用 **spec.key**（原版 setId(spec.key)）+ 请求里的 resourceVersion
 func (s *Services) updateUserKeySecret(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.UserKeySecretControllerUpdateUserKeySecretReq)
+	r, ok := req.(*login.UserKeySecretControllerUpdateUserKeySecretReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -588,7 +588,7 @@ func (s *Services) updateUserKeySecret(ctx context.Context, c *app.RequestContex
 
 // updateUserKeySecretStatus 实现 PUT /api/login.kuboard.cn/v4/user-key-secret/{uid}/status。
 func (s *Services) updateUserKeySecretStatus(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.UserKeySecretControllerUpdateUserKeySecretStatusReq)
+	r, ok := req.(*login.UserKeySecretControllerUpdateUserKeySecretStatusReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -662,7 +662,7 @@ func (s *Services) updateUserKeySecretStatus(ctx context.Context, c *app.Request
 //
 // 表 kb_u_key_secret 没有 deleted 列 ⇒ 物理删除；返回值是删除的行数。
 func (s *Services) deleteUserKeySecretByUid(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.UserKeySecretControllerDeleteUserKeySecretByUidReq)
+	r, ok := req.(*login.UserKeySecretControllerDeleteUserKeySecretByUidReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return

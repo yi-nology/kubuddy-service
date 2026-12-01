@@ -34,7 +34,7 @@ import (
 
 	"github.com/oekit/concurrency/async"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/mcp"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/response"
 )
@@ -118,7 +118,7 @@ func (s *Services) mcpSubscribeSse(ctx context.Context, c *app.RequestContext, r
 		return
 	}
 
-	r, ok := req.(*model.McpResourceSubscriptionSseControllerSubscribeSseReq)
+	r, ok := req.(*mcp.McpResourceSubscriptionSseControllerSubscribeSseReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return

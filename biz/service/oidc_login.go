@@ -27,7 +27,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/response"
 	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
 )
@@ -77,7 +77,7 @@ func (s *Services) oidcAllowedOrigins() []string {
 // 原版流程：state → code → token → JWKS 验签 → 签 Kuboard JWT → 302 落地页。
 // 其中第一步（currentProvider）为空时直接 503。
 func (s *Services) oidcCallback(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.OidcLoginControllerCallbackReq)
+	r, ok := req.(*auth.OidcLoginControllerCallbackReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -112,7 +112,7 @@ func (s *Services) oidcCallback(ctx context.Context, c *app.RequestContext, req 
 //
 // 原版流程：SPA 拿到 code 后调用，用 state 换 token、验签、签发 Kuboard JWT。
 func (s *Services) oidcFinish(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.OidcLoginControllerFinishReq)
+	r, ok := req.(*auth.OidcLoginControllerFinishReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return

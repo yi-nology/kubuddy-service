@@ -20,9 +20,9 @@ import (
 	"github.com/oekit/concurrency/async"
 	"github.com/oekit/concurrency/retry"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/cluster"
 
-	"github.com/yi-nology/kubuddy-service/pkg/cluster"
+	pkgcluster "github.com/yi-nology/kubuddy-service/pkg/cluster"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
@@ -149,7 +149,7 @@ type mcpDiscoveredResource struct {
 //
 // ⇒ 产出顺序 = 原版建任务顺序 ⇒ 任务行的 create_time 顺序一致，
 // 诊断接口里 syncTasks 数组的顺序也就一致。
-func mcpDiscoverCacheableResources(cli *cluster.Client, cfg map[string]string) []mcpDiscoveredResource {
+func mcpDiscoverCacheableResources(cli *pkgcluster.Client, cfg map[string]string) []mcpDiscoveredResource {
 	out := make([]mcpDiscoveredResource, 0, len(cfg))
 	raw, err := mcpClusterGet(cli, "/apis")
 	if err != nil {
@@ -227,7 +227,7 @@ func (s *Services) cachedResourceMap() map[string]string {
 
 // fullSyncCluster 对单个集群做全量同步：按 apiserver 发现顺序建任务 → 逐种落库。
 func (s *Services) fullSyncCluster(row *db.TableCluster) error {
-	cli, err := cluster.BuildClient(row)
+	cli, err := pkgcluster.BuildClient(row)
 	if err != nil {
 		return err
 	}
@@ -284,7 +284,7 @@ func (s *Services) fullSyncCluster(row *db.TableCluster) error {
 		}
 
 		// 2) 拉取并落库（每种资源是**独立**任务：失败不影响其它资源）
-		cr := &model.CachedResourceConfig{
+		cr := &cluster.CachedResourceConfig{
 			ApiGroup: d.APIGroup,
 			Resource: d.Resource,
 			SyncType: cfg[key],
@@ -411,7 +411,7 @@ func (s *Services) refreshSyncTaskManager(row *db.TableCluster) error {
 // syncResourceItems 拉取一种资源的所有对象并写入 kb_cluster_sync_data。
 //
 // 返回写入条数与 apiserver 的 resourceVersion。
-func (s *Services) syncResourceItems(cli *cluster.Client, row *db.TableCluster, taskID string, cr *model.CachedResourceConfig, apiVersion, kind string) (int64, string, error) {
+func (s *Services) syncResourceItems(cli *pkgcluster.Client, row *db.TableCluster, taskID string, cr *cluster.CachedResourceConfig, apiVersion, kind string) (int64, string, error) {
 	resource := cr.Resource
 	// ⚠️ 不要「先删后插」：全量同步要跑好几秒（分页拉 apiserver），
 	// 先删会让 kb_cluster_sync_data 在这个窗口里**整段为空** ⇒
@@ -670,7 +670,7 @@ func (s *Services) scheduleTemporarySync(clusterID, apiGroup, resource string) {
 // cachedResourceConfig 按 (apiGroup, resource) 找缓存资源配置（找不到返回 nil）。
 //
 // 对齐原版 SystemConfig.clusteSyncCacheResourceConfigByName。
-func (s *Services) cachedResourceConfig(apiGroup, resource string) *model.CachedResourceConfig {
+func (s *Services) cachedResourceConfig(apiGroup, resource string) *cluster.CachedResourceConfig {
 	for _, cr := range s.cachedResources() {
 		if cr.ApiGroup == apiGroup && cr.Resource == resource {
 			return cr
@@ -680,7 +680,7 @@ func (s *Services) cachedResourceConfig(apiGroup, resource string) *model.Cached
 }
 
 // startIncrementalSync 启动某集群某资源的增量同步循环（幂等）。
-func (s *Services) startIncrementalSync(clusterID, taskID string, cr *model.CachedResourceConfig) {
+func (s *Services) startIncrementalSync(clusterID, taskID string, cr *cluster.CachedResourceConfig) {
 	key := clusterID + "/" + cr.Resource
 	runningIncremental.Lock()
 	if runningIncremental.keys[key] {
@@ -712,12 +712,12 @@ func (s *Services) startIncrementalSync(clusterID, taskID string, cr *model.Cach
 }
 
 // incrementalSyncOnce 跑一轮增量同步：list → upsert 变化项 → 删除消失项 → 计数 +1。
-func (s *Services) incrementalSyncOnce(clusterID, taskID string, cr *model.CachedResourceConfig) {
+func (s *Services) incrementalSyncOnce(clusterID, taskID string, cr *cluster.CachedResourceConfig) {
 	var row db.TableCluster
 	if err := s.DB.Where("id = ?", clusterID).First(&row).Error; err != nil {
 		return
 	}
-	cli, err := cluster.BuildClient(&row)
+	cli, err := pkgcluster.BuildClient(&row)
 	if err != nil {
 		return
 	}
@@ -871,7 +871,7 @@ func (s *Services) incrementalSyncOnce(clusterID, taskID string, cr *model.Cache
 // 韧性（对齐原版重试语义）：传输层失败重试 2 次（指数退避 2s/4s）——
 // 隧道瞬断时单页仍能完成，避免整轮作废；HTTP >=400 不重试（RV 过期类
 // 在复刻架构下不存在——增量本身就是周期全量重列）。
-func mcpClusterGet(cli *cluster.Client, path string) ([]byte, error) {
+func mcpClusterGet(cli *pkgcluster.Client, path string) ([]byte, error) {
 	// 退避节奏与原手写循环逐拍一致：3 次尝试、第 1/2 次失败后各退 2s/4s
 	//（Exponential: Delay*2^(i-1)）、第 3 次失败不退避直接返回最后一次错误。
 	return retry.DoValue(context.Background(), retry.Config{

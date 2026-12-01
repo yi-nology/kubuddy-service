@@ -8,7 +8,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/cluster"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/problem"
 	"github.com/yi-nology/kubuddy-service/pkg/response"
@@ -111,7 +111,7 @@ func (s *Services) importCluster(ctx context.Context, c *app.RequestContext) {
 // 对应原 ClusterController.listClusters：分页 + 按 uid/name/导入类型/导入状态/
 // 健康状态过滤。
 func (s *Services) listClusters(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ClusterControllerListClustersReq)
+	r, ok := req.(*cluster.ClusterControllerListClustersReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return

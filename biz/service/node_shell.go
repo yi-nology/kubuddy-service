@@ -41,7 +41,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/k8s"
 	"github.com/yi-nology/kubuddy-service/pkg/cluster"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
@@ -432,7 +432,7 @@ func nodeShellPodSpec(podName, namespace, containerName, image, nodeName string)
 
 // nodeShellCleanup 实现清理节点 Shell Pod。
 func (s *Services) nodeShellCleanup(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.NodeShellControllerCleanupReq)
+	r, ok := req.(*k8s.NodeShellControllerCleanupReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -485,7 +485,7 @@ func (s *Services) nodeShellDeletePod(clusterID, namespace, podName string) erro
 //
 // 原版：任何异常都吞掉并返回空列表（⇒ 200 + data:[]）。
 func (s *Services) nodeShellListActive(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.NodeShellControllerListActiveReq)
+	r, ok := req.(*k8s.NodeShellControllerListActiveReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return

@@ -12,7 +12,7 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/cloudwego/hertz/pkg/network"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/k8s"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/authz"
 	"github.com/yi-nology/kubuddy-service/pkg/cluster"
@@ -23,15 +23,15 @@ import (
 // clusterIDOf 从各方法的请求结构体里取 clusterId。
 func clusterIDOf(req any) string {
 	switch r := req.(type) {
-	case *model.KubeApiControllerGetReq:
+	case *k8s.KubeApiControllerGetReq:
 		return r.ClusterId
-	case *model.KubeApiControllerPostReq:
+	case *k8s.KubeApiControllerPostReq:
 		return r.ClusterId
-	case *model.KubeApiControllerPutReq:
+	case *k8s.KubeApiControllerPutReq:
 		return r.ClusterId
-	case *model.KubeApiControllerPatchReq:
+	case *k8s.KubeApiControllerPatchReq:
 		return r.ClusterId
-	case *model.KubeApiControllerDeleteReq:
+	case *k8s.KubeApiControllerDeleteReq:
 		return r.ClusterId
 	}
 	return ""

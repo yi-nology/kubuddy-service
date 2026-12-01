@@ -13,7 +13,7 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/audit"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/authz"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
@@ -250,7 +250,7 @@ func isMissingTableErr(err error) bool {
 //
 // 对应原 AuditEventController.listAuditEvent → AuditEventService.listAuditEvents。
 func (s *Services) listAuditEvent(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.AuditEventControllerListAuditEventReq)
+	r, ok := req.(*audit.AuditEventControllerListAuditEventReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -388,7 +388,7 @@ func applyAuditFilters(q *gorm.DB, userId, scopeType, scopeCluster, scopeNamespa
 // 这里按原版逐条实现（不直接复用 authz.Authority.Evaluate）：后者把
 // resource=="" 提前判否，而原版空串 resource 仍会走 "<group>->*" / "*->*"
 // 两条兜底 key ⇒ 持 *->* 的管理员在原版会被放行。
-func (s *Services) auditRevisionHistoryGranted(ctx context.Context, c *app.RequestContext, r *model.AuditEventControllerListRevisionHistoryReq) (bool, error) {
+func (s *Services) auditRevisionHistoryGranted(ctx context.Context, c *app.RequestContext, r *audit.AuditEventControllerListRevisionHistoryReq) (bool, error) {
 	u := auth.FromContext(ctx)
 	if u == nil {
 		return false, nil
@@ -459,7 +459,7 @@ func (s *Services) auditRevisionHistoryGranted(ctx context.Context, c *app.Reque
 //
 // 对应原 AuditEventController.listRevisionHistory → AuditEventService.listRevisionHistory。
 func (s *Services) listRevisionHistory(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.AuditEventControllerListRevisionHistoryReq)
+	r, ok := req.(*audit.AuditEventControllerListRevisionHistoryReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -590,7 +590,7 @@ func isApplicationResource(resource string) bool {
 //
 // 对应原 AuditEventController.getAuditEvent → AuditEventService.retrieveAuditEvent。
 func (s *Services) getAuditEvent(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.AuditEventControllerGetAuditEventReq)
+	r, ok := req.(*audit.AuditEventControllerGetAuditEventReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -663,7 +663,7 @@ type auditSessionPageOut struct {
 //
 // 会话聚合固定为 mcp：client_kind='mcp' AND session_id IS NOT NULL AND session_id <> ”。
 func (s *Services) listAuditSessionSummary(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.AuditEventControllerListAuditSessionSummaryReq)
+	r, ok := req.(*audit.AuditEventControllerListAuditSessionSummaryReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return

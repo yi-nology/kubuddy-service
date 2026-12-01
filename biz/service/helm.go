@@ -54,7 +54,7 @@ import (
 	clientcmdapi "k8s.io/client-go/tools/clientcmd/api"
 	"sigs.k8s.io/yaml"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/helm"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/cluster"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
@@ -539,7 +539,7 @@ func helmReleaseReadError(err error) string {
 //
 // 对应原 HelmService.listReleases：helm list 失败 ⇒ 返回空数组。
 func (s *Services) helmListReleases(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.HelmControllerListReleasesReq)
+	r, ok := req.(*helm.HelmControllerListReleasesReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -622,7 +622,7 @@ func helmFormatTime(t time.Time) string {
 // 对应原 HelmService.getRelease：helm status 失败 ⇒ 返回空的 HelmReleaseDetail
 // （只有 revision=0，其余字段不出现）。
 func (s *Services) helmGetRelease(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.HelmControllerGetReleaseReq)
+	r, ok := req.(*helm.HelmControllerGetReleaseReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -684,7 +684,7 @@ func helmStrPtr(s string) *string {
 // 对应原 HelmService.getReleaseResources（HelmWaitMonitor.pollResourceStatus）：
 // 直接查集群的 pods / deployments，失败 ⇒ 空数组。
 func (s *Services) helmGetReleaseResources(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.HelmControllerGetReleaseResourcesReq)
+	r, ok := req.(*helm.HelmControllerGetReleaseResourcesReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -867,7 +867,7 @@ func helmJSONInt(v any) int {
 // 对应原 HelmService.getManagedResources：解析 manifest 得到受管对象，
 // 再逐个查集群里的实时状态；任何一步失败 ⇒ 空数组。
 func (s *Services) helmGetManagedResources(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.HelmControllerGetManagedResourcesReq)
+	r, ok := req.(*helm.HelmControllerGetManagedResourcesReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -1095,7 +1095,7 @@ func helmParseManagedResource(ref helmManifestObject, body string) helmManagedRe
 //
 // 对应原 HelmService.listRevisions：helm history 失败 ⇒ 空数组。
 func (s *Services) helmListRevisions(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.HelmControllerListRevisionsReq)
+	r, ok := req.(*helm.HelmControllerListRevisionsReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -1134,7 +1134,7 @@ func (s *Services) helmListRevisions(ctx context.Context, c *app.RequestContext,
 // "Error: ..." 文案），这里用 SDK 取值后按 YAML 渲染；
 // 集群不存在 ⇒ 空串（对齐原版实测，见 helmReleaseReadError / ISSUE-056）。
 func (s *Services) helmGetValues(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.HelmControllerGetValuesReq)
+	r, ok := req.(*helm.HelmControllerGetValuesReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -1163,7 +1163,7 @@ func (s *Services) helmGetValues(ctx context.Context, c *app.RequestContext, req
 
 // helmGetManifest 实现 GET .../revisions/{revision}/manifest。
 func (s *Services) helmGetManifest(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.HelmControllerGetManifestReq)
+	r, ok := req.(*helm.HelmControllerGetManifestReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -1195,7 +1195,7 @@ func (s *Services) helmManifest(clusterID, namespace, name string, revision int,
 
 // helmGetNotes 实现 GET .../revisions/{revision}/notes。
 func (s *Services) helmGetNotes(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.HelmControllerGetNotesReq)
+	r, ok := req.(*helm.HelmControllerGetNotesReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -1262,7 +1262,7 @@ func helmAcceptsEventStream(accept string) bool {
 //	· session 不存在 ⇒ 推 error 事件后结束
 //	· 否则回放历史事件并持续跟随
 func (s *Services) helmStreamEvents(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.HelmControllerStreamEventsReq)
+	r, ok := req.(*helm.HelmControllerStreamEventsReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -1378,7 +1378,7 @@ func helmEventStreamURL(clusterID, namespace, name string) string {
 
 // helmInstall 实现 POST .../releases。
 func (s *Services) helmInstall(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.HelmControllerInstallReq)
+	r, ok := req.(*helm.HelmControllerInstallReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -1412,7 +1412,7 @@ func (s *Services) helmInstall(ctx context.Context, c *app.RequestContext, req a
 
 // helmUpgrade 实现 PUT .../releases/{name}。
 func (s *Services) helmUpgrade(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.HelmControllerUpgradeReq)
+	r, ok := req.(*helm.HelmControllerUpgradeReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -1425,7 +1425,7 @@ func (s *Services) helmUpgrade(ctx context.Context, c *app.RequestContext, req a
 	userID := helmCurrentUserID(ctx)
 
 	if r.DryRun {
-		if err := s.helmDryRun(r.ClusterId, r.Ns, &model.HelmControllerInstallReq{
+		if err := s.helmDryRun(r.ClusterId, r.Ns, &helm.HelmControllerInstallReq{
 			ClusterId: r.ClusterId, Namespace: r.Ns, Name: r.Name, Chart: r.Chart,
 			Version: r.Version, Values: r.Values, Timeout: r.Timeout, ChartUploadId: r.ChartUploadId,
 		}, jwt, userID); err != nil {
@@ -1446,7 +1446,7 @@ func (s *Services) helmUpgrade(ctx context.Context, c *app.RequestContext, req a
 
 // helmRollback 实现 POST .../releases/{name}/rollback。
 func (s *Services) helmRollback(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.HelmControllerRollbackReq)
+	r, ok := req.(*helm.HelmControllerRollbackReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -1464,7 +1464,7 @@ func (s *Services) helmRollback(ctx context.Context, c *app.RequestContext, req 
 
 // helmUninstall 实现 DELETE .../releases/{name}。
 func (s *Services) helmUninstall(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.HelmControllerUninstallReq)
+	r, ok := req.(*helm.HelmControllerUninstallReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -1554,7 +1554,7 @@ func (s *Services) helmCancelOperation(userID, clusterID, namespace, name, sessi
 //	· 会话已结束 ⇒ 409 / code 40901
 //	· 取消成功 ⇒ 202 / code 202
 func (s *Services) helmCancel(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.HelmControllerCancelReq)
+	r, ok := req.(*helm.HelmControllerCancelReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -1898,7 +1898,7 @@ func (s *Services) helmPushEvent(session *helmSession, ev *helmEvent) {
 // 对齐原版 HelmService.install(:560-697)：STARTED → 心跳/资源监控（--wait 时）→
 // chart 解析（含 chartUploadId 归属校验）→ 带 deadline 执行 → 审计（成功/失败都记）→
 // 终态资源快照 → COMPLETED/FAILED → finally 停调度器 + consume 上传文件。
-func (s *Services) helmRunInstall(session *helmSession, r *model.HelmControllerInstallReq, jwt string) {
+func (s *Services) helmRunInstall(session *helmSession, r *helm.HelmControllerInstallReq, jwt string) {
 	const actionName = "install"
 	s.helmPushEvent(session, &helmEvent{
 		SessionID: session.sessionID, ReleaseName: r.Name, Namespace: r.Ns,
@@ -1988,7 +1988,7 @@ func (s *Services) helmRunInstall(session *helmSession, r *model.HelmControllerI
 //
 // 事件/审计口径与 install 一致（对齐原版 :699-820：心跳、--wait 资源监控、
 // 成功失败都落审计、终态资源快照、finally consume）。
-func (s *Services) helmRunUpgrade(session *helmSession, r *model.HelmControllerUpgradeReq, jwt string) {
+func (s *Services) helmRunUpgrade(session *helmSession, r *helm.HelmControllerUpgradeReq, jwt string) {
 	const actionName = "upgrade"
 	s.helmPushEvent(session, &helmEvent{
 		SessionID: session.sessionID, ReleaseName: r.Name, Namespace: r.Ns,
@@ -2234,7 +2234,7 @@ func helmDryRunRetryWithoutKubeVersion(err error, gitVersion string) bool {
 //     它只在 client-only 模式生效 ⇒ DryRun 走 ClientOnly，与 helm template 一致）
 //   - helm 不支持 --kube-version 时回退重试（原版 :1068-1081）
 //   - 120s 硬超时（原版 executeAndGetOutput(cmd, 120s)，:1157）
-func (s *Services) helmDryRun(clusterID, namespace string, r *model.HelmControllerInstallReq, jwt, userID string) error {
+func (s *Services) helmDryRun(clusterID, namespace string, r *helm.HelmControllerInstallReq, jwt, userID string) error {
 	// 对齐原版：resolveChartReference 在最前（:1045），解析错误直接以原状态码上抛。
 	chartRef, _, err := helmResolveChartReference(r.Chart, r.ChartUploadId, userID)
 	if err != nil {
@@ -2313,7 +2313,7 @@ const helmMaxChartSize = 52428800
 //	· 非 .tgz/.tar.gz ⇒ 400
 //	· 不是 gzip ⇒ 400
 func (s *Services) helmUploadChart(ctx context.Context, c *app.RequestContext, req any) {
-	if _, ok := req.(*model.HelmControllerUploadChartReq); !ok {
+	if _, ok := req.(*helm.HelmControllerUploadChartReq); !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}

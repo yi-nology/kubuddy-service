@@ -21,7 +21,7 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"golang.org/x/crypto/bcrypt"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/login"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/config"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
@@ -99,7 +99,7 @@ func setLoginTestConfig(t *testing.T, s *Services, mutate func(*sysconf.ConfigLo
 }
 
 // loginTestInvoke 直接调 login 处理器（body 走 Hertz 请求体，req 由调用方按绑定结果构造）。
-func loginTestInvoke(s *Services, c *app.RequestContext, req *model.LoginControllerLoginReq) {
+func loginTestInvoke(s *Services, c *app.RequestContext, req *login.LoginControllerLoginReq) {
 	s.login(context.Background(), c, req)
 }
 
@@ -110,7 +110,7 @@ func TestLoginValidEmptyFieldsSpringMessage(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login")
 	fixJSONBody(c, `{"password":"","username":"","userSource":"dao"}`)
-	loginTestInvoke(s, c, &model.LoginControllerLoginReq{UserSource: "dao"})
+	loginTestInvoke(s, c, &login.LoginControllerLoginReq{UserSource: "dao"})
 
 	want := "Validation failed for argument [0] in public cn.kuboard.model.KuboardResponse<cn.kuboard.auth.model.KuboardLoginResponse>" +
 		" cn.kuboard.login.LoginController.login(cn.kuboard.auth.model.KuboardLoginRequest) with 2 errors: " +
@@ -132,7 +132,7 @@ func TestLoginValidMissingFieldRejectedNull(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login")
 	fixJSONBody(c, `{"password":"cGFzcw=="}`)
-	loginTestInvoke(s, c, &model.LoginControllerLoginReq{Password: "cGFzcw=="})
+	loginTestInvoke(s, c, &login.LoginControllerLoginReq{Password: "cGFzcw=="})
 
 	want := "Validation failed for argument [0] in public cn.kuboard.model.KuboardResponse<cn.kuboard.auth.model.KuboardLoginResponse>" +
 		" cn.kuboard.login.LoginController.login(cn.kuboard.auth.model.KuboardLoginRequest): " +
@@ -155,7 +155,7 @@ func TestLoginDaoUserNotFoundAlwaysBadCredentials(t *testing.T) {
 	})
 	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login")
 	fixJSONBody(c, `{"password":"cGFzcw==","username":"ghost","userSource":"dao"}`)
-	loginTestInvoke(s, c, &model.LoginControllerLoginReq{
+	loginTestInvoke(s, c, &login.LoginControllerLoginReq{
 		Username: "ghost", Password: "cGFzcw==", UserSource: "dao",
 	})
 
@@ -208,7 +208,7 @@ func TestLoginResponseFieldOrder(t *testing.T) {
 			pw := base64.StdEncoding.EncodeToString([]byte("Kuboard123"))
 			c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login")
 			fixJSONBody(c, `{"password":"`+pw+`","username":"order_user","userSource":"dao"}`)
-			loginTestInvoke(s, c, &model.LoginControllerLoginReq{
+			loginTestInvoke(s, c, &login.LoginControllerLoginReq{
 				Username: "order_user", Password: pw, UserSource: "dao",
 			})
 
@@ -268,7 +268,7 @@ func TestLoginLastLoginIPUsesForwardedChain(t *testing.T) {
 				c.Request.Header.Set(k, v)
 			}
 			fixJSONBody(c, `{"password":"`+pw+`","username":"ip_user","userSource":"dao"}`)
-			loginTestInvoke(s, c, &model.LoginControllerLoginReq{
+			loginTestInvoke(s, c, &login.LoginControllerLoginReq{
 				Username: "ip_user", Password: pw, UserSource: "dao",
 			})
 			code, msg, _ := loginTestEnvelope(t, c)

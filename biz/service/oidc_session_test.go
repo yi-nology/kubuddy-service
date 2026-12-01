@@ -23,8 +23,8 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/yi-nology/kubuddy-service/model/auth"
+	pkgauth "github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
 )
@@ -57,7 +57,7 @@ func oidcLoginViaCallback(t *testing.T, svc *Services, idp *oidcFakeIdP, nonce, 
 	resetOidcStateStore(t)
 	oidcStoreState(state, nonce, oidcTestOrigin, "verifier-"+state)
 	c := newOidcTestContext(oidcTestHost, "")
-	svc.oidcCallback(context.Background(), c, &model.OidcLoginControllerCallbackReq{
+	svc.oidcCallback(context.Background(), c, &auth.OidcLoginControllerCallbackReq{
 		Code: "code-" + state, State: state,
 	})
 	loc := c.Response.Header.Get("Location")
@@ -90,7 +90,7 @@ func oidcJTIOf(t *testing.T, svc *Services, rawToken string) string {
 // oidcCallLogout 以给定 jti 调用 logout 处理器，返回响应上下文。
 // Origin 头模拟浏览器同源 POST（oidcResolveFrontendOrigin 的首选候选来源）。
 func oidcCallLogout(svc *Services, tokenID string) *app.RequestContext {
-	ctx := auth.WithUser(context.Background(), &auth.User{Source: auth.SourceOIDC, TokenID: tokenID})
+	ctx := pkgauth.WithUser(context.Background(), &pkgauth.User{Source: pkgauth.SourceOIDC, TokenID: tokenID})
 	c := newOidcTestContext(oidcTestHost, "")
 	c.Request.Header.Set("Origin", oidcTestOrigin)
 	svc.oidcLogout(ctx, c, nil)
@@ -230,7 +230,7 @@ func TestOidcLoginNoSessionRowWhenMFARejected(t *testing.T) {
 	resetOidcStateStore(t)
 	oidcStoreState("st-mfa-norow", "nonce-sess-2", oidcTestOrigin, "verifier-mfa")
 	c := newOidcTestContext(oidcTestHost, "")
-	svc.oidcCallback(context.Background(), c, &model.OidcLoginControllerCallbackReq{
+	svc.oidcCallback(context.Background(), c, &auth.OidcLoginControllerCallbackReq{
 		Code: "code-mfa", State: "st-mfa-norow",
 	})
 	if loc := c.Response.Header.Get("Location"); !strings.Contains(loc, "oidcError=oidc_mfa_required") {
@@ -405,7 +405,7 @@ func TestOidcSilentRefreshWithSessionRowKeepsNullDataShape(t *testing.T) {
 	raw := oidcLoginViaCallback(t, svc, idp, "nonce-sr", "st-sr")
 	jti := oidcJTIOf(t, svc, raw)
 
-	ctx := auth.WithUser(context.Background(), &auth.User{Source: auth.SourceOIDC, TokenID: jti})
+	ctx := pkgauth.WithUser(context.Background(), &pkgauth.User{Source: pkgauth.SourceOIDC, TokenID: jti})
 	c := newOidcTestContext(oidcTestHost, "")
 	svc.oidcSilentRefresh(ctx, c, nil)
 	if c.Response.StatusCode() != http.StatusOK {
@@ -428,7 +428,7 @@ func TestOidcSilentRefreshUnconfiguredDiscardsSession(t *testing.T) {
 	svc := newOidcSessionTestServices(t, cfg)
 	oidcInsertSessionRow(t, svc, "jti-discard", "hint-token-3")
 
-	ctx := auth.WithUser(context.Background(), &auth.User{Source: auth.SourceOIDC, TokenID: "jti-discard"})
+	ctx := pkgauth.WithUser(context.Background(), &pkgauth.User{Source: pkgauth.SourceOIDC, TokenID: "jti-discard"})
 	c := newOidcTestContext(oidcTestHost, "")
 	svc.oidcSilentRefresh(ctx, c, nil)
 	body := string(c.Response.Body())

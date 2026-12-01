@@ -12,7 +12,7 @@
 
     func Xxx(ctx context.Context, c *app.RequestContext) {
         var err error
-        var req model.XxxReq
+        var req kubuddy_<domain>.XxxReq
         err = service.BindLoose(c, &req)
         if err != nil {
             // query 参数类型转换失败 ⇒ 400 ProblemDetail（ISSUE-082）
@@ -39,33 +39,40 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import dommap  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 
 FUNC_RE = re.compile(
     r"^func (?P<name>\w+)\(ctx context\.Context, c \*app\.RequestContext\) \{$", re.M
 )
-REQ_RE = re.compile(r"^\s*var req (?P<type>model\.\w+)$", re.M)
+# 限定符随域而变（model → kubuddy_<domain>）⇒ 这里不写死包名，只取**类型名**；
+# 限定符由 tools/dommap.py 从**生成物**（model/<域>/）反查 —— ground truth，
+# 不靠「handler 目录名 == 域」这种间接推断。
+REQ_RE = re.compile(r"^\s*var req (?P<pkg>\w+)\.(?P<type>\w+)$", re.M)
 
 NL = chr(10)
 TAB = chr(9)
 Q = chr(34)
 
+# 这里只记**类型名**：限定符（kubuddy_<domain>）由本脚本按 handler 目录补上
 CD_TARGETS = {
     "CdControllerUpdateImageTag": (
-        "model.CdControllerUpdateImageTagReq",
+        "CdControllerUpdateImageTagReq",
         "CdController.updateImageTag"),
     "CdControllerRestartWorkload": (
-        "model.CdControllerRestartWorkloadReq",
+        "CdControllerRestartWorkloadReq",
         "CdController.restartWorkload"),
 }
 
 LIST_TARGETS = {
     "GroupRoleControllerCreateGroupRole": (
-        "model.GroupRoleControllerCreateGroupRoleReq",
+        "GroupRoleControllerCreateGroupRoleReq",
         "GroupRoleController.createGroupRole",
         "KuboardGroupRoleCreate"),
     "UserGroupControllerCreateUserGroup": (
-        "model.UserGroupControllerCreateUserGroupReq",
+        "UserGroupControllerCreateUserGroupReq",
         "UserGroupController.createUserGroup",
         "KuboardUserGroupCreate"),
 }
@@ -166,7 +173,7 @@ def canonical_func(name, req_type, key, required):
     )
 
 
-def patch_file(path, keymap):
+def patch_file(path, keymap, tds, pkgs):
     text = path.read_text(encoding="utf-8")
     out = []
     pos = 0
@@ -184,14 +191,17 @@ def patch_file(path, keymap):
             out.append(body)
             pos = end
             continue
-        req_type = req_m.group("type")
+        req_type = dommap.qualify(req_m.group("type"), tds, pkgs)
         if name in CD_TARGETS:
-            req_type, key = CD_TARGETS[name]
+            bare, key = CD_TARGETS[name]
+            req_type = dommap.qualify(bare, tds, pkgs)
             new_body = CD_BODY.replace("KEY", Q + key + Q).replace("REQ", req_type)
             new_body = "func " + name + "(ctx context.Context, c *app.RequestContext) {" + NL + new_body + "}" + NL
         elif name in LIST_TARGETS:
-            req_type, key, dto = LIST_TARGETS[name]
-            new_body = LIST_BODY.replace("KEY", Q + key + Q).replace("REQ", req_type).replace("DTO", dto)
+            bare, key, dto = LIST_TARGETS[name]
+            req_type = dommap.qualify(bare, tds, pkgs)
+            dto_q = dommap.qualify(dto, tds, pkgs)
+            new_body = LIST_BODY.replace("KEY", Q + key + Q).replace("REQ", req_type).replace("DTO", dto_q)
             new_body = "func " + name + "(ctx context.Context, c *app.RequestContext) {" + NL + new_body + "}" + NL
         else:
             key = info["key"]
@@ -212,10 +222,16 @@ def main():
         return 2
     handler_dir = Path(sys.argv[1])
     keymap = build_key_map(Path(sys.argv[2]))
+    # 域 → 包名的真相源是**生成物**（model/<域>/），不是 handler 目录名
+    tds = dommap.type_domains(ROOT)
+    pkgs = dommap.packages(ROOT)
+    if not tds:
+        print("[patch_handlers] 找不到生成物 model/<域>/ —— 先跑 hz 生成", file=sys.stderr)
+        return 2
     total = 0
     files = 0
     for path in sorted(handler_dir.rglob("*.go")):
-        n = patch_file(path, keymap)
+        n = patch_file(path, keymap, tds, pkgs)
         if n:
             files += 1
             total += n

@@ -34,7 +34,7 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	model_login "github.com/yi-nology/kubuddy-service/model/login"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/problem"
@@ -339,7 +339,7 @@ func loginExtraPasswordExpiryDateAfterDays(days int) time.Time {
 //  4. 不能与当前密码相同、不能是默认密码、不能用过历史密码
 //  5. 成功后写密码、密码历史、密码有效期
 func (s *Services) updateUserPassword(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.LoginControllerUpdateUserPasswordReq)
+	r, ok := req.(*model_login.LoginControllerUpdateUserPasswordReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -457,7 +457,7 @@ func sysconfDefaultPasswordPolicy() *sysconf.ConfigLoginPasswordPolicy {
 //  2. metadata.resourceVersion 缺失 ⇒ 原版 NPE ⇒ 500
 //  3. 只更新 spec.fullName / spec.email / spec.terminalTheme（可为 null ⇒ 不更新）
 func (s *Services) updateUserProfile(ctx context.Context, c *app.RequestContext, req any) {
-	if _, ok := req.(*model.LoginControllerUpdateUserProfileReq); !ok {
+	if _, ok := req.(*model_login.LoginControllerUpdateUserProfileReq); !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
@@ -527,7 +527,7 @@ func (s *Services) updateUserProfile(ctx context.Context, c *app.RequestContext,
 // 对齐原版 LoginController.listLoginUserUserGroup：
 // 只查**当前登录用户**所属的用户组（groupUid 传 null、userStatus 传 null）。
 func (s *Services) listLoginUserUserGroup(ctx context.Context, c *app.RequestContext, req any) {
-	if _, ok := req.(*model.LoginControllerListLoginUserUserGroupReq); !ok {
+	if _, ok := req.(*model_login.LoginControllerListLoginUserUserGroupReq); !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
@@ -607,7 +607,7 @@ func (s *Services) listLoginUserUserGroup(ctx context.Context, c *app.RequestCon
 // 对齐原版 BackupReminderService.mute：
 // 静音截止时间 = 当前时间 + 提醒周期（ConfigBackup.reminderIntervalDays，最小 1 天）。
 func (s *Services) muteBackupReminder(ctx context.Context, c *app.RequestContext, req any) {
-	if _, ok := req.(*model.LoginControllerMuteBackupReminderReq); !ok {
+	if _, ok := req.(*model_login.LoginControllerMuteBackupReminderReq); !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}

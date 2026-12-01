@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/login"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
@@ -99,7 +99,7 @@ func TestMfaEnrollValidationMessage(t *testing.T) {
 	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login-mfa/enroll")
 	fixJSONBody(c, `{"totpCode":""}`)
 	s.mfaPostEnroll(mfaFixCtx("u1", "alice", "dao"), c,
-		&model.LoginControllerMfaPostEnrollReq{})
+		&login.LoginControllerMfaPostEnrollReq{})
 
 	want := "Validation failed for argument [0] in public cn.kuboard.model.KuboardResponse<cn.kuboard.auth.mfa.MfaEnrollmentResponse>" +
 		" cn.kuboard.login.LoginControllerMfa.postEnroll(cn.kuboard.login.LoginControllerMfa$MfaEnrollRequest): " +
@@ -117,7 +117,7 @@ func TestMfaUnbindValidationMessage(t *testing.T) {
 	c := newFixCtx(http.MethodDelete, "/api/login.kuboard.cn/v4/login-mfa/enroll")
 	fixJSONBody(c, `{"currentPassword":""}`)
 	s.mfaDeleteEnroll(mfaFixCtx("u1", "alice", "dao"), c,
-		&model.LoginControllerMfaDeleteEnrollReq{})
+		&login.LoginControllerMfaDeleteEnrollReq{})
 
 	want := "Validation failed for argument [0] in public cn.kuboard.model.KuboardResponse<java.lang.String>" +
 		" cn.kuboard.login.LoginControllerMfa.deleteEnroll(cn.kuboard.login.LoginControllerMfa$MfaUnbindRequest): " +
@@ -135,7 +135,7 @@ func TestMfaRegenerateValidationMessage(t *testing.T) {
 	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login-mfa/recovery-codes/regenerate")
 	fixJSONBody(c, `{"authCode":""}`)
 	s.mfaRegenerateRecoveryCodes(mfaFixCtx("u1", "alice", "dao"), c,
-		&model.LoginControllerMfaPostLoginMfaRecoveryCodesRegenerateReq{})
+		&login.LoginControllerMfaPostLoginMfaRecoveryCodesRegenerateReq{})
 
 	want := "Validation failed for argument [0] in public cn.kuboard.model.KuboardResponse<cn.kuboard.auth.mfa.MfaRecoveryCodesResponse>" +
 		" cn.kuboard.login.LoginControllerMfa.postLoginMfaRecoveryCodesRegenerate(cn.kuboard.auth.mfa.RegenerateRecoveryCodesRequest): " +
@@ -170,7 +170,7 @@ func TestMfaEnrollWritesAuditEvent(t *testing.T) {
 	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login-mfa/enroll")
 	fixJSONBody(c, `{"totpCode":"`+code+`"}`)
 	s.mfaPostEnroll(mfaFixCtx("u-mfa", "alice", "dao"), c,
-		&model.LoginControllerMfaPostEnrollReq{TotpCode: code})
+		&login.LoginControllerMfaPostEnrollReq{TotpCode: code})
 
 	if st, msg, _ := loginTestEnvelope(t, c); st != http.StatusOK {
 		t.Fatalf("绑定失败 code=%d message=%s", st, msg)
@@ -200,7 +200,7 @@ func TestMfaUnbindWritesAuditEvent(t *testing.T) {
 	fixJSONBody(c, `{"currentPassword":"whatever"}`)
 	// webhook 用户跳过密码二次确认（原版同款）
 	s.mfaDeleteEnroll(mfaFixCtx("u-unbind", "bob", "webhook"), c,
-		&model.LoginControllerMfaDeleteEnrollReq{CurrentPassword: "whatever"})
+		&login.LoginControllerMfaDeleteEnrollReq{CurrentPassword: "whatever"})
 
 	if st, msg, _ := loginTestEnvelope(t, c); st != http.StatusOK {
 		t.Fatalf("解绑失败 code=%d message=%s", st, msg)
@@ -230,7 +230,7 @@ func TestMfaRegenerateWritesAuditEvent(t *testing.T) {
 	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login-mfa/recovery-codes/regenerate")
 	fixJSONBody(c, `{"authCode":"`+code+`"}`)
 	s.mfaRegenerateRecoveryCodes(mfaFixCtx("u-re", "carol", "dao"), c,
-		&model.LoginControllerMfaPostLoginMfaRecoveryCodesRegenerateReq{AuthCode: code})
+		&login.LoginControllerMfaPostLoginMfaRecoveryCodesRegenerateReq{AuthCode: code})
 
 	if st, msg, _ := loginTestEnvelope(t, c); st != http.StatusOK {
 		t.Fatalf("重生成失败 code=%d message=%s", st, msg)

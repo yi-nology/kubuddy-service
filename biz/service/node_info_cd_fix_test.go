@@ -29,7 +29,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/k8s"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/config"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
@@ -89,7 +89,7 @@ func TestNodeInfoOmittedApiGroupDefaultsToApps(t *testing.T) {
 	s := &Services{DB: d, Cfg: &config.Config{}}
 	c := newFixCtx(http.MethodGet,
 		"/api/k8s.kuboard.cn/v4/list-nodes?clusterId=c1&namespace=default&resource=nodes&resourceName=n1")
-	s.nodeInfoListNodes(context.Background(), c, &model.NodeInfoControllerListNodesReq{
+	s.nodeInfoListNodes(context.Background(), c, &k8s.NodeInfoControllerListNodesReq{
 		ClusterId: "c1", Namespace: "default", Resource: "nodes", ResourceName: "n1",
 	})
 
@@ -138,7 +138,7 @@ func TestNodeInfoDefaultApiGroupHappyPath(t *testing.T) {
 	ctx := auth.WithUser(context.Background(), &auth.User{ID: "u1", Username: "u1"})
 	c := newFixCtx(http.MethodGet,
 		"/api/k8s.kuboard.cn/v4/list-nodes?clusterId=c1&namespace=default&resource=deployments&resourceName=d1")
-	s.nodeInfoListNodes(ctx, c, &model.NodeInfoControllerListNodesReq{
+	s.nodeInfoListNodes(ctx, c, &k8s.NodeInfoControllerListNodesReq{
 		ClusterId: "c1", Namespace: "default", Resource: "deployments", ResourceName: "d1",
 	})
 
@@ -191,7 +191,7 @@ func TestNodeInfoResolveFailureUsesApiVersionMessage(t *testing.T) {
 	s := &Services{DB: d, Cfg: &config.Config{}}
 	c := newFixCtx(http.MethodGet,
 		"/api/k8s.kuboard.cn/v4/list-nodes?clusterId=c1&namespace=default&apiGroup=apps&resource=nodes&resourceName=n1")
-	s.nodeInfoListNodes(context.Background(), c, &model.NodeInfoControllerListNodesReq{
+	s.nodeInfoListNodes(context.Background(), c, &k8s.NodeInfoControllerListNodesReq{
 		ClusterId: "c1", Namespace: "default", ApiGroup: "apps", Resource: "nodes", ResourceName: "n1",
 	})
 
@@ -254,7 +254,7 @@ func TestNodeInfoUpstreamErrorStatus(t *testing.T) {
 			s := &Services{DB: d, Cfg: &config.Config{}}
 			c := newFixCtx(http.MethodGet,
 				"/api/k8s.kuboard.cn/v4/list-nodes?clusterId=c1&namespace=default&resource=nodes&resourceName=n1")
-			s.nodeInfoListNodes(context.Background(), c, &model.NodeInfoControllerListNodesReq{
+			s.nodeInfoListNodes(context.Background(), c, &k8s.NodeInfoControllerListNodesReq{
 				ClusterId: "c1", Namespace: "default", Resource: "nodes", ResourceName: "n1",
 			})
 
@@ -285,7 +285,7 @@ func TestNodeInfoConnectionFailureIs500(t *testing.T) {
 	s := &Services{DB: d, Cfg: &config.Config{}}
 	c := newFixCtx(http.MethodGet,
 		"/api/k8s.kuboard.cn/v4/list-nodes?clusterId=c1&namespace=default&resource=nodes&resourceName=n1")
-	s.nodeInfoListNodes(context.Background(), c, &model.NodeInfoControllerListNodesReq{
+	s.nodeInfoListNodes(context.Background(), c, &k8s.NodeInfoControllerListNodesReq{
 		ClusterId: "c1", Namespace: "default", Resource: "nodes", ResourceName: "n1",
 	})
 

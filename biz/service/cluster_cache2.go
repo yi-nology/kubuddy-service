@@ -16,8 +16,8 @@ import (
 	"github.com/oekit/pkg/mathx"
 	"github.com/oekit/pkg/pathx"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
-	"github.com/yi-nology/kubuddy-service/pkg/cluster"
+	"github.com/yi-nology/kubuddy-service/model/cluster"
+	pkgcluster "github.com/yi-nology/kubuddy-service/pkg/cluster"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
 	"github.com/yi-nology/kubuddy-service/pkg/response"
@@ -166,7 +166,7 @@ func apiIOFailureMessage(clusterID, url string, err error) string {
 // 原版写方法走 RestTemplate（KubeApiController.executeAndCache），
 // 其 ResourceAccessException 用真实方法名。
 func apiIOFailureMessageMethod(method, clusterID, url string, err error) string {
-	if cluster.IsCircuitOpenError(err) {
+	if pkgcluster.IsCircuitOpenError(err) {
 		return `I/O error on ` + method + ` request for "` + url + `": cluster ` + clusterID + ` health circuit is open, fast-fail`
 	}
 	return `I/O error on ` + method + ` request for "` + url + `": null`
@@ -223,7 +223,7 @@ func httpClientErrorMessage(e *apiServerError) string {
 //
 // 对应原 ClusterCacheService.deleteClusterCacheItems：按 id 硬删除缓存行，返回删除行数。
 func (s *Services) deleteClusterCacheItems(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ClusterCacheControllerDeleteClusterCacheItemsReq)
+	r, ok := req.(*cluster.ClusterCacheControllerDeleteClusterCacheItemsReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -250,7 +250,7 @@ func (s *Services) deleteClusterCacheItems(ctx context.Context, c *app.RequestCo
 // 对应原 ClusterCacheController.getClusterNamespaceTree：
 // 返回「当前用户可见的集群 → 命名空间」树 + 该资源类型是否被缓存。
 func (s *Services) getClusterNamespaceTree(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ClusterCacheControllerGetClusterNamespaceTreeReq)
+	r, ok := req.(*cluster.ClusterCacheControllerGetClusterNamespaceTreeReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -358,7 +358,7 @@ func (s *Services) shouldCacheResource(apiGroup, resource string) bool {
 
 // resourceExistsInCluster 判断集群里是否存在该资源类型（需要连 apiserver）。
 func (s *Services) resourceExistsInCluster(cl *db.TableCluster, apiGroup, resource string) bool {
-	cli, err := cluster.BuildClient(cl)
+	cli, err := pkgcluster.BuildClient(cl)
 	if err != nil {
 		return false
 	}
@@ -392,7 +392,7 @@ func (s *Services) resourceExistsInCluster(cl *db.TableCluster, apiGroup, resour
 //
 // ⚠️ 原版返回的是 **裸 KuboardAvailabilityResponse**（不走 KuboardResponse 信封）。
 func (s *Services) checkResourceAvailable(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ClusterCacheControllerCheckResourceAvailableReq)
+	r, ok := req.(*cluster.ClusterCacheControllerCheckResourceAvailableReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -476,7 +476,7 @@ func (s *Services) reverseProbeMatches(clusterID string, opt *ingressControllerO
 	if err := s.DB.Where("id = ?", clusterID).First(&row).Error; err != nil {
 		return false
 	}
-	cli, err := cluster.BuildClient(&row)
+	cli, err := pkgcluster.BuildClient(&row)
 	if err != nil {
 		return false
 	}
@@ -587,13 +587,13 @@ func availabilityHintPayload(h *availabilityHint) *orderedmap.Map {
 // 对应原 CrdPrinterColumnService.listPrinterColumns：从缓存里取 CRD 的
 // additionalPrinterColumns。
 func (s *Services) crdPrinterColumns(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ClusterCacheControllerCrdPrinterColumnsReq)
+	r, ok := req.(*cluster.ClusterCacheControllerCrdPrinterColumnsReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
 	if strings.TrimSpace(r.ApiGroup) == "" || strings.TrimSpace(r.Resource) == "" {
-		response.OK(c, []*model.CrdPrinterColumnItem{})
+		response.OK(c, []*cluster.CrdPrinterColumnItem{})
 		return
 	}
 
@@ -610,7 +610,7 @@ func (s *Services) crdPrinterColumns(ctx context.Context, c *app.RequestContext,
 
 	var row db.TableClusterSyncData
 	if err := q.Order("cluster_id ASC").Limit(1).First(&row).Error; err != nil {
-		response.OK(c, []*model.CrdPrinterColumnItem{})
+		response.OK(c, []*cluster.CrdPrinterColumnItem{})
 		return
 	}
 
@@ -619,8 +619,8 @@ func (s *Services) crdPrinterColumns(ctx context.Context, c *app.RequestContext,
 }
 
 // parseCrdPrinterColumns 从缓存的 CRD 内容里解析 additionalPrinterColumns。
-func parseCrdPrinterColumns(content, apiVersion string) []*model.CrdPrinterColumnItem {
-	out := make([]*model.CrdPrinterColumnItem, 0)
+func parseCrdPrinterColumns(content, apiVersion string) []*cluster.CrdPrinterColumnItem {
+	out := make([]*cluster.CrdPrinterColumnItem, 0)
 	if strings.TrimSpace(content) == "" {
 		return out
 	}
@@ -699,7 +699,7 @@ func parseCrdPrinterColumns(content, apiVersion string) []*model.CrdPrinterColum
 		if strings.TrimSpace(col.Name) == "" || strings.TrimSpace(col.JSONPath) == "" {
 			continue
 		}
-		item := &model.CrdPrinterColumnItem{
+		item := &cluster.CrdPrinterColumnItem{
 			Name:        col.Name,
 			Type:        col.Type,
 			JsonPath:    col.JSONPath,
@@ -725,7 +725,7 @@ func parseCrdPrinterColumns(content, apiVersion string) []*model.CrdPrinterColum
 //
 // 对应原 ClusterCacheService.mapKindToResourceName。
 func (s *Services) mapKindToResourceName(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ClusterCacheControllerMapKindToResourceNameReq)
+	r, ok := req.(*cluster.ClusterCacheControllerMapKindToResourceNameReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -742,7 +742,7 @@ func (s *Services) mapKindToResourceName(ctx context.Context, c *app.RequestCont
 //
 // 对应原 ClusterCacheService.mapResourceNameToKindByApiGroup。
 func (s *Services) mapResourceNameToKind(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ClusterCacheControllerMapResourceNameToKindReq)
+	r, ok := req.(*cluster.ClusterCacheControllerMapResourceNameToKindReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -1056,7 +1056,7 @@ func (s *Services) mapResourceNameToKindByApiVersionUncached(clusterID, apiGroup
 //
 // 对应原 ClusterCacheDirectService.listK8sObjectDirectly（分块版）。
 func (s *Services) listK8sObjectDirectly(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ClusterCacheControllerListK8sObjectDirectlyReq)
+	r, ok := req.(*cluster.ClusterCacheControllerListK8sObjectDirectlyReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -1172,7 +1172,7 @@ func ownerUidMatched(meta map[string]any, ownerUid string) bool {
 //
 // 对应原 ClusterCacheSearchService.search：跨资源类型按名称检索，结果按 Kind 分组。
 func (s *Services) search(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ClusterCacheControllerSearchReq)
+	r, ok := req.(*cluster.ClusterCacheControllerSearchReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -1389,7 +1389,7 @@ func (s *Services) readyClusters(clusterIDs []string) []db.TableCluster {
 //
 // 对应原 ClusterCacheService.cacheDataCount：按资源类型统计缓存行数。
 func (s *Services) cacheDataCount(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ClusterCacheControllerCacheDataCountReq)
+	r, ok := req.(*cluster.ClusterCacheControllerCacheDataCountReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -1408,7 +1408,7 @@ func (s *Services) cacheDataCount(ctx context.Context, c *app.RequestContext, re
 	_ = q.Select("k8s_api_group as api_group, k8s_resource_name as resource, count(id) as count").
 		Group("k8s_api_group, k8s_resource_name").Scan(&counts).Error
 
-	out := make([]*model.ClusterSyncDataCount, 0)
+	out := make([]*cluster.ClusterSyncDataCount, 0)
 	for _, cr := range s.cachedResources() {
 		info, err := s.mapResourceNameToKindByApiVersion(r.ClusterId, cr.ApiGroup, cr.Resource)
 		if err != nil || info == nil {
@@ -1418,7 +1418,7 @@ func (s *Services) cacheDataCount(ctx context.Context, c *app.RequestContext, re
 		if !info.Namespaced {
 			continue
 		}
-		item := &model.ClusterSyncDataCount{ApiGroup: cr.ApiGroup, Resource: cr.Resource, Count: 0}
+		item := &cluster.ClusterSyncDataCount{ApiGroup: cr.ApiGroup, Resource: cr.Resource, Count: 0}
 		for _, cnt := range counts {
 			if item.ApiGroup == cnt.APIGroup && item.Resource == cnt.Resource {
 				item.Count = cnt.Count
@@ -1437,7 +1437,7 @@ func (s *Services) cacheDataCount(ctx context.Context, c *app.RequestContext, re
 //
 // 对应原 ClusterSyncDataMapper.podCountOnNodes 的 SQL。
 func (s *Services) podCountOnNodes(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ClusterCacheControllerPodCountOnNodesReq)
+	r, ok := req.(*cluster.ClusterCacheControllerPodCountOnNodesReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -1454,9 +1454,9 @@ func (s *Services) podCountOnNodes(ctx context.Context, c *app.RequestContext, r
 	var rows []row
 	_ = q.Select("column_1 as nodeName, count(id) as count").Group("column_1").Scan(&rows).Error
 
-	out := make([]*model.PodCountOnNode, 0, len(rows))
+	out := make([]*cluster.PodCountOnNode, 0, len(rows))
 	for _, item := range rows {
-		out = append(out, &model.PodCountOnNode{NodeName: item.NodeName, Count: int32(item.Count)})
+		out = append(out, &cluster.PodCountOnNode{NodeName: item.NodeName, Count: int32(item.Count)})
 	}
 	response.OK(c, out)
 }
@@ -1465,13 +1465,13 @@ func (s *Services) podCountOnNodes(ctx context.Context, c *app.RequestContext, r
 //
 // 对应原 ClusterSyncDataMapper.requestOnNodes 的 SQL。
 func (s *Services) requestOnNodes(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ClusterCacheControllerRequestOnNodesReq)
+	r, ok := req.(*cluster.ClusterCacheControllerRequestOnNodesReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
 	if r.ClusterId == "" {
-		response.OK(c, []*model.NodeRequestOnNode{})
+		response.OK(c, []*cluster.NodeRequestOnNode{})
 		return
 	}
 	type row struct {
@@ -1491,9 +1491,9 @@ func (s *Services) requestOnNodes(ctx context.Context, c *app.RequestContext, re
 		"COALESCE(SUM(request_memory_byte), 0) as memoryRequestByte, count(id) as podCount").
 		Group("column_1").Scan(&rows).Error
 
-	out := make([]*model.NodeRequestOnNode, 0, len(rows))
+	out := make([]*cluster.NodeRequestOnNode, 0, len(rows))
 	for _, item := range rows {
-		out = append(out, &model.NodeRequestOnNode{
+		out = append(out, &cluster.NodeRequestOnNode{
 			NodeName:          item.NodeName,
 			CpuRequestMilli:   item.CPURequestMilli,
 			MemoryRequestByte: item.MemoryRequestByte,
@@ -1508,12 +1508,12 @@ func (s *Services) requestOnNodes(ctx context.Context, c *app.RequestContext, re
 // ---------------------------------------------------------------------------
 
 // clusterClient 构造集群 apiserver 客户端；集群不存在时返回 404 业务错误。
-func (s *Services) clusterClient(clusterID string) (*cluster.Client, error) {
+func (s *Services) clusterClient(clusterID string) (*pkgcluster.Client, error) {
 	var row db.TableCluster
 	if err := s.DB.Where("id = ?", clusterID).First(&row).Error; err != nil {
 		return nil, newKBError(http.StatusNotFound, clusterNotFoundMessage(clusterID))
 	}
-	cli, err := cluster.BuildClient(&row)
+	cli, err := pkgcluster.BuildClient(&row)
 	if err != nil {
 		return nil, newKBError(http.StatusBadGateway, err.Error())
 	}
@@ -1534,7 +1534,7 @@ func (e *apiServerError) Error() string {
 }
 
 // clusterGet 对集群 apiserver 发 GET。
-func clusterGet(cli *cluster.Client, path string) (string, error) {
+func clusterGet(cli *pkgcluster.Client, path string) (string, error) {
 	req, err := http.NewRequest(http.MethodGet, cli.Host+path, nil)
 	if err != nil {
 		return "", err

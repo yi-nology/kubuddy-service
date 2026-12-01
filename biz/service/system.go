@@ -19,7 +19,7 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"gopkg.in/yaml.v3"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/systemconfig"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
@@ -202,7 +202,7 @@ func statusOfCurrent(current bool) string {
 func (s *Services) getSystemConfigsById(ctx context.Context, c *app.RequestContext, req any) {
 	s.ensureSystemConfigs()
 
-	r, ok := req.(*model.SystemConfigControllerGetSystemConfigsByIdReq)
+	r, ok := req.(*systemconfig.SystemConfigControllerGetSystemConfigsByIdReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -317,7 +317,7 @@ type systemConfigUpdateBody struct {
 func (s *Services) updateSystemConfigById(ctx context.Context, c *app.RequestContext, req any) {
 	s.ensureSystemConfigs()
 
-	r, ok := req.(*model.SystemConfigControllerUpdateSystemConfigByIdReq)
+	r, ok := req.(*systemconfig.SystemConfigControllerUpdateSystemConfigByIdReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return

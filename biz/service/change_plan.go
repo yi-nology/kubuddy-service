@@ -17,7 +17,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/protocol/consts"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/mcp"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
@@ -105,7 +105,7 @@ func changePlanUnauthenticated(c *app.RequestContext) {
 }
 
 func (s *Services) listPlans(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ChangePlanControllerListPlansReq)
+	r, ok := req.(*mcp.ChangePlanControllerListPlansReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -169,7 +169,7 @@ func (s *Services) listPlans(ctx context.Context, c *app.RequestContext, req any
 
 // getPlan 实现 GET /api/mcp.kuboard.cn/v4/change-plans/{planId}。
 func (s *Services) getPlan(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ChangePlanControllerGetPlanReq)
+	r, ok := req.(*mcp.ChangePlanControllerGetPlanReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -206,7 +206,7 @@ func (s *Services) getPlan(ctx context.Context, c *app.RequestContext, req any) 
 
 // approvePlan 实现 POST /api/mcp.kuboard.cn/v4/change-plans/{planId}/approve。
 func (s *Services) approvePlan(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ChangePlanControllerApprovePlanReq)
+	r, ok := req.(*mcp.ChangePlanControllerApprovePlanReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -387,7 +387,7 @@ func mcpTokenPrefix(token string) string {
 //
 // 因此该校验必须排在认证与业务查库**之前**。
 func (s *Services) rejectPlan(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ChangePlanControllerRejectPlanReq)
+	r, ok := req.(*mcp.ChangePlanControllerRejectPlanReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -475,7 +475,7 @@ func (s *Services) rejectPlan(ctx context.Context, c *app.RequestContext, req an
 
 // deletePlan 实现 DELETE /api/mcp.kuboard.cn/v4/change-plans/{planId}。
 func (s *Services) deletePlan(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ChangePlanControllerDeletePlanReq)
+	r, ok := req.(*mcp.ChangePlanControllerDeletePlanReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -546,7 +546,7 @@ func (s *Services) deletePlan(ctx context.Context, c *app.RequestContext, req an
 //     apiserver"；异常 ⇒ "rollback failed: ..."）
 //   - **plan 状态不变**（orig 不改 plan status；ROLLED_BACK 只存在于 StepStatus）
 func (s *Services) rollbackPlan(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ChangePlanControllerRollbackPlanReq)
+	r, ok := req.(*mcp.ChangePlanControllerRollbackPlanReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return

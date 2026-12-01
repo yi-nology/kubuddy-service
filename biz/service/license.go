@@ -15,7 +15,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/license"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
 	"github.com/yi-nology/kubuddy-service/pkg/response"
@@ -117,7 +117,7 @@ type licensePageOut struct {
 //
 // ⚠️ 原实现**没有**按 statuses 过滤（参数被接收但未使用），只按 valid_until 倒序。
 func (s *Services) listLicenses(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.LicenseControllerListLicensesReq)
+	r, ok := req.(*license.LicenseControllerListLicensesReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -171,7 +171,7 @@ func (s *Services) listLicenses(ctx context.Context, c *app.RequestContext, req 
 //
 // 对应原 LicenseController.getLicenseById。
 func (s *Services) getLicenseById(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.LicenseControllerGetLicenseByIdReq)
+	r, ok := req.(*license.LicenseControllerGetLicenseByIdReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -338,7 +338,7 @@ func (s *Services) importLicense(ctx context.Context, c *app.RequestContext) {
 //
 // 对应原 LicenseController.deleteLicenseById（原实现不校验是否存在）。
 func (s *Services) deleteLicenseById(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.LicenseControllerDeleteLicenseByIdReq)
+	r, ok := req.(*license.LicenseControllerDeleteLicenseByIdReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return

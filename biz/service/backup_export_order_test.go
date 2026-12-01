@@ -18,7 +18,7 @@ import (
 	"github.com/oekit/gormx/sqlitedrv"
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/systemconfig"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/response"
 )
@@ -115,7 +115,7 @@ func TestSystemConfigHistoryTrimmedTo10(t *testing.T) {
 		c.Request.SetRequestURI("/api/config.kuboard.cn/v4/system-config/00000000500")
 		fixJSONBody(c, body)
 		s.updateSystemConfigById(context.TODO(), c,
-			&model.SystemConfigControllerUpdateSystemConfigByIdReq{UID: "00000000500"})
+			&systemconfig.SystemConfigControllerUpdateSystemConfigByIdReq{UID: "00000000500"})
 		if v, ok := c.Get(response.AuditRespBodyKey); ok {
 			if raw, ok := v.([]byte); ok && strings.Contains(string(raw), "\"code\":400") {
 				t.Fatalf("第 %d 次保存被拒: %s", i+1, raw)

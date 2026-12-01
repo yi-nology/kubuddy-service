@@ -11,7 +11,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	model_cluster "github.com/yi-nology/kubuddy-service/model/cluster"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/authz"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
@@ -73,7 +73,7 @@ type cachedResource struct {
 //   - namespace 作用域走 getAuthorizedClusterIdNamespace（X->* 折叠 / *->* 塌缩），
 //     其余作用域走 evaluate（含三条硬编码特例放行）。
 func (s *Services) selectCluster(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ClusterCacheControllerSelectClusterReq)
+	r, ok := req.(*model_cluster.ClusterCacheControllerSelectClusterReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -251,7 +251,7 @@ func cacheK8sGitVersion(raw *string) (string, bool, bool) {
 //     group=authApiGroup、resource=authResource、verb=authVerb；
 //   - authVerb 缺席/空 ⇒ 不做授权过滤（没有 verb 约束 ⇒ 无从判权）。
 func (s *Services) selectNamespace(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ClusterCacheControllerSelectNamespaceReq)
+	r, ok := req.(*model_cluster.ClusterCacheControllerSelectNamespaceReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -260,7 +260,7 @@ func (s *Services) selectNamespace(ctx context.Context, c *app.RequestContext, r
 	if clusterID == "" {
 		// 原版：clusterId 为空 ⇒ SQL 条件 cluster_id='' 匹配不到任何行 ⇒ 返回空列表
 		// （不是 400；参数**缺席**由胶水层的 required_query 校验拦成 400 ProblemDetail）。
-		response.OK(c, []*model.SelectNamespaceItem{})
+		response.OK(c, []*model_cluster.SelectNamespaceItem{})
 		return
 	}
 
@@ -292,7 +292,7 @@ func (s *Services) selectNamespace(ctx context.Context, c *app.RequestContext, r
 		return
 	}
 
-	list := make([]*model.SelectNamespaceItem, 0, len(rows))
+	list := make([]*model_cluster.SelectNamespaceItem, 0, len(rows))
 	seen := make(map[string]bool, len(rows))
 	for i := range rows {
 		name := rows[i].K8sName
@@ -312,7 +312,7 @@ func (s *Services) selectNamespace(ctx context.Context, c *app.RequestContext, r
 		}) {
 			continue
 		}
-		list = append(list, &model.SelectNamespaceItem{Name: name})
+		list = append(list, &model_cluster.SelectNamespaceItem{Name: name})
 	}
 	response.OK(c, list)
 }
@@ -365,10 +365,10 @@ var cachedResourceList = []cachedResource{
 	{"resource.k8s.io", "podschedulingreadiness", "watch"},
 }
 
-func (s *Services) cachedResources() []*model.CachedResourceConfig {
-	out := make([]*model.CachedResourceConfig, 0, len(cachedResourceList))
+func (s *Services) cachedResources() []*model_cluster.CachedResourceConfig {
+	out := make([]*model_cluster.CachedResourceConfig, 0, len(cachedResourceList))
 	for _, cr := range cachedResourceList {
-		out = append(out, &model.CachedResourceConfig{
+		out = append(out, &model_cluster.CachedResourceConfig{
 			ApiGroup: cr.APIGroup,
 			Resource: cr.Resource,
 			SyncType: cr.SyncType,
@@ -402,7 +402,7 @@ func (s *Services) cachedResources() []*model.CachedResourceConfig {
 // 原版首页正是靠 items[].clusterId + items[].healthStatus 聚合出集群健康徽标
 // （含 error ⇒ 异常；全 ready ⇒ 健康；否则未知）—— items 恒空会让首页判不出健康状态。
 func (s *Services) cacheStatus(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ClusterCacheControllerCacheStatusReq)
+	r, ok := req.(*model_cluster.ClusterCacheControllerCacheStatusReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -517,7 +517,7 @@ func putCacheTime(m *orderedmap.Map, key string, t *time.Time) *orderedmap.Map {
 //	  syncType=nocache ⇒ unsupported；该集群没有任何已缓存类型 ⇒ unknown；
 //	  该类型未缓存 ⇒ unsupported；否则按授权 ⇒ supported / noPermission
 func (s *Services) searchableTypes(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ClusterCacheControllerSearchableTypesReq)
+	r, ok := req.(*model_cluster.ClusterCacheControllerSearchableTypesReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -554,7 +554,7 @@ func (s *Services) searchableTypes(ctx context.Context, c *app.RequestContext, r
 		}
 	}
 
-	out := make([]*model.SearchableTypeItem, 0)
+	out := make([]*model_cluster.SearchableTypeItem, 0)
 	for _, cr := range s.cachedResources() {
 		if cr.Resource == "" {
 			continue
@@ -564,15 +564,15 @@ func (s *Services) searchableTypes(ctx context.Context, c *app.RequestContext, r
 		if authority != nil {
 			scopes = authority.GetAuthorizedClusterIdNamespace(cr.ApiGroup, cr.Resource, namespaced, authz.VerbList)
 		}
-		item := &model.SearchableTypeItem{
+		item := &model_cluster.SearchableTypeItem{
 			ApiGroup: cr.ApiGroup,
 			Resource: cr.Resource,
 			SyncType: cr.SyncType,
-			Clusters: make([]*model.SearchableTypeClusterState, 0, len(clusters)),
+			Clusters: make([]*model_cluster.SearchableTypeClusterState, 0, len(clusters)),
 		}
 		for i := range clusters {
 			cluster := &clusters[i]
-			item.Clusters = append(item.Clusters, &model.SearchableTypeClusterState{
+			item.Clusters = append(item.Clusters, &model_cluster.SearchableTypeClusterState{
 				ClusterId:   cluster.ID,
 				ClusterName: cluster.Name,
 				State: cacheSearchClusterState(cr.SyncType, cachedTypes[cluster.ID],

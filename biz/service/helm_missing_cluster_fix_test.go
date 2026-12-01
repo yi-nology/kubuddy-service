@@ -39,7 +39,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/helm"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
@@ -55,17 +55,17 @@ func TestHelmReleaseReadsMissingClusterReturnsOriginalErrorText(t *testing.T) {
 		call func(c *app.RequestContext)
 	}{
 		{"getValues", func(c *app.RequestContext) {
-			s.helmGetValues(context.Background(), c, &model.HelmControllerGetValuesReq{
+			s.helmGetValues(context.Background(), c, &helm.HelmControllerGetValuesReq{
 				ClusterId: uid, Namespace: "default", Ns: "default", Name: "rel-x", Revision: 1,
 			})
 		}},
 		{"getManifest", func(c *app.RequestContext) {
-			s.helmGetManifest(context.Background(), c, &model.HelmControllerGetManifestReq{
+			s.helmGetManifest(context.Background(), c, &helm.HelmControllerGetManifestReq{
 				ClusterId: uid, Namespace: "default", Ns: "default", Name: "rel-x", Revision: 1,
 			})
 		}},
 		{"getNotes", func(c *app.RequestContext) {
-			s.helmGetNotes(context.Background(), c, &model.HelmControllerGetNotesReq{
+			s.helmGetNotes(context.Background(), c, &helm.HelmControllerGetNotesReq{
 				ClusterId: uid, Namespace: "default", Ns: "default", Name: "rel-x", Revision: 1,
 			})
 		}},
@@ -119,7 +119,7 @@ func TestHelmReleaseReadsExistingClusterKeepsErrorText(t *testing.T) {
 
 	c := newHelmFixCtx(http.MethodGet,
 		"/api/helm.kuboard.cn/v4/c-exist/namespaces/default/releases/rel-x/revisions/1")
-	s.helmGetValues(context.Background(), c, &model.HelmControllerGetValuesReq{
+	s.helmGetValues(context.Background(), c, &helm.HelmControllerGetValuesReq{
 		ClusterId: "c-exist", Namespace: "default", Ns: "default", Name: "rel-x", Revision: 1,
 	})
 	if got := c.Response.StatusCode(); got != http.StatusOK {

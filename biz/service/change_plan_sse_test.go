@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/mcp"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
@@ -139,7 +139,7 @@ func TestPlanSseWiringApprove(t *testing.T) {
 
 	ctx := auth.WithUser(context.Background(), secUser("u1"))
 	c := newFixCtx(http.MethodPost, "/api/mcp.kuboard.cn/v4/change-plans/p_ap/approve")
-	s.approvePlan(ctx, c, &model.ChangePlanControllerApprovePlanReq{PlanId: "p_ap"})
+	s.approvePlan(ctx, c, &mcp.ChangePlanControllerApprovePlanReq{PlanId: "p_ap"})
 	if got := c.Response.StatusCode(); got != http.StatusOK {
 		t.Fatalf("approve 状态码 = %d (body=%s)", got, c.Response.Body())
 	}
@@ -168,7 +168,7 @@ func TestPlanSseWiringReject(t *testing.T) {
 
 	ctx := auth.WithUser(context.Background(), secUser("u1"))
 	c := newFixCtx(http.MethodPost, "/api/mcp.kuboard.cn/v4/change-plans/p_rj/reject")
-	s.rejectPlan(ctx, c, &model.ChangePlanControllerRejectPlanReq{PlanId: "p_rj", Reason: "no"})
+	s.rejectPlan(ctx, c, &mcp.ChangePlanControllerRejectPlanReq{PlanId: "p_rj", Reason: "no"})
 	if got := c.Response.StatusCode(); got != http.StatusOK {
 		t.Fatalf("reject 状态码 = %d (body=%s)", got, c.Response.Body())
 	}
@@ -192,7 +192,7 @@ func TestPlanSseWiringDelete(t *testing.T) {
 
 	ctx := auth.WithUser(context.Background(), secUser("u1"))
 	c := newFixCtx(http.MethodDelete, "/api/mcp.kuboard.cn/v4/change-plans/p_dl")
-	s.deletePlan(ctx, c, &model.ChangePlanControllerDeletePlanReq{PlanId: "p_dl"})
+	s.deletePlan(ctx, c, &mcp.ChangePlanControllerDeletePlanReq{PlanId: "p_dl"})
 	body := string(c.Response.Body())
 	if !strings.Contains(body, secTrue) {
 		t.Fatalf("delete 失败: %s", body)
@@ -218,7 +218,7 @@ func TestPlanSseWiringRollback(t *testing.T) {
 
 	ctx := auth.WithUser(context.Background(), secUser("u1"))
 	c := newFixCtx(http.MethodPost, "/api/mcp.kuboard.cn/v4/change-plans/p_rb/rollback")
-	s.rollbackPlan(ctx, c, &model.ChangePlanControllerRollbackPlanReq{PlanId: "p_rb"})
+	s.rollbackPlan(ctx, c, &mcp.ChangePlanControllerRollbackPlanReq{PlanId: "p_rb"})
 	body := string(c.Response.Body())
 	if !strings.Contains(body, secTrue) {
 		t.Fatalf("rollback 失败: %s", body)

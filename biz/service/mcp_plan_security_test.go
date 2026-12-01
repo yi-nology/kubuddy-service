@@ -30,7 +30,7 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/mcp"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/config"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
@@ -230,7 +230,7 @@ func TestPlanApproveRejectDeleteOwnerForbidden(t *testing.T) {
 
 	t.Run("approve非owner403", func(t *testing.T) {
 		c := newFixCtx(http.MethodPost, "/api/mcp.kuboard.cn/v4/change-plans/p_own/approve")
-		s.approvePlan(otherCtx, c, &model.ChangePlanControllerApprovePlanReq{PlanId: "p_own"})
+		s.approvePlan(otherCtx, c, &mcp.ChangePlanControllerApprovePlanReq{PlanId: "p_own"})
 		if got := c.Response.StatusCode(); got != http.StatusForbidden {
 			t.Fatalf("状态码 = %d, want 403 (body=%s)", got, c.Response.Body())
 		}
@@ -251,7 +251,7 @@ func TestPlanApproveRejectDeleteOwnerForbidden(t *testing.T) {
 
 	t.Run("reject非owner403", func(t *testing.T) {
 		c := newFixCtx(http.MethodPost, "/api/mcp.kuboard.cn/v4/change-plans/p_own/reject")
-		s.rejectPlan(otherCtx, c, &model.ChangePlanControllerRejectPlanReq{PlanId: "p_own", Reason: "no"})
+		s.rejectPlan(otherCtx, c, &mcp.ChangePlanControllerRejectPlanReq{PlanId: "p_own", Reason: "no"})
 		if got := c.Response.StatusCode(); got != http.StatusForbidden {
 			t.Fatalf("状态码 = %d, want 403", got)
 		}
@@ -262,7 +262,7 @@ func TestPlanApproveRejectDeleteOwnerForbidden(t *testing.T) {
 
 	t.Run("delete非owner403", func(t *testing.T) {
 		c := newFixCtx(http.MethodDelete, "/api/mcp.kuboard.cn/v4/change-plans/p_own")
-		s.deletePlan(otherCtx, c, &model.ChangePlanControllerDeletePlanReq{PlanId: "p_own"})
+		s.deletePlan(otherCtx, c, &mcp.ChangePlanControllerDeletePlanReq{PlanId: "p_own"})
 		if got := c.Response.StatusCode(); got != http.StatusForbidden {
 			t.Fatalf("状态码 = %d, want 403", got)
 		}
@@ -273,7 +273,7 @@ func TestPlanApproveRejectDeleteOwnerForbidden(t *testing.T) {
 
 	t.Run("owner可批", func(t *testing.T) {
 		c := newFixCtx(http.MethodPost, "/api/mcp.kuboard.cn/v4/change-plans/p_own/approve")
-		s.approvePlan(ownerCtx, c, &model.ChangePlanControllerApprovePlanReq{PlanId: "p_own"})
+		s.approvePlan(ownerCtx, c, &mcp.ChangePlanControllerApprovePlanReq{PlanId: "p_own"})
 		if got := c.Response.StatusCode(); got != http.StatusOK {
 			t.Fatalf("状态码 = %d (body=%s)", got, c.Response.Body())
 		}
@@ -307,7 +307,7 @@ func TestPlanDeleteStatusGate(t *testing.T) {
 			seedSecPlan(t, s, "p_del", "u1", tc.status, "", tc.expires)
 			ctx := auth.WithUser(context.Background(), secUser("u1"))
 			c := newFixCtx(http.MethodDelete, "/api/mcp.kuboard.cn/v4/change-plans/p_del")
-			s.deletePlan(ctx, c, &model.ChangePlanControllerDeletePlanReq{PlanId: "p_del"})
+			s.deletePlan(ctx, c, &mcp.ChangePlanControllerDeletePlanReq{PlanId: "p_del"})
 			body := string(c.Response.Body())
 			if tc.wantOK {
 				if !strings.Contains(body, secTrue) {
@@ -353,7 +353,7 @@ func TestPlanRejectStateGate(t *testing.T) {
 			seedSecPlan(t, s, "p_rej", "u1", tc.status, "", &future)
 			ctx := auth.WithUser(context.Background(), secUser("u1"))
 			c := newFixCtx(http.MethodPost, "/api/mcp.kuboard.cn/v4/change-plans/p_rej/reject")
-			s.rejectPlan(ctx, c, &model.ChangePlanControllerRejectPlanReq{PlanId: "p_rej", Reason: "nope"})
+			s.rejectPlan(ctx, c, &mcp.ChangePlanControllerRejectPlanReq{PlanId: "p_rej", Reason: "nope"})
 			body := string(c.Response.Body())
 			if tc.wantOK {
 				if !strings.Contains(body, secTrue) {
@@ -387,7 +387,7 @@ func TestPlanApproveGateAndEmptySteps(t *testing.T) {
 		seedSecPlan(t, s, "p_c", "u1", "CREATED", "", &future)
 		ctx := auth.WithUser(context.Background(), secUser("u1"))
 		c := newFixCtx(http.MethodPost, "/x")
-		s.approvePlan(ctx, c, &model.ChangePlanControllerApprovePlanReq{PlanId: "p_c"})
+		s.approvePlan(ctx, c, &mcp.ChangePlanControllerApprovePlanReq{PlanId: "p_c"})
 		body := string(c.Response.Body())
 		if !strings.Contains(body, "plan p_c is not PENDING (current=CREATED)") {
 			t.Fatalf("CREATED 批准文案不符: %s", body)
@@ -402,7 +402,7 @@ func TestPlanApproveGateAndEmptySteps(t *testing.T) {
 		seedSecPlan(t, s, "p_e", "u1", "PENDING", "", &future)
 		ctx := auth.WithUser(context.Background(), secUser("u1"))
 		c := newFixCtx(http.MethodPost, "/x")
-		s.approvePlan(ctx, c, &model.ChangePlanControllerApprovePlanReq{PlanId: "p_e"})
+		s.approvePlan(ctx, c, &mcp.ChangePlanControllerApprovePlanReq{PlanId: "p_e"})
 		body := string(c.Response.Body())
 		if !strings.Contains(body, "plan p_e has no steps") {
 			t.Fatalf("空步骤文案不符: %s", body)
@@ -418,7 +418,7 @@ func TestPlanApproveGateAndEmptySteps(t *testing.T) {
 		seedSecStep(t, s, "st_pa", "p_pa", "apply_k8s", "SKIPPED", 1, false)
 		ctx := auth.WithUser(context.Background(), secUser("u1"))
 		c := newFixCtx(http.MethodPost, "/x")
-		s.approvePlan(ctx, c, &model.ChangePlanControllerApprovePlanReq{PlanId: "p_pa"})
+		s.approvePlan(ctx, c, &mcp.ChangePlanControllerApprovePlanReq{PlanId: "p_pa"})
 		body := string(c.Response.Body())
 		if !strings.Contains(body, "resume apply is disabled") {
 			t.Fatalf("续批禁用文案不符: %s", body)
@@ -432,7 +432,7 @@ func TestPlanApproveGateAndEmptySteps(t *testing.T) {
 		rows := captureMCPAudit(t)
 		ctx := auth.WithUser(context.Background(), secUser("u1"))
 		c := newFixCtx(http.MethodPost, "/x")
-		s.approvePlan(ctx, c, &model.ChangePlanControllerApprovePlanReq{PlanId: "p_id"})
+		s.approvePlan(ctx, c, &mcp.ChangePlanControllerApprovePlanReq{PlanId: "p_id"})
 		body := string(c.Response.Body())
 		if !strings.Contains(body, secTrue) || !strings.Contains(body, "at-idem") {
 			t.Fatalf("幂等批准应原样返回: %s", body)
@@ -452,7 +452,7 @@ func TestPlanApproveGateAndEmptySteps(t *testing.T) {
 		ctx := auth.WithUser(context.Background(), secUser("u1"))
 		c := newFixCtx(http.MethodPost, "/x")
 		before := time.Now()
-		s.approvePlan(ctx, c, &model.ChangePlanControllerApprovePlanReq{PlanId: "p_ok"})
+		s.approvePlan(ctx, c, &mcp.ChangePlanControllerApprovePlanReq{PlanId: "p_ok"})
 		if !strings.Contains(string(c.Response.Body()), secTrue) {
 			t.Fatalf("批准应成功: %s", c.Response.Body())
 		}
@@ -492,7 +492,7 @@ func TestPlanApprovePartialStepIdsSkipsDangerStep(t *testing.T) {
 
 	ctx := auth.WithUser(context.Background(), secUser("u1"))
 	c := newFixCtx(http.MethodPost, "/x")
-	s.approvePlan(ctx, c, &model.ChangePlanControllerApprovePlanReq{
+	s.approvePlan(ctx, c, &mcp.ChangePlanControllerApprovePlanReq{
 		PlanId: "p_part", StepIds: []string{"st_p1"},
 	})
 	if !strings.Contains(string(c.Response.Body()), secTrue) {
@@ -840,7 +840,7 @@ func TestMCPPlanLifecycleAuditRows(t *testing.T) {
 
 	// approve（REST 路径）
 	ac := newFixCtx(http.MethodPost, "/x")
-	s.approvePlan(ctx, ac, &model.ChangePlanControllerApprovePlanReq{PlanId: planID})
+	s.approvePlan(ctx, ac, &mcp.ChangePlanControllerApprovePlanReq{PlanId: planID})
 	if !strings.Contains(string(ac.Response.Body()), secTrue) {
 		t.Fatalf("approve 失败: %s", ac.Response.Body())
 	}
@@ -853,7 +853,7 @@ func TestMCPPlanLifecycleAuditRows(t *testing.T) {
 
 	// rollback（REST 路径）
 	rc := newFixCtx(http.MethodPost, "/x")
-	s.rollbackPlan(ctx, rc, &model.ChangePlanControllerRollbackPlanReq{PlanId: planID})
+	s.rollbackPlan(ctx, rc, &mcp.ChangePlanControllerRollbackPlanReq{PlanId: planID})
 	if !strings.Contains(string(rc.Response.Body()), secTrue) {
 		t.Fatalf("rollback 失败: %s", rc.Response.Body())
 	}
@@ -862,7 +862,7 @@ func TestMCPPlanLifecycleAuditRows(t *testing.T) {
 	past := time.Now().Add(-time.Minute)
 	seedSecPlan(t, s, "p_rej2", "u1", "PENDING", "", &past)
 	rjc := newFixCtx(http.MethodPost, "/x")
-	s.rejectPlan(ctx, rjc, &model.ChangePlanControllerRejectPlanReq{PlanId: "p_rej2", Reason: "bad"})
+	s.rejectPlan(ctx, rjc, &mcp.ChangePlanControllerRejectPlanReq{PlanId: "p_rej2", Reason: "bad"})
 	if !strings.Contains(string(rjc.Response.Body()), secTrue) {
 		t.Fatalf("reject 失败: %s", rjc.Response.Body())
 	}
@@ -870,7 +870,7 @@ func TestMCPPlanLifecycleAuditRows(t *testing.T) {
 	// delete 过期计划
 	seedSecPlan(t, s, "p_del2", "u1", "REJECTED", "", &past)
 	dlc := newFixCtx(http.MethodDelete, "/x")
-	s.deletePlan(ctx, dlc, &model.ChangePlanControllerDeletePlanReq{PlanId: "p_del2"})
+	s.deletePlan(ctx, dlc, &mcp.ChangePlanControllerDeletePlanReq{PlanId: "p_del2"})
 	if !strings.Contains(string(dlc.Response.Body()), secTrue) {
 		t.Fatalf("delete 失败: %s", dlc.Response.Body())
 	}

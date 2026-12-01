@@ -27,7 +27,7 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/cloudwego/hertz/pkg/protocol/consts"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/k8s"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/authz"
 	"github.com/yi-nology/kubuddy-service/pkg/cluster"
@@ -222,7 +222,7 @@ func nodeInfoFailUpstream(c *app.RequestContext, up *nodeInfoUpstreamError) {
 
 // nodeInfoListNodes 实现 GET /api/k8s.kuboard.cn/v4/list-nodes。
 func (s *Services) nodeInfoListNodes(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.NodeInfoControllerListNodesReq)
+	r, ok := req.(*k8s.NodeInfoControllerListNodesReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return

@@ -3,26 +3,34 @@ name: CodeQL
 on:
   # ⚠️ 触发面按「哪里能跑通」定，不按「哪里想跑」定。
   #
-  # 本仓是私有仓 + 组织是 free 计划 ⇒ 没有 GHAS 许可
-  # （PATCH /repos/{owner}/{repo} 会被拒："Advanced security has not been purchased."）。
-  # 而 pull_request 事件下的代码扫描属于 **PR 期分析**，上传 SARIF 必然被拒：
-  #     ##[error]Please verify that the necessary features are enabled:
-  #     Advanced Security must be enabled for this repository to use code scanning.
-  # ⇒ PR 触发这条路在本仓**永远跑不通**（不是代码问题，是产品套餐问题）。
+  # 本仓是私有仓 + 组织 yi-nology 是 free 计划 ⇒ 没有 GHAS 许可：
+  #   - PATCH /repos/{owner}/{repo} 开 advanced_security 被拒（422
+  #     "Advanced security has not been purchased."）；
+  #   - 仓库 security_and_analysis = null；
+  #   - 分支保护也不可用（"Upgrade to GitHub Pro or make this repository public"）。
   #
-  # 改走 push 事件（分支 ref 上传）：main 上已实测通过（"Successfully uploaded results"）。
-  # 分支 push 的 Analyze 检查同样会出现在对应 PR 的检查列表里 ⇒ 门禁不丢。
+  # 在这个前提下，代码扫描上传（POST .../code-scanning/sarifs）**只有默认分支能成功**。
+  # 2026-12-01 实测对照（同一份 workflow、只差 ref）：
+  #   - push 到 main（默认分支）：4/4 绿，日志 "Successfully uploaded results"；
+  #   - push 到其他分支：红，403 "Advanced Security must be enabled for this
+  #     repository to use code scanning."；
+  #   - pull_request：红，同上（PR 期分析要上传到 PR ref）。
+  #
+  # ⇒ 只保留「跑得通」的两条路：默认分支推送 + 每周定时。
+  #   PR 期的静态分析要真出告警，只能给组织买 GHAS（私有仓必需）。
+  #   PR 的门禁由 ci.yml 承担（vet / test / fmt / version-check / diff-gate
+  #   + 路由表 golden 门禁），那条链在私有 free 仓上完全可用。
   push:
     branches:
-      - '**'
+      - main
   schedule:
     - cron: '30 3 * * 1'
 
 permissions:
   # ⚠️ 显式声明 permissions ⇒ 未列的 scope 一律置为 none。
-  # PR 事件下 analyze 步骤要 GET /repos/{owner}/{repo}/actions/runs/{run_id}
-  # （判断是否 PR 分析模式、取 file coverage），缺 actions: read 就会拿到
-  # 403 "Resource not accessible by integration"，作业在上传 SARIF 之前就判红。
+  # analyze 步骤要 GET /repos/{owner}/{repo}/actions/runs/{run_id}
+  # （判断是否 PR 分析模式、取 file coverage），缺 actions: read 会拿到
+  # 403 "Resource not accessible by integration"。
   actions: read
   contents: read
   security-events: write

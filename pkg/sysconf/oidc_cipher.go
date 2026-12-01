@@ -249,7 +249,11 @@ func (c *OidcProviderConfigCipher) EncryptOidcClientSecretInJSON(data []byte) ([
 	if err != nil {
 		return nil, fmt.Errorf("序列化 %s 密文失败: %w", oidcClientSecretField, err)
 	}
-	out := make([]byte, 0, len(data)-(end-start)+len(buf))
+	// 容量取上界 len(data)+len(buf)：原式带减法，理论上可能算出负数
+	// （end-start > len(data)）⇒ make 负容量 panic。实际不可能（上面已用
+	// data[start:end] 保证 start≤end≤len(data)），但写成上界后这一项
+	// 不依赖那个前提，CodeQL 的 allocation-size-overflow 也不再命中。
+	out := make([]byte, 0, len(data)+len(buf))
 	out = append(out, data[:start]...)
 	out = append(out, buf...)
 	out = append(out, data[end:]...)

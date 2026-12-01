@@ -1,38 +1,20 @@
 name: CodeQL
 
 on:
-  # ⚠️ 触发面按「哪里能跑通」定，不按「哪里想跑」定。
-  #
-  # 本仓是私有仓 + 组织 yi-nology 是 free 计划 ⇒ 没有 GHAS 许可：
-  #   - PATCH /repos/{owner}/{repo} 开 advanced_security 被拒（422
-  #     "Advanced security has not been purchased."）；
-  #   - 仓库 security_and_analysis = null；
-  #   - 分支保护也不可用（"Upgrade to GitHub Pro or make this repository public"）。
-  #
-  # 在这个前提下，代码扫描上传（POST .../code-scanning/sarifs）**只有默认分支能成功**。
-  # 2026-12-01 实测对照（同一份 workflow、只差 ref）：
-  #   - push 到 main（默认分支）：4/4 绿，日志 "Successfully uploaded results"；
-  #   - push 到其他分支：红，403 "Advanced Security must be enabled for this
-  #     repository to use code scanning."；
-  #   - pull_request：红，同上（PR 期分析要上传到 PR ref）。
-  #
-  # ⇒ 只保留「跑得通」的两条路：默认分支推送 + 每周定时。
-  #   PR 期的静态分析要真出告警，只能给组织买 GHAS（私有仓必需）。
-  #   PR 的门禁由 ci.yml 承担（vet / test / fmt / version-check / diff-gate
-  #   + 路由表 golden 门禁），那条链在私有 free 仓上完全可用。
   push:
+    branches:
+      - main
+  pull_request:
     branches:
       - main
   schedule:
     - cron: '30 3 * * 1'
 
 permissions:
-  # ⚠️ 显式声明 permissions ⇒ 未列的 scope 一律置为 none。
-  # analyze 步骤要 GET /repos/{owner}/{repo}/actions/runs/{run_id}
-  # （判断是否 PR 分析模式、取 file coverage），缺 actions: read 会拿到
-  # 403 "Resource not accessible by integration"。
   actions: read
   contents: read
+  # 保留 security-events: write：一旦组织买了 GHAS，把下面 analyze 步骤的
+  # upload: never 去掉即可恢复「结果进 code scanning 告警」，不必再动权限。
   security-events: write
 
 jobs:
@@ -58,5 +40,35 @@ jobs:
       - name: Autobuild
         uses: github/codeql-action/autobuild@v3
 
+      # ⚠️ upload: never —— 不是图省事，是本仓上传 code scanning 必然被拒。
+      #
+      # 事实（2026-12-01 实测，不是推测）：
+      #   · 本仓是私有仓，组织 yi-nology 是 free 计划 ⇒ 没有 GHAS 许可：
+      #     PATCH /repos/{owner}/{repo} 开 advanced_security 被拒（422
+      #     "Advanced security has not been purchased."）；开 code_security 也被拒
+      #     （422 "When billing is bundled Code Security can only be enabled if
+      #     Advanced Security is enabled."）。
+      #   · 上传 SARIF 时报 "Advanced Security must be enabled for this repository
+      #     to use code scanning." ⇒ analyze 步骤在上传环节判红。
+      #   · 本仓最早的 4 轮 CodeQL（2026-11-30 17:38~23:05，全部 push 到 main）
+      #     上传成功；此后每一轮都失败 —— 含 push 到 main 的两轮
+      #     （02:42 af64dd5、02:47 85bb065）⇒ 分界线不是「默认分支 vs 其它 ref」，
+      #     是**该能力在本仓已不可用**。
+      #
+      # ⇒ 这里保留分析本身（查询照跑、失败照红），只把「上传到 code scanning」这一步
+      #   关掉，结果改存成 artifact 供人工查阅。这样：
+      #   · 分析失败（查询报错 / 编译不过）仍然会红 —— 不做假绿；
+      #   · 每周与每次 PR 都有静态分析结果可下载；
+      #   · 组织一旦买了 GHAS，去掉 upload: never 即可恢复告警能力。
       - name: Perform CodeQL analysis
         uses: github/codeql-action/analyze@v3
+        with:
+          upload: never
+
+      - name: 留存 SARIF 报告（code scanning 不可用时的替代出口）
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeql-sarif
+          path: results/go.sarif
+          if-no-files-found: ignore
+          retention-days: 30

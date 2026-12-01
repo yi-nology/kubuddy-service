@@ -1,12 +1,20 @@
 name: CodeQL
 
 on:
+  # ⚠️ 触发面按「哪里能跑通」定，不按「哪里想跑」定。
+  #
+  # 本仓是私有仓 + 组织是 free 计划 ⇒ 没有 GHAS 许可
+  # （PATCH /repos/{owner}/{repo} 会被拒："Advanced security has not been purchased."）。
+  # 而 pull_request 事件下的代码扫描属于 **PR 期分析**，上传 SARIF 必然被拒：
+  #     ##[error]Please verify that the necessary features are enabled:
+  #     Advanced Security must be enabled for this repository to use code scanning.
+  # ⇒ PR 触发这条路在本仓**永远跑不通**（不是代码问题，是产品套餐问题）。
+  #
+  # 改走 push 事件（分支 ref 上传）：main 上已实测通过（"Successfully uploaded results"）。
+  # 分支 push 的 Analyze 检查同样会出现在对应 PR 的检查列表里 ⇒ 门禁不丢。
   push:
     branches:
-      - main
-  pull_request:
-    branches:
-      - main
+      - '**'
   schedule:
     - cron: '30 3 * * 1'
 

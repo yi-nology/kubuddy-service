@@ -23,8 +23,8 @@ type Rule struct {
 //	clusterAuthorities    map["group->resource"] → map[cluster] → verbs
 //	namespaceAuthorities  map["group->resource"] → map["cluster->namespace"] → verbs
 type Authority struct {
-	// Kuboard 作用域：key → verbs
-	Kuboard map[string]map[string]bool
+	// Kubuddy 作用域：key → verbs
+	Kubuddy map[string]map[string]bool
 	// 集群作用域：key → cluster → verbs
 	Cluster map[string]map[string]map[string]bool
 	// 命名空间作用域：key → "cluster->namespace" → verbs
@@ -36,7 +36,7 @@ type Authority struct {
 // 对应原 UserAccessRuleService + KuboardUserAuthorityCacheSupport 的规则装配。
 func LoadAuthority(d *gorm.DB, userID string) (*Authority, error) {
 	a := &Authority{
-		Kuboard:   map[string]map[string]bool{},
+		Kubuddy:   map[string]map[string]bool{},
 		Cluster:   map[string]map[string]map[string]bool{},
 		Namespace: map[string]map[string]map[string]bool{},
 	}
@@ -82,8 +82,8 @@ func LoadAuthority(d *gorm.DB, userID string) (*Authority, error) {
 		for _, rule := range rules {
 			key := rule.APIGroup + "->" + rule.Resource
 			switch ScopeType(gr.RoleScopeType) {
-			case ScopeKuboard:
-				setVerbs(a.Kuboard, key, rule.Verbs)
+			case ScopeKubuddy:
+				setVerbs(a.Kubuddy, key, rule.Verbs)
 			case ScopeCluster:
 				cluster := gr.ScopeCluster
 				if cluster == "" {
@@ -179,10 +179,10 @@ func (a *Authority) Evaluate(r *ApiResource) bool {
 		return false
 	}
 	switch r.ScopeType {
-	case ScopeKuboard:
+	case ScopeKubuddy:
 		keys := []string{r.Key(), groupOf(r) + "->*", "*->*"}
 		for _, k := range keys {
-			if verbs, ok := a.Kuboard[k]; ok && verbs[string(r.Verb)] {
+			if verbs, ok := a.Kubuddy[k]; ok && verbs[string(r.Verb)] {
 				return true
 			}
 		}

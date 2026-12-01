@@ -16,8 +16,8 @@ import (
 type ScopeType string
 
 const (
-	// ScopeKuboard Kuboard 自身资源（如 cluster.kuboard.cn/cluster）。
-	ScopeKuboard ScopeType = "kuboard"
+	// ScopeKubuddy：平台自身资源（契约域仍是 cluster.kuboard.cn/cluster）。
+	ScopeKubuddy ScopeType = "kuboard"
 	// ScopeCluster 集群级 K8s 资源。
 	ScopeCluster ScopeType = "cluster"
 	// ScopeNamespace 命名空间级 K8s 资源。

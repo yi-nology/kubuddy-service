@@ -64,7 +64,7 @@ func mcpAuthority(user *auth.User) (*authz.Authority, error) {
 // .acceptable(true)（KuboardScopedToolCallbackProvider.java:101）。
 func mcpCanClusterList(authority *authz.Authority, clusterID string) bool {
 	return authority.Evaluate(&authz.ApiResource{
-		ScopeType:  authz.ScopeKuboard,
+		ScopeType:  authz.ScopeKubuddy,
 		Group:      "cluster.kuboard.cn",
 		Resource:   "cluster",
 		Verb:       authz.VerbList,

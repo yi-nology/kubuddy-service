@@ -411,9 +411,9 @@ func (s *Services) auditRevisionHistoryGranted(ctx context.Context, c *app.Reque
 	key1 := group + "->*"
 	key2 := "*->*"
 	switch authz.ScopeType(r.ScopeType) {
-	case authz.ScopeKuboard:
+	case authz.ScopeKubuddy:
 		for _, k := range []string{key0, key1, key2} {
-			if verbs, ok := a.Kuboard[k]; ok && verbs[verb] {
+			if verbs, ok := a.Kubuddy[k]; ok && verbs[verb] {
 				return true, nil
 			}
 		}

@@ -146,7 +146,7 @@ func auditIsPassed(cfg *sysconf.ConfigAudit, scope, group, resource, clusterID, 
 	}
 	switch scope {
 	case "kuboard":
-		for _, r := range cfg.KuboardRules {
+		for _, r := range cfg.KubuddyRules {
 			if auditResourceMatched(r.APIGroup, r.Resources, group, resource) && contains(r.Verbs, verb) {
 				return r.Action != sysconf.ConfigAuditActionBlock
 			}

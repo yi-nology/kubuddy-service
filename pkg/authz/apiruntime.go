@@ -25,7 +25,7 @@ import (
 //	containsUid = splicedPath.length > 5
 //	group = splicedPath[2]; resource = splicedPath[4]
 //	if (splicedPath.length > 6) resource = splicedPath[4] + "/" + splicedPath[6]
-//	verb = mapKuboardMethodToVerb(method, containsUid)
+//	verb = mapKubuddyMethodToVerb(method, containsUid)
 //
 // ⚠️ 原版整段被 catch (Throwable) 包住 ⇒ 任何异常（含数组越界、
 //
@@ -38,7 +38,7 @@ import (
 //	与通用分支的「length>5」**不同**（中间出现 "/​/" 时通用分支仍算 true）。
 //	原版两处口径本就不同，此处逐条照搬。
 func AnalyzeK8sApi(method, pathPattern string) (*ApiResource, error) {
-	r := &ApiResource{Path: pathPattern, Acceptable: true, ScopeType: ScopeKuboard}
+	r := &ApiResource{Path: pathPattern, Acceptable: true, ScopeType: ScopeKubuddy}
 
 	parts := JavaSplit(pathPattern)
 	// parts[0]="" parts[1]="api" parts[2]=group parts[3]=v4 parts[4]=resource
@@ -95,7 +95,7 @@ func AnalyzeK8sApi(method, pathPattern string) (*ApiResource, error) {
 
 // mcpChangePlanVerb 对齐原版 mcp.kuboard.cn/change-plans 分支的动词口径。
 //
-// 与通用 mapKuboardMethodToVerb 的唯一差异：**POST** 在带 uid 时是 update、
+// 与通用 mapKubuddyMethodToVerb 的唯一差异：**POST** 在带 uid 时是 update、
 // 不带 uid 时才是 create（通用分支 POST 恒为 create）。
 func mcpChangePlanVerb(method string, containsUID bool) (Verb, error) {
 	switch strings.ToUpper(method) {

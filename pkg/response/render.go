@@ -170,11 +170,11 @@ func KuboardJSON(c *app.RequestContext, status int, message string, mode int, bi
 		ct = "application/json;charset=UTF-8"
 	}
 	Emit(c, Shape{
-		Status: status, CT: ct, Cookie: cookie, Body: kuboardBody(status, message), Mode: mode,
+		Status: status, CT: ct, Cookie: cookie, Body: kubuddyBody(status, message), Mode: mode,
 	})
 }
 
-func kuboardBody(status int, message string) []byte {
+func kubuddyBody(status int, message string) []byte {
 	return []byte(`{"message":` + jsonString(message) + `,"code":` + itoa(status) +
 		`,"timestamp":"` + NowStamp() + `"}`)
 }

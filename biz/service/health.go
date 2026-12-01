@@ -136,7 +136,7 @@ func (s *Services) checkOneCluster(row *db.TableCluster) {
 		// 对齐原版 ClusterHealthChecker.java:93-97：写 ready 后无条件
 		// evict KuboardMenu 缓存（CRD 自定义资源菜单只取 ready 集群
 		// ⇒ 不驱逐则集群恢复后其菜单要等全量同步才出现）。
-		evictKuboardMenuCache()
+		evictKubuddyMenuCache()
 		logx.Debug("检查集群健康状态 success", "cluster", row.ID)
 	}
 }

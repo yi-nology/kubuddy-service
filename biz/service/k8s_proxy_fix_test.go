@@ -50,7 +50,7 @@ var fixTestDBSeq atomic.Int64
 
 func newFixTestDB(t *testing.T) *gorm.DB {
 	t.Helper()
-	name := fmt.Sprintf("file:kuboard_fix_%d?mode=memory&cache=shared", fixTestDBSeq.Add(1))
+	name := fmt.Sprintf("file:kubuddy_fix_%d?mode=memory&cache=shared", fixTestDBSeq.Add(1))
 	d, err := sqlitedrv.Open(name)
 	if err != nil {
 		t.Fatalf("打开内存数据库失败: %v", err)

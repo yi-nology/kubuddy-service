@@ -675,7 +675,7 @@ func TestWSApiResourceShapeMatchesOriginal(t *testing.T) {
 	cf := newWSClusterFixture(t)
 	clusterKey := cf.clusterKey
 	authority := &authz.Authority{
-		Kuboard: map[string]map[string]bool{},
+		Kubuddy: map[string]map[string]bool{},
 		Cluster: map[string]map[string]map[string]bool{},
 		Namespace: map[string]map[string]map[string]bool{
 			"api->pods/log":  {clusterKey + "->" + wsNamespace: {"get": true}},

@@ -489,7 +489,7 @@ func (s *Services) getClusterByUid(ctx context.Context, c *app.RequestContext, r
 	var tasks []db.TableClusterSyncTask
 	_ = s.DB.Where("cluster_id = ?", row.ID).Order("create_time ASC").Find(&tasks).Error
 
-	response.OK(c, s.kuboardClusterPayload(&row, tasks))
+	response.OK(c, s.kubuddyClusterPayload(&row, tasks))
 }
 
 // ---------------------------------------------------------------------------
@@ -875,11 +875,11 @@ func (t *testClusterClient) do(req *http.Request) (string, error) {
 // KuboardCluster 载荷
 // ---------------------------------------------------------------------------
 
-// kuboardClusterPayload 构造 KuboardCluster 的 JSON 载荷。
+// kubuddyClusterPayload 构造 KuboardCluster 的 JSON 载荷。
 //
 // 字段顺序与 null 语义对齐原版 Jackson（NON_NULL）：
 // metadata → spec → status → apiVersion → kind。
-func (s *Services) kuboardClusterPayload(row *db.TableCluster, tasks []db.TableClusterSyncTask) *orderedmap.Map {
+func (s *Services) kubuddyClusterPayload(row *db.TableCluster, tasks []db.TableClusterSyncTask) *orderedmap.Map {
 	meta := orderedmap.New().
 		Put("name", row.Name).
 		Put("uid", row.ID).

@@ -74,7 +74,7 @@ func validateAuthTime(c *app.RequestContext, path string, user *auth.User) bool 
 	//（黄金矩阵 403 deny 用例实测值）、无 at（filter 在 addHeader 前抛）、无 cookie。
 	response.Emit(c, response.Shape{
 		Status: 400, CT: ctJSONLower,
-		Body: kuboardMsg(403, msg),
+		Body: kubuddyMsg(403, msg),
 		Mode: response.ModeClose,
 	})
 	return false

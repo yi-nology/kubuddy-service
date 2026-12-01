@@ -22,8 +22,8 @@ const (
 	ConfigAuditActionPass  ConfigAuditActionEnum = "pass"
 )
 
-// ConfigAuditRuleKuboard 是 kuboard 作用域的审计规则。
-type ConfigAuditRuleKuboard struct {
+// ConfigAuditRuleKubuddy 是 scopeType=kuboard 作用域的审计规则。
+type ConfigAuditRuleKubuddy struct {
 	Action    ConfigAuditActionEnum `json:"action"`
 	Verbs     []string              `json:"verbs"`
 	APIGroup  string                `json:"apiGroup"`
@@ -55,7 +55,7 @@ type ConfigAudit struct {
 	MonthsToReserve      int                        `json:"monthsToReserve"`
 	MaxReqBodyLength     int                        `json:"maxReqBodyLength"`
 	MaxRespBodyLength    int                        `json:"maxRespBodyLength"`
-	KuboardRules         []ConfigAuditRuleKuboard   `json:"kuboardRules"`
+	KubuddyRules         []ConfigAuditRuleKubuddy   `json:"kuboardRules"`
 	ClusterRules         []ConfigAuditRuleCluster   `json:"clusterRules"`
 	NamespaceRules       []ConfigAuditRuleNamespace `json:"namespaceRules"`
 }

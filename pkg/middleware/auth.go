@@ -65,7 +65,7 @@ func (a *Auth) Handler() app.HandlerFunc {
 				response.Emit(c, response.Shape{
 					Status: 401, CT: ctJSONLower,
 					Extra: [][2]string{{"WWW-Authenticate", `Bearer error="invalid_token", error_description="An error occurred while attempting to decode the Jwt: Invalid token", error_uri="https://tools.ietf.org/html/rfc6750#section-3.1"`}},
-					Body:  kuboardMsg(401, "An error occurred while attempting to decode the Jwt: Invalid token"),
+					Body:  kubuddyMsg(401, "An error occurred while attempting to decode the Jwt: Invalid token"),
 					Mode:  response.ModeClose,
 				})
 				c.Abort()

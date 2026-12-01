@@ -426,9 +426,9 @@ type authAuthorityResource struct {
 	Categories         []string `json:"categories,omitempty"`
 }
 
-// authAuthorityKuboardNamespaced 是原版 AuthorityOptionService 的
+// authAuthorityKubuddyNamespaced 是原版 AuthorityOptionService 的
 // KUBOARD_NAMESPACED_RESOURCES（namespace 作用域下追加的 helm 资源）。
-func authAuthorityKuboardNamespaced() []*authAuthorityOption {
+func authAuthorityKubuddyNamespaced() []*authAuthorityOption {
 	helm := &authAuthorityOption{
 		Group:        "helm.kuboard.cn",
 		GroupVersion: "helm.kuboard.cn/v4",
@@ -536,9 +536,9 @@ func authCheckScopeType(c *app.RequestContext, value string) (string, bool) {
 func (s *Services) authAuthorityOptions(scopeType string, hide bool) ([]*authAuthorityOption, error) {
 	switch scopeType {
 	case "kuboard":
-		raw := authAuthorityKuboardJSON
+		raw := authAuthorityKubuddyJSON
 		if !hide {
-			raw = authAuthorityKuboardAllJSON
+			raw = authAuthorityKubuddyAllJSON
 		}
 		var out []*authAuthorityOption
 		if err := jsonUnmarshal([]byte(raw), &out); err != nil {
@@ -556,7 +556,7 @@ func (s *Services) authAuthorityOptions(scopeType string, hide bool) ([]*authAut
 		if err := jsonUnmarshal([]byte(authAuthorityNamespaceJSON), &out); err != nil {
 			return nil, err
 		}
-		out = append(out, authAuthorityKuboardNamespaced()...)
+		out = append(out, authAuthorityKubuddyNamespaced()...)
 		return out, nil
 	}
 	return nil, nil

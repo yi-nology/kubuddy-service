@@ -60,7 +60,7 @@ func (s *Services) RegisterMCP(c *app.RequestContext) {
 //
 //  1. 白名单（toolsWhiteList 非空 ⇒ 只保留名单内的工具，:175）；
 //  2. RBAC 裁剪（:178-197）：
-//     - kuboard 作用域 ⇒ kuboardSkipRbac 或 evaluateKuboardScopeAuthority
+//     - kuboard 作用域 ⇒ KubuddySkipRbac 或 evaluateKubuddyScopeAuthority
 //     （构造 scopeType/group/resource/verb 的 ApiResource 求值）；
 //     - cluster/namespace 作用域 ⇒ getAuthorizedClusterIdNamespace(...) 非空；
 //  3. capability 门（:199-202）：capabilityGate != null && !isVisible(meta, null)
@@ -96,17 +96,17 @@ func mcpVisibleTools(cfg *sysconf.ConfigMcp, authority *authz.Authority, s *Serv
 		// 本仓 33 个工具都显式声明了，空串只在数据缺失时出现 ⇒ 按默认值兜底。
 		scope := authz.ScopeType(meta.ScopeType)
 		if scope == "" {
-			scope = authz.ScopeKuboard
+			scope = authz.ScopeKubuddy
 		}
 		granted := false
 		switch {
-		case meta.KuboardSkipRbac:
+		case meta.KubuddySkipRbac:
 			// plan 工具跳过 Kuboard 自身 RBAC（原版 kuboardSkipRbac 短路，:182）
 			granted = true
-		case scope == authz.ScopeKuboard:
-			// evaluateKuboardScopeAuthority（原版 :376-388）
+		case scope == authz.ScopeKubuddy:
+			// evaluateKubuddyScopeAuthority（原版 :376-388）
 			granted = authority.Evaluate(&authz.ApiResource{
-				ScopeType:  authz.ScopeKuboard,
+				ScopeType:  authz.ScopeKubuddy,
 				Group:      meta.APIGroup,
 				Resource:   meta.Resource,
 				Verb:       authz.Verb(meta.Verb),
@@ -568,7 +568,7 @@ func (s *Services) mcpAuditToolCall(c *app.RequestContext, user *auth.User, name
 
 	scope := meta.ScopeType
 	if scope == "" {
-		scope = string(authz.ScopeKuboard)
+		scope = string(authz.ScopeKubuddy)
 	}
 	apiGroup, resource := meta.APIGroup, meta.Resource
 	if v, ok := args["apiGroup"].(string); ok && v != "" {
@@ -582,7 +582,7 @@ func (s *Services) mcpAuditToolCall(c *app.RequestContext, user *auth.User, name
 	if namespace != "" && scope == string(authz.ScopeCluster) {
 		scope = string(authz.ScopeNamespace)
 	}
-	if scope == string(authz.ScopeKuboard) && apiGroup == "" && resource == "" {
+	if scope == string(authz.ScopeKubuddy) && apiGroup == "" && resource == "" {
 		apiGroup, resource = "mcp.kuboard.cn", "plans"
 	}
 	verb := meta.Verb

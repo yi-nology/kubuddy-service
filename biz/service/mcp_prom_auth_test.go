@@ -71,7 +71,7 @@ func TestPromqlParseWithoutReducesScope(t *testing.T) {
 // promTestAuthority 构造：c1 集群 ns1 命名空间 api/pods get + 集群 api/nodes get。
 func promTestAuthority() *authz.Authority {
 	return &authz.Authority{
-		Kuboard: map[string]map[string]bool{},
+		Kubuddy: map[string]map[string]bool{},
 		Cluster: map[string]map[string]map[string]bool{
 			"api->nodes": {"c1": {"get": true}},
 		},

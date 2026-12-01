@@ -25,8 +25,8 @@ type ToolMeta struct {
 	DangerLevel string
 	// DryRunSupported 是否支持 dryRun 预演。
 	DryRunSupported bool
-	// KuboardSkipRbac 是否跳过 Kuboard 自身 RBAC（如 plan 工具）。
-	KuboardSkipRbac bool
+	// KubuddySkipRbac 是否跳过 Kuboard 自身 RBAC（如 plan 工具）。
+	KubuddySkipRbac bool
 }
 
 // Tool 是一个 MCP 工具的声明。
@@ -61,7 +61,7 @@ var Tools = []Tool{
 			Verb:            "list",
 			DangerLevel:     "",
 			DryRunSupported: false,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 	},
 	{
@@ -75,7 +75,7 @@ var Tools = []Tool{
 			Verb:            "list",
 			DangerLevel:     "",
 			DryRunSupported: false,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 	},
 	{
@@ -89,7 +89,7 @@ var Tools = []Tool{
 			Verb:            "list",
 			DangerLevel:     "",
 			DryRunSupported: false,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 	},
 	{
@@ -103,7 +103,7 @@ var Tools = []Tool{
 			Verb:            "get",
 			DangerLevel:     "",
 			DryRunSupported: false,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 	},
 	{
@@ -117,7 +117,7 @@ var Tools = []Tool{
 			Verb:            "get",
 			DangerLevel:     "",
 			DryRunSupported: false,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 	},
 	{
@@ -131,7 +131,7 @@ var Tools = []Tool{
 			Verb:            "get",
 			DangerLevel:     "",
 			DryRunSupported: false,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 	},
 	{
@@ -145,7 +145,7 @@ var Tools = []Tool{
 			Verb:            "list",
 			DangerLevel:     "",
 			DryRunSupported: false,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 	},
 	{
@@ -159,7 +159,7 @@ var Tools = []Tool{
 			Verb:            "list",
 			DangerLevel:     "",
 			DryRunSupported: false,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 	},
 	{
@@ -173,7 +173,7 @@ var Tools = []Tool{
 			Verb:            "list",
 			DangerLevel:     "",
 			DryRunSupported: false,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 	},
 	{
@@ -187,7 +187,7 @@ var Tools = []Tool{
 			Verb:            "get",
 			DangerLevel:     "",
 			DryRunSupported: false,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 	},
 	{
@@ -201,7 +201,7 @@ var Tools = []Tool{
 			Verb:            "list",
 			DangerLevel:     "LOW",
 			DryRunSupported: false,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 	},
 	{
@@ -215,7 +215,7 @@ var Tools = []Tool{
 			Verb:            "list",
 			DangerLevel:     "LOW",
 			DryRunSupported: false,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 	},
 	{
@@ -229,7 +229,7 @@ var Tools = []Tool{
 			Verb:            "create",
 			DangerLevel:     "LOW",
 			DryRunSupported: false,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 	},
 	{
@@ -243,7 +243,7 @@ var Tools = []Tool{
 			Verb:            "get",
 			DangerLevel:     "LOW",
 			DryRunSupported: false,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 	},
 	{
@@ -257,7 +257,7 @@ var Tools = []Tool{
 			Verb:            "get",
 			DangerLevel:     "LOW",
 			DryRunSupported: false,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 	},
 	{
@@ -271,7 +271,7 @@ var Tools = []Tool{
 			Verb:            "get",
 			DangerLevel:     "LOW",
 			DryRunSupported: false,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 	},
 	{
@@ -285,7 +285,7 @@ var Tools = []Tool{
 			Verb:            "get",
 			DangerLevel:     "LOW",
 			DryRunSupported: false,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 	},
 	{
@@ -299,7 +299,7 @@ var Tools = []Tool{
 			Verb:            "get",
 			DangerLevel:     "LOW",
 			DryRunSupported: false,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 	},
 	{
@@ -313,7 +313,7 @@ var Tools = []Tool{
 			Verb:            "get",
 			DangerLevel:     "LOW",
 			DryRunSupported: false,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 	},
 	{
@@ -327,7 +327,7 @@ var Tools = []Tool{
 			Verb:            "list",
 			DangerLevel:     "LOW",
 			DryRunSupported: true,
-			KuboardSkipRbac: true,
+			KubuddySkipRbac: true,
 		},
 	},
 	{
@@ -341,7 +341,7 @@ var Tools = []Tool{
 			Verb:            "list",
 			DangerLevel:     "LOW",
 			DryRunSupported: true,
-			KuboardSkipRbac: true,
+			KubuddySkipRbac: true,
 		},
 	},
 	{
@@ -355,12 +355,12 @@ var Tools = []Tool{
 			Verb:            "list",
 			DangerLevel:     "LOW",
 			DryRunSupported: true,
-			KuboardSkipRbac: true,
+			KubuddySkipRbac: true,
 		},
 	},
 	{
 		Name:        "finalize_plan",
-		Description: "把 plan 从 CREATED 原子转 PENDING。此操作后用户即可在 Kuboard UI 看到该 plan 并进行审批/拒绝/取消。PENDING 状态的 plan 不能再 append_step_to_plan；如需追加对象请先 cancel 再重新 create_plan。",
+		Description: "把 plan 从 CREATED 原子转 PENDING。此操作后用户即可在 KuBuddy UI 看到该 plan 并进行审批/拒绝/取消。PENDING 状态的 plan 不能再 append_step_to_plan；如需追加对象请先 cancel 再重新 create_plan。",
 		InputSchema: json.RawMessage("{\"type\": \"object\", \"properties\": {\"planId\": {\"type\": \"string\", \"description\": \"planId（来自 create_plan）\"}}, \"required\": [\"planId\"], \"additionalProperties\": false}"),
 		Meta: ToolMeta{
 			ScopeType:       "kuboard",
@@ -369,7 +369,7 @@ var Tools = []Tool{
 			Verb:            "list",
 			DangerLevel:     "LOW",
 			DryRunSupported: true,
-			KuboardSkipRbac: true,
+			KubuddySkipRbac: true,
 		},
 	},
 	{
@@ -383,7 +383,7 @@ var Tools = []Tool{
 			Verb:            "list",
 			DangerLevel:     "LOW",
 			DryRunSupported: true,
-			KuboardSkipRbac: true,
+			KubuddySkipRbac: true,
 		},
 	},
 }
@@ -401,7 +401,7 @@ var PlanOnlyTools = []Tool{
 			Verb:            "update",
 			DangerLevel:     "MEDIUM",
 			DryRunSupported: true,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 		PlanOnly: true,
 	},
@@ -416,7 +416,7 @@ var PlanOnlyTools = []Tool{
 			Verb:            "update",
 			DangerLevel:     "MEDIUM",
 			DryRunSupported: true,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 		PlanOnly: true,
 	},
@@ -431,7 +431,7 @@ var PlanOnlyTools = []Tool{
 			Verb:            "delete",
 			DangerLevel:     "MEDIUM",
 			DryRunSupported: true,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 		PlanOnly: true,
 	},
@@ -446,7 +446,7 @@ var PlanOnlyTools = []Tool{
 			Verb:            "delete",
 			DangerLevel:     "HIGH",
 			DryRunSupported: true,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 		PlanOnly: true,
 	},
@@ -461,7 +461,7 @@ var PlanOnlyTools = []Tool{
 			Verb:            "create",
 			DangerLevel:     "HIGH",
 			DryRunSupported: true,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 		PlanOnly: true,
 	},
@@ -476,7 +476,7 @@ var PlanOnlyTools = []Tool{
 			Verb:            "create",
 			DangerLevel:     "HIGH",
 			DryRunSupported: true,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 		PlanOnly: true,
 	},
@@ -491,7 +491,7 @@ var PlanOnlyTools = []Tool{
 			Verb:            "update",
 			DangerLevel:     "LOW",
 			DryRunSupported: false,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 		PlanOnly: true,
 	},
@@ -506,7 +506,7 @@ var PlanOnlyTools = []Tool{
 			Verb:            "update",
 			DangerLevel:     "LOW",
 			DryRunSupported: false,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 		PlanOnly: true,
 	},
@@ -521,7 +521,7 @@ var PlanOnlyTools = []Tool{
 			Verb:            "update",
 			DangerLevel:     "LOW",
 			DryRunSupported: true,
-			KuboardSkipRbac: false,
+			KubuddySkipRbac: false,
 		},
 		PlanOnly: true,
 	},

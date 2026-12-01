@@ -331,7 +331,7 @@ func (s *Services) fullSyncCluster(row *db.TableCluster) error {
 
 		// 对齐原 SyncTaskFullSyncResource:224-231：CRDs 全量同步成功 ⇒ 清菜单缓存
 		if cr.ApiGroup == "apiextensions.k8s.io" && cr.Resource == "customresourcedefinitions" {
-			evictKuboardMenuCache()
+			evictKubuddyMenuCache()
 		}
 
 		// watch 类资源 ⇒ 启动增量同步循环

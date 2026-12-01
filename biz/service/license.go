@@ -81,7 +81,7 @@ type licenseContentOut struct {
 	CompanyID             string         `json:"companyId,omitempty"`
 	ProductVersion        string         `json:"productVersion,omitempty"`
 	CompanyIcpCode        string         `json:"companyIcpCode,omitempty"`
-	KuboardAccessEndpoint string         `json:"kuboardAccessEndpoint,omitempty"`
+	KubuddyAccessEndpoint string         `json:"kuboardAccessEndpoint,omitempty"`
 	ValidUntil            string         `json:"validUntil,omitempty"`
 	IssueDate             string         `json:"issueDate,omitempty"`
 	LicenseID             string         `json:"licenseId,omitempty"`
@@ -414,7 +414,7 @@ func (s *Services) licenseValidEndpointCounts() (map[string]int, int) {
 		if lic.Status.Status != "valid" || lic.Status.Content == nil {
 			continue
 		}
-		endpoint := lic.Status.Content.KuboardAccessEndpoint
+		endpoint := lic.Status.Content.KubuddyAccessEndpoint
 		counts[endpoint]++
 		if counts[endpoint] > maxCount {
 			maxCount = counts[endpoint]

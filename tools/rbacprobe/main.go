@@ -22,7 +22,7 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	fmt.Printf("Kuboard authorities: %#v\n", a.Kuboard)
+	fmt.Printf("Kubuddy authorities: %#v\n", a.Kubuddy)
 	fmt.Printf("Cluster authorities: %#v\n", a.Cluster)
 	fmt.Printf("Namespace authorities: %#v\n", a.Namespace)
 	for _, p := range []string{

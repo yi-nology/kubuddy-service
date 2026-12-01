@@ -161,7 +161,7 @@ func (s *Services) listClusters(ctx context.Context, c *app.RequestContext, req 
 	// payload 用 orderedmap 对齐 Jackson NON_NULL（nil 字段不出现）。
 	list := make([]any, 0, len(rows))
 	for i := range rows {
-		list = append(list, s.kuboardClusterPayload(&rows[i], nil))
+		list = append(list, s.kubuddyClusterPayload(&rows[i], nil))
 	}
 
 	response.OK(c, newOrderedMap().

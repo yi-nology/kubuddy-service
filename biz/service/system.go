@@ -441,7 +441,7 @@ func (s *Services) updateSystemConfigById(ctx context.Context, c *app.RequestCon
 	// ⚠️ 此前只在 CRD 全量同步时驱逐，而 applyDisabledResources 是**就地 OR
 	// 置 hide**（只增不减）⇒ 管理员重新启用菜单项后永远恢复不了。
 	if row.Name == "ConfigMenu" {
-		evictKuboardMenuCache()
+		evictKubuddyMenuCache()
 	}
 	// 对齐原实现 OidcFieldCipherCacheEvictListener：密钥来源配置（ConfigOidc /
 	// ConfigAuthToken）变更 ⇒ 失效 OIDC 字段加密器的密钥缓存。

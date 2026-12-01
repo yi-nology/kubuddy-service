@@ -51,7 +51,7 @@ func TestLoadAuthorityFilters(t *testing.T) {
 
 			// 判定对象：kuboard 作用域，auth.kuboard.cn/users 的 list 动词
 			res := &authz.ApiResource{
-				ScopeType:  authz.ScopeKuboard,
+				ScopeType:  authz.ScopeKubuddy,
 				Group:      "auth.kuboard.cn",
 				Resource:   "users",
 				Verb:       authz.VerbList,
@@ -169,16 +169,16 @@ func TestAuthorityEvaluateGranularity(t *testing.T) {
 		wantPass bool
 	}{
 		{"授到的资源+授到的动词-放行", &authz.ApiResource{
-			ScopeType: authz.ScopeKuboard, Group: "auth.kuboard.cn", Resource: "users",
+			ScopeType: authz.ScopeKubuddy, Group: "auth.kuboard.cn", Resource: "users",
 			Verb: authz.VerbList, Acceptable: true}, true},
 		{"同一资源未授的动词-拒绝", &authz.ApiResource{
-			ScopeType: authz.ScopeKuboard, Group: "auth.kuboard.cn", Resource: "users",
+			ScopeType: authz.ScopeKubuddy, Group: "auth.kuboard.cn", Resource: "users",
 			Verb: authz.VerbGet, Acceptable: true}, false},
 		{"未授的分组-拒绝", &authz.ApiResource{
-			ScopeType: authz.ScopeKuboard, Group: "role.kuboard.cn", Resource: "roles",
+			ScopeType: authz.ScopeKubuddy, Group: "role.kuboard.cn", Resource: "roles",
 			Verb: authz.VerbList, Acceptable: true}, false},
 		{"未授的资源-拒绝", &authz.ApiResource{
-			ScopeType: authz.ScopeKuboard, Group: "auth.kuboard.cn", Resource: "groups",
+			ScopeType: authz.ScopeKubuddy, Group: "auth.kuboard.cn", Resource: "groups",
 			Verb: authz.VerbList, Acceptable: true}, false},
 	}
 	for _, tc := range cases {

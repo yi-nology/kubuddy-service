@@ -2020,5 +2020,5 @@ var ingressControllerOptions = []ingressControllerOption{
 var genericAvailabilityHint = availabilityHint{
 	ResourceKey:   "_generic_",
 	ComponentName: "未识别的 K8s 扩展组件",
-	Description:   "该 apiGroup 不在 Kuboard 内置组件清单中",
+	Description:   "该 apiGroup 不在 KuBuddy 内置组件清单中",
 }

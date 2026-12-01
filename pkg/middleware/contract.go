@@ -117,7 +117,7 @@ func Contract(keys *auth.KeyManager, staticDir string, d *gorm.DB) app.HandlerFu
 			response.Emit(c, response.Shape{
 				Status: 401, CT: ctJSONLower,
 				Extra: [][2]string{{"WWW-Authenticate", `Bearer error="invalid_token", error_description="An error occurred while attempting to decode the Jwt: Malformed token", error_uri="https://tools.ietf.org/html/rfc6750#section-3.1"`}},
-				Body:  kuboardMsg(401, "An error occurred while attempting to decode the Jwt: Malformed token"),
+				Body:  kubuddyMsg(401, "An error occurred while attempting to decode the Jwt: Malformed token"),
 				Mode:  response.ModeClose,
 			})
 			c.Abort()
@@ -892,7 +892,7 @@ func full401(c *app.RequestContext) {
 	response.Emit(c, response.Shape{
 		Status: 401, CT: ctJSONLower,
 		Extra: [][2]string{{"WWW-Authenticate", "Bearer"}},
-		Body:  kuboardMsg(401, "Full authentication is required to access this resource"),
+		Body:  kubuddyMsg(401, "Full authentication is required to access this resource"),
 		Mode:  response.ModeClose,
 	})
 }
@@ -921,12 +921,12 @@ func renderCheckAuthorityError(c *app.RequestContext, path string, err error) {
 	}
 	response.Emit(c, response.Shape{
 		Status: 401, CT: ctJSONLower,
-		Body: kuboardMsg(403, err.Error()),
+		Body: kubuddyMsg(403, err.Error()),
 		Mode: response.ModeClose,
 	})
 }
 
-func kuboardMsg(status int, msg string) []byte {
+func kubuddyMsg(status int, msg string) []byte {
 	return []byte(`{"message":` + mustJSON(msg) + `,"code":` + itoa(status) + `,"timestamp":"` + response.NowStamp() + `"}`)
 }
 

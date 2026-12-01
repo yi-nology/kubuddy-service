@@ -11,7 +11,7 @@ import (
 
 func mcpTestAuthority() *authz.Authority {
 	return &authz.Authority{
-		Kuboard:   map[string]map[string]bool{},
+		Kubuddy:   map[string]map[string]bool{},
 		Cluster:   map[string]map[string]map[string]bool{},
 		Namespace: map[string]map[string]map[string]bool{},
 	}
@@ -20,7 +20,7 @@ func mcpTestAuthority() *authz.Authority {
 func mcpTestAdmin() *authz.Authority {
 	a := mcpTestAuthority()
 	all := map[string]bool{"list": true, "get": true, "create": true, "update": true, "delete": true}
-	a.Kuboard["*->*"] = all
+	a.Kubuddy["*->*"] = all
 	a.Cluster["*->*"] = map[string]map[string]bool{"*": all}
 	a.Namespace["*->*"] = map[string]map[string]bool{"*->*": all}
 	return a
@@ -60,7 +60,7 @@ func TestMcpVisibleTools(t *testing.T) {
 
 	t.Run("零权限用户-审批门开-只剩skipRbac的plan工具", func(t *testing.T) {
 		got := mcpVisibleNames(t, gateOn, mcpTestAuthority())
-		// kuboardSkipRbac=true 的 5 个 plan 工具跳过 RBAC（原版 :182 短路）
+		// KubuddySkipRbac=true 的 5 个 plan 工具跳过 RBAC（原版 :182 短路）
 		if len(got) != 5 {
 			t.Errorf("工具数 = %d, 期望 5（仅 plan 工具），实际集合=%v", len(got), got)
 		}
@@ -120,7 +120,7 @@ func TestMcpVisibleTools(t *testing.T) {
 	t.Run("动词敏感-只授get则list类工具不可见", func(t *testing.T) {
 		a := mcpTestAuthority()
 		// kuboard 作用域：cluster.kuboard.cn->cluster 只授 get（不授 list）
-		a.Kuboard["cluster.kuboard.cn->cluster"] = map[string]bool{"get": true}
+		a.Kubuddy["cluster.kuboard.cn->cluster"] = map[string]bool{"get": true}
 		got := mcpVisibleNames(t, gateOn, a)
 		// list_clusters 的 verb=list ⇒ 不放行；get_workload 等是 namespace 作用域也不放行
 		if got["list_clusters"] {

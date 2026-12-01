@@ -53,19 +53,19 @@ func init() {
 		Current().proxyDiscover(ctx, c, req)
 	})
 	Register("KuboardProxyController.get", func(ctx context.Context, c *app.RequestContext, req any) {
-		Current().kuboardProxy(ctx, c, req, http.MethodGet)
+		Current().kubuddyProxy(ctx, c, req, http.MethodGet)
 	})
 	Register("KuboardProxyController.post", func(ctx context.Context, c *app.RequestContext, req any) {
-		Current().kuboardProxy(ctx, c, req, http.MethodPost)
+		Current().kubuddyProxy(ctx, c, req, http.MethodPost)
 	})
 	Register("KuboardProxyController.patch", func(ctx context.Context, c *app.RequestContext, req any) {
-		Current().kuboardProxy(ctx, c, req, http.MethodPatch)
+		Current().kubuddyProxy(ctx, c, req, http.MethodPatch)
 	})
 	Register("KuboardProxyController.delete", func(ctx context.Context, c *app.RequestContext, req any) {
-		Current().kuboardProxy(ctx, c, req, http.MethodDelete)
+		Current().kubuddyProxy(ctx, c, req, http.MethodDelete)
 	})
 	Register("KuboardProxyController.put", func(ctx context.Context, c *app.RequestContext, req any) {
-		Current().kuboardProxy(ctx, c, req, http.MethodPut)
+		Current().kubuddyProxy(ctx, c, req, http.MethodPut)
 	})
 }
 
@@ -313,8 +313,8 @@ func proxyNestedString(obj map[string]any, path ...string) string {
 	return fmt.Sprint(cur)
 }
 
-// kuboardProxyReq 是 5 条 proxy 路由共用的参数视图。
-type kuboardProxyReq struct {
+// kubuddyProxyReq 是 5 条 proxy 路由共用的参数视图。
+type kubuddyProxyReq struct {
 	clusterIDOrName  string
 	namespace        string
 	resource         string
@@ -322,20 +322,20 @@ type kuboardProxyReq struct {
 	path             string
 }
 
-// kuboardProxyExtract 从 5 个不同的请求结构体里抽出公共字段。
-func kuboardProxyExtract(req any) (kuboardProxyReq, bool) {
-	var out kuboardProxyReq
+// kubuddyProxyExtract 从 5 个不同的请求结构体里抽出公共字段。
+func kubuddyProxyExtract(req any) (kubuddyProxyReq, bool) {
+	var out kubuddyProxyReq
 	switch r := req.(type) {
 	case *k8s.KuboardProxyControllerGetReq:
-		out = kuboardProxyReq{r.ClusterIdOrName, r.Namespace, r.Resource, r.ProtocolNamePort, r.Path}
+		out = kubuddyProxyReq{r.ClusterIdOrName, r.Namespace, r.Resource, r.ProtocolNamePort, r.Path}
 	case *k8s.KuboardProxyControllerPostReq:
-		out = kuboardProxyReq{r.ClusterIdOrName, r.Namespace, r.Resource, r.ProtocolNamePort, r.Path}
+		out = kubuddyProxyReq{r.ClusterIdOrName, r.Namespace, r.Resource, r.ProtocolNamePort, r.Path}
 	case *k8s.KuboardProxyControllerPatchReq:
-		out = kuboardProxyReq{r.ClusterIdOrName, r.Namespace, r.Resource, r.ProtocolNamePort, r.Path}
+		out = kubuddyProxyReq{r.ClusterIdOrName, r.Namespace, r.Resource, r.ProtocolNamePort, r.Path}
 	case *k8s.KuboardProxyControllerDeleteReq:
-		out = kuboardProxyReq{r.ClusterIdOrName, r.Namespace, r.Resource, r.ProtocolNamePort, r.Path}
+		out = kubuddyProxyReq{r.ClusterIdOrName, r.Namespace, r.Resource, r.ProtocolNamePort, r.Path}
 	case *k8s.KuboardProxyControllerPutReq:
-		out = kuboardProxyReq{r.ClusterIdOrName, r.Namespace, r.Resource, r.ProtocolNamePort, r.Path}
+		out = kubuddyProxyReq{r.ClusterIdOrName, r.Namespace, r.Resource, r.ProtocolNamePort, r.Path}
 	default:
 		return out, false
 	}
@@ -363,15 +363,15 @@ func proxyNoStaticResource(c *app.RequestContext) {
 	emitProblemDetail(c, http.StatusNotFound, "Not Found", "No static resource "+trimmed+".")
 }
 
-// kuboardProxy 实现 get/post/patch/delete/put 五条同形路由。
+// kubuddyProxy 实现 get/post/patch/delete/put 五条同形路由。
 //
 // 流程（对齐原 KuboardProxyController.proxy）：
 //  1. 名字 ⇒ 集群 id（ClusterNameCache）
 //  2. 命名空间级鉴权（resource/proxy + 方法对应 verb）
 //  3. 校验 KuboardProxy Cookie（6 段 base64，内含 HMAC 签名与 TTL）
 //  4. 转发到集群 apiserver，原样回写状态码/响应体
-func (s *Services) kuboardProxy(ctx context.Context, c *app.RequestContext, req any, method string) {
-	pr, ok := kuboardProxyExtract(req)
+func (s *Services) kubuddyProxy(ctx context.Context, c *app.RequestContext, req any, method string) {
+	pr, ok := kubuddyProxyExtract(req)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return

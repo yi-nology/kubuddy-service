@@ -175,8 +175,8 @@ var (
 	menuCacheOK   bool
 )
 
-// evictKuboardMenuCache 清空菜单缓存（对齐原 cache.evict("0000001")）。
-func evictKuboardMenuCache() {
+// evictKubuddyMenuCache 清空菜单缓存（对齐原 cache.evict("0000001")）。
+func evictKubuddyMenuCache() {
 	menuCacheMu.Lock()
 	menuCacheTree = nil
 	menuCacheOK = false
@@ -730,14 +730,14 @@ func authorizeMenuItemsOn(items []*menuNodeOut, ev *menuAuthority) []*menuNodeOu
 //	cluster    范围 → clusterAuthorities["group->resource"][scopeCluster] = verbs
 //	namespace  范围 → namespaceAuthorities["group->resource"]["cluster->ns"] = verbs
 type menuAuthority struct {
-	kuboardAuth map[string]map[string]bool            // "group->resource" → verbs
+	kubuddyAuth map[string]map[string]bool            // "group->resource" → verbs
 	clusterAuth map[string]map[string]map[string]bool // "group->resource" → cluster → verbs
 	nsAuth      map[string]map[string]map[string]bool // "group->resource" → "cluster->ns" → verbs
 }
 
 func newMenuAuthority(rules []*accessRuleOut) *menuAuthority {
 	m := &menuAuthority{
-		kuboardAuth: map[string]map[string]bool{},
+		kubuddyAuth: map[string]map[string]bool{},
 		clusterAuth: map[string]map[string]map[string]bool{},
 		nsAuth:      map[string]map[string]map[string]bool{},
 	}
@@ -750,7 +750,7 @@ func newMenuAuthority(rules []*accessRuleOut) *menuAuthority {
 			key := rule.APIGroup + "->" + rule.Resource
 			switch r.ScopeType {
 			case "kuboard":
-				m.kuboardAuth[key] = verbs
+				m.kubuddyAuth[key] = verbs
 			case "cluster":
 				sub := m.clusterAuth[key]
 				if sub == nil {
@@ -782,7 +782,7 @@ func (m *menuAuthority) evaluate(apiGroup, resource, verb string) bool {
 	}
 	keys := []string{apiGroup + "->" + resource, apiGroup + "->*", "*->*"}
 	for _, key := range keys {
-		if verbs, ok := m.kuboardAuth[key]; ok && verbs[verb] {
+		if verbs, ok := m.kubuddyAuth[key]; ok && verbs[verb] {
 			return true
 		}
 	}
@@ -803,7 +803,7 @@ func (m *menuAuthority) evaluateK8sMenu(scopeType, apiGroup, resource, verb stri
 	}
 	desired := []string{apiGroup + "->" + resource, apiGroup + "->*", "*->*"}
 	if scopeType == "kuboard" {
-		for key, verbs := range m.kuboardAuth {
+		for key, verbs := range m.kubuddyAuth {
 			for _, dk := range desired {
 				if strings.HasPrefix(key, dk) && verbs[verb] {
 					return true

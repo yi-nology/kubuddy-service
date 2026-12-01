@@ -3,6 +3,12 @@
 > 本文件由 `scripts/gen-changelog.sh` 从 git tag + 提交信息自动生成，请勿手工编辑。
 > 发布流程：`git tag vX.Y.Z && git push origin vX.Y.Z && ./scripts/gen-changelog.sh`。
 
+## [v0.1.2] - 2026-12-01
+
+### 重构
+
+- IDL 按域拆分 —— 删 namespace go kubuddy.model，拆成 14 个域级 IDL (af64dd5)
+
 ## [v0.1.1] - 2026-12-01
 
 ### 重构

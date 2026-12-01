@@ -64,6 +64,9 @@ jobs:
         uses: github/codeql-action/analyze@v3
         with:
           upload: never
+          # analyze 的 output 默认是 "../results"（相对 action 目录）⇒ SARIF 落在
+          # workspace **之外**，artifact 抓不到。显式钉进 workspace 内部。
+          output: ${{ github.workspace }}/results
 
       - name: 留存 SARIF 报告（code scanning 不可用时的替代出口）
         uses: actions/upload-artifact@v4

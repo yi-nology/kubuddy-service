@@ -14,6 +14,7 @@
 package service
 
 import (
+	"net/http"
 	"strings"
 
 	"github.com/cloudwego/hertz/pkg/app/server"
@@ -33,19 +34,19 @@ func registerDomainAlias(h *server.Hertz) {
 			continue
 		}
 		switch r.Method {
-		case "GET":
+		case http.MethodGet:
 			h.GET(alias, r.HandlerFunc)
-		case "HEAD":
+		case http.MethodHead:
 			h.HEAD(alias, r.HandlerFunc)
-		case "POST":
+		case http.MethodPost:
 			h.POST(alias, r.HandlerFunc)
-		case "PUT":
+		case http.MethodPut:
 			h.PUT(alias, r.HandlerFunc)
-		case "DELETE":
+		case http.MethodDelete:
 			h.DELETE(alias, r.HandlerFunc)
-		case "PATCH":
+		case http.MethodPatch:
 			h.PATCH(alias, r.HandlerFunc)
-		case "OPTIONS":
+		case http.MethodOptions:
 			h.OPTIONS(alias, r.HandlerFunc)
 		}
 	}

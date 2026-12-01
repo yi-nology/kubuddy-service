@@ -8,7 +8,7 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/cluster"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
 	"github.com/yi-nology/kubuddy-service/pkg/response"
@@ -27,7 +27,7 @@ func init() {
 // 在集群缓存表 kb_cluster_sync_data 上按 apiGroup/resource/namespaced/列过滤，
 // 分页返回 ClusterCacheItem 列表。
 func (s *Services) listK8sObjectInCache(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ClusterCacheControllerListK8sObjectInCacheReq)
+	r, ok := req.(*cluster.ClusterCacheControllerListK8sObjectInCacheReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return

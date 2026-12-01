@@ -29,7 +29,12 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/auth"
+	"github.com/yi-nology/kubuddy-service/model/cluster"
+	"github.com/yi-nology/kubuddy-service/model/helm"
+	"github.com/yi-nology/kubuddy-service/model/login"
+	"github.com/yi-nology/kubuddy-service/model/mcp"
+	"github.com/yi-nology/kubuddy-service/model/model"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
@@ -213,7 +218,7 @@ func TestValidFixCreateUserMultiErrors(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users")
 	fixJSONBody(c, `{"metadata":null,"status":null,"spec":{}}`)
-	s.createUser(context.Background(), c, &model.UserControllerCreateUserReq{})
+	s.createUser(context.Background(), c, &auth.UserControllerCreateUserReq{})
 
 	want := "Validation failed for argument [0] in " + gnCreateUser + " with 6 errors: " +
 		"[Field error in object 'kuboardUser' on field 'metadata': rejected value [null]; " +
@@ -248,7 +253,7 @@ func TestValidFixCreateUserSpecMissingCascade(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users")
 	fixJSONBody(c, `{}`)
-	s.createUser(context.Background(), c, &model.UserControllerCreateUserReq{})
+	s.createUser(context.Background(), c, &auth.UserControllerCreateUserReq{})
 
 	want := vfMsg(gnCreateUser, 0,
 		vfErr("NotNull", "kuboardUser", "spec.fullName", jtStr, "null", "fullName 不能为空"),
@@ -264,7 +269,7 @@ func TestValidFixCreateUserSpecNull(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users")
 	fixJSONBody(c, `{"spec":null}`)
-	s.createUser(context.Background(), c, &model.UserControllerCreateUserReq{})
+	s.createUser(context.Background(), c, &auth.UserControllerCreateUserReq{})
 
 	want := "Validation failed for argument [0] in " + gnCreateUser + ": " +
 		"[Field error in object 'kuboardUser' on field 'spec': rejected value [null]; " +
@@ -280,7 +285,7 @@ func TestValidFixCreateUserSpecNilDefensive(t *testing.T) {
 	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users")
 	fixJSONBody(c, `{"metadata":{},"status":{},"spec":{`+
 		`"fullName":"a","email":"b","source":"dao","userExpiryDate":"2030-01-01T00:00:00.000Z"}}`)
-	s.createUser(context.Background(), c, &model.UserControllerCreateUserReq{}) // Spec = nil
+	s.createUser(context.Background(), c, &auth.UserControllerCreateUserReq{}) // Spec = nil
 
 	want := "Validation failed for argument [0] in " + gnCreateUser + ": " +
 		"[Field error in object 'kuboardUser' on field 'spec': rejected value [null]; " +
@@ -297,13 +302,13 @@ func TestValidFixCreateUserJacksonLayerKeepsProblemDetail(t *testing.T) {
 
 	t.Run("空体", func(t *testing.T) {
 		c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users")
-		s.createUser(context.Background(), c, &model.UserControllerCreateUserReq{})
+		s.createUser(context.Background(), c, &auth.UserControllerCreateUserReq{})
 		validFixAssertProblem(t, c)
 	})
 	t.Run("metadata 非对象", func(t *testing.T) {
 		c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users")
 		fixJSONBody(c, `{"metadata":"abc","spec":{}}`)
-		s.createUser(context.Background(), c, &model.UserControllerCreateUserReq{})
+		s.createUser(context.Background(), c, &auth.UserControllerCreateUserReq{})
 		validFixAssertProblem(t, c)
 	})
 }
@@ -313,7 +318,7 @@ func TestValidFixUpdateUserIndexOne(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	c := newFixCtx(http.MethodPut, "/api/auth.kuboard.cn/v4/users/u1")
 	fixJSONBody(c, `{"metadata":null}`)
-	s.updateUser(context.Background(), c, &model.UserControllerUpdateUserReq{UID: "u1"})
+	s.updateUser(context.Background(), c, &auth.UserControllerUpdateUserReq{UID: "u1"})
 
 	want := vfMsg(gnUpdateUser, 1,
 		vfErr("NotNull", "kuboardUser", "metadata", jtMeta, "null", "must not be null"),
@@ -332,7 +337,7 @@ func TestValidFixPrebindEmailNotBlank(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/prebind-oidc")
 	fixJSONBody(c, `{}`)
-	s.prebindOidcUser(context.Background(), c, &model.UserControllerPrebindOidcUserReq{})
+	s.prebindOidcUser(context.Background(), c, &auth.UserControllerPrebindOidcUserReq{})
 
 	want := "Validation failed for argument [0] in " + gnPrebind + ": " +
 		"[Field error in object 'kuboardOidcPrebindRequest' on field 'email': rejected value [null]; " +
@@ -347,7 +352,7 @@ func TestValidFixPrebindEmailBlank(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/prebind-oidc")
 	fixJSONBody(c, `{"email":"  "}`)
-	s.prebindOidcUser(context.Background(), c, &model.UserControllerPrebindOidcUserReq{Email: "  "})
+	s.prebindOidcUser(context.Background(), c, &auth.UserControllerPrebindOidcUserReq{Email: "  "})
 
 	// 空白串原版会并列一条 @Email，但其 arguments 含 JVM identity hash（不可逐字重建）
 	// ⇒ 只渲染 NotBlank（记档差异，见交付报告）。
@@ -366,7 +371,7 @@ func TestValidFixCreateGroupMetadataNull(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/group")
 	fixJSONBody(c, `{"metadata":null}`)
-	s.createGroup(context.Background(), c, &model.GroupControllerCreateGroupReq{})
+	s.createGroup(context.Background(), c, &auth.GroupControllerCreateGroupReq{})
 
 	want := "Validation failed for argument [0] in " + gnCreateGroup + ": " +
 		"[Field error in object 'kuboardGroup' on field 'metadata': rejected value [null]; " +
@@ -381,7 +386,7 @@ func TestValidFixUpdateGroupMetadataNull(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	c := newFixCtx(http.MethodPut, "/api/auth.kuboard.cn/v4/group/g1")
 	fixJSONBody(c, `{"metadata":null}`)
-	s.updateGroup(context.Background(), c, &model.GroupControllerUpdateGroupReq{UID: "g1"})
+	s.updateGroup(context.Background(), c, &auth.GroupControllerUpdateGroupReq{UID: "g1"})
 
 	want := "Validation failed for argument [1] in " + gnUpdateGroup + ": " +
 		"[Field error in object 'kuboardGroup' on field 'metadata': rejected value [null]; " +
@@ -398,7 +403,7 @@ func TestValidFixCreateRoleStatusNull(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/role")
 	fixJSONBody(c, `{"status":null}`)
-	s.createRole(context.Background(), c, &model.RoleControllerCreateRoleReq{})
+	s.createRole(context.Background(), c, &auth.RoleControllerCreateRoleReq{})
 
 	want := vfMsg(gnCreateRole, 0,
 		vfErr("NotNull", "kuboardRole", "spec.description", jtStr, "null", "must not be null"),
@@ -414,8 +419,8 @@ func TestValidFixCreateRoleMetadataNilDefensive(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/role")
 	fixJSONBody(c, `{"spec":{"description":"d","scopeType":"kuboard","rules":[]}}`)
-	s.createRole(context.Background(), c, &model.RoleControllerCreateRoleReq{
-		Spec: &model.KuboardRoleSpec{},
+	s.createRole(context.Background(), c, &auth.RoleControllerCreateRoleReq{
+		Spec: &auth.KuboardRoleSpec{},
 	}) // Metadata = nil
 
 	want := "Validation failed for argument [0] in " + gnCreateRole + ": " +
@@ -432,7 +437,7 @@ func TestValidFixUpdateRoleSpecNilDefensive(t *testing.T) {
 	c := newFixCtx(http.MethodPut, "/api/auth.kuboard.cn/v4/role/u1")
 	fixJSONBody(c, `{"metadata":{"uid":"u1","resourceVersion":1},`+
 		`"spec":{"description":"d","scopeType":"kuboard","rules":[]}}`)
-	s.updateRole(context.Background(), c, &model.RoleControllerUpdateRoleReq{
+	s.updateRole(context.Background(), c, &auth.RoleControllerUpdateRoleReq{
 		UID:      "u1",
 		Metadata: &model.KuboardMetadata{UID: "u1", ResourceVersion: 1},
 	}) // Spec = nil
@@ -452,7 +457,7 @@ func TestValidFixCreateUserGroupIndexedFields(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/user-group")
 	fixJSONBody(c, `[{"userSource":"dao"}]`)
-	s.createUserGroup(context.Background(), c, &model.UserGroupControllerCreateUserGroupReq{})
+	s.createUserGroup(context.Background(), c, &auth.UserGroupControllerCreateUserGroupReq{})
 
 	want := "createUserGroup.userGroups[0].userId: must not be null, " +
 		"createUserGroup.userGroups[0].groupId: must not be null, " +
@@ -465,7 +470,7 @@ func TestValidFixUpdateUserGroupTwelveErrors(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	c := newFixCtx(http.MethodPut, "/api/auth.kuboard.cn/v4/user-group/u1")
 	fixJSONBody(c, `{}`)
-	s.updateUserGroup(context.Background(), c, &model.UserGroupControllerUpdateUserGroupReq{UID: "u1"})
+	s.updateUserGroup(context.Background(), c, &auth.UserGroupControllerUpdateUserGroupReq{UID: "u1"})
 
 	want := vfMsg(gnUpdateUserGroup, 1,
 		vfErr("NotNull", "kuboardUserGroup", "id", jtStr, "null", "must not be null"),
@@ -503,7 +508,7 @@ func TestValidFixCreateGroupRoleAlignedToDTO(t *testing.T) {
 
 	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/group-role")
 	fixJSONBody(c, `[{"groupId":"g1"}]`)
-	s.createGroupRole(context.Background(), c, &model.GroupRoleControllerCreateGroupRoleReq{})
+	s.createGroupRole(context.Background(), c, &auth.GroupRoleControllerCreateGroupRoleReq{})
 	want := "createGroupRole.groupRole[0].roleId: must not be null"
 	validFixAssertListEnvelope(t, c, want)
 }
@@ -515,7 +520,7 @@ func TestValidFixUksecSpecEmpty(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/user-key-secret")
 	fixJSONBody(c, `{"spec":{}}`)
-	s.createUserKeySecret(context.Background(), c, &model.UserKeySecretControllerCreateUserKeySecretReq{})
+	s.createUserKeySecret(context.Background(), c, &login.UserKeySecretControllerCreateUserKeySecretReq{})
 
 	want := vfMsg(gnCreateUksec, 0,
 		vfErr("NotBlank", "kuboardUserKeySecret", "spec.userId", jtStr, "null", "must not be blank"),
@@ -531,7 +536,7 @@ func TestValidFixUksecStatusNotNull(t *testing.T) {
 	c := newFixCtx(http.MethodPut, "/api/login.kuboard.cn/v4/user-key-secret/u1/status")
 	fixJSONBody(c, `{}`)
 	s.updateUserKeySecretStatus(context.Background(), c,
-		&model.UserKeySecretControllerUpdateUserKeySecretStatusReq{UID: "u1"})
+		&login.UserKeySecretControllerUpdateUserKeySecretStatusReq{UID: "u1"})
 
 	want := "Validation failed for argument [1] in " + gnUksecStatus + ": " +
 		"[Field error in object 'kuboardUserKeySecretStatus' on field 'status': rejected value [null]; " +
@@ -547,7 +552,7 @@ func TestValidFixUpdateUksecSpecEmpty(t *testing.T) {
 	c := newFixCtx(http.MethodPut, "/api/login.kuboard.cn/v4/user-key-secret/u1")
 	fixJSONBody(c, `{"spec":{}}`)
 	s.updateUserKeySecret(context.Background(), c,
-		&model.UserKeySecretControllerUpdateUserKeySecretReq{UID: "u1"})
+		&login.UserKeySecretControllerUpdateUserKeySecretReq{UID: "u1"})
 
 	want := vfMsg(gnUpdateUksec, 1,
 		vfErr("NotBlank", "kuboardUserKeySecret", "spec.userId", jtStr, "null", "must not be blank"),
@@ -561,7 +566,7 @@ func TestValidFixUpdateUksecSpecEmpty(t *testing.T) {
 func TestValidFixUksecJacksonLayerKeepsProblemDetail(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/user-key-secret")
-	s.createUserKeySecret(context.Background(), c, &model.UserKeySecretControllerCreateUserKeySecretReq{})
+	s.createUserKeySecret(context.Background(), c, &login.UserKeySecretControllerCreateUserKeySecretReq{})
 	validFixAssertProblem(t, c)
 }
 
@@ -573,7 +578,7 @@ func TestValidFixHelmCreateRepoNotBlank(t *testing.T) {
 	c := newFixCtx(http.MethodPost, "/api/helm.kuboard.cn/v4/chart-repos")
 	fixJSONBody(c, `{"name":"  ","url":""}`)
 	s.helmMarketCreateRepo(context.Background(), c,
-		&model.HelmMarketControllerCreateRepoReq{Name: "  "})
+		&helm.HelmMarketControllerCreateRepoReq{Name: "  "})
 
 	want := "Validation failed for argument [0] in " + gnHelmCreate + " with 2 errors: " +
 		"[Field error in object 'helmCreateRepoRequest' on field 'name': rejected value [  ]; " +
@@ -595,7 +600,7 @@ func TestValidFixRejectPlanReasonNotBlank(t *testing.T) {
 	c := newFixCtx(http.MethodPost, "/api/mcp.kuboard.cn/v4/change-plans/p1/reject")
 	fixJSONBody(c, `{"reason":"  "}`)
 	s.rejectPlan(context.Background(), c,
-		&model.ChangePlanControllerRejectPlanReq{PlanId: "p1", Reason: "  "})
+		&mcp.ChangePlanControllerRejectPlanReq{PlanId: "p1", Reason: "  "})
 
 	want := "Validation failed for argument [1] in " + gnReject + ": " +
 		"[Field error in object 'rejectRequest' on field 'reason': rejected value [  ]; " +
@@ -612,7 +617,7 @@ func TestValidFixUpdateUserProfileMetadataNull(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login-update-profile")
 	fixJSONBody(c, `{"metadata":null}`)
-	s.updateUserProfile(context.Background(), c, &model.LoginControllerUpdateUserProfileReq{})
+	s.updateUserProfile(context.Background(), c, &login.LoginControllerUpdateUserProfileReq{})
 
 	want := vfMsg(gnUpdateProfile, 0,
 		vfErr("NotNull", "kuboardUser", "metadata", jtMeta, "null", "must not be null"),
@@ -670,7 +675,7 @@ func TestValidFixUpdateClusterSpecMissing(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	c := newFixCtx(http.MethodPut, "/api/cluster.kuboard.cn/v4/cluster/u1")
 	fixJSONBody(c, `{"metadata":{"uid":"u1"}}`)
-	s.updateCluster(context.Background(), c, &model.ClusterControllerUpdateClusterReq{UID: "u1"})
+	s.updateCluster(context.Background(), c, &cluster.ClusterControllerUpdateClusterReq{UID: "u1"})
 
 	want := vfMsg(gnUpdateCluster, 1,
 		vfErr("NotNull", "kuboardCluster", "spec.importType",
@@ -686,7 +691,7 @@ func TestValidFixPingApiServerSpecEmpty(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	c := newFixCtx(http.MethodPost, "/api/cluster.kuboard.cn/v4/cluster/0/ping-apiserver")
 	fixJSONBody(c, `{"spec":{}}`)
-	s.pingApiServer(context.Background(), c, &model.ClusterControllerPingApiServerReq{})
+	s.pingApiServer(context.Background(), c, &cluster.ClusterControllerPingApiServerReq{})
 
 	want := vfMsg(gnPing, 1,
 		vfErr("NotNull", "kuboardCluster", "spec.importType",
@@ -703,7 +708,7 @@ func TestValidFixPingApiServerSpecNullIsWhite500(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	c := newFixCtx(http.MethodPost, "/api/cluster.kuboard.cn/v4/cluster/0/ping-apiserver")
 	fixJSONBody(c, `{"spec":null}`)
-	s.pingApiServer(context.Background(), c, &model.ClusterControllerPingApiServerReq{})
+	s.pingApiServer(context.Background(), c, &cluster.ClusterControllerPingApiServerReq{})
 
 	body := string(c.Response.Body())
 	// 白标 500 形态（response.WhiteLabel 的 status/error/path 键），不是信封也不是 ProblemDetail

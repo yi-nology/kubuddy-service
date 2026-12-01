@@ -17,8 +17,24 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import dommap  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
-MODEL = ROOT / "model" / "kubuddy" / "model" / "kubuddy.go"
+
+
+def model_files() -> list[Path]:
+    """拆分后每个域一个模型包：model/<域>/<域>.go。
+
+    域清单来自 idl/*.thrift（与生成物一一对应），不用 glob 扫 ——
+    glob 会把上一轮遗留的旧目录也扫进来。
+    """
+    out = []
+    for d in dommap.domains(ROOT):
+        p = dommap.model_file(d, ROOT)
+        if p.exists():
+            out.append(p)
+    return out
 
 # (结构体名, 字段名, 期望 Go 类型)
 JSON_RAW_FIELDS = [
@@ -70,25 +86,31 @@ def ensure_json_import(text: str) -> tuple[str, bool]:
 
 
 def main() -> int:
-    if not MODEL.exists():
-        print(f"[patch_model] 找不到 {MODEL}", file=sys.stderr)
+    files = model_files()
+    if not files:
+        print("[patch_model] 找不到模型文件（model/<域>/<域>.go）", file=sys.stderr)
         return 1
-    text = MODEL.read_text(encoding="utf-8")
-    orig = text
     changed = []
-    for struct, field, gotype in JSON_RAW_FIELDS:
-        text, hit = patch_struct(text, struct, field, gotype)
-        if hit:
-            changed.append(f"{struct}.{field} -> {gotype}")
-        text, hit = patch_getter(text, struct, field)
-        if hit:
-            changed.append(f"{struct}.Get{field}() -> string(p.{field})")
-    if changed:
-        text, imp = ensure_json_import(text)
-        if imp:
-            changed.append('+ import "encoding/json"')
-    if text != orig:
-        MODEL.write_text(text, encoding="utf-8")
+    for model in files:
+        # ⚠️ changed 必须**按文件重置**：它是「本文件是否需要动过」的判据，
+        #    跨文件累积会让后面的文件无条件走 ensure_json_import ⇒
+        #    给没用到 json.RawMessage 的文件塞一个用不到的 import ⇒ 编译失败。
+        changed = []
+        text = model.read_text(encoding="utf-8")
+        orig = text
+        for struct, field, gotype in JSON_RAW_FIELDS:
+            text, hit = patch_struct(text, struct, field, gotype)
+            if hit:
+                changed.append(f"{model.name}:{struct}.{field} -> {gotype}")
+            text, hit = patch_getter(text, struct, field)
+            if hit:
+                changed.append(f"{model.name}:{struct}.Get{field}() -> string(p.{field})")
+        if changed:
+            text, imp = ensure_json_import(text)
+            if imp:
+                changed.append(f"{model.name}: + import \"encoding/json\"")
+        if text != orig:
+            model.write_text(text, encoding="utf-8")
     print("[patch_model] " + ("; ".join(changed) if changed else "无需修补"))
     return 0
 

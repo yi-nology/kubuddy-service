@@ -138,18 +138,20 @@ jdbc:postgresql://host:port/db?opts  → host=… port=… user=… dbname=… s
 ```
 kubuddy/
 ├── idl/
-│   ├── kubuddy.thrift         生成的 thrift IDL（hz 消费）
+│   ├── <域>.thrift            生成的 thrift IDL（**每域一个文件**，hz 逐个消费）
 │   └── routes.meta.json        路由元信息（key / 合并段 / 正则段 / raw body）
 ├── tools/
 │   ├── extract_api.py          Java → 路由表 + MCP 工具表
-│   ├── gen_thrift_idl.py       路由表 + DTO → thrift IDL
+│   ├── gen_thrift_idl.py       路由表 + DTO → thrift IDL（按域拆）
+│   ├── dommap.py               类型 → 域 的映射（从**生成物**反查）
 │   ├── patch_handlers.py       hz 胶水层 → 统一派发
+│   ├── migrate_model_imports.py 手写代码的限定符按域归位
 │   ├── gen.sh                  一键全流程
 │   └── templates/main.go.tmpl  入口模板（防 hz 覆盖）
-├── model/kubuddy/model/       hz 生成的模型（159 个结构体）
-├── router/kubuddy/model/      hz 生成的路由注册（168 条）
+├── model/<域>/                hz 生成的模型（14 个域 / 316 个结构体）
+├── router/<域>/               hz 生成的路由注册（合计 168 条）
 ├── biz/
-│   ├── handler/kubuddy/model/ 胶水层（由 patch_handlers.py 改写）
+│   ├── handler/<域>/          胶水层（由 patch_handlers.py 改写）
 │   └── service/                业务实现（不被重新生成冲掉）
 ├── pkg/
 │   ├── auth/                   JWT(RS256) / HMAC 签名 / 密钥自举
@@ -215,10 +217,27 @@ export DB_URL="jdbc:mysql://127.0.0.1:3306/kuboard" \
 go run .
 
 # 前端（开发）
-cd ../kuboard-web && npm run dev     # :5173，已配 /api 等代理
+cd ../kubuddy-frontend && pnpm dev:ele     # :5173，已配 /api 等代理
 ```
 
 默认管理员：`admin` / `Kuboard123`（来自原始 `2-init-data.sql` 的 BCrypt 口令）。
+
+> **哪些该叫 kubuddy、哪些保持 kuboard**
+>
+> **对外品牌面**（产品名、仓名、路径、二进制、文档）一律 KuBuddy：
+> 三个仓 `kubuddy-service` / `kubuddy-frontend` / `kubuddy`、服务端二进制
+> `kubuddy`、前端目录 `../kubuddy-frontend`。
+>
+> **运行态与部署事实**保持原样 —— 改了会打断在跑的部署或对打数据：
+> K8s namespace `kuboard`、Deployment/Service `kuboard-go`/`kuboard`、
+> 容器内 `/app/bin/kuboard-go`、**数据库名与库账号 `kuboard`**
+> （与 `deploy/*/00-mysql.yaml` 的 `MYSQL_DATABASE`/`MYSQL_USER` 一致）、
+> 对打契约里的 `*.kuboard.cn` 路径与 `kb_` 表前缀。
+>
+> 数据库名/账号是**部署事实**不是品牌面：本地换个别名也能跑，但要与部署清单、
+> `pkg/config/config.go` 的默认值对得上，否则「本地能起、部署起不来」。
+> 口令同理 —— 上面的 `Kuboard123` 是**本地默认**（config.go 默认值），
+> 部署清单里用的是 `Kuboard@App123`。
 
 ---
 
@@ -249,7 +268,7 @@ docker run -d --name kuboard-orig -p 19080:80 \
 
 ```bash
 # A：我的前端 + 原版后端
-python3 tools/serve_cross.py --static ../kuboard-web/dist --api http://127.0.0.1:19080 --port 19101
+python3 tools/serve_cross.py --static ../kubuddy-frontend/apps/web-ele/dist --api http://127.0.0.1:19080 --port 19101
 
 # B：原版前端 + 我的后端
 STATIC_LOCATIONS=/path/to/app-extracted/public SERVER_PORT=19091 ./kubuddy

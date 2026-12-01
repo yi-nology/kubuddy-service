@@ -16,7 +16,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/login"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
 	"github.com/yi-nology/kubuddy-service/pkg/response"
@@ -65,7 +65,7 @@ func (s *Services) login(ctx context.Context, c *app.RequestContext, req any) {
 		white500(c, "/api/login.kuboard.cn/v4/login")
 		return
 	}
-	r, ok := req.(*model.LoginControllerLoginReq)
+	r, ok := req.(*login.LoginControllerLoginReq)
 	if !ok {
 		// 请求体不是合法 JSON 对象 ⇒ 原版 HttpMessageNotReadableException ⇒ 白标 500
 		white500(c, "/api/login.kuboard.cn/v4/login")

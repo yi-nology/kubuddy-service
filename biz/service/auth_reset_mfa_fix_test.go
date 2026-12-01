@@ -18,7 +18,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
@@ -45,7 +45,7 @@ func TestResetMfaMissingFieldsValidationMessage(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/u1/reset-mfa")
 	fixJSONBody(c, `{}`)
-	s.resetMfa(context.Background(), c, &model.UserControllerResetMfaReq{UID: "u1"})
+	s.resetMfa(context.Background(), c, &auth.UserControllerResetMfaReq{UID: "u1"})
 
 	want := "Validation failed for argument [1] in " + resetMfaGeneric + " with 2 errors: " +
 		"[Field error in object 'adminResetMfaRequest' on field 'reason': rejected value [null]; " +
@@ -66,7 +66,7 @@ func TestResetMfaBlankReasonBusiness400(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/u1/reset-mfa")
 	fixJSONBody(c, `{"reason":"   ","issueRecoveryCodes":false}`)
-	s.resetMfa(context.Background(), c, &model.UserControllerResetMfaReq{UID: "u1"})
+	s.resetMfa(context.Background(), c, &auth.UserControllerResetMfaReq{UID: "u1"})
 
 	code, msg, ct := loginTestEnvelope(t, c)
 	if code != http.StatusBadRequest {
@@ -102,7 +102,7 @@ func TestResetMfaReasonLengthCountsUTF16(t *testing.T) {
 			resetMfaInsertBoundUser(t, s, "u-len")
 			c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/u-len/reset-mfa")
 			fixJSONBody(c, `{"reason":"`+tc.reason+`","issueRecoveryCodes":false}`)
-			s.resetMfa(context.Background(), c, &model.UserControllerResetMfaReq{
+			s.resetMfa(context.Background(), c, &auth.UserControllerResetMfaReq{
 				UID: "u-len", IssueRecoveryCodes: false,
 			})
 
@@ -133,7 +133,7 @@ func TestResetMfaEmergencyCodesOmittedWhenFalse(t *testing.T) {
 		resetMfaInsertBoundUser(t, s, "u-no")
 		c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/u-no/reset-mfa")
 		fixJSONBody(c, `{"reason":"r","issueRecoveryCodes":false}`)
-		s.resetMfa(context.Background(), c, &model.UserControllerResetMfaReq{
+		s.resetMfa(context.Background(), c, &auth.UserControllerResetMfaReq{
 			UID: "u-no", IssueRecoveryCodes: false,
 		})
 		code, _, _ := loginTestEnvelope(t, c)
@@ -154,7 +154,7 @@ func TestResetMfaEmergencyCodesOmittedWhenFalse(t *testing.T) {
 		resetMfaInsertBoundUser(t, s, "u-yes")
 		c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/u-yes/reset-mfa")
 		fixJSONBody(c, `{"reason":"r","issueRecoveryCodes":true}`)
-		s.resetMfa(context.Background(), c, &model.UserControllerResetMfaReq{
+		s.resetMfa(context.Background(), c, &auth.UserControllerResetMfaReq{
 			UID: "u-yes", IssueRecoveryCodes: true,
 		})
 		code, _, _ := loginTestEnvelope(t, c)
@@ -186,7 +186,7 @@ func TestResetMfaWritesAuditEvent(t *testing.T) {
 	ctx := mfaFixCtx("u-audit", "admin", "dao")
 	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/u-audit/reset-mfa")
 	fixJSONBody(c, `{"reason":"r1","issueRecoveryCodes":true}`)
-	s.resetMfa(ctx, c, &model.UserControllerResetMfaReq{
+	s.resetMfa(ctx, c, &auth.UserControllerResetMfaReq{
 		UID: "u-audit", IssueRecoveryCodes: true,
 	})
 	if code, msg, _ := loginTestEnvelope(t, c); code != http.StatusOK {

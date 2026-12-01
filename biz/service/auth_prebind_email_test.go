@@ -18,7 +18,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
@@ -28,7 +28,7 @@ func TestPrebindEmailInvalidFormatEnvelope(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/prebind-oidc")
 	fixJSONBody(c, `{"email":"abc@"}`)
-	s.prebindOidcUser(context.Background(), c, &model.UserControllerPrebindOidcUserReq{Email: "abc@"})
+	s.prebindOidcUser(context.Background(), c, &auth.UserControllerPrebindOidcUserReq{Email: "abc@"})
 
 	want := "Validation failed for argument [0] in " + gnPrebind + ": " +
 		"[Field error in object 'kuboardOidcPrebindRequest' on field 'email': rejected value [abc@]; " +
@@ -47,7 +47,7 @@ func TestPrebindEmailInvalidBeatsOidcPolicy(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/prebind-oidc")
 	fixJSONBody(c, `{"email":"x"}`)
-	s.prebindOidcUser(context.Background(), c, &model.UserControllerPrebindOidcUserReq{Email: "x"})
+	s.prebindOidcUser(context.Background(), c, &auth.UserControllerPrebindOidcUserReq{Email: "x"})
 
 	// ISSUE-053：响应不再携带字段级 message ⇒ 判据换成「是校验层的 ProblemDetail
 	// 而非 OIDC_NOT_ENABLED 的业务信封」，同样证明 @Email 校验先于策略判断。
@@ -62,7 +62,7 @@ func TestPrebindEmailValidPassesValidation(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/prebind-oidc")
 	fixJSONBody(c, `{"email":"user@example.com"}`)
-	s.prebindOidcUser(context.Background(), c, &model.UserControllerPrebindOidcUserReq{Email: "user@example.com"})
+	s.prebindOidcUser(context.Background(), c, &auth.UserControllerPrebindOidcUserReq{Email: "user@example.com"})
 
 	code, msg, _ := loginTestEnvelope(t, c)
 	if strings.Contains(msg, "Validation failed") {

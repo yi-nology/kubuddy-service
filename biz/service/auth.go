@@ -37,7 +37,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
 	"github.com/yi-nology/kubuddy-service/pkg/problem"
@@ -1343,7 +1343,7 @@ func authPageOut(list any, pageNum, pageSize, total int64) *response.Page {
 
 // listUser 实现 GET /api/auth.kuboard.cn/v4/users。
 func (s *Services) listUser(ctx context.Context, c *app.RequestContext, req any) {
-	if _, ok := req.(*model.UserControllerListUserReq); !ok {
+	if _, ok := req.(*auth.UserControllerListUserReq); !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
@@ -1484,7 +1484,7 @@ func (s *Services) listUser(ctx context.Context, c *app.RequestContext, req any)
 
 // getUserByUid 实现 GET /api/auth.kuboard.cn/v4/users/{uid}。
 func (s *Services) getUserByUid(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.UserControllerGetUserByUidReq)
+	r, ok := req.(*auth.UserControllerGetUserByUidReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -1663,7 +1663,7 @@ func (s *Services) authWebhookListUserOut(details *webhookUser, existing db.Tabl
 
 // createUser 实现 POST /api/auth.kuboard.cn/v4/users。
 func (s *Services) createUser(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.UserControllerCreateUserReq)
+	r, ok := req.(*auth.UserControllerCreateUserReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -1738,7 +1738,7 @@ func (s *Services) createUser(ctx context.Context, c *app.RequestContext, req an
 
 // updateUser 实现 PUT /api/auth.kuboard.cn/v4/users/{uid}。
 func (s *Services) updateUser(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.UserControllerUpdateUserReq)
+	r, ok := req.(*auth.UserControllerUpdateUserReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -1831,7 +1831,7 @@ func (s *Services) updateUser(ctx context.Context, c *app.RequestContext, req an
 // 现在统一：Unscoped() 物理删除 + txRun() 事务包裹。
 
 func (s *Services) deleteUserByUid(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.UserControllerDeleteUserByUidReq)
+	r, ok := req.(*auth.UserControllerDeleteUserByUidReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -1872,7 +1872,7 @@ func (s *Services) deleteUserByUid(ctx context.Context, c *app.RequestContext, r
 
 // unlockUser 实现 POST /api/auth.kuboard.cn/v4/users/{uid}/unlock。
 func (s *Services) unlockUser(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.UserControllerUnlockReq)
+	r, ok := req.(*auth.UserControllerUnlockReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -1895,7 +1895,7 @@ func (s *Services) unlockUser(ctx context.Context, c *app.RequestContext, req an
 
 // resetUserPassword 实现 POST /api/auth.kuboard.cn/v4/users/{uid}/reset-password。
 func (s *Services) resetUserPassword(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.UserControllerResetUserPasswordReq)
+	r, ok := req.(*auth.UserControllerResetUserPasswordReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -1925,7 +1925,7 @@ func (s *Services) resetUserPassword(ctx context.Context, c *app.RequestContext,
 
 // resetMfa 实现 POST /api/auth.kuboard.cn/v4/users/{uid}/reset-mfa。
 func (s *Services) resetMfa(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.UserControllerResetMfaReq)
+	r, ok := req.(*auth.UserControllerResetMfaReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -2024,7 +2024,7 @@ func (s *Services) resetMfa(ctx context.Context, c *app.RequestContext, req any)
 
 // prebindOidcUser 实现 POST /api/auth.kuboard.cn/v4/users/prebind-oidc。
 func (s *Services) prebindOidcUser(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.UserControllerPrebindOidcUserReq)
+	r, ok := req.(*auth.UserControllerPrebindOidcUserReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -2110,7 +2110,7 @@ func (s *Services) prebindOidcUser(ctx context.Context, c *app.RequestContext, r
 
 // listGroup 实现 GET /api/auth.kuboard.cn/v4/group。
 func (s *Services) listGroup(ctx context.Context, c *app.RequestContext, req any) {
-	if _, ok := req.(*model.GroupControllerListGroupReq); !ok {
+	if _, ok := req.(*auth.GroupControllerListGroupReq); !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
@@ -2188,7 +2188,7 @@ func (s *Services) listGroup(ctx context.Context, c *app.RequestContext, req any
 
 // getGroupByUid 实现 GET /api/auth.kuboard.cn/v4/group/{uid}。
 func (s *Services) getGroupByUid(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.GroupControllerGetGroupByUidReq)
+	r, ok := req.(*auth.GroupControllerGetGroupByUidReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -2207,7 +2207,7 @@ func (s *Services) getGroupByUid(ctx context.Context, c *app.RequestContext, req
 
 // createGroup 实现 POST /api/auth.kuboard.cn/v4/group。
 func (s *Services) createGroup(ctx context.Context, c *app.RequestContext, req any) {
-	if _, ok := req.(*model.GroupControllerCreateGroupReq); !ok {
+	if _, ok := req.(*auth.GroupControllerCreateGroupReq); !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
@@ -2282,7 +2282,7 @@ func (s *Services) createGroup(ctx context.Context, c *app.RequestContext, req a
 
 // updateGroup 实现 PUT /api/auth.kuboard.cn/v4/group/{uid}。
 func (s *Services) updateGroup(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.GroupControllerUpdateGroupReq)
+	r, ok := req.(*auth.GroupControllerUpdateGroupReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -2366,7 +2366,7 @@ func (s *Services) updateGroup(ctx context.Context, c *app.RequestContext, req a
 // 现在统一：Unscoped() 物理删除 + txRun() 事务包裹。
 
 func (s *Services) deleteGroupByUid(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.GroupControllerDeleteGroupByUidReq)
+	r, ok := req.(*auth.GroupControllerDeleteGroupByUidReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -2409,7 +2409,7 @@ func (s *Services) deleteGroupByUid(ctx context.Context, c *app.RequestContext, 
 
 // listRole 实现 GET /api/auth.kuboard.cn/v4/role。
 func (s *Services) listRole(ctx context.Context, c *app.RequestContext, req any) {
-	if _, ok := req.(*model.RoleControllerListRoleReq); !ok {
+	if _, ok := req.(*auth.RoleControllerListRoleReq); !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
@@ -2478,7 +2478,7 @@ func (s *Services) listRole(ctx context.Context, c *app.RequestContext, req any)
 
 // getRoleByUid 实现 GET /api/auth.kuboard.cn/v4/role/{uid}。
 func (s *Services) getRoleByUid(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.RoleControllerGetRoleByUidReq)
+	r, ok := req.(*auth.RoleControllerGetRoleByUidReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -2497,7 +2497,7 @@ func (s *Services) getRoleByUid(ctx context.Context, c *app.RequestContext, req 
 
 // createRole 实现 POST /api/auth.kuboard.cn/v4/role。
 func (s *Services) createRole(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.RoleControllerCreateRoleReq)
+	r, ok := req.(*auth.RoleControllerCreateRoleReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -2581,7 +2581,7 @@ func (s *Services) createRole(ctx context.Context, c *app.RequestContext, req an
 
 // updateRole 实现 PUT /api/auth.kuboard.cn/v4/role/{uid}。
 func (s *Services) updateRole(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.RoleControllerUpdateRoleReq)
+	r, ok := req.(*auth.RoleControllerUpdateRoleReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -2672,7 +2672,7 @@ func (s *Services) updateRole(ctx context.Context, c *app.RequestContext, req an
 // 现在统一：Unscoped() 物理删除 + txRun() 事务包裹。
 
 func (s *Services) deleteRoleByUid(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.RoleControllerDeleteRoleByUidReq)
+	r, ok := req.(*auth.RoleControllerDeleteRoleByUidReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -2705,7 +2705,7 @@ func (s *Services) deleteRoleByUid(ctx context.Context, c *app.RequestContext, r
 //  1. 丢掉 verbs 为空/为 null 的规则
 //  2. 存在 apiGroup=* 且 resource=* 的规则 ⇒ 其它 apiGroup 的相同 verb 被移除
 //  3. 存在 apiGroup≠* 且 resource=* 的规则 ⇒ 同 apiGroup 的其它规则中相同 verb 被移除
-func authBuildRoleRules(rules []*model.KuboardRoleSpecRule) string {
+func authBuildRoleRules(rules []*auth.KuboardRoleSpecRule) string {
 	type rule struct {
 		apiGroup string
 		resource string
@@ -2825,7 +2825,7 @@ func authUserGroupOut(row *authUserGroupRow) *orderedmap.Map {
 
 // listUserGroup 实现 GET /api/auth.kuboard.cn/v4/user-group。
 func (s *Services) listUserGroup(ctx context.Context, c *app.RequestContext, req any) {
-	if _, ok := req.(*model.UserGroupControllerListUserGroupReq); !ok {
+	if _, ok := req.(*auth.UserGroupControllerListUserGroupReq); !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
@@ -2927,7 +2927,7 @@ func (s *Services) listUserGroup(ctx context.Context, c *app.RequestContext, req
 //	· 元素级 @NotNull 违规 ⇒ **400 + KuboardResponse 信封**（不是 ProblemDetail）
 //	· Jackson 标量强转（number/boolean ⇒ 字符串）
 func (s *Services) createUserGroup(ctx context.Context, c *app.RequestContext, req any) {
-	if _, ok := req.(*model.UserGroupControllerCreateUserGroupReq); !ok {
+	if _, ok := req.(*auth.UserGroupControllerCreateUserGroupReq); !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
@@ -3058,7 +3058,7 @@ func (s *Services) createUserGroup(ctx context.Context, c *app.RequestContext, r
 //
 // 原版用的是**请求体里的 id**（不是路径里的 uid）。
 func (s *Services) updateUserGroup(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.UserGroupControllerUpdateUserGroupReq)
+	r, ok := req.(*auth.UserGroupControllerUpdateUserGroupReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -3112,7 +3112,7 @@ func (s *Services) updateUserGroup(ctx context.Context, c *app.RequestContext, r
 // 现在统一：Unscoped() 物理删除 + txRun() 事务包裹。
 
 func (s *Services) deleteUserGroupByUid(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.UserGroupControllerDeleteUserGroupByUidReq)
+	r, ok := req.(*auth.UserGroupControllerDeleteUserGroupByUidReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -3193,7 +3193,7 @@ func authGroupRoleOut(row *authGroupRoleRow) *orderedmap.Map {
 
 // listGroupRole 实现 GET /api/auth.kuboard.cn/v4/group-role。
 func (s *Services) listGroupRole(ctx context.Context, c *app.RequestContext, req any) {
-	if _, ok := req.(*model.GroupRoleControllerListGroupRoleReq); !ok {
+	if _, ok := req.(*auth.GroupRoleControllerListGroupRoleReq); !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
@@ -3270,7 +3270,7 @@ func (s *Services) listGroupRole(ctx context.Context, c *app.RequestContext, req
 // 原版签名：createGroupRole(@Valid @RequestBody List<KuboardGroupRoleCreate> groupRole)
 // ⇒ body 是**顶层 JSON 数组**；语义差异见 auth_list_body.go 的注释。
 func (s *Services) createGroupRole(ctx context.Context, c *app.RequestContext, req any) {
-	if _, ok := req.(*model.GroupRoleControllerCreateGroupRoleReq); !ok {
+	if _, ok := req.(*auth.GroupRoleControllerCreateGroupRoleReq); !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
@@ -3394,7 +3394,7 @@ func (s *Services) createGroupRole(ctx context.Context, c *app.RequestContext, r
 // 现在统一：Unscoped() 物理删除 + txRun() 事务包裹。
 
 func (s *Services) deleteGroupRoleByUid(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.GroupRoleControllerDeleteGroupRoleByUidReq)
+	r, ok := req.(*auth.GroupRoleControllerDeleteGroupRoleByUidReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return

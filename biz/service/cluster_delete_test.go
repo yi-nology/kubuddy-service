@@ -25,7 +25,7 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/cluster"
 	"github.com/yi-nology/kubuddy-service/pkg/config"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
@@ -114,7 +114,7 @@ func TestDeleteClusterPhysicallyRemovesRow(t *testing.T) {
 	seedClusterWithDeps(t, s, uid, "k3s-rpi5")
 
 	c := newClusterDeleteCtx()
-	s.deleteClusterById(context.Background(), c, &model.ClusterControllerDeleteClusterByIdReq{UID: uid})
+	s.deleteClusterById(context.Background(), c, &cluster.ClusterControllerDeleteClusterByIdReq{UID: uid})
 
 	if got := c.Response.StatusCode(); got != 200 {
 		t.Fatalf("DELETE 状态码 = %d, want 200 (body=%s)", got, c.Response.Body())
@@ -168,7 +168,7 @@ func TestDeleteClusterMissingRowKeepsWhiteLabel500(t *testing.T) {
 	s := newClusterDeleteServices(t)
 
 	c := newClusterDeleteCtx()
-	s.deleteClusterById(context.Background(), c, &model.ClusterControllerDeleteClusterByIdReq{UID: "no-such-cluster"})
+	s.deleteClusterById(context.Background(), c, &cluster.ClusterControllerDeleteClusterByIdReq{UID: "no-such-cluster"})
 
 	if got := c.Response.StatusCode(); got != 500 {
 		t.Fatalf("状态码 = %d, want 500 (body=%s)", got, c.Response.Body())

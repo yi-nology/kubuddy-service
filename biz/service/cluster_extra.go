@@ -13,8 +13,8 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
-	"github.com/yi-nology/kubuddy-service/pkg/cluster"
+	"github.com/yi-nology/kubuddy-service/model/cluster"
+	pkgcluster "github.com/yi-nology/kubuddy-service/pkg/cluster"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
 	"github.com/yi-nology/kubuddy-service/pkg/problem"
@@ -271,7 +271,7 @@ func clusterVersionIOError(apiServerURL string) string {
 //  3. 路径 uid 与 body.metadata.uid 不一致 ⇒ 400 KuboardResponse "输入参数 uid 不匹配"。
 //  4. 之后才是真正的导入/更新 + 重启同步。
 func (s *Services) updateCluster(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ClusterControllerUpdateClusterReq)
+	r, ok := req.(*cluster.ClusterControllerUpdateClusterReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -474,7 +474,7 @@ func (s *Services) importOrUpdateCluster(uid string, meta clusterMetadataBody, s
 //
 // 对应原 ClusterService.getClusterByUid：查集群 + 附带同步任务列表。
 func (s *Services) getClusterByUid(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ClusterControllerGetClusterByUidReq)
+	r, ok := req.(*cluster.ClusterControllerGetClusterByUidReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -505,7 +505,7 @@ func (s *Services) getClusterByUid(ctx context.Context, c *app.RequestContext, r
 //     由全局异常处理器转成 500 KuboardResponse。
 //  3. 最后 deleteById 返回删除行数。
 func (s *Services) deleteClusterById(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ClusterControllerDeleteClusterByIdReq)
+	r, ok := req.(*cluster.ClusterControllerDeleteClusterByIdReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -610,7 +610,7 @@ func deleteSyncDataByClusterTx(tx *gorm.DB, clusterID string) error {
 //
 // 这两种情况都发生在 Controller 之前，因此**不是** 400。
 func (s *Services) pingApiServer(ctx context.Context, c *app.RequestContext, req any) {
-	if _, ok := req.(*model.ClusterControllerPingApiServerReq); !ok {
+	if _, ok := req.(*cluster.ClusterControllerPingApiServerReq); !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
@@ -680,7 +680,7 @@ func auditFilterCrash(c *app.RequestContext) {
 //
 // 对应原 ClusterService.restartSync。
 func (s *Services) restartFullSync(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ClusterControllerRestartFullSyncReq)
+	r, ok := req.(*cluster.ClusterControllerRestartFullSyncReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -746,7 +746,7 @@ func (s *Services) resetFullSyncTask(uid string) {
 //
 // 对应原 ClusterService.listSyncTaskLogs。
 func (s *Services) listSyncTaskLogs(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.ClusterControllerListSyncTaskLogsReq)
+	r, ok := req.(*cluster.ClusterControllerListSyncTaskLogsReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -765,7 +765,7 @@ func (s *Services) listSyncTaskLogs(ctx context.Context, c *app.RequestContext, 
 	var task db.TableClusterSyncTask
 	if err := s.DB.Where("id = ? AND cluster_id = ?", r.ClusterSyncTaskId, r.UID).
 		First(&task).Error; err != nil {
-		response.OK(c, []*model.KuboardClusterSyncTaskLog{})
+		response.OK(c, []*cluster.KuboardClusterSyncTaskLog{})
 		return
 	}
 
@@ -825,7 +825,7 @@ func (s *Services) buildTestClient(spec *clusterSpecBody) (*testClusterClient, e
 		APIServerURL:                *spec.APIServerURL,
 		APIServerSkipVerifyHostname: skipVerify,
 	}
-	cli, err := cluster.BuildClient(&row)
+	cli, err := pkgcluster.BuildClient(&row)
 	if err != nil {
 		return nil, err
 	}

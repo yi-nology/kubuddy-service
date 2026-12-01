@@ -52,7 +52,7 @@ import (
 
     "github.com/cloudwego/hertz/pkg/app"
 
-    "github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+    "github.com/yi-nology/kubuddy-service/model/<域>"   // 按类型实际所属的域引用
     "github.com/yi-nology/kubuddy-service/pkg/response"
 )
 

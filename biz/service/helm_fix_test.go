@@ -30,7 +30,7 @@ import (
 
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/helm"
 	"github.com/yi-nology/kubuddy-service/pkg/config"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
@@ -494,7 +494,7 @@ func TestHelmRunInstallUploadPath(t *testing.T) {
 	})
 
 	session := helmSessions.create("anonymous", "c1", "demo", "default", "install")
-	req := &model.HelmControllerInstallReq{
+	req := &helm.HelmControllerInstallReq{
 		ClusterId: "c1", Ns: "default", Namespace: "default", Name: "demo",
 		ChartUploadId: "upl-fix-run", Timeout: 30,
 	}
@@ -796,7 +796,7 @@ func TestHelmDryRunUsesClusterKubeVersion(t *testing.T) {
 	chartDir := helmFixWriteChartDir(t, ">=1.21.0")
 
 	// 集群 v1.27.0 ⇒ 通过。
-	req := &model.HelmControllerInstallReq{
+	req := &helm.HelmControllerInstallReq{
 		ClusterId: "c-dry", Ns: "default", Namespace: "default",
 		Name: "demo", Chart: chartDir, Timeout: 30,
 	}
@@ -819,7 +819,7 @@ func TestHelmDryRunChartUploadErrors(t *testing.T) {
 	s := &Services{} // 解析在查库之前失败，无需 DB
 
 	// 双提供 ⇒ 400。
-	err := s.helmDryRun("c", "ns", &model.HelmControllerInstallReq{
+	err := s.helmDryRun("c", "ns", &helm.HelmControllerInstallReq{
 		Chart: "bitnami/redis", ChartUploadId: "upl-x",
 	}, "jwt", "alice")
 	var he *helmHTTPError
@@ -828,7 +828,7 @@ func TestHelmDryRunChartUploadErrors(t *testing.T) {
 	}
 
 	// 未知 uploadId ⇒ 404。
-	err = s.helmDryRun("c", "ns", &model.HelmControllerInstallReq{
+	err = s.helmDryRun("c", "ns", &helm.HelmControllerInstallReq{
 		ChartUploadId: "upl-gone",
 	}, "jwt", "alice")
 	if !errors.As(err, &he) || he.status != 404 {
@@ -855,14 +855,14 @@ func TestHelmMarketRepoMutationAudits(t *testing.T) {
 
 	// updateRepo ⇒ verb=update、instance=id、cluster=global。
 	c1 := newHelmFixCtx("PUT", "/api/helm.kuboard.cn/v4/chart-repos/repo-1")
-	s.helmMarketUpdateRepo(context.Background(), c1, &model.HelmMarketControllerUpdateRepoReq{ID: "repo-1"})
+	s.helmMarketUpdateRepo(context.Background(), c1, &helm.HelmMarketControllerUpdateRepoReq{ID: "repo-1"})
 	if c1.Response.StatusCode() != 200 {
 		t.Fatalf("updateRepo 应 200，实际 %d", c1.Response.StatusCode())
 	}
 
 	// deleteRepo ⇒ verb=delete、instance=id、cluster=global。
 	c2 := newHelmFixCtx("DELETE", "/api/helm.kuboard.cn/v4/chart-repos/repo-2")
-	s.helmMarketDeleteRepo(context.Background(), c2, &model.HelmMarketControllerDeleteRepoReq{ID: "repo-2"})
+	s.helmMarketDeleteRepo(context.Background(), c2, &helm.HelmMarketControllerDeleteRepoReq{ID: "repo-2"})
 	if c2.Response.StatusCode() != 200 {
 		t.Fatalf("deleteRepo 应 200，实际 %d", c2.Response.StatusCode())
 	}

@@ -13,7 +13,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/mcp"
 )
 
 func TestPlanMethodsUnauthenticatedNoEnvelope(t *testing.T) {
@@ -23,21 +23,21 @@ func TestPlanMethodsUnauthenticatedNoEnvelope(t *testing.T) {
 		call func(s *Services, c *app.RequestContext)
 	}{
 		{"listPlans", func(s *Services, c *app.RequestContext) {
-			s.listPlans(context.Background(), c, &model.ChangePlanControllerListPlansReq{})
+			s.listPlans(context.Background(), c, &mcp.ChangePlanControllerListPlansReq{})
 		}},
 		{"approvePlan", func(s *Services, c *app.RequestContext) {
-			s.approvePlan(context.Background(), c, &model.ChangePlanControllerApprovePlanReq{})
+			s.approvePlan(context.Background(), c, &mcp.ChangePlanControllerApprovePlanReq{})
 		}},
 		{"rejectPlan", func(s *Services, c *app.RequestContext) {
 			// 带合法 reason：空白 reason 会在 Bean 校验层先失败（该形态另有单测归
 			// ISSUE-051 收敛），本表只钉认证位的 401 形态。
-			s.rejectPlan(context.Background(), c, &model.ChangePlanControllerRejectPlanReq{Reason: "r"})
+			s.rejectPlan(context.Background(), c, &mcp.ChangePlanControllerRejectPlanReq{Reason: "r"})
 		}},
 		{"deletePlan", func(s *Services, c *app.RequestContext) {
-			s.deletePlan(context.Background(), c, &model.ChangePlanControllerDeletePlanReq{})
+			s.deletePlan(context.Background(), c, &mcp.ChangePlanControllerDeletePlanReq{})
 		}},
 		{"rollbackPlan", func(s *Services, c *app.RequestContext) {
-			s.rollbackPlan(context.Background(), c, &model.ChangePlanControllerRollbackPlanReq{})
+			s.rollbackPlan(context.Background(), c, &mcp.ChangePlanControllerRollbackPlanReq{})
 		}},
 	}
 	for _, tc := range cases {

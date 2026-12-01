@@ -45,8 +45,9 @@ run:
 vet:
 	go vet ./...
 
+# ./router/... 是路由表 golden 门禁（拆分 IDL 后对外路由面必须逐条不变）
 test:
-	go test ./pkg/... ./biz/... -count=1 -timeout 300s
+	go test ./pkg/... ./biz/... ./router/... -count=1 -timeout 300s
 
 fmt:
 	@out=$$(git ls-files '*.go' | grep -v '^vendor/' | xargs gofmt -l 2>/dev/null); \

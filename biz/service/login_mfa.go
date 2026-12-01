@@ -40,7 +40,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/login"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
@@ -115,7 +115,7 @@ func (s *Services) mfaCurrentUser(ctx context.Context, c *app.RequestContext) (*
 // 原版：未启用 MFA ⇒ 412「管理员未启用 MFA」；已绑定 ⇒ 409「MFA 已绑定」；
 // 否则生成 secret + otpauthUri（+ 恢复码）。
 func (s *Services) mfaGetEnroll(ctx context.Context, c *app.RequestContext, req any) {
-	if _, ok := req.(*model.LoginControllerMfaGetEnrollReq); !ok {
+	if _, ok := req.(*login.LoginControllerMfaGetEnrollReq); !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
@@ -158,7 +158,7 @@ func (s *Services) mfaGetEnroll(ctx context.Context, c *app.RequestContext, req 
 // 原版：已绑定 ⇒ 409；取（已生成的）pending secret，校验 TOTP ⇒ 失败 400；
 // 成功后写 mfa_secret / mfa_bound_at / mfa_recovery_codes。
 func (s *Services) mfaPostEnroll(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.LoginControllerMfaPostEnrollReq)
+	r, ok := req.(*login.LoginControllerMfaPostEnrollReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -228,7 +228,7 @@ func (s *Services) mfaPostEnroll(ctx context.Context, c *app.RequestContext, req
 // 原版：未绑定 ⇒ 409「MFA 未绑定」；webhook 来源跳过密码校验；
 // 其余校验 base64 密码 ⇒ 失败 400「密码错误」；成功后清空 mfa_* 三个字段。
 func (s *Services) mfaDeleteEnroll(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.LoginControllerMfaDeleteEnrollReq)
+	r, ok := req.(*login.LoginControllerMfaDeleteEnrollReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -285,7 +285,7 @@ func (s *Services) mfaDeleteEnroll(ctx context.Context, c *app.RequestContext, r
 // 注意：原版 `verifyAndConsume` 的返回值**被丢弃**（只用来置 verified 标记），
 // 落库的始终是**新生成的**恢复码集合。
 func (s *Services) mfaRegenerateRecoveryCodes(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.LoginControllerMfaPostLoginMfaRecoveryCodesRegenerateReq)
+	r, ok := req.(*login.LoginControllerMfaPostLoginMfaRecoveryCodesRegenerateReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return

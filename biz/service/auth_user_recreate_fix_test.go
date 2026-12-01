@@ -18,8 +18,8 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/yi-nology/kubuddy-service/model/auth"
+	pkgauth "github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
 )
@@ -28,7 +28,7 @@ import (
 func softDeleteUserByUid(t *testing.T, s *Services, uid string) {
 	t.Helper()
 	c := newFixCtx(http.MethodDelete, "/api/auth.kuboard.cn/v4/users")
-	s.deleteUserByUid(context.Background(), c, &model.UserControllerDeleteUserByUidReq{UID: []string{uid}})
+	s.deleteUserByUid(context.Background(), c, &auth.UserControllerDeleteUserByUidReq{UID: []string{uid}})
 	code, msg, _ := loginTestEnvelope(t, c)
 	if code != http.StatusOK {
 		t.Fatalf("删除 %s 失败 code=%d msg=%s", uid, code, msg)
@@ -74,13 +74,13 @@ func TestDeletedUserOldTokenRejectedAfterRecreate(t *testing.T) {
 	insertLoginTestUser(t, s, "u-auth-old", "bob-auth", "pw")
 	softDeleteUserByUid(t, s, "u-auth-old")
 
-	err := auth.CheckAuthority(s.DB, &auth.User{ID: "u-auth-old", Source: auth.SourceDAO})
-	if _, ok := errors.AsType[*auth.UserRowMissingError](err); !ok {
+	err := pkgauth.CheckAuthority(s.DB, &pkgauth.User{ID: "u-auth-old", Source: pkgauth.SourceDAO})
+	if _, ok := errors.AsType[*pkgauth.UserRowMissingError](err); !ok {
 		t.Errorf("旧 token 身份应得 UserRowMissingError, got %v", err)
 	}
 
 	insertLoginTestUser(t, s, "u-auth-new", "bob-auth", "pw")
-	if err := auth.CheckAuthority(s.DB, &auth.User{ID: "u-auth-new", Source: auth.SourceDAO}); err != nil {
+	if err := pkgauth.CheckAuthority(s.DB, &pkgauth.User{ID: "u-auth-new", Source: pkgauth.SourceDAO}); err != nil {
 		t.Errorf("重建后新用户 authority 应放行: %v", err)
 	}
 }
@@ -116,7 +116,7 @@ func TestWebhookFallbackAfterDaoDelete(t *testing.T) {
 		t.Fatalf("造兜底 webhook 行失败: %v", err)
 	}
 	softDeleteUserByUid(t, s, "u-wf-fb")
-	if err := auth.CheckAuthority(s.DB, &auth.User{ID: "u-wf-fb", Source: auth.SourceDAO}); err != nil {
+	if err := pkgauth.CheckAuthority(s.DB, &pkgauth.User{ID: "u-wf-fb", Source: pkgauth.SourceDAO}); err != nil {
 		t.Errorf("webhook 兜底应放行: %v", err)
 	}
 }
@@ -133,7 +133,7 @@ func TestPrebindRecreateAfterSoftDelete(t *testing.T) {
 
 	c1 := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/prebind-oidc")
 	c1.Request.SetBody([]byte("{\"email\":\"" + email + "\"}"))
-	s.prebindOidcUser(context.Background(), c1, &model.UserControllerPrebindOidcUserReq{Email: email})
+	s.prebindOidcUser(context.Background(), c1, &auth.UserControllerPrebindOidcUserReq{Email: email})
 	if code, msg, _ := loginTestEnvelope(t, c1); code != http.StatusOK {
 		t.Fatalf("首次 prebind 失败 code=%d msg=%s", code, msg)
 	}
@@ -146,7 +146,7 @@ func TestPrebindRecreateAfterSoftDelete(t *testing.T) {
 
 	c2 := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/prebind-oidc")
 	c2.Request.SetBody([]byte("{\"email\":\"" + email + "\"}"))
-	s.prebindOidcUser(context.Background(), c2, &model.UserControllerPrebindOidcUserReq{Email: email})
+	s.prebindOidcUser(context.Background(), c2, &auth.UserControllerPrebindOidcUserReq{Email: email})
 	code, msg, _ := loginTestEnvelope(t, c2)
 	if code != http.StatusOK {
 		t.Errorf("同 email 重建 prebind 失败（唯一键被软删行占用？）code=%d msg=%s", code, msg)

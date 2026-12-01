@@ -22,7 +22,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/mcp"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
@@ -67,12 +67,12 @@ func TestChangePlanDirtyStepUnboxing500(t *testing.T) {
 
 			// 列表端点
 			c := newFixCtx(http.MethodGet, "/api/mcp.kuboard.cn/v4/change-plans")
-			s.listPlans(planTestCtx(), c, &model.ChangePlanControllerListPlansReq{})
+			s.listPlans(planTestCtx(), c, &mcp.ChangePlanControllerListPlansReq{})
 			assertPlan500(t, "listPlans", c.Response.StatusCode(), c.Response.Body(), tc.wantMsg)
 
 			// 详情端点（同一 toStepModel 链）
 			c2 := newFixCtx(http.MethodGet, "/api/mcp.kuboard.cn/v4/change-plans/p1")
-			s.getPlan(planTestCtx(), c2, &model.ChangePlanControllerGetPlanReq{PlanId: "p1"})
+			s.getPlan(planTestCtx(), c2, &mcp.ChangePlanControllerGetPlanReq{PlanId: "p1"})
 			assertPlan500(t, "getPlan", c2.Response.StatusCode(), c2.Response.Body(), tc.wantMsg)
 		})
 	}
@@ -104,7 +104,7 @@ func TestChangePlanCleanStepStillOK(t *testing.T) {
 	seedDirtyStep(t, s, new(200), new(200))
 
 	c := newFixCtx(http.MethodGet, "/api/mcp.kuboard.cn/v4/change-plans")
-	s.listPlans(planTestCtx(), c, &model.ChangePlanControllerListPlansReq{})
+	s.listPlans(planTestCtx(), c, &mcp.ChangePlanControllerListPlansReq{})
 	if got := c.Response.StatusCode(); got != http.StatusOK {
 		t.Fatalf("listPlans 状态码 = %d, want 200 (body=%s)", got, c.Response.Body())
 	}
@@ -113,7 +113,7 @@ func TestChangePlanCleanStepStillOK(t *testing.T) {
 	}
 
 	c2 := newFixCtx(http.MethodGet, "/api/mcp.kuboard.cn/v4/change-plans/p1")
-	s.getPlan(planTestCtx(), c2, &model.ChangePlanControllerGetPlanReq{PlanId: "p1"})
+	s.getPlan(planTestCtx(), c2, &mcp.ChangePlanControllerGetPlanReq{PlanId: "p1"})
 	if got := c2.Response.StatusCode(); got != http.StatusOK {
 		t.Fatalf("getPlan 状态码 = %d, want 200 (body=%s)", got, c2.Response.Body())
 	}

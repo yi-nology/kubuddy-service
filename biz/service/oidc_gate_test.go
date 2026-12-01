@@ -30,8 +30,8 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/yi-nology/kubuddy-service/model/auth"
+	pkgauth "github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
 )
@@ -179,7 +179,7 @@ func newOidcTestServices(t *testing.T, cfg *sysconf.ConfigLogin) *Services {
 	if err := store.Set("ConfigLogin", "kuboard", "kuboard", cfg); err != nil {
 		t.Fatalf("写入 ConfigLogin 失败: %v", err)
 	}
-	return &Services{DB: d, Conf: store, Keys: auth.NewKeyManager(store)}
+	return &Services{DB: d, Conf: store, Keys: pkgauth.NewKeyManager(store)}
 }
 
 // newOidcTestContext 造一个带 Host 头的请求上下文。
@@ -360,7 +360,7 @@ func TestOidcCallbackRejectsWhenAllowedOriginsEmpty(t *testing.T) {
 	oidcStoreState("st-empty", "nonce-1", oidcEvilOrigin, "verifier-1")
 
 	c := newOidcTestContext(oidcTestHost, "")
-	svc.oidcCallback(context.Background(), c, &model.OidcLoginControllerCallbackReq{
+	svc.oidcCallback(context.Background(), c, &auth.OidcLoginControllerCallbackReq{
 		Code: "code-1", State: "st-empty",
 	})
 
@@ -395,7 +395,7 @@ func TestOidcCallbackRedirectsToWhitelistedOrigin(t *testing.T) {
 	oidcStoreState("st-ok", "nonce-2", oidcTestOrigin, "verifier-2")
 
 	c := newOidcTestContext(oidcTestHost, "")
-	svc.oidcCallback(context.Background(), c, &model.OidcLoginControllerCallbackReq{
+	svc.oidcCallback(context.Background(), c, &auth.OidcLoginControllerCallbackReq{
 		Code: "code-2", State: "st-ok",
 	})
 
@@ -506,7 +506,7 @@ func TestOidcCallbackMfaRequired(t *testing.T) {
 	oidcStoreState("st-mfa", "nonce-3", oidcTestOrigin, "verifier-3")
 
 	c := newOidcTestContext(oidcTestHost, "")
-	svc.oidcCallback(context.Background(), c, &model.OidcLoginControllerCallbackReq{
+	svc.oidcCallback(context.Background(), c, &auth.OidcLoginControllerCallbackReq{
 		Code: "code-3", State: "st-mfa",
 	})
 
@@ -533,7 +533,7 @@ func TestOidcFinishMfaRequired(t *testing.T) {
 	oidcStoreState("st-mfa-finish", "nonce-4", oidcTestOrigin, "verifier-4")
 
 	c := newOidcTestContext(oidcTestHost, "")
-	svc.oidcFinish(context.Background(), c, &model.OidcLoginControllerFinishReq{
+	svc.oidcFinish(context.Background(), c, &auth.OidcLoginControllerFinishReq{
 		Code: "code-4", State: "st-mfa-finish",
 	})
 
@@ -563,7 +563,7 @@ func TestOidcCallbackMfaVerified(t *testing.T) {
 	oidcStoreState("st-mfa-ok", "nonce-5", oidcTestOrigin, "verifier-5")
 
 	c := newOidcTestContext(oidcTestHost, "")
-	svc.oidcCallback(context.Background(), c, &model.OidcLoginControllerCallbackReq{
+	svc.oidcCallback(context.Background(), c, &auth.OidcLoginControllerCallbackReq{
 		Code: "code-5", State: "st-mfa-ok",
 	})
 
@@ -605,7 +605,7 @@ func TestOidcCallbackMfaStale(t *testing.T) {
 	oidcStoreState("st-stale", "nonce-6", oidcTestOrigin, "verifier-6")
 
 	c := newOidcTestContext(oidcTestHost, "")
-	svc.oidcCallback(context.Background(), c, &model.OidcLoginControllerCallbackReq{
+	svc.oidcCallback(context.Background(), c, &auth.OidcLoginControllerCallbackReq{
 		Code: "code-6", State: "st-stale",
 	})
 

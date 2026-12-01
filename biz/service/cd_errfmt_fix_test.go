@@ -35,7 +35,8 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/k8s"
+	"github.com/yi-nology/kubuddy-service/model/mcp"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/config"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
@@ -278,7 +279,7 @@ func TestProxyDiscoverUpstreamErrorRender(t *testing.T) {
 			s := &Services{DB: d, Cfg: &config.Config{}}
 			ctx := auth.WithUser(context.Background(), &auth.User{ID: "u1", Username: "u1"})
 			c := newFixCtx(http.MethodGet, path)
-			s.proxyDiscover(ctx, c, &model.KuboardProxyControllerProxyDiscoverReq{
+			s.proxyDiscover(ctx, c, &k8s.KuboardProxyControllerProxyDiscoverReq{
 				ClusterId: "c1", Namespace: "ns", Resource: "services", Name: "s1", Port: "80",
 			})
 
@@ -318,7 +319,7 @@ func TestNodeInfoPreferredVersionMissingIs500SpEL(t *testing.T) {
 	s := &Services{DB: d, Cfg: &config.Config{}}
 	c := newFixCtx(http.MethodGet,
 		"/api/k8s.kuboard.cn/v4/list-nodes?clusterId=c1&namespace=default&apiGroup=apps&resource=nodes&resourceName=n1")
-	s.nodeInfoListNodes(context.Background(), c, &model.NodeInfoControllerListNodesReq{
+	s.nodeInfoListNodes(context.Background(), c, &k8s.NodeInfoControllerListNodesReq{
 		ClusterId: "c1", Namespace: "default", ApiGroup: "apps", Resource: "nodes", ResourceName: "n1",
 	})
 
@@ -411,7 +412,7 @@ func TestGetPlanWrappedSuccessPlan(t *testing.T) {
 	s := newGetPlanFixture(t)
 	ctx := auth.WithUser(context.Background(), &auth.User{ID: "u1", Username: "u1"})
 	c := newFixCtx(http.MethodGet, "/api/mcp.kuboard.cn/v4/change-plans/p1")
-	s.getPlan(ctx, c, &model.ChangePlanControllerGetPlanReq{PlanId: "p1"})
+	s.getPlan(ctx, c, &mcp.ChangePlanControllerGetPlanReq{PlanId: "p1"})
 
 	if got := c.Response.StatusCode(); got != http.StatusOK {
 		t.Fatalf("状态码 = %d, want 200 (body=%s)", got, c.Response.Body())
@@ -441,7 +442,7 @@ func TestGetPlanAuthOrdering(t *testing.T) {
 	t.Run("plan 存在且未认证 ⇒ 401", func(t *testing.T) {
 		s := newGetPlanFixture(t)
 		c := newFixCtx(http.MethodGet, "/api/mcp.kuboard.cn/v4/change-plans/p1")
-		s.getPlan(context.Background(), c, &model.ChangePlanControllerGetPlanReq{PlanId: "p1"})
+		s.getPlan(context.Background(), c, &mcp.ChangePlanControllerGetPlanReq{PlanId: "p1"})
 
 		if got := c.Response.StatusCode(); got != http.StatusUnauthorized {
 			t.Fatalf("状态码 = %d, want 401 (body=%s)", got, c.Response.Body())
@@ -455,7 +456,7 @@ func TestGetPlanAuthOrdering(t *testing.T) {
 	t.Run("plan 不存在 ⇒ 200 not found（不查认证，原版次序）", func(t *testing.T) {
 		s := newGetPlanFixture(t)
 		c := newFixCtx(http.MethodGet, "/api/mcp.kuboard.cn/v4/change-plans/missing")
-		s.getPlan(context.Background(), c, &model.ChangePlanControllerGetPlanReq{PlanId: "missing"})
+		s.getPlan(context.Background(), c, &mcp.ChangePlanControllerGetPlanReq{PlanId: "missing"})
 
 		if got := c.Response.StatusCode(); got != http.StatusOK {
 			t.Fatalf("状态码 = %d, want 200 (body=%s)", got, c.Response.Body())
@@ -473,7 +474,7 @@ func TestGetPlanAuthOrdering(t *testing.T) {
 		s := newGetPlanFixture(t)
 		ctx := auth.WithUser(context.Background(), &auth.User{ID: "u2", Username: "u2"})
 		c := newFixCtx(http.MethodGet, "/api/mcp.kuboard.cn/v4/change-plans/p1")
-		s.getPlan(ctx, c, &model.ChangePlanControllerGetPlanReq{PlanId: "p1"})
+		s.getPlan(ctx, c, &mcp.ChangePlanControllerGetPlanReq{PlanId: "p1"})
 
 		if got := c.Response.StatusCode(); got != http.StatusForbidden {
 			t.Fatalf("状态码 = %d, want 403 (body=%s)", got, c.Response.Body())

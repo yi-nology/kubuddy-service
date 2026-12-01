@@ -14,8 +14,9 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
-	"github.com/yi-nology/kubuddy-service/pkg/cluster"
+	"github.com/yi-nology/kubuddy-service/model/cluster"
+	"github.com/yi-nology/kubuddy-service/model/model"
+	pkgcluster "github.com/yi-nology/kubuddy-service/pkg/cluster"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
 	"github.com/yi-nology/kubuddy-service/pkg/response"
@@ -61,7 +62,7 @@ func init() {
 //
 // 对应原 MetricsServerController.nodes：把 metrics-server 的节点用量透传给前端。
 func (s *Services) metricsServerNodes(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.MetricsServerControllerNodesReq)
+	r, ok := req.(*cluster.MetricsServerControllerNodesReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -73,7 +74,7 @@ func (s *Services) metricsServerNodes(ctx context.Context, c *app.RequestContext
 
 // metricsServerPods 实现 GET .../cluster-cache/metrics-server/pods。
 func (s *Services) metricsServerPods(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.MetricsServerControllerPodsReq)
+	r, ok := req.(*cluster.MetricsServerControllerPodsReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -94,7 +95,7 @@ func (s *Services) metricsServerPods(ctx context.Context, c *app.RequestContext,
 //
 // 对应原 MetricsServerController.dashboard：走 kuboard/metrics-scraper 的 30 分钟曲线。
 func (s *Services) metricsServerDashboard(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.MetricsServerControllerDashboardReq)
+	r, ok := req.(*cluster.MetricsServerControllerDashboardReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -262,7 +263,7 @@ func (s *Services) resolvePreferredVersion(clusterID, kind string) string {
 // 对应原 PrometheusController.location：解析 Prometheus Service 的位置；
 // 找不到时返回 **data 为 null**（字段不出现）的成功信封。
 func (s *Services) prometheusLocation(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.PrometheusControllerLocationReq)
+	r, ok := req.(*cluster.PrometheusControllerLocationReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -282,7 +283,7 @@ func (s *Services) prometheusLocation(ctx context.Context, c *app.RequestContext
 
 // prometheusQueryRange 实现 GET .../cluster-cache/prometheus/query-range。
 func (s *Services) prometheusQueryRange(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.PrometheusControllerQueryRangeReq)
+	r, ok := req.(*cluster.PrometheusControllerQueryRangeReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -440,7 +441,7 @@ func (s *Services) promDoResolveByHeuristic(clusterID string) (*serviceLocation,
 type promSvcLocation = *serviceLocation
 
 // promQueryServiceItems 拉取 Service 列表项并转候选（orig buildLocation：取 spec.ports[0].port，缺省 9090）。
-func (s *Services) promQueryServiceItems(cli *cluster.Client, path string) ([]promSvcLocation, error) {
+func (s *Services) promQueryServiceItems(cli *pkgcluster.Client, path string) ([]promSvcLocation, error) {
 	body, err := clusterGet(cli, path)
 	if err != nil {
 		return nil, err
@@ -482,7 +483,7 @@ func (s *Services) promQueryServiceItems(cli *cluster.Client, path string) ([]pr
 }
 
 // promHasReadyEndpoints 对齐 orig hasReadyEndpoints：endpoints subsets[].addresses 非空 ⇒ true。
-func (s *Services) promHasReadyEndpoints(cli *cluster.Client, namespace, name string) bool {
+func (s *Services) promHasReadyEndpoints(cli *pkgcluster.Client, namespace, name string) bool {
 	body, err := clusterGet(cli, "/api/v1/namespaces/"+namespace+"/endpoints/"+name)
 	if err != nil {
 		return false
@@ -558,10 +559,10 @@ func (s *Services) queryPrometheusRange(loc *serviceLocation, clusterID, query, 
 //
 // 对应原 IngressControllerRegistryController.listIngressControllers（静态清单）。
 func (s *Services) listIngressControllers(ctx context.Context, c *app.RequestContext, req any) {
-	list := make([]*model.IngressControllerOption, 0, len(ingressControllerOptions))
+	list := make([]*cluster.IngressControllerOption, 0, len(ingressControllerOptions))
 	for i := range ingressControllerOptions {
 		opt := &ingressControllerOptions[i]
-		list = append(list, &model.IngressControllerOption{
+		list = append(list, &cluster.IngressControllerOption{
 			ControllerName: opt.ControllerName,
 			DisplayName:    opt.DisplayName,
 			InstallCommand: opt.InstallCommand,
@@ -585,7 +586,7 @@ func (s *Services) listIngressControllers(ctx context.Context, c *app.RequestCon
 //
 // 对应原 K8sCapabilityController.getCapabilities。
 func (s *Services) getCapabilities(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.K8sCapabilityControllerGetCapabilitiesReq)
+	r, ok := req.(*cluster.K8sCapabilityControllerGetCapabilitiesReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return

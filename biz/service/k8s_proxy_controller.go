@@ -40,7 +40,7 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/cloudwego/hertz/pkg/protocol/consts"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/k8s"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/authz"
 	"github.com/yi-nology/kubuddy-service/pkg/cluster"
@@ -165,7 +165,7 @@ func proxyVerbForMethod(method string) authz.Verb {
 //  3. 读对象（services/pods），从 annotations 里取代理头名 / TTL / disable-rebase
 //  4. 用 authTimeSalt 做 HMAC-SHA256 签名，Base64 后返回
 func (s *Services) proxyDiscover(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.KuboardProxyControllerProxyDiscoverReq)
+	r, ok := req.(*k8s.KuboardProxyControllerProxyDiscoverReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -326,15 +326,15 @@ type kuboardProxyReq struct {
 func kuboardProxyExtract(req any) (kuboardProxyReq, bool) {
 	var out kuboardProxyReq
 	switch r := req.(type) {
-	case *model.KuboardProxyControllerGetReq:
+	case *k8s.KuboardProxyControllerGetReq:
 		out = kuboardProxyReq{r.ClusterIdOrName, r.Namespace, r.Resource, r.ProtocolNamePort, r.Path}
-	case *model.KuboardProxyControllerPostReq:
+	case *k8s.KuboardProxyControllerPostReq:
 		out = kuboardProxyReq{r.ClusterIdOrName, r.Namespace, r.Resource, r.ProtocolNamePort, r.Path}
-	case *model.KuboardProxyControllerPatchReq:
+	case *k8s.KuboardProxyControllerPatchReq:
 		out = kuboardProxyReq{r.ClusterIdOrName, r.Namespace, r.Resource, r.ProtocolNamePort, r.Path}
-	case *model.KuboardProxyControllerDeleteReq:
+	case *k8s.KuboardProxyControllerDeleteReq:
 		out = kuboardProxyReq{r.ClusterIdOrName, r.Namespace, r.Resource, r.ProtocolNamePort, r.Path}
-	case *model.KuboardProxyControllerPutReq:
+	case *k8s.KuboardProxyControllerPutReq:
 		out = kuboardProxyReq{r.ClusterIdOrName, r.Namespace, r.Resource, r.ProtocolNamePort, r.Path}
 	default:
 		return out, false

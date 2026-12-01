@@ -19,7 +19,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
 	"github.com/yi-nology/kubuddy-service/pkg/problem"
@@ -96,7 +96,7 @@ func authAccessRuleOut(rule *authAccessRule) *orderedmap.Map {
 
 // reviewUserAccessRule 实现 GET /api/auth.kuboard.cn/v4/users/{uid}/review-access-rule。
 func (s *Services) reviewUserAccessRule(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.UserControllerReviewUserAccessRuleReq)
+	r, ok := req.(*auth.UserControllerReviewUserAccessRuleReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -147,7 +147,7 @@ func (s *Services) reviewUserAccessRule(ctx context.Context, c *app.RequestConte
 
 // reviewGroupAccessRule 实现 GET /api/auth.kuboard.cn/v4/group/{uid}/review-access-rule。
 func (s *Services) reviewGroupAccessRule(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.GroupControllerReviewGroupAccessRuleReq)
+	r, ok := req.(*auth.GroupControllerReviewGroupAccessRuleReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -448,7 +448,7 @@ func authAuthorityKuboardNamespaced() []*authAuthorityOption {
 
 // getAuthorityOptions 实现 GET /api/auth.kuboard.cn/v4/authority-option。
 func (s *Services) getAuthorityOptions(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.AuthorityOptionControllerGetAuthorityOptionsReq)
+	r, ok := req.(*auth.AuthorityOptionControllerGetAuthorityOptionsReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -473,7 +473,7 @@ func (s *Services) getAuthorityOptions(ctx context.Context, c *app.RequestContex
 
 // getAuthorityCatalog 实现 GET /api/auth.kuboard.cn/v4/authority-option/catalog。
 func (s *Services) getAuthorityCatalog(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.AuthorityOptionControllerGetAuthorityCatalogReq)
+	r, ok := req.(*auth.AuthorityOptionControllerGetAuthorityCatalogReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return

@@ -30,7 +30,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/protocol"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/mcp"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
@@ -90,7 +90,7 @@ func TestChangePlanListHeadersAlignOriginal(t *testing.T) {
 	// ⚠️ 需已认证上下文：change-plan 系列端点后续加了鉴权闸（ISSUE-049 P 面），
 	// 未认证 ⇒ 401 无信封（该形态由 change_plan_auth_fix_test.go 单独钉）。
 	s.listPlans(auth.WithUser(context.Background(), &auth.User{ID: "u1", Username: "u1"}),
-		c, &model.ChangePlanControllerListPlansReq{})
+		c, &mcp.ChangePlanControllerListPlansReq{})
 
 	if c.Response.StatusCode() != http.StatusOK {
 		t.Fatalf("status = %d, want 200 (body=%s)", c.Response.StatusCode(), c.Response.Body())
@@ -115,7 +115,7 @@ func TestChangePlanErrorShapeKeepsNoEnvelope(t *testing.T) {
 	c := newFixCtx(http.MethodGet, "/api/mcp.kuboard.cn/v4/change-plans/nonexistent")
 	// 同上：已认证上下文（未认证 ⇒ 401，不是这里的 error Map 形态）。
 	s.getPlan(auth.WithUser(context.Background(), &auth.User{ID: "u1", Username: "u1"}),
-		c, &model.ChangePlanControllerGetPlanReq{PlanId: "nonexistent"})
+		c, &mcp.ChangePlanControllerGetPlanReq{PlanId: "nonexistent"})
 
 	if c.Response.StatusCode() != http.StatusOK {
 		t.Fatalf("status = %d, want 200（getPlan 的 not-found 走 error Map，不是 HTTP 错误码）", c.Response.StatusCode())

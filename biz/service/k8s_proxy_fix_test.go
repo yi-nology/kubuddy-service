@@ -23,7 +23,8 @@ import (
 	sqlitedriver "github.com/glebarez/go-sqlite"
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/cluster"
+	"github.com/yi-nology/kubuddy-service/model/k8s"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/config"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
@@ -234,7 +235,7 @@ func TestSelectNamespaceListsCachedNamespaces(t *testing.T) {
 
 	s := &Services{DB: d, Cfg: &config.Config{}}
 	c := newFixCtx(http.MethodGet, "/api/cluster.kuboard.cn/v4/cluster-cache/select-namespace?clusterId=c1")
-	s.selectNamespace(context.Background(), c, &model.ClusterCacheControllerSelectNamespaceReq{ClusterId: "c1"})
+	s.selectNamespace(context.Background(), c, &cluster.ClusterCacheControllerSelectNamespaceReq{ClusterId: "c1"})
 
 	if c.Response.StatusCode() != http.StatusOK {
 		t.Fatalf("状态码 = %d, want 200 (body=%s)", c.Response.StatusCode(), c.Response.Body())
@@ -259,7 +260,7 @@ func TestSelectNamespaceUnknownClusterReturnsEmptyList(t *testing.T) {
 
 	s := &Services{DB: d, Cfg: &config.Config{}}
 	c := newFixCtx(http.MethodGet, "/api/cluster.kuboard.cn/v4/cluster-cache/select-namespace?clusterId=unknown")
-	s.selectNamespace(context.Background(), c, &model.ClusterCacheControllerSelectNamespaceReq{ClusterId: "unknown"})
+	s.selectNamespace(context.Background(), c, &cluster.ClusterCacheControllerSelectNamespaceReq{ClusterId: "unknown"})
 
 	if c.Response.StatusCode() != http.StatusOK {
 		t.Fatalf("状态码 = %d, want 200 (body=%s)", c.Response.StatusCode(), c.Response.Body())
@@ -278,7 +279,7 @@ func TestSelectNamespaceWithoutAuthApiGroupReturnsAll(t *testing.T) {
 
 	s := &Services{DB: d, Cfg: &config.Config{}}
 	c := newFixCtx(http.MethodGet, "/api/cluster.kuboard.cn/v4/cluster-cache/select-namespace?clusterId=c1")
-	s.selectNamespace(context.Background(), c, &model.ClusterCacheControllerSelectNamespaceReq{ClusterId: "c1"})
+	s.selectNamespace(context.Background(), c, &cluster.ClusterCacheControllerSelectNamespaceReq{ClusterId: "c1"})
 
 	got := fixSelectNamespaceNames(t, c)
 	if len(got) != 2 || got[0] != "default" || got[1] != "kube-system" {
@@ -301,7 +302,7 @@ func TestSelectNamespaceFiltersByNamespaceAuthority(t *testing.T) {
 	ctx := auth.WithUser(context.Background(), &auth.User{ID: "u1", Username: "u1"})
 	c := newFixCtx(http.MethodGet,
 		"/api/cluster.kuboard.cn/v4/cluster-cache/select-namespace?clusterId=c1&authApiGroup=apps&authResource=deployments&authVerb=list")
-	s.selectNamespace(ctx, c, &model.ClusterCacheControllerSelectNamespaceReq{
+	s.selectNamespace(ctx, c, &cluster.ClusterCacheControllerSelectNamespaceReq{
 		ClusterId:    "c1",
 		AuthApiGroup: "apps",
 		AuthResource: "deployments",
@@ -322,7 +323,7 @@ func TestSelectNamespaceWithAuthApiGroupRequiresLogin(t *testing.T) {
 
 	s := &Services{DB: d, Cfg: &config.Config{}}
 	c := newFixCtx(http.MethodGet, "/api/cluster.kuboard.cn/v4/cluster-cache/select-namespace?clusterId=c1&authApiGroup=apps")
-	s.selectNamespace(context.Background(), c, &model.ClusterCacheControllerSelectNamespaceReq{
+	s.selectNamespace(context.Background(), c, &cluster.ClusterCacheControllerSelectNamespaceReq{
 		ClusterId:    "c1",
 		AuthApiGroup: "apps",
 		AuthResource: "deployments",
@@ -366,7 +367,7 @@ func TestK8sProxyWriteTriggersTemporarySync(t *testing.T) {
 	s := &Services{DB: d, Cfg: &config.Config{}}
 	c := newFixCtx(http.MethodPost, "/k8s-api/c1/api/v1/namespaces")
 	fixJSONBody(c, "{\"kind\":\"Namespace\"}")
-	s.k8sProxy(context.Background(), c, &model.KubeApiControllerPostReq{ClusterId: "c1"}, http.MethodPost)
+	s.k8sProxy(context.Background(), c, &k8s.KubeApiControllerPostReq{ClusterId: "c1"}, http.MethodPost)
 
 	if c.Response.StatusCode() != http.StatusCreated {
 		t.Fatalf("状态码 = %d, want 201（上游状态原样透传）(body=%s)", c.Response.StatusCode(), c.Response.Body())
@@ -428,10 +429,10 @@ func TestK8sProxyWriteDoesNotTriggerSyncForWatchResource(t *testing.T) {
 	s := &Services{DB: d, Cfg: &config.Config{}}
 	// polling 资源：应触发
 	c1 := newFixCtx(http.MethodPost, "/k8s-api/c1/api/v1/namespaces")
-	s.k8sProxy(context.Background(), c1, &model.KubeApiControllerPostReq{ClusterId: "c1"}, http.MethodPost)
+	s.k8sProxy(context.Background(), c1, &k8s.KubeApiControllerPostReq{ClusterId: "c1"}, http.MethodPost)
 	// watch 资源：不应触发
 	c2 := newFixCtx(http.MethodPost, "/k8s-api/c1/api/v1/namespaces/ns/pods")
-	s.k8sProxy(context.Background(), c2, &model.KubeApiControllerPostReq{ClusterId: "c1"}, http.MethodPost)
+	s.k8sProxy(context.Background(), c2, &k8s.KubeApiControllerPostReq{ClusterId: "c1"}, http.MethodPost)
 
 	fixWaitSyncData(t, d, "c1", "namespaces", 5*time.Second)
 
@@ -458,7 +459,7 @@ func TestK8sProxyForwardsOriginalEscapedPath(t *testing.T) {
 
 	s := &Services{DB: d, Cfg: &config.Config{}}
 	c := newFixCtx(http.MethodGet, "/k8s-api/c1/api/v1/pods%2Ffoo")
-	s.k8sProxy(context.Background(), c, &model.KubeApiControllerGetReq{ClusterId: "c1"}, http.MethodGet)
+	s.k8sProxy(context.Background(), c, &k8s.KubeApiControllerGetReq{ClusterId: "c1"}, http.MethodGet)
 
 	reqs := srv.recorded()
 	if len(reqs) != 1 {
@@ -490,14 +491,14 @@ func TestK8sProxyRBACUsesOriginalPathResource(t *testing.T) {
 
 	// 对照组：普通 pods 路径 ⇒ 放行
 	ok := newFixCtx(http.MethodGet, "/k8s-api/c1/api/v1/pods")
-	s.k8sProxy(ctx, ok, &model.KubeApiControllerGetReq{ClusterId: "c1"}, http.MethodGet)
+	s.k8sProxy(ctx, ok, &k8s.KubeApiControllerGetReq{ClusterId: "c1"}, http.MethodGet)
 	if ok.Response.StatusCode() != http.StatusOK {
 		t.Fatalf("普通 pods 路径状态码 = %d, want 200 (body=%s)", ok.Response.StatusCode(), ok.Response.Body())
 	}
 
 	// 变体：%2F 形态 ⇒ 资源名 "pods%2Ffoo" 无规则 ⇒ 401
 	denied := newFixCtx(http.MethodGet, "/k8s-api/c1/api/v1/pods%2Ffoo")
-	s.k8sProxy(ctx, denied, &model.KubeApiControllerGetReq{ClusterId: "c1"}, http.MethodGet)
+	s.k8sProxy(ctx, denied, &k8s.KubeApiControllerGetReq{ClusterId: "c1"}, http.MethodGet)
 	if denied.Response.StatusCode() != http.StatusUnauthorized {
 		t.Fatalf("pods%%2Ffoo 状态码 = %d, want 401（资源名未被解码 ⇒ 无规则 ⇒ 拒绝）(body=%s)",
 			denied.Response.StatusCode(), denied.Response.Body())
@@ -531,7 +532,7 @@ func TestK8sProxyResponseHasKbClusterNameHeader(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			c := newFixCtx(tc.method, tc.uri)
-			s.k8sProxy(context.Background(), c, &model.KubeApiControllerGetReq{ClusterId: "c1"}, tc.method)
+			s.k8sProxy(context.Background(), c, &k8s.KubeApiControllerGetReq{ClusterId: "c1"}, tc.method)
 			if got := c.Response.Header.Get("Kb-Cluster-Name"); got != "cluster-one" {
 				t.Fatalf("Kb-Cluster-Name = %q, want %q", got, "cluster-one")
 			}
@@ -556,7 +557,7 @@ func TestK8sProxyFiltersUpgradeAndKbLogLevelHeaders(t *testing.T) {
 	c.Request.Header.Set("Upgrade", "websocket")
 	c.Request.Header.Set("Kb-Log-Level", "debug")
 	c.Request.Header.Set("X-Keep", "yes")
-	s.k8sProxy(context.Background(), c, &model.KubeApiControllerGetReq{ClusterId: "c1"}, http.MethodGet)
+	s.k8sProxy(context.Background(), c, &k8s.KubeApiControllerGetReq{ClusterId: "c1"}, http.MethodGet)
 
 	reqs := srv.recorded()
 	if len(reqs) != 1 {
@@ -592,7 +593,7 @@ func TestK8sProxyRejectsInvalidRequestPath(t *testing.T) {
 			fixMigrate(t, d, &db.TableCluster{})
 			s := &Services{DB: d, Cfg: &config.Config{}}
 			c := newFixCtx(http.MethodGet, tc.uri)
-			s.k8sProxy(context.Background(), c, &model.KubeApiControllerGetReq{ClusterId: "c1"}, http.MethodGet)
+			s.k8sProxy(context.Background(), c, &k8s.KubeApiControllerGetReq{ClusterId: "c1"}, http.MethodGet)
 
 			if c.Response.StatusCode() != http.StatusBadRequest {
 				t.Fatalf("状态码 = %d, want 400 (body=%s)", c.Response.StatusCode(), c.Response.Body())
@@ -616,7 +617,7 @@ func TestK8sProxyReplacesPercent3DInForwardPath(t *testing.T) {
 
 	s := &Services{DB: d, Cfg: &config.Config{}}
 	c := newFixCtx(http.MethodGet, "/k8s-api/c1/api/v1/namespaces/ns/pods?labelSelector=a%3Db")
-	s.k8sProxy(context.Background(), c, &model.KubeApiControllerGetReq{ClusterId: "c1"}, http.MethodGet)
+	s.k8sProxy(context.Background(), c, &k8s.KubeApiControllerGetReq{ClusterId: "c1"}, http.MethodGet)
 
 	reqs := srv.recorded()
 	if len(reqs) != 1 {
@@ -641,7 +642,7 @@ func TestK8sProxyPercent25FollowsOriginalDefect(t *testing.T) {
 
 	s := &Services{DB: d, Cfg: &config.Config{}}
 	c := newFixCtx(http.MethodGet, "/k8s-api/c1/api/v1/namespaces/ns/pods%25foo")
-	s.k8sProxy(context.Background(), c, &model.KubeApiControllerGetReq{ClusterId: "c1"}, http.MethodGet)
+	s.k8sProxy(context.Background(), c, &k8s.KubeApiControllerGetReq{ClusterId: "c1"}, http.MethodGet)
 
 	if c.Response.StatusCode() != http.StatusBadGateway {
 		t.Fatalf("状态码 = %d, want 502（%%25→%% 造出裸 %% ⇒ URL 非法）(body=%s)",

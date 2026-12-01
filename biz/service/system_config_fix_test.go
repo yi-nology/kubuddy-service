@@ -17,7 +17,7 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/systemconfig"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/response"
@@ -112,7 +112,7 @@ func TestUpdateSystemConfigRejectsOutOfRangePasswordDays(t *testing.T) {
 			c.Request.SetRequestURI("/api/config.kuboard.cn/v4/system-config/00000000500")
 			fixJSONBody(c, body)
 
-			s.updateSystemConfigById(context.TODO(), c, &model.SystemConfigControllerUpdateSystemConfigByIdReq{UID: "00000000500"})
+			s.updateSystemConfigById(context.TODO(), c, &systemconfig.SystemConfigControllerUpdateSystemConfigByIdReq{UID: "00000000500"})
 
 			if c.Response.StatusCode() != http.StatusBadRequest {
 				t.Fatalf("状态码 = %d, want 400（响应体 %s）", c.Response.StatusCode(), sysRespBody(t, c))
@@ -163,7 +163,7 @@ func TestUpdateSystemConfigAcceptsPasswordDaysBoundary(t *testing.T) {
 			c.Request.SetRequestURI("/api/config.kuboard.cn/v4/system-config/00000000500")
 			fixJSONBody(c, body)
 
-			s.updateSystemConfigById(context.TODO(), c, &model.SystemConfigControllerUpdateSystemConfigByIdReq{UID: "00000000500"})
+			s.updateSystemConfigById(context.TODO(), c, &systemconfig.SystemConfigControllerUpdateSystemConfigByIdReq{UID: "00000000500"})
 
 			if c.Response.StatusCode() != http.StatusOK {
 				t.Fatalf("状态码 = %d, want 200（响应体 %s）", c.Response.StatusCode(), sysRespBody(t, c))
@@ -202,7 +202,7 @@ func TestGetSystemConfigsByIdFillsDefaultValues(t *testing.T) {
 	c := app.NewContext(0)
 	c.Request.SetRequestURI("/api/config.kuboard.cn/v4/system-config/00000000500")
 
-	s.getSystemConfigsById(context.TODO(), c, &model.SystemConfigControllerGetSystemConfigsByIdReq{UID: "00000000500"})
+	s.getSystemConfigsById(context.TODO(), c, &systemconfig.SystemConfigControllerGetSystemConfigsByIdReq{UID: "00000000500"})
 
 	if c.Response.StatusCode() != http.StatusOK {
 		t.Fatalf("状态码 = %d, want 200", c.Response.StatusCode())
@@ -255,7 +255,7 @@ func TestGetSystemConfigsByIdKeepsClientSecretCiphertext(t *testing.T) {
 	c := app.NewContext(0)
 	c.Request.SetRequestURI("/api/config.kuboard.cn/v4/system-config/00000000500")
 
-	s.getSystemConfigsById(context.TODO(), c, &model.SystemConfigControllerGetSystemConfigsByIdReq{UID: "00000000500"})
+	s.getSystemConfigsById(context.TODO(), c, &systemconfig.SystemConfigControllerGetSystemConfigsByIdReq{UID: "00000000500"})
 
 	body := sysRespBody(t, c)
 	if !strings.Contains(body, "ENC:cipher-text") {
@@ -273,7 +273,7 @@ func TestGetSystemConfigsByIdMasksAuthToken(t *testing.T) {
 	c := app.NewContext(0)
 	c.Request.SetRequestURI("/api/config.kuboard.cn/v4/system-config/00000000100")
 
-	s.getSystemConfigsById(context.TODO(), c, &model.SystemConfigControllerGetSystemConfigsByIdReq{UID: "00000000100"})
+	s.getSystemConfigsById(context.TODO(), c, &systemconfig.SystemConfigControllerGetSystemConfigsByIdReq{UID: "00000000100"})
 
 	body := sysRespBody(t, c)
 	if strings.Contains(body, "\"priv\"") || strings.Contains(body, "\"salt\"") {

@@ -35,7 +35,7 @@ import (
 	"helm.sh/helm/v3/pkg/repo"
 	"sigs.k8s.io/yaml"
 
-	"github.com/yi-nology/kubuddy-service/model/kubuddy/model"
+	"github.com/yi-nology/kubuddy-service/model/helm"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/response"
 )
@@ -172,7 +172,7 @@ func helmHeaderValue(c *app.RequestContext, name string) string {
 // 对应原 HelmMarketController.listRepos：普通用户（X-User-Role: regular）
 // 只能看到 status=ready 的仓库。
 func (s *Services) helmMarketListRepos(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.HelmMarketControllerListReposReq)
+	r, ok := req.(*helm.HelmMarketControllerListReposReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -208,7 +208,7 @@ func (s *Services) helmMarketListRepos(ctx context.Context, c *app.RequestContex
 // 对应原 HelmMarketController.createRepo：同名仓库直接返回已有记录；
 // 否则插入一条 status=pending 的记录，再执行 helm repo add/update。
 func (s *Services) helmMarketCreateRepo(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.HelmMarketControllerCreateRepoReq)
+	r, ok := req.(*helm.HelmMarketControllerCreateRepoReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -309,7 +309,7 @@ func (s *Services) helmMarketFinalizeRepoAfterInsert(row *db.TableHelmChartRepo)
 
 // helmMarketUpdateRepo 实现 PUT /api/helm.kuboard.cn/v4/chart-repos/{id}。
 func (s *Services) helmMarketUpdateRepo(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.HelmMarketControllerUpdateRepoReq)
+	r, ok := req.(*helm.HelmMarketControllerUpdateRepoReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -341,7 +341,7 @@ func (s *Services) helmMarketUpdateRepo(ctx context.Context, c *app.RequestConte
 
 // helmMarketDeleteRepo 实现 DELETE /api/helm.kuboard.cn/v4/chart-repos/{id}。
 func (s *Services) helmMarketDeleteRepo(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.HelmMarketControllerDeleteRepoReq)
+	r, ok := req.(*helm.HelmMarketControllerDeleteRepoReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -364,7 +364,7 @@ func (s *Services) helmMarketDeleteRepo(ctx context.Context, c *app.RequestConte
 //
 // 对应原版：先置 status=refreshing 并落库，再异步 helm repo update。
 func (s *Services) helmMarketRefreshRepo(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.HelmMarketControllerRefreshRepoReq)
+	r, ok := req.(*helm.HelmMarketControllerRefreshRepoReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -544,7 +544,7 @@ func helmMarketOK(c *app.RequestContext, httpStatus int, message string, data an
 //
 // 对应原 HelmMarketController.listCharts：没有 ready 仓库 ⇒ 空数组。
 func (s *Services) helmMarketListCharts(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.HelmMarketControllerListChartsReq)
+	r, ok := req.(*helm.HelmMarketControllerListChartsReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -583,7 +583,7 @@ func helmFilterChartsByKeyword(charts []helmChartSummaryOut, keyword string) []h
 
 // helmMarketListVersions 实现 GET /api/helm.kuboard.cn/v4/charts/{repo}/{name}/versions。
 func (s *Services) helmMarketListVersions(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.HelmMarketControllerListVersionsReq)
+	r, ok := req.(*helm.HelmMarketControllerListVersionsReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -609,7 +609,7 @@ func (s *Services) helmMarketListVersions(ctx context.Context, c *app.RequestCon
 
 // helmMarketReadMe 实现 GET /api/helm.kuboard.cn/v4/charts/{repo}/{name}/readme。
 func (s *Services) helmMarketReadMe(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.HelmMarketControllerReadMeReq)
+	r, ok := req.(*helm.HelmMarketControllerReadMeReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -631,7 +631,7 @@ func (s *Services) helmMarketReadMe(ctx context.Context, c *app.RequestContext, 
 
 // helmMarketValues 实现 GET /api/helm.kuboard.cn/v4/charts/{repo}/{name}/values。
 func (s *Services) helmMarketValues(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.HelmMarketControllerValuesReq)
+	r, ok := req.(*helm.HelmMarketControllerValuesReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -654,7 +654,7 @@ func (s *Services) helmMarketValues(ctx context.Context, c *app.RequestContext, 
 //
 // 对应原版：拿不到合法 JSON Schema ⇒ code=0 + message="schema not provided by chart"。
 func (s *Services) helmMarketGetValuesSchema(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.HelmMarketControllerGetValuesSchemaReq)
+	r, ok := req.(*helm.HelmMarketControllerGetValuesSchemaReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
@@ -708,7 +708,7 @@ func helmLooksLikeJSONSchema(text string) bool {
 
 // helmMarketChartInfo 实现 GET /api/helm.kuboard.cn/v4/charts/{repo}/{name}/chart-info。
 func (s *Services) helmMarketChartInfo(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*model.HelmMarketControllerChartInfoReq)
+	r, ok := req.(*helm.HelmMarketControllerChartInfoReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return

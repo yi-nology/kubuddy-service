@@ -24,7 +24,7 @@
 
 | Java 原版 | Go 复刻 | 差异说明 |
 |---|---|---|
-| `@RestController` + Spring MVC 路由 | `router/kubuddy/model`（hz 生成，168 条）+ `biz/handler`（胶水） | 胶水层统一改写为 `service.Invoke(ctx,c,"Ctrl.method",&req)`，可重生成 |
+| `@RestController` + Spring MVC 路由 | `router/<域>/`（hz 生成，合计 168 条）+ `biz/handler`（胶水） | 胶水层统一改写为 `service.Invoke(ctx,c,"Ctrl.method",&req)`，可重生成 |
 | Spring Security 过滤器链（两条 chain） | `pkg/middleware/contract.go`（966 行手工契约闸） | 按黄金实测**按表落**行为，不追机制（见 §7） |
 | `KuboardResponse<T>` + Jackson NON_NULL | `pkg/response` 信封 + `*string` 表 null + `orderedmap` 保序 | 字段序/charset/chunked 形态全部按样本钉死 |
 | `ProblemDetail`（RFC7807） | `pkg/problem` | 静态 404 / 参数缺失 / 类型转换失败分族 |

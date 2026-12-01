@@ -30,7 +30,7 @@ curl -s -H "Authorization: Bearer $TOKEN" "http://127.0.0.1:19080/<path>"
 ## 1. 文件与分层
 
 ```
-biz/handler/kubuddy/model/**   hz 生成的胶水层（**会被 gen.sh 重新生成，不要手改**）
+biz/handler/<域>/**            hz 生成的胶水层（**会被 gen.sh 重新生成，不要手改**）
 biz/service/*.go               业务实现（**你写这里，不会被重新生成冲掉**）
 pkg/**                         基础设施（response / problem / db / auth / sysconf …）
 ```

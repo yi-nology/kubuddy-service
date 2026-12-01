@@ -2,7 +2,7 @@
 //
 // 分层约定：
 //
-//	biz/handler/kubuddy/model/**  —— hz 生成的**胶水层**（参数绑定 + 调用本包），会被 gen.sh 重新生成
+//	biz/handler/<域>/**            —— hz 生成的**胶水层**（参数绑定 + 调用本包），会被 gen.sh 重新生成
 //	biz/service/**                 —— 真正的业务实现，**不会被**重新生成
 //	pkg/**                         —— 基础设施（配置/DB/鉴权/响应信封/中间件）
 package service

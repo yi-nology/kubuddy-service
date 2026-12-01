@@ -39,15 +39,15 @@ analysis/api-map.json          168 条路由 + 33 个 MCP 工具（method/path/�
         │
         │ tools/gen_thrift_idl.py
         ▼
-idl/kubuddy.thrift             hz 可直接消费的 thrift IDL（159 个结构体 + 36 个 service）
+idl/<域>.thrift              14 个域级 thrift IDL（合计 316 个结构体 + 37 个 service）
         │
         │ hz new -f
         ▼
-model/  router/  biz/handler/  hz 生成的模型 / 路由注册 / 胶水层
+model/<域>/  router/<域>/  biz/handler/<域>/   hz 生成的模型 / 路由注册 / 胶水层
         │
         │ tools/patch_handlers.py
         ▼
-biz/handler/kubuddy/model/**   统一改写成 service.Invoke(ctx, c, "Ctrl.method", &req)
+biz/handler/<域>/**             统一改写成 service.Invoke(ctx, c, "Ctrl.method", &req)
         │
         ▼
 biz/service/**                 真正的业务实现（不会被重新生成冲掉）

@@ -1,4 +1,4 @@
-# Kuboard DDL 目录规范
+# KuBuddy DDL 目录规范
 
 本文件定义 `kuboard-server/src/main/resources/ddl/{mysql,postgre}/upgrade/` 下
 **新增 SQL 脚本应放入的版本子目录**。当版本边界推进时，由人工修改本文件的

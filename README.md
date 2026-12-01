@@ -224,9 +224,15 @@ cd ../kubuddy-frontend && pnpm dev:ele     # :5173，已配 /api 等代理
 
 > **哪些该叫 kubuddy、哪些保持 kuboard**
 >
-> **对外品牌面**（产品名、仓名、路径、二进制、文档）一律 KuBuddy：
+> **对外品牌面**（产品名、仓名、路径、二进制、文档、内部标识符）一律 KuBuddy：
 > 三个仓 `kubuddy-service` / `kubuddy-frontend` / `kubuddy`、服务端二进制
-> `kubuddy`、前端目录 `../kubuddy-frontend`。
+> `kubuddy`、前端目录 `../kubuddy-frontend`；**内部代码命名**（Go 标识符、
+> 前端类型/组件/i18n 键）也统一为 kubuddy。
+>
+> **上游派生名与对打取值**保持 kuboard —— 它们是**关于上游的事实**，改了会失配：
+> 上游 Java 包与类名（`cn.kuboard.*`、`KuboardResponse`、`KuboardUser` 等生成物
+> 类型名）、对打路由段 `*.kuboard.cn`、终端欢迎标记 `[WelcomeKuboard]`、
+> `scopeType` 的取值 `kuboard`、Spring 校验对象名（`kuboardUser` 等）。
 >
 > **运行态与部署事实**保持原样 —— 改了会打断在跑的部署或对打数据：
 > K8s namespace `kuboard`、Deployment/Service `kuboard-go`/`kuboard`、

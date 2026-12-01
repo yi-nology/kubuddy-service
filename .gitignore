@@ -58,3 +58,7 @@ dumped_hertz_remote_config.json
 
 # 发布流程生成物
 /release-notes.md
+
+# Python 字节码（编译产物，不入库）
+__pycache__/
+*.pyc

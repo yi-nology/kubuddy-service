@@ -152,7 +152,7 @@
 | ISSUE-125 | P2 | 后端+前端 | **上游 `DELETE /cluster-cache/cluster-cache` 只清存活表**：`ClusterCacheService.deleteClusterCacheItems:1700` → `ClusterSyncDataMapper.deleteByIdsInBatch:110` 的 SQL 是 `delete from kb_cluster_sync_data where id in …` ⇒ 对「已删除对象」（`kb_cluster_sync_data_deleted` 里的行）**恒 0 行**；而上游前端对 `deleteTime != null` 的行**正是**调这条（`index-DDJmL92w.js` 的 `ge()`）⇒ 上游「清缓存」动作本身就是空操作 | 🟡 wontfix（**保持语义同构**：复刻后端不动，43 实测同一 id 返回 `data:0`；复刻前端改为**如实回报**——返回 0 行时警告「未删除任何缓存项：该端点只清理存活表（kb_cluster_sync_data），不覆盖已删除对象表」，不再谎报成功）。**2026-12-02 用户决策：保持同构、不动后端**（该端点在差分台上不会判差：上游与复刻两侧同为 `data:0`，故不需要豁免条目；后续轮次不必再讨论是否「顺手修好」） |
 
 | ISSUE-126 | P1 | 前端 | **账号组绑定链路 4 处真缺陷**（全部由 43 浏览器实测抓出，非阅读）：① 列表查询参数名写成 `userId` / `groupId` / `roleId`，而后端只读 `userUid` / `groupUid` / `roleUid`（`biz/service/auth.go:2980/2983/3342/3345`）⇒ 条件**静默被忽略**，用户详情页把 admin 的绑定行显示到新用户名下；② 新增绑定发单个对象 `{kbUserId,…}` ⇒ 400「Failed to read request」，真实形状是**顶层数组** `[{userSource,userId,groupId,expiryDate}]`且 `expiryDate` @NotNull（`auth.go:3029` ＋ `model/auth/auth.go:1101`）；③ 编辑绑定调用了 `updateUserGroup`，那是**用户组 CRUD** 的 `PUT /v4/group/{uid}`，不是绑定端点 `/user-group/{uid}` ⇒ 400；④ 绑定变更后「拥有权限」表不重算（组件 watch 只看 `uid/mode/userSource/rules`）⇒ 新增绑定后仍显示「暂无数据」 | ✅ 已收口（2026-12-02 第二十八轮：① 五个位置改 `*Uid` 并加注记；② `bindUserGroup` 收数组、两个页面补必填「有效期」日期选择器 ＋ 文案对齐上游 zh 表（`绑定用户组到用户 <名>` / `绑定用户到用户组 <组名>`）；③ 新增 `updateUserGroupBinding()` 走 `/user-group/{uid}`；④ `ReviewAccessRuleTable` 暴露 `reload()`，绑定新增 / 删除 / 编辑三条路径都调。**43 实测**：修前用户详情显示 admin 的 `00000000001` 绑定、修后为空；新增绑定 toast 与行出现；编辑绑定「禁用 ⇒ 拥有权限立刻变暂无数据，启用 ⇒ 3 个作用域规则回来」双向验证；作用域标签 / 「从以下用户组中获得：administrators」/ 只读动词复选框全渲染） |
-| ISSUE-127 | P2 | 前端 | **两处上游入口仍未复刻**（后端已具备）：① **用户组-角色绑定的作用域选择** —— body 须为顶层数组 `[{groupId,roleId,scopeCluster?,scopeNamespace?}]`（`model/auth/auth.go:523`），上游 `GroupRoleAddRole-*.js` 按 `role.spec.scopeType` 决定是否带 scope（kuboard 不带 / cluster 带 `scopeCluster` / namespace 再带 `scopeNamespace`，且支持多集群多名称空间）；本仓对话框只选角色、仍发单对象 ⇒ 对 `admin-cluster` / `admin-namespace` 这类作用域角色**语义不完整**；② **`k8s/list-nodes`** —— 上游仅被三个节点选择辅助控件调用（`NodeSelectionNode` 写 `spec.nodeName`、`NodeLabelSelector` 取全节点标签键、`NodeSelectionMatchLabels` 按标签过滤候选节点），本仓资源创建是 YAML 编辑、无对应表单控件 ⇒ 端点零调用 | 🚧 open（2026-12-02 第二十八轮：两处签名与调用点已取证落档，代码里按 ISSUE-127 标注；补齐需要「作用域选择」对话框与「节点选择」辅助控件两件 UI） |
+| ISSUE-127 | P2 | 前端 | **两处上游入口仍未复刻**（后端已具备）：① **用户组-角色绑定的作用域选择** —— body 须为顶层数组 `[{groupId,roleId,scopeCluster?,scopeNamespace?}]`（`model/auth/auth.go:523`），上游 `GroupRoleAddRole-*.js` 按 `role.spec.scopeType` 决定是否带 scope（kuboard 不带 / cluster 带 `scopeCluster` / namespace 再带 `scopeNamespace`，且支持多集群多名称空间）；本仓对话框只选角色、仍发单对象 ⇒ 对 `admin-cluster` / `admin-namespace` 这类作用域角色**语义不完整**；② **`k8s/list-nodes`** —— 上游仅被三个节点选择辅助控件调用（`NodeSelectionNode` 写 `spec.nodeName`、`NodeLabelSelector` 取全节点标签键、`NodeSelectionMatchLabels` 按标签过滤候选节点），本仓资源创建是 YAML 编辑、无对应表单控件 ⇒ 端点零调用 | 🟡 部分收口（2026-12-02 第二十九轮：两处入口**代码已落地** —— ① 新增 `BindRoleToGroupDialog` / `BindGroupToRoleDialog`，逐字移植上游 `GroupRoleAddRole-*.js` / `GroupRoleAddGroup-*.js`（作用域类型切换、多集群 / 多名称空间、`*` 冲突提示、角色按 `scopeType`+`exclude-group` 过滤、用户组按 `exclude-role` 过滤），body 改**顶层数组**；② 新增 `NodeSelectionDialog` / `MatchLabelsDialog` ＋ `nodeScheduling.ts` 写入器，挂在资源新建页与编辑页（上游「选择节点 / 选择标签」两个对话框逐条复刻，结果写进 YAML 的 Pod 模板 spec）；`NodeLabelSelector` **未复刻**（只在原版表单式创建器里有宿主）。门禁全绿（vue-tsc / eslint / EP 注册门 / 图标三方对账 / build）＋ `nodeScheduling` 11 例单测；43 已投递新产物（指纹 `jse/index-index-DWrmv10s.js`，43 主机侧 curl 200）。**未做：43 浏览器实测** —— 本机到 43 的直连与跳板链路本轮不通/抖动，详见第二十九轮章节） |
 
 
 | ISSUE-120 | P2 | 后端 | **复刻端的系统配置默认面落后上游 v4.3.7.1**：`ConfigClusterSync` 少 33 个字段（degrade/fsync/isync 全套 ＋ `staleThresholdMinutes` ＋ `syncFailedTodoMuteDays`）且缓存资源清单少 `nodes`（32 vs 33）；`ConfigLogin` 少 `detailedLoginFailureMessages` / `oidcBackchannelLogoutEnabled`；`ConfigBranding` 少 `paletteId`；**`ConfigNodePools` 这条配置整个缺失**（上游 uid `00000001400`、默认 `{"groups":[]}`）⇒ 配置页看不到上游的同步降级/节点池等开关 | ✅ 部分收口（2026-12-02 第十九轮：四条配置默认值与上游注入值逐字对齐 ＋ 补 `ConfigNodePools` 条目（uid/is_inject/默认）与 `paletteId`；**两库配置行逐行逐字段比对**后仅剩「品牌名 / 每实例密钥 / 集合顺序」三类可解释差异；**节点池解析服务尚未实现**（上游 `NodePoolDefinitionService` ＋ K8s `LabelSelector` 解析器共 279 行），列入下一轮） |
@@ -6319,3 +6319,59 @@ ISSUE-122 题头写「⑨ 密钥与账号 10 条」，实际清单只有 **9 条
 **43 环境前端指纹**：`jse/index-index-AI1I8FbS.js`（本轮最终）；`/tmp` 清理后无残留脚本。
 
 
+---
+
+## 第二十九轮：ISSUE-127 两处入口（作用域绑定 ＋ 节点选择控件）
+
+日期 2026-12-02。范围限定为 ISSUE-127 的两条：①「用户组-角色绑定」的作用域选择；② `k8s/list-nodes` 的节点选择控件。
+
+### 上游取证（本轮逐字重读）
+
+| 上游文件 | 读出的语义 |
+| --- | --- |
+| `GroupRoleAddRole-p1yeRMQA.js` | 表单 `{scopeType, role, clusterIds[], clusterId, namespaces[]}`；切作用域列清空下钻字段与 role；单选集群变 `*` ⇒ `namespaces=['*']`；提交按分支拼**顶层数组**（kuboard ⇒ `{groupId,roleId}`；cluster ⇒ 每集群一条带 `scopeCluster`；namespace ⇒ 每名称空间一条带 `scopeCluster+scopeNamespace`）；角色下拉按 `scope-type` 过滤、kuboard 作用域下带 `exclude-group`；title「新增用户组角色绑定」，width 60%，label-width 160 |
+| `GroupRoleAddGroup-Dt9RgG2c.js` | 表单 `{groups[], clusterId, namespace}`；作用域字段跟**角色自身** `spec.scopeType` 走；`exclude-role` 只在非 namespace 作用域下传；切集群清空名称空间；toast「成功绑定用户组到角色 <角色名>」 |
+| `NodeSelectionNode-TJdWifnb.js` | title「选择节点」，width 80%，`close-on-click-modal:false`，内容区 `min-height:45vh`；`listNodes({clusterId, namespace, resource: kind.toLowerCase()+'s', resourceName})`；`highlight-current-row` ＋ 当前行 class `nodeSelectorRow current text-mono`；列 名称(240)/污点(key+effect 两枚 tag)/IP 地址(180，只取 InternalIP)；确定在未选节点时禁用，回写 `metadata.name` |
+| `NodeLabelSelector-BFSY9L3p.js` | 下拉选项＝**全节点 `metadata.labels` 的键**去重，`onVisibleChange` 时取数；placeholder「请选择节点的标签名」 |
+| `NodeSelectionMatchLabels-r5xL1ERU.js` | title「选择标签」，width 80%，`top:10vh`，`min-height:60vh`；左表＝全节点标签**键值对**去重（**排除 `kubernetes.io/hostname`**）＋勾选列，右表＝「当前匹配的节点 <数量>」；两表最大高度 `window.innerHeight*0.6`；确定在匹配数 0 时禁用，回写 `{key: value}` map |
+
+后端对照：`biz/service/auth.go:3389`（`createGroupRole` 按顶层数组解析，逐元素校验 `roleId`/`groupId`，再按角色作用域要求 `scopeCluster`/`scopeNamespace`）、`model/auth/auth.go:523`（`KubuddyGroupRoleCreate`）、`biz/service/auth.go:2487/2490`（角色列表 `scopeType`/`excludeGroup`）、`biz/service/auth.go:2197`（用户组列表 `excludeRole`）、`biz/service/node_info.go:280`（`listNodes` 原样 GET `/api/v1/nodes`，四个 query 参数**只用于鉴权作用域判定**，且 `clusterId/namespace/resource/resourceName` **逐个判 missing，空串也算缺失**）。
+
+### ① 用户组-角色绑定的作用域选择
+
+- 新增 `views/auth/components/BindRoleToGroupDialog.vue`（用户组页「新增角色」）：作用域类型下拉 ＋ 集群多选（`*` 冲突提示）＋ 名称空间单选集群/多选名称空间（`clusterId==='*'` 时提示「任意名称空间」）＋ 角色远程搜索；提交拼顶层数组。
+- 新增 `views/auth/components/BindGroupToRoleDialog.vue`（角色页「关联用户组」）：作用域跟角色 `spec.scopeType`，cluster 单选可选 `*`，namespace 再叠名称空间；`exclude-role` 按作用域判定。
+- 两页接线：`GroupPage.vue` / `RolePage.vue` 删掉旧的「只选角色 / 只选用户组」对话框与 `bindGroupRole({kbGroupId,kbRoleId})` 单对象调用，改由对话框自己提交（成功后只负责重载列表；`GroupPage` 仍调 `ReviewAccessRuleTable.reload()`）。
+- API 补充：`api/core/cluster.ts` 新增 `selectNamespace`（`GET /v4/cluster-cache/select-namespace`，后端 `biz/service/cluster_cache.go:231`）；`api/core/auth.ts` 的 `listRoles` 增 `excludeGroup`/`scopeType`、`listUserGroups` 增 `excludeRole`。
+
+### ② `k8s/list-nodes` 的节点选择控件
+
+- `api/core/k8s-ops.ts` 新增 `listNodes`（`GET /api/k8s.kubuddy.cn/v4/list-nodes`）＋ `K8sNodeItem`；响应**无信封**（原生 NodeList），由 `api/request.ts` 的「无 code ⇒ 原样返回」分支处理。
+- 新增 `views/k8s/resource/components/NodeSelectionDialog.vue` / `MatchLabelsDialog.vue` —— 两个对话框的标题、宽度、`min-height`、列宽、`highlight-current-row`、污点两枚 tag、IP 只取 InternalIP、`kubernetes.io/hostname` 排除、确定禁用条件全部按上表复刻。
+- 新增 `views/k8s/resource/nodeScheduling.ts`：把选择结果写进 YAML —— Pod 本体写 `spec.nodeName`，工作负载写 `spec.template.spec.*`，CronJob 写 `spec.jobTemplate.spec.template.spec.*`；定位不到 Pod 模板时**报错**而不是乱写。
+- 挂载点：资源新建页（`create.vue`）与编辑页（`edit.vue`）的 YAML 工具条各加「选择节点」「选择标签」两个按钮。发起请求前先校验 `clusterId/namespace/resource/resourceName` 四项（后端空串也判 missing），缺项给中文提示。
+
+### 与上游的有意偏差（均写进代码注释）
+
+1. **角色绑定成功文案**：上游 `GroupRoleAddRole` 把 i18n 写成了 `` `$t("bindRoleToGroupSuccess") ${group.name}` ``（未编译，界面会逐字显示该字面量）⇒ 本仓用 zh 表的正确文案「成功绑定角色到用户组 <组名>」，不复制这个误用。
+2. **两个节点控件从「表单字段」迁到「YAML 编辑」**：上游它们住在创建应用向导的表单里；本仓资源创建是 YAML ⇒ 对话框产出的选择写进 YAML 的 Pod 模板 spec。
+3. **`nodeSelector` 取合并写**：上游表单字段赋值即覆盖；本仓是往用户已有 YAML 里写 ⇒ 同键以新选择为准、其它键保留（`nodeName` 仍为覆盖，该字段只能有一个值）。
+4. **`resource` 参数取路由上的权威复数**：上游传 `kind.toLowerCase() + 's'`；后端只用它判鉴权作用域，取权威复数语义等价且不会因缩写 kind 猜错复数。
+5. **`NodeLabelSelector` 不复刻**：它只在原版表单式创建器里作为「标签名下拉」存在，本仓没有那张表单 ⇒ 按「收编上游实现须语义等价，表达不了就主动放弃」放弃，而不是造一个没有宿主的控件。
+
+### 验证
+
+- `npx vsh lint`（stylelint ＋ oxfmt --check ＋ oxlint ＋ eslint）**0 错误**；
+- `pnpm --filter @kubuddy/web-ele typecheck`（vue-tsc）**0 错误**；
+- `bash tools/deploy_fe.sh`：EP 组件注册门 ＋ 图标三方对账 ＋ 离线图标门 ＋ vite build 全通过，`DEPLOY_OK`；
+- 新增单测 `views/k8s/resource/__tests__/nodeScheduling.test.ts`：**11 例全绿**（Pod/Deployment/CronJob 三种定位、Service 与坏 YAML 拒绝、`nodeName` 覆盖、`nodeSelector` 合并、读取回环）；
+- 43 已投递：`jse/index-index-DWrmv10s.js`，在 43 主机上 `curl http://127.0.0.1:30893/` ⇒ **200** 且首页引用新指纹。
+
+### 未完成：43 浏览器实测（本轮网络原因）
+
+本机到 `10.60.226.43` 的链路本轮全程异常，两个路径都试过：
+
+- **直连**（`6443` / `30893`）：`Operation timed out`，路由表里 `10.60.226.0/24` 没有被任何隧道覆盖（Tailscale 侧只有 `10/22`、`10.0.24/24`、`10.10.x` 等子网路由）；
+- **经 `bridge-work`（100.64.0.6）跳板**：该节点到 43 通，但本机到它走 DERP(`hkg`)、`tailscale ping` 实测 **3.2s**，`ssh` 频繁 `Connection timed out during banner exchange`；`kubectl cp` 传 2MB 会在 websocket 层 `close 1006`。
+
+最终可用的只剩一条窄路：**ssh 跳板进 43 主机 → 在主机本地跑 `k3s kubectl` / `curl`**。本轮用它完成了投递与产物确认（1.57MB 上传耗时 1m46s），但**浏览器级别的 UI 实测做不了** ⇒ ①② 的界面闭环（作用域对话框实际提交、两个节点对话框实际取数并回写 YAML）留待链路恢复后补，台账这行按「部分收口」记。

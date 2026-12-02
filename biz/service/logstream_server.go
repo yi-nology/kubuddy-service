@@ -39,6 +39,8 @@ func (s *Services) StartLogStreamServer() {
 	// plan SSE WebSocket（原版 /k8s-ws/sse/{clientId}，与 exec 同款
 	// 标准库 upgrade——Hertz 下 upgrade 不可用）。
 	s.registerSseRoute(mux)
+	// 反向代理探测 WS（原版 /k8s-ws/probe，permitAll；同端口同标准库 upgrade）。
+	s.registerProbeRoute(mux)
 
 	addr := ":" + logStreamPortDefault
 	if v := os.Getenv("LOGSTREAM_PORT"); v != "" {

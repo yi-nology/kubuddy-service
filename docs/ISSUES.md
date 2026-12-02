@@ -155,6 +155,8 @@
 | ISSUE-127 | P2 | 前端 | **两处上游入口仍未复刻**（后端已具备）：① **用户组-角色绑定的作用域选择** —— body 须为顶层数组 `[{groupId,roleId,scopeCluster?,scopeNamespace?}]`（`model/auth/auth.go:523`），上游 `GroupRoleAddRole-*.js` 按 `role.spec.scopeType` 决定是否带 scope（kuboard 不带 / cluster 带 `scopeCluster` / namespace 再带 `scopeNamespace`，且支持多集群多名称空间）；本仓对话框只选角色、仍发单对象 ⇒ 对 `admin-cluster` / `admin-namespace` 这类作用域角色**语义不完整**；② **`k8s/list-nodes`** —— 上游仅被三个节点选择辅助控件调用（`NodeSelectionNode` 写 `spec.nodeName`、`NodeLabelSelector` 取全节点标签键、`NodeSelectionMatchLabels` 按标签过滤候选节点），本仓资源创建是 YAML 编辑、无对应表单控件 ⇒ 端点零调用 | 🟡 部分收口（2026-12-02 第二十九轮：两处入口**代码已落地** —— ① 新增 `BindRoleToGroupDialog` / `BindGroupToRoleDialog`，逐字移植上游 `GroupRoleAddRole-*.js` / `GroupRoleAddGroup-*.js`（作用域类型切换、多集群 / 多名称空间、`*` 冲突提示、角色按 `scopeType`+`exclude-group` 过滤、用户组按 `exclude-role` 过滤），body 改**顶层数组**；② 新增 `NodeSelectionDialog` / `MatchLabelsDialog` ＋ `nodeScheduling.ts` 写入器，挂在资源新建页与编辑页（上游「选择节点 / 选择标签」两个对话框逐条复刻，结果写进 YAML 的 Pod 模板 spec）；`NodeLabelSelector` **未复刻**（只在原版表单式创建器里有宿主）。门禁全绿（vue-tsc / eslint / EP 注册门 / 图标三方对账 / build）＋ `nodeScheduling` 11 例单测；43 已投递新产物（指纹 `jse/index-index-DWrmv10s.js`，43 主机侧 curl 200）。**未做：43 浏览器实测** —— 本机到 43 的直连与跳板链路本轮不通/抖动，详见第二十九轮章节） |
 
 
+| ISSUE-128 | P2 | 后端+前端 | **⑦ 诊断动作与上报（ISSUE-122 里的 3 条）**：取证后发现口径要纠两处 —— ① `POST /diagnostics/actions` 与 ② `POST /diagnostics/proxy-probe` 确实「后端有、原版前端有调用、复刻端零入口」；③ `POST /diagnostics/request-size-probe` 在**原版 SPA 里零调用**（解包产物全目录 `grep -c request-size` = 0，API 客户端也只有 executeAction / getDiagnostics / probeReachability / reportProxyProbe 四个方法）⇒ 它不属于「原版已调用」的缺口口径，补它等于自造交互。另发现一个**后端真缺口**：`proxy-probe` 的前置探针 `GET /k8s-ws/probe`（WebSocket）复刻端**没有实现** ⇒ 不补它，前端探测永远得 `upgrade-lost`（假阴性） | 🟡 部分收口（2026-12-02 第三十轮：后端新增 `biz/service/probe_ws.go`（帧 `{type,auth,ts}`、`hold` 语义 5s 缺省 / 120s 上限、并发 64 + 每秒 20 的配额、超配额 1013「probe capacity exhausted」、permitAll 匿名可连且 `auth` 由 JWT 解析判定），挂到 19095 mux；前端新增健康页三块（问题检测动作 / 反向代理探测 / 集群动作）＋ `runDiagnosticsAction` / `reportProxyProbe`；`request-size-probe` **按原版零调用不补**。验证：后端 gofmt/vet + 4 例 WS 单测全绿；前端 vue-tsc / eslint / EP 注册门 / 离线图标门 / build 全绿。**未完成：43 部署与浏览器实测**（本机到 43 链路不通，且后端 arm64 二进制压缩后 21.6MB，慢链路不可传）） |
+
 | ISSUE-120 | P2 | 后端 | **复刻端的系统配置默认面落后上游 v4.3.7.1**：`ConfigClusterSync` 少 33 个字段（degrade/fsync/isync 全套 ＋ `staleThresholdMinutes` ＋ `syncFailedTodoMuteDays`）且缓存资源清单少 `nodes`（32 vs 33）；`ConfigLogin` 少 `detailedLoginFailureMessages` / `oidcBackchannelLogoutEnabled`；`ConfigBranding` 少 `paletteId`；**`ConfigNodePools` 这条配置整个缺失**（上游 uid `00000001400`、默认 `{"groups":[]}`）⇒ 配置页看不到上游的同步降级/节点池等开关 | ✅ 部分收口（2026-12-02 第十九轮：四条配置默认值与上游注入值逐字对齐 ＋ 补 `ConfigNodePools` 条目（uid/is_inject/默认）与 `paletteId`；**两库配置行逐行逐字段比对**后仅剩「品牌名 / 每实例密钥 / 集合顺序」三类可解释差异；**节点池解析服务尚未实现**（上游 `NodePoolDefinitionService` ＋ K8s `LabelSelector` 解析器共 279 行），列入下一轮） |
 | ISSUE-119 | P1 | 后端 | **上游把用户的权限对象整体缓存**（`@Cacheable("KuboardUserAuthority")`，运行态 TTL 30 分钟 / 容量 500）**且 `ClusterService.deleteClusterById` 物理删除 `scope_cluster=''` 的组角色绑定时从不驱逐该缓存** ⇒ 被删权限在缓存过期前仍生效；复刻端此前只缓存「判定通过」标记（规则每次重算）⇒ 权限立即生效 | ✅ 已收口（2026-12-02 第十九轮：`pkg/auth/authority.go` 的缓存条目从「判定通过标记」升级为**权限对象内容**（新增 `GetAuthority`）＋ TTL/容量对齐运行态实际值 **30 分钟 / 500**（非上游字段默认 5/200）＋ 照抄上游两条「受影响用户」SQL 实现**按用户精确驱逐** ＋ `biz/service/auth.go` 补齐上游 **9 处**驱逐点（组/角色/用户组/组角色 增删改）＋ 12 处服务层判定改走缓存 ＋ 另修 `propNotFound` 的 null-vs-空串语义 2 处；**query 语义对拍 168 ⇒ 0**；对拍门新增「复位内置角色绑定」＋「两侧授权自检」前置闸，消掉探针破坏性用例带来的状态漂移；**第二十轮完成 TTL 实测**：原版活体实测权限缓存 **expireAfterWrite = 精确 30 分钟**（见下方章节）） |
 
@@ -6375,3 +6377,46 @@ ISSUE-122 题头写「⑨ 密钥与账号 10 条」，实际清单只有 **9 条
 - **经 `bridge-work`（100.64.0.6）跳板**：该节点到 43 通，但本机到它走 DERP(`hkg`)、`tailscale ping` 实测 **3.2s**，`ssh` 频繁 `Connection timed out during banner exchange`；`kubectl cp` 传 2MB 会在 websocket 层 `close 1006`。
 
 最终可用的只剩一条窄路：**ssh 跳板进 43 主机 → 在主机本地跑 `k3s kubectl` / `curl`**。本轮用它完成了投递与产物确认（1.57MB 上传耗时 1m46s），但**浏览器级别的 UI 实测做不了** ⇒ ①② 的界面闭环（作用域对话框实际提交、两个节点对话框实际取数并回写 YAML）留待链路恢复后补，台账这行按「部分收口」记。
+
+
+---
+
+## 第三十轮：⑦ 诊断动作与上报（2 条 + 1 条立项纠偏）
+
+日期 2026-12-02。ISSUE-122 的 ⑦ 原本记「3 条」，本轮取证后改为 **2 条**，并补一个后端真缺口。
+
+### 取证（原版 SPA ＋ 上游 Java，逐字）
+
+| 端点 | 原版前端调用点 | 请求/响应语义 |
+| --- | --- | --- |
+| `POST /diagnostics/actions` | `index-BF7Tq08J.js`（诊断页 `__name:"index"`）两处：① `FindingList-CalCCvE3.js` 的修复按钮 —— 请求体 `{action: finding.action.kind, ...finding.action.params}`（API 层再包一层 `requestBody`）；② `ClusterTable-CWDnVWbw.js` 行内按钮 —— `{action:'cluster-sync-restart'|'cluster-ping', clusterId: row.uid}` | 读 `data.success / message / scope`；`cache-evict` 时按 `scope==='shared'` 区分「已对所有实例生效（共享缓存）」与「只影响当前实例（本地缓存）…请设置 KUBOARD_CACHE_PROVIDER=redis」；权限点 `health.kuboard.cn/diagnostics@create`（URL 解析得出，与前端 `auth-resource` 一致） |
+| `POST /diagnostics/proxy-probe` | `ProxyProbePanel-BMepZJSL.js` 的「开始探测」：先 `GET /k8s-ws/reachability`（读 `data.reachedBackend===true`），再 `WebSocket {ws\|wss}://{host}/k8s-ws/probe?hold=0`（有令牌加 `access_token`，8s 超时，等 `type==='kuboard-probe-ok'` 帧读 `auth`） | 上报体字段 `status / reachedBackend / upgradeForwarded / authForwarded / path / browserScheme / message`；status 推导 `reachedBackend ? (upgradeForwarded ? (idleTimeout ? 'idle-timeout' : authForwarded ? 'ok' : 'auth-missing') : 'upgrade-lost') : 'unreachable'` |
+| `POST /diagnostics/request-size-probe` | **零调用**：`app-extracted` 全目录 `request-size` 出现 0 次；API 客户端只有 4 个方法 | 端点契约存在、后端快照也回吐 `requestSizeProbe/requestSizeFormula`，但原版前端既不上报也不展示 |
+
+上游 WS 探针实现（`server/src/cn/kuboard/k8s/websocket/K8sProbeWebSocket.java`）：`@ServerEndpoint("/k8s-ws/probe")`；onOpen 立刻发 `{"type":"kuboard-probe-ok","auth":<bool>,"ts":<millis>}`（:52-55，`auth` = principal 是 `JwtAuthenticationToken`，:121-124）；`hold` 秒数 ≤0 ⇒ 5s、上限 120s（:126-139）；配额 并发 64 / 每秒 20（`K8sProbeConnectionLimiter.java:16-18`），超配额 `close(1013,"probe capacity exhausted")`（:66-70）；该路径在 `ConfigSecurity` 的 permitAll 白名单里 ⇒ 匿名也能连，只是 `auth=false`。
+
+### 后端：补 `/k8s-ws/probe`（复刻端原缺）
+
+新增 `biz/service/probe_ws.go`，把上面每一条逐项落地：首帧先发再取配额、`hold` 解析与关闭延时、并发 + 速率双判据、1013 关闭、JWT 解析判 `auth`（含 `access_token` query 与 `Authorization` 兜底）。端点挂到 **19095** 标准库 mux（`registerProbeRoute`，与 exec / logstream / SSE 同端口）——Hertz(netpoll) 下 upgrade 不可用是本仓既有取舍（ISSUE-004）。
+
+单测 `biz/service/probe_ws_test.go` 4 例：匿名握手成功且 `auth=false` / 有效令牌 `auth=true` / `hold=1` 约 1s 后以 1000 关闭 / 配额耗尽先收 ok 帧再以 1013 + `probe capacity exhausted` 关闭。
+
+### 前端：健康页三块
+
+- `api/core/diagnostics.ts`：`runDiagnosticsAction`（POST actions）、`reportProxyProbe`（POST proxy-probe）。**不加** `reportRequestSizeProbe`（原版零入口，不造死代码）。
+- `views/config/health/components/FindingList.vue`：按钮文案映射 `cache-evict` ⇒ 清理缓存、`cluster-sync-restart` ⇒ 重启全量同步、`cluster-ping` ⇒ 检测连通性、`navigate` ⇒ 去备份、其余「执行修复」；成功后 toast 用后端 `message`，`cache-evict` 再按 `scope` 追加提示。
+- `views/config/health/components/ProxyProbePanel.vue`：「开始探测」→ reachability + WS probe → 上报 → 由父页重载；状态文案与说明、修复提示、官方文档链接、proxy/webSocket 观测表全部取上游 zh 原文。
+- `views/config/health/components/ClusterTable.vue`：集群名称 / K8s 版本 / 缓存健康 / 导入状态 / 缓存对象 / 最近全量同步 / apiserver / 操作（重启全量同步、检测连通性）。
+- `views/config/health/index.vue`：平台信息 + 上述三块串联，任一动作或探测后重载快照。
+
+### 有意偏差（代码注释已记）
+
+1. **WS 基址走 `streamWsBaseUrl()`**：上游把 `/k8s-ws/probe` 与主应用同端口；本仓流式通道在独立端口（19095 / NodePort 主端口 + 1），前端必须按既有推导连。
+2. **只落地 ⑦ 相关的三块**：上游诊断页还有数据库 / 许可证 / 缓存资源等区块，属 ISSUE-097「健康页整体重做」范围，本轮不铺开。
+3. **`request-size-probe` 不补入口**：原版前端零调用 ⇒ 按「收编上游实现须语义等价，表达不了就主动放弃」放弃，而不是自造一个上游没有的探测交互。
+
+### 验证与未完成
+
+- 后端：`gofmt -l biz pkg` 无输出、`go vet ./biz/service` 干净、`go test -run TestProbeWS` **4/4 通过**、`go build ./...` 通过；
+- 前端：`vue-tsc` 0 错误、本轮 5 个文件 `eslint` 0 错误、`oxfmt --check` 通过、EP 组件注册门通过、离线图标门通过、`vite build` 通过（新指纹 `jse/index-index-P6WMBeKT.js`）；
+- **未完成：43 部署与浏览器实测**。本机到 `10.60.226.43` 本轮全程不通（直连超时、`bridge-work` 跳板 banner 超时反复出现，仅偶发单次可通）；且后端 arm64 二进制 71MB / 压缩 21.6MB，按实测上行速率（1.57MB 用 1m46s）需要 20 分钟以上且随时会断 ⇒ 本轮不做后端的线上投递，前端也不单独投（避免面板对不存在的 `/k8s-ws/probe` 报假阴性）。

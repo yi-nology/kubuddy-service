@@ -6101,7 +6101,7 @@ F 组的 5 条端点此前只在「无 Prometheus」的夹具下验过。**部�
 
 | 项 | 值 |
 |---|---|
-| 命名空间 / 工作负载 | `kuboard` / `deploy/kuboard-go`（`alpine:3.20` 直接跑 PVC 上的二进制） |
+| 命名空间 / 工作负载 | `kuboard` / `deploy/kubuddy`（`alpine:3.20` 直接跑 PVC 上的二进制；2026-12-02 从 `deploy/kuboard-go` / `svc/kuboard` 就地改名，命名空间、PVC 与卷内二进制名不动） |
 | 载体 | PVC `kuboard-app`（1Gi，local-path）挂 `/app`：二进制 `/app/bin/kuboard-go`、前端 `/app/public` |
 | 入口 | NodePort `http://10.60.226.43:30893`（流式 `:30894`）；节点 `ubuntu-2404-k3s-master01` = **arm64** |
 | 构建 | `GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -tags timetzdata -ldflags '-s -w'` ⇒ 74,842,272 B |

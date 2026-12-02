@@ -145,11 +145,15 @@
 | ISSUE-117 | P1 | 后端 | **运行态 query 语义对拍的 15 处差异里 4 处是真缺陷**：`DELETE /cluster` 集群不存在返 500（上游 v4.3.7.1 已加 null 守卫 ⇒ 应 200+data=0）；`authority-option` 顶层缺 `warnings` 键（上游 `KuboardResponse.warnings`）；`cluster-cache/cache-status` 的 data 缺 `staleThresholdMinutes`；`list-nodes` 集群不存在返 404（上游 try/catch ⇒ **502**，且 kind 解析先于集群查找） | ✅ 已收口（2026-12-02 第十八轮：4 项逐条对齐上游 `ClusterService.java:495-498` / `KuboardResponse.java:19` / `ClusterCacheService.java:1396-1401` / `NodeInfoController.java:49,77-83`；新增 4 个 `*_query_semantics_test.go` ＋ 改写 `cluster_delete_test.go`；**逐项变异验证**（null 守卫 / warnings 指针 / Put 键 / 502 映射 / 次序）全部变红；第 5 项 group-role total 2 vs 3 经 SQL 证实为**活数据差异**，不改） |
 | ISSUE-118 | P2 | 后端 | **上游 v4.3.7.1 已把 `kb_u_role.rules` 改名 `role_rules`**（issue #691：`RULES` 是移动云/腾讯云 TXSQL 等 MySQL 兼容内核的**保留字** ⇒ 建表语句自身 ER 1064 失败 ⇒ 整站起不来）⇒ 复刻端 DDL/种子仍是 `rules` ⇒ 在该类内核上不可用 | ✅ 已收口（2026-12-02 第十九轮：建表基线＋种子列名改 `role_rules` ＋ 新增 `pkg/ddl/role_rules.go`（DDL 层判存在后改名，语义等价上游：改名早于种子写入、幂等、数据保留）＋ 实体/三处查询/INSERT 列/备份 `Updates` 键同步改名；**活库迁移实测**：复刻端 `kuboard` 库旧列已改名、种子重放正常、角色接口 200；**两库 schema 全量对比**：唯一实质差异已消除，其余仅列序/索引序与上游的 DDL 记账表 `kb_ddl_history`） |
 | ISSUE-121 | P1 | 后端 | **185 路由对拍剩余差异里，有 8 处是真缺陷**（其余是数据面 ⇒ 已随 ISSUE-120 收口，或品牌名/环境类）：① `cluster-cache/export` 不做 `produces` 内容协商（上游 `Accept: application/json` ⇒ **406**，复刻端 400）；② `restart-full-sync` 只有 `scope=all` 一套语义（上游默认 `retryFailed` ⇒ 200 + `nothingToDo`）；③ `login-update-profile` / `users/{uid}` 的**校验分组**语义不同（上游 Default 组不含 spec 的 @NotNull ⇒ 进方法体）；④ `searchable-types` 缺 `TYPE_PRIORITY` 排序；⑤ 角色列表排序与 `sortBy`/`sortOrder` 白名单缺失（上游 `name ASC, id ASC`）；⑥ 用户列表缺 `accessState`/`accessStateDetail`（上游 `UserAccessStateResolver`）；⑦ `ephemeral-containers` 的 NPE 文案（上游 `K8sCapabilityCache.getClusterVersion(null)` ⇒ `ConcurrentHashMap.get(null)`）；⑧ 诊断 `platform` 块缺 `instanceId`/`leaderLeaseTtlSeconds`/`watchesHeld` | 🟡 部分收口（2026-12-02 第十九轮：逐条定性完成并给出上游 `文件:行号` 证据与复刻端落点；**对拍 185 路由：一致 172 ⇒ 176 ⇒ 179**（本轮修掉 4 处：集群配置文案 / license NPE 参数名 / 诊断快照 3 字段 / 系统配置数据面；**第二十轮再修 4 处**：导出内容协商 / searchable-types 排序 / 角色列表排序 / 诊断 platform 三键）；**第二十轮共修 4 处**：① `cluster-cache/export` 的 `produces` 内容协商、④ `searchable-types` 的 `TYPE_PRIORITY` 排序、⑤ 角色列表 `sortBy`/`sortOrder` 白名单排序、⑧ 诊断 `platform` 块补 3 键（**均已实测与原版逐字节/逐项一致**）；**另订正 1 处分类**（⑦ `ephemeral-containers`：实测两侧稳态响应逐字节一致 ⇒ 是重启首调瞬态，非缺陷）；余 3 处待修（②/③/⑥）） |
-| ISSUE-122 | P1 | 前端 | **后端已具备、原版前端已调用、复刻端前端却零入口的端点共 46 个**（三方对账：后端 185 路由 ∩ 原版 SPA bundle 调用面 − 复刻端调用面）⇒ 缺的不是「页面」而是**功能入口**：① OIDC 单点登录 9 条；② K8s 运维动作 6 条（重启工作负载 / 改镜像 tag / 注入调试容器 / 节点 Shell）；③ 监控指标 5 条（metrics-server ×3 + Prometheus ×2）；④ 全局搜索 2 条；⑤ 通用资源页支撑 6 条；⑥ 审计详情 3 条；⑦ 诊断动作与上报 3 条；⑧ 品牌/登录配置 2 条；⑨ 密钥与账号 10 条 | 🟡 部分收口（2026-12-02 第二十一轮：**缺口清单已量化落档**（取证可复现）；**本轮已修「全局搜索」**：顶栏搜索框 + 按 Kind 分组的结果面板 + 点击跳详情（后端 `search` 早就有，本轮后端还先修了 `searchable-types` 的 `TYPE_PRIORITY` 排序 ⇒ 前后端闭环）；**浏览器实测通过**（登录后顶栏出现「搜索 K8s 对象」→ 输入 → 300ms 防抖 → 请求 → 面板渲染）；**第二十二轮已修「② K8s 运维动作」**：重启工作负载 / 修改镜像 tag / 注入调试容器 / 节点 Shell 四个动作的前端入口（API 层 ＋ 4 个对话框 ＋ 通用资源页挂载），**四个动作全部浏览器实测闭环**（请求发出 + 响应渲染 + 集群侧真实生效）；本轮还由浏览器实测抓到并修掉 2 个真缺陷（`images` map 形态、扁平行取名）；**第二十三轮已修「① OIDC 单点登录」**：登录页 OIDC 入口 ＋ 落地页 ＋ 静默续期 composable ＋ 登出链 ＋ 预绑定对话框（上游 `GLe`/`xMe` 逐字移植），**浏览器实测闭环**（OIDC 入口 / 落地页成败两分支 / 登出链 / 静默续期近过期触发 ＋ 远期不触发 / 预绑定新建・幂等・409 冲突・非法邮箱四分支）；本轮还由浏览器实测抓到并修掉 3 个真缺陷（`requestClient` 把响应体原样抛出导致 409 分支进不去 ⇒ 中心化归一 `KubuddyHttpError`、两条正则漏反斜杠、`listUsers` 参数名 `username`→`name`）；**第二十四轮已修「③ 监控指标」**：后端补「坏 `cache_k8s_version` ⇒ 建 apiserver 客户端即 500」这条上游语义（`ClusterBuilderCacheSupport.populateKuboardCluster:113` 无条件解析、`KbObjectMapper` 包成 500），并修掉 metrics 透传体的键序失真（Go map 字母序 → 保序解码器）；该修法只覆盖 `buildClusterRestClient` 等价面（`clusterClient()` 的 11 个调用点）。前端新建 7 个文件（API / 单位解析 / 常量含 PromQL / 三级回落状态机 / 面板 / 折线图 / 提示条）＋ Pod·Node 详情页挂载；**逐字核对推翻了两处原有取证线索**（pod 的 PromQL 实际是容器级双分支查询、deployment 族同样带 namespace 与 container 过滤），另外纠正一处自己定的偏差（内存纵轴单位是自适应的 bytes→Ki→Mi→Gi→Ti→Pi，不是固定 MiB）。**双后端逐字节对拍**（剥 timestamp）：5 端点 × 3 夹具集群 = 21 组 ＋ 边界语义 11 组 ＋ 有真实 metrics 数据 4 组，**全部一致**，坏 JSON 集群的三端点现在与原版 500 文案逐字相同。**浏览器实测 7 个场景通过**：Pod 详情出图（来源 metrics-server、纵轴 CPU（核）/内存（Mi））、30s 轮询累积（请求 1→2）、提示条四条文案、Node 详情（内存自适应到 Gi、请求序列 dashboard×2→nodes 印证回落顺序）、非 Pod/Node 资源不渲染、坏 JSON 集群错误分支不崩、安装按钮跳 `/cluster/clusters/<cid>?tab=addons`。**偏差 2 处**（原版安装器改跳转 addons 页、挂载面收敛为 Pod/Node 详情）；**未端到端 2 项**（真实 Prometheus 与 metrics-scraper 两条数据路径；「metrics-server 未安装」只验到 dashboard 404 层）；**第二十五轮已修「⑥ 审计详情」**：三条端点前端入口（审计日志详情对话框 ＋ 审计页「按事件/按会话」切换与会话下钻 ＋ 资源页「变更历史」按月累加），**并修掉 3 处后端真缺陷**：① 列表/历史投影多吐 4 键（上游 `qw.select` 裁列）；② `/k8s-api` 路径解析按「前缀+偏移」猜 ⇒ `namespaces` 分支字段错位（`resource=namespaces`、`namespace/instance` 空）⇒ 修订历史永远查不到命名空间级工作负载，改为逐字复刻上游定长下标；③ `cd` 域未用请求体覆盖 `cluster/namespace/instance`、且 `/k8s-api` 写响应从不被采集（`status.response` 空、`spec.uid` 恒空）；**43 真集群实测**：修复后 PATCH 行 `resource=deployments/namespace=default/instance=audit-probe`、`revision-history` 由 0 条变 1→2 条、`spec.uid` 与 6297 B 响应体齐备；变异验证（下标改回旧口径）转红；**余 4 组待做**；**第二十六轮复勘 ① 的三条子链并补上「配置面」**：原版 bundle 逐条对账（登录表单/登出链/预绑定）确认行为一致；同时发现 OIDC 在界面上**无法配置**（系统配置页只有只读列表）⇒ 新增 ConfigLogin 的 OIDC 设置对话框（读整份 `spec.data` → 改字段 → 整份写回，`client_secret` 不回显）＋ 每个白名单 origin 的回调/backchannel 地址展示（上游硬编码路径，供 IdP 登记）；43 实测保存 200 且未覆盖字段原样、测试改动已还原，五道门全绿） |
+| ISSUE-122 | P1 | 前端 | **后端已具备、原版前端已调用、复刻端前端却零入口的端点共 46 个**（三方对账：后端 185 路由 ∩ 原版 SPA bundle 调用面 − 复刻端调用面）⇒ 缺的不是「页面」而是**功能入口**：① OIDC 单点登录 9 条；② K8s 运维动作 6 条（重启工作负载 / 改镜像 tag / 注入调试容器 / 节点 Shell）；③ 监控指标 5 条（metrics-server ×3 + Prometheus ×2）；④ 全局搜索 2 条；⑤ 通用资源页支撑 6 条；⑥ 审计详情 3 条；⑦ 诊断动作与上报 3 条；⑧ 品牌/登录配置 2 条；⑨ 密钥与账号 10 条 | 🟡 部分收口（2026-12-02 第二十一轮：**缺口清单已量化落档**（取证可复现）；**本轮已修「全局搜索」**：顶栏搜索框 + 按 Kind 分组的结果面板 + 点击跳详情（后端 `search` 早就有，本轮后端还先修了 `searchable-types` 的 `TYPE_PRIORITY` 排序 ⇒ 前后端闭环）；**浏览器实测通过**（登录后顶栏出现「搜索 K8s 对象」→ 输入 → 300ms 防抖 → 请求 → 面板渲染）；**第二十二轮已修「② K8s 运维动作」**：重启工作负载 / 修改镜像 tag / 注入调试容器 / 节点 Shell 四个动作的前端入口（API 层 ＋ 4 个对话框 ＋ 通用资源页挂载），**四个动作全部浏览器实测闭环**（请求发出 + 响应渲染 + 集群侧真实生效）；本轮还由浏览器实测抓到并修掉 2 个真缺陷（`images` map 形态、扁平行取名）；**第二十三轮已修「① OIDC 单点登录」**：登录页 OIDC 入口 ＋ 落地页 ＋ 静默续期 composable ＋ 登出链 ＋ 预绑定对话框（上游 `GLe`/`xMe` 逐字移植），**浏览器实测闭环**（OIDC 入口 / 落地页成败两分支 / 登出链 / 静默续期近过期触发 ＋ 远期不触发 / 预绑定新建・幂等・409 冲突・非法邮箱四分支）；本轮还由浏览器实测抓到并修掉 3 个真缺陷（`requestClient` 把响应体原样抛出导致 409 分支进不去 ⇒ 中心化归一 `KubuddyHttpError`、两条正则漏反斜杠、`listUsers` 参数名 `username`→`name`）；**第二十四轮已修「③ 监控指标」**：后端补「坏 `cache_k8s_version` ⇒ 建 apiserver 客户端即 500」这条上游语义（`ClusterBuilderCacheSupport.populateKuboardCluster:113` 无条件解析、`KbObjectMapper` 包成 500），并修掉 metrics 透传体的键序失真（Go map 字母序 → 保序解码器）；该修法只覆盖 `buildClusterRestClient` 等价面（`clusterClient()` 的 11 个调用点）。前端新建 7 个文件（API / 单位解析 / 常量含 PromQL / 三级回落状态机 / 面板 / 折线图 / 提示条）＋ Pod·Node 详情页挂载；**逐字核对推翻了两处原有取证线索**（pod 的 PromQL 实际是容器级双分支查询、deployment 族同样带 namespace 与 container 过滤），另外纠正一处自己定的偏差（内存纵轴单位是自适应的 bytes→Ki→Mi→Gi→Ti→Pi，不是固定 MiB）。**双后端逐字节对拍**（剥 timestamp）：5 端点 × 3 夹具集群 = 21 组 ＋ 边界语义 11 组 ＋ 有真实 metrics 数据 4 组，**全部一致**，坏 JSON 集群的三端点现在与原版 500 文案逐字相同。**浏览器实测 7 个场景通过**：Pod 详情出图（来源 metrics-server、纵轴 CPU（核）/内存（Mi））、30s 轮询累积（请求 1→2）、提示条四条文案、Node 详情（内存自适应到 Gi、请求序列 dashboard×2→nodes 印证回落顺序）、非 Pod/Node 资源不渲染、坏 JSON 集群错误分支不崩、安装按钮跳 `/cluster/clusters/<cid>?tab=addons`。**偏差 2 处**（原版安装器改跳转 addons 页、挂载面收敛为 Pod/Node 详情）；**未端到端 2 项**（真实 Prometheus 与 metrics-scraper 两条数据路径；「metrics-server 未安装」只验到 dashboard 404 层）；**第二十五轮已修「⑥ 审计详情」**：三条端点前端入口（审计日志详情对话框 ＋ 审计页「按事件/按会话」切换与会话下钻 ＋ 资源页「变更历史」按月累加），**并修掉 3 处后端真缺陷**：① 列表/历史投影多吐 4 键（上游 `qw.select` 裁列）；② `/k8s-api` 路径解析按「前缀+偏移」猜 ⇒ `namespaces` 分支字段错位（`resource=namespaces`、`namespace/instance` 空）⇒ 修订历史永远查不到命名空间级工作负载，改为逐字复刻上游定长下标；③ `cd` 域未用请求体覆盖 `cluster/namespace/instance`、且 `/k8s-api` 写响应从不被采集（`status.response` 空、`spec.uid` 恒空）；**43 真集群实测**：修复后 PATCH 行 `resource=deployments/namespace=default/instance=audit-probe`、`revision-history` 由 0 条变 1→2 条、`spec.uid` 与 6297 B 响应体齐备；变异验证（下标改回旧口径）转红；**余 4 组待做**；**第二十六轮复勘 ① 的三条子链并补上「配置面」**：原版 bundle 逐条对账（登录表单/登出链/预绑定）确认行为一致；同时发现 OIDC 在界面上**无法配置**（系统配置页只有只读列表）⇒ 新增 ConfigLogin 的 OIDC 设置对话框（读整份 `spec.data` → 改字段 → 整份写回，`client_secret` 不回显）＋ 每个白名单 origin 的回调/backchannel 地址展示（上游硬编码路径，供 IdP 登记）；43 实测保存 200 且未覆盖字段原样、测试改动已还原，五道门全绿）；**第二十八轮已修「⑨ 密钥与账号」**：访问密钥 4 条（列表 / 详情 / 编辑 / 状态，含新建·查看·禁用·删除全流程）＋ 透明续期 `login-refresh-token` ＋ 备份静音提醒 ＋ 用户-用户组绑定 `PUT` 四条入口全部落地并**逐条浏览器实测**；口径更正：题头写「10 条」实为 **9 条**（见该组清单），且对账是**路径级**（`POST /user-group` 与 `GET` 同路径被判「已覆盖」）⇒ 本轮按方法级补齐。**并由实测抓出 5 处真缺陷**（4 已修：绑定列表查询参数名、新增绑定 body 形状、编辑绑定调错端点、权限表不重算；1 记档：`k8s/list-nodes` 的节点选择控件未复刻）—— 详见 ISSUE-126 / ISSUE-127） |
 | ISSUE-123 | P2 | 后端 | **集群载荷（list / detail）的 `status` 块少 2～5 个上游字段**：`KuboardClusterStatus.cachedRowsTotal(long)` / `staleThresholdMinutes(int)` 与 `KuboardClusterStatusSync.cachedRows(long)` / `stale(boolean)` 是 **primitive** ⇒ Jackson 的 NON_NULL 也**恒输出**（list 路径恒 0/0、detail 路径为真实值）⇒ 复刻端全缺；detail 路径另缺 `failingResourceCount` / `pendingRetryCount` / `cachedRowsUpdatedAt`；`spec` 键序与上游 `KuboardClusterSpec` **声明序**不符（`description` 应在 `importType` 前）；**无任务时 `synchronizeStatus` 应输出 `[]` 而不是缺字段** | 🟡 open（2026-12-02 第二十二轮：**list 路径与 spec 键序已修**（两个 primitive 字段恒输出 ＋ 声明序对齐）；**detail 路径已移植上游可移植部分**（SyncFreshness 三函数 / SyncFailureEnricher.countFailingResources / SyncTaskRetrySelector / SyncRowCountService 的行数快照）⇒ **对拍：ClusterController 4 条端点 一致 4 / 差异 0**；**新增 5 个回归用例 ＋ 逐项变异验证**；**仍未移植**：上游 `degradedInfo` / `failureInfo` / `importFailureInfo` / `progress*` 四组（依赖本仓不存在的 `FullSyncRunRegistry` 与失败详情模型）） |
 
 | ISSUE-124 | P1 | 前端 | **定制资源（CR）列表页的路由族 `/k8s/cr/{apiGroup}/{resource}` 未被识别**：`resolveResourceContext` 按族 A 的规则把第 2 段当 apiGroup ⇒ 解析成 `{apiGroup:'cr', resource:'monitoring.coreos.com'}`，参数全错 ⇒ CR 页恒 0 行，`crd-printer-columns` 也取不到 ⇒ **CRD 打印列功能在整个「定制资源」面（43 环境菜单里 111 条 CR 列表路径）不可达** | ✅ 已根治（2026-12-02 第二十七轮：新增族 A′ 分支（取第 3、4 段），版本留空由 `resource-name-to-kind` 的 preferredVersion 补；新增 `resourceContext.test.ts` 5 例；43 实测 prometheuses 页**修前** 3 列 0 行 ⇒ **修后** 8 列 1 行（Version/Desired/Ready/Reconciled/Available，切「完整列」再出 Paused）） |
 | ISSUE-125 | P2 | 后端+前端 | **上游 `DELETE /cluster-cache/cluster-cache` 只清存活表**：`ClusterCacheService.deleteClusterCacheItems:1700` → `ClusterSyncDataMapper.deleteByIdsInBatch:110` 的 SQL 是 `delete from kb_cluster_sync_data where id in …` ⇒ 对「已删除对象」（`kb_cluster_sync_data_deleted` 里的行）**恒 0 行**；而上游前端对 `deleteTime != null` 的行**正是**调这条（`index-DDJmL92w.js` 的 `ge()`）⇒ 上游「清缓存」动作本身就是空操作 | 🟡 wontfix（**保持语义同构**：复刻后端不动，43 实测同一 id 返回 `data:0`；复刻前端改为**如实回报**——返回 0 行时警告「未删除任何缓存项：该端点只清理存活表（kb_cluster_sync_data），不覆盖已删除对象表」，不再谎报成功）。**2026-12-02 用户决策：保持同构、不动后端**（该端点在差分台上不会判差：上游与复刻两侧同为 `data:0`，故不需要豁免条目；后续轮次不必再讨论是否「顺手修好」） |
+
+| ISSUE-126 | P1 | 前端 | **账号组绑定链路 4 处真缺陷**（全部由 43 浏览器实测抓出，非阅读）：① 列表查询参数名写成 `userId` / `groupId` / `roleId`，而后端只读 `userUid` / `groupUid` / `roleUid`（`biz/service/auth.go:2980/2983/3342/3345`）⇒ 条件**静默被忽略**，用户详情页把 admin 的绑定行显示到新用户名下；② 新增绑定发单个对象 `{kbUserId,…}` ⇒ 400「Failed to read request」，真实形状是**顶层数组** `[{userSource,userId,groupId,expiryDate}]`且 `expiryDate` @NotNull（`auth.go:3029` ＋ `model/auth/auth.go:1101`）；③ 编辑绑定调用了 `updateUserGroup`，那是**用户组 CRUD** 的 `PUT /v4/group/{uid}`，不是绑定端点 `/user-group/{uid}` ⇒ 400；④ 绑定变更后「拥有权限」表不重算（组件 watch 只看 `uid/mode/userSource/rules`）⇒ 新增绑定后仍显示「暂无数据」 | ✅ 已收口（2026-12-02 第二十八轮：① 五个位置改 `*Uid` 并加注记；② `bindUserGroup` 收数组、两个页面补必填「有效期」日期选择器 ＋ 文案对齐上游 zh 表（`绑定用户组到用户 <名>` / `绑定用户到用户组 <组名>`）；③ 新增 `updateUserGroupBinding()` 走 `/user-group/{uid}`；④ `ReviewAccessRuleTable` 暴露 `reload()`，绑定新增 / 删除 / 编辑三条路径都调。**43 实测**：修前用户详情显示 admin 的 `00000000001` 绑定、修后为空；新增绑定 toast 与行出现；编辑绑定「禁用 ⇒ 拥有权限立刻变暂无数据，启用 ⇒ 3 个作用域规则回来」双向验证；作用域标签 / 「从以下用户组中获得：administrators」/ 只读动词复选框全渲染） |
+| ISSUE-127 | P2 | 前端 | **两处上游入口仍未复刻**（后端已具备）：① **用户组-角色绑定的作用域选择** —— body 须为顶层数组 `[{groupId,roleId,scopeCluster?,scopeNamespace?}]`（`model/auth/auth.go:523`），上游 `GroupRoleAddRole-*.js` 按 `role.spec.scopeType` 决定是否带 scope（kuboard 不带 / cluster 带 `scopeCluster` / namespace 再带 `scopeNamespace`，且支持多集群多名称空间）；本仓对话框只选角色、仍发单对象 ⇒ 对 `admin-cluster` / `admin-namespace` 这类作用域角色**语义不完整**；② **`k8s/list-nodes`** —— 上游仅被三个节点选择辅助控件调用（`NodeSelectionNode` 写 `spec.nodeName`、`NodeLabelSelector` 取全节点标签键、`NodeSelectionMatchLabels` 按标签过滤候选节点），本仓资源创建是 YAML 编辑、无对应表单控件 ⇒ 端点零调用 | 🚧 open（2026-12-02 第二十八轮：两处签名与调用点已取证落档，代码里按 ISSUE-127 标注；补齐需要「作用域选择」对话框与「节点选择」辅助控件两件 UI） |
+
 
 | ISSUE-120 | P2 | 后端 | **复刻端的系统配置默认面落后上游 v4.3.7.1**：`ConfigClusterSync` 少 33 个字段（degrade/fsync/isync 全套 ＋ `staleThresholdMinutes` ＋ `syncFailedTodoMuteDays`）且缓存资源清单少 `nodes`（32 vs 33）；`ConfigLogin` 少 `detailedLoginFailureMessages` / `oidcBackchannelLogoutEnabled`；`ConfigBranding` 少 `paletteId`；**`ConfigNodePools` 这条配置整个缺失**（上游 uid `00000001400`、默认 `{"groups":[]}`）⇒ 配置页看不到上游的同步降级/节点池等开关 | ✅ 部分收口（2026-12-02 第十九轮：四条配置默认值与上游注入值逐字对齐 ＋ 补 `ConfigNodePools` 条目（uid/is_inject/默认）与 `paletteId`；**两库配置行逐行逐字段比对**后仅剩「品牌名 / 每实例密钥 / 集合顺序」三类可解释差异；**节点池解析服务尚未实现**（上游 `NodePoolDefinitionService` ＋ K8s `LabelSelector` 解析器共 279 行），列入下一轮） |
 | ISSUE-119 | P1 | 后端 | **上游把用户的权限对象整体缓存**（`@Cacheable("KuboardUserAuthority")`，运行态 TTL 30 分钟 / 容量 500）**且 `ClusterService.deleteClusterById` 物理删除 `scope_cluster=''` 的组角色绑定时从不驱逐该缓存** ⇒ 被删权限在缓存过期前仍生效；复刻端此前只缓存「判定通过」标记（规则每次重算）⇒ 权限立即生效 | ✅ 已收口（2026-12-02 第十九轮：`pkg/auth/authority.go` 的缓存条目从「判定通过标记」升级为**权限对象内容**（新增 `GetAuthority`）＋ TTL/容量对齐运行态实际值 **30 分钟 / 500**（非上游字段默认 5/200）＋ 照抄上游两条「受影响用户」SQL 实现**按用户精确驱逐** ＋ `biz/service/auth.go` 补齐上游 **9 处**驱逐点（组/角色/用户组/组角色 增删改）＋ 12 处服务层判定改走缓存 ＋ 另修 `propNotFound` 的 null-vs-空串语义 2 处；**query 语义对拍 168 ⇒ 0**；对拍门新增「复位内置角色绑定」＋「两侧授权自检」前置闸，消掉探针破坏性用例带来的状态漂移；**第二十轮完成 TTL 实测**：原版活体实测权限缓存 **expireAfterWrite = 精确 30 分钟**（见下方章节）） |
@@ -6237,4 +6241,81 @@ F 组的 5 条端点此前只在「无 Prometheus」的夹具下验过。**部�
 **未验证面**：① `list-ingress-controllers` 的「下拉里换成集群里没有的控制器 ⇒ 安装提示」这条分支只验到 HTTP 契约
 （43 的 4 个控制器都可用，没有不可用夹具）；② `check-resource-available` 不可用分支在浏览器里没有可构造的资源
 （43 上注册的 CRD 都在），只在 HTTP 层验过 `ingressclasses/traefik ⇒ available:false`。
+
+---
+
+## 第二十八轮（2026-12-02）—— ⑨ 密钥与账号：入口落地 ＋ 实测抓到的 5 处缺陷
+
+### 范围口径更正（重要）
+
+ISSUE-122 题头写「⑨ 密钥与账号 10 条」，实际清单只有 **9 条**（本轮以清单为准）：
+`login/user-key-secret`（GET 列表）、`login/user-key-secret/{uid}`（GET 详情）、
+`login/user-key-secret/{uid}`（PUT 编辑）、`login/user-key-secret/{uid}/status`（PUT 启用/禁用）、
+`login-refresh-token`、`login-backup-reminder/mute`、`login-mfa/recovery-codes/regenerate`、
+`auth/user-group/{uid} PUT`、`k8s/list-nodes`。
+
+而且这份清单是**路径级**对账：`POST /user-group`（新增绑定）与 `GET /user-group` 同路径，被判为「已覆盖」⇒
+本轮按**方法级**补齐，把同路径的 `POST`（新增绑定）与 `DELETE`（解绑）一并实现并实测。
+
+### 逐条实测（43 环境，前端指纹见文末）
+
+| 端点 | 入口 | 实测证据 |
+| --- | --- | --- |
+| 密钥 GET 列表 | 个人中心→访问密钥 tab | 列 6 列（编号/说明/创建时间/截止日期/状态/操作）；新建默认截止 = 当天 + 90 天 |
+| 密钥 GET 详情 | 行「查看」 | 8 项 descriptions；密钥 32 位字母、Base64 已解码；`Kb-Access-Key = <uid>.<密钥>` |
+| 密钥 PUT 编辑 | 行「编辑」 | 标题「编辑访问密钥」，toast「保存成功」 |
+| 密钥 PUT 状态 | 行「禁用 / 启用」 | 确认框「禁用 <uid> ？」；状态在 有效 ⇄ 已禁用 间切换 |
+| `login-refresh-token` | 任意非跳过名单请求 | 网络诊断 `POST …/login-refresh-token` **200**（节流 1 分钟 + 信封 timestamp 重置基准） |
+| 备份静音提醒 | 备份配置页「静音提醒」 | toast「已静音备份提醒至 2026-12-09T20:39:44.124+08:00」，页面「静音截止时间」同步 |
+| 用户-用户组绑定 PUT | 用户/用户组详情→绑定行「编辑」 | 状态开关 + 有效期保存后 toast「保存成功」，库里 `status`/`expiry_date`/`resource_version` 同步（3→5） |
+| 绑定 POST / DELETE（同路径补齐） | 详情页「新增用户用户组绑定」/「删除」 | 新增 toast「绑定用户组到用户 e2euser27a」＋ 行出现（`a2ker6a32b5s`）；删除后行消失、库里 0 行 |
+| `login-mfa/recovery-codes/regenerate` | 个人中心 MFA tab | **未闭环**：需要登录账号长期绑定 MFA ＋ 实时 TOTP（见「未验证面」）；重置 MFA（`users/{uid}/reset-mfa`）已完整实测 |
+| `k8s/list-nodes` | —— | 端点在后端可用；上游仅被三个节点选择辅助控件调用，本仓无对应表单 ⇒ 记 ISSUE-127 |
+
+另外实测通过（非 ⑨ 清单但同页面）：重置密码 toast「重置【e2euser27a】用户密码为 【Kuboard123】」（逐字对齐上游 zh 表）、
+解锁（仅 `accountLocked` 时出现 ⇒ popover「您是否确认解锁此用户？」⇒ toast「解锁用户成功」⇒ 库内 `password_lock_count` 归零）、
+编辑用户抽屉（600px / label-width 150 / label-suffix「 :」/ 编号占位「自动生成 UID」/ 用户名编辑态禁用 / 尝试次数·密码尝试时间只读 / toast「编辑用户成功！」）、
+重置 MFA（对话框 500px 不可点遮罩关闭、error alert「此操作不可撤销。用户需要重新设置 MFA。」、原因 textarea maxlength 500 且带字数、
+「同时生成临时恢复码」默认勾选 ⇒ 返回 **10 条 16 字符**紧急恢复码 + 单条复制/全部复制；库内 `mfa_secret` 清空、`mfa_bound_at` 置 NULL，
+重置后按钮按上游规则**置灰**）、节点列表页（3 节点 × 8 列 + CPU/内存请求 KPI）。
+
+### 本轮由实测抓到的 5 处真缺陷
+
+4 处已修（详见 ISSUE-126）：绑定列表查询参数名 `userId`/`groupId`/`roleId` 后端不认（**静默忽略过滤条件**，把 admin 的绑定串到新用户名下）、
+新增绑定 body 形状（单对象 ⇒ 400）、编辑绑定调错端点（`/group/{uid}` 而非 `/user-group/{uid}` ⇒ 400）、
+绑定变更后「拥有权限」表不重算。1 处记档（ISSUE-127）：`k8s/list-nodes` 的节点选择控件与用户组-角色绑定的作用域选择。
+
+### 有意偏差（均写进代码注释）
+
+1. **透明续期**判等：上游拼好整条 URL 与 events 缓存地址逐字比较；本仓 client 把 query 放 `params` ⇒ 改为 `params.resource === 'events'` 精确判等；
+   并发请求**共用一次**续期（上游会并发 N 次，结果等价）；跳过名单额外加 `login-refresh-token` 自身防递归。
+2. **修改密码**不在前端重复实现密码策略（长度/大小写/数字/特殊字符/历史/默认密码全由后端判，文案即后端中文原文），避免两套口径漂移；
+   同时修正了旧实现发 JSON `{currentPassword,newPassword}` 恒 400 的缺陷（后端只认 query `password` 的 Base64）。
+3. **解锁**用 `el-popover`：上游 `KbPopconfirm` 底层就是 el-popover，而本仓 EP 注册表未登记 `ElPopconfirm`。
+4. **访问密钥**定位为个人中心自助功能（`/profile` 的 tab），不做管理员页面（上游同）。
+5. 上游「批量删除访问密钥」是**空实现**（`onClick:(o.selectedListIds,void 0)`）⇒ 复刻端不渲染这个死按钮。
+6. **静音提醒**挂在备份配置页（上游在铃铛通知里）—— 功能等价、位置不同。
+
+### 门禁
+
+`npx vsh lint`（stylelint ＋ oxfmt --check ＋ oxlint ＋ eslint）、`pnpm --filter @kubuddy/web-ele typecheck`（vue-tsc 0 错误）、
+`bash tools/deploy_fe.sh`（EP 组件注册门 ＋ 图标三方对账 ＋ vite build）—— 每轮改动后均全绿并 `DEPLOY_OK`。
+
+### 43 部署与测试残留清理（全部已还原）
+
+- 前端 4 次投递（`kb-seed` 播种 Pod → `kubectl cp` → 换入 `public`），最终指纹 `jse/index-index-AI1I8FbS.js`；后端二进制未变（本轮后端零改动）
+- 临时登录口令：把 admin 哈希换成产品文档默认口令 `Kuboard123` 用于浏览器登录，**已还原**（哈希与备份逐字节一致，`password_try_count`/`password_lock_count` 同备份值；`Kuboard123` 复验 **401**）
+- 测试用户 `e2euser27a`（`a2kdf9c5b4e8`）及其绑定已删（库内 users=0 / bindings=0，绑定随用户级联）
+- 为验 MFA 界面**临时**把 `ConfigLogin.enableMfa` 改 true（直改库不生效 ⇒ 需重启服务清 `sysconf.Store` 缓存），并给测试用户置了临时 `mfa_secret`；
+  测完已还原（`enableMfa=false`，测试用户 mfa 四列清空），`GET /api/anonymous.kubuddy.cn/v4/login-config` 复验 **enableMfa=False**
+- `/tmp` 下的临时脚本、登录令牌文件与口令哈希备份全部删除
+
+### 未验证面
+
+1. `login-mfa/recovery-codes/regenerate`（个人中心「重新生成恢复码」）：对话框与其三道前置门（`enableMfa`、MFA 已绑定、6 位 TOTP 或 16 字符恢复码）
+   已核到 UI 层，但**没有做真人 TOTP 闭环**——需要把登录账号长期绑定 MFA 并持有实时 TOTP，本轮只在临时开 MFA 的窗口里验了「重置 MFA」这条不需要 TOTP 的路径。
+2. ISSUE-127 的两处入口（用户组-角色绑定的作用域选择、`k8s/list-nodes` 的节点选择控件）。
+
+**43 环境前端指纹**：`jse/index-index-AI1I8FbS.js`（本轮最终）；`/tmp` 清理后无残留脚本。
+
 

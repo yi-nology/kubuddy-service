@@ -145,7 +145,7 @@
 | ISSUE-117 | P1 | 后端 | **运行态 query 语义对拍的 15 处差异里 4 处是真缺陷**：`DELETE /cluster` 集群不存在返 500（上游 v4.3.7.1 已加 null 守卫 ⇒ 应 200+data=0）；`authority-option` 顶层缺 `warnings` 键（上游 `KuboardResponse.warnings`）；`cluster-cache/cache-status` 的 data 缺 `staleThresholdMinutes`；`list-nodes` 集群不存在返 404（上游 try/catch ⇒ **502**，且 kind 解析先于集群查找） | ✅ 已收口（2026-12-02 第十八轮：4 项逐条对齐上游 `ClusterService.java:495-498` / `KuboardResponse.java:19` / `ClusterCacheService.java:1396-1401` / `NodeInfoController.java:49,77-83`；新增 4 个 `*_query_semantics_test.go` ＋ 改写 `cluster_delete_test.go`；**逐项变异验证**（null 守卫 / warnings 指针 / Put 键 / 502 映射 / 次序）全部变红；第 5 项 group-role total 2 vs 3 经 SQL 证实为**活数据差异**，不改） |
 | ISSUE-118 | P2 | 后端 | **上游 v4.3.7.1 已把 `kb_u_role.rules` 改名 `role_rules`**（issue #691：`RULES` 是移动云/腾讯云 TXSQL 等 MySQL 兼容内核的**保留字** ⇒ 建表语句自身 ER 1064 失败 ⇒ 整站起不来）⇒ 复刻端 DDL/种子仍是 `rules` ⇒ 在该类内核上不可用 | ✅ 已收口（2026-12-02 第十九轮：建表基线＋种子列名改 `role_rules` ＋ 新增 `pkg/ddl/role_rules.go`（DDL 层判存在后改名，语义等价上游：改名早于种子写入、幂等、数据保留）＋ 实体/三处查询/INSERT 列/备份 `Updates` 键同步改名；**活库迁移实测**：复刻端 `kuboard` 库旧列已改名、种子重放正常、角色接口 200；**两库 schema 全量对比**：唯一实质差异已消除，其余仅列序/索引序与上游的 DDL 记账表 `kb_ddl_history`） |
 | ISSUE-121 | P1 | 后端 | **185 路由对拍剩余差异里，有 8 处是真缺陷**（其余是数据面 ⇒ 已随 ISSUE-120 收口，或品牌名/环境类）：① `cluster-cache/export` 不做 `produces` 内容协商（上游 `Accept: application/json` ⇒ **406**，复刻端 400）；② `restart-full-sync` 只有 `scope=all` 一套语义（上游默认 `retryFailed` ⇒ 200 + `nothingToDo`）；③ `login-update-profile` / `users/{uid}` 的**校验分组**语义不同（上游 Default 组不含 spec 的 @NotNull ⇒ 进方法体）；④ `searchable-types` 缺 `TYPE_PRIORITY` 排序；⑤ 角色列表排序与 `sortBy`/`sortOrder` 白名单缺失（上游 `name ASC, id ASC`）；⑥ 用户列表缺 `accessState`/`accessStateDetail`（上游 `UserAccessStateResolver`）；⑦ `ephemeral-containers` 的 NPE 文案（上游 `K8sCapabilityCache.getClusterVersion(null)` ⇒ `ConcurrentHashMap.get(null)`）；⑧ 诊断 `platform` 块缺 `instanceId`/`leaderLeaseTtlSeconds`/`watchesHeld` | 🟡 部分收口（2026-12-02 第十九轮：逐条定性完成并给出上游 `文件:行号` 证据与复刻端落点；**对拍 185 路由：一致 172 ⇒ 176 ⇒ 179**（本轮修掉 4 处：集群配置文案 / license NPE 参数名 / 诊断快照 3 字段 / 系统配置数据面；**第二十轮再修 4 处**：导出内容协商 / searchable-types 排序 / 角色列表排序 / 诊断 platform 三键）；**第二十轮共修 4 处**：① `cluster-cache/export` 的 `produces` 内容协商、④ `searchable-types` 的 `TYPE_PRIORITY` 排序、⑤ 角色列表 `sortBy`/`sortOrder` 白名单排序、⑧ 诊断 `platform` 块补 3 键（**均已实测与原版逐字节/逐项一致**）；**另订正 1 处分类**（⑦ `ephemeral-containers`：实测两侧稳态响应逐字节一致 ⇒ 是重启首调瞬态，非缺陷）；余 3 处待修（②/③/⑥）） |
-| ISSUE-122 | P1 | 前端 | **后端已具备、原版前端已调用、复刻端前端却零入口的端点共 46 个**（三方对账：后端 185 路由 ∩ 原版 SPA bundle 调用面 − 复刻端调用面）⇒ 缺的不是「页面」而是**功能入口**：① OIDC 单点登录 9 条；② K8s 运维动作 6 条（重启工作负载 / 改镜像 tag / 注入调试容器 / 节点 Shell）；③ 监控指标 5 条（metrics-server ×3 + Prometheus ×2）；④ 全局搜索 2 条；⑤ 通用资源页支撑 6 条；⑥ 审计详情 3 条；⑦ 诊断动作与上报 3 条；⑧ 品牌/登录配置 2 条；⑨ 密钥与账号 10 条 | 🟡 部分收口（2026-12-02 第二十一轮：**缺口清单已量化落档**（取证可复现）；**本轮已修「全局搜索」**：顶栏搜索框 + 按 Kind 分组的结果面板 + 点击跳详情（后端 `search` 早就有，本轮后端还先修了 `searchable-types` 的 `TYPE_PRIORITY` 排序 ⇒ 前后端闭环）；**浏览器实测通过**（登录后顶栏出现「搜索 K8s 对象」→ 输入 → 300ms 防抖 → 请求 → 面板渲染）；**第二十二轮已修「② K8s 运维动作」**：重启工作负载 / 修改镜像 tag / 注入调试容器 / 节点 Shell 四个动作的前端入口（API 层 ＋ 4 个对话框 ＋ 通用资源页挂载），**四个动作全部浏览器实测闭环**（请求发出 + 响应渲染 + 集群侧真实生效）；本轮还由浏览器实测抓到并修掉 2 个真缺陷（`images` map 形态、扁平行取名）；**第二十三轮已修「① OIDC 单点登录」**：登录页 OIDC 入口 ＋ 落地页 ＋ 静默续期 composable ＋ 登出链 ＋ 预绑定对话框（上游 `GLe`/`xMe` 逐字移植），**浏览器实测闭环**（OIDC 入口 / 落地页成败两分支 / 登出链 / 静默续期近过期触发 ＋ 远期不触发 / 预绑定新建・幂等・409 冲突・非法邮箱四分支）；本轮还由浏览器实测抓到并修掉 3 个真缺陷（`requestClient` 把响应体原样抛出导致 409 分支进不去 ⇒ 中心化归一 `KubuddyHttpError`、两条正则漏反斜杠、`listUsers` 参数名 `username`→`name`）；**第二十四轮已修「③ 监控指标」**：后端补「坏 `cache_k8s_version` ⇒ 建 apiserver 客户端即 500」这条上游语义（`ClusterBuilderCacheSupport.populateKuboardCluster:113` 无条件解析、`KbObjectMapper` 包成 500），并修掉 metrics 透传体的键序失真（Go map 字母序 → 保序解码器）；该修法只覆盖 `buildClusterRestClient` 等价面（`clusterClient()` 的 11 个调用点）。前端新建 7 个文件（API / 单位解析 / 常量含 PromQL / 三级回落状态机 / 面板 / 折线图 / 提示条）＋ Pod·Node 详情页挂载；**逐字核对推翻了两处原有取证线索**（pod 的 PromQL 实际是容器级双分支查询、deployment 族同样带 namespace 与 container 过滤），另外纠正一处自己定的偏差（内存纵轴单位是自适应的 bytes→Ki→Mi→Gi→Ti→Pi，不是固定 MiB）。**双后端逐字节对拍**（剥 timestamp）：5 端点 × 3 夹具集群 = 21 组 ＋ 边界语义 11 组 ＋ 有真实 metrics 数据 4 组，**全部一致**，坏 JSON 集群的三端点现在与原版 500 文案逐字相同。**浏览器实测 7 个场景通过**：Pod 详情出图（来源 metrics-server、纵轴 CPU（核）/内存（Mi））、30s 轮询累积（请求 1→2）、提示条四条文案、Node 详情（内存自适应到 Gi、请求序列 dashboard×2→nodes 印证回落顺序）、非 Pod/Node 资源不渲染、坏 JSON 集群错误分支不崩、安装按钮跳 `/cluster/clusters/<cid>?tab=addons`。**偏差 2 处**（原版安装器改跳转 addons 页、挂载面收敛为 Pod/Node 详情）；**未端到端 2 项**（真实 Prometheus 与 metrics-scraper 两条数据路径；「metrics-server 未安装」只验到 dashboard 404 层）；**第二十五轮已修「⑥ 审计详情」**：三条端点前端入口（审计日志详情对话框 ＋ 审计页「按事件/按会话」切换与会话下钻 ＋ 资源页「变更历史」按月累加），**并修掉 3 处后端真缺陷**：① 列表/历史投影多吐 4 键（上游 `qw.select` 裁列）；② `/k8s-api` 路径解析按「前缀+偏移」猜 ⇒ `namespaces` 分支字段错位（`resource=namespaces`、`namespace/instance` 空）⇒ 修订历史永远查不到命名空间级工作负载，改为逐字复刻上游定长下标；③ `cd` 域未用请求体覆盖 `cluster/namespace/instance`、且 `/k8s-api` 写响应从不被采集（`status.response` 空、`spec.uid` 恒空）；**43 真集群实测**：修复后 PATCH 行 `resource=deployments/namespace=default/instance=audit-probe`、`revision-history` 由 0 条变 1→2 条、`spec.uid` 与 6297 B 响应体齐备；变异验证（下标改回旧口径）转红；**余 4 组待做**） |
+| ISSUE-122 | P1 | 前端 | **后端已具备、原版前端已调用、复刻端前端却零入口的端点共 46 个**（三方对账：后端 185 路由 ∩ 原版 SPA bundle 调用面 − 复刻端调用面）⇒ 缺的不是「页面」而是**功能入口**：① OIDC 单点登录 9 条；② K8s 运维动作 6 条（重启工作负载 / 改镜像 tag / 注入调试容器 / 节点 Shell）；③ 监控指标 5 条（metrics-server ×3 + Prometheus ×2）；④ 全局搜索 2 条；⑤ 通用资源页支撑 6 条；⑥ 审计详情 3 条；⑦ 诊断动作与上报 3 条；⑧ 品牌/登录配置 2 条；⑨ 密钥与账号 10 条 | 🟡 部分收口（2026-12-02 第二十一轮：**缺口清单已量化落档**（取证可复现）；**本轮已修「全局搜索」**：顶栏搜索框 + 按 Kind 分组的结果面板 + 点击跳详情（后端 `search` 早就有，本轮后端还先修了 `searchable-types` 的 `TYPE_PRIORITY` 排序 ⇒ 前后端闭环）；**浏览器实测通过**（登录后顶栏出现「搜索 K8s 对象」→ 输入 → 300ms 防抖 → 请求 → 面板渲染）；**第二十二轮已修「② K8s 运维动作」**：重启工作负载 / 修改镜像 tag / 注入调试容器 / 节点 Shell 四个动作的前端入口（API 层 ＋ 4 个对话框 ＋ 通用资源页挂载），**四个动作全部浏览器实测闭环**（请求发出 + 响应渲染 + 集群侧真实生效）；本轮还由浏览器实测抓到并修掉 2 个真缺陷（`images` map 形态、扁平行取名）；**第二十三轮已修「① OIDC 单点登录」**：登录页 OIDC 入口 ＋ 落地页 ＋ 静默续期 composable ＋ 登出链 ＋ 预绑定对话框（上游 `GLe`/`xMe` 逐字移植），**浏览器实测闭环**（OIDC 入口 / 落地页成败两分支 / 登出链 / 静默续期近过期触发 ＋ 远期不触发 / 预绑定新建・幂等・409 冲突・非法邮箱四分支）；本轮还由浏览器实测抓到并修掉 3 个真缺陷（`requestClient` 把响应体原样抛出导致 409 分支进不去 ⇒ 中心化归一 `KubuddyHttpError`、两条正则漏反斜杠、`listUsers` 参数名 `username`→`name`）；**第二十四轮已修「③ 监控指标」**：后端补「坏 `cache_k8s_version` ⇒ 建 apiserver 客户端即 500」这条上游语义（`ClusterBuilderCacheSupport.populateKuboardCluster:113` 无条件解析、`KbObjectMapper` 包成 500），并修掉 metrics 透传体的键序失真（Go map 字母序 → 保序解码器）；该修法只覆盖 `buildClusterRestClient` 等价面（`clusterClient()` 的 11 个调用点）。前端新建 7 个文件（API / 单位解析 / 常量含 PromQL / 三级回落状态机 / 面板 / 折线图 / 提示条）＋ Pod·Node 详情页挂载；**逐字核对推翻了两处原有取证线索**（pod 的 PromQL 实际是容器级双分支查询、deployment 族同样带 namespace 与 container 过滤），另外纠正一处自己定的偏差（内存纵轴单位是自适应的 bytes→Ki→Mi→Gi→Ti→Pi，不是固定 MiB）。**双后端逐字节对拍**（剥 timestamp）：5 端点 × 3 夹具集群 = 21 组 ＋ 边界语义 11 组 ＋ 有真实 metrics 数据 4 组，**全部一致**，坏 JSON 集群的三端点现在与原版 500 文案逐字相同。**浏览器实测 7 个场景通过**：Pod 详情出图（来源 metrics-server、纵轴 CPU（核）/内存（Mi））、30s 轮询累积（请求 1→2）、提示条四条文案、Node 详情（内存自适应到 Gi、请求序列 dashboard×2→nodes 印证回落顺序）、非 Pod/Node 资源不渲染、坏 JSON 集群错误分支不崩、安装按钮跳 `/cluster/clusters/<cid>?tab=addons`。**偏差 2 处**（原版安装器改跳转 addons 页、挂载面收敛为 Pod/Node 详情）；**未端到端 2 项**（真实 Prometheus 与 metrics-scraper 两条数据路径；「metrics-server 未安装」只验到 dashboard 404 层）；**第二十五轮已修「⑥ 审计详情」**：三条端点前端入口（审计日志详情对话框 ＋ 审计页「按事件/按会话」切换与会话下钻 ＋ 资源页「变更历史」按月累加），**并修掉 3 处后端真缺陷**：① 列表/历史投影多吐 4 键（上游 `qw.select` 裁列）；② `/k8s-api` 路径解析按「前缀+偏移」猜 ⇒ `namespaces` 分支字段错位（`resource=namespaces`、`namespace/instance` 空）⇒ 修订历史永远查不到命名空间级工作负载，改为逐字复刻上游定长下标；③ `cd` 域未用请求体覆盖 `cluster/namespace/instance`、且 `/k8s-api` 写响应从不被采集（`status.response` 空、`spec.uid` 恒空）；**43 真集群实测**：修复后 PATCH 行 `resource=deployments/namespace=default/instance=audit-probe`、`revision-history` 由 0 条变 1→2 条、`spec.uid` 与 6297 B 响应体齐备；变异验证（下标改回旧口径）转红；**余 4 组待做**；**第二十六轮复勘 ① 的三条子链并补上「配置面」**：原版 bundle 逐条对账（登录表单/登出链/预绑定）确认行为一致；同时发现 OIDC 在界面上**无法配置**（系统配置页只有只读列表）⇒ 新增 ConfigLogin 的 OIDC 设置对话框（读整份 `spec.data` → 改字段 → 整份写回，`client_secret` 不回显）＋ 每个白名单 origin 的回调/backchannel 地址展示（上游硬编码路径，供 IdP 登记）；43 实测保存 200 且未覆盖字段原样、测试改动已还原，五道门全绿） |
 | ISSUE-123 | P2 | 后端 | **集群载荷（list / detail）的 `status` 块少 2～5 个上游字段**：`KuboardClusterStatus.cachedRowsTotal(long)` / `staleThresholdMinutes(int)` 与 `KuboardClusterStatusSync.cachedRows(long)` / `stale(boolean)` 是 **primitive** ⇒ Jackson 的 NON_NULL 也**恒输出**（list 路径恒 0/0、detail 路径为真实值）⇒ 复刻端全缺；detail 路径另缺 `failingResourceCount` / `pendingRetryCount` / `cachedRowsUpdatedAt`；`spec` 键序与上游 `KuboardClusterSpec` **声明序**不符（`description` 应在 `importType` 前）；**无任务时 `synchronizeStatus` 应输出 `[]` 而不是缺字段** | 🟡 open（2026-12-02 第二十二轮：**list 路径与 spec 键序已修**（两个 primitive 字段恒输出 ＋ 声明序对齐）；**detail 路径已移植上游可移植部分**（SyncFreshness 三函数 / SyncFailureEnricher.countFailingResources / SyncTaskRetrySelector / SyncRowCountService 的行数快照）⇒ **对拍：ClusterController 4 条端点 一致 4 / 差异 0**；**新增 5 个回归用例 ＋ 逐项变异验证**；**仍未移植**：上游 `degradedInfo` / `failureInfo` / `importFailureInfo` / `progress*` 四组（依赖本仓不存在的 `FullSyncRunRegistry` 与失败详情模型）） |
 
 | ISSUE-120 | P2 | 后端 | **复刻端的系统配置默认面落后上游 v4.3.7.1**：`ConfigClusterSync` 少 33 个字段（degrade/fsync/isync 全套 ＋ `staleThresholdMinutes` ＋ `syncFailedTodoMuteDays`）且缓存资源清单少 `nodes`（32 vs 33）；`ConfigLogin` 少 `detailedLoginFailureMessages` / `oidcBackchannelLogoutEnabled`；`ConfigBranding` 少 `paletteId`；**`ConfigNodePools` 这条配置整个缺失**（上游 uid `00000001400`、默认 `{"groups":[]}`）⇒ 配置页看不到上游的同步降级/节点池等开关 | ✅ 部分收口（2026-12-02 第十九轮：四条配置默认值与上游注入值逐字对齐 ＋ 补 `ConfigNodePools` 条目（uid/is_inject/默认）与 `paletteId`；**两库配置行逐行逐字段比对**后仅剩「品牌名 / 每实例密钥 / 集合顺序」三类可解释差异；**节点池解析服务尚未实现**（上游 `NodePoolDefinitionService` ＋ K8s `LabelSelector` 解析器共 279 行），列入下一轮） |
@@ -5877,6 +5877,62 @@ deployments 87/87、nodes 7/7、configmaps 103/103；cache 端点 cache-data-cou
 2. 上游行内还有「对比 / 回滚」（`compareVersion`，依赖 codemirror merge view）：本仓**无该依赖且不允许新增** ⇒ 明确未移植，也不留死按钮。
 3. 三处「更宽容而非更一致」的小偏差（均已写进代码注释）：cd 请求体缺字段时上游 `.toString()` NPE ⇒ **整条事件不落库**，复刻端逐字段判空；未知方法（HEAD/OPTIONS）上游抛 500 且不落审计行，复刻端记原方法名；`/k8s-api` 段数过短时上游 5xx，复刻端按「不审计」处理。
 4. 上游「该月无审计表时禁用加载更多」会卡死 ⇒ 复刻端允许继续往前翻（语义不变，避免死路）。每一组都需要单独取证（上游 bundle 的调用点 ＋ 后端契约）＋ 实现 ＋ 浏览器实测，故逐组推进，不一次铺开。
+
+**第二十六轮：① OIDC 的三条子链复勘 ＋ 补上「配置面」—— 本轮已做**
+
+**为什么还要复勘**：第二十三轮把 ① 的 9 条端点都接上了，但那次是「按端点逐个看」。本轮把原版 bundle 里 OIDC 的**整条交互链**重挖一遍（只读容器，未改任何文件/库），确认「端点有调用点」之外**行为是否逐字一致**。结论：三条链行为一致；同时发现一个真缺口 —— **OIDC 在界面上根本没法配置**（见 D）。
+
+**A. ① 登录表单（`LoginForm-Cj97bi5r.js`）**
+
+- **没有独立的「OIDC 按钮」**：一个 `el-radio-group`（`data-testid="user-source-radio"`）在 dao / webhook / oidc 间切换；选中 oidc 时**隐藏口令框**、主按钮（`login-btn`）图标换 `ElIconKey`、文案换「使用 {name} 登录」；
+- **跳转只带 `origin`**：`${oidcLoginUrl}?origin=${encodeURIComponent(location.origin)}`（`oidcRequireMfa` 是服务端配置，前端不传）；
+- **redirect 走 sessionStorage**：键名 `kuboard-redirect-to`（跳转前写、落地页读完 `removeItem`）；「上次登录方式」键 `kuboard-last-login-userSource`，**兜底优先级 oidc > webhook > dao**（开关被关掉时也按此回落）；
+- ⇒ 复刻端 `views/_core/authentication/login.vue` / `constants/oidc.ts` 与这四条**逐条一致**（键名、参数、优先级均照抄），本轮无改动。
+
+**B. ② 登出链 ＋ 静默续期（`index-Bjmm7dPl.js` 头像菜单 / `index-BKoGh5c-.js` 的 `GLe`）**
+
+- **顺序固定**：确认弹窗 →（仅当 JWT `source==='oidc'`）`POST /api/auth.kuboard.cn/v4/oidc/logout` 取 `idpLogoutUrl` →（**总是**）`POST /api/login.kuboard.cn/v4/logout` → 清 token → 有 `idpLogoutUrl` 就 `location.assign()` 跳 IdP；否则 300ms 后回 `/login?…`；
+- **判据是 JWT payload 的 `source`**，不是 `userInfo.spec.source`（后者只用于渲染下拉菜单项）；
+- **静默续期**：App 根组件 `onMounted` 启动、**60s** 轮询、触发条件 `exp - now < threshold + 30`（阈值取自 login-config，默认 300）、成功后覆盖 token 并 `setTokenRefreshTime(new Date())`、**返回空 token ⇒ `refreshRequired=true` 停止重试**（不是无限重试）；
+- ⇒ 复刻端 `store/auth.ts` / `composables/useOidcSilentRefresh.ts` 一致；唯一未落的是 `setTokenRefreshTime`（属 ⑨ 组的 `login-refresh-token` 链，已记档）。
+
+**C. ③ 预绑定（`index-BKoGh5c-.js` 的 `xMe` ＋ `KbSelectUser` footer）**
+
+- 对话框只收 **email（必填 ＋ 邮箱格式）＋ fullName（选填）**；请求体**扁平** `{email, fullName}`；
+- email 先 `trim().toLowerCase()`；提交前 `GET /api/auth.kuboard.cn/v4/users?source=oidc&name=<email>&pageSize=5` 查重；
+- **409 `USER_EMAIL_EXISTS`** ⇒ 从 message 正文正则解析 `uid=` / `source=`（`uid=([^\s）)]+)`、`source=(\w+)`）⇒ 弹「Email 被占用」＋「查看原用户」跳 `/auth/users/{uid}`；
+- 入口在 **`KbSelectUser` 的 footer**（来源=oidc 时出现 `btn-prebind-oidc-user`），该组件用在**用户组管理 → 添加用户**；
+- ⇒ 复刻端实现一致，唯一偏差仍是入口位置（复刻端无 `KbSelectUser`，挂在用户管理页工具栏，已记档）。
+
+**D. 复勘发现的真缺口：OIDC 在界面上无法配置**
+
+- 现状：`views/config/systemconfigs/index.vue` 是**只读列表**（无编辑、无详情）；而 OIDC 的全部开关都在 `ConfigLogin`（uid `00000000500`）的 `spec.data` 里 —— `enableOidc` / `oidcDisplayName` / `oidcIssuerUri` / `oidcClientId` / `oidcClientSecret` / `oidcAllowedOrigins` / `oidcSilentRefresh*` / `oidcBackchannelLogoutEnabled` 等 20 余项 ⇒ 第二十三轮做完的登录入口**没有任何可视化途径打开**；
+- 后端契约（43 实测）：`GET /system-config/{uid}` 返回完整 `spec.data`；`PUT` 是**整体替换**（旧值留档 `is_current=false`），`ConfigLogin` 的 `oidcClientSecret` 落盘前加密且**对 `ENC:` 前缀幂等** ⇒ 允许「读出来再存回去」；
+- 回调地址**不可配**：上游 `OidcLoginController.java:94` 硬编码 `<origin>/api/anonymous.kuboard.cn/v4/oidc/callback` ⇒ 前端只能展示给管理员去 IdP 登记；backchannel 同理（原版 `OidcGuide` 就是干这个的，且**前端从不调用** backchannel 端点）。
+
+**本轮实现（前端 4 个文件）**
+
+| 文件 | 承载 |
+|---|---|
+| `api/core/system-config.ts`（新） | `getSystemConfig` / `updateSystemConfig` ＋ `OidcLoginFields` 类型 ＋ `CONFIG_LOGIN_UID` |
+| `constants/oidc.ts`（追加） | `OIDC_CALLBACK_ENDPOINT` / `OIDC_BACKCHANNEL_LOGOUT_ENDPOINT` ＋ `oidcCallbackUri()` / `oidcBackchannelLogoutUri()` |
+| `views/config/systemconfigs/components/OidcLoginSettingsDialog.vue`（新） | 启用 / 提供方名、IdP 与客户端、Claims 映射、回调白名单（每个 origin 的**回调 ＋ backchannel 地址**、复制、「加入当前访问地址」）、静默续期；启用但配置不全时给黄色提示条（**不阻断**，上游也允许先存后配 IdP） |
+| `views/config/systemconfigs/index.vue` | 操作列 ＋ **仅 `ConfigLogin` 行**显示「OIDC 设置」 |
+
+**关键纪律**：`PUT` 无字段级 merge ⇒ 对话框**读整份 `spec.data` → 只改本表单覆盖的字段 → 整份写回**；`client_secret` **不回显**（留空 = 保留库里那份密文，且不把该键写回）。
+
+**实测（43 环境，chrome-devtools）**
+
+| 步骤 | 结果 |
+|---|---|
+| 系统配置页 | `ConfigLogin` 行出现「OIDC 设置」，其余 12 行没有 |
+| 打开对话框 | 读到 `oidcDisplayName=OIDC`、`scopes=openid profile email`、claims `preferred_username/email/name`、信任 email/MFA 开、静默续期 300s |
+| 「加入当前访问地址」 | 标签出现 `http://10.60.226.43:30893`，登记区渲染 `…/api/anonymous.kuboard.cn/v4/oidc/callback` 与 `…/oidc/backchannel-logout`（与上游硬编码路径一致） |
+| 保存 | 200；回读 `oidcAllowedOrigins=['http://10.60.226.43:30893']`，而 `sessionTimeoutInMinutes=30` / `allowMultipleLogins=true` / `passwordPolicy` 全部原样 ⇒ **读改写没丢字段** |
+| 还原 | 测试用的 origin 已清回 `[]`（不留临时改动） |
+| 五道门 | vue-tsc / eslint / EP 注册门 / 图标三方对账 / vite build **全绿**（`DEPLOY_OK`）；产物已投递到 43 的 PVC，首页 `jse/index-index-B9mXwMuZ.js` 与构建输出一致，**未重启**即生效 |
+
+**仍属其它组的两项（不在本轮）**：原版 `OidcGuide` 里的 `oidc-probe` 诊断按钮 ⇒ ⑦ 诊断动作；续期成功后的 `setTokenRefreshTime` ⇒ ⑨ 密钥与账号。
 ---
 
 ### ISSUE-123 集群载荷（list / detail）的 `status` 块少上游字段 ＋ `spec` 键序不符 —— 🟡 open（2026-12-02 第二十二轮）

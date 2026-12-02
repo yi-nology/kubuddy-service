@@ -148,6 +148,9 @@
 | ISSUE-122 | P1 | 前端 | **后端已具备、原版前端已调用、复刻端前端却零入口的端点共 46 个**（三方对账：后端 185 路由 ∩ 原版 SPA bundle 调用面 − 复刻端调用面）⇒ 缺的不是「页面」而是**功能入口**：① OIDC 单点登录 9 条；② K8s 运维动作 6 条（重启工作负载 / 改镜像 tag / 注入调试容器 / 节点 Shell）；③ 监控指标 5 条（metrics-server ×3 + Prometheus ×2）；④ 全局搜索 2 条；⑤ 通用资源页支撑 6 条；⑥ 审计详情 3 条；⑦ 诊断动作与上报 3 条；⑧ 品牌/登录配置 2 条；⑨ 密钥与账号 10 条 | 🟡 部分收口（2026-12-02 第二十一轮：**缺口清单已量化落档**（取证可复现）；**本轮已修「全局搜索」**：顶栏搜索框 + 按 Kind 分组的结果面板 + 点击跳详情（后端 `search` 早就有，本轮后端还先修了 `searchable-types` 的 `TYPE_PRIORITY` 排序 ⇒ 前后端闭环）；**浏览器实测通过**（登录后顶栏出现「搜索 K8s 对象」→ 输入 → 300ms 防抖 → 请求 → 面板渲染）；**第二十二轮已修「② K8s 运维动作」**：重启工作负载 / 修改镜像 tag / 注入调试容器 / 节点 Shell 四个动作的前端入口（API 层 ＋ 4 个对话框 ＋ 通用资源页挂载），**四个动作全部浏览器实测闭环**（请求发出 + 响应渲染 + 集群侧真实生效）；本轮还由浏览器实测抓到并修掉 2 个真缺陷（`images` map 形态、扁平行取名）；**第二十三轮已修「① OIDC 单点登录」**：登录页 OIDC 入口 ＋ 落地页 ＋ 静默续期 composable ＋ 登出链 ＋ 预绑定对话框（上游 `GLe`/`xMe` 逐字移植），**浏览器实测闭环**（OIDC 入口 / 落地页成败两分支 / 登出链 / 静默续期近过期触发 ＋ 远期不触发 / 预绑定新建・幂等・409 冲突・非法邮箱四分支）；本轮还由浏览器实测抓到并修掉 3 个真缺陷（`requestClient` 把响应体原样抛出导致 409 分支进不去 ⇒ 中心化归一 `KubuddyHttpError`、两条正则漏反斜杠、`listUsers` 参数名 `username`→`name`）；**第二十四轮已修「③ 监控指标」**：后端补「坏 `cache_k8s_version` ⇒ 建 apiserver 客户端即 500」这条上游语义（`ClusterBuilderCacheSupport.populateKuboardCluster:113` 无条件解析、`KbObjectMapper` 包成 500），并修掉 metrics 透传体的键序失真（Go map 字母序 → 保序解码器）；该修法只覆盖 `buildClusterRestClient` 等价面（`clusterClient()` 的 11 个调用点）。前端新建 7 个文件（API / 单位解析 / 常量含 PromQL / 三级回落状态机 / 面板 / 折线图 / 提示条）＋ Pod·Node 详情页挂载；**逐字核对推翻了两处原有取证线索**（pod 的 PromQL 实际是容器级双分支查询、deployment 族同样带 namespace 与 container 过滤），另外纠正一处自己定的偏差（内存纵轴单位是自适应的 bytes→Ki→Mi→Gi→Ti→Pi，不是固定 MiB）。**双后端逐字节对拍**（剥 timestamp）：5 端点 × 3 夹具集群 = 21 组 ＋ 边界语义 11 组 ＋ 有真实 metrics 数据 4 组，**全部一致**，坏 JSON 集群的三端点现在与原版 500 文案逐字相同。**浏览器实测 7 个场景通过**：Pod 详情出图（来源 metrics-server、纵轴 CPU（核）/内存（Mi））、30s 轮询累积（请求 1→2）、提示条四条文案、Node 详情（内存自适应到 Gi、请求序列 dashboard×2→nodes 印证回落顺序）、非 Pod/Node 资源不渲染、坏 JSON 集群错误分支不崩、安装按钮跳 `/cluster/clusters/<cid>?tab=addons`。**偏差 2 处**（原版安装器改跳转 addons 页、挂载面收敛为 Pod/Node 详情）；**未端到端 2 项**（真实 Prometheus 与 metrics-scraper 两条数据路径；「metrics-server 未安装」只验到 dashboard 404 层）；**第二十五轮已修「⑥ 审计详情」**：三条端点前端入口（审计日志详情对话框 ＋ 审计页「按事件/按会话」切换与会话下钻 ＋ 资源页「变更历史」按月累加），**并修掉 3 处后端真缺陷**：① 列表/历史投影多吐 4 键（上游 `qw.select` 裁列）；② `/k8s-api` 路径解析按「前缀+偏移」猜 ⇒ `namespaces` 分支字段错位（`resource=namespaces`、`namespace/instance` 空）⇒ 修订历史永远查不到命名空间级工作负载，改为逐字复刻上游定长下标；③ `cd` 域未用请求体覆盖 `cluster/namespace/instance`、且 `/k8s-api` 写响应从不被采集（`status.response` 空、`spec.uid` 恒空）；**43 真集群实测**：修复后 PATCH 行 `resource=deployments/namespace=default/instance=audit-probe`、`revision-history` 由 0 条变 1→2 条、`spec.uid` 与 6297 B 响应体齐备；变异验证（下标改回旧口径）转红；**余 4 组待做**；**第二十六轮复勘 ① 的三条子链并补上「配置面」**：原版 bundle 逐条对账（登录表单/登出链/预绑定）确认行为一致；同时发现 OIDC 在界面上**无法配置**（系统配置页只有只读列表）⇒ 新增 ConfigLogin 的 OIDC 设置对话框（读整份 `spec.data` → 改字段 → 整份写回，`client_secret` 不回显）＋ 每个白名单 origin 的回调/backchannel 地址展示（上游硬编码路径，供 IdP 登记）；43 实测保存 200 且未覆盖字段原样、测试改动已还原，五道门全绿） |
 | ISSUE-123 | P2 | 后端 | **集群载荷（list / detail）的 `status` 块少 2～5 个上游字段**：`KuboardClusterStatus.cachedRowsTotal(long)` / `staleThresholdMinutes(int)` 与 `KuboardClusterStatusSync.cachedRows(long)` / `stale(boolean)` 是 **primitive** ⇒ Jackson 的 NON_NULL 也**恒输出**（list 路径恒 0/0、detail 路径为真实值）⇒ 复刻端全缺；detail 路径另缺 `failingResourceCount` / `pendingRetryCount` / `cachedRowsUpdatedAt`；`spec` 键序与上游 `KuboardClusterSpec` **声明序**不符（`description` 应在 `importType` 前）；**无任务时 `synchronizeStatus` 应输出 `[]` 而不是缺字段** | 🟡 open（2026-12-02 第二十二轮：**list 路径与 spec 键序已修**（两个 primitive 字段恒输出 ＋ 声明序对齐）；**detail 路径已移植上游可移植部分**（SyncFreshness 三函数 / SyncFailureEnricher.countFailingResources / SyncTaskRetrySelector / SyncRowCountService 的行数快照）⇒ **对拍：ClusterController 4 条端点 一致 4 / 差异 0**；**新增 5 个回归用例 ＋ 逐项变异验证**；**仍未移植**：上游 `degradedInfo` / `failureInfo` / `importFailureInfo` / `progress*` 四组（依赖本仓不存在的 `FullSyncRunRegistry` 与失败详情模型）） |
 
+| ISSUE-124 | P1 | 前端 | **定制资源（CR）列表页的路由族 `/k8s/cr/{apiGroup}/{resource}` 未被识别**：`resolveResourceContext` 按族 A 的规则把第 2 段当 apiGroup ⇒ 解析成 `{apiGroup:'cr', resource:'monitoring.coreos.com'}`，参数全错 ⇒ CR 页恒 0 行，`crd-printer-columns` 也取不到 ⇒ **CRD 打印列功能在整个「定制资源」面（43 环境菜单里 111 条 CR 列表路径）不可达** | ✅ 已根治（2026-12-02 第二十七轮：新增族 A′ 分支（取第 3、4 段），版本留空由 `resource-name-to-kind` 的 preferredVersion 补；新增 `resourceContext.test.ts` 5 例；43 实测 prometheuses 页**修前** 3 列 0 行 ⇒ **修后** 8 列 1 行（Version/Desired/Ready/Reconciled/Available，切「完整列」再出 Paused）） |
+| ISSUE-125 | P2 | 后端+前端 | **上游 `DELETE /cluster-cache/cluster-cache` 只清存活表**：`ClusterCacheService.deleteClusterCacheItems:1700` → `ClusterSyncDataMapper.deleteByIdsInBatch:110` 的 SQL 是 `delete from kb_cluster_sync_data where id in …` ⇒ 对「已删除对象」（`kb_cluster_sync_data_deleted` 里的行）**恒 0 行**；而上游前端对 `deleteTime != null` 的行**正是**调这条（`index-DDJmL92w.js` 的 `ge()`）⇒ 上游「清缓存」动作本身就是空操作 | 🟡 wontfix（**保持语义同构**：复刻后端不动，43 实测同一 id 返回 `data:0`；复刻前端改为**如实回报**——返回 0 行时警告「未删除任何缓存项：该端点只清理存活表（kb_cluster_sync_data），不覆盖已删除对象表」，不再谎报成功） |
+
 | ISSUE-120 | P2 | 后端 | **复刻端的系统配置默认面落后上游 v4.3.7.1**：`ConfigClusterSync` 少 33 个字段（degrade/fsync/isync 全套 ＋ `staleThresholdMinutes` ＋ `syncFailedTodoMuteDays`）且缓存资源清单少 `nodes`（32 vs 33）；`ConfigLogin` 少 `detailedLoginFailureMessages` / `oidcBackchannelLogoutEnabled`；`ConfigBranding` 少 `paletteId`；**`ConfigNodePools` 这条配置整个缺失**（上游 uid `00000001400`、默认 `{"groups":[]}`）⇒ 配置页看不到上游的同步降级/节点池等开关 | ✅ 部分收口（2026-12-02 第十九轮：四条配置默认值与上游注入值逐字对齐 ＋ 补 `ConfigNodePools` 条目（uid/is_inject/默认）与 `paletteId`；**两库配置行逐行逐字段比对**后仅剩「品牌名 / 每实例密钥 / 集合顺序」三类可解释差异；**节点池解析服务尚未实现**（上游 `NodePoolDefinitionService` ＋ K8s `LabelSelector` 解析器共 279 行），列入下一轮） |
 | ISSUE-119 | P1 | 后端 | **上游把用户的权限对象整体缓存**（`@Cacheable("KuboardUserAuthority")`，运行态 TTL 30 分钟 / 容量 500）**且 `ClusterService.deleteClusterById` 物理删除 `scope_cluster=''` 的组角色绑定时从不驱逐该缓存** ⇒ 被删权限在缓存过期前仍生效；复刻端此前只缓存「判定通过」标记（规则每次重算）⇒ 权限立即生效 | ✅ 已收口（2026-12-02 第十九轮：`pkg/auth/authority.go` 的缓存条目从「判定通过标记」升级为**权限对象内容**（新增 `GetAuthority`）＋ TTL/容量对齐运行态实际值 **30 分钟 / 500**（非上游字段默认 5/200）＋ 照抄上游两条「受影响用户」SQL 实现**按用户精确驱逐** ＋ `biz/service/auth.go` 补齐上游 **9 处**驱逐点（组/角色/用户组/组角色 增删改）＋ 12 处服务层判定改走缓存 ＋ 另修 `propNotFound` 的 null-vs-空串语义 2 处；**query 语义对拍 168 ⇒ 0**；对拍门新增「复位内置角色绑定」＋「两侧授权自检」前置闸，消掉探针破坏性用例带来的状态漂移；**第二十轮完成 TTL 实测**：原版活体实测权限缓存 **expireAfterWrite = 精确 30 分钟**（见下方章节）） |
 
@@ -6175,3 +6178,63 @@ F 组的 5 条端点此前只在「无 Prometheus」的夹具下验过。**部�
 
 **另一条差分假差异（已定性，非缺陷）**：query 语义探针报 `resource-name-to-kind :: empty_req` 原版 200 / 复刻 400。
 用同一组空参数手工 A/B，两侧返回**逐字相同**的 400（`不能找到对应的 apiGroup 和 resource /`）⇒ 原版该映射表是**无 TTL 静态缓存**，探针前序用例会把空 key 预热成 200，属「原版状态相关」类，与 819 契约门的既有豁免同类。
+
+---
+
+## 2026-12-02 第二十七轮（⑤ 通用资源页支撑的 7 条 cluster-cache 端点：实现 ＋ 43 浏览器实测）
+
+**范围**：ISSUE-122 的「⑤ 通用资源页支撑」一项。上游 6 个 chunk 的调用点逐字取证后落地，
+端点契约先在 43 上逐条 HTTP 实测，再用内置浏览器在真环境把 7 条逐个点通。
+
+**新增文件（前端）**
+
+| 文件 | 作用 |
+|---|---|
+| `api/core/cluster-cache-ext.ts` | 7 条端点（kind↔resource / crd-printer-columns / check-resource-available / list-ingress-controllers / request-on-nodes / DELETE cluster-cache），逐条注明上游消费点与后端 `文件:行号` |
+| `views/k8s/resource/printerColumns.ts` | JSONPath 子集解析（点号/下标/引号键/`[*]`/`[?(@.f=="v")]`）＋ 列构造 ＋ 单元格填充；保留名集合与 `priority>0` 精简列规则照抄上游 |
+| `views/k8s/resource/components/IngressClassForm.vue` | IngressClass 表单（字段/校验/默认类注解；控制器下拉接 `list-ingress-controllers`） |
+| `views/k8s/resource/components/IngressControllerInstallHint.vue` | 控制器未安装提示（componentName / installCommand / installDocUrl） |
+| `views/k8s/resource/__tests__/printerColumns.test.ts` | 13 例（夹具是 43 真实返回） |
+| `views/k8s/resource/__tests__/resourceContext.test.ts` | 5 例（三种路由族取段，路径取自 43 的 `login-menu` 真实菜单） |
+
+**改动文件**：`helpers.ts`（`resolveKindInfo` Promise 缓存＋失败不留哨兵 / `fullApiVersion` / `versionOnly` /
+**族 A′ 路由解析**）、`index.vue`（CRD 打印列 ＋ 完整/精简开关 ＋ 存活状态筛选 ＋ 删除时间列 ＋ 行删除）、
+`create.vue`（可用性预检 ＋ 权威 kind/apiVersion ＋ IngressClass「从表单创建」tab ＋ 修好原本失效的对象名输入）、
+`detail.vue`、`components/NodeSummaryBar.vue`（CPU/内存 requests KPI ＋ 已调度 Pods）、
+`components/RestartWorkloadDialog.vue`（kind→resource 权威解析，类型行显示 `Kind（resource）`）。
+
+**43 浏览器实测（逐条，全部通过）**
+
+| 端点 | 消费点 | 实测结果 |
+|---|---|---|
+| `resource-name-to-kind` | 新建页 Kind/API 版本/命名空间级 | IngressClass 新建页显示 `Kind IngressClass`、`API 版本 v1`、`命名空间级 否`、`API 路径 …/apis/networking.k8s.io/v1/ingressclasses` |
+| `kind-to-resource-name` | 重启工作负载对话框 | 详情页「重启工作负载」⇒ `类型 Deployment（deployments）` |
+| `crd-printer-columns` | 未登记资源的动态列 | `/k8s/cr/monitoring.coreos.com/prometheuses` ⇒ 表头 `Version/Desired/Ready/Reconciled/Available`，行值 `3.5.0 / 2 / 2 / True / True`；切「完整列」再出 `Paused=false`（priority>0） |
+| `check-resource-available` | 新建页预检 | 新建页「可用性 可用」；不可用分支（ingressclasses/traefik ⇒ `available:false` ＋ hint）在 HTTP 层已验证 |
+| `list-ingress-controllers` | IngressClass 表单控制器下拉 | 下拉 4 项：NGINX Ingress Controller / Traefik / HAProxy Ingress / Contour |
+| `request-on-nodes` | 节点概览 KPI | 节点页：CPU 请求 `19.14 核 40%`、内存请求 `40.37 GiB 43%`、已调度 Pods `157`（与 `getNodes` 并发取） |
+| `DELETE cluster-cache` | 缓存里「已删除对象」的行删除 | 详见 ISSUE-125：请求发出 200，但后端只清存活表 ⇒ 前端如实警告；行内确认框文案为「该对象已在 Kubernetes 侧删除，此操作只清理缓存项」 |
+
+**本轮由实测（而非阅读）抓到的两条**
+
+1. **ISSUE-124（已根治）**：定制资源列表页路由族 `/k8s/cr/{group}/{resource}` 没被识别 ⇒ CR 页恒 0 行，
+   CRD 打印列在「定制资源」整面不可达。修法见该条；单测 5 例，43 实测修前/修后对照见该条。
+2. **ISSUE-125（wontfix，保持同构）**：上游 `deleteClusterCacheItems` 只 `delete from kb_cluster_sync_data`，
+   对「已删除对象」行恒 0 行 ⇒ 上游「清缓存」是空操作；复刻端后端不动，前端改成如实回报。
+
+**有意偏差（写在代码注释里）**：上游可用性检查 `catch { return }` 会静默吞掉点击 ⇒ 复刻端改为
+「提示可用性检查失败并允许继续」；`printerColumnField` 的归一比上游更激进（`[^\w$]+` → `_`），
+因为复刻端把打印列的值写成行的扁平属性、由 vxe 按 `field` 取值，含 `?(@="` 等字符会被当路径语法解析。
+
+**门禁**：`npx vsh lint`（stylelint ＋ oxfmt --check ＋ oxlint ＋ eslint）全绿；vitest `printerColumns` 13/13、
+`resourceContext` 5/5；`tools/deploy_fe.sh`（vue-tsc / eslint / EP 注册门 / 菜单图标三方对账 / 离线图标门 / vite build）
+全过并 `DEPLOY_OK`。
+
+**43 部署记录（本轮只换前端，后端二进制未变）**：`tar` → `kb-seed` 播种 Pod → `kubectl cp` 进 PVC `kuboard-app` →
+`mv public public.old` 换入 → 删 seed；首页指纹 `jse/index-index-9o4gFUn7.js`，静态文件生效不需重启 Pod。
+实测用的「已删除对象」夹具行（`kb_cluster_sync_data_deleted` 里 `k8s_uid=kb-dead-fixture-000N`）已全部清除，表内计数回到 0。
+
+**未验证面**：① `list-ingress-controllers` 的「下拉里换成集群里没有的控制器 ⇒ 安装提示」这条分支只验到 HTTP 契约
+（43 的 4 个控制器都可用，没有不可用夹具）；② `check-resource-available` 不可用分支在浏览器里没有可构造的资源
+（43 上注册的 CRD 都在），只在 HTTP 层验过 `ingressclasses/traefik ⇒ available:false`。
+

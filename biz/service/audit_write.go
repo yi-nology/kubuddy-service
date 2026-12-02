@@ -22,7 +22,6 @@ import (
 	"fmt"
 	"net/http"
 	"os"
-	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -51,9 +50,6 @@ var auditHostName = func() string {
 	}
 	return h
 }()
-
-// auditAPIPathRe 匹配 /api/{group}.kuboard.cn/v4/{resource}[/{uid...}]。
-var auditAPIPathRe = regexp.MustCompile(`^/api/([a-z0-9-]+)\.kuboard\.cn/v4/([^/]+)(?:/(.+))?$`)
 
 // NewAudit 审计写入中间件（挂 NewAuth 之后、static 之前）。
 func (s *Services) NewAudit() app.HandlerFunc {
@@ -88,49 +84,247 @@ type auditParsed struct {
 	path, method                                 string
 	scope, group, resource, clusterID, namespace string
 	verb                                         string
-	instance                                     *string // URL uid 段首级（原 auditInstance）
+	instance                                     *string // 原版 apiResource.getUid()
 }
 
-// parseAudit 单次解析：正则只跑一遍，verb/instance 从同一 submatch 派生
-// （原为每个 /api、/k8s-api 请求跑 3 次正则 + 2 次路径切分）。
+// auditSplitPath 对齐 Java String.split("/") 的边界语义：保留首段空串、
+// **丢掉尾随空段**（Java 里 "a/b/".split("/") 得到 ["a","b"]，Go 会多一个 ""）。
+//
+// 下标口径必须与 Java 完全一致：原版解析全是**定长下标**取值，
+// 多一个尾随空段就会让 containsUid 这类「长度相等」判断翻转。
+func auditSplitPath(path string) []string {
+	segs := strings.Split(path, "/")
+	for len(segs) > 0 && segs[len(segs)-1] == "" {
+		segs = segs[:len(segs)-1]
+	}
+	return segs
+}
+
+// parseAudit 逐字复刻 KuboardUrlAnalyzeUtil.analyzePathPatternAtRuntime
+// （cn/kuboard/security/KuboardUrlAnalyzeUtil.java:126-215）。
+//
+// ★ 为什么必须按下标切分：原版全程用 splitted[i] 定长取值，仅 /k8s-api 的
+// 两个 "namespaces" 分支就有 6 个不同下标（namespace=[6]/[7]、
+// resource=[7]/[8]、uid=[8]/[9]、子资源=[9]/[10]）。此前的复刻用
+// 「前缀 + 偏移量」猜（rest[3]），实测把 deployments 记成 namespaces
+// （/k8s-api/{cid}/apis/apps/v1/namespaces/{ns}/deployments 落成
+//
+//	resource=namespaces、namespace=""）⇒ 修订历史查不到命名空间级工作负载。
+//
+// 只有 AuditFilter 注册了 /api/* 与 /k8s-api/*
+// （cn/kuboard/audit/filter/AuditFilterConfig.java:24），/k8s-proxy 与
+// /k8s-ws 不在审计面内 ⇒ 这里不解析它们。
+//
+// 返回值 scope 为空串 ⇒ 原版 scopeType 未赋值 ⇒ 不落审计行。
 func parseAudit(path, method string) auditParsed {
-	m := auditAPIPathRe.FindStringSubmatch(path)
 	p := auditParsed{path: path, method: method}
-	p.scope, p.group, p.resource, p.clusterID, p.namespace = auditParsePathM(path, m)
-	p.verb = auditVerbM(method, m)
-	p.instance = auditInstanceM(m)
-	// 原版 /api/ 分支的三处特例与短路径（KuboardUrlAnalyzeUtil:78-107），
-	// 此前 Go 全部按通用口径解析 ⇒ 审计行的 verb/resource 与原版分叉。
-	if m != nil {
-		switch {
-		case m[1] == "mcp" && m[2] == "change-plans":
-			// mcp.kuboard.cn/change-plans 特例：resource 恒为 "plans"；
-			// POST 带 uid ⇒ update（通用口径是 create）
-			p.resource = "plans"
-			if p.verb == "create" && m[3] != "" {
-				p.verb = "update"
-			}
-		case m[2] == "cluster-cache":
-			// cluster-cache 特例（原分支提前 return）：分组改写为
-			// cluster.kuboard.cn、动词恒 list、**不提取 uid**（containsUid 未置）
-			p.group = "cluster.kuboard.cn"
-			p.verb = "list"
-			p.instance = nil
-		default:
-			// 通用分支：段数 >6（rest = uid/子资源 两段以上）⇒ resource = 资源/子资源
-			if segs := strings.Split(m[3], "/"); m[3] != "" && len(segs) >= 2 {
-				p.resource = m[2] + "/" + segs[1]
-			}
-		}
-	} else if strings.HasPrefix(path, "/api/") {
-		// 短 /api/ 路径（段数 <5）：原版在长度校验**之前**已置 scopeType=kuboard，
-		// 随后提前返回 ⇒ group/resource/verb 全为 null 但**仍落审计行**
-		//（AuditFilter 只在 scopeType==null 时跳过）。Go 此前正则不匹配 ⇒
-		// scope="" ⇒ 直接跳过 ⇒ 漏记这类行。
-		p.scope = "kuboard"
-		p.verb = "" // 原版 verb 未赋值（null），规则匹配按空串走
+	switch {
+	case strings.HasPrefix(path, "/api/"):
+		return parseAuditKuboard(p)
+	case strings.HasPrefix(path, "/k8s-api/"):
+		return parseAuditK8s(p)
 	}
 	return p
+}
+
+// parseAuditKuboard 复刻 /api/ 分支（KuboardUrlAnalyzeUtil.java:131-176）：
+// /api/{group}/v4/{resource}[/{uid}][/{sub}]，下标 2/4/5/6。
+func parseAuditKuboard(p auditParsed) auditParsed {
+	// 原版先把 scopeType 置 kuboard 再校验长度（:132-136）⇒ 段数 <5 的短路径
+	// group/resource/verb 全为 null，但**仍然落审计行**（isPassed 只认 scopeType）。
+	p.scope = "kuboard"
+	segs := auditSplitPath(p.path)
+	if len(segs) < 5 {
+		p.verb = "" // 原版 verb 未赋值（null），规则匹配按空串走
+		return p
+	}
+	group, resource := segs[2], segs[4]
+	if group == "mcp.kuboard.cn" && resource == "change-plans" {
+		// 特例（:140-165）：resource 恒 "plans"；且 POST 带 uid ⇒ update
+		//（通用口径会给 create），这是唯一 POST 不落 create 的分支。
+		containsUID := len(segs) >= 6 && segs[5] != ""
+		p.group, p.resource = "mcp.kuboard.cn", "plans"
+		if containsUID {
+			p.instance = strPtr(segs[5])
+		}
+		switch p.method {
+		case "POST":
+			if containsUID {
+				p.verb = "update"
+			} else {
+				p.verb = "create"
+			}
+		case "DELETE":
+			p.verb = "delete"
+		case "GET":
+			if containsUID {
+				p.verb = "get"
+			} else {
+				p.verb = "list"
+			}
+		case "PUT", "PATCH":
+			p.verb = "update"
+		default:
+			// 原版此处 KbAssert/throw（KuboardException 500）。复刻端只做审计，
+			// 不因审计解析失败把请求打 500 ⇒ 记原方法名（已在偏差清单记账）。
+			p.verb = p.method
+		}
+		return p
+	}
+	if resource == "cluster-cache" {
+		// 特例（:167-172）**提前 return**：group 改写、verb 恒 list、
+		// 不置 containsUid/uid（⇒ instance 为 null 而不是 ""）。
+		p.group, p.resource, p.verb = "cluster.kuboard.cn", "cluster-cache", "list"
+		return p
+	}
+	// 通用分支（:174-185）：containsUid = 段数 >5；resource 在段数 >6 时拼子资源。
+	containsUID := len(segs) > 5
+	p.group, p.resource = group, resource
+	if containsUID {
+		p.instance = strPtr(segs[5])
+	}
+	if len(segs) > 6 {
+		p.resource = resource + "/" + segs[6]
+	}
+	p.verb = auditVerbByMethod(p.method, containsUID)
+	return p
+}
+
+// parseAuditK8s 复刻 /k8s-api/ 分支（KuboardUrlAnalyzeUtil.java:186-215）。
+//
+//	/k8s-api/{cid}/api/v1/...            下标 2/3/4(v1)  5/6/7/8/9
+//	/k8s-api/{cid}/apis/{group}/v1/...   下标 2/3/4/6      7/8/9/10/11
+//
+// 与原版一致的几处「怪」语义（照抄）：
+//   - 段数不够（/api 分支 len==4/5、apis 分支 len==4/6）⇒ 提前 return，
+//     scopeType 未赋值 ⇒ **不审计**（原版还额外 5xx/500，见偏差清单）；
+//   - 第 3 段既不是 api 也不是 apis ⇒ scopeType 未赋值 ⇒ 不审计；
+//   - "watch" 段 ⇒ acceptable=false，scopeType 不赋值 ⇒ 不审计；
+//   - core 组集群级子资源（/api/v1/nodes/{n}/status）走 else 分支时
+//     containsUid 判的是「段数 ==7」⇒ 子资源请求的 verb 会退化成 list。
+func parseAuditK8s(p auditParsed) auditParsed {
+	segs := auditSplitPath(p.path)
+	if len(segs) < 4 {
+		// 原版此处 splitted[3] 越界 ⇒ 被 catch 成 KuboardException(500)。
+		// 复刻端不审计即可（/k8s-api/{cid} 这类路径本来也没有内容）。
+		return p
+	}
+	// 原版 cluster = splitted[2].split("\.")[0]：兼容 {cid}.{domain} 形式。
+	p.clusterID = strings.Split(segs[2], ".")[0]
+	switch segs[3] {
+	case "api":
+		return parseAuditK8sCore(p, segs)
+	case "apis":
+		return parseAuditK8sGroups(p, segs)
+	}
+	// 原版也是先 setCluster 再判 [3] ⇒ cluster 已填但 scopeType 未赋值；
+	// scope 为空串时调用方整条丢弃，这些残留字段不会落库。
+	return p
+}
+
+// parseAuditK8sCore 复刻 core 组（/k8s-api/{cid}/api/v1/...，:189-231）。
+func parseAuditK8sCore(p auditParsed, segs []string) auditParsed {
+	// group 恒 ""（core 组）。
+	if len(segs) == 4 || len(segs) == 5 {
+		// /k8s-api/{cid}/api 与 /k8s-api/{cid}/api/v1：原版置 verb=list 后
+		// 提前 return，scopeType 未赋值 ⇒ 不审计。
+		return p
+	}
+	switch segs[5] {
+	case "namespaces":
+		if len(segs) <= 7 {
+			// /api/v1/namespaces[/{ns}]：集群级资源，instance 取 ns 段
+			p.scope = "cluster"
+			p.resource = "namespaces"
+			if len(segs) == 7 {
+				p.instance = strPtr(segs[6])
+			}
+			p.verb = auditVerbByMethod(p.method, len(segs) == 7)
+			return p
+		}
+		// /api/v1/namespaces/{ns}/{res}[/{uid}][/{sub}]：命名空间级
+		p.scope = "namespace"
+		p.namespace = segs[6]
+		p.resource = segs[7]
+		if len(segs) >= 9 {
+			p.instance = strPtr(segs[8])
+		}
+		if len(segs) >= 10 {
+			p.resource = segs[7] + "/" + segs[9]
+		}
+		p.verb = auditVerbByMethod(p.method, len(segs) >= 9)
+		return p
+	case "watch":
+		// acceptable=false ⇒ 不审计（watch 是长连接，不计入审计）。
+		return p
+	}
+	// 集群级资源：/api/v1/{res}[/{uid}]（子资源不参与 containsUid 判定，照抄）
+	p.scope = "cluster"
+	p.resource = segs[5]
+	if len(segs) == 7 {
+		p.instance = strPtr(segs[6])
+	}
+	p.verb = auditVerbByMethod(p.method, len(segs) == 7)
+	return p
+}
+
+// parseAuditK8sGroups 复刻分组组（/k8s-api/{cid}/apis/{g}/{v}/...，:232-270）。
+func parseAuditK8sGroups(p auditParsed, segs []string) auditParsed {
+	if len(segs) == 4 || len(segs) == 6 {
+		// /apis 与 /apis/{g}/{v}：原版提前 return，scopeType 未赋值 ⇒ 不审计
+		return p
+	}
+	if len(segs) < 6 {
+		return p // 原版此处抛 BadGateway(502)；复刻端不审计
+	}
+	p.group = segs[4]
+	switch segs[6] {
+	case "namespaces":
+		// /apis/{g}/{v}/namespaces/{ns}/{res}[/{uid}][/{sub}]：命名空间级
+		p.scope = "namespace"
+		p.namespace = segs[7]
+		p.resource = segs[8]
+		if len(segs) >= 10 {
+			p.instance = strPtr(segs[9])
+		}
+		if len(segs) >= 11 {
+			p.resource = segs[8] + "/" + segs[10]
+		}
+		p.verb = auditVerbByMethod(p.method, len(segs) >= 10)
+		return p
+	case "watch":
+		return p
+	}
+	// 集群级资源：/apis/{g}/{v}/{res}[/{uid}]，containsUid = 段数 >7
+	p.scope = "cluster"
+	p.resource = segs[6]
+	if len(segs) > 7 {
+		p.instance = strPtr(segs[7])
+	}
+	p.verb = auditVerbByMethod(p.method, len(segs) > 7)
+	return p
+}
+
+// auditVerbByMethod 对齐 mapKuboardMethodToVerb（KuboardUrlAnalyzeUtil.java:32-40）：
+// GET 按 containsUid 分 get/list，POST=create、PUT/PATCH=update、DELETE=delete。
+//
+// ⚠️ 与上游的唯一偏差：上游对未知方法（HEAD/OPTIONS）抛 KuboardException(500)
+// ⇒ 请求直接失败、且**不落审计行**；复刻端只做审计，记原方法名。
+func auditVerbByMethod(method string, containsUID bool) string {
+	switch method {
+	case "GET":
+		if containsUID {
+			return "get"
+		}
+		return "list"
+	case "POST":
+		return "create"
+	case "PUT", "PATCH":
+		return "update"
+	case "DELETE":
+		return "delete"
+	}
+	return method
 }
 
 // auditIsPassed 对齐 isPassed 规则遍历：命中 block ⇒ 排除；命中非 block ⇒ 审计；
@@ -200,59 +394,6 @@ func auditResourceMatched(ruleGroup string, ruleResources []string, group, resou
 	return false
 }
 
-// auditParsePath 解析审计字段（scope/group/resource/clusterID/namespace）。
-//
-//	/api/{group}.kuboard.cn/v4/...        ⇒ kuboard 域
-//	/k8s-api/{cid}/api/v1/{res}/...       ⇒ cluster 域 core 组
-//	/k8s-api/{cid}/apis/{g}/{v}/{res}/... ⇒ cluster 域
-//	/k8s-proxy/{cid}/...                  ⇒ cluster 域
-func auditParsePathM(path string, m []string) (scope, group, resource, clusterID, namespace string) {
-	if m != nil {
-		return "kuboard", m[1] + ".kuboard.cn", m[2], "", ""
-	}
-	if after, ok := strings.CutPrefix(path, "/k8s-api/"); ok {
-		segs := strings.Split(after, "/")
-		if len(segs) >= 1 && segs[0] != "" {
-			cid := segs[0]
-			rest := segs[1:]
-			g, r := "", ""
-			if len(rest) >= 3 && rest[0] == "api" {
-				g, r = "", rest[2]
-			} else if len(rest) >= 4 && rest[0] == "apis" {
-				g, r = rest[1], rest[3]
-			}
-			return "cluster", g, r, cid, ""
-		}
-	}
-	if after, ok := strings.CutPrefix(path, "/k8s-proxy/"); ok {
-		segs := strings.Split(after, "/")
-		if len(segs) >= 1 && segs[0] != "" {
-			return "cluster", "", "", segs[0], ""
-		}
-	}
-	return "", "", "", "", ""
-}
-
-// auditVerb 对齐 KuboardUrlAnalyzeUtil.mapKuboardMethodToVerb：
-// GET+尾段 ⇒ get / GET ⇒ list；POST ⇒ create；PUT/PATCH ⇒ update；DELETE ⇒ delete。
-func auditVerbM(method string, m []string) string {
-	containsUID := m != nil && m[3] != ""
-	switch method {
-	case "GET":
-		if containsUID {
-			return "get"
-		}
-		return "list"
-	case "POST":
-		return "create"
-	case "PUT", "PATCH":
-		return "update"
-	case "DELETE":
-		return "delete"
-	}
-	return method
-}
-
 // auditWrite 收集字段并同步写库（失败仅记日志，对齐原版 catch Throwable）。
 func (s *Services) auditWrite(ctx context.Context, c *app.RequestContext, reqTime time.Time, p auditParsed) {
 	path, method := p.path, p.method
@@ -302,6 +443,13 @@ func (s *Services) auditWrite(ctx context.Context, c *app.RequestContext, reqTim
 	reqBody, respBody := s.auditBodies(c, path, scope, group, resource, verb)
 	if path == "/api/login.kuboard.cn/v4/login" {
 		s.auditLoginFill(entry, reqBody)
+	}
+	// cd 域（变更下发）用**请求体**覆盖作用域字段（对齐 AuditFilter:134-141）：
+	// /api/cd.kuboard.cn/v4/{update-image-tag,restart-workload} 的 URL 里没有
+	// 任何作用域信息，不覆盖则审计行的 cluster_id/namespace/instance 全空 ⇒
+	// revision-history 按 {cluster,namespace,resource,name} 查不到这些变更。
+	if scope == "kuboard" && group == "cd.kuboard.cn" {
+		auditCDFill(entry, reqBody)
 	}
 	entry.ReqBody = zlibCompress(reqBody)
 	entry.RespBody = zlibCompress(respBody)
@@ -442,8 +590,12 @@ func (s *Services) auditBodies(c *app.RequestContext, path, scope, group, resour
 			}
 		case path == "/api/config.kuboard.cn/v4/backup":
 			reqBody = []byte("<config-snapshot>")
-		case scope == "kuboard" && group != "" && group == "cluster.kuboard.cn" &&
-			(verb == "create" && (resource == "cluster" || resource == "ping-apiserver")):
+		// 对齐 AuditFilter:120-131：cluster.kuboard.cn 的 create 请求中，resource 为
+		// "cluster" 或 "cluster/ping-apiserver" 才脱敏 spec.importSecretInfo。
+		// ⚠️ 段数 >6 时原版把 resource 拼成 "cluster/{子段}"（KuboardUrlAnalyzeUtil:180-182）
+		// ⇒ 旧解析器产出的裸 "ping-apiserver" 永远不会命中，脱敏形同失效。
+		case scope == "kuboard" && group == "cluster.kuboard.cn" && verb == "create" &&
+			(resource == "cluster" || resource == "cluster/ping-apiserver"):
 			var obj map[string]any
 			if json.Unmarshal(reqBody, &obj) == nil {
 				if spec, ok := obj["spec"].(map[string]any); ok {
@@ -491,16 +643,6 @@ func (s *Services) auditBodies(c *app.RequestContext, path, scope, group, resour
 	return reqBody, respBody
 }
 
-// auditInstance 对齐 auditEntry.setInstance(apiResource.getUid())：URL 里的 uid 段。
-func auditInstanceM(m []string) *string {
-	if m != nil && m[3] != "" {
-		// 多级路径取第一级子段（与原版「uid 段」口径近似）
-		first, _, _ := strings.Cut(m[3], "/")
-		return strPtr(first)
-	}
-	return strPtr("")
-}
-
 // auditFullURL 对齐 getFullUrl：login-update-password 的 query 脱敏。
 func auditFullURL(c *app.RequestContext, path string) string {
 	if path == "/api/login.kuboard.cn/v4/login-update-password" {
@@ -521,6 +663,36 @@ func auditRemoteIP(c *app.RequestContext) string {
 		}
 	}
 	return c.ClientIP()
+}
+
+// auditCDFill 对齐 AuditFilter:134-141：cd 域名下用请求体覆盖作用域字段
+// （cluster / namespace / instance = kind + "/" + name）。
+//
+// ⚠️ 与上游的偏差：原版对缺字段直接 `.toString()` on null ⇒ NPE ⇒ 该请求
+// **不落审计行**（orig 库 202612 里能查到 cluster_id 为 NULL 的 update-image-tag
+// 行，说明另有一条内容体不合规的路径）；复刻端逐字段判空、缺哪个不覆盖哪个，
+// 宁可留一条字段不全的审计行，也不因审计解析失败丢事件。
+func auditCDFill(e *db.TableAuditEvent, reqBody []byte) {
+	var obj map[string]any
+	if json.Unmarshal(reqBody, &obj) != nil {
+		return
+	}
+	field := func(k string) string {
+		v, ok := obj[k]
+		if !ok || v == nil {
+			return ""
+		}
+		return fmt.Sprint(v)
+	}
+	if v := field("cluster"); v != "" {
+		e.ClusterID = strPtr(v)
+	}
+	if v := field("namespace"); v != "" {
+		e.Namespace = strPtr(v)
+	}
+	if kind, name := field("kind"), field("name"); kind != "" && name != "" {
+		e.Instance = strPtr(kind + "/" + name)
+	}
 }
 
 // auditExtractUID cluster/namespace scope 写方法 + cd 域：从响应提取 uid/instance。
@@ -547,12 +719,14 @@ func (s *Services) auditExtractUID(c *app.RequestContext, e *db.TableAuditEvent,
 	}
 	var meta map[string]any
 	if isCD {
+		// 对齐 AuditFilter:200-207：cd 域只从响应取 data.metadata.uid，
+		// **不动 instance**（instance 已由 auditCDFill 按请求体 kind/name 写好）。
 		if data, ok := obj["data"].(map[string]any); ok {
-			meta, _ = data["metadata"].(map[string]any)
-			if n, _ := meta["name"].(string); n != "" {
-				e.Instance = strPtr(n)
+			if m, ok2 := data["metadata"].(map[string]any); ok2 {
+				if uid, _ := m["uid"].(string); uid != "" {
+					e.UID = strPtr(uid)
+				}
 			}
-			return
 		}
 		return
 	}

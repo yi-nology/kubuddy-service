@@ -46,6 +46,11 @@ func _changeplancontrollergetplanMw() []app.HandlerFunc {
 	return nil
 }
 
+func _changeplancontrollertasksummaryMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
 func _planidMw() []app.HandlerFunc {
 	// your code...
 	return nil

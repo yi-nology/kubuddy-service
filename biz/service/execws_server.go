@@ -101,7 +101,7 @@ func (s *Services) handleExecWS(w http.ResponseWriter, r *http.Request) {
 	// 为什么必须放在连集群之前：JWT 只证明"是谁"，不证明"能做什么"；
 	// 放行即等于允许进入任意 Pod 执行命令（越权）。
 	clusterKey, _, _ := strings.Cut(clusterID, ".")
-	authority, err := authz.LoadAuthority(s.DB, claims.Subject)
+	authority, err := auth.GetAuthority(s.DB, claims.Source, claims.Subject)
 	if err != nil {
 		http.Error(w, "计算权限失败", http.StatusInternalServerError)
 		return

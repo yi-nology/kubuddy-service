@@ -103,11 +103,12 @@ struct KubuddyConfigSnapshotHelmRepo {
 struct KubuddyConfigSnapshotKeySecret {
   1: string id,
   2: string username,
-  3: string source,
-  4: string secret,
-  5: string description,
-  6: string status,
-  7: string expiryDate,
+  3: string email,
+  4: string source,
+  5: string secret,
+  6: string description,
+  7: string status,
+  8: string expiryDate,
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotLicense
@@ -183,8 +184,9 @@ struct KubuddyConfigSnapshotUser {
 struct KubuddyConfigSnapshotUserGroup {
   1: string source,
   2: string username,
-  3: string groupName,
-  4: string status,
+  3: string email,
+  4: string groupName,
+  5: string status,
 }
 
 // cn/kuboard/backup/BackupController.java :: BackupController.exportSnapshot

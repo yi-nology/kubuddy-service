@@ -35,9 +35,15 @@ func Register(r *server.Hertz) {
 					_cluster.PUT("/:uid", append(_clustercontrollerupdateclusterMw(), cluster.ClusterControllerUpdateCluster)...)
 					{
 						_uid := _cluster.Group("/:uid", _uidMw()...)
+						_uid.GET("/certificates", append(_clustercontrollergetclustercertificatesMw(), cluster.ClusterControllerGetClusterCertificates)...)
+						_uid.PUT("/config", append(_clustercontrollerupdateclusterconfigMw(), cluster.ClusterControllerUpdateClusterConfig)...)
 						_uid.POST("/ping-apiserver", append(_clustercontrollerpingapiserverMw(), cluster.ClusterControllerPingApiServer)...)
 						_uid.POST("/restart-full-sync", append(_clustercontrollerrestartfullsyncMw(), cluster.ClusterControllerRestartFullSync)...)
 						_uid.GET("/sync-task-logs", append(_clustercontrollerlistsynctasklogsMw(), cluster.ClusterControllerListSyncTaskLogs)...)
+						{
+							_certificates := _uid.Group("/certificates", _certificatesMw()...)
+							_certificates.POST("/refresh", append(_clustercontrollerrefreshclustercertificatesMw(), cluster.ClusterControllerRefreshClusterCertificates)...)
+						}
 					}
 				}
 				{
@@ -50,8 +56,11 @@ func Register(r *server.Hertz) {
 					_cluster_cache.GET("/cluster-namespace-tree", append(_clustercachecontrollergetclusternamespacetreeMw(), cluster.ClusterCacheControllerGetClusterNamespaceTree)...)
 					_cluster_cache.GET("/crd-printer-columns", append(_clustercachecontrollercrdprintercolumnsMw(), cluster.ClusterCacheControllerCrdPrinterColumns)...)
 					_cluster_cache.GET("/direct", append(_clustercachecontrollerlistk8sobjectdirectlyMw(), cluster.ClusterCacheControllerListK8sObjectDirectly)...)
+					_cluster_cache.POST("/export", append(_clustercacheexportcontrollerexportMw(), cluster.ClusterCacheExportControllerExport)...)
 					_cluster_cache.GET("/kind-to-resource-name", append(_clustercachecontrollermapkindtoresourcenameMw(), cluster.ClusterCacheControllerMapKindToResourceName)...)
+					_cluster_cache.GET("/label-keys", append(_clustercachecontrollerlabelkeysMw(), cluster.ClusterCacheControllerLabelKeys)...)
 					_cluster_cache.GET("/list-ingress-controllers", append(_ingresscontrollerregistrycontrollerlistingresscontrollersMw(), cluster.IngressControllerRegistryControllerListIngressControllers)...)
+					_cluster_cache.GET("/node-summary", append(_clustercachecontrollernodesummaryMw(), cluster.ClusterCacheControllerNodeSummary)...)
 					_cluster_cache.GET("/pod-count-on-nodes", append(_clustercachecontrollerpodcountonnodesMw(), cluster.ClusterCacheControllerPodCountOnNodes)...)
 					_cluster_cache.GET("/request-on-nodes", append(_clustercachecontrollerrequestonnodesMw(), cluster.ClusterCacheControllerRequestOnNodes)...)
 					_cluster_cache.GET("/resource-name-to-kind", append(_clustercachecontrollermapresourcenametokindMw(), cluster.ClusterCacheControllerMapResourceNameToKind)...)

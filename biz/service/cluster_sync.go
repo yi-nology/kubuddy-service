@@ -538,7 +538,7 @@ func (s *Services) saveSyncDataItemObj(item json.RawMessage, obj map[string]any,
 		K8sKind:                  kind,
 		K8sResourceName:          resource,
 		K8sNamespace:             mcpPtrIf(ns),
-		ClusterIDAndK8sNamespace: row.ID + "/" + ns,
+		ClusterIDAndK8sNamespace: mcpScopeColumn(row.ID, ns),
 		K8sName:                  name,
 		K8sResourceVersion:       mcpPtrIf(rv),
 		K8sObjectContent:         mcpPtrIf(content),
@@ -634,6 +634,18 @@ var runningIncremental = struct {
 	sync.Mutex
 	keys map[string]bool
 }{keys: map[string]bool{}}
+
+// runningIncrementalCount 返回在途增量同步循环数。
+//
+// 对齐原 IncrementalSyncWatchRegistry.size()（上游 DiagnosticsService.java:504
+// 用它填诊断快照的 watchesHeld）：上游数的是 K8s watch 长连接数；本仓用
+// 「周期性 list + resourceVersion 比对」代替 watch（见 incrementalSyncInterval）
+// ⇒ 同一语义下的计数口径就是在跑的增量同步循环数。
+func runningIncrementalCount() int {
+	runningIncremental.Lock()
+	defer runningIncremental.Unlock()
+	return len(runningIncremental.keys)
+}
 
 // scheduleTemporarySync 对齐原版 SyncTaskScheduler.scheduleTemporarySyncTask：
 // 写操作（POST/PUT/PATCH/DELETE）成功后**立即**补一次增量同步，
@@ -1116,6 +1128,44 @@ func mcpSyncTaskID(clusterID, apiVersion, resource string) string {
 // ⇒ **clusterId/uid**，不是 "sync-<uid>"（原版的集群详情/缓存列表都按这个 id 展示）。
 func mcpSyncDataID(clusterID, k8sUID string) string {
 	return clusterID + "/" + k8sUID
+}
+
+// mcpScopeColumn 生成 cluster_id_and_k8s_namespace（作用域索引列）的写入值。
+//
+// 对齐原版（真相源，两处写法相同）：
+//
+//	SyncTaskFullSyncResource.buildDataEntity:1050-1052
+//	SyncTaskIncrementalSyncResource:1012-1014
+//		dataEntity.setClusterIdAndK8sNamespace(task.getClusterId() + "/" + meta.getNamespace());
+//		if (meta.getNamespace() == null) {
+//			dataEntity.setClusterIdAndK8sNamespace(task.getClusterId());
+//		}
+//
+// ⇒ 命名空间为空 ⇒ 写**裸 clusterId**；命名空间非空 ⇒ 写 "clusterId/namespace"。
+//
+// 「空」的判定口径（nil 与空串同义）：
+//
+//	· 原版判的是 Java null：K8sMetadata.namespace 是普通 String 字段，metadata 里
+//	  没有 namespace 键时 Jackson 留 null，而 K8s **集群级资源**
+//	  （nodes/namespaces/persistentvolumes…）本来就不带该键 ⇒ null。
+//	· 复刻端 ns 是 meta["namespace"] 的类型断言结果（普通 string，非 *string）：
+//	  键不存在或为 JSON null 时都落成 "" ⇒ 与原版 null 同义；同一行的
+//	  K8sNamespace: mcpPtrIf(ns) 也是按 "" ⇒ NULL 落的（口径已对齐）。
+//	· 原版若真拿到**显式空串** namespace，会走第一个分支写成 "clusterId/"——
+//	  而 "clusterId/" 同样匹配不上原版自己的集群级 scope 查询（原版用裸 clusterId）
+//	  ⇒ 那行在原版也是取不到的；而 apiserver 实际不会下发 "namespace": ""
+//	  （集群级资源省略该键，命名空间级资源 namespace 必非空）⇒ 该分支不可达。
+//	  故复刻端把 "" 当作集群级（写裸 clusterId），与原版**实际可达**的行为一致。
+//
+// ⚠️ 该列是**查询侧的 IN 过滤键**：原版对集群级资源用
+// `in("d.cluster_id_and_k8s_namespace", queryScopes)`（ClusterCacheService.java:443、
+// ClusterCacheSearchService.java:339），而集群级 scope 的值就是**裸 clusterId**
+// ⇒ 写入口径若写成 "clusterId/"，与查询值永远匹配不上，集群级资源缓存查不到。
+func mcpScopeColumn(clusterID, ns string) string {
+	if ns == "" {
+		return clusterID
+	}
+	return clusterID + "/" + ns
 }
 
 // mcpMarshalOrdered 把对象序列化成 JSON，kind / apiVersion 放在最前（对齐原版 Jackson 序）。

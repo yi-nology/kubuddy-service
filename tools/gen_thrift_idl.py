@@ -718,7 +718,11 @@ def main() -> int:
     for r in routes:
         ctrl_routes[r["handler"]].append(r)
 
-    VERB = {"GET": "get", "POST": "post", "PUT": "put", "DELETE": "delete", "PATCH": "patch"}
+    # HEAD 也要映射：上游 @RequestMapping(method = {RequestMethod.HEAD}) 是
+    # 真实的 HEAD 探针（K8sFileDownloadController.probe / K8sFileUploadController.probe），
+    # 落到 Hertz 上必须是 api.head ⇒ 单独一条路由，而不是靠 GET 的自动 HEAD。
+    VERB = {"GET": "get", "POST": "post", "PUT": "put", "DELETE": "delete",
+            "PATCH": "patch", "HEAD": "head"}
 
     for ctrl in sorted(ctrl_routes):
         # ctrl 是**上游**控制器名 ⇒ 本地 service 名品牌化；上游拼写仍留在
@@ -739,11 +743,16 @@ def main() -> int:
             seen_names = set()
             raw_body = False
 
-            def add_field(name, jtype, ann, required=True, not_empty=False):
+            # fields 元组 = (字段名, 类型, 注解种类, required, not_empty, 线上名)
+            #
+            # ⚠️ 字段名（thrift 标识符）与**线上名**必须分开：header 名允许 '-'
+            #   （@RequestHeader(value="X-User-Role")），thrift 字段名不允许 ⇒
+            #   照抄会让 hz 解析报「parse error near Letter … "X"」。
+            def add_field(name, jtype, ann, required=True, not_empty=False, wire=None):
                 if name in seen_names:
                     return
                 seen_names.add(name)
-                fields.append((name, jtype, ann, required, not_empty))
+                fields.append((name, jtype, ann, required, not_empty, wire or name))
 
             # 合并段：整体作为一个 path 参数（其原始变量由它覆盖，不能再单独绑定）
             merged_vars = {v for vs in merged.values() for v in vs}
@@ -758,17 +767,18 @@ def main() -> int:
                 if base in INJECTED:
                     continue
                 ann = p["ann"]
+                wire = p.get("wire") or p["name"]
                 if ann == "PathVariable":
                     if p["name"] in merged_vars:
                         continue
-                    add_field(p["name"], t, "path", True)
+                    add_field(p["name"], t, "path", True, wire=wire)
                 elif ann == "RequestParam":
                     # 有 defaultValue 的参数**不会**因为缺失而报 400
                     # （Spring：@RequestParam(defaultValue="1") 缺省时用默认值）
                     has_default = p.get("default") is not None
                     add_field(p["name"], t, "query",
                               bool(p.get("required", True)) and not has_default,
-                              bool(p.get("not_empty")))
+                              bool(p.get("not_empty")), wire=wire)
                 elif ann == "RequestBody":
                     bcls = resolver.find(t, "")
                     if bcls is not None and bcls.kind == "class" and base not in ("Map", "List", "Set"):
@@ -787,7 +797,7 @@ def main() -> int:
                         raw_body = True
                         add_field("body", t, "json", False)
                 elif ann == "RequestHeader":
-                    add_field(p["name"], t, "header", bool(p.get("required", True)))
+                    add_field(p["name"], t, "header", bool(p.get("required", True)), wire=wire)
 
             # 路径变量即使没在参数表里显式声明（Spring 允许），也要绑定
             for v in sorted(path_vars):
@@ -798,16 +808,17 @@ def main() -> int:
             emit(domain, f"// {r['file']} :: {ctrl}.{method}")
             emit(domain, f"struct {req_name} {{")
             i = 1
-            for name, jtype, ann, _required, _not_empty in fields:
+            for name, jtype, ann, _required, _not_empty, wire in fields:
                 tt = map_type(jtype, resolver, "", ctx=ctx)
+                # 字段名 = name（thrift 标识符）；注解字面量 = wire（线上名）。
                 if ann == "path":
-                    tag = f'api.path = "{name}"'
+                    tag = f'api.path = "{wire}"'
                 elif ann == "query":
-                    tag = f'api.query = "{name}"'
+                    tag = f'api.query = "{wire}"'
                 elif ann == "json":
-                    tag = f'api.body = "{name}"'
+                    tag = f'api.body = "{wire}"'
                 else:
-                    tag = f'api.header = "{name}"'
+                    tag = f'api.header = "{wire}"'
                 emit(domain, f"  {i}: {tt} {name} ({tag});")
                 i += 1
             emit(domain, "}")
@@ -838,12 +849,12 @@ def main() -> int:
                 "regex_vars": regex_vars,
                 "raw_body": raw_body,
                 "fields": [{"name": n, "java_type": j, "binding": a, "required": rq,
-                            "not_empty": ne}
-                           for n, j, a, rq, ne in fields],
-                "required_query": [n for n, j, a, rq, _ne in fields
+                            "not_empty": ne, "wire": w}
+                           for n, j, a, rq, ne, w in fields],
+                "required_query": [w for n, j, a, rq, _ne, w in fields
                                    if a == "query" and rq],
                 # @NotEmpty 的 query 参数：存在但为空串 ⇒ 400（Spring 方法级校验）
-                "not_empty_query": [n for n, j, a, rq, ne in fields
+                "not_empty_query": [w for n, j, a, rq, ne, w in fields
                                     if a == "query" and ne],
                 "return_type": r["return_type"],
                 "file": r["file"],

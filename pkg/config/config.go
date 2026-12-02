@@ -62,6 +62,11 @@ type Config struct {
 	MCPEnabled bool
 	MCPPort    int
 
+	// MaxHTTPRequestHeaderSize 对应上游 application.yaml:90 的
+	// server.max-http-request-header-size（默认 32KB）——
+	// 上游 DiagnosticsService.parseMaxHttpRequestHeaderSize 用它算出诊断快照里的
+	// maxRequestHeaderBytes（DataSize.parse → 字节数）。
+	MaxHTTPRequestHeaderSize string
 	// Sync 对应原 application.yaml 的 kuboard.sync.* 段（不在 kb_system_config 里）。
 	// SyncDeletedDataTTLDays 即原 @Value("${kuboard.sync.deleted-data-ttl-days:30}")，
 	// 决定 kb_cluster_sync_data_deleted 的保留天数。
@@ -90,6 +95,8 @@ func Load(configFile string) (*Config, error) {
 		MCPPort:       9090,
 
 		SyncDeletedDataTTLDays: 30,
+
+		MaxHTTPRequestHeaderSize: "32KB",
 	}
 
 	if configFile != "" {
@@ -130,6 +137,9 @@ func (c *Config) loadFile(path string) error {
 			if n, err := strconv.Atoi(v); err == nil {
 				c.Port = n
 			}
+		}
+		if v, ok := pick(m, "max-http-request-header-size"); ok {
+			c.MaxHTTPRequestHeaderSize = v
 		}
 	}
 	if m := sec("kuboard"); len(m) > 0 {
@@ -191,6 +201,11 @@ func (c *Config) applyEnv() {
 	setInt(&c.RedisDB, "KUBOARD_CACHE_REDIS_DATABASE")
 	// Spring 松散绑定 kuboard.sync.deleted-data-ttl-days ⇒ KUBOARD_SYNC_DELETED_DATA_TTL_DAYS
 	setInt(&c.SyncDeletedDataTTLDays, "KUBOARD_SYNC_DELETED_DATA_TTL_DAYS")
+	// 上游 application.yaml:90 的 server.max-http-request-header-size
+	// （默认 32KB ⇒ 诊断快照里 maxRequestHeaderBytes = 32768）。
+	if v := os.Getenv("KUBOARD_MAX_HTTP_REQUEST_HEADER_SIZE"); v != "" {
+		c.MaxHTTPRequestHeaderSize = v
+	}
 }
 
 // normalize 把 JDBC 风格的 URL 归一化成各驱动认识的形态，并推断 SQLMode。

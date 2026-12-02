@@ -117,6 +117,8 @@ struct AuditEventController_listAuditEvent_req {
   18: i32 status (api.query = "status");
   19: string startTime (api.query = "startTime");
   20: string endTime (api.query = "endTime");
+  21: string sortBy (api.query = "sortBy");
+  22: string sortOrder (api.query = "sortOrder");
 }
 
 // cn/kuboard/audit/AuditEventController.java :: AuditEventController.listRevisionHistory

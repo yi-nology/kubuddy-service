@@ -19,12 +19,16 @@ import (
 	"gorm.io/gorm"
 
 	"github.com/yi-nology/kubuddy-service/model/systemconfig"
+	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/response"
 )
 
 func newExportTestDB(t *testing.T, models ...any) *gorm.DB {
 	t.Helper()
+	// 权限缓存是进程级的（键 = (source, userId)）⇒ 换库不换键 ⇒ 显式驱逐，
+	// 等价于生产里「RBAC 写完驱逐」（用例直写库，绕过服务层驱逐点）。
+	auth.EvictAllAuthority()
 	dsn := fmt.Sprintf("file:export_%d?mode=memory&cache=shared", time.Now().UnixNano())
 	d, err := sqlitedrv.Open(dsn)
 	if err != nil {

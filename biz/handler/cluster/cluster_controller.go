@@ -56,6 +56,28 @@ func ClusterControllerUpdateCluster(ctx context.Context, c *app.RequestContext) 
 	service.Invoke(ctx, c, "ClusterController.updateCluster", &req)
 }
 
+// ClusterControllerUpdateClusterConfig .
+// @router /api/cluster.kuboard.cn/v4/cluster/:uid/config [PUT]
+func ClusterControllerUpdateClusterConfig(ctx context.Context, c *app.RequestContext) {
+	var err error
+	var req cluster.ClusterControllerUpdateClusterConfigReq
+	err = service.BindLoose(c, &req)
+	if err != nil {
+		// query 参数类型转换失败 ⇒ 原版 MethodArgumentTypeMismatchException
+		// ⇒ 400 ProblemDetail detail=Failed to convert 'x' with value: 'y'
+		//（ISSUE-082 实测）
+		if qe, ok := problem.AsQueryConvertError(err); ok {
+			problem.BadRequest(c, qe.Detail)
+			return
+		}
+		// body 形态/类型不可绑定 ⇒ 原版 HttpMessageNotReadableException ⇒
+		// 400 ProblemDetail detail=Failed to read request（ISSUE-053 实测）
+		problem.BadRequest(c, "Failed to read request")
+		return
+	}
+	service.Invoke(ctx, c, "ClusterController.updateClusterConfig", &req)
+}
+
 // ClusterControllerListClusters .
 // @router /api/cluster.kuboard.cn/v4/cluster [GET]
 func ClusterControllerListClusters(ctx context.Context, c *app.RequestContext) {
@@ -206,4 +228,48 @@ func ClusterControllerListSyncTaskLogs(ctx context.Context, c *app.RequestContex
 	}
 
 	service.Invoke(ctx, c, "ClusterController.listSyncTaskLogs", &req)
+}
+
+// ClusterControllerGetClusterCertificates .
+// @router /api/cluster.kuboard.cn/v4/cluster/:uid/certificates [GET]
+func ClusterControllerGetClusterCertificates(ctx context.Context, c *app.RequestContext) {
+	var err error
+	var req cluster.ClusterControllerGetClusterCertificatesReq
+	err = service.BindLoose(c, &req)
+	if err != nil {
+		// query 参数类型转换失败 ⇒ 原版 MethodArgumentTypeMismatchException
+		// ⇒ 400 ProblemDetail detail=Failed to convert 'x' with value: 'y'
+		//（ISSUE-082 实测）
+		if qe, ok := problem.AsQueryConvertError(err); ok {
+			problem.BadRequest(c, qe.Detail)
+			return
+		}
+		// body 形态/类型不可绑定 ⇒ 原版 HttpMessageNotReadableException ⇒
+		// 400 ProblemDetail detail=Failed to read request（ISSUE-053 实测）
+		problem.BadRequest(c, "Failed to read request")
+		return
+	}
+	service.Invoke(ctx, c, "ClusterController.getClusterCertificates", &req)
+}
+
+// ClusterControllerRefreshClusterCertificates .
+// @router /api/cluster.kuboard.cn/v4/cluster/:uid/certificates/refresh [POST]
+func ClusterControllerRefreshClusterCertificates(ctx context.Context, c *app.RequestContext) {
+	var err error
+	var req cluster.ClusterControllerRefreshClusterCertificatesReq
+	err = service.BindLoose(c, &req)
+	if err != nil {
+		// query 参数类型转换失败 ⇒ 原版 MethodArgumentTypeMismatchException
+		// ⇒ 400 ProblemDetail detail=Failed to convert 'x' with value: 'y'
+		//（ISSUE-082 实测）
+		if qe, ok := problem.AsQueryConvertError(err); ok {
+			problem.BadRequest(c, qe.Detail)
+			return
+		}
+		// body 形态/类型不可绑定 ⇒ 原版 HttpMessageNotReadableException ⇒
+		// 400 ProblemDetail detail=Failed to read request（ISSUE-053 实测）
+		problem.BadRequest(c, "Failed to read request")
+		return
+	}
+	service.Invoke(ctx, c, "ClusterController.refreshClusterCertificates", &req)
 }

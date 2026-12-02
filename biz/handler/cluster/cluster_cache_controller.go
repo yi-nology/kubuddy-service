@@ -44,6 +44,28 @@ func ClusterCacheControllerListK8sObjectInCache(ctx context.Context, c *app.Requ
 	service.Invoke(ctx, c, "ClusterCacheController.listK8sObjectInCache", &req)
 }
 
+// ClusterCacheControllerLabelKeys .
+// @router /api/cluster.kuboard.cn/v4/cluster-cache/label-keys [GET]
+func ClusterCacheControllerLabelKeys(ctx context.Context, c *app.RequestContext) {
+	var err error
+	var req cluster.ClusterCacheControllerLabelKeysReq
+	err = service.BindLoose(c, &req)
+	if err != nil {
+		// query 参数类型转换失败 ⇒ 原版 MethodArgumentTypeMismatchException
+		// ⇒ 400 ProblemDetail detail=Failed to convert 'x' with value: 'y'
+		//（ISSUE-082 实测）
+		if qe, ok := problem.AsQueryConvertError(err); ok {
+			problem.BadRequest(c, qe.Detail)
+			return
+		}
+		// body 形态/类型不可绑定 ⇒ 原版 HttpMessageNotReadableException ⇒
+		// 400 ProblemDetail detail=Failed to read request（ISSUE-053 实测）
+		problem.BadRequest(c, "Failed to read request")
+		return
+	}
+	service.Invoke(ctx, c, "ClusterCacheController.labelKeys", &req)
+}
+
 // ClusterCacheControllerDeleteClusterCacheItems .
 // @router /api/cluster.kuboard.cn/v4/cluster-cache/cluster-cache [DELETE]
 func ClusterCacheControllerDeleteClusterCacheItems(ctx context.Context, c *app.RequestContext) {
@@ -524,4 +546,36 @@ func ClusterCacheControllerRequestOnNodes(ctx context.Context, c *app.RequestCon
 	}
 
 	service.Invoke(ctx, c, "ClusterCacheController.requestOnNodes", &req)
+}
+
+// ClusterCacheControllerNodeSummary .
+// @router /api/cluster.kuboard.cn/v4/cluster-cache/node-summary [GET]
+func ClusterCacheControllerNodeSummary(ctx context.Context, c *app.RequestContext) {
+	var err error
+	var req cluster.ClusterCacheControllerNodeSummaryReq
+	err = service.BindLoose(c, &req)
+	if err != nil {
+		// query 参数类型转换失败 ⇒ 原版 MethodArgumentTypeMismatchException
+		// ⇒ 400 ProblemDetail detail=Failed to convert 'x' with value: 'y'
+		//（ISSUE-082 实测）
+		if qe, ok := problem.AsQueryConvertError(err); ok {
+			problem.BadRequest(c, qe.Detail)
+			return
+		}
+		// body 形态/类型不可绑定 ⇒ 原版 HttpMessageNotReadableException ⇒
+		// 400 ProblemDetail detail=Failed to read request（ISSUE-053 实测）
+		problem.BadRequest(c, "Failed to read request")
+		return
+	}
+	for _, name := range []string{"clusterId"} {
+		// ISSUE-083：原版把「必填参数给空串」也判成 missing
+		//（?type= ⇒ Required parameter 'type' is not present.），
+		// 但 List<String> 参数的空串 ⇒ 空列表（不是 missing）。
+		if service.QueryParamMissing(c, "ClusterCacheController.nodeSummary", name) {
+			problem.MissingParameter(c, name)
+			return
+		}
+	}
+
+	service.Invoke(ctx, c, "ClusterCacheController.nodeSummary", &req)
 }

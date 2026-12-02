@@ -132,8 +132,10 @@ func (s *Services) proxyMetricsServer(c *app.RequestContext, clusterID, path, ve
 		response.OK(c, metricsServerError(clusterID, cli.Host+path, err, "metrics-server not installed or metrics.k8s.io not available"))
 		return
 	}
-	var raw any
-	if err := json.Unmarshal([]byte(body), &raw); err != nil {
+	// ⚠️ 必须保序解析：上游把响应体绑成 Map<String,Object>（LinkedHashMap）⇒
+	// 键序 = apiserver 原始顺序。json.Unmarshal 到 any 会退化成 map 并按字母序重排。
+	raw, err := decodeJSONPreserveOrder([]byte(body))
+	if err != nil {
 		writeKBError(c, newKBError(http.StatusBadGateway, err.Error()))
 		return
 	}
@@ -303,8 +305,14 @@ func (s *Services) prometheusQueryRange(ctx context.Context, c *app.RequestConte
 
 	series, err := s.queryPrometheusRange(loc, r.ClusterId, r.Query, r.Start, r.End, step)
 	if err != nil {
+		// 对齐 PrometheusController.queryRange 的两个 catch 分支：
+		// PrometheusUnreachableException ⇒ PROM_UNREACHABLE，其余 ⇒ PROM_QUERY_ERROR。
+		code := "PROM_QUERY_ERROR"
+		if _, unreachable := errors.AsType[*promUnreachableError](err); unreachable {
+			code = "PROM_UNREACHABLE"
+		}
 		out := orderedmap.New().
-			Put("errorCode", "PROM_QUERY_ERROR").
+			Put("errorCode", code).
 			Put("clusterId", r.ClusterId).
 			Put("message", err.Error())
 		response.OK(c, out)
@@ -324,7 +332,9 @@ func (s *Services) prometheusQueryRange(ctx context.Context, c *app.RequestConte
 type serviceLocation struct {
 	namespace string
 	name      string
-	port      string
+	// port 必须是 int：上游 ServiceLocation 的 port 是 int，
+	// location 接口序列化成 JSON 数字（实测原版 9090，不是 "9090"）。
+	port      int
 	proxyPath string
 }
 
@@ -428,7 +438,7 @@ func (s *Services) promDoResolveByHeuristic(clusterID string) (*serviceLocation,
 		for _, cand := range cands {
 			if s.promHasReadyEndpoints(cli, cand.namespace, cand.name) {
 				findings = append(findings, fmt.Sprintf(
-					"✓ 命中 %s/%s（端点就绪，port=%s）: %s", cand.namespace, cand.name, cand.port, probe.description))
+					"✓ 命中 %s/%s（端点就绪，port=%d）: %s", cand.namespace, cand.name, cand.port, probe.description))
 				return cand, findings
 			}
 			findings = append(findings, "△ 命中 "+cand.namespace+"/"+cand.name+" 但端点未就绪")
@@ -467,16 +477,16 @@ func (s *Services) promQueryServiceItems(cli *pkgcluster.Client, path string) ([
 		if it.Metadata.Name == "" {
 			continue
 		}
-		port := "9090"
+		port := 9090
 		if len(it.Spec.Ports) > 0 {
-			port = strconv.Itoa(it.Spec.Ports[0].Port)
+			port = it.Spec.Ports[0].Port
 		}
 		out = append(out, &serviceLocation{
 			namespace: it.Metadata.Namespace,
 			name:      it.Metadata.Name,
 			port:      port,
 			proxyPath: "/api/v1/namespaces/" + it.Metadata.Namespace +
-				"/services/" + it.Metadata.Name + ":" + port + "/proxy",
+				"/services/" + it.Metadata.Name + ":" + strconv.Itoa(port) + "/proxy",
 		})
 	}
 	return out, nil
@@ -505,50 +515,21 @@ func (s *Services) promHasReadyEndpoints(cli *pkgcluster.Client, namespace, name
 }
 
 // prometheusQueryRange 调 Prometheus 的 /api/v1/query_range 并归一化结果。
+//
+// 对齐上游 PrometheusHttpClient.executeQueryRange + PrometheusResponseNormalizer：
+// 参数逐个 URL 编码、错误按 upstream 分类、归一化不抛错（见 prometheus_normalize.go）。
 func (s *Services) queryPrometheusRange(loc *serviceLocation, clusterID, query, start, end, step string) ([]*orderedmap.Map, error) {
 	cli, err := s.clusterClient(clusterID)
 	if err != nil {
+		// 上游此处抛 KuboardException ⇒ 被 PrometheusController 的 catch(Exception)
+		// 归到 PROM_QUERY_ERROR（不是 500）。
 		return nil, err
 	}
-	path := loc.proxyPath + "/api/v1/query_range?query=" + query +
-		"&start=" + start + "&end=" + end + "&step=" + step
-	body, err := clusterGet(cli, path)
+	body, err := s.promExecuteQueryRange(cli, loc, query, start, end, step)
 	if err != nil {
 		return nil, err
 	}
-	var parsed struct {
-		Data struct {
-			Result []struct {
-				Metric map[string]string `json:"metric"`
-				Values [][]any           `json:"values"`
-			} `json:"result"`
-		} `json:"data"`
-	}
-	if err := json.Unmarshal([]byte(body), &parsed); err != nil {
-		return nil, err
-	}
-	out := make([]*orderedmap.Map, 0, len(parsed.Data.Result))
-	for _, series := range parsed.Data.Result {
-		points := make([]*orderedmap.Map, 0, len(series.Values))
-		for _, raw := range series.Values {
-			if len(raw) < 2 {
-				continue
-			}
-			ts, _ := raw[0].(float64)
-			value, _ := raw[1].(float64)
-			points = append(points, orderedmap.New().
-				Put("ts", int64(ts)*1000).
-				Put("value", value))
-		}
-		metric := orderedmap.New()
-		for k, v := range series.Metric {
-			metric.Put(k, v)
-		}
-		out = append(out, orderedmap.New().
-			Put("metric", metric).
-			Put("points", points))
-	}
-	return out, nil
+	return normalizePrometheusResponse([]byte(body)), nil
 }
 
 // ---------------------------------------------------------------------------

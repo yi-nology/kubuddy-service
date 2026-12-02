@@ -46,12 +46,22 @@ func _diagnosticscontrollerreportproxyprobeMw() []app.HandlerFunc {
 	return nil
 }
 
+func _diagnosticscontrollerreportrequestsizeprobeMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
 func _k8s_wsMw() []app.HandlerFunc {
 	// your code...
 	return nil
 }
 
 func _proxyprobecontrollerprobereachabilityMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _proxyprobecontrollerproberequestsizeMw() []app.HandlerFunc {
 	// your code...
 	return nil
 }

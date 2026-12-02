@@ -189,6 +189,15 @@ struct KubuddyUser {
   5: string kind,
 }
 
+// cn.kuboard.auth.model.KuboardUserAccessStateDetail
+struct KubuddyUserAccessStateDetail {
+  1: string expiredAt,
+  2: string passwordExpiredAt,
+  3: string lockUntil,
+  4: i32 failedAttempts,
+  5: i32 maxAttempts,
+}
+
 // cn.kuboard.auth.model.KuboardUserGroup
 struct KubuddyUserGroup {
   1: string id,
@@ -240,6 +249,8 @@ struct KubuddyUserStatus {
   10: string mfaBoundAt,
   11: i32 mfaRecoveryCodesRemaining,
   12: i32 mfaEmergencyCodesRemaining,
+  13: string accessState,
+  14: KubuddyUserAccessStateDetail accessStateDetail,
 }
 
 // KuboardPage<KuboardGroup> 具体化
@@ -321,6 +332,8 @@ struct GroupController_listGroup_req {
   7: string excludeRole (api.query = "excludeRole");
   8: string startTime (api.query = "startTime");
   9: string endTime (api.query = "endTime");
+  10: string sortBy (api.query = "sortBy");
+  11: string sortOrder (api.query = "sortOrder");
 }
 
 // cn/kuboard/auth/GroupController.java :: GroupController.getGroupByUid
@@ -369,6 +382,8 @@ struct GroupRoleController_listGroupRole_req {
   3: string groupUid (api.query = "groupUid");
   4: string roleUid (api.query = "roleUid");
   5: string groupStatus (api.query = "groupStatus");
+  6: string sortBy (api.query = "sortBy");
+  7: string sortOrder (api.query = "sortOrder");
 }
 
 // cn/kuboard/auth/GroupRoleController.java :: GroupRoleController.deleteGroupRoleByUid
@@ -382,9 +397,18 @@ service GroupRoleController {
   i32 GroupRoleControllerDeleteGroupRoleByUid(1: GroupRoleController_deleteGroupRoleByUid_req req) (api.delete = "/api/auth.kuboard.cn/v4/group-role");
 }
 
+// cn/kuboard/auth/oidc/OidcBackchannelLogoutController.java :: OidcBackchannelLogoutController.backchannelLogout
+struct OidcBackchannelLogoutController_backchannelLogout_req {
+  1: string logoutToken (api.query = "logout_token");
+}
+
+service OidcBackchannelLogoutController {
+  string OidcBackchannelLogoutControllerBackchannelLogout(1: OidcBackchannelLogoutController_backchannelLogout_req req) (api.post = "/api/anonymous.kuboard.cn/v4/oidc/backchannel-logout");
+}
+
 // cn/kuboard/auth/oidc/OidcLoginController.java :: OidcLoginController.loginStart
 struct OidcLoginController_loginStart_req {
-  1: string originParam (api.query = "originParam");
+  1: string originParam (api.query = "origin");
   2: bool requireMfa (api.query = "requireMfa");
 }
 
@@ -444,6 +468,8 @@ struct RoleController_listRole_req {
   6: string scopeType (api.query = "scopeType");
   7: string startTime (api.query = "startTime");
   8: string endTime (api.query = "endTime");
+  9: string sortBy (api.query = "sortBy");
+  10: string sortOrder (api.query = "sortOrder");
 }
 
 // cn/kuboard/auth/RoleController.java :: RoleController.getRoleByUid
@@ -507,6 +533,9 @@ struct UserController_listUser_req {
   7: string status (api.query = "status");
   8: string startTime (api.query = "startTime");
   9: string endTime (api.query = "endTime");
+  10: string accessState (api.query = "accessState");
+  11: string sortBy (api.query = "sortBy");
+  12: string sortOrder (api.query = "sortOrder");
 }
 
 // cn/kuboard/auth/UserController.java :: UserController.getUserByUid
@@ -575,6 +604,8 @@ struct UserGroupController_listUserGroup_req {
   7: string groupStatus (api.query = "groupStatus");
   8: string expiryStartDate (api.query = "expiryStartDate");
   9: string expiryEndDate (api.query = "expiryEndDate");
+  10: string sortBy (api.query = "sortBy");
+  11: string sortOrder (api.query = "sortOrder");
 }
 
 // cn/kuboard/auth/UserGroupController.java :: UserGroupController.updateUserGroup

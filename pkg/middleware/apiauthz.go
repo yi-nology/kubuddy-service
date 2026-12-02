@@ -74,7 +74,11 @@ func apiRBACGate(c *app.RequestContext, d *gorm.DB, path, method string, user *a
 		return false
 	}
 
-	authority, err := authz.LoadAuthority(d, user.ID)
+	// 权限内容取**缓存**（对齐上游 @Cacheable("KuboardUserAuthority")）：
+	// 上游授权判定读的是缓存里的规则，不是当前库的规则 ⇒ 不经 RBAC 写路径的
+	// 库变更（典型：cluster 删除直接删 kb_u_group_role 行）在缓存过期 / 被驱逐前
+	// 不生效 ⇒ 与上游一致（上游同样不驱逐这个缓存）。
+	authority, err := auth.GetAuthority(d, user.Source, user.ID)
 	if err != nil {
 		white500(c, path, false, false)
 		return false

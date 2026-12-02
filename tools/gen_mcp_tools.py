@@ -7,11 +7,17 @@
   * analysis/mcp-tools-schema.json —— 从**原版运行实例**的 `POST /mcp` tools/list 抓到的
                                   **inputSchema**（JSON Schema，字段名/类型/必填项/描述）
 
-⚠️ 关键协议行为：原版 tools/list **只暴露 24 个工具**；
-   9 个写工具（apply_k8s / patch_k8s / delete_k8s / delete_k8s_collection /
-   drain_node / evict_pod / scale_workload / rollback_workload / restart_workload）
-   **不直接暴露**，只能经 plan 审批流（create_plan → append_step_to_plan → …）调用
-   —— 对应原配置 ConfigMcp.requireApprovalForAgentWrites=true。
+⚠️ 关键协议行为：原版 tools/list **只暴露 24 个工具**（v4.3.3.0 实测）；
+   写工具**不直接暴露**，只能经 plan 审批流（create_plan → append_step_to_plan → …）
+   调用 —— 对应原配置 ConfigMcp.requireApprovalForAgentWrites=true
+   （ConfigMcp.java:49，默认 true）。
+
+   写工具集合 = 原版 cn.kuboard.mcp.tool.WriteToolRegistry.WRITE_TOOLS
+   （WriteToolRegistry.java:6-17，**10 个**）：v4.3.7.1 新增 exec_pod_change。
+
+⚠️ v4.3.7.1 新增的 8 个工具在旧版 tools/list 抓取里**没有** inputSchema
+   ⇒ 走**合成路径**：用 api-map.json 里从 @ToolParam 抽到的参数拼 JSON Schema
+   （口径与 Spring AI 一致：type/properties/required/additionalProperties=false）。
 
 用法：python3 tools/gen_mcp_tools.py <api-map.json> <schema.json> <out.go>
 """
@@ -19,11 +25,18 @@ import json
 import sys
 from pathlib import Path
 
-# 只能经 plan 审批流调用的写工具（原版不暴露给 agent）
+# 只能经 plan 审批流调用的写工具（原版不暴露给 agent）。
+#
+# 对齐原版 cn.kuboard.mcp.tool.WriteToolRegistry.WRITE_TOOLS
+# （WriteToolRegistry.java:6-17，**10 个**）：
+#   v4.3.7.1 把 exec_pod_change 也纳入了写工具集合
+#   （上游 PodExecTools.exec_pod_change 的 @Tool description 明写
+#    「agent 不能直接调用，必须先 create_plan → append_step_to_plan → finalize_plan」）。
+# 审批门开时原版隐藏**全部**写工具（KuboardScopedToolCallbackProvider:205-209）。
 PLAN_ONLY = {
     "apply_k8s", "patch_k8s", "delete_k8s", "delete_k8s_collection",
     "drain_node", "evict_pod", "scale_workload", "rollback_workload",
-    "restart_workload",
+    "restart_workload", "exec_pod_change",
 }
 
 
@@ -39,6 +52,65 @@ def clean_enum(v):
 
 def go_str(s):
     return json.dumps(s, ensure_ascii=False)
+
+
+def synthesize_input_schema(params):
+    """用抽取到的 @ToolParam 合成 JSON Schema（Spring AI 的渲染口径）。
+
+    口径依据（analysis/mcp-tools-schema.json 实测）：
+      · 顶层恒为 {"type":"object","properties":{…},"required":[…],
+        "additionalProperties":false}；
+      · 每个属性是 {"type":<t>,"description":<@ToolParam description>}；
+      · 数组额外带 "items":{"type":<元素类型>}；
+      · required 只含 @ToolParam(required != false) 的参数（ToolParam.required()
+        缺省是 **true**）。
+
+    自校验：同一套规则对 24 个旧工具算出来的结果与旧版 tools/list 抓取
+    **21/24 逐字节相同**（另 3 个是上游 v4.3.7.1 真的改了签名：
+    list_k8s / create_plan / apply_plan 多了参数）。
+    """
+    props = {}
+    required = []
+    for p in params or []:
+        name = p.get("name") or ""
+        if not name:
+            continue
+        node = {"type": p.get("schema_type") or "object"}
+        # format：上游 Spring AI + victools 的输出口径（Integer 不带，Double 带 double）。
+        # 证据：原版运行实例 tools/list 抓到的 diagnose_workload.metricBaselines
+        #      items = {"type":"number","format":"double"}。
+        fmt = p.get("format")
+        if fmt:
+            node["format"] = fmt
+        if node["type"] == "array":
+            node["items"] = {"type": p.get("items_type") or "object"}
+            items_fmt = p.get("items_format")
+            if items_fmt:
+                node["items"]["format"] = items_fmt
+        if p.get("description"):
+            node["description"] = p["description"]
+        props[name] = node
+        if p.get("required", True):
+            required.append(name)
+    return {
+        "type": "object",
+        "properties": props,
+        "required": required,
+        "additionalProperties": False,
+    }
+
+
+def meta_bool(meta, key):
+    """解析注解里的布尔字面量。
+
+    ⚠️ 不能用 bool(meta.get(key))：注解值抽出来是**字符串** "false"，
+    而 Python 的 bool("false") 是 True ⇒ 显式声明 dryRunSupported = false 的工具
+    （5 个 plan 工具、exec_pod）会被生成成 true。必须显式比字面量。
+    """
+    v = meta.get(key)
+    if v is None:
+        return False
+    return str(v).strip().strip('"').lower() == "true"
 
 
 def tool_verb(meta):
@@ -93,7 +165,8 @@ def main() -> int:
         "// Tool 是一个 MCP 工具的声明。",
         "//",
         "// ⚠️ JSON 字段名必须与原版 tools/list 逐字一致（name / description / inputSchema）；",
-        "//    Meta / PlanOnly 是复刻侧内部信息，**不**出现在 tools/list 里。",
+        "//",
+        "//\tMeta / PlanOnly 是复刻侧内部信息，**不**出现在 tools/list 里。",
         "type Tool struct {",
         "\t// Name 工具名（= 原版 Java 方法名）。",
         "\tName string `json:\"name\"`",
@@ -123,24 +196,37 @@ def main() -> int:
     if missing:
         raise SystemExit(f"api-map.json 缺少工具元信息：{missing}")
 
+    # v4.3.7.1 新增的工具不在旧版 tools/list 抓取里 ⇒ 没有现成 inputSchema。
+    # 它们按 api-map.json 的**声明顺序**（= Java 源码扫描顺序）追加在旧清单之后：
+    # 旧 24 个工具的相对顺序必须与原版 tools/list 逐字一致，不能打乱。
+    synthesized = [
+        t for t in declared
+        if t.get("name") not in schemas and t.get("name") not in PLAN_ONLY
+    ]
+    ordered_exposed = ordered_exposed + synthesized
+
     for t in ordered_exposed:
         name = t.get("name") or ""
         sch = schemas.get(name)
-        if sch is None:
-            raise SystemExit(f"缺少 {name} 的 inputSchema（先从原版 tools/list 抓取）")
         meta = t.get("meta") or {}
+        if sch is not None:
+            input_schema = sch["inputSchema"]
+            description = sch.get("description") or ""
+        else:
+            input_schema = synthesize_input_schema(t.get("params") or [])
+            description = t.get("description") or ""
         lines.append("\t{")
         lines.append(f"\t\tName:        {go_str(name)},")
-        lines.append(f"\t\tDescription: {go_str(sch.get('description') or t.get('description') or '')},")
-        lines.append(f"\t\tInputSchema: json.RawMessage({go_str(json.dumps(sch['inputSchema'], ensure_ascii=False))}),")
+        lines.append(f"\t\tDescription: {go_str(description)},")
+        lines.append(f"\t\tInputSchema: json.RawMessage({go_str(json.dumps(input_schema, ensure_ascii=False))}),")
         lines.append("\t\tMeta: ToolMeta{")
         lines.append(f"\t\t\tScopeType:       {go_str(clean_enum(meta.get('scopeType')))},")
         lines.append(f"\t\t\tAPIGroup:        {go_str(clean_enum(meta.get('apiGroup')))},")
         lines.append(f"\t\t\tResource:        {go_str(clean_enum(meta.get('resource')))},")
         lines.append(f"\t\t\tVerb:            {go_str(tool_verb(meta))},")
         lines.append(f"\t\t\tDangerLevel:     {go_str(clean_enum(meta.get('dangerLevel')))},")
-        lines.append(f"\t\t\tDryRunSupported: {str(bool(meta.get('dryRunSupported'))).lower()},")
-        lines.append(f"\t\t\tKubuddySkipRbac: {str(bool(meta.get('kuboardSkipRbac'))).lower()},")
+        lines.append(f"\t\t\tDryRunSupported: {str(meta_bool(meta, 'dryRunSupported')).lower()},")
+        lines.append(f"\t\t\tKubuddySkipRbac: {str(meta_bool(meta, 'kuboardSkipRbac')).lower()},")
         lines.append("\t\t},")
         lines.append("\t},")
     lines.append("}")
@@ -154,22 +240,24 @@ def main() -> int:
             continue
         sch = schemas.get(name)
         meta = t.get("meta") or {}
+        if sch is not None:
+            input_schema = sch["inputSchema"]
+            desc = sch.get("description") or ""
+        else:
+            input_schema = synthesize_input_schema(t.get("params") or [])
+            desc = t.get("description") or ""
         lines.append("\t{")
         lines.append(f"\t\tName:        {go_str(name)},")
-        desc = (sch or {}).get("description") or t.get("description") or ""
         lines.append(f"\t\tDescription: {go_str(desc)},")
-        if sch is not None:
-            lines.append(f"\t\tInputSchema: json.RawMessage({go_str(json.dumps(sch['inputSchema'], ensure_ascii=False))}),")
-        else:
-            lines.append("\t\tInputSchema: json.RawMessage(`{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false}`),")
+        lines.append(f"\t\tInputSchema: json.RawMessage({go_str(json.dumps(input_schema, ensure_ascii=False))}),")
         lines.append("\t\tMeta: ToolMeta{")
         lines.append(f"\t\t\tScopeType:       {go_str(clean_enum(meta.get('scopeType')))},")
         lines.append(f"\t\t\tAPIGroup:        {go_str(clean_enum(meta.get('apiGroup')))},")
         lines.append(f"\t\t\tResource:        {go_str(clean_enum(meta.get('resource')))},")
         lines.append(f"\t\t\tVerb:            {go_str(tool_verb(meta))},")
         lines.append(f"\t\t\tDangerLevel:     {go_str(clean_enum(meta.get('dangerLevel')))},")
-        lines.append(f"\t\t\tDryRunSupported: {str(bool(meta.get('dryRunSupported'))).lower()},")
-        lines.append(f"\t\t\tKubuddySkipRbac: {str(bool(meta.get('kuboardSkipRbac'))).lower()},")
+        lines.append(f"\t\t\tDryRunSupported: {str(meta_bool(meta, 'dryRunSupported')).lower()},")
+        lines.append(f"\t\t\tKubuddySkipRbac: {str(meta_bool(meta, 'kuboardSkipRbac')).lower()},")
         lines.append("\t\t},")
         lines.append("\t\tPlanOnly: true,")
         lines.append("\t},")

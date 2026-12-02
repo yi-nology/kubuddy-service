@@ -275,7 +275,7 @@ service HelmController {
 
 // cn/kuboard/helm/market/controller/HelmMarketController.java :: HelmMarketController.listRepos
 struct HelmMarketController_listRepos_req {
-  1: string userRole (api.header = "userRole");
+  1: string userRole (api.header = "X-User-Role");
 }
 
 // cn/kuboard/helm/market/controller/HelmMarketController.java :: HelmMarketController.createRepo

@@ -446,7 +446,7 @@ func (s *Services) cdCheckAuthority(ctx context.Context, clusterID, namespace, k
 	if u == nil {
 		return false
 	}
-	authority, err := authz.LoadAuthority(s.DB, u.ID)
+	authority, err := auth.GetAuthority(s.DB, u.Source, u.ID)
 	if err != nil {
 		return false
 	}

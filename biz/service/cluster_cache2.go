@@ -1508,10 +1508,30 @@ func (s *Services) requestOnNodes(ctx context.Context, c *app.RequestContext, re
 // ---------------------------------------------------------------------------
 
 // clusterClient 构造集群 apiserver 客户端；集群不存在时返回 404 业务错误。
+//
+// ⚠️ 建客户端前必须解析 cache_k8s_version（坏值 ⇒ 500）。
+//
+// 上游 ClusterBuilderCacheSupport.populateKuboardCluster:113 在**装配客户端时**
+// 无条件解析该列：
+//
+//	if (entity.getCacheK8sVersion() != null) {
+//	   KuboardClusterCacheK8sVersion version =
+//	       KbObjectMapper.readObject(entity.getCacheK8sVersion(), ...);   // 不吞异常
+//
+// KbObjectMapper.readObject:29-37 的异常统一包成 KuboardException(500)，而
+// buildClusterRestClient（ClusterClientFactory.java:30-31）的第一步就是
+// getClusterHttpClientBuilder ⇒ populateKuboardCluster。因此凡是走
+// buildClusterRestClient 的端点，列值是坏 JSON 时一律 500，而不是继续访问 apiserver。
+//
+// 本函数只覆盖 buildClusterRestClient 这一等价面（全部调用点都是「建 apiserver
+// 客户端」）；health/sync/logstream 等路径在上游各有不同的错误语义，不在此处收口。
 func (s *Services) clusterClient(clusterID string) (*pkgcluster.Client, error) {
 	var row db.TableCluster
 	if err := s.DB.Where("id = ?", clusterID).First(&row).Error; err != nil {
 		return nil, newKBError(http.StatusNotFound, clusterNotFoundMessage(clusterID))
+	}
+	if _, err := clusterK8sVersionPayload(row.CacheK8sVersion); err != nil {
+		return nil, newKBError(http.StatusInternalServerError, err.Error())
 	}
 	cli, err := pkgcluster.BuildClient(&row)
 	if err != nil {

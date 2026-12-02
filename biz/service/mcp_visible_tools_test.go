@@ -45,10 +45,16 @@ func TestMcpVisibleTools(t *testing.T) {
 	gateOn := &sysconf.ConfigMcp{RequireApprovalForAgentWrites: true}
 	gateOff := &sysconf.ConfigMcp{RequireApprovalForAgentWrites: false}
 
-	t.Run("管理员-审批门开-24个工具", func(t *testing.T) {
+	// v4.3.7.1 口径：工具总数 41（原版 33）。
+	//   上游 WriteToolRegistry.java:6-17 ⇒ 写工具 10 个（新增 exec_pod_change）
+	//   上游 PlanToolRegistry.java:6-17  ⇒ plan 工具 10 个
+	//   上游 PlanToolset.java:107/147/225/328/377/463/647/1016/1061/1344
+	//     ⇒ 10 个 plan 工具全部 kuboardSkipRbac=true（原版 :182 短路）
+	// 门开 ⇒ 藏 10 个写工具 ⇒ 41 - 10 = 31。
+	t.Run("管理员-审批门开-31个工具", func(t *testing.T) {
 		got := mcpVisibleNames(t, gateOn, mcpTestAdmin())
-		if len(got) != 24 {
-			t.Errorf("工具数 = %d, 期望 24（原版 tools/list 实测）", len(got))
+		if len(got) != 31 {
+			t.Errorf("工具数 = %d, 期望 31（41 - 10 个写工具）", len(got))
 		}
 		if !got["list_clusters"] || !got["create_plan"] {
 			t.Error("管理员应看到读工具与 plan 工具")
@@ -60,9 +66,9 @@ func TestMcpVisibleTools(t *testing.T) {
 
 	t.Run("零权限用户-审批门开-只剩skipRbac的plan工具", func(t *testing.T) {
 		got := mcpVisibleNames(t, gateOn, mcpTestAuthority())
-		// KubuddySkipRbac=true 的 5 个 plan 工具跳过 RBAC（原版 :182 短路）
-		if len(got) != 5 {
-			t.Errorf("工具数 = %d, 期望 5（仅 plan 工具），实际集合=%v", len(got), got)
+		// kuboardSkipRbac=true 的 10 个 plan 工具跳过 RBAC（原版 :182 短路）
+		if len(got) != 10 {
+			t.Errorf("工具数 = %d, 期望 10（仅 plan 工具），实际集合=%v", len(got), got)
 		}
 		if !got["create_plan"] || !got["finalize_plan"] {
 			t.Error("plan 工具（kuboardSkipRbac）对零权限用户也应可见")
@@ -77,8 +83,9 @@ func TestMcpVisibleTools(t *testing.T) {
 
 	t.Run("管理员-审批门关-写工具放出plan工具藏起", func(t *testing.T) {
 		got := mcpVisibleNames(t, gateOff, mcpTestAdmin())
-		if len(got) != 28 {
-			t.Errorf("工具数 = %d, 期望 28（33 - 5 个 plan 工具）", len(got))
+		// 门关 ⇒ 藏 10 个 plan 工具 ⇒ 41 - 10 = 31（PlanToolRegistry.java:6-17）。
+		if len(got) != 31 {
+			t.Errorf("工具数 = %d, 期望 31（41 - 10 个 plan 工具）", len(got))
 		}
 		if !got["apply_k8s"] || !got["delete_k8s"] || !got["drain_node"] {
 			t.Error("审批门关 ⇒ 写工具应放进 tools/list（原版 :213-217 反向）")

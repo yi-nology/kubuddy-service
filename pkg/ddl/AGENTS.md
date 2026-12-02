@@ -42,6 +42,26 @@
 
 ---
 
+## 特殊迁移：kb_u_role.rules → role_rules（ISSUE-118）
+
+上游 v4.3.7.1 把 `kb_u_role.rules` 改名 `role_rules`（issue eip-work/kuboard-press#691 ——
+`RULES` 是移动云 / 腾讯云 TXSQL 等 MySQL 兼容内核的**保留字**，未加引号的列名让
+`CREATE TABLE` 必然 ER 1064 ⇒ **整站起不来**，不是某个功能失效）。
+
+- **建表基线**：`{mysql,postgre}/install/1-create-tables.sql` 的 `kb_u_role` 直接建出
+  `role_rules`；`{mysql,postgre}/install/2-init-data.sql` 的种子写 `role_rules`。
+- **存量库改名**：上游把改名语句放在 `install/1-create-tables.sql` 末尾，靠
+  `DdlService.isIdempotentSkip` 的「改名语句目标列不存在」窄口径白名单跳过
+  ER 1054（PG 42703）。
+- **复刻端为什么不用那段 SQL**：本仓 DDL 执行器是 `oekit/gormx/migrate`，其幂等
+  白名单只有 1050/1060/1061/1062/1091（MySQL）与 42P07/42P01/42701/42710/23505（PG），
+  **不含 1054/42703** ⇒ 同一段 SQL 在本仓会把启动直接打断（DDL 出错即 fail-closed）。
+- **复刻端做法**：`pkg/ddl/role_rules.go` 的 `migrateRoleRulesColumn` —— 在脚本执行
+  **之前**查 `information_schema` 判老列是否还在，在则改名（MySQL `CHANGE COLUMN` /
+  PG `RENAME COLUMN`，数据保留），不在则跳过（全新库由建表语句直接建出新列名）。
+  语义与上游等价：改名早于种子写入、幂等、数据保留；并发首启时另一副本已改名
+  ⇒ 复查目标列已就位即视为成功。
+
 ## 已有版本目录（不可变历史区）
 
 以下目录是历史发布版本对应的迁移脚本，**禁止新增或修改其内部文件**：

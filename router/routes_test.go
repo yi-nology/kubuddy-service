@@ -53,6 +53,17 @@ func TestRouteTableGolden(t *testing.T) {
 		}
 		t.Fatalf("读 golden 失败: %v（UPDATE_GOLDEN=1 可重新生成）", err)
 	}
+	// ⚠️ UPDATE_GOLDEN 必须在**内容不一致**时也能刷新。
+	// 历史实现只在「读文件失败」分支里认这个开关 ⇒ 注释里写的
+	// 「UPDATE_GOLDEN=1 可重新生成」在 golden 已存在时是**假的**
+	// （只能先手动删文件才能重建）⇒ 路由面变更后极易踩空。
+	if got != string(want) && os.Getenv("UPDATE_GOLDEN") == "1" {
+		if werr := os.WriteFile(goldenPath, []byte(got), 0o644); werr != nil {
+			t.Fatalf("写 golden 失败: %v", werr)
+		}
+		t.Logf("已更新 golden（%d 行）", strings.Count(got, "\n"))
+		return
+	}
 	if got != string(want) {
 		gotSet := strings.Split(got, "\n")
 		wantSet := strings.Split(string(want), "\n")

@@ -65,6 +65,8 @@ struct LicenseController_listLicenses_req {
   1: i32 pageNum (api.query = "pageNum");
   2: i32 pageSize (api.query = "pageSize");
   3: list<string> statuses (api.query = "statuses");
+  4: string sortBy (api.query = "sortBy");
+  5: string sortOrder (api.query = "sortOrder");
 }
 
 // cn/kuboard/license/LicenseController.java :: LicenseController.getLicenseById

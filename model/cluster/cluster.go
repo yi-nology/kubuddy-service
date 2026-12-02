@@ -84,11 +84,161 @@ func (p *ListIngressControllersResponse) String() string {
 	return fmt.Sprintf("ListIngressControllersResponse(%+v)", *p)
 }
 
+// cn.kuboard.cluster.cache.export.KuboardExportRequest
+type KubuddyExportRequest struct {
+	ApiGroup   string    `thrift:"apiGroup,1" form:"apiGroup" json:"apiGroup" query:"apiGroup"`
+	Resource   string    `thrift:"resource,2" form:"resource" json:"resource" query:"resource"`
+	Namespaced bool      `thrift:"namespaced,3" form:"namespaced" json:"namespaced" query:"namespaced"`
+	ClusterId  string    `thrift:"clusterId,4" form:"clusterId" json:"clusterId" query:"clusterId"`
+	Limit      int32     `thrift:"limit,5" form:"limit" json:"limit" query:"limit"`
+	Scopes     []string  `thrift:"scopes,6,default,list<string>" form:"scopes" json:"scopes" query:"scopes"`
+	Filters    *Filters  `thrift:"filters,7" form:"filters" json:"filters" query:"filters"`
+	Columns    []*Column `thrift:"columns,8,default,list<Column>" form:"columns" json:"columns" query:"columns"`
+}
+
+func NewKubuddyExportRequest() *KubuddyExportRequest {
+	return &KubuddyExportRequest{}
+}
+
+func (p *KubuddyExportRequest) InitDefault() {
+}
+
+func (p *KubuddyExportRequest) GetApiGroup() (v string) {
+	return p.ApiGroup
+}
+
+func (p *KubuddyExportRequest) GetResource() (v string) {
+	return p.Resource
+}
+
+func (p *KubuddyExportRequest) GetNamespaced() (v bool) {
+	return p.Namespaced
+}
+
+func (p *KubuddyExportRequest) GetClusterId() (v string) {
+	return p.ClusterId
+}
+
+func (p *KubuddyExportRequest) GetLimit() (v int32) {
+	return p.Limit
+}
+
+func (p *KubuddyExportRequest) GetScopes() (v []string) {
+	return p.Scopes
+}
+
+var KubuddyExportRequest_Filters_DEFAULT *Filters
+
+func (p *KubuddyExportRequest) GetFilters() (v *Filters) {
+	if !p.IsSetFilters() {
+		return KubuddyExportRequest_Filters_DEFAULT
+	}
+	return p.Filters
+}
+
+func (p *KubuddyExportRequest) GetColumns() (v []*Column) {
+	return p.Columns
+}
+
+func (p *KubuddyExportRequest) IsSetFilters() bool {
+	return p.Filters != nil
+}
+
+func (p *KubuddyExportRequest) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("KubuddyExportRequest(%+v)", *p)
+}
+
+// cn.kuboard.cluster.cache.export.KuboardExportRequest.Column
+type Column struct {
+	Key    string `thrift:"key,1" form:"key" json:"key" query:"key"`
+	Header string `thrift:"header,2" form:"header" json:"header" query:"header"`
+}
+
+func NewColumn() *Column {
+	return &Column{}
+}
+
+func (p *Column) InitDefault() {
+}
+
+func (p *Column) GetKey() (v string) {
+	return p.Key
+}
+
+func (p *Column) GetHeader() (v string) {
+	return p.Header
+}
+
+func (p *Column) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("Column(%+v)", *p)
+}
+
+// cn.kuboard.cluster.cache.export.KuboardExportRequest.Filters
+type Filters struct {
+	Name            string `thrift:"name,1" form:"name" json:"name" query:"name"`
+	LabelSelector   string `thrift:"labelSelector,2" form:"labelSelector" json:"labelSelector" query:"labelSelector"`
+	TaintSelector   string `thrift:"taintSelector,3" form:"taintSelector" json:"taintSelector" query:"taintSelector"`
+	NodeStatus      string `thrift:"nodeStatus,4" form:"nodeStatus" json:"nodeStatus" query:"nodeStatus"`
+	CreateTimeStart string `thrift:"createTimeStart,5" form:"createTimeStart" json:"createTimeStart" query:"createTimeStart"`
+	CreateTimeEnd   string `thrift:"createTimeEnd,6" form:"createTimeEnd" json:"createTimeEnd" query:"createTimeEnd"`
+	OrderBy         string `thrift:"orderBy,7" form:"orderBy" json:"orderBy" query:"orderBy"`
+}
+
+func NewFilters() *Filters {
+	return &Filters{}
+}
+
+func (p *Filters) InitDefault() {
+}
+
+func (p *Filters) GetName() (v string) {
+	return p.Name
+}
+
+func (p *Filters) GetLabelSelector() (v string) {
+	return p.LabelSelector
+}
+
+func (p *Filters) GetTaintSelector() (v string) {
+	return p.TaintSelector
+}
+
+func (p *Filters) GetNodeStatus() (v string) {
+	return p.NodeStatus
+}
+
+func (p *Filters) GetCreateTimeStart() (v string) {
+	return p.CreateTimeStart
+}
+
+func (p *Filters) GetCreateTimeEnd() (v string) {
+	return p.CreateTimeEnd
+}
+
+func (p *Filters) GetOrderBy() (v string) {
+	return p.OrderBy
+}
+
+func (p *Filters) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("Filters(%+v)", *p)
+}
+
 // cn.kuboard.cluster.cache.model.CacheStatus
 type CacheStatus struct {
 	Items                    []*CacheStatusItem `thrift:"items,1,default,list<CacheStatusItem>" form:"items" json:"items" query:"items"`
 	Type                     string             `thrift:"type,2" form:"type" json:"type" query:"type"`
 	PollingIntervalInMinutes int32              `thrift:"pollingIntervalInMinutes,3" form:"pollingIntervalInMinutes" json:"pollingIntervalInMinutes" query:"pollingIntervalInMinutes"`
+	CachedRowsUpdatedAt      string             `thrift:"cachedRowsUpdatedAt,4" form:"cachedRowsUpdatedAt" json:"cachedRowsUpdatedAt" query:"cachedRowsUpdatedAt"`
+	StaleThresholdMinutes    int32              `thrift:"staleThresholdMinutes,5" form:"staleThresholdMinutes" json:"staleThresholdMinutes" query:"staleThresholdMinutes"`
 }
 
 func NewCacheStatus() *CacheStatus {
@@ -110,6 +260,14 @@ func (p *CacheStatus) GetPollingIntervalInMinutes() (v int32) {
 	return p.PollingIntervalInMinutes
 }
 
+func (p *CacheStatus) GetCachedRowsUpdatedAt() (v string) {
+	return p.CachedRowsUpdatedAt
+}
+
+func (p *CacheStatus) GetStaleThresholdMinutes() (v int32) {
+	return p.StaleThresholdMinutes
+}
+
 func (p *CacheStatus) String() string {
 	if p == nil {
 		return "<nil>"
@@ -119,27 +277,36 @@ func (p *CacheStatus) String() string {
 
 // cn.kuboard.cluster.cache.model.CacheStatusItem
 type CacheStatusItem struct {
-	ID                        string `thrift:"id,1" form:"id" json:"id" query:"id"`
-	ClusterId                 string `thrift:"clusterId,2" form:"clusterId" json:"clusterId" query:"clusterId"`
-	K8sApiGroup               string `thrift:"k8sApiGroup,3" form:"k8sApiGroup" json:"k8sApiGroup" query:"k8sApiGroup"`
-	K8sApiVersion             string `thrift:"k8sApiVersion,4" form:"k8sApiVersion" json:"k8sApiVersion" query:"k8sApiVersion"`
-	K8sKind                   string `thrift:"k8sKind,5" form:"k8sKind" json:"k8sKind" query:"k8sKind"`
-	K8sResourceName           string `thrift:"k8sResourceName,6" form:"k8sResourceName" json:"k8sResourceName" query:"k8sResourceName"`
-	K8sResourceVersion        string `thrift:"k8sResourceVersion,7" form:"k8sResourceVersion" json:"k8sResourceVersion" query:"k8sResourceVersion"`
-	ObjectCount               int64  `thrift:"objectCount,8" form:"objectCount" json:"objectCount" query:"objectCount"`
-	FullSyncStatus            string `thrift:"fullSyncStatus,9" form:"fullSyncStatus" json:"fullSyncStatus" query:"fullSyncStatus"`
-	FullSyncStartTime         string `thrift:"fullSyncStartTime,10" form:"fullSyncStartTime" json:"fullSyncStartTime" query:"fullSyncStartTime"`
-	FullSyncEndTime           string `thrift:"fullSyncEndTime,11" form:"fullSyncEndTime" json:"fullSyncEndTime" query:"fullSyncEndTime"`
-	IncrementalSyncStatus     string `thrift:"incrementalSyncStatus,12" form:"incrementalSyncStatus" json:"incrementalSyncStatus" query:"incrementalSyncStatus"`
-	IncrementalSyncStartTime  string `thrift:"incrementalSyncStartTime,13" form:"incrementalSyncStartTime" json:"incrementalSyncStartTime" query:"incrementalSyncStartTime"`
-	IncrementalSyncEndTime    string `thrift:"incrementalSyncEndTime,14" form:"incrementalSyncEndTime" json:"incrementalSyncEndTime" query:"incrementalSyncEndTime"`
-	IncrementalSyncCycleCount int64  `thrift:"incrementalSyncCycleCount,15" form:"incrementalSyncCycleCount" json:"incrementalSyncCycleCount" query:"incrementalSyncCycleCount"`
-	CreateTime                string `thrift:"createTime,16" form:"createTime" json:"createTime" query:"createTime"`
-	ResourceVersion           int64  `thrift:"resourceVersion,17" form:"resourceVersion" json:"resourceVersion" query:"resourceVersion"`
-	ClusterName               string `thrift:"clusterName,18" form:"clusterName" json:"clusterName" query:"clusterName"`
-	HealthStatus              string `thrift:"healthStatus,19" form:"healthStatus" json:"healthStatus" query:"healthStatus"`
-	HealthStatusReason        string `thrift:"healthStatusReason,20" form:"healthStatusReason" json:"healthStatusReason" query:"healthStatusReason"`
-	HealthStatusLastCheckTime string `thrift:"healthStatusLastCheckTime,21" form:"healthStatusLastCheckTime" json:"healthStatusLastCheckTime" query:"healthStatusLastCheckTime"`
+	ID                        string                   `thrift:"id,1" form:"id" json:"id" query:"id"`
+	ClusterId                 string                   `thrift:"clusterId,2" form:"clusterId" json:"clusterId" query:"clusterId"`
+	K8sApiGroup               string                   `thrift:"k8sApiGroup,3" form:"k8sApiGroup" json:"k8sApiGroup" query:"k8sApiGroup"`
+	K8sApiVersion             string                   `thrift:"k8sApiVersion,4" form:"k8sApiVersion" json:"k8sApiVersion" query:"k8sApiVersion"`
+	K8sKind                   string                   `thrift:"k8sKind,5" form:"k8sKind" json:"k8sKind" query:"k8sKind"`
+	K8sResourceName           string                   `thrift:"k8sResourceName,6" form:"k8sResourceName" json:"k8sResourceName" query:"k8sResourceName"`
+	K8sResourceVersion        string                   `thrift:"k8sResourceVersion,7" form:"k8sResourceVersion" json:"k8sResourceVersion" query:"k8sResourceVersion"`
+	ObjectCount               int64                    `thrift:"objectCount,8" form:"objectCount" json:"objectCount" query:"objectCount"`
+	FullSyncStatus            string                   `thrift:"fullSyncStatus,9" form:"fullSyncStatus" json:"fullSyncStatus" query:"fullSyncStatus"`
+	FullSyncStartTime         string                   `thrift:"fullSyncStartTime,10" form:"fullSyncStartTime" json:"fullSyncStartTime" query:"fullSyncStartTime"`
+	FullSyncEndTime           string                   `thrift:"fullSyncEndTime,11" form:"fullSyncEndTime" json:"fullSyncEndTime" query:"fullSyncEndTime"`
+	IncrementalSyncStatus     string                   `thrift:"incrementalSyncStatus,12" form:"incrementalSyncStatus" json:"incrementalSyncStatus" query:"incrementalSyncStatus"`
+	IncrementalSyncStartTime  string                   `thrift:"incrementalSyncStartTime,13" form:"incrementalSyncStartTime" json:"incrementalSyncStartTime" query:"incrementalSyncStartTime"`
+	IncrementalSyncEndTime    string                   `thrift:"incrementalSyncEndTime,14" form:"incrementalSyncEndTime" json:"incrementalSyncEndTime" query:"incrementalSyncEndTime"`
+	IncrementalSyncCycleCount int64                    `thrift:"incrementalSyncCycleCount,15" form:"incrementalSyncCycleCount" json:"incrementalSyncCycleCount" query:"incrementalSyncCycleCount"`
+	CreateTime                string                   `thrift:"createTime,16" form:"createTime" json:"createTime" query:"createTime"`
+	ResourceVersion           int64                    `thrift:"resourceVersion,17" form:"resourceVersion" json:"resourceVersion" query:"resourceVersion"`
+	ClusterName               string                   `thrift:"clusterName,18" form:"clusterName" json:"clusterName" query:"clusterName"`
+	HealthStatus              string                   `thrift:"healthStatus,19" form:"healthStatus" json:"healthStatus" query:"healthStatus"`
+	HealthStatusReason        string                   `thrift:"healthStatusReason,20" form:"healthStatusReason" json:"healthStatusReason" query:"healthStatusReason"`
+	HealthStatusLastCheckTime string                   `thrift:"healthStatusLastCheckTime,21" form:"healthStatusLastCheckTime" json:"healthStatusLastCheckTime" query:"healthStatusLastCheckTime"`
+	ProgressObjectCount       int64                    `thrift:"progressObjectCount,22" form:"progressObjectCount" json:"progressObjectCount" query:"progressObjectCount"`
+	ProgressPageCount         int64                    `thrift:"progressPageCount,23" form:"progressPageCount" json:"progressPageCount" query:"progressPageCount"`
+	ProgressUpdatedAt         string                   `thrift:"progressUpdatedAt,24" form:"progressUpdatedAt" json:"progressUpdatedAt" query:"progressUpdatedAt"`
+	DegradedInfo              *KubuddySyncDegradedInfo `thrift:"degradedInfo,25" form:"degradedInfo" json:"degradedInfo" query:"degradedInfo"`
+	FailureInfo               *KubuddySyncFailureInfo  `thrift:"failureInfo,26" form:"failureInfo" json:"failureInfo" query:"failureInfo"`
+	CachedRows                int64                    `thrift:"cachedRows,27" form:"cachedRows" json:"cachedRows" query:"cachedRows"`
+	LastSuccessEndTime        string                   `thrift:"lastSuccessEndTime,28" form:"lastSuccessEndTime" json:"lastSuccessEndTime" query:"lastSuccessEndTime"`
+	LastDataUpdateTime        string                   `thrift:"lastDataUpdateTime,29" form:"lastDataUpdateTime" json:"lastDataUpdateTime" query:"lastDataUpdateTime"`
+	Stale                     bool                     `thrift:"stale,30" form:"stale" json:"stale" query:"stale"`
 }
 
 func NewCacheStatusItem() *CacheStatusItem {
@@ -231,6 +398,60 @@ func (p *CacheStatusItem) GetHealthStatusReason() (v string) {
 
 func (p *CacheStatusItem) GetHealthStatusLastCheckTime() (v string) {
 	return p.HealthStatusLastCheckTime
+}
+
+func (p *CacheStatusItem) GetProgressObjectCount() (v int64) {
+	return p.ProgressObjectCount
+}
+
+func (p *CacheStatusItem) GetProgressPageCount() (v int64) {
+	return p.ProgressPageCount
+}
+
+func (p *CacheStatusItem) GetProgressUpdatedAt() (v string) {
+	return p.ProgressUpdatedAt
+}
+
+var CacheStatusItem_DegradedInfo_DEFAULT *KubuddySyncDegradedInfo
+
+func (p *CacheStatusItem) GetDegradedInfo() (v *KubuddySyncDegradedInfo) {
+	if !p.IsSetDegradedInfo() {
+		return CacheStatusItem_DegradedInfo_DEFAULT
+	}
+	return p.DegradedInfo
+}
+
+var CacheStatusItem_FailureInfo_DEFAULT *KubuddySyncFailureInfo
+
+func (p *CacheStatusItem) GetFailureInfo() (v *KubuddySyncFailureInfo) {
+	if !p.IsSetFailureInfo() {
+		return CacheStatusItem_FailureInfo_DEFAULT
+	}
+	return p.FailureInfo
+}
+
+func (p *CacheStatusItem) GetCachedRows() (v int64) {
+	return p.CachedRows
+}
+
+func (p *CacheStatusItem) GetLastSuccessEndTime() (v string) {
+	return p.LastSuccessEndTime
+}
+
+func (p *CacheStatusItem) GetLastDataUpdateTime() (v string) {
+	return p.LastDataUpdateTime
+}
+
+func (p *CacheStatusItem) GetStale() (v bool) {
+	return p.Stale
+}
+
+func (p *CacheStatusItem) IsSetDegradedInfo() bool {
+	return p.DegradedInfo != nil
+}
+
+func (p *CacheStatusItem) IsSetFailureInfo() bool {
+	return p.FailureInfo != nil
 }
 
 func (p *CacheStatusItem) String() string {
@@ -521,6 +742,199 @@ func (p *KindToResourceNameItem) String() string {
 	return fmt.Sprintf("KindToResourceNameItem(%+v)", *p)
 }
 
+// cn.kuboard.cluster.cache.model.KuboardNodeSlim
+type KubuddyNodeSlim struct {
+	Name                  string              `thrift:"name,1" form:"name" json:"name" query:"name"`
+	RoleLabels            map[string]string   `thrift:"roleLabels,2" form:"roleLabels" json:"roleLabels" query:"roleLabels"`
+	Taints                []map[string]string `thrift:"taints,3,default,list<map<string:string>>" form:"taints" json:"taints" query:"taints"`
+	Unschedulable         bool                `thrift:"unschedulable,4" form:"unschedulable" json:"unschedulable" query:"unschedulable"`
+	Ready                 bool                `thrift:"ready,5" form:"ready" json:"ready" query:"ready"`
+	Cordoned              bool                `thrift:"cordoned,6" form:"cordoned" json:"cordoned" query:"cordoned"`
+	AllocatableCpuMilli   int64               `thrift:"allocatableCpuMilli,7" form:"allocatableCpuMilli" json:"allocatableCpuMilli" query:"allocatableCpuMilli"`
+	AllocatableMemoryByte int64               `thrift:"allocatableMemoryByte,8" form:"allocatableMemoryByte" json:"allocatableMemoryByte" query:"allocatableMemoryByte"`
+	AllocatablePods       int64               `thrift:"allocatablePods,9" form:"allocatablePods" json:"allocatablePods" query:"allocatablePods"`
+	InternalIp            string              `thrift:"internalIp,10" form:"internalIp" json:"internalIp" query:"internalIp"`
+	InstanceType          string              `thrift:"instanceType,11" form:"instanceType" json:"instanceType" query:"instanceType"`
+	CreationTimestamp     string              `thrift:"creationTimestamp,12" form:"creationTimestamp" json:"creationTimestamp" query:"creationTimestamp"`
+	DeletionTimestamp     string              `thrift:"deletionTimestamp,13" form:"deletionTimestamp" json:"deletionTimestamp" query:"deletionTimestamp"`
+	PoolId                string              `thrift:"poolId,14" form:"poolId" json:"poolId" query:"poolId"`
+	PoolName              string              `thrift:"poolName,15" form:"poolName" json:"poolName" query:"poolName"`
+}
+
+func NewKubuddyNodeSlim() *KubuddyNodeSlim {
+	return &KubuddyNodeSlim{}
+}
+
+func (p *KubuddyNodeSlim) InitDefault() {
+}
+
+func (p *KubuddyNodeSlim) GetName() (v string) {
+	return p.Name
+}
+
+func (p *KubuddyNodeSlim) GetRoleLabels() (v map[string]string) {
+	return p.RoleLabels
+}
+
+func (p *KubuddyNodeSlim) GetTaints() (v []map[string]string) {
+	return p.Taints
+}
+
+func (p *KubuddyNodeSlim) GetUnschedulable() (v bool) {
+	return p.Unschedulable
+}
+
+func (p *KubuddyNodeSlim) GetReady() (v bool) {
+	return p.Ready
+}
+
+func (p *KubuddyNodeSlim) GetCordoned() (v bool) {
+	return p.Cordoned
+}
+
+func (p *KubuddyNodeSlim) GetAllocatableCpuMilli() (v int64) {
+	return p.AllocatableCpuMilli
+}
+
+func (p *KubuddyNodeSlim) GetAllocatableMemoryByte() (v int64) {
+	return p.AllocatableMemoryByte
+}
+
+func (p *KubuddyNodeSlim) GetAllocatablePods() (v int64) {
+	return p.AllocatablePods
+}
+
+func (p *KubuddyNodeSlim) GetInternalIp() (v string) {
+	return p.InternalIp
+}
+
+func (p *KubuddyNodeSlim) GetInstanceType() (v string) {
+	return p.InstanceType
+}
+
+func (p *KubuddyNodeSlim) GetCreationTimestamp() (v string) {
+	return p.CreationTimestamp
+}
+
+func (p *KubuddyNodeSlim) GetDeletionTimestamp() (v string) {
+	return p.DeletionTimestamp
+}
+
+func (p *KubuddyNodeSlim) GetPoolId() (v string) {
+	return p.PoolId
+}
+
+func (p *KubuddyNodeSlim) GetPoolName() (v string) {
+	return p.PoolName
+}
+
+func (p *KubuddyNodeSlim) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("KubuddyNodeSlim(%+v)", *p)
+}
+
+// cn.kuboard.cluster.cache.model.KuboardNodeSummary
+type KubuddyNodeSummary struct {
+	Cached            bool                      `thrift:"cached,1" form:"cached" json:"cached" query:"cached"`
+	Summary           *KubuddyNodeSummaryTotals `thrift:"summary,2" form:"summary" json:"summary" query:"summary"`
+	Nodes             []*KubuddyNodeSlim        `thrift:"nodes,3,default,list<KubuddyNodeSlim>" form:"nodes" json:"nodes" query:"nodes"`
+	NodePoolGroupId   string                    `thrift:"nodePoolGroupId,4" form:"nodePoolGroupId" json:"nodePoolGroupId" query:"nodePoolGroupId"`
+	NodePoolGroupName string                    `thrift:"nodePoolGroupName,5" form:"nodePoolGroupName" json:"nodePoolGroupName" query:"nodePoolGroupName"`
+}
+
+func NewKubuddyNodeSummary() *KubuddyNodeSummary {
+	return &KubuddyNodeSummary{}
+}
+
+func (p *KubuddyNodeSummary) InitDefault() {
+}
+
+func (p *KubuddyNodeSummary) GetCached() (v bool) {
+	return p.Cached
+}
+
+var KubuddyNodeSummary_Summary_DEFAULT *KubuddyNodeSummaryTotals
+
+func (p *KubuddyNodeSummary) GetSummary() (v *KubuddyNodeSummaryTotals) {
+	if !p.IsSetSummary() {
+		return KubuddyNodeSummary_Summary_DEFAULT
+	}
+	return p.Summary
+}
+
+func (p *KubuddyNodeSummary) GetNodes() (v []*KubuddyNodeSlim) {
+	return p.Nodes
+}
+
+func (p *KubuddyNodeSummary) GetNodePoolGroupId() (v string) {
+	return p.NodePoolGroupId
+}
+
+func (p *KubuddyNodeSummary) GetNodePoolGroupName() (v string) {
+	return p.NodePoolGroupName
+}
+
+func (p *KubuddyNodeSummary) IsSetSummary() bool {
+	return p.Summary != nil
+}
+
+func (p *KubuddyNodeSummary) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("KubuddyNodeSummary(%+v)", *p)
+}
+
+// cn.kuboard.cluster.cache.model.KuboardNodeSummaryTotals
+type KubuddyNodeSummaryTotals struct {
+	NodeCount             int32 `thrift:"nodeCount,1" form:"nodeCount" json:"nodeCount" query:"nodeCount"`
+	ReadyCount            int32 `thrift:"readyCount,2" form:"readyCount" json:"readyCount" query:"readyCount"`
+	CordonedCount         int32 `thrift:"cordonedCount,3" form:"cordonedCount" json:"cordonedCount" query:"cordonedCount"`
+	AllocatableCpuMilli   int64 `thrift:"allocatableCpuMilli,4" form:"allocatableCpuMilli" json:"allocatableCpuMilli" query:"allocatableCpuMilli"`
+	AllocatableMemoryByte int64 `thrift:"allocatableMemoryByte,5" form:"allocatableMemoryByte" json:"allocatableMemoryByte" query:"allocatableMemoryByte"`
+	AllocatablePods       int64 `thrift:"allocatablePods,6" form:"allocatablePods" json:"allocatablePods" query:"allocatablePods"`
+}
+
+func NewKubuddyNodeSummaryTotals() *KubuddyNodeSummaryTotals {
+	return &KubuddyNodeSummaryTotals{}
+}
+
+func (p *KubuddyNodeSummaryTotals) InitDefault() {
+}
+
+func (p *KubuddyNodeSummaryTotals) GetNodeCount() (v int32) {
+	return p.NodeCount
+}
+
+func (p *KubuddyNodeSummaryTotals) GetReadyCount() (v int32) {
+	return p.ReadyCount
+}
+
+func (p *KubuddyNodeSummaryTotals) GetCordonedCount() (v int32) {
+	return p.CordonedCount
+}
+
+func (p *KubuddyNodeSummaryTotals) GetAllocatableCpuMilli() (v int64) {
+	return p.AllocatableCpuMilli
+}
+
+func (p *KubuddyNodeSummaryTotals) GetAllocatableMemoryByte() (v int64) {
+	return p.AllocatableMemoryByte
+}
+
+func (p *KubuddyNodeSummaryTotals) GetAllocatablePods() (v int64) {
+	return p.AllocatablePods
+}
+
+func (p *KubuddyNodeSummaryTotals) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("KubuddyNodeSummaryTotals(%+v)", *p)
+}
+
 // cn.kuboard.cluster.cache.model.KuboardSearchResult
 type KubuddySearchResult struct {
 	SearchedTypes int32          `thrift:"searchedTypes,1" form:"searchedTypes" json:"searchedTypes" query:"searchedTypes"`
@@ -557,6 +971,29 @@ func (p *KubuddySearchResult) String() string {
 		return "<nil>"
 	}
 	return fmt.Sprintf("KubuddySearchResult(%+v)", *p)
+}
+
+// cn.kuboard.cluster.cache.model.LabelKeysResponse
+type LabelKeysResponse struct {
+	Keys []string `thrift:"keys,1,default,list<string>" form:"keys" json:"keys" query:"keys"`
+}
+
+func NewLabelKeysResponse() *LabelKeysResponse {
+	return &LabelKeysResponse{}
+}
+
+func (p *LabelKeysResponse) InitDefault() {
+}
+
+func (p *LabelKeysResponse) GetKeys() (v []string) {
+	return p.Keys
+}
+
+func (p *LabelKeysResponse) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("LabelKeysResponse(%+v)", *p)
 }
 
 // cn.kuboard.cluster.cache.model.SearchGroup
@@ -758,10 +1195,14 @@ func (p *SearchableTypeItem) String() string {
 
 // cn.kuboard.cluster.cache.model.SelectClusterItem
 type SelectClusterItem struct {
-	ID       string `thrift:"id,1" form:"id" json:"id" query:"id"`
-	Name     string `thrift:"name,2" form:"name" json:"name" query:"name"`
-	Version  string `thrift:"version,3" form:"version" json:"version" query:"version"`
-	TimeZone string `thrift:"timeZone,4" form:"timeZone" json:"timeZone" query:"timeZone"`
+	ID                        string `thrift:"id,1" form:"id" json:"id" query:"id"`
+	Name                      string `thrift:"name,2" form:"name" json:"name" query:"name"`
+	Version                   string `thrift:"version,3" form:"version" json:"version" query:"version"`
+	TimeZone                  string `thrift:"timeZone,4" form:"timeZone" json:"timeZone" query:"timeZone"`
+	ImportStatus              string `thrift:"importStatus,5" form:"importStatus" json:"importStatus" query:"importStatus"`
+	HealthStatus              string `thrift:"healthStatus,6" form:"healthStatus" json:"healthStatus" query:"healthStatus"`
+	HealthStatusReason        string `thrift:"healthStatusReason,7" form:"healthStatusReason" json:"healthStatusReason" query:"healthStatusReason"`
+	HealthStatusLastCheckTime string `thrift:"healthStatusLastCheckTime,8" form:"healthStatusLastCheckTime" json:"healthStatusLastCheckTime" query:"healthStatusLastCheckTime"`
 }
 
 func NewSelectClusterItem() *SelectClusterItem {
@@ -785,6 +1226,22 @@ func (p *SelectClusterItem) GetVersion() (v string) {
 
 func (p *SelectClusterItem) GetTimeZone() (v string) {
 	return p.TimeZone
+}
+
+func (p *SelectClusterItem) GetImportStatus() (v string) {
+	return p.ImportStatus
+}
+
+func (p *SelectClusterItem) GetHealthStatus() (v string) {
+	return p.HealthStatus
+}
+
+func (p *SelectClusterItem) GetHealthStatusReason() (v string) {
+	return p.HealthStatusReason
+}
+
+func (p *SelectClusterItem) GetHealthStatusLastCheckTime() (v string) {
+	return p.HealthStatusLastCheckTime
 }
 
 func (p *SelectClusterItem) String() string {
@@ -815,6 +1272,165 @@ func (p *SelectNamespaceItem) String() string {
 		return "<nil>"
 	}
 	return fmt.Sprintf("SelectNamespaceItem(%+v)", *p)
+}
+
+// cn.kuboard.cluster.certificate.model.KuboardClusterCertificate
+type KubuddyClusterCertificate struct {
+	Key           string `thrift:"key,1" form:"key" json:"key" query:"key"`
+	Scope         string `thrift:"scope,2" form:"scope" json:"scope" query:"scope"`
+	Subject       string `thrift:"subject,3" form:"subject" json:"subject" query:"subject"`
+	Issuer        string `thrift:"issuer,4" form:"issuer" json:"issuer" query:"issuer"`
+	NotBefore     string `thrift:"notBefore,5" form:"notBefore" json:"notBefore" query:"notBefore"`
+	NotAfter      string `thrift:"notAfter,6" form:"notAfter" json:"notAfter" query:"notAfter"`
+	DaysRemaining int32  `thrift:"daysRemaining,7" form:"daysRemaining" json:"daysRemaining" query:"daysRemaining"`
+	Ca            bool   `thrift:"ca,8" form:"ca" json:"ca" query:"ca"`
+	Source        string `thrift:"source,9" form:"source" json:"source" query:"source"`
+	Status        string `thrift:"status,10" form:"status" json:"status" query:"status"`
+	Message       string `thrift:"message,11" form:"message" json:"message" query:"message"`
+}
+
+func NewKubuddyClusterCertificate() *KubuddyClusterCertificate {
+	return &KubuddyClusterCertificate{}
+}
+
+func (p *KubuddyClusterCertificate) InitDefault() {
+}
+
+func (p *KubuddyClusterCertificate) GetKey() (v string) {
+	return p.Key
+}
+
+func (p *KubuddyClusterCertificate) GetScope() (v string) {
+	return p.Scope
+}
+
+func (p *KubuddyClusterCertificate) GetSubject() (v string) {
+	return p.Subject
+}
+
+func (p *KubuddyClusterCertificate) GetIssuer() (v string) {
+	return p.Issuer
+}
+
+func (p *KubuddyClusterCertificate) GetNotBefore() (v string) {
+	return p.NotBefore
+}
+
+func (p *KubuddyClusterCertificate) GetNotAfter() (v string) {
+	return p.NotAfter
+}
+
+func (p *KubuddyClusterCertificate) GetDaysRemaining() (v int32) {
+	return p.DaysRemaining
+}
+
+func (p *KubuddyClusterCertificate) GetCa() (v bool) {
+	return p.Ca
+}
+
+func (p *KubuddyClusterCertificate) GetSource() (v string) {
+	return p.Source
+}
+
+func (p *KubuddyClusterCertificate) GetStatus() (v string) {
+	return p.Status
+}
+
+func (p *KubuddyClusterCertificate) GetMessage() (v string) {
+	return p.Message
+}
+
+func (p *KubuddyClusterCertificate) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("KubuddyClusterCertificate(%+v)", *p)
+}
+
+// cn.kuboard.cluster.certificate.model.KuboardClusterCertificateReport
+type KubuddyClusterCertificateReport struct {
+	ClusterId   string                              `thrift:"clusterId,1" form:"clusterId" json:"clusterId" query:"clusterId"`
+	ClusterName string                              `thrift:"clusterName,2" form:"clusterName" json:"clusterName" query:"clusterName"`
+	ImportType  string                              `thrift:"importType,3" form:"importType" json:"importType" query:"importType"`
+	CollectedAt string                              `thrift:"collectedAt,4" form:"collectedAt" json:"collectedAt" query:"collectedAt"`
+	Stale       bool                                `thrift:"stale,5" form:"stale" json:"stale" query:"stale"`
+	Refreshing  bool                                `thrift:"refreshing,6" form:"refreshing" json:"refreshing" query:"refreshing"`
+	Items       []*KubuddyClusterCertificate        `thrift:"items,7,default,list<KubuddyClusterCertificate>" form:"items" json:"items" query:"items"`
+	Warnings    []*KubuddyClusterCertificateWarning `thrift:"warnings,8,default,list<KubuddyClusterCertificateWarning>" form:"warnings" json:"warnings" query:"warnings"`
+}
+
+func NewKubuddyClusterCertificateReport() *KubuddyClusterCertificateReport {
+	return &KubuddyClusterCertificateReport{}
+}
+
+func (p *KubuddyClusterCertificateReport) InitDefault() {
+}
+
+func (p *KubuddyClusterCertificateReport) GetClusterId() (v string) {
+	return p.ClusterId
+}
+
+func (p *KubuddyClusterCertificateReport) GetClusterName() (v string) {
+	return p.ClusterName
+}
+
+func (p *KubuddyClusterCertificateReport) GetImportType() (v string) {
+	return p.ImportType
+}
+
+func (p *KubuddyClusterCertificateReport) GetCollectedAt() (v string) {
+	return p.CollectedAt
+}
+
+func (p *KubuddyClusterCertificateReport) GetStale() (v bool) {
+	return p.Stale
+}
+
+func (p *KubuddyClusterCertificateReport) GetRefreshing() (v bool) {
+	return p.Refreshing
+}
+
+func (p *KubuddyClusterCertificateReport) GetItems() (v []*KubuddyClusterCertificate) {
+	return p.Items
+}
+
+func (p *KubuddyClusterCertificateReport) GetWarnings() (v []*KubuddyClusterCertificateWarning) {
+	return p.Warnings
+}
+
+func (p *KubuddyClusterCertificateReport) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("KubuddyClusterCertificateReport(%+v)", *p)
+}
+
+// cn.kuboard.cluster.certificate.model.KuboardClusterCertificateWarning
+type KubuddyClusterCertificateWarning struct {
+	Code   string `thrift:"code,1" form:"code" json:"code" query:"code"`
+	Detail string `thrift:"detail,2" form:"detail" json:"detail" query:"detail"`
+}
+
+func NewKubuddyClusterCertificateWarning() *KubuddyClusterCertificateWarning {
+	return &KubuddyClusterCertificateWarning{}
+}
+
+func (p *KubuddyClusterCertificateWarning) InitDefault() {
+}
+
+func (p *KubuddyClusterCertificateWarning) GetCode() (v string) {
+	return p.Code
+}
+
+func (p *KubuddyClusterCertificateWarning) GetDetail() (v string) {
+	return p.Detail
+}
+
+func (p *KubuddyClusterCertificateWarning) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("KubuddyClusterCertificateWarning(%+v)", *p)
 }
 
 // cn.kuboard.cluster.entity.ClusterSyncDataCount
@@ -1049,6 +1665,64 @@ func (p *KubuddyClusterCacheK8sVersion) String() string {
 	return fmt.Sprintf("KubuddyClusterCacheK8sVersion(%+v)", *p)
 }
 
+// cn.kuboard.cluster.model.KuboardClusterRestartResult
+type KubuddyClusterRestartResult struct {
+	Scope            string            `thrift:"scope,1" form:"scope" json:"scope" query:"scope"`
+	RequestedCount   int32             `thrift:"requestedCount,2" form:"requestedCount" json:"requestedCount" query:"requestedCount"`
+	RetriedCount     int32             `thrift:"retriedCount,3" form:"retriedCount" json:"retriedCount" query:"retriedCount"`
+	SkippedCount     int32             `thrift:"skippedCount,4" form:"skippedCount" json:"skippedCount" query:"skippedCount"`
+	NothingToDo      bool              `thrift:"nothingToDo,5" form:"nothingToDo" json:"nothingToDo" query:"nothingToDo"`
+	RetriedResources []string          `thrift:"retriedResources,6,default,list<string>" form:"retriedResources" json:"retriedResources" query:"retriedResources"`
+	SkippedResources []string          `thrift:"skippedResources,7,default,list<string>" form:"skippedResources" json:"skippedResources" query:"skippedResources"`
+	SkippedReasons   map[string]string `thrift:"skippedReasons,8" form:"skippedReasons" json:"skippedReasons" query:"skippedReasons"`
+}
+
+func NewKubuddyClusterRestartResult() *KubuddyClusterRestartResult {
+	return &KubuddyClusterRestartResult{}
+}
+
+func (p *KubuddyClusterRestartResult) InitDefault() {
+}
+
+func (p *KubuddyClusterRestartResult) GetScope() (v string) {
+	return p.Scope
+}
+
+func (p *KubuddyClusterRestartResult) GetRequestedCount() (v int32) {
+	return p.RequestedCount
+}
+
+func (p *KubuddyClusterRestartResult) GetRetriedCount() (v int32) {
+	return p.RetriedCount
+}
+
+func (p *KubuddyClusterRestartResult) GetSkippedCount() (v int32) {
+	return p.SkippedCount
+}
+
+func (p *KubuddyClusterRestartResult) GetNothingToDo() (v bool) {
+	return p.NothingToDo
+}
+
+func (p *KubuddyClusterRestartResult) GetRetriedResources() (v []string) {
+	return p.RetriedResources
+}
+
+func (p *KubuddyClusterRestartResult) GetSkippedResources() (v []string) {
+	return p.SkippedResources
+}
+
+func (p *KubuddyClusterRestartResult) GetSkippedReasons() (v map[string]string) {
+	return p.SkippedReasons
+}
+
+func (p *KubuddyClusterRestartResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("KubuddyClusterRestartResult(%+v)", *p)
+}
+
 // cn.kuboard.cluster.model.KuboardClusterSpec
 type KubuddyClusterSpec struct {
 	Description                 string `thrift:"description,1" form:"description" json:"description" query:"description"`
@@ -1058,6 +1732,7 @@ type KubuddyClusterSpec struct {
 	ApiServerSkipVerifyHostname bool   `thrift:"apiServerSkipVerifyHostname,5" form:"apiServerSkipVerifyHostname" json:"apiServerSkipVerifyHostname" query:"apiServerSkipVerifyHostname"`
 	ProxyUrl                    string `thrift:"proxyUrl,6" form:"proxyUrl" json:"proxyUrl" query:"proxyUrl"`
 	TimeZone                    string `thrift:"timeZone,7" form:"timeZone" json:"timeZone" query:"timeZone"`
+	ServiceNodePortRange        string `thrift:"serviceNodePortRange,8" form:"serviceNodePortRange" json:"serviceNodePortRange" query:"serviceNodePortRange"`
 }
 
 func NewKubuddyClusterSpec() *KubuddyClusterSpec {
@@ -1095,6 +1770,10 @@ func (p *KubuddyClusterSpec) GetTimeZone() (v string) {
 	return p.TimeZone
 }
 
+func (p *KubuddyClusterSpec) GetServiceNodePortRange() (v string) {
+	return p.ServiceNodePortRange
+}
+
 func (p *KubuddyClusterSpec) String() string {
 	if p == nil {
 		return "<nil>"
@@ -1111,6 +1790,12 @@ type KubuddyClusterStatus struct {
 	SynchronizeStatus         []*KubuddyClusterStatusSync    `thrift:"synchronizeStatus,5,default,list<KubuddyClusterStatusSync>" form:"synchronizeStatus" json:"synchronizeStatus" query:"synchronizeStatus"`
 	HealthStatusReason        string                         `thrift:"healthStatusReason,6" form:"healthStatusReason" json:"healthStatusReason" query:"healthStatusReason"`
 	HealthStatusLastCheckTime string                         `thrift:"healthStatusLastCheckTime,7" form:"healthStatusLastCheckTime" json:"healthStatusLastCheckTime" query:"healthStatusLastCheckTime"`
+	ImportFailureInfo         *KubuddySyncFailureInfo        `thrift:"importFailureInfo,8" form:"importFailureInfo" json:"importFailureInfo" query:"importFailureInfo"`
+	FailingResourceCount      int32                          `thrift:"failingResourceCount,9" form:"failingResourceCount" json:"failingResourceCount" query:"failingResourceCount"`
+	PendingRetryCount         int32                          `thrift:"pendingRetryCount,10" form:"pendingRetryCount" json:"pendingRetryCount" query:"pendingRetryCount"`
+	CachedRowsTotal           int64                          `thrift:"cachedRowsTotal,11" form:"cachedRowsTotal" json:"cachedRowsTotal" query:"cachedRowsTotal"`
+	CachedRowsUpdatedAt       string                         `thrift:"cachedRowsUpdatedAt,12" form:"cachedRowsUpdatedAt" json:"cachedRowsUpdatedAt" query:"cachedRowsUpdatedAt"`
+	StaleThresholdMinutes     int32                          `thrift:"staleThresholdMinutes,13" form:"staleThresholdMinutes" json:"staleThresholdMinutes" query:"staleThresholdMinutes"`
 }
 
 func NewKubuddyClusterStatus() *KubuddyClusterStatus {
@@ -1153,8 +1838,41 @@ func (p *KubuddyClusterStatus) GetHealthStatusLastCheckTime() (v string) {
 	return p.HealthStatusLastCheckTime
 }
 
+var KubuddyClusterStatus_ImportFailureInfo_DEFAULT *KubuddySyncFailureInfo
+
+func (p *KubuddyClusterStatus) GetImportFailureInfo() (v *KubuddySyncFailureInfo) {
+	if !p.IsSetImportFailureInfo() {
+		return KubuddyClusterStatus_ImportFailureInfo_DEFAULT
+	}
+	return p.ImportFailureInfo
+}
+
+func (p *KubuddyClusterStatus) GetFailingResourceCount() (v int32) {
+	return p.FailingResourceCount
+}
+
+func (p *KubuddyClusterStatus) GetPendingRetryCount() (v int32) {
+	return p.PendingRetryCount
+}
+
+func (p *KubuddyClusterStatus) GetCachedRowsTotal() (v int64) {
+	return p.CachedRowsTotal
+}
+
+func (p *KubuddyClusterStatus) GetCachedRowsUpdatedAt() (v string) {
+	return p.CachedRowsUpdatedAt
+}
+
+func (p *KubuddyClusterStatus) GetStaleThresholdMinutes() (v int32) {
+	return p.StaleThresholdMinutes
+}
+
 func (p *KubuddyClusterStatus) IsSetK8sVersion() bool {
 	return p.K8sVersion != nil
+}
+
+func (p *KubuddyClusterStatus) IsSetImportFailureInfo() bool {
+	return p.ImportFailureInfo != nil
 }
 
 func (p *KubuddyClusterStatus) String() string {
@@ -1166,23 +1884,32 @@ func (p *KubuddyClusterStatus) String() string {
 
 // cn.kuboard.cluster.model.KuboardClusterStatusSync
 type KubuddyClusterStatusSync struct {
-	ID                        string `thrift:"id,1" form:"id" json:"id" query:"id"`
-	ClusterId                 string `thrift:"clusterId,2" form:"clusterId" json:"clusterId" query:"clusterId"`
-	K8sApiGroup               string `thrift:"k8sApiGroup,3" form:"k8sApiGroup" json:"k8sApiGroup" query:"k8sApiGroup"`
-	K8sApiVersion             string `thrift:"k8sApiVersion,4" form:"k8sApiVersion" json:"k8sApiVersion" query:"k8sApiVersion"`
-	K8sKind                   string `thrift:"k8sKind,5" form:"k8sKind" json:"k8sKind" query:"k8sKind"`
-	K8sResourceName           string `thrift:"k8sResourceName,6" form:"k8sResourceName" json:"k8sResourceName" query:"k8sResourceName"`
-	K8sResourceVersion        string `thrift:"k8sResourceVersion,7" form:"k8sResourceVersion" json:"k8sResourceVersion" query:"k8sResourceVersion"`
-	ObjectCount               int64  `thrift:"objectCount,8" form:"objectCount" json:"objectCount" query:"objectCount"`
-	FullSyncStatus            string `thrift:"fullSyncStatus,9" form:"fullSyncStatus" json:"fullSyncStatus" query:"fullSyncStatus"`
-	FullSyncStartTime         string `thrift:"fullSyncStartTime,10" form:"fullSyncStartTime" json:"fullSyncStartTime" query:"fullSyncStartTime"`
-	FullSyncEndTime           string `thrift:"fullSyncEndTime,11" form:"fullSyncEndTime" json:"fullSyncEndTime" query:"fullSyncEndTime"`
-	IncrementalSyncStatus     string `thrift:"incrementalSyncStatus,12" form:"incrementalSyncStatus" json:"incrementalSyncStatus" query:"incrementalSyncStatus"`
-	IncrementalSyncStartTime  string `thrift:"incrementalSyncStartTime,13" form:"incrementalSyncStartTime" json:"incrementalSyncStartTime" query:"incrementalSyncStartTime"`
-	IncrementalSyncEndTime    string `thrift:"incrementalSyncEndTime,14" form:"incrementalSyncEndTime" json:"incrementalSyncEndTime" query:"incrementalSyncEndTime"`
-	IncrementalSyncCycleCount int64  `thrift:"incrementalSyncCycleCount,15" form:"incrementalSyncCycleCount" json:"incrementalSyncCycleCount" query:"incrementalSyncCycleCount"`
-	CreateTime                string `thrift:"createTime,16" form:"createTime" json:"createTime" query:"createTime"`
-	ResourceVersion           int64  `thrift:"resourceVersion,17" form:"resourceVersion" json:"resourceVersion" query:"resourceVersion"`
+	ID                        string                   `thrift:"id,1" form:"id" json:"id" query:"id"`
+	ClusterId                 string                   `thrift:"clusterId,2" form:"clusterId" json:"clusterId" query:"clusterId"`
+	K8sApiGroup               string                   `thrift:"k8sApiGroup,3" form:"k8sApiGroup" json:"k8sApiGroup" query:"k8sApiGroup"`
+	K8sApiVersion             string                   `thrift:"k8sApiVersion,4" form:"k8sApiVersion" json:"k8sApiVersion" query:"k8sApiVersion"`
+	K8sKind                   string                   `thrift:"k8sKind,5" form:"k8sKind" json:"k8sKind" query:"k8sKind"`
+	K8sResourceName           string                   `thrift:"k8sResourceName,6" form:"k8sResourceName" json:"k8sResourceName" query:"k8sResourceName"`
+	K8sResourceVersion        string                   `thrift:"k8sResourceVersion,7" form:"k8sResourceVersion" json:"k8sResourceVersion" query:"k8sResourceVersion"`
+	ObjectCount               int64                    `thrift:"objectCount,8" form:"objectCount" json:"objectCount" query:"objectCount"`
+	FullSyncStatus            string                   `thrift:"fullSyncStatus,9" form:"fullSyncStatus" json:"fullSyncStatus" query:"fullSyncStatus"`
+	FullSyncStartTime         string                   `thrift:"fullSyncStartTime,10" form:"fullSyncStartTime" json:"fullSyncStartTime" query:"fullSyncStartTime"`
+	FullSyncEndTime           string                   `thrift:"fullSyncEndTime,11" form:"fullSyncEndTime" json:"fullSyncEndTime" query:"fullSyncEndTime"`
+	IncrementalSyncStatus     string                   `thrift:"incrementalSyncStatus,12" form:"incrementalSyncStatus" json:"incrementalSyncStatus" query:"incrementalSyncStatus"`
+	IncrementalSyncStartTime  string                   `thrift:"incrementalSyncStartTime,13" form:"incrementalSyncStartTime" json:"incrementalSyncStartTime" query:"incrementalSyncStartTime"`
+	IncrementalSyncEndTime    string                   `thrift:"incrementalSyncEndTime,14" form:"incrementalSyncEndTime" json:"incrementalSyncEndTime" query:"incrementalSyncEndTime"`
+	IncrementalSyncCycleCount int64                    `thrift:"incrementalSyncCycleCount,15" form:"incrementalSyncCycleCount" json:"incrementalSyncCycleCount" query:"incrementalSyncCycleCount"`
+	CreateTime                string                   `thrift:"createTime,16" form:"createTime" json:"createTime" query:"createTime"`
+	ResourceVersion           int64                    `thrift:"resourceVersion,17" form:"resourceVersion" json:"resourceVersion" query:"resourceVersion"`
+	DegradedInfo              *KubuddySyncDegradedInfo `thrift:"degradedInfo,18" form:"degradedInfo" json:"degradedInfo" query:"degradedInfo"`
+	FailureInfo               *KubuddySyncFailureInfo  `thrift:"failureInfo,19" form:"failureInfo" json:"failureInfo" query:"failureInfo"`
+	CachedRows                int64                    `thrift:"cachedRows,20" form:"cachedRows" json:"cachedRows" query:"cachedRows"`
+	LastSuccessEndTime        string                   `thrift:"lastSuccessEndTime,21" form:"lastSuccessEndTime" json:"lastSuccessEndTime" query:"lastSuccessEndTime"`
+	LastDataUpdateTime        string                   `thrift:"lastDataUpdateTime,22" form:"lastDataUpdateTime" json:"lastDataUpdateTime" query:"lastDataUpdateTime"`
+	Stale                     bool                     `thrift:"stale,23" form:"stale" json:"stale" query:"stale"`
+	ProgressObjectCount       int64                    `thrift:"progressObjectCount,24" form:"progressObjectCount" json:"progressObjectCount" query:"progressObjectCount"`
+	ProgressPageCount         int64                    `thrift:"progressPageCount,25" form:"progressPageCount" json:"progressPageCount" query:"progressPageCount"`
+	ProgressUpdatedAt         string                   `thrift:"progressUpdatedAt,26" form:"progressUpdatedAt" json:"progressUpdatedAt" query:"progressUpdatedAt"`
 }
 
 func NewKubuddyClusterStatusSync() *KubuddyClusterStatusSync {
@@ -1260,6 +1987,60 @@ func (p *KubuddyClusterStatusSync) GetResourceVersion() (v int64) {
 	return p.ResourceVersion
 }
 
+var KubuddyClusterStatusSync_DegradedInfo_DEFAULT *KubuddySyncDegradedInfo
+
+func (p *KubuddyClusterStatusSync) GetDegradedInfo() (v *KubuddySyncDegradedInfo) {
+	if !p.IsSetDegradedInfo() {
+		return KubuddyClusterStatusSync_DegradedInfo_DEFAULT
+	}
+	return p.DegradedInfo
+}
+
+var KubuddyClusterStatusSync_FailureInfo_DEFAULT *KubuddySyncFailureInfo
+
+func (p *KubuddyClusterStatusSync) GetFailureInfo() (v *KubuddySyncFailureInfo) {
+	if !p.IsSetFailureInfo() {
+		return KubuddyClusterStatusSync_FailureInfo_DEFAULT
+	}
+	return p.FailureInfo
+}
+
+func (p *KubuddyClusterStatusSync) GetCachedRows() (v int64) {
+	return p.CachedRows
+}
+
+func (p *KubuddyClusterStatusSync) GetLastSuccessEndTime() (v string) {
+	return p.LastSuccessEndTime
+}
+
+func (p *KubuddyClusterStatusSync) GetLastDataUpdateTime() (v string) {
+	return p.LastDataUpdateTime
+}
+
+func (p *KubuddyClusterStatusSync) GetStale() (v bool) {
+	return p.Stale
+}
+
+func (p *KubuddyClusterStatusSync) GetProgressObjectCount() (v int64) {
+	return p.ProgressObjectCount
+}
+
+func (p *KubuddyClusterStatusSync) GetProgressPageCount() (v int64) {
+	return p.ProgressPageCount
+}
+
+func (p *KubuddyClusterStatusSync) GetProgressUpdatedAt() (v string) {
+	return p.ProgressUpdatedAt
+}
+
+func (p *KubuddyClusterStatusSync) IsSetDegradedInfo() bool {
+	return p.DegradedInfo != nil
+}
+
+func (p *KubuddyClusterStatusSync) IsSetFailureInfo() bool {
+	return p.FailureInfo != nil
+}
+
 func (p *KubuddyClusterStatusSync) String() string {
 	if p == nil {
 		return "<nil>"
@@ -1328,6 +2109,260 @@ func (p *KubuddyClusterSyncTaskLog) String() string {
 		return "<nil>"
 	}
 	return fmt.Sprintf("KubuddyClusterSyncTaskLog(%+v)", *p)
+}
+
+// cn.kuboard.cluster.model.KuboardSyncDegradedAdvice
+type KubuddySyncDegradedAdvice struct {
+	Code       string            `thrift:"code,1" form:"code" json:"code" query:"code"`
+	Level      string            `thrift:"level,2" form:"level" json:"level" query:"level"`
+	ActionPath string            `thrift:"actionPath,3" form:"actionPath" json:"actionPath" query:"actionPath"`
+	Params     map[string]string `thrift:"params,4" form:"params" json:"params" query:"params"`
+}
+
+func NewKubuddySyncDegradedAdvice() *KubuddySyncDegradedAdvice {
+	return &KubuddySyncDegradedAdvice{}
+}
+
+func (p *KubuddySyncDegradedAdvice) InitDefault() {
+}
+
+func (p *KubuddySyncDegradedAdvice) GetCode() (v string) {
+	return p.Code
+}
+
+func (p *KubuddySyncDegradedAdvice) GetLevel() (v string) {
+	return p.Level
+}
+
+func (p *KubuddySyncDegradedAdvice) GetActionPath() (v string) {
+	return p.ActionPath
+}
+
+func (p *KubuddySyncDegradedAdvice) GetParams() (v map[string]string) {
+	return p.Params
+}
+
+func (p *KubuddySyncDegradedAdvice) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("KubuddySyncDegradedAdvice(%+v)", *p)
+}
+
+// cn.kuboard.cluster.model.KuboardSyncDegradedInfo
+type KubuddySyncDegradedInfo struct {
+	Degraded             bool                         `thrift:"degraded,1" form:"degraded" json:"degraded" query:"degraded"`
+	Reason               string                       `thrift:"reason,2" form:"reason" json:"reason" query:"reason"`
+	Since                string                       `thrift:"since,3" form:"since" json:"since" query:"since"`
+	ObjectCount          int64                        `thrift:"objectCount,4" form:"objectCount" json:"objectCount" query:"objectCount"`
+	FullSyncCount        int32                        `thrift:"fullSyncCount,5" form:"fullSyncCount" json:"fullSyncCount" query:"fullSyncCount"`
+	LongestStableMillis  int64                        `thrift:"longestStableMillis,6" form:"longestStableMillis" json:"longestStableMillis" query:"longestStableMillis"`
+	FullSyncMillis       int64                        `thrift:"fullSyncMillis,7" form:"fullSyncMillis" json:"fullSyncMillis" query:"fullSyncMillis"`
+	CacheWindowSeconds   int32                        `thrift:"cacheWindowSeconds,8" form:"cacheWindowSeconds" json:"cacheWindowSeconds" query:"cacheWindowSeconds"`
+	ProjectedMillis      int64                        `thrift:"projectedMillis,9" form:"projectedMillis" json:"projectedMillis" query:"projectedMillis"`
+	FullSyncMinutes      float64                      `thrift:"fullSyncMinutes,10" form:"fullSyncMinutes" json:"fullSyncMinutes" query:"fullSyncMinutes"`
+	LongestStableMinutes float64                      `thrift:"longestStableMinutes,11" form:"longestStableMinutes" json:"longestStableMinutes" query:"longestStableMinutes"`
+	Advices              []*KubuddySyncDegradedAdvice `thrift:"advices,12,default,list<KubuddySyncDegradedAdvice>" form:"advices" json:"advices" query:"advices"`
+}
+
+func NewKubuddySyncDegradedInfo() *KubuddySyncDegradedInfo {
+	return &KubuddySyncDegradedInfo{}
+}
+
+func (p *KubuddySyncDegradedInfo) InitDefault() {
+}
+
+func (p *KubuddySyncDegradedInfo) GetDegraded() (v bool) {
+	return p.Degraded
+}
+
+func (p *KubuddySyncDegradedInfo) GetReason() (v string) {
+	return p.Reason
+}
+
+func (p *KubuddySyncDegradedInfo) GetSince() (v string) {
+	return p.Since
+}
+
+func (p *KubuddySyncDegradedInfo) GetObjectCount() (v int64) {
+	return p.ObjectCount
+}
+
+func (p *KubuddySyncDegradedInfo) GetFullSyncCount() (v int32) {
+	return p.FullSyncCount
+}
+
+func (p *KubuddySyncDegradedInfo) GetLongestStableMillis() (v int64) {
+	return p.LongestStableMillis
+}
+
+func (p *KubuddySyncDegradedInfo) GetFullSyncMillis() (v int64) {
+	return p.FullSyncMillis
+}
+
+func (p *KubuddySyncDegradedInfo) GetCacheWindowSeconds() (v int32) {
+	return p.CacheWindowSeconds
+}
+
+func (p *KubuddySyncDegradedInfo) GetProjectedMillis() (v int64) {
+	return p.ProjectedMillis
+}
+
+func (p *KubuddySyncDegradedInfo) GetFullSyncMinutes() (v float64) {
+	return p.FullSyncMinutes
+}
+
+func (p *KubuddySyncDegradedInfo) GetLongestStableMinutes() (v float64) {
+	return p.LongestStableMinutes
+}
+
+func (p *KubuddySyncDegradedInfo) GetAdvices() (v []*KubuddySyncDegradedAdvice) {
+	return p.Advices
+}
+
+func (p *KubuddySyncDegradedInfo) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("KubuddySyncDegradedInfo(%+v)", *p)
+}
+
+// cn.kuboard.cluster.model.KuboardSyncFailureDetail
+type KubuddySyncFailureDetail struct {
+	RequestUrl   string `thrift:"requestUrl,1" form:"requestUrl" json:"requestUrl" query:"requestUrl"`
+	ResponseCode int32  `thrift:"responseCode,2" form:"responseCode" json:"responseCode" query:"responseCode"`
+	Message      string `thrift:"message,3" form:"message" json:"message" query:"message"`
+	LogId        string `thrift:"logId,4" form:"logId" json:"logId" query:"logId"`
+	LogTime      string `thrift:"logTime,5" form:"logTime" json:"logTime" query:"logTime"`
+}
+
+func NewKubuddySyncFailureDetail() *KubuddySyncFailureDetail {
+	return &KubuddySyncFailureDetail{}
+}
+
+func (p *KubuddySyncFailureDetail) InitDefault() {
+}
+
+func (p *KubuddySyncFailureDetail) GetRequestUrl() (v string) {
+	return p.RequestUrl
+}
+
+func (p *KubuddySyncFailureDetail) GetResponseCode() (v int32) {
+	return p.ResponseCode
+}
+
+func (p *KubuddySyncFailureDetail) GetMessage() (v string) {
+	return p.Message
+}
+
+func (p *KubuddySyncFailureDetail) GetLogId() (v string) {
+	return p.LogId
+}
+
+func (p *KubuddySyncFailureDetail) GetLogTime() (v string) {
+	return p.LogTime
+}
+
+func (p *KubuddySyncFailureDetail) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("KubuddySyncFailureDetail(%+v)", *p)
+}
+
+// cn.kuboard.cluster.model.KuboardSyncFailureHint
+type KubuddySyncFailureHint struct {
+	Code   string            `thrift:"code,1" form:"code" json:"code" query:"code"`
+	Params map[string]string `thrift:"params,2" form:"params" json:"params" query:"params"`
+}
+
+func NewKubuddySyncFailureHint() *KubuddySyncFailureHint {
+	return &KubuddySyncFailureHint{}
+}
+
+func (p *KubuddySyncFailureHint) InitDefault() {
+}
+
+func (p *KubuddySyncFailureHint) GetCode() (v string) {
+	return p.Code
+}
+
+func (p *KubuddySyncFailureHint) GetParams() (v map[string]string) {
+	return p.Params
+}
+
+func (p *KubuddySyncFailureHint) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("KubuddySyncFailureHint(%+v)", *p)
+}
+
+// cn.kuboard.cluster.model.KuboardSyncFailureInfo
+type KubuddySyncFailureInfo struct {
+	Category      string                       `thrift:"category,1" form:"category" json:"category" query:"category"`
+	Severity      string                       `thrift:"severity,2" form:"severity" json:"severity" query:"severity"`
+	FailedAt      string                       `thrift:"failedAt,3" form:"failedAt" json:"failedAt" query:"failedAt"`
+	SilentSeconds int64                        `thrift:"silentSeconds,4" form:"silentSeconds" json:"silentSeconds" query:"silentSeconds"`
+	Attempts      int32                        `thrift:"attempts,5" form:"attempts" json:"attempts" query:"attempts"`
+	Detail        *KubuddySyncFailureDetail    `thrift:"detail,6" form:"detail" json:"detail" query:"detail"`
+	Hints         []*KubuddySyncFailureHint    `thrift:"hints,7,default,list<KubuddySyncFailureHint>" form:"hints" json:"hints" query:"hints"`
+	Advices       []*KubuddySyncDegradedAdvice `thrift:"advices,8,default,list<KubuddySyncDegradedAdvice>" form:"advices" json:"advices" query:"advices"`
+}
+
+func NewKubuddySyncFailureInfo() *KubuddySyncFailureInfo {
+	return &KubuddySyncFailureInfo{}
+}
+
+func (p *KubuddySyncFailureInfo) InitDefault() {
+}
+
+func (p *KubuddySyncFailureInfo) GetCategory() (v string) {
+	return p.Category
+}
+
+func (p *KubuddySyncFailureInfo) GetSeverity() (v string) {
+	return p.Severity
+}
+
+func (p *KubuddySyncFailureInfo) GetFailedAt() (v string) {
+	return p.FailedAt
+}
+
+func (p *KubuddySyncFailureInfo) GetSilentSeconds() (v int64) {
+	return p.SilentSeconds
+}
+
+func (p *KubuddySyncFailureInfo) GetAttempts() (v int32) {
+	return p.Attempts
+}
+
+var KubuddySyncFailureInfo_Detail_DEFAULT *KubuddySyncFailureDetail
+
+func (p *KubuddySyncFailureInfo) GetDetail() (v *KubuddySyncFailureDetail) {
+	if !p.IsSetDetail() {
+		return KubuddySyncFailureInfo_Detail_DEFAULT
+	}
+	return p.Detail
+}
+
+func (p *KubuddySyncFailureInfo) GetHints() (v []*KubuddySyncFailureHint) {
+	return p.Hints
+}
+
+func (p *KubuddySyncFailureInfo) GetAdvices() (v []*KubuddySyncDegradedAdvice) {
+	return p.Advices
+}
+
+func (p *KubuddySyncFailureInfo) IsSetDetail() bool {
+	return p.Detail != nil
+}
+
+func (p *KubuddySyncFailureInfo) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("KubuddySyncFailureInfo(%+v)", *p)
 }
 
 // KuboardPage<KuboardCluster> 具体化
@@ -1461,8 +2496,12 @@ type ClusterCacheControllerListK8sObjectInCacheReq struct {
 	DeleteTimeStart       string   `thrift:"deleteTimeStart,18" json:"deleteTimeStart" query:"deleteTimeStart"`
 	DeleteTimeEnd         string   `thrift:"deleteTimeEnd,19" json:"deleteTimeEnd" query:"deleteTimeEnd"`
 	OrderBy               string   `thrift:"orderBy,20" json:"orderBy" query:"orderBy"`
-	AbnormalWorkloadFirst bool     `thrift:"abnormalWorkloadFirst,21" json:"abnormalWorkloadFirst" query:"abnormalWorkloadFirst"`
-	OnlyAbnormal          bool     `thrift:"onlyAbnormal,22" json:"onlyAbnormal" query:"onlyAbnormal"`
+	SortOrder             string   `thrift:"sortOrder,21" json:"sortOrder" query:"sortOrder"`
+	AbnormalWorkloadFirst bool     `thrift:"abnormalWorkloadFirst,22" json:"abnormalWorkloadFirst" query:"abnormalWorkloadFirst"`
+	OnlyAbnormal          bool     `thrift:"onlyAbnormal,23" json:"onlyAbnormal" query:"onlyAbnormal"`
+	LabelSelector         string   `thrift:"labelSelector,24" json:"labelSelector" query:"labelSelector"`
+	TaintSelector         string   `thrift:"taintSelector,25" json:"taintSelector" query:"taintSelector"`
+	NodeStatus            string   `thrift:"nodeStatus,26" json:"nodeStatus" query:"nodeStatus"`
 }
 
 func NewClusterCacheControllerListK8sObjectInCacheReq() *ClusterCacheControllerListK8sObjectInCacheReq {
@@ -1552,6 +2591,10 @@ func (p *ClusterCacheControllerListK8sObjectInCacheReq) GetOrderBy() (v string) 
 	return p.OrderBy
 }
 
+func (p *ClusterCacheControllerListK8sObjectInCacheReq) GetSortOrder() (v string) {
+	return p.SortOrder
+}
+
 func (p *ClusterCacheControllerListK8sObjectInCacheReq) GetAbnormalWorkloadFirst() (v bool) {
 	return p.AbnormalWorkloadFirst
 }
@@ -1560,11 +2603,71 @@ func (p *ClusterCacheControllerListK8sObjectInCacheReq) GetOnlyAbnormal() (v boo
 	return p.OnlyAbnormal
 }
 
+func (p *ClusterCacheControllerListK8sObjectInCacheReq) GetLabelSelector() (v string) {
+	return p.LabelSelector
+}
+
+func (p *ClusterCacheControllerListK8sObjectInCacheReq) GetTaintSelector() (v string) {
+	return p.TaintSelector
+}
+
+func (p *ClusterCacheControllerListK8sObjectInCacheReq) GetNodeStatus() (v string) {
+	return p.NodeStatus
+}
+
 func (p *ClusterCacheControllerListK8sObjectInCacheReq) String() string {
 	if p == nil {
 		return "<nil>"
 	}
 	return fmt.Sprintf("ClusterCacheControllerListK8sObjectInCacheReq(%+v)", *p)
+}
+
+// cn/kuboard/cluster/cache/ClusterCacheController.java :: ClusterCacheController.labelKeys
+type ClusterCacheControllerLabelKeysReq struct {
+	ClusterIds []string `thrift:"clusterIds,1,default,list<string>" json:"clusterIds" query:"clusterIds"`
+	ApiGroup   string   `thrift:"apiGroup,2" json:"apiGroup" query:"apiGroup"`
+	Resource   string   `thrift:"resource,3" json:"resource" query:"resource"`
+	Namespaced bool     `thrift:"namespaced,4" json:"namespaced" query:"namespaced"`
+	Prefix     string   `thrift:"prefix,5" json:"prefix" query:"prefix"`
+	Limit      int32    `thrift:"limit,6" json:"limit" query:"limit"`
+}
+
+func NewClusterCacheControllerLabelKeysReq() *ClusterCacheControllerLabelKeysReq {
+	return &ClusterCacheControllerLabelKeysReq{}
+}
+
+func (p *ClusterCacheControllerLabelKeysReq) InitDefault() {
+}
+
+func (p *ClusterCacheControllerLabelKeysReq) GetClusterIds() (v []string) {
+	return p.ClusterIds
+}
+
+func (p *ClusterCacheControllerLabelKeysReq) GetApiGroup() (v string) {
+	return p.ApiGroup
+}
+
+func (p *ClusterCacheControllerLabelKeysReq) GetResource() (v string) {
+	return p.Resource
+}
+
+func (p *ClusterCacheControllerLabelKeysReq) GetNamespaced() (v bool) {
+	return p.Namespaced
+}
+
+func (p *ClusterCacheControllerLabelKeysReq) GetPrefix() (v string) {
+	return p.Prefix
+}
+
+func (p *ClusterCacheControllerLabelKeysReq) GetLimit() (v int32) {
+	return p.Limit
+}
+
+func (p *ClusterCacheControllerLabelKeysReq) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ClusterCacheControllerLabelKeysReq(%+v)", *p)
 }
 
 // cn/kuboard/cluster/cache/ClusterCacheController.java :: ClusterCacheController.deleteClusterCacheItems
@@ -1770,6 +2873,8 @@ type ClusterCacheControllerListK8sObjectDirectlyReq struct {
 	OwnerUid      string `thrift:"ownerUid,6" json:"ownerUid" query:"ownerUid"`
 	Limit         int32  `thrift:"limit,7" json:"limit" query:"limit"`
 	ContinueToken string `thrift:"continueToken,8" json:"continueToken" query:"continueToken"`
+	FieldSelector string `thrift:"fieldSelector,9" json:"fieldSelector" query:"fieldSelector"`
+	LabelSelector string `thrift:"labelSelector,10" json:"labelSelector" query:"labelSelector"`
 }
 
 func NewClusterCacheControllerListK8sObjectDirectlyReq() *ClusterCacheControllerListK8sObjectDirectlyReq {
@@ -1809,6 +2914,14 @@ func (p *ClusterCacheControllerListK8sObjectDirectlyReq) GetLimit() (v int32) {
 
 func (p *ClusterCacheControllerListK8sObjectDirectlyReq) GetContinueToken() (v string) {
 	return p.ContinueToken
+}
+
+func (p *ClusterCacheControllerListK8sObjectDirectlyReq) GetFieldSelector() (v string) {
+	return p.FieldSelector
+}
+
+func (p *ClusterCacheControllerListK8sObjectDirectlyReq) GetLabelSelector() (v string) {
+	return p.LabelSelector
 }
 
 func (p *ClusterCacheControllerListK8sObjectDirectlyReq) String() string {
@@ -1858,11 +2971,12 @@ func (p *ClusterCacheControllerSelectNamespaceReq) String() string {
 
 // cn/kuboard/cluster/cache/ClusterCacheController.java :: ClusterCacheController.selectCluster
 type ClusterCacheControllerSelectClusterReq struct {
-	AuthScopeType   string `thrift:"authScopeType,1" json:"authScopeType" query:"authScopeType"`
-	AuthApiGroup    string `thrift:"authApiGroup,2" json:"authApiGroup" query:"authApiGroup"`
-	AuthResource    string `thrift:"authResource,3" json:"authResource" query:"authResource"`
-	AuthVerb        string `thrift:"authVerb,4" json:"authVerb" query:"authVerb"`
-	ReadyStatusOnly bool   `thrift:"readyStatusOnly,5" json:"readyStatusOnly" query:"readyStatusOnly"`
+	AuthScopeType          string `thrift:"authScopeType,1" json:"authScopeType" query:"authScopeType"`
+	AuthApiGroup           string `thrift:"authApiGroup,2" json:"authApiGroup" query:"authApiGroup"`
+	AuthResource           string `thrift:"authResource,3" json:"authResource" query:"authResource"`
+	AuthVerb               string `thrift:"authVerb,4" json:"authVerb" query:"authVerb"`
+	ReadyStatusOnly        bool   `thrift:"readyStatusOnly,5" json:"readyStatusOnly" query:"readyStatusOnly"`
+	IncludeAllImportStatus bool   `thrift:"includeAllImportStatus,6" json:"includeAllImportStatus" query:"includeAllImportStatus"`
 }
 
 func NewClusterCacheControllerSelectClusterReq() *ClusterCacheControllerSelectClusterReq {
@@ -1890,6 +3004,10 @@ func (p *ClusterCacheControllerSelectClusterReq) GetAuthVerb() (v string) {
 
 func (p *ClusterCacheControllerSelectClusterReq) GetReadyStatusOnly() (v bool) {
 	return p.ReadyStatusOnly
+}
+
+func (p *ClusterCacheControllerSelectClusterReq) GetIncludeAllImportStatus() (v bool) {
+	return p.IncludeAllImportStatus
 }
 
 func (p *ClusterCacheControllerSelectClusterReq) String() string {
@@ -2105,6 +3223,101 @@ func (p *ClusterCacheControllerRequestOnNodesReq) String() string {
 	return fmt.Sprintf("ClusterCacheControllerRequestOnNodesReq(%+v)", *p)
 }
 
+// cn/kuboard/cluster/cache/ClusterCacheController.java :: ClusterCacheController.nodeSummary
+type ClusterCacheControllerNodeSummaryReq struct {
+	ClusterId    string `thrift:"clusterId,1" json:"clusterId" query:"clusterId"`
+	IncludeNodes bool   `thrift:"includeNodes,2" json:"includeNodes" query:"includeNodes"`
+}
+
+func NewClusterCacheControllerNodeSummaryReq() *ClusterCacheControllerNodeSummaryReq {
+	return &ClusterCacheControllerNodeSummaryReq{}
+}
+
+func (p *ClusterCacheControllerNodeSummaryReq) InitDefault() {
+}
+
+func (p *ClusterCacheControllerNodeSummaryReq) GetClusterId() (v string) {
+	return p.ClusterId
+}
+
+func (p *ClusterCacheControllerNodeSummaryReq) GetIncludeNodes() (v bool) {
+	return p.IncludeNodes
+}
+
+func (p *ClusterCacheControllerNodeSummaryReq) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ClusterCacheControllerNodeSummaryReq(%+v)", *p)
+}
+
+// cn/kuboard/cluster/cache/export/ClusterCacheExportController.java :: ClusterCacheExportController.export
+type ClusterCacheExportControllerExportReq struct {
+	ApiGroup   string    `thrift:"apiGroup,1" form:"apiGroup" json:"apiGroup"`
+	Resource   string    `thrift:"resource,2" form:"resource" json:"resource"`
+	Namespaced bool      `thrift:"namespaced,3" form:"namespaced" json:"namespaced"`
+	ClusterId  string    `thrift:"clusterId,4" form:"clusterId" json:"clusterId"`
+	Limit      int32     `thrift:"limit,5" form:"limit" json:"limit"`
+	Scopes     []string  `thrift:"scopes,6,default,list<string>" form:"scopes" json:"scopes"`
+	Filters    *Filters  `thrift:"filters,7" form:"filters" json:"filters"`
+	Columns    []*Column `thrift:"columns,8,default,list<Column>" form:"columns" json:"columns"`
+}
+
+func NewClusterCacheExportControllerExportReq() *ClusterCacheExportControllerExportReq {
+	return &ClusterCacheExportControllerExportReq{}
+}
+
+func (p *ClusterCacheExportControllerExportReq) InitDefault() {
+}
+
+func (p *ClusterCacheExportControllerExportReq) GetApiGroup() (v string) {
+	return p.ApiGroup
+}
+
+func (p *ClusterCacheExportControllerExportReq) GetResource() (v string) {
+	return p.Resource
+}
+
+func (p *ClusterCacheExportControllerExportReq) GetNamespaced() (v bool) {
+	return p.Namespaced
+}
+
+func (p *ClusterCacheExportControllerExportReq) GetClusterId() (v string) {
+	return p.ClusterId
+}
+
+func (p *ClusterCacheExportControllerExportReq) GetLimit() (v int32) {
+	return p.Limit
+}
+
+func (p *ClusterCacheExportControllerExportReq) GetScopes() (v []string) {
+	return p.Scopes
+}
+
+var ClusterCacheExportControllerExportReq_Filters_DEFAULT *Filters
+
+func (p *ClusterCacheExportControllerExportReq) GetFilters() (v *Filters) {
+	if !p.IsSetFilters() {
+		return ClusterCacheExportControllerExportReq_Filters_DEFAULT
+	}
+	return p.Filters
+}
+
+func (p *ClusterCacheExportControllerExportReq) GetColumns() (v []*Column) {
+	return p.Columns
+}
+
+func (p *ClusterCacheExportControllerExportReq) IsSetFilters() bool {
+	return p.Filters != nil
+}
+
+func (p *ClusterCacheExportControllerExportReq) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ClusterCacheExportControllerExportReq(%+v)", *p)
+}
+
 // cn/kuboard/cluster/ClusterController.java :: ClusterController.importCluster
 type ClusterControllerImportClusterReq struct {
 }
@@ -2146,6 +3359,29 @@ func (p *ClusterControllerUpdateClusterReq) String() string {
 	return fmt.Sprintf("ClusterControllerUpdateClusterReq(%+v)", *p)
 }
 
+// cn/kuboard/cluster/ClusterController.java :: ClusterController.updateClusterConfig
+type ClusterControllerUpdateClusterConfigReq struct {
+	UID string `thrift:"uid,1" json:"uid" path:"uid"`
+}
+
+func NewClusterControllerUpdateClusterConfigReq() *ClusterControllerUpdateClusterConfigReq {
+	return &ClusterControllerUpdateClusterConfigReq{}
+}
+
+func (p *ClusterControllerUpdateClusterConfigReq) InitDefault() {
+}
+
+func (p *ClusterControllerUpdateClusterConfigReq) GetUID() (v string) {
+	return p.UID
+}
+
+func (p *ClusterControllerUpdateClusterConfigReq) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ClusterControllerUpdateClusterConfigReq(%+v)", *p)
+}
+
 // cn/kuboard/cluster/ClusterController.java :: ClusterController.listClusters
 type ClusterControllerListClustersReq struct {
 	PageNum      int32  `thrift:"pageNum,1" json:"pageNum" query:"pageNum"`
@@ -2157,6 +3393,8 @@ type ClusterControllerListClustersReq struct {
 	HealthStatus string `thrift:"healthStatus,7" json:"healthStatus" query:"healthStatus"`
 	StartTime    string `thrift:"startTime,8" json:"startTime" query:"startTime"`
 	EndTime      string `thrift:"endTime,9" json:"endTime" query:"endTime"`
+	SortBy       string `thrift:"sortBy,10" json:"sortBy" query:"sortBy"`
+	SortOrder    string `thrift:"sortOrder,11" json:"sortOrder" query:"sortOrder"`
 }
 
 func NewClusterControllerListClustersReq() *ClusterControllerListClustersReq {
@@ -2200,6 +3438,14 @@ func (p *ClusterControllerListClustersReq) GetStartTime() (v string) {
 
 func (p *ClusterControllerListClustersReq) GetEndTime() (v string) {
 	return p.EndTime
+}
+
+func (p *ClusterControllerListClustersReq) GetSortBy() (v string) {
+	return p.SortBy
+}
+
+func (p *ClusterControllerListClustersReq) GetSortOrder() (v string) {
+	return p.SortOrder
 }
 
 func (p *ClusterControllerListClustersReq) String() string {
@@ -2280,7 +3526,9 @@ func (p *ClusterControllerPingApiServerReq) String() string {
 
 // cn/kuboard/cluster/ClusterController.java :: ClusterController.restartFullSync
 type ClusterControllerRestartFullSyncReq struct {
-	UID string `thrift:"uid,1" json:"uid" path:"uid"`
+	UID     string   `thrift:"uid,1" json:"uid" path:"uid"`
+	Scope   string   `thrift:"scope,2" json:"scope" query:"scope"`
+	TaskIds []string `thrift:"taskIds,3,default,list<string>" json:"taskIds" query:"taskIds"`
 }
 
 func NewClusterControllerRestartFullSyncReq() *ClusterControllerRestartFullSyncReq {
@@ -2292,6 +3540,14 @@ func (p *ClusterControllerRestartFullSyncReq) InitDefault() {
 
 func (p *ClusterControllerRestartFullSyncReq) GetUID() (v string) {
 	return p.UID
+}
+
+func (p *ClusterControllerRestartFullSyncReq) GetScope() (v string) {
+	return p.Scope
+}
+
+func (p *ClusterControllerRestartFullSyncReq) GetTaskIds() (v []string) {
+	return p.TaskIds
 }
 
 func (p *ClusterControllerRestartFullSyncReq) String() string {
@@ -2337,6 +3593,52 @@ func (p *ClusterControllerListSyncTaskLogsReq) String() string {
 		return "<nil>"
 	}
 	return fmt.Sprintf("ClusterControllerListSyncTaskLogsReq(%+v)", *p)
+}
+
+// cn/kuboard/cluster/ClusterController.java :: ClusterController.getClusterCertificates
+type ClusterControllerGetClusterCertificatesReq struct {
+	UID string `thrift:"uid,1" json:"uid" path:"uid"`
+}
+
+func NewClusterControllerGetClusterCertificatesReq() *ClusterControllerGetClusterCertificatesReq {
+	return &ClusterControllerGetClusterCertificatesReq{}
+}
+
+func (p *ClusterControllerGetClusterCertificatesReq) InitDefault() {
+}
+
+func (p *ClusterControllerGetClusterCertificatesReq) GetUID() (v string) {
+	return p.UID
+}
+
+func (p *ClusterControllerGetClusterCertificatesReq) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ClusterControllerGetClusterCertificatesReq(%+v)", *p)
+}
+
+// cn/kuboard/cluster/ClusterController.java :: ClusterController.refreshClusterCertificates
+type ClusterControllerRefreshClusterCertificatesReq struct {
+	UID string `thrift:"uid,1" json:"uid" path:"uid"`
+}
+
+func NewClusterControllerRefreshClusterCertificatesReq() *ClusterControllerRefreshClusterCertificatesReq {
+	return &ClusterControllerRefreshClusterCertificatesReq{}
+}
+
+func (p *ClusterControllerRefreshClusterCertificatesReq) InitDefault() {
+}
+
+func (p *ClusterControllerRefreshClusterCertificatesReq) GetUID() (v string) {
+	return p.UID
+}
+
+func (p *ClusterControllerRefreshClusterCertificatesReq) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ClusterControllerRefreshClusterCertificatesReq(%+v)", *p)
 }
 
 // cn/kuboard/cluster/cache/controller/IngressControllerRegistryController.java :: IngressControllerRegistryController.listIngressControllers
@@ -2553,6 +3855,8 @@ func (p *PrometheusControllerQueryRangeReq) String() string {
 type ClusterCacheController interface {
 	ClusterCacheControllerListK8sObjectInCache(ctx context.Context, req *ClusterCacheControllerListK8sObjectInCacheReq) (r *KubuddyPageClusterCacheItem, err error)
 
+	ClusterCacheControllerLabelKeys(ctx context.Context, req *ClusterCacheControllerLabelKeysReq) (r *LabelKeysResponse, err error)
+
 	ClusterCacheControllerDeleteClusterCacheItems(ctx context.Context, req *ClusterCacheControllerDeleteClusterCacheItemsReq) (r int32, err error)
 
 	ClusterCacheControllerGetClusterNamespaceTree(ctx context.Context, req *ClusterCacheControllerGetClusterNamespaceTreeReq) (r *ClusterTree, err error)
@@ -2584,12 +3888,20 @@ type ClusterCacheController interface {
 	ClusterCacheControllerPodCountOnNodes(ctx context.Context, req *ClusterCacheControllerPodCountOnNodesReq) (r []*PodCountOnNode, err error)
 
 	ClusterCacheControllerRequestOnNodes(ctx context.Context, req *ClusterCacheControllerRequestOnNodesReq) (r []*NodeRequestOnNode, err error)
+
+	ClusterCacheControllerNodeSummary(ctx context.Context, req *ClusterCacheControllerNodeSummaryReq) (r *KubuddyNodeSummary, err error)
+}
+
+type ClusterCacheExportController interface {
+	ClusterCacheExportControllerExport(ctx context.Context, req *ClusterCacheExportControllerExportReq) (r string, err error)
 }
 
 type ClusterController interface {
 	ClusterControllerImportCluster(ctx context.Context, req *ClusterControllerImportClusterReq) (r string, err error)
 
 	ClusterControllerUpdateCluster(ctx context.Context, req *ClusterControllerUpdateClusterReq) (r string, err error)
+
+	ClusterControllerUpdateClusterConfig(ctx context.Context, req *ClusterControllerUpdateClusterConfigReq) (r string, err error)
 
 	ClusterControllerListClusters(ctx context.Context, req *ClusterControllerListClustersReq) (r *KubuddyPageKubuddyCluster, err error)
 
@@ -2599,9 +3911,13 @@ type ClusterController interface {
 
 	ClusterControllerPingApiServer(ctx context.Context, req *ClusterControllerPingApiServerReq) (r map[string]string, err error)
 
-	ClusterControllerRestartFullSync(ctx context.Context, req *ClusterControllerRestartFullSyncReq) (r string, err error)
+	ClusterControllerRestartFullSync(ctx context.Context, req *ClusterControllerRestartFullSyncReq) (r *KubuddyClusterRestartResult, err error)
 
 	ClusterControllerListSyncTaskLogs(ctx context.Context, req *ClusterControllerListSyncTaskLogsReq) (r []*KubuddyClusterSyncTaskLog, err error)
+
+	ClusterControllerGetClusterCertificates(ctx context.Context, req *ClusterControllerGetClusterCertificatesReq) (r *KubuddyClusterCertificateReport, err error)
+
+	ClusterControllerRefreshClusterCertificates(ctx context.Context, req *ClusterControllerRefreshClusterCertificatesReq) (r *KubuddyClusterCertificateReport, err error)
 }
 
 type IngressControllerRegistryController interface {

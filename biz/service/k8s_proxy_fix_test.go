@@ -50,6 +50,11 @@ var fixTestDBSeq atomic.Int64
 
 func newFixTestDB(t *testing.T) *gorm.DB {
 	t.Helper()
+	// 权限缓存是**进程级**的（对齐上游 @Cacheable("KuboardUserAuthority")）：
+	// 键 = (source, userId) ⇒ 换库不换键 ⇒ 上一用例的规则会被下一用例沿用。
+	// 本仓的用例**直写库**造夹具（绕过服务层的驱逐点）⇒ 这里显式驱逐，
+	// 等价于生产里「RBAC 写完驱逐」。
+	auth.EvictAllAuthority()
 	name := fmt.Sprintf("file:kubuddy_fix_%d?mode=memory&cache=shared", fixTestDBSeq.Add(1))
 	d, err := sqlitedrv.Open(name)
 	if err != nil {

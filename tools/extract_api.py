@@ -24,6 +24,13 @@ CLASS_DECL = re.compile(r"^(?:public\s+)?(?:final\s+)?(?:abstract\s+)?class\s+(\
 MCP_TOOL = re.compile(r"@Tool\b(?!\w)", re.M)
 META_ANN = re.compile(r"@KuboardToolMeta\b(?!\w)")
 MCP_DESC = re.compile(r'\bdescription\s*=\s*"([^"]*)"')
+# Spring AI 的 @ToolParam：描述 + 是否必填（required 缺省 true）。
+TOOL_PARAM_ANN = re.compile(r"@ToolParam\b(?!\w)")
+# TOOL_DESC_MAX 是 @Tool description 的截断上限。
+# 原值 400 会把 v4.3.7.1 新工具的描述**拦腰截断**（如 list_plan_events 结尾
+# 停在 "await_plan_eve"），而这些工具在旧版 tools/list 抓取里没有描述可回落
+# ⇒ 截断文案会直接进 tools/list。故放宽到 2000（仍远小于上游最长描述）。
+TOOL_DESC_MAX = 2000
 
 HTTP = {
     "GetMapping": "GET",
@@ -82,6 +89,38 @@ def ann_paths(args: str) -> list:
     if lits:
         return [lits[0]]
     return []
+
+
+def parse_request_methods(args: str) -> list:
+    r"""抽取 @RequestMapping(method = {...}) 声明的 HTTP 方法列表。
+
+    Spring 的写法有两种，都要认：
+      · method = {RequestMethod.HEAD}      —— 枚举常量
+      · method = {RequestMethod.GET, RequestMethod.POST} —— 多个方法
+
+    ⚠️ 历史缺陷（2026-12-02 修）：旧实现用 \bmethod\s*=\s*\{?\s*(\w+) 抓第一个词，
+    于是 "RequestMethod.HEAD" 抓到的是 **"RequestMethod"**（不是 HEAD）⇒ 路由表里
+    出现名为 "REQUESTMETHOD" 的假方法 ⇒ 生成器把 HEAD 探针当成一条独立路由，
+    与同路径的 GET 路由在 Hertz 路由树里撞车 ⇒ 注册时 panic
+    （"handlers are already registered for path ..."）。
+    """
+    mm = re.search(r"\bmethod\s*=\s*\{([^}]*)\}", args)
+    if not mm:
+        # 没有花括号时（method = RequestMethod.HEAD）也能取到
+        mm = re.search(r"\bmethod\s*=\s*([^,}\s]+)", args)
+        body = mm.group(1) if mm else ""
+    else:
+        body = mm.group(1)
+    verbs = []
+    for v in re.findall(r"RequestMethod\.(\w+)", body):
+        v = v.upper()
+        if v not in verbs:
+            verbs.append(v)
+    if not verbs:
+        for v in re.findall(r"\b(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS|TRACE)\b", body):
+            if v not in verbs:
+                verbs.append(v)
+    return verbs or ["ANY"]
 
 
 def class_base_path(text: str):
@@ -198,6 +237,33 @@ def parse_method(tail: str):
         ptype = re.sub(r"\s+", " ", ptype).strip()
         if not pname:
             pname = ptype.split(".")[-1].lower()
+        # Java 变量名（thrift 字段名的合法来源）。
+        java_name = pname
+
+        # 线上名（query key / header 名 / path 段名）优先取注解里的 value= / name=。
+        #
+        # ⚠️ 2026-12-02 修：原先只用 Java 变量名，注解里的 value= / name= 被忽略
+        # ⇒ 线上名与变量名不同的参数会绑错（实测 4 处，全是对拍差异）：
+        #   · @RequestParam(value="logout_token") String logoutToken
+        #   · @RequestParam(value="origin")        String originParam
+        #   · @RequestHeader(value="X-User-Role")  String userRole
+        #   · @RequestHeader(value="Content-Type") String contentType
+        wire_name = ""
+        for _kind, _aargs in anns:
+            vm = re.search(r'\b(?:value|name)\s*=\s*"((?:[^"\\]|\\.)*)"', _aargs)
+            if vm:
+                wire_name = vm.group(1)
+        if wire_name:
+            # ⚠️ 2026-12-02 修：线上名 ≠ thrift 字段名。
+            #   header 名允许 '-'（如 @RequestHeader(value="X-User-Role")），
+            #   但 thrift 字段名是标识符，不允许 '-' ⇒ 直接照抄会让 hz 解析报
+            #   「parse error near Letter … "X"」。故两者分开：
+            #     · name（thrift 字段名）⇒ Java 变量名（合法标识符）
+            #     · wire（api.header / api.query 的字面量）⇒ 注解里的 value=
+            pname = java_name
+            wire_name_out = wire_name
+        else:
+            wire_name_out = java_name
 
         required, default = True, None
         ann_kind = ""
@@ -210,17 +276,15 @@ def parse_method(tail: str):
                 dm = re.search(r"\bdefaultValue\s*=\s*\"((?:[^\"\\]|\\.)*)\"", aargs)
                 if dm:
                     default = dm.group(1)
-                vm = re.search(r'\bvalue\s*=\s*"((?:[^"\\]|\\.)*)"', aargs)
-                if vm and not pname:
-                    pname = vm.group(1)
             elif kind == "PathVariable":
-                vm = re.search(r'\bvalue\s*=\s*"((?:[^"\\]|\\.)*)"', aargs)
-                if vm and not pname:
-                    pname = vm.group(1)
                 required = True
         params.append(
             {
                 "name": pname,
+                # wire = **线上名**（query key / header 名 / path 段名），
+                # 与 thrift 字段名 name 分开：header 名允许 '-'（X-User-Role），
+                # thrift 字段名是标识符不允许 ⇒ 两者不能共用一个值。
+                "wire": wire_name_out,
                 "type": ptype,
                 "ann": ann_kind,
                 "required": required,
@@ -250,8 +314,7 @@ def extract_routes(root: Path):
             args = ann_args(text, m.end())
             paths = ann_paths(args)
             if kind == "RequestMapping":
-                mm = re.search(r"\bmethod\s*=\s*\{?\s*(\w+)", args)
-                verbs = [mm.group(1).upper()] if mm else ["ANY"]
+                verbs = parse_request_methods(args)
             else:
                 verbs = [HTTP[kind]]
 
@@ -297,6 +360,256 @@ def extract_routes(root: Path):
     return uniq
 
 
+def java_string_value(text: str, pos: int):
+    """解析一个 Java 字符串字面量（text[pos] 必须是 '"'）。
+
+    返回 (字面值, 结束下标)。必须自己处理反斜杠转义（引号 / 反斜杠 /
+    换行 / unicode）—— 正则会在**转义引号**处截断
+    （上游 @Tool description 里就有 clusterId=\"kuboard-dev-128\"）。
+    """
+    out = []
+    i = pos + 1
+    while i < len(text):
+        c = text[i]
+        if c == '"':
+            return "".join(out), i + 1
+        if c == "\\":
+            i += 1
+            if i >= len(text):
+                break
+            e = text[i]
+            if e == "n":
+                out.append("\n")
+            elif e == "t":
+                out.append("\t")
+            elif e == "r":
+                out.append("\r")
+            elif e == "b":
+                out.append("\b")
+            elif e == "f":
+                out.append("\f")
+            elif e == '"':
+                out.append('"')
+            elif e == "'":
+                out.append("'")
+            elif e == "\\":
+                out.append("\\")
+            elif e == "u":
+                hexs = text[i + 1: i + 5]
+                try:
+                    out.append(chr(int(hexs, 16)))
+                    i += 4
+                except ValueError:
+                    out.append(e)
+            else:
+                out.append(e)
+            i += 1
+            continue
+        out.append(c)
+        i += 1
+    return "".join(out), i
+
+
+def ann_string_arg(args: str, key: str):
+    """取注解实参里 key = "字面量" 的值（正确处理转义）。"""
+    m = re.search(r"\b" + re.escape(key) + r"\s*=\s*", args)
+    if not m:
+        return None
+    i = m.end()
+    while i < len(args) and args[i] in " \t\r\n":
+        i += 1
+    if i >= len(args) or args[i] != '"':
+        return None
+    return java_string_value(args, i)[0]
+
+
+def ann_span(text: str, pos: int):
+    """返回注解的结束下标与其实参文本（无括号时实参为空串）。
+
+    ann_args 只给实参；这里还要知道注解**占了多少字符**，才能把
+    @ToolParam(description = "...", required = false) 整段从参数文本里剥掉
+    ——描述里可能带 ASCII 括号，用正则截断实参会截错。
+    """
+    i = pos
+    while i < len(text) and text[i] in " \t\r\n":
+        i += 1
+    if i >= len(text) or text[i] != "(":
+        return i, ""
+    depth = 0
+    j = i
+    while j < len(text):
+        c = text[j]
+        if c == '"':
+            j += 1
+            while j < len(text) and text[j] != '"':
+                j += 2 if text[j] == "\\" else 1
+        elif c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+            if depth == 0:
+                return j + 1, text[i + 1: j]
+        j += 1
+    return len(text), text[i + 1:]
+
+
+def strip_annotations(raw: str) -> str:
+    """剥掉一段文本里的全部注解（连同实参），留下类型 + 名字。"""
+    out = []
+    i = 0
+    while i < len(raw):
+        if raw[i] == "@":
+            m = re.match(r"@\w+", raw[i:])
+            if m:
+                end = i + m.end()
+                span, _ = ann_span(raw, end)
+                i = span
+                continue
+        out.append(raw[i])
+        i += 1
+    return "".join(out)
+
+
+# Java 类型 → JSON Schema type（Spring AI 的映射口径）。
+JAVA_SCALAR_TO_JSON = {
+    "String": "string",
+    "CharSequence": "string",
+    "Integer": "integer",
+    "int": "integer",
+    "Long": "integer",
+    "long": "integer",
+    "Short": "integer",
+    "short": "integer",
+    "Byte": "integer",
+    "byte": "integer",
+    "Double": "number",
+    "double": "number",
+    "Float": "number",
+    "float": "number",
+    "Boolean": "boolean",
+    "boolean": "boolean",
+    "Object": "object",
+}
+
+
+# Java 标量 → JSON Schema 的 "format"（上游 Spring AI + victools 的输出口径）。
+#
+# ⚠️ 口径依据 = 原版 **运行实例** 的 tools/list 抓取（analysis/mcp-tools-schema.json）：
+#   · diagnose_workload.metricBaselines（List<Double>）的 items 是
+#     {"type":"number","format":"double"}；
+#   · 所有 Integer 参数都**没有** format（上游 schema 里 format 只出现这 1 处）。
+# ⇒ Integer / BigDecimal / BigInteger 不带 format；Double / Float / Long / Short / Byte 带。
+JAVA_SCALAR_TO_JSON_FORMAT = {
+    "Double": "double",
+    "Float": "float",
+    "Long": "int64",
+    "Short": "int32",
+    "Byte": "int32",
+}
+
+
+def json_schema_format(java_type: str):
+    """返回该 Java 类型的 JSON Schema "format"；无 format 时返回 None。
+
+    ⚠️ 只对**标量**有意义；数组请用 json_schema_type 返回的 items_format。
+    """
+    t = (java_type or "").strip()
+    if "." in t:
+        t = t.rsplit(".", 1)[1]
+    if t.endswith("[]"):
+        t = t[:-2]
+    return JAVA_SCALAR_TO_JSON_FORMAT.get(t)
+
+
+def json_schema_type(java_type: str):
+    """返回 (type, items_type, items_format)；非数组时后两项为 None。
+
+    items_format = 元素类型的 format（见 JAVA_SCALAR_TO_JSON_FORMAT 的口径依据）。
+    """
+    t = (java_type or "").strip()
+    if "." in t:
+        t = t.rsplit(".", 1)[1]
+    for coll in ("List<", "Set<", "Collection<", "Iterable<"):
+        if t.startswith(coll):
+            inner = t[len(coll): t.rfind(">")] if ">" in t else ""
+            itype, ifmt, _ = json_schema_type(inner) if inner else ("object", None, None)
+            return "array", itype, ifmt
+    if t.startswith("Map<"):
+        return "object", None, None
+    if t.endswith("[]"):
+        itype, ifmt, _ = json_schema_type(t[:-2])
+        return "array", itype, ifmt
+    return JAVA_SCALAR_TO_JSON.get(t, "object"), None, json_schema_format(t)
+
+
+def parse_tool_params(tail: str):
+    """抽取 @Tool 方法的参数。
+
+    返回 [{name, java_type, required, description, schema_type, items_type}]。
+    required 取 @ToolParam(required=...)；Spring AI 的 ToolParam.required()
+    缺省是 **true**（不写 required= 即必填）。
+    """
+    mm = re.search(r"\n\s+public\s+[\w<>\[\],.?\s]+?\s+(\w+)\s*\(", tail)
+    if not mm:
+        return []
+    start = mm.end() - 1
+    depth, j, in_str = 0, start, False
+    while j < len(tail):
+        c = tail[j]
+        if in_str:
+            if c == "\\":
+                j += 2
+                continue
+            if c == '"':
+                in_str = False
+        elif c == '"':
+            in_str = True
+        elif c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+            if depth == 0:
+                break
+        j += 1
+    sig = tail[start + 1: j]
+
+    params = []
+    for raw in split_params(sig):
+        desc = ""
+        required = True
+        for am in TOOL_PARAM_ANN.finditer(raw):
+            aargs = ann_args(raw, am.end())
+            dv = ann_string_arg(aargs, "description")
+            if dv is not None:
+                desc = dv
+            rm = re.search(r"\brequired\s*=\s*(true|false)", aargs)
+            if rm:
+                required = rm.group(1) == "true"
+        clean = strip_annotations(raw).strip()
+        parts = clean.rsplit(None, 1)
+        if len(parts) == 2:
+            ptype, pname = parts[0].strip(), parts[1].strip()
+        else:
+            ptype, pname = clean, ""
+        pname = pname.split("=")[0].strip()
+        if not pname:
+            continue
+        stype, items, items_fmt = json_schema_type(ptype)
+        params.append(
+            {
+                "name": pname,
+                "java_type": ptype,
+                "required": required,
+                "description": desc,
+                "schema_type": stype,
+                "items_type": items,
+                "format": json_schema_format(ptype),
+                "items_format": items_fmt,
+            }
+        )
+    return params
+
+
 def extract_mcp_tools(root: Path):
     """抽 MCP 工具：Spring AI 的 @Tool 无 name 属性 ⇒ 工具名 = Java 方法名。
 
@@ -309,7 +622,7 @@ def extract_mcp_tools(root: Path):
             continue
         for m in MCP_TOOL.finditer(text):
             args = ann_args(text, m.end())
-            d = MCP_DESC.search(args)
+            d = ann_string_arg(args, "description")
             tail = text[m.end(): m.end() + 8000]
             mm = re.search(r"\n\s+public\s+[\w<>\[\],.?\s]+?\s+(\w+)\s*\(", tail)
             meta = {}
@@ -326,8 +639,9 @@ def extract_mcp_tools(root: Path):
             tools.append(
                 {
                     "name": mm.group(1) if mm else "",
-                    "description": (d.group(1)[:400] if d else ""),
+                    "description": (d[:TOOL_DESC_MAX] if d else ""),
                     "meta": meta,
+                    "params": parse_tool_params(tail),
                     "file": str(p.relative_to(root)),
                 }
             )

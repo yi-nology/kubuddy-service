@@ -52,8 +52,51 @@ for db in kuboard kuboard_orig; do
     >/dev/null 2>&1
 done
 
+# 复位内置角色绑定（ISSUE-119 的探针副作用治理）。
+#
+# 为什么必须复位：query 语义探针的**预热轮**会打
+#   DELETE /api/cluster.kuboard.cn/v4/cluster?uid=
+# 上游 ClusterService.deleteClusterById（ClusterService.java:492-494）会**物理删除**
+#   scope_cluster = '' 的组角色绑定 —— 那正是内置管理员的 kuboard 作用域绑定
+#   ⇒ admin 失去 kuboard 域权限。
+# 而上游的权限对象是 @Cacheable("KuboardUserAuthority") 缓存的**内容**（TTL 30 分钟），
+# 且 deleteClusterById **不驱逐**该缓存 ⇒ 原版在缓存过期前仍放行。复刻端已对齐该
+# 语义，但两侧缓存的**写入时刻**不同（实例启动时刻不同）⇒ TTL 边界上会出现
+# 「一侧放行、另一侧 403」⇒ 整轮不可比。
+#
+# 复位动作 = 重放内置绑定（等价于上游每次启动的 install 重放，见 ddl/AGENTS.md:69）：
+#   REPLACE INTO kb_u_group_role ... 三条内置绑定。
+# 两侧缓存此时仍持有删除前的权限对象 ⇒ 行为一致 ⇒ 可比；且门禁结束后环境仍是
+# 完好态（下一轮不必先重启实例）。
+reset_builtin_bindings() {
+  for db in kuboard kuboard_orig; do
+    docker exec "$MYSQL_CT" mysql -uroot -pkuboard -e \
+      "USE $db;
+       REPLACE INTO kb_u_group_role (id,kb_group_id,kb_role_id,scope_cluster,scope_namespace) VALUES
+         ('00000000001','00000000001','00000000001','',''),
+         ('00000000002','00000000001','00000000002','*',''),
+         ('00000000003','00000000001','00000000003','*','*');" \
+      >/dev/null 2>&1
+  done
+}
+
+echo "==> 复位内置角色绑定"
+reset_builtin_bindings
+
 cd "$ROOT"
 rc=0
+
+# 前置条件闸：两侧内置管理员都必须仍有 auth 域权限。
+#
+# 权限缓存是**内容缓存 + 进程级**（键 = source + userId）⇒ 若某侧的缓存是在内置
+# 绑定缺失期间写入的（负缓存），它会在 TTL 内持续 403，而对侧可能放行 ⇒ 差分结论
+# 不可信（状态不同 ≠ 实现差异）。负缓存只能靠**重启实例**消除（启动时重播种子 +
+# 权限缓存冷启）⇒ 这里 fail-fast 并给出修复指引。
+echo "==> 两侧授权自检"
+if ! python3 tools/probe/probe_admin_authorized.py "$ORIG_BASE" "$MINE_BASE"; then
+  echo "授权自检未通过 ⇒ 终止差分（请先重启缺权限那一侧的实例）" >&2
+  exit 2
+fi
 
 echo "==> 差分扫描 ($ORIG_BASE vs $MINE_BASE)"
 python3 tools/diff_probe.py --orig "$ORIG_BASE" --mine "$MINE_BASE" "$@" || rc=1
@@ -89,6 +132,12 @@ python3 tools/probe/probe_query_semantics.py "$ORIG_BASE" "$CRUD_DIR/qs_orig.jso
 python3 tools/probe/probe_query_semantics.py "$MINE_BASE" "$CRUD_DIR/qs_mine.json" || rc=1
 python3 tools/probe/probe_query_semantics.py --compare \
   "$CRUD_DIR/qs_orig.json" "$CRUD_DIR/qs_mine.json" || rc=1
+
+# ⚠ 第 5 步的预热轮会物理删除内置 kuboard 作用域绑定（见上方「复位内置角色绑定」）
+# ⇒ 此处复位，让第 6/7 步（819 实时对拍、路由暴露面）在两侧状态一致的前提下跑，
+# 并让门禁结束后环境回到完好态。
+echo "==> 复位内置角色绑定（第 5 步破坏性用例之后）"
+reset_builtin_bindings
 
 # ⚠️ 第 6 步为什么必须独立存在（2026-11-29 第十二轮 ㉒.9 的结论）：
 #   · 819 契约此前**只对金文件**（11-28 采集，背着旧环境指纹：集群 URL/uid）；

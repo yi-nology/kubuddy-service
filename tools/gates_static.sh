@@ -34,6 +34,18 @@ golangci-lint run --timeout 10m ./biz/... ./pkg/... || rc=1
 echo "==> go test"
 go test ./biz/... ./pkg/... || rc=1
 
+echo "==> 路由元数据内嵌副本 ⇄ 生成链真相源"
+# pkg/routemeta/routes.meta.json 是 go:embed 的副本（契约闸 routemeta.Match 的
+# 运行时依据）⇒ 必须与 idl/routes.meta.json 逐字节一致。
+# 不一致 ⇒ 契约闸认不出新增路由 ⇒ 真路由落到 SPA/静态兜底 ⇒ 返 404
+# （2026-12-02 第十八轮实测：副本 168 条 vs 真相源 185 条 ⇒ 15 条路由全 404）。
+if ! cmp -s idl/routes.meta.json pkg/routemeta/routes.meta.json; then
+  echo "内嵌副本与真相源不一致 ⇒ 跑 ./tools/gen.sh 刷新" >&2
+  rc=1
+else
+  echo "OK：路由元数据内嵌副本与真相源一致"
+fi
+
 echo "==> 台账索引行 ⇄ 章节状态一致性"
 python3 tools/check_ledger_index.py || rc=1
 

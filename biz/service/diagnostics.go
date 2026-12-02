@@ -15,11 +15,13 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
+	"github.com/oekit/logx"
 	"github.com/oekit/pkg/encoding"
 
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/config"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/leader"
 	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
 	"github.com/yi-nology/kubuddy-service/pkg/resources"
 	"github.com/yi-nology/kubuddy-service/pkg/response"
@@ -162,11 +164,17 @@ type diagnosticsPlatformOut struct {
 	// 差分台按**路径级豁免**处理（见 tools/diff_probe.py 的
 	// PATH_EXEMPT_RE）。「本版对齐上游哪个发布」改由发布元数据承载
 	// （官网版本页的「上游基线」+ 版本清单的 upstreamBaseline）。
-	Version              string                  `json:"version"`
-	StartedAt            string                  `json:"startedAt"`
-	UptimeSeconds        int64                   `json:"uptimeSeconds"`
-	CacheProvider        string                  `json:"cacheProvider"`
-	SchedulerLeader      bool                    `json:"schedulerLeader"`
+	Version         string `json:"version"`
+	StartedAt       string `json:"startedAt"`
+	UptimeSeconds   int64  `json:"uptimeSeconds"`
+	CacheProvider   string `json:"cacheProvider"`
+	SchedulerLeader bool   `json:"schedulerLeader"`
+	// InstanceId 对齐原 SchedulerLeaderGate.currentInstanceId()（上游 DiagnosticsService.java:502）。
+	InstanceId string `json:"instanceId"`
+	// LeaderLeaseTtlSeconds 对齐原 SchedulerLeaderLease.leaseTtlSeconds()（上游 DiagnosticsService.java:503）。
+	LeaderLeaseTtlSeconds int64 `json:"leaderLeaseTtlSeconds"`
+	// WatchesHeld 对齐原 IncrementalSyncWatchRegistry.size()（上游 DiagnosticsService.java:504）。
+	WatchesHeld          int                     `json:"watchesHeld"`
 	Database             *diagnosticsDatabaseOut `json:"database,omitempty"`
 	JvmHeapUsedBytes     uint64                  `json:"jvmHeapUsedBytes"`
 	JvmHeapMaxBytes      uint64                  `json:"jvmHeapMaxBytes"`
@@ -270,7 +278,11 @@ type diagnosticsOut struct {
 	Proxy          *diagnosticsProxyOut           `json:"proxy,omitempty"`
 	WebSocket      *diagnosticsWebSocketOut       `json:"webSocket,omitempty"`
 	ProxyProbe     *diagnosticsProxyProbe         `json:"proxyProbe,omitempty"`
-	Findings       []*diagnosticsFindingOut       `json:"findings"`
+	// 以下三项对应上游 KuboardDiagnostics 的同名字段（上游 DiagnosticsService:197-201）。
+	MaxRequestHeaderBytes *int64                       `json:"maxRequestHeaderBytes,omitempty"`
+	RequestSizeFormula    *orderedmap.Map              `json:"requestSizeFormula,omitempty"`
+	RequestSizeProbe      *diagnosticsRequestSizeProbe `json:"requestSizeProbe,omitempty"`
+	Findings              []*diagnosticsFindingOut     `json:"findings"`
 }
 
 // getDiagnostics 实现 GET /api/health.kuboard.cn/v4/diagnostics。
@@ -289,6 +301,10 @@ func (s *Services) getDiagnostics(ctx context.Context, c *app.RequestContext) {
 	probe := proxyProbeStore.probe
 	proxyProbeStore.RUnlock()
 
+	requestSizeProbeStore.RLock()
+	sizeProbe := requestSizeProbeStore.latest
+	requestSizeProbeStore.RUnlock()
+
 	dctx := s.buildDiagContext(now, clusters, lic, licValidUntil, proxy, webSocket, probe, requestID(ctx), ctx)
 
 	out := &diagnosticsOut{
@@ -300,9 +316,37 @@ func (s *Services) getDiagnostics(ctx context.Context, c *app.RequestContext) {
 		Proxy:          proxy,
 		WebSocket:      webSocket,
 		ProxyProbe:     probe,
-		Findings:       detectDiagnosticsFindings(dctx),
+		// 上游 DiagnosticsService.getDiagnostics:197-201 —— 探针最近一次上报 +
+		// 请求头上限（server.max-http-request-header-size）+ 请求长度预算公式。
+		MaxRequestHeaderBytes: s.maxHTTPRequestHeaderSizeBytes(),
+		RequestSizeFormula:    diagnosticsRequestSizeFormula(),
+		RequestSizeProbe:      sizeProbe,
+		Findings:              detectDiagnosticsFindings(dctx),
 	}
 	response.OK(c, out)
+}
+
+// maxHTTPRequestHeaderSizeBytes 对齐上游 DiagnosticsService.parseMaxHttpRequestHeaderSize
+// （cn/kuboard/diagnostics/DiagnosticsService.java:276-287）：
+//
+//	读 server.max-http-request-header-size（Spring DataSize 字面量，默认 32KB）⇒ 字节数；
+//	未配置（空串）⇒ null；解析失败 ⇒ 上游记 warn 后返回 null。
+//
+// ⚠ 返回 null ⇒ 上游 Jackson NON_NULL 下该键**不出现在 JSON 里**（与上游同形）。
+func (s *Services) maxHTTPRequestHeaderSizeBytes() *int64 {
+	if s.Cfg == nil {
+		return nil
+	}
+	raw := strings.TrimSpace(s.Cfg.MaxHTTPRequestHeaderSize)
+	if raw == "" {
+		return nil
+	}
+	n, err := config.ParseDataSizeBytes(raw)
+	if err != nil {
+		logx.Warn("无法解析 server.max-http-request-header-size", "err", err, "value", raw)
+		return nil
+	}
+	return &n
 }
 
 // buildDiagContext 组装检测器上下文（对应原 DiagnosticsService.buildContext）。
@@ -365,11 +409,26 @@ func (s *Services) buildDiagnosticsPlatform() *diagnosticsPlatformOut {
 
 	platform := &diagnosticsPlatformOut{
 		// 对外只报本产品版本（上游基线不进响应，见 UpstreamVersion 的说明）
-		Version:           version.Version(),
-		StartedAt:         response.FormatTime(processStartedAt),
-		UptimeSeconds:     int64(now.Sub(processStartedAt).Seconds()),
-		CacheProvider:     s.Cfg.CacheProvider,
-		SchedulerLeader:   s.isLeader(),
+		Version:         version.Version(),
+		StartedAt:       response.FormatTime(processStartedAt),
+		UptimeSeconds:   int64(now.Sub(processStartedAt).Seconds()),
+		CacheProvider:   s.Cfg.CacheProvider,
+		SchedulerLeader: s.isLeader(),
+		// instanceId 对齐原 SchedulerLeaderGate.currentInstanceId()
+		// （上游 DiagnosticsService.java:502）：本仓未挂租约（单实例形态）⇒ 空串。
+		InstanceId: s.instanceID(),
+		// leaderLeaseTtlSeconds 对齐原 SchedulerLeaderLease.leaseTtlSeconds()
+		// （上游 DiagnosticsService.java:503）。上游这个常量是 **Redis 模式**的租约
+		// TTL（120s，静态方法 ⇒ 单实例模式也报 120）；本仓没有 Redis 客户端，
+		// leader 租约落在 kb_instance_runtime 单槽位（pkg/leader/lease.go，
+		// HeartbeatTTL=90s）⇒ 这里报**本仓真实**的租约 TTL，不冒充上游常量
+		// （口径同 Version 字段：对外只报自己的事实）。
+		LeaderLeaseTtlSeconds: int64(leader.HeartbeatTTL.Seconds()),
+		// watchesHeld 对齐原 IncrementalSyncWatchRegistry.size()
+		// （上游 DiagnosticsService.java:504）：在途增量同步数。上游数的是 K8s
+		// watch 长连接，本仓用「周期性 list + resourceVersion 比对」代替 watch
+		// ⇒ 同一语义的计数口径取 runningIncremental 的条目数。
+		WatchesHeld:       runningIncrementalCount(),
 		JvmHeapUsedBytes:  mem.HeapAlloc,
 		JvmHeapMaxBytes:   mem.HeapSys,
 		JvmThreadCount:    runtime.NumGoroutine(),
@@ -742,13 +801,10 @@ func hostOf(apiServerURL string) *string {
 	return &url
 }
 
-// gitVersionOf 对应原 gitVersionOf：解析 cache_k8s_version 的 gitVersion；任何失败 ⇒ null。
+// gitVersionOf 对应原 gitVersionOf（DiagnosticsService.java:791-803）：
+// 解析 cache_k8s_version 的 gitVersion；**任何失败 ⇒ null**（上游 catch Exception）。
 func gitVersionOf(raw *string) *string {
-	v, present, bad := cacheK8sGitVersion(raw)
-	if bad || !present {
-		return nil
-	}
-	return &v
+	return diagnosticsGitVersion(raw)
 }
 
 // buildDiagnosticsLicense 汇总 License 概况（对应原 DiagnosticsService.buildLicense）。

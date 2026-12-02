@@ -365,6 +365,49 @@ func (p *MfaUnbindRequest) String() string {
 	return fmt.Sprintf("MfaUnbindRequest(%+v)", *p)
 }
 
+// cn.kuboard.login.model.KuboardSyncFailedTodoStatus
+type KubuddySyncFailedTodoStatus struct {
+	Enabled              bool   `thrift:"enabled,1" form:"enabled" json:"enabled" query:"enabled"`
+	MutedUntil           string `thrift:"mutedUntil,2" form:"mutedUntil" json:"mutedUntil" query:"mutedUntil"`
+	Muted                bool   `thrift:"muted,3" form:"muted" json:"muted" query:"muted"`
+	FailingResourceCount int32  `thrift:"failingResourceCount,4" form:"failingResourceCount" json:"failingResourceCount" query:"failingResourceCount"`
+	TodoVisible          bool   `thrift:"todoVisible,5" form:"todoVisible" json:"todoVisible" query:"todoVisible"`
+}
+
+func NewKubuddySyncFailedTodoStatus() *KubuddySyncFailedTodoStatus {
+	return &KubuddySyncFailedTodoStatus{}
+}
+
+func (p *KubuddySyncFailedTodoStatus) InitDefault() {
+}
+
+func (p *KubuddySyncFailedTodoStatus) GetEnabled() (v bool) {
+	return p.Enabled
+}
+
+func (p *KubuddySyncFailedTodoStatus) GetMutedUntil() (v string) {
+	return p.MutedUntil
+}
+
+func (p *KubuddySyncFailedTodoStatus) GetMuted() (v bool) {
+	return p.Muted
+}
+
+func (p *KubuddySyncFailedTodoStatus) GetFailingResourceCount() (v int32) {
+	return p.FailingResourceCount
+}
+
+func (p *KubuddySyncFailedTodoStatus) GetTodoVisible() (v bool) {
+	return p.TodoVisible
+}
+
+func (p *KubuddySyncFailedTodoStatus) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("KubuddySyncFailedTodoStatus(%+v)", *p)
+}
+
 // cn.kuboard.login.model.KuboardUserKeySecret
 type KubuddyUserKeySecret struct {
 	Spec       *KubuddyUserKeySecretSpec   `thrift:"spec,1" form:"spec" json:"spec" query:"spec"`
@@ -768,6 +811,8 @@ type LoginControllerListLoginUserUserGroupReq struct {
 	GroupStatus     string `thrift:"groupStatus,4" json:"groupStatus" query:"groupStatus"`
 	ExpiryStartDate string `thrift:"expiryStartDate,5" json:"expiryStartDate" query:"expiryStartDate"`
 	ExpiryEndDate   string `thrift:"expiryEndDate,6" json:"expiryEndDate" query:"expiryEndDate"`
+	SortBy          string `thrift:"sortBy,7" json:"sortBy" query:"sortBy"`
+	SortOrder       string `thrift:"sortOrder,8" json:"sortOrder" query:"sortOrder"`
 }
 
 func NewLoginControllerListLoginUserUserGroupReq() *LoginControllerListLoginUserUserGroupReq {
@@ -799,6 +844,14 @@ func (p *LoginControllerListLoginUserUserGroupReq) GetExpiryStartDate() (v strin
 
 func (p *LoginControllerListLoginUserUserGroupReq) GetExpiryEndDate() (v string) {
 	return p.ExpiryEndDate
+}
+
+func (p *LoginControllerListLoginUserUserGroupReq) GetSortBy() (v string) {
+	return p.SortBy
+}
+
+func (p *LoginControllerListLoginUserUserGroupReq) GetSortOrder() (v string) {
+	return p.SortOrder
 }
 
 func (p *LoginControllerListLoginUserUserGroupReq) String() string {
@@ -860,6 +913,60 @@ func (p *LoginControllerGetBackupReminderStatusReq) String() string {
 		return "<nil>"
 	}
 	return fmt.Sprintf("LoginControllerGetBackupReminderStatusReq(%+v)", *p)
+}
+
+// cn/kuboard/login/LoginController.java :: LoginController.muteSyncDegradedTodo
+type LoginControllerMuteSyncDegradedTodoReq struct {
+}
+
+func NewLoginControllerMuteSyncDegradedTodoReq() *LoginControllerMuteSyncDegradedTodoReq {
+	return &LoginControllerMuteSyncDegradedTodoReq{}
+}
+
+func (p *LoginControllerMuteSyncDegradedTodoReq) InitDefault() {
+}
+
+func (p *LoginControllerMuteSyncDegradedTodoReq) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("LoginControllerMuteSyncDegradedTodoReq(%+v)", *p)
+}
+
+// cn/kuboard/login/LoginController.java :: LoginController.muteSyncFailedTodo
+type LoginControllerMuteSyncFailedTodoReq struct {
+}
+
+func NewLoginControllerMuteSyncFailedTodoReq() *LoginControllerMuteSyncFailedTodoReq {
+	return &LoginControllerMuteSyncFailedTodoReq{}
+}
+
+func (p *LoginControllerMuteSyncFailedTodoReq) InitDefault() {
+}
+
+func (p *LoginControllerMuteSyncFailedTodoReq) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("LoginControllerMuteSyncFailedTodoReq(%+v)", *p)
+}
+
+// cn/kuboard/login/LoginController.java :: LoginController.getSyncFailedTodoStatus
+type LoginControllerGetSyncFailedTodoStatusReq struct {
+}
+
+func NewLoginControllerGetSyncFailedTodoStatusReq() *LoginControllerGetSyncFailedTodoStatusReq {
+	return &LoginControllerGetSyncFailedTodoStatusReq{}
+}
+
+func (p *LoginControllerGetSyncFailedTodoStatusReq) InitDefault() {
+}
+
+func (p *LoginControllerGetSyncFailedTodoStatusReq) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("LoginControllerGetSyncFailedTodoStatusReq(%+v)", *p)
 }
 
 // cn/kuboard/login/LoginControllerMfa.java :: LoginControllerMfa.getEnroll
@@ -1031,6 +1138,8 @@ type UserKeySecretControllerListUserKeySecretReq struct {
 	UID         string `thrift:"uid,3" json:"uid" query:"uid"`
 	Description string `thrift:"description,4" json:"description" query:"description"`
 	Status      string `thrift:"status,5" json:"status" query:"status"`
+	SortBy      string `thrift:"sortBy,6" json:"sortBy" query:"sortBy"`
+	SortOrder   string `thrift:"sortOrder,7" json:"sortOrder" query:"sortOrder"`
 }
 
 func NewUserKeySecretControllerListUserKeySecretReq() *UserKeySecretControllerListUserKeySecretReq {
@@ -1058,6 +1167,14 @@ func (p *UserKeySecretControllerListUserKeySecretReq) GetDescription() (v string
 
 func (p *UserKeySecretControllerListUserKeySecretReq) GetStatus() (v string) {
 	return p.Status
+}
+
+func (p *UserKeySecretControllerListUserKeySecretReq) GetSortBy() (v string) {
+	return p.SortBy
+}
+
+func (p *UserKeySecretControllerListUserKeySecretReq) GetSortOrder() (v string) {
+	return p.SortOrder
 }
 
 func (p *UserKeySecretControllerListUserKeySecretReq) String() string {
@@ -1240,6 +1357,12 @@ type LoginController interface {
 	LoginControllerMuteBackupReminder(ctx context.Context, req *LoginControllerMuteBackupReminderReq) (r string, err error)
 
 	LoginControllerGetBackupReminderStatus(ctx context.Context, req *LoginControllerGetBackupReminderStatusReq) (r *backup.KubuddyBackupReminderStatus, err error)
+
+	LoginControllerMuteSyncDegradedTodo(ctx context.Context, req *LoginControllerMuteSyncDegradedTodoReq) (r string, err error)
+
+	LoginControllerMuteSyncFailedTodo(ctx context.Context, req *LoginControllerMuteSyncFailedTodoReq) (r string, err error)
+
+	LoginControllerGetSyncFailedTodoStatus(ctx context.Context, req *LoginControllerGetSyncFailedTodoStatusReq) (r *KubuddySyncFailedTodoStatus, err error)
 }
 
 type LoginControllerMfa interface {

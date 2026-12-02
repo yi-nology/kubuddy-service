@@ -391,6 +391,168 @@ func (p *CdControllerRestartWorkloadReq) String() string {
 	return fmt.Sprintf("CdControllerRestartWorkloadReq(%+v)", *p)
 }
 
+// cn/kuboard/k8s/download/K8sFileDownloadController.java :: K8sFileDownloadController.download
+type K8sFileDownloadControllerDownloadReq struct {
+	ClusterId string `thrift:"clusterId,1" json:"clusterId" path:"clusterId"`
+	Namespace string `thrift:"namespace,2" json:"namespace" path:"namespace"`
+	Pod       string `thrift:"pod,3" json:"pod" path:"pod"`
+	Container string `thrift:"container,4" json:"container" query:"container"`
+	Path      string `thrift:"path,5" json:"path" query:"path"`
+}
+
+func NewK8sFileDownloadControllerDownloadReq() *K8sFileDownloadControllerDownloadReq {
+	return &K8sFileDownloadControllerDownloadReq{}
+}
+
+func (p *K8sFileDownloadControllerDownloadReq) InitDefault() {
+}
+
+func (p *K8sFileDownloadControllerDownloadReq) GetClusterId() (v string) {
+	return p.ClusterId
+}
+
+func (p *K8sFileDownloadControllerDownloadReq) GetNamespace() (v string) {
+	return p.Namespace
+}
+
+func (p *K8sFileDownloadControllerDownloadReq) GetPod() (v string) {
+	return p.Pod
+}
+
+func (p *K8sFileDownloadControllerDownloadReq) GetContainer() (v string) {
+	return p.Container
+}
+
+func (p *K8sFileDownloadControllerDownloadReq) GetPath() (v string) {
+	return p.Path
+}
+
+func (p *K8sFileDownloadControllerDownloadReq) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("K8sFileDownloadControllerDownloadReq(%+v)", *p)
+}
+
+// cn/kuboard/k8s/download/K8sFileDownloadController.java :: K8sFileDownloadController.probe
+type K8sFileDownloadControllerProbeReq struct {
+	ClusterId string `thrift:"clusterId,1" json:"clusterId" path:"clusterId"`
+	Namespace string `thrift:"namespace,2" json:"namespace" path:"namespace"`
+	Pod       string `thrift:"pod,3" json:"pod" path:"pod"`
+}
+
+func NewK8sFileDownloadControllerProbeReq() *K8sFileDownloadControllerProbeReq {
+	return &K8sFileDownloadControllerProbeReq{}
+}
+
+func (p *K8sFileDownloadControllerProbeReq) InitDefault() {
+}
+
+func (p *K8sFileDownloadControllerProbeReq) GetClusterId() (v string) {
+	return p.ClusterId
+}
+
+func (p *K8sFileDownloadControllerProbeReq) GetNamespace() (v string) {
+	return p.Namespace
+}
+
+func (p *K8sFileDownloadControllerProbeReq) GetPod() (v string) {
+	return p.Pod
+}
+
+func (p *K8sFileDownloadControllerProbeReq) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("K8sFileDownloadControllerProbeReq(%+v)", *p)
+}
+
+// cn/kuboard/k8s/upload/K8sFileUploadController.java :: K8sFileUploadController.upload
+type K8sFileUploadControllerUploadReq struct {
+	ClusterId  string `thrift:"clusterId,1" json:"clusterId" path:"clusterId"`
+	Namespace  string `thrift:"namespace,2" json:"namespace" path:"namespace"`
+	Pod        string `thrift:"pod,3" json:"pod" path:"pod"`
+	Container  string `thrift:"container,4" json:"container" query:"container"`
+	Path       string `thrift:"path,5" json:"path" query:"path"`
+	Offset     int64  `thrift:"offset,6" json:"offset" query:"offset"`
+	ResumePath string `thrift:"resumePath,7" json:"resumePath" query:"resumePath"`
+}
+
+func NewK8sFileUploadControllerUploadReq() *K8sFileUploadControllerUploadReq {
+	return &K8sFileUploadControllerUploadReq{}
+}
+
+func (p *K8sFileUploadControllerUploadReq) InitDefault() {
+}
+
+func (p *K8sFileUploadControllerUploadReq) GetClusterId() (v string) {
+	return p.ClusterId
+}
+
+func (p *K8sFileUploadControllerUploadReq) GetNamespace() (v string) {
+	return p.Namespace
+}
+
+func (p *K8sFileUploadControllerUploadReq) GetPod() (v string) {
+	return p.Pod
+}
+
+func (p *K8sFileUploadControllerUploadReq) GetContainer() (v string) {
+	return p.Container
+}
+
+func (p *K8sFileUploadControllerUploadReq) GetPath() (v string) {
+	return p.Path
+}
+
+func (p *K8sFileUploadControllerUploadReq) GetOffset() (v int64) {
+	return p.Offset
+}
+
+func (p *K8sFileUploadControllerUploadReq) GetResumePath() (v string) {
+	return p.ResumePath
+}
+
+func (p *K8sFileUploadControllerUploadReq) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("K8sFileUploadControllerUploadReq(%+v)", *p)
+}
+
+// cn/kuboard/k8s/upload/K8sFileUploadController.java :: K8sFileUploadController.probe
+type K8sFileUploadControllerProbeReq struct {
+	ClusterId string `thrift:"clusterId,1" json:"clusterId" path:"clusterId"`
+	Namespace string `thrift:"namespace,2" json:"namespace" path:"namespace"`
+	Pod       string `thrift:"pod,3" json:"pod" path:"pod"`
+}
+
+func NewK8sFileUploadControllerProbeReq() *K8sFileUploadControllerProbeReq {
+	return &K8sFileUploadControllerProbeReq{}
+}
+
+func (p *K8sFileUploadControllerProbeReq) InitDefault() {
+}
+
+func (p *K8sFileUploadControllerProbeReq) GetClusterId() (v string) {
+	return p.ClusterId
+}
+
+func (p *K8sFileUploadControllerProbeReq) GetNamespace() (v string) {
+	return p.Namespace
+}
+
+func (p *K8sFileUploadControllerProbeReq) GetPod() (v string) {
+	return p.Pod
+}
+
+func (p *K8sFileUploadControllerProbeReq) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("K8sFileUploadControllerProbeReq(%+v)", *p)
+}
+
 // cn/kuboard/k8s/api/KubeApiController.java :: KubeApiController.get
 type KubeApiControllerGetReq struct {
 	ClusterId string `thrift:"clusterId,1" json:"clusterId" path:"clusterId"`
@@ -441,7 +603,7 @@ func (p *KubeApiControllerDeleteReq) String() string {
 type KubeApiControllerPostReq struct {
 	ClusterId   string `thrift:"clusterId,1" json:"clusterId" path:"clusterId"`
 	Body        []byte `thrift:"body,2" form:"body" json:"body"`
-	ContentType string `thrift:"contentType,3" header:"contentType" json:"contentType"`
+	ContentType string `thrift:"contentType,3" header:"Content-Type" json:"contentType"`
 }
 
 func NewKubeApiControllerPostReq() *KubeApiControllerPostReq {
@@ -474,7 +636,7 @@ func (p *KubeApiControllerPostReq) String() string {
 type KubeApiControllerPutReq struct {
 	ClusterId   string `thrift:"clusterId,1" json:"clusterId" path:"clusterId"`
 	Body        []byte `thrift:"body,2" form:"body" json:"body"`
-	ContentType string `thrift:"contentType,3" header:"contentType" json:"contentType"`
+	ContentType string `thrift:"contentType,3" header:"Content-Type" json:"contentType"`
 }
 
 func NewKubeApiControllerPutReq() *KubeApiControllerPutReq {
@@ -507,7 +669,7 @@ func (p *KubeApiControllerPutReq) String() string {
 type KubeApiControllerPatchReq struct {
 	ClusterId   string `thrift:"clusterId,1" json:"clusterId" path:"clusterId"`
 	Body        []byte `thrift:"body,2" form:"body" json:"body"`
-	ContentType string `thrift:"contentType,3" header:"contentType" json:"contentType"`
+	ContentType string `thrift:"contentType,3" header:"Content-Type" json:"contentType"`
 }
 
 func NewKubeApiControllerPatchReq() *KubeApiControllerPatchReq {
@@ -1059,6 +1221,18 @@ type CdController interface {
 	CdControllerUpdateImageTag(ctx context.Context, req *CdControllerUpdateImageTagReq) (r string, err error)
 
 	CdControllerRestartWorkload(ctx context.Context, req *CdControllerRestartWorkloadReq) (r string, err error)
+}
+
+type K8sFileDownloadController interface {
+	K8sFileDownloadControllerDownload(ctx context.Context, req *K8sFileDownloadControllerDownloadReq) (r string, err error)
+
+	K8sFileDownloadControllerProbe(ctx context.Context, req *K8sFileDownloadControllerProbeReq) (r string, err error)
+}
+
+type K8sFileUploadController interface {
+	K8sFileUploadControllerUpload(ctx context.Context, req *K8sFileUploadControllerUploadReq) (r string, err error)
+
+	K8sFileUploadControllerProbe(ctx context.Context, req *K8sFileUploadControllerProbeReq) (r string, err error)
 }
 
 type KubeApiController interface {

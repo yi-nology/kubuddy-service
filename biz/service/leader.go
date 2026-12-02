@@ -31,6 +31,17 @@ func (s *Services) StartLeaderLease() {
 	}
 }
 
+// instanceID 返回本实例标识（对齐原 SchedulerLeaderGate.currentInstanceId()）。
+//
+// 未挂租约（Leader == nil）⇒ 空串，对齐原版接口默认实现返回 null
+// （cn/kuboard/config/SchedulerLeaderGate.java:6-8）。
+func (s *Services) instanceID() string {
+	if s.Leader == nil {
+		return ""
+	}
+	return s.Leader.InstanceID()
+}
+
 // ReleaseLeaderLease 释放调度 leader 单槽位（优雅关闭时调用）。
 //
 // 把心跳写成过期值 ⇒ 另一实例可立即接管，不必等 TTL 自然过期

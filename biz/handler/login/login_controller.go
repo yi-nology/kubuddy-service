@@ -285,3 +285,69 @@ func LoginControllerGetBackupReminderStatus(ctx context.Context, c *app.RequestC
 	}
 	service.Invoke(ctx, c, "LoginController.getBackupReminderStatus", &req)
 }
+
+// LoginControllerMuteSyncDegradedTodo .
+// @router /api/login.kuboard.cn/v4/login-sync-degraded/mute [POST]
+func LoginControllerMuteSyncDegradedTodo(ctx context.Context, c *app.RequestContext) {
+	var err error
+	var req login.LoginControllerMuteSyncDegradedTodoReq
+	err = service.BindLoose(c, &req)
+	if err != nil {
+		// query 参数类型转换失败 ⇒ 原版 MethodArgumentTypeMismatchException
+		// ⇒ 400 ProblemDetail detail=Failed to convert 'x' with value: 'y'
+		//（ISSUE-082 实测）
+		if qe, ok := problem.AsQueryConvertError(err); ok {
+			problem.BadRequest(c, qe.Detail)
+			return
+		}
+		// body 形态/类型不可绑定 ⇒ 原版 HttpMessageNotReadableException ⇒
+		// 400 ProblemDetail detail=Failed to read request（ISSUE-053 实测）
+		problem.BadRequest(c, "Failed to read request")
+		return
+	}
+	service.Invoke(ctx, c, "LoginController.muteSyncDegradedTodo", &req)
+}
+
+// LoginControllerMuteSyncFailedTodo .
+// @router /api/login.kuboard.cn/v4/login-sync-failed/mute [POST]
+func LoginControllerMuteSyncFailedTodo(ctx context.Context, c *app.RequestContext) {
+	var err error
+	var req login.LoginControllerMuteSyncFailedTodoReq
+	err = service.BindLoose(c, &req)
+	if err != nil {
+		// query 参数类型转换失败 ⇒ 原版 MethodArgumentTypeMismatchException
+		// ⇒ 400 ProblemDetail detail=Failed to convert 'x' with value: 'y'
+		//（ISSUE-082 实测）
+		if qe, ok := problem.AsQueryConvertError(err); ok {
+			problem.BadRequest(c, qe.Detail)
+			return
+		}
+		// body 形态/类型不可绑定 ⇒ 原版 HttpMessageNotReadableException ⇒
+		// 400 ProblemDetail detail=Failed to read request（ISSUE-053 实测）
+		problem.BadRequest(c, "Failed to read request")
+		return
+	}
+	service.Invoke(ctx, c, "LoginController.muteSyncFailedTodo", &req)
+}
+
+// LoginControllerGetSyncFailedTodoStatus .
+// @router /api/login.kuboard.cn/v4/login-sync-failed/status [GET]
+func LoginControllerGetSyncFailedTodoStatus(ctx context.Context, c *app.RequestContext) {
+	var err error
+	var req login.LoginControllerGetSyncFailedTodoStatusReq
+	err = service.BindLoose(c, &req)
+	if err != nil {
+		// query 参数类型转换失败 ⇒ 原版 MethodArgumentTypeMismatchException
+		// ⇒ 400 ProblemDetail detail=Failed to convert 'x' with value: 'y'
+		//（ISSUE-082 实测）
+		if qe, ok := problem.AsQueryConvertError(err); ok {
+			problem.BadRequest(c, qe.Detail)
+			return
+		}
+		// body 形态/类型不可绑定 ⇒ 原版 HttpMessageNotReadableException ⇒
+		// 400 ProblemDetail detail=Failed to read request（ISSUE-053 实测）
+		problem.BadRequest(c, "Failed to read request")
+		return
+	}
+	service.Invoke(ctx, c, "LoginController.getSyncFailedTodoStatus", &req)
+}

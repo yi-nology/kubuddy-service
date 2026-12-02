@@ -8,7 +8,7 @@
 //  1. Jackson 全局配置 default-property-inclusion = NON_NULL
 //     ⇒ null 字段**不出现**在 JSON 里；空字符串/0 仍然出现。
 //     ⇒ Go 侧不能用普通 string + omitempty（那会把 "" 也吞掉），
-//     ���改用指针表示「可为 null」，并让 data 用 any（接口非 nil 即输出）。
+//     要改用指针表示「可为 null」，并让 data 用 any（接口非 nil 即输出）。
 //  2. 时间格式 yyyy-MM-dd'T'HH:mm:ss.SSSXXX，时区 Asia/Shanghai。
 //     Go 的 "2006-01-02T15:04:05.000Z07:00" 与之逐字一致。
 package response
@@ -64,6 +64,19 @@ type Response struct {
 	Code      int     `json:"code"`
 	Data      any     `json:"data,omitempty"`
 	Timestamp string  `json:"timestamp"`
+	// Warnings 对齐原版 KuboardResponse.warnings
+	// （cn/kuboard/model/KuboardResponse.java:19，声明在 timestamp **之后**
+	//  ⇒ Jackson 序列化序里 warnings 是最后一个键）。
+	//
+	// ⚠️ 必须是**指针**：原版 Jackson 全局 NON_NULL ⇒ 只有显式 setWarnings 的
+	// 端点才有这个键；而 AuthorityOptionController.java:63 传的是
+	// KuboardAuthorityOptionResult.getWarnings()（默认空 ArrayList，
+	// cn/kuboard/auth/model/KuboardAuthorityOptionResult.java:9）
+	// ⇒ 该端点必须出现 "warnings":[]。
+	//
+	// Go 的 omitempty 对**空切片**会整个省略 ⇒ 用指针 + omitempty 才是
+	// 「nil ⇒ 键缺席；非 nil（哪怕指向空切片）⇒ 键出现且值为 []」的等价实现。
+	Warnings *[]string `json:"warnings,omitempty"`
 }
 
 // Page 是 KuboardPage<T> 的 Go 形态（分页信封）。
@@ -114,6 +127,31 @@ func ErrorWithException(code int, message, exception string) Response {
 // + Transfer-Encoding: chunked（黄金 GET /api/cluster.kuboard.cn/v4/cluster [token] 逐字段钉死）。
 func OK(c *app.RequestContext, data any) {
 	writeEnvelope(c, consts.StatusOK, Success(data), "application/json;charset=UTF-8")
+}
+
+// SuccessWithWarnings 构造带 warnings 的成功响应。
+//
+// 对齐原版 AuthorityOptionController.java:63：
+//
+//	response.setWarnings(result.getWarnings());
+//
+// warnings 为 nil 时按**空数组**落键（上游 KuboardAuthorityOptionResult.warnings
+// 的默认值就是空 ArrayList，cn/kuboard/auth/model/KuboardAuthorityOptionResult.java:9），
+// 即 "warnings":[] 必须出现，不能整个键缺席。
+func SuccessWithWarnings(data any, warnings []string) Response {
+	w := warnings
+	if w == nil {
+		w = []string{}
+	}
+	return Response{Code: consts.StatusOK, Data: data, Timestamp: Now(), Warnings: &w}
+}
+
+// OKWithWarnings 把带 warnings 的成功响应写回 Hertz 上下文（头形态与 OK 同）。
+//
+// 只有**显式**走这个封装的端点才会多出 warnings 键；其它端点仍走 OK ⇒ 键缺席
+// （对齐原版 Jackson NON_NULL：只有 setWarnings 的响应才带这个键）。
+func OKWithWarnings(c *app.RequestContext, data any, warnings []string) {
+	writeEnvelope(c, consts.StatusOK, SuccessWithWarnings(data, warnings), "application/json;charset=UTF-8")
 }
 
 // Fail 把错误响应写回 Hertz 上下文。

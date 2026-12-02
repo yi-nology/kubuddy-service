@@ -1,0 +1,47 @@
+-- 放宽缓存表的「事件引用标识」列：k8s_owner_uid_1 36 → 253（issue #695）
+--
+-- 背景：
+--   Events 同步把 involvedObject.uid 映射到 k8s_owner_uid_1，用于「按关联对象检索事件」。
+--   Kubernetes **不校验** involvedObject.uid 的格式：普通资源是 apiserver 生成的
+--   36 字符 UUID，但 kubelet 构造 Node 类事件时直接使用**节点名**作为引用标识。
+--   节点名上限是 253 字符（Object Names and IDs → DNS Subdomain Names），
+--   现场实测已达到 52 字符（如 node-image-builder-00000001.region-a.example.invalid）。
+--
+-- 故障链（与 v4.3.4.0 的 k8s_name 128 → 253 完全同源）：
+--   1. 全量同步 / 增量 watch 把 involvedObject.uid 写入 k8s_owner_uid_1；
+--   2. 该列原为 varchar(36)，批量 REPLACE INTO / ON CONFLICT 命中
+--      "Data too long for column 'k8s_owner_uid_1'"（MySQL ER 1406）
+--      / "value too long for type character varying(36)"（PG 22001）→ 整批回滚；
+--   3. 同步任务失败 → SyncTaskScheduler 按退避无限重试 → Events 缓存永远同步不完整，
+--      列表里长节点名下的事件长期缺失。
+--
+-- 为什么是 253：
+--   与节点名 / 对象名的官方上限一致（DNS Subdomain：不超过 253 字符），
+--   也与 k8s_name / column_1 的口径统一。**不要**继续放大（>253 无协议依据，
+--   且会让后续升级无法回缩）。
+--
+-- 为什么两张表都要改：
+--   kb_cluster_sync_data_deleted 不是由 install 脚本建的（由已冻结的
+--   upgrade/v4.1.0.2 脚本创建，列宽仍是 36）；事件被删除时数据从活动表迁入，
+--   漏改已删除表会导致「删除事件」的迁档写入失败。
+--
+-- 执行代价（必须知道）：
+--   utf8mb4 下 varchar(36) = 36×4 = 144 字节（1 字节长度前缀），
+--   varchar(253) = 253×4 = 1012 字节（2 字节长度前缀）—— **长度前缀跨档**，
+--   InnoDB 无法原地扩展，本 ALTER 会重建表（COPY 算法，期间阻塞写入）。
+--   因此**不要**给本语句加 ALGORITHM=INPLACE / LOCK=NONE（会直接报 ER 1846）。
+--   升级脚本只在版本升级后首次启动执行一次（kb_ddl_history 台账），
+--   缓存表数据量大时耗时与表体积成正比，建议在业务低峰完成升级。
+--
+-- 索引键长核算（utf8mb4，InnoDB 上限 3072 字节，含追加的聚簇主键 id varchar(64)）：
+--   idx_kb_cluster_sync_data_events_2(k8s_api_group, k8s_resource_name,
+--     cluster_id_and_k8s_namespace, k8s_owner_uid_1)
+--     = 512 + 512 + 512 + 1012 + 256(id) = 2804 ≤ 3072 ✅
+--   （kb_cluster_sync_data_deleted 上的同名索引同构，同样在 3072 以内）
+--   超限会在 MySQL 5.7 上报 ER 1071 阻断启动，由 DdlSchemaCompletenessTest 实测兜住。
+--
+-- 幂等性：MODIFY COLUMN 重复执行结果一致；列定义未变时 MySQL 不会再次重建表。
+
+ALTER TABLE `kb_cluster_sync_data` MODIFY COLUMN `k8s_owner_uid_1` varchar(253) DEFAULT NULL;
+
+ALTER TABLE `kb_cluster_sync_data_deleted` MODIFY COLUMN `k8s_owner_uid_1` varchar(253) DEFAULT NULL;

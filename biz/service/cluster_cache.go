@@ -2,10 +2,9 @@ package service
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"net/http"
 	"slices"
+	"sort"
 	"strings"
 	"time"
 
@@ -105,7 +104,7 @@ func (s *Services) selectCluster(ctx context.Context, c *app.RequestContext, req
 			response.Fail(c, http.StatusUnauthorized, "未登录或登录已过期")
 			return
 		}
-		a, err := authz.LoadAuthority(s.DB, u.ID)
+		a, err := auth.GetAuthority(s.DB, u.Source, u.ID)
 		if err != nil {
 			response.Fail(c, http.StatusInternalServerError, err.Error())
 			return
@@ -114,8 +113,17 @@ func (s *Services) selectCluster(ctx context.Context, c *app.RequestContext, req
 	}
 
 	var rows []db.TableCluster
-	q := s.DB.Select("id", "name", "cache_k8s_version", "time_zone").
-		Where("import_status = ?", "success")
+	// ⚠️ 上游 SelectorService.selectCluster:110-121 的列清单（含 4 个状态列）：
+	//   id / name / cache_k8s_version / time_zone / import_status /
+	//   cache_health_status / cache_health_status_reason / cache_health_status_last_check_time
+	q := s.DB.Select("id", "name", "cache_k8s_version", "time_zone",
+		"import_status", "cache_health_status", "cache_health_status_reason",
+		"cache_health_status_last_check_time")
+	// 上游：includeAllImportStatus=true ⇒ 连同「导入中 / 导入失败」的集群一起返回
+	//（SelectorService.java:121-123）；默认 false ⇒ 只返回 import_status='success'。
+	if !r.IncludeAllImportStatus {
+		q = q.Where("import_status = ?", "success")
+	}
 	if r.ReadyStatusOnly {
 		q = q.Where("cache_health_status = ?", "ready")
 	}
@@ -137,14 +145,14 @@ func (s *Services) selectCluster(ctx context.Context, c *app.RequestContext, req
 		if !apiGroupNull && !selectClusterGranted(authority, nsScopes, row.ID, scopeType, authApiGroup, authResource, verb) {
 			continue
 		}
-		version, hasVersion, bad := cacheK8sGitVersion(row.CacheK8sVersion)
-		if bad {
-			// 原版三种坏数据都 500（nil 列/字面 "null" ⇒ NPE 白标；
-			// 坏 JSON ⇒ KuboardException(500, Jackson 文案)）。此处统一白标。
-			response.WhiteLabel(c, http.StatusInternalServerError, "Internal Server Error",
-				string(c.Request.URI().Path()), false, false, response.ModeChunked)
-			return
-		}
+		// ⚠️ 上游 parseGitVersion（SelectorService.java:186-198）**catch (Exception)**
+		// ⇒ 任何坏数据都降级为「无版本」（version 键缺席），**不会**让端点 500。
+		// 旧实现把坏数据当 500 ⇒ 一行集群的 cache_k8s_version 为 NULL（新建未同步集群的
+		// 正常状态）就让整个 select-cluster 端点 500（实测 2026-12-02）。
+		version, hasVersion := selectClusterVersion(row.CacheK8sVersion)
+		// ⚠️ 键序 = 上游 SelectClusterItem 的**声明序**（SelectorService.java:130-137）：
+		//   id / name / version / timeZone / importStatus / healthStatus /
+		//   healthStatusReason / healthStatusLastCheckTime
 		item := newOrderedMap()
 		item.Put("id", row.ID).Put("name", row.Name)
 		if hasVersion {
@@ -155,6 +163,16 @@ func (s *Services) selectCluster(ctx context.Context, c *app.RequestContext, req
 			tz = *row.TimeZone
 		}
 		item.Put("timeZone", tz)
+		// importStatus 是枚举（null ⇒ 字段不出现，Jackson NON_NULL）。
+		putStr(item, "importStatus", row.ImportStatus)
+		// 上游：cache_health_status 为 null ⇒ 取 unknown（枚举恒有值 ⇒ 字段必现）。
+		health := "unknown"
+		if row.CacheHealthStatus != nil && *row.CacheHealthStatus != "" {
+			health = *row.CacheHealthStatus
+		}
+		item.Put("healthStatus", health)
+		putStr(item, "healthStatusReason", row.CacheHealthStatusReason)
+		putAny(item, "healthStatusLastCheckTime", clusterTimePtr(row.CacheHealthStatusLastCheckTime))
 		list = append(list, item)
 	}
 	response.OK(c, list)
@@ -210,35 +228,6 @@ func selectClusterGranted(authority *authz.Authority, nsScopes []string, cluster
 	})
 }
 
-// cacheK8sGitVersion 解析 kb_cluster.cache_k8s_version 的 gitVersion。
-//
-// 返回 (version, present, bad)：
-//   - JSON 对象且有非 null gitVersion ⇒ (值, true, false)；
-//   - JSON 对象但无 gitVersion 或为 null ⇒ ("", false, false)（NON_NULL ⇒ key 不出现）；
-//   - 列为 nil / 字面 "null" / 非法 JSON ⇒ bad=true（原版 500）。
-func cacheK8sGitVersion(raw *string) (string, bool, bool) {
-	if raw == nil {
-		return "", false, true
-	}
-	text := strings.TrimSpace(*raw)
-	if text == "" || text == "null" {
-		return "", false, true
-	}
-	var parsed map[string]any
-	if err := json.Unmarshal([]byte(text), &parsed); err != nil || parsed == nil {
-		return "", false, true
-	}
-	v, ok := parsed["gitVersion"]
-	if !ok || v == nil {
-		return "", false, false
-	}
-	if s, ok := v.(string); ok {
-		return s, true, false
-	}
-	// Jackson 对标量做 String 强转（123 ⇒ "123"）
-	return fmt.Sprint(v), true, false
-}
-
 // selectNamespace 实现 GET .../cluster-cache/select-namespace。
 //
 // 对齐原版 SelectorService.selectNamespace（cn/kuboard/cluster/cache/SelectorService.java:46-82）：
@@ -273,7 +262,7 @@ func (s *Services) selectNamespace(ctx context.Context, c *app.RequestContext, r
 			response.Fail(c, http.StatusUnauthorized, "未登录或登录已过期")
 			return
 		}
-		a, err := authz.LoadAuthority(s.DB, u.ID)
+		a, err := auth.GetAuthority(s.DB, u.Source, u.ID)
 		if err != nil {
 			response.Fail(c, http.StatusInternalServerError, err.Error())
 			return
@@ -326,13 +315,15 @@ func (s *Services) listCachedResources(ctx context.Context, c *app.RequestContex
 
 // cachedResources 返回缓存资源清单。
 //
-// ⚠️ 这份清单与顺序都取自**原版 v4.3.3.0 的实测响应**
+// ⚠️ 这份清单与顺序取自**上游真相源**
+// cn.kuboard.systemconfig.loader.SystemConfigLoader 的默认缓存资源清单：
+// 上游 SystemConfigLoader.java:189-254，按 cacheResources.add 调用顺序，共 33 项。
 //
-//	（GET /api/cluster.kuboard.cn/v4/cluster-cache/cache-resources，32 项）。
 //	它并不等于 menu-k8s.yaml 的全部资源 —— 原版只缓存其中一部分。
 var cachedResourceList = []cachedResource{
 	{"", "pods", "watch"},
 	{"", "namespaces", "polling"},
+	{"", "nodes", "polling"},
 	{"", "events", "watch"},
 	{"apps", "deployments", "watch"},
 	{"apps", "daemonsets", "watch"},
@@ -493,7 +484,13 @@ func (s *Services) cacheStatus(ctx context.Context, c *app.RequestContext, req a
 	out := orderedmap.New().
 		Put("items", items).
 		Put("type", syncType).
-		Put("pollingIntervalInMinutes", 0)
+		Put("pollingIntervalInMinutes", 0).
+		// 上游 CacheStatus.staleThresholdMinutes
+		// （cn/kuboard/cluster/cache/model/CacheStatus.java:13，声明序在
+		//  cachedRowsUpdatedAt 之后 ⇒ 序列化序里是最后一个键）：
+		// 取 ConfigClusterSync.staleThresholdMinutes，配置缺失 ⇒ 60
+		// （cn/kuboard/cluster/cache/ClusterCacheService.java:1396-1401）。
+		Put("staleThresholdMinutes", s.Conf.ClusterSyncStaleThresholdMinutes())
 	response.OK(c, out)
 }
 
@@ -504,6 +501,72 @@ func putCacheTime(m *orderedmap.Map, key string, t *time.Time) *orderedmap.Map {
 		return m
 	}
 	return m.Put(key, formatTimePtr(t))
+}
+
+// cacheSearchTypePriority 对齐原 ClusterCacheSearchService.TYPE_PRIORITY
+// （cn/kuboard/cluster/cache/ClusterCacheSearchService.java:59-105）：
+// key = apiGroup + "/" + resource（core 组 apiGroup 为空 ⇒ "/pods"）。
+var cacheSearchTypePriority = map[string]int{
+	"/pods":                                          100,
+	"apps/deployments":                               200,
+	"apps/statefulsets":                              210,
+	"apps/daemonsets":                                220,
+	"batch/jobs":                                     300,
+	"batch/cronjobs":                                 310,
+	"/services":                                      400,
+	"networking.k8s.io/ingresses":                    410,
+	"/configmaps":                                    500,
+	"/secrets":                                       510,
+	"/persistentvolumeclaims":                        600,
+	"/persistentvolumes":                             610,
+	"storage.k8s.io/storageclasses":                  620,
+	"/namespaces":                                    700,
+	"/nodes":                                         710,
+	"autoscaling/horizontalpodautoscalers":           800,
+	"policy/poddisruptionbudgets":                    810,
+	"/limitranges":                                   820,
+	"/resourcequotas":                                830,
+	"scheduling.k8s.io/priorityclasses":              840,
+	"networking.k8s.io/networkpolicies":              900,
+	"/serviceaccounts":                               1000,
+	"rbac.authorization.k8s.io/roles":                1010,
+	"rbac.authorization.k8s.io/rolebindings":         1020,
+	"rbac.authorization.k8s.io/clusterroles":         1030,
+	"rbac.authorization.k8s.io/clusterrolebindings":  1040,
+	"/events":                                        1200,
+	"/endpoints":                                     1300,
+	"discovery.k8s.io/endpointslices":                1310,
+	"apiextensions.k8s.io/customresourcedefinitions": 1400,
+	"admissionregistration.k8s.io/mutatingwebhookconfigurations":     1410,
+	"admissionregistration.k8s.io/validatingwebhookconfigurations":   1410,
+	"admissionregistration.k8s.io/validatingadmissionpolicies":       1410,
+	"admissionregistration.k8s.io/validatingadmissionpolicybindings": 1410,
+	"flowcontrol.apiserver.k8s.io/flowschemas":                       1420,
+	"flowcontrol.apiserver.k8s.io/prioritylevelconfigurations":       1420,
+	"node.k8s.io/runtimeclasses":                                     1430,
+	"resource.k8s.io/resourceclaims":                                 1440,
+	"resource.k8s.io/resourceclaimtemplates":                         1440,
+	"resource.k8s.io/resourceslices":                                 1440,
+	"apiregistration.k8s.io/apiservices":                             1460,
+	"storage.k8s.io/volumeattachments":                               1460,
+	"storage.k8s.io/csidrivers":                                      1460,
+	"storage.k8s.io/csinodes":                                        1460,
+	"storage.k8s.io/csistoragecapacities":                            1460,
+	"coordination.k8s.io/leases":                                     1470,
+}
+
+// cacheSearchUnknownTypeRank 对齐原 UNKNOWN_TYPE_RANK
+// （cn/kuboard/cluster/cache/ClusterCacheSearchService.java:106）。
+const cacheSearchUnknownTypeRank = 1100
+
+// cacheSearchTypeRank 对齐原 typeRank
+// （cn/kuboard/cluster/cache/ClusterCacheSearchService.java:157-160）：
+// 命中 TYPE_PRIORITY 取权重；未命中一律 1100（不是 0，也不是排到最后）。
+func cacheSearchTypeRank(apiGroup, resource string) int {
+	if rank, ok := cacheSearchTypePriority[apiGroup+"/"+resource]; ok {
+		return rank
+	}
+	return cacheSearchUnknownTypeRank
 }
 
 // searchableTypes 实现 GET .../cluster-cache/searchable-types。
@@ -549,7 +612,7 @@ func (s *Services) searchableTypes(ctx context.Context, c *app.RequestContext, r
 	// 当前用户的授权范围（每个资源类型算一次，对齐原 getAuthorizedClusterIdNamespace）
 	var authority *authz.Authority
 	if u := auth.FromContext(ctx); u != nil {
-		if a, err := authz.LoadAuthority(s.DB, u.ID); err == nil {
+		if a, err := auth.GetAuthority(s.DB, u.Source, u.ID); err == nil {
 			authority = a
 		}
 	}
@@ -581,7 +644,26 @@ func (s *Services) searchableTypes(ctx context.Context, c *app.RequestContext, r
 		}
 		out = append(out, item)
 	}
+	// 对齐原 ClusterCacheSearchService.listSearchableTypes:451-455：
+	// 按 typeRank 升序，同权重再按 apiGroup、resource 升序。
+	sortSearchableTypes(out)
 	response.OK(c, out)
+}
+
+// sortSearchableTypes 对齐原 ClusterCacheSearchService.listSearchableTypes:451-455
+// 的排序：typeRank 升序 → apiGroup 升序 → resource 升序。
+func sortSearchableTypes(out []*model_cluster.SearchableTypeItem) {
+	sort.SliceStable(out, func(i, j int) bool {
+		ri := cacheSearchTypeRank(out[i].ApiGroup, out[i].Resource)
+		rj := cacheSearchTypeRank(out[j].ApiGroup, out[j].Resource)
+		if ri != rj {
+			return ri < rj
+		}
+		if out[i].ApiGroup != out[j].ApiGroup {
+			return out[i].ApiGroup < out[j].ApiGroup
+		}
+		return out[i].Resource < out[j].Resource
+	})
 }
 
 // cacheSearchClusterState 对齐原 ClusterCacheSearchService.resolveClusterState。

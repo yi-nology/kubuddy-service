@@ -16,6 +16,7 @@ import (
 
 	sqlitedrv "github.com/oekit/gormx/sqlitedrv"
 
+	"github.com/yi-nology/kubuddy-service/pkg/authz"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
@@ -34,6 +35,23 @@ func newAuthorityTestDB(t *testing.T) *gorm.DB {
 		t.Fatalf("打开内存数据库失败: %v", err)
 	}
 	if err := d.AutoMigrate(&db.TableUser{}); err != nil {
+		t.Fatalf("建表失败: %v", err)
+	}
+	return d
+}
+
+// newAuthorityRBACTestDB 造一份带 RBAC 四表（用户组 / 组 / 角色 / 组角色）的内存库。
+func newAuthorityRBACTestDB(t *testing.T) *gorm.DB {
+	t.Helper()
+	name := "file:authorityrbac_" + strings.NewReplacer("/", "_", " ", "_").Replace(t.Name()) +
+		"_" + strconv.FormatUint(authorityTestDBSeq.Add(1), 10) +
+		"?mode=memory&cache=shared"
+	d, err := sqlitedrv.Open(name)
+	if err != nil {
+		t.Fatalf("打开内存数据库失败: %v", err)
+	}
+	if err := d.AutoMigrate(&db.TableUserGroup{}, &db.TableGroup{},
+		&db.TableRole{}, &db.TableGroupRole{}); err != nil {
 		t.Fatalf("建表失败: %v", err)
 	}
 	return d
@@ -108,7 +126,7 @@ func TestCheckAuthorityCacheShieldAndExpiry(t *testing.T) {
 	// 把写入时刻拨到 TTL 之前 ⇒ 命中过期条目必须视为未命中并重跑判定。
 	defaultAuthorityCache.mu.Lock()
 	defaultAuthorityCache.m[authKey(u.Source, u.ID)] =
-		time.Now().Add(-authorityCacheTTL - time.Second)
+		authorityEntry{written: time.Now().Add(-authorityCacheTTL - time.Second)}
 	defaultAuthorityCache.mu.Unlock()
 	err := CheckAuthority(d, u)
 	if err == nil {
@@ -124,19 +142,19 @@ func TestCheckAuthorityCacheShieldAndExpiry(t *testing.T) {
 func TestAuthorityCacheTTLAndCapacity(t *testing.T) {
 	now := time.Now()
 	c := &authorityCache{
-		m:   map[string]time.Time{},
+		m:   map[string]authorityEntry{},
 		ttl: 5 * time.Minute,
 		max: 3,
 		now: func() time.Time { return now },
 	}
 
-	c.put("dao", "a")
-	if !c.hit("dao", "a") {
+	c.put("dao", "a", nil)
+	if _, ok := c.lookup("dao", "a"); !ok {
 		t.Fatal("TTL 内应命中")
 	}
 	// 过期 ⇒ 失联
 	now = now.Add(5*time.Minute + time.Millisecond)
-	if c.hit("dao", "a") {
+	if _, ok := c.lookup("dao", "a"); ok {
 		t.Fatal("过期条目必须视为未命中")
 	}
 	if _, ok := c.m[authKey("dao", "a")]; ok {
@@ -145,19 +163,91 @@ func TestAuthorityCacheTTLAndCapacity(t *testing.T) {
 
 	// 容量：max=3，写满 3 条后再写第 4 条 ⇒ 最早写入的被淘汰。
 	now = time.Now()
-	c.put("dao", "a")
-	c.put("dao", "b")
-	c.put("dao", "c")
-	c.put("dao", "d")
-	if c.hit("dao", "a") {
+	c.put("dao", "a", nil)
+	c.put("dao", "b", nil)
+	c.put("dao", "c", nil)
+	c.put("dao", "d", nil)
+	if _, ok := c.lookup("dao", "a"); ok {
 		t.Fatal("容量打满 ⇒ 最早写入的 a 应被淘汰")
 	}
 	for _, k := range []string{"b", "c", "d"} {
-		if !c.hit("dao", k) {
+		if _, ok := c.lookup("dao", k); !ok {
 			t.Fatalf("%s 应仍在缓存中", k)
 		}
 	}
 	if got := len(c.m); got > c.max {
 		t.Fatalf("容量 = %d, want <= %d", got, c.max)
+	}
+}
+
+// TestGetAuthorityServesCachedRules 钉住 ISSUE-119 的核心语义：
+//
+// 上游 @Cacheable("KuboardUserAuthority") 缓存的是**整个权限对象**（三张规则表）
+// ⇒ 授权判定读的是**写入时刻的规则**，而不是当前库的规则；
+// 且 cluster 删除（ClusterService.java:492-494 直接删 kb_u_group_role 行）
+// **不驱逐**这个缓存 ⇒ 被删掉的权限在缓存过期 / 被驱逐前**仍然生效**。
+//
+// 本用例：装配一次 ⇒ 删掉绑定 ⇒ 缓存仍返回旧规则 ⇒ 显式驱逐后才变。
+func TestGetAuthorityServesCachedRules(t *testing.T) {
+	d := newAuthorityRBACTestDB(t)
+	t.Cleanup(EvictAllAuthority)
+
+	expiry := time.Date(2099, 12, 31, 0, 0, 0, 0, time.UTC)
+	if err := d.Create(&db.TableUserGroup{
+		ID: "ug1", KBUserID: "u1", KBUserSource: "dao", KBGroupID: "g1",
+		Status: "enabled", ExpiryDate: &expiry,
+	}).Error; err != nil {
+		t.Fatalf("插入用户组绑定失败: %v", err)
+	}
+	if err := d.Create(&db.TableGroup{
+		ID: "g1", Name: "administrators", Description: "d", Status: "enabled",
+	}).Error; err != nil {
+		t.Fatalf("插入用户组失败: %v", err)
+	}
+	rules := `{"rules":[{"apiGroup":"*","resource":"*","verbs":["list","get","create","update","delete"]}]}`
+	if err := d.Create(&db.TableRole{
+		ID: "r1", Name: "admin-kuboard", Description: "d", ScopeType: "kuboard", Rules: rules,
+	}).Error; err != nil {
+		t.Fatalf("插入角色失败: %v", err)
+	}
+	if err := d.Create(&db.TableGroupRole{
+		ID: "gr1", KBGroupID: "g1", KBRoleID: "r1",
+	}).Error; err != nil {
+		t.Fatalf("插入组角色绑定失败: %v", err)
+	}
+
+	granted := func(a *authz.Authority) bool {
+		return a != nil && a.Kubuddy["*->*"]["delete"]
+	}
+
+	a1, err := GetAuthority(d, SourceDAO, "u1")
+	if err != nil {
+		t.Fatalf("装配权限失败: %v", err)
+	}
+	if !granted(a1) {
+		t.Fatalf("首次装配应含 kuboard 域 delete 规则: %+v", a1.Kubuddy)
+	}
+
+	// 删掉绑定（等价上游 deleteClusterById 删 scope_cluster='' 的行）：
+	// ⚠ 这个删除**不驱逐**权限缓存 ⇒ 缓存命中 ⇒ 旧规则仍然生效。
+	if err := d.Exec("DELETE FROM kb_u_group_role WHERE id = ?", "gr1").Error; err != nil {
+		t.Fatalf("删除绑定失败: %v", err)
+	}
+	a2, err := GetAuthority(d, SourceDAO, "u1")
+	if err != nil {
+		t.Fatalf("取缓存权限失败: %v", err)
+	}
+	if !granted(a2) {
+		t.Fatal("缓存命中 ⇒ 必须仍返回写入时刻的规则（上游语义）")
+	}
+
+	// 显式驱逐（对齐上游 evictCachedKuboardUserAuthority）⇒ 重算 ⇒ 规则消失。
+	EvictAuthority(SourceDAO, "u1")
+	a3, err := GetAuthority(d, SourceDAO, "u1")
+	if err != nil {
+		t.Fatalf("驱逐后重装失败: %v", err)
+	}
+	if granted(a3) {
+		t.Fatal("驱逐后重算 ⇒ 规则应已消失")
 	}
 }

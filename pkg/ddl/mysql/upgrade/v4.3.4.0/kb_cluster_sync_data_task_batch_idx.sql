@@ -1,0 +1,35 @@
+-- 为「按批次清理旧行」补复合索引 kb_cluster_sync_data (cluster_sync_task_id, full_sync_batch_id)
+--
+-- 背景（12 万 Pod 的集群单轮全量同步耗时 28 分钟）：
+--   全量同步的批次切换 / 410 重列清理走 SyncTaskFullSyncResource#deleteStaleRowsLocked：
+--     DELETE FROM kb_cluster_sync_data
+--      WHERE cluster_sync_task_id = ?
+--        AND full_sync_batch_id IS NOT NULL
+--        AND full_sync_batch_id <> ?
+--
+--   表上原本只有单列索引 idx_kb_cluster_sync_data_task_id(cluster_sync_task_id)，
+--   而 full_sync_batch_id 没有索引。优化器据此判断「用单列索引回表过滤比全表扫描更贵」，
+--   实际走了全表扫描（12 万行规模时 EXPLAIN：type=ALL / key=NULL / rows=51744）。
+--
+--   实测代价：删 101,500 行耗时 5m24s（约 1.35~1.67 ms/行），占单轮 28 分钟的近 20%；
+--   而这批行最终是被「作废重列」丢掉的，纯属白费。
+--
+-- 复合索引让 WHERE 两个条件都能在索引内完成定位与过滤（无需回表判断 batch_id），
+-- 清理退化为索引范围扫描 + 按主键删行。
+--
+-- 键长核算（utf8mb4，InnoDB 上限 3072 字节，含追加的聚簇主键 id varchar(64)）：
+--   cluster_sync_task_id varchar(128) = 512 + 2
+--   full_sync_batch_id   varchar(36)  = 144 + 2
+--   id                   varchar(64)  = 256 + 2
+--   ≈ 918 字节，远低于上限。
+--
+-- 幂等性：MySQL 5.7 / MariaDB 都不支持 CREATE INDEX IF NOT EXISTS，重复执行报
+-- ER 1061（Duplicate key name）；DdlService 白名单「Duplicate key name」会降级为 trace，
+-- 不中断启动（与 upgrade/v4.1.0.1/optimize-performance.sql 的处理方式一致）。
+--
+-- 刻意不删除 idx_kb_cluster_sync_data_task_id：它仍可服务
+-- ClusterService 的 `cluster_sync_task_id IN (...)` 查询，且删除属额外风险；
+-- 新增一棵 B-tree 的写成本远低于「清理从 5 分钟降到秒级」的收益。
+
+CREATE INDEX idx_kb_cluster_sync_data_task_batch
+  ON kb_cluster_sync_data (`cluster_sync_task_id`, `full_sync_batch_id`);

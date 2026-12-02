@@ -77,6 +77,15 @@ struct MfaUnbindRequest {
   1: string currentPassword,
 }
 
+// cn.kuboard.login.model.KuboardSyncFailedTodoStatus
+struct KubuddySyncFailedTodoStatus {
+  1: bool enabled,
+  2: string mutedUntil,
+  3: bool muted,
+  4: i32 failingResourceCount,
+  5: bool todoVisible,
+}
+
 // cn.kuboard.login.model.KuboardUserKeySecret
 struct KubuddyUserKeySecret {
   1: KubuddyUserKeySecretSpec spec,
@@ -158,6 +167,8 @@ struct LoginController_listLoginUserUserGroup_req {
   4: string groupStatus (api.query = "groupStatus");
   5: string expiryStartDate (api.query = "expiryStartDate");
   6: string expiryEndDate (api.query = "expiryEndDate");
+  7: string sortBy (api.query = "sortBy");
+  8: string sortOrder (api.query = "sortOrder");
 }
 
 // cn/kuboard/login/LoginController.java :: LoginController.listTodo
@@ -170,6 +181,18 @@ struct LoginController_muteBackupReminder_req {
 
 // cn/kuboard/login/LoginController.java :: LoginController.getBackupReminderStatus
 struct LoginController_getBackupReminderStatus_req {
+}
+
+// cn/kuboard/login/LoginController.java :: LoginController.muteSyncDegradedTodo
+struct LoginController_muteSyncDegradedTodo_req {
+}
+
+// cn/kuboard/login/LoginController.java :: LoginController.muteSyncFailedTodo
+struct LoginController_muteSyncFailedTodo_req {
+}
+
+// cn/kuboard/login/LoginController.java :: LoginController.getSyncFailedTodoStatus
+struct LoginController_getSyncFailedTodoStatus_req {
 }
 
 service LoginController {
@@ -185,6 +208,9 @@ service LoginController {
   list<auth.KubuddyTodo> LoginControllerListTodo(1: LoginController_listTodo_req req) (api.get = "/api/login.kuboard.cn/v4/login-todo-list");
   string LoginControllerMuteBackupReminder(1: LoginController_muteBackupReminder_req req) (api.post = "/api/login.kuboard.cn/v4/login-backup-reminder/mute");
   backup.KubuddyBackupReminderStatus LoginControllerGetBackupReminderStatus(1: LoginController_getBackupReminderStatus_req req) (api.get = "/api/login.kuboard.cn/v4/login-backup-reminder/status");
+  string LoginControllerMuteSyncDegradedTodo(1: LoginController_muteSyncDegradedTodo_req req) (api.post = "/api/login.kuboard.cn/v4/login-sync-degraded/mute");
+  string LoginControllerMuteSyncFailedTodo(1: LoginController_muteSyncFailedTodo_req req) (api.post = "/api/login.kuboard.cn/v4/login-sync-failed/mute");
+  KubuddySyncFailedTodoStatus LoginControllerGetSyncFailedTodoStatus(1: LoginController_getSyncFailedTodoStatus_req req) (api.get = "/api/login.kuboard.cn/v4/login-sync-failed/status");
 }
 
 // cn/kuboard/login/LoginControllerMfa.java :: LoginControllerMfa.getEnroll
@@ -230,6 +256,8 @@ struct UserKeySecretController_listUserKeySecret_req {
   3: string uid (api.query = "uid");
   4: string description (api.query = "description");
   5: string status (api.query = "status");
+  6: string sortBy (api.query = "sortBy");
+  7: string sortOrder (api.query = "sortOrder");
 }
 
 // cn/kuboard/login/UserKeySecretController.java :: UserKeySecretController.getUserKeySecretByUid

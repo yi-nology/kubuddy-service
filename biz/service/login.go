@@ -32,12 +32,29 @@ const (
 	UserSourceWebhook = "webhook"
 )
 
-// 原版登录失败时抛的 Spring Security 异常文案（CustomSecurityException 统一转成 HTTP 500）。
+// 登录失败时的中文文案（**逐字**取自上游 CustomSecurityException.messageFor）。
+//
+// 上游真相源：cn/kuboard/security/CustomSecurityException.java:40-44 + 95-112
+//
+//	BadCredentialsException / UsernameNotFoundException ⇒ 用户名或密码错误
+//	LockedException            ⇒ 账号已被锁定，请稍后再试
+//	AccountExpiredException    ⇒ 账号已过期
+//	CredentialsExpiredException ⇒ 密码已过期（且恒带 data.accessState=passwordExpired）
+//	DisabledException          ⇒ 账号已被禁用
+//
+// ⚠️ 状态码是 **401**（不是 500）：上游的 AuthenticationException 族一律由
+// CustomSecurityException.handleAuthenticationException 渲染成
+// ResponseEntity.status(UNAUTHORIZED) + KuboardResponse（code=401）。
+// 实测坐实（19080）：错口令/用户不存在 ⇒ 401「用户名或密码错误」；
+// 禁用 ⇒ 401「账号已被禁用」；账号到期 ⇒ 401「账号已过期」；
+// 口令到期 ⇒ 401「密码已过期」+ data{accessState:passwordExpired}；
+// 锁定 ⇒ 401「账号已被锁定，请稍后再试」。
 const (
-	msgBadCredentials = "Bad credentials"
-	msgUserLocked     = "User account is locked"
-	msgAccountExpired = "User account has expired"
-	msgPasswordExpiry = "密码已过期"
+	msgBadCredentials  = "用户名或密码错误"
+	msgUserLocked      = "账号已被锁定，请稍后再试"
+	msgAccountExpired  = "账号已过期"
+	msgAccountDisabled = "账号已被禁用"
+	msgPasswordExpiry  = "密码已过期"
 )
 
 // login 实现 POST /api/login.kuboard.cn/v4/login。
@@ -100,32 +117,33 @@ func (s *Services) login(ctx context.Context, c *app.RequestContext, req any) {
 		return
 	}
 
-	// ---- 密码 Base64 解码（原版 LoginService.login 第一行）----
-	// 非法 Base64 ⇒ IllegalArgumentException ⇒ KuboardResponse.error(500, msg)
-	// （注意：是 KuboardResponse 形态，不是白标 500）
+	// ---- 密码 Base64 解码（原版 LoginService.decodePassword）----
+	// 非法 Base64 ⇒ IllegalArgumentException ⇒ KuboardException(BAD_REQUEST,
+	// 「密码格式不正确，请重新输入」)（LoginService.java:88-95；实测 19080 逐字一致）。
 	decoded, err := base64.StdEncoding.DecodeString(r.Password)
 	if err != nil {
-		response.Fail(c, http.StatusInternalServerError, err.Error())
+		response.Fail(c, http.StatusBadRequest, "密码格式不正确，请重新输入")
 		return
 	}
 
-	// ---- userSource 校验（顺序与文案对齐原版）----
+	// ---- userSource 校验（顺序与文案对齐原版 LoginService.java:129-134）----
 	userSource := strings.TrimSpace(r.UserSource)
 	if userSource == "" {
 		response.Fail(c, http.StatusBadRequest,
-			"userSource is required ('allow 'dao' or 'webhook')")
+			"缺少 userSource 参数（仅支持 dao 或 webhook）")
 		return
 	}
 	if userSource != UserSourceDAO && userSource != UserSourceWebhook {
 		response.Fail(c, http.StatusBadRequest,
-			"unknown userSource '"+userSource+"' (allowed: dao, webhook)")
+			"不支持的 userSource '"+userSource+"'（仅支持 dao 或 webhook）")
 		return
 	}
 
 	policy := s.Conf.LoadConfigLogin()
 	if userSource == UserSourceWebhook && !policy.EnableUserRepositoryWebhook {
-		// 原版：BadCredentialsException → 500
-		response.Fail(c, http.StatusInternalServerError, "Webhook user repository is disabled")
+		// 上游：BadCredentialsException("Webhook user repository is disabled")
+		// ⇒ AuthenticationException 族 ⇒ 401「用户名或密码错误」（实测 19080）。
+		response.Fail(c, http.StatusUnauthorized, msgBadCredentials)
 		return
 	}
 
@@ -170,7 +188,8 @@ func (s *Services) login(ctx context.Context, c *app.RequestContext, req any) {
 				// BadCredentialsException("Bad credentials")；ConfigLogin.hideUserNotFoundExceptions
 				// 只作用于 webhook code=2 分支（webhook/KuboardUserDetailsWebhook.java:140-146）。
 				// 此前 Go 按该开关回「用户名 x 不存在」⇒ 可枚举存在的用户名，已对齐恒 Bad credentials。
-				response.Fail(c, http.StatusInternalServerError, msgBadCredentials)
+				// 状态码：上游 AuthenticationException 族 ⇒ **401**（实测 19080）。
+				response.Fail(c, http.StatusUnauthorized, msgBadCredentials)
 				return
 			}
 			response.Fail(c, http.StatusInternalServerError, "查询用户失败")
@@ -186,33 +205,49 @@ func (s *Services) login(ctx context.Context, c *app.RequestContext, req any) {
 	if !isWebhook {
 		accountLocked := s.accountLocked(user, policy.PasswordPolicy, now)
 		passwordExpired := user.PasswordExpiryDate != nil && user.PasswordExpiryDate.Before(now)
-		accountExpired := user.Status != UserStatusEnabled ||
-			(user.UserExpiryDate != nil && user.UserExpiryDate.Before(now))
+		// 上游 CustomUserDetailsService.buildUserDetails：**disabled 与 accountExpired 分开**
+		//	disabled       = status != enabled
+		//	accountExpired = expiryReached()（user_expiry_date 已过）
+		// （UserEntity.accountExpired() 是两者**合并**版，只用于「要不要更新登录计数」判断。）
+		accountDisabled := user.Status != UserStatusEnabled
+		accountExpired := user.UserExpiryDate != nil && user.UserExpiryDate.Before(now)
 
-		// 计数更新（对齐 CustomUserDetailsService.loadUserByUsername）
-		s.recordLoginAttempt(&user, accountLocked, passwordExpired, accountExpired, policy, now)
+		// 计数更新（对齐 CustomUserDetailsService.loadUserByUsername）——用**合并版**
+		// accountExpired（status != enabled || expiryReached）。
+		s.recordLoginAttempt(&user, accountLocked, passwordExpired,
+			accountDisabled || accountExpired, policy, now)
 
-		// ---- Spring Security 的 preAuthenticationChecks 顺序：locked → accountExpired → credentialsExpired ----
+		// ---- Spring Security 校验顺序（DefaultUserDetailsChecker → preAuthenticationChecks）----
+		//	locked → accountExpired → credentialsExpired → disabled → 口令比对
+		// 全部是 AuthenticationException 族 ⇒ 上游 CustomSecurityException 统一渲染成
+		// **HTTP 401** + 中文文案（实测 19080 逐字一致）。
 		if accountLocked {
-			response.Fail(c, http.StatusInternalServerError, msgUserLocked)
+			response.Fail(c, http.StatusUnauthorized, msgUserLocked)
 			return
 		}
 		if accountExpired {
-			response.Fail(c, http.StatusInternalServerError, msgAccountExpired)
+			response.Fail(c, http.StatusUnauthorized, msgAccountExpired)
 			return
 		}
 		if passwordExpired {
-			response.Fail(c, http.StatusInternalServerError, msgPasswordExpiry)
+			// CredentialsExpiredException 这一支**恒带** data.accessState=passwordExpired
+			//（CustomSecurityException.accessStateFor：不受 detailedLoginFailureMessages 约束）。
+			response.FailData(c, http.StatusUnauthorized, msgPasswordExpiry,
+				map[string]string{"accessState": "passwordExpired"})
+			return
+		}
+		if accountDisabled {
+			response.Fail(c, http.StatusUnauthorized, msgAccountDisabled)
 			return
 		}
 
 		// ---- 密码校验 ----
 		if user.Password == nil || *user.Password == "" {
-			response.Fail(c, http.StatusInternalServerError, msgBadCredentials)
+			response.Fail(c, http.StatusUnauthorized, msgBadCredentials)
 			return
 		}
 		if err := bcrypt.CompareHashAndPassword([]byte(*user.Password), decoded); err != nil {
-			response.Fail(c, http.StatusInternalServerError, msgBadCredentials)
+			response.Fail(c, http.StatusUnauthorized, msgBadCredentials)
 			return
 		}
 	}

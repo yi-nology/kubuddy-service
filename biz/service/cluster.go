@@ -159,9 +159,17 @@ func (s *Services) listClusters(ctx context.Context, c *app.RequestContext, req 
 
 	// 原版 listClusters：逐行 populateKuboardCluster（**不带** synchronizeStatus）。
 	// payload 用 orderedmap 对齐 Jackson NON_NULL（nil 字段不出现）。
+	//
+	// ⚠️ 上游逐行 populate **不吞异常** ⇒ 任一行的 cache_k8s_version 是坏数据
+	// ⇒ 整个列表请求 500（实测 2026-12-02）。
 	list := make([]any, 0, len(rows))
 	for i := range rows {
-		list = append(list, s.kubuddyClusterPayload(&rows[i], nil))
+		payload, err := s.kubuddyClusterPayload(&rows[i], nil, nil)
+		if err != nil {
+			response.Fail(c, http.StatusInternalServerError, err.Error())
+			return
+		}
+		list = append(list, payload)
 	}
 
 	response.OK(c, newOrderedMap().

@@ -150,8 +150,10 @@ func TestMcpVisibleToolsCapabilityGate(t *testing.T) {
 
 	withGate := namesOf(true)
 	without := namesOf(false)
-	if len(withGate) != 24 {
-		t.Errorf("带门工具数 = %d, want 24", len(withGate))
+	// v4.3.7.1：41 个工具，审批门开 ⇒ 藏 10 个写工具 ⇒ 31
+	// （上游 WriteToolRegistry.java:6-17）。
+	if len(withGate) != 31 {
+		t.Errorf("带门工具数 = %d, want 31", len(withGate))
 	}
 	if len(withGate) != len(without) {
 		t.Fatalf("门不应改变 list 清单：带门 %d / 无门 %d", len(withGate), len(without))

@@ -31,6 +31,11 @@ func _oidcMw() []app.HandlerFunc {
 	return nil
 }
 
+func _oidcbackchannellogoutcontrollerbackchannellogoutMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
 func _oidclogincontrollercallbackMw() []app.HandlerFunc {
 	// your code...
 	return nil

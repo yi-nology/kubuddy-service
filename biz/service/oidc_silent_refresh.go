@@ -145,7 +145,10 @@ func (s *Services) oidcLogout(ctx context.Context, c *app.RequestContext, req an
 // 任一加密失败（ConfigOidc.cipherKey 缺失/损坏）或写库失败 ⇒ 只告警、不落行、
 // **不阻断登录**——对齐原版 persistSession 的 try/catch：登录成功优先，会话行可缺
 // （缺行时 logout 退化为「只删本地、不给 idpLogoutUrl」，silent-refresh 返回 null）。
-func (s *Services) oidcPersistSession(jti, userID string, tokens *oidcTokenResponse) {
+//
+// subject 是 IdP 侧的 subject（上游 v4.3.4.0 起落 kb_u_oidc_session.idp_sub）：
+// 背通道登出按 (idp_sub, idp_sid) 定位会话 ⇒ 没有它就退不干净。
+func (s *Services) oidcPersistSession(jti, userID, subject string, tokens *oidcTokenResponse) {
 	if jti == "" {
 		// 原版：resp.getTokenId() 为空 ⇒ log.warn + skip（不落行）。
 		logx.Warn("OIDC 登录成功但 tokenId 为空，跳过会话行落库")
@@ -188,6 +191,9 @@ func (s *Services) oidcPersistSession(jti, userID string, tokens *oidcTokenRespo
 		IdpRefreshToken: refreshToken,
 		IdpAccessToken:  accessToken,
 		LastRefreshAt:   &now,
+	}
+	if subject != "" {
+		row.IdpSub = &subject
 	}
 	if tokens.ExpiresIn > 0 {
 		expiresAt := now.Add(time.Duration(tokens.ExpiresIn) * time.Second)

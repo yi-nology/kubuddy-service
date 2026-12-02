@@ -4,17 +4,13 @@ import (
 	"gorm.io/gorm"
 )
 
-// errClusterNotFound 表示「按 uid 找不到集群」。
+// ⚠ 2026-12-02 第十八轮：原 errClusterNotFound 哨兵已删除 ——
+// 上游 v4.3.7.1 的 ClusterService.deleteClusterById 已给「集群不存在」加 null 守卫
+// （cn/kuboard/cluster/ClusterService.java:495-498：if (clusterEntity != null) { … }）
+// ⇒ 删除不存在的集群返回 200 + data=0，**不再抛 NPE、不再出 500**。
+// 复刻端据此移除该哨兵（原先用它模拟上游旧版的 NPE ⇒ 500 形态）；
+// 副作用见台账 ISSUE-117（DELETE /cluster 的 null 守卫）。
 //
-// 对齐原版 ClusterService.deleteClusterById：集群不存在时
-// clusterEntity.getName() 抛 NPE ⇒ 全局异常处理器出 500。
-var errClusterNotFound = errClusterNotFoundType{}
-
-// errClusterNotFoundType 是 errClusterNotFound 的哨兵类型。
-type errClusterNotFoundType struct{}
-
-func (errClusterNotFoundType) Error() string { return "cluster not found" }
-
 // txRun 在一个事务里执行 fn，返回错误即回滚。
 //
 // 为什么需要它（2026-11-29 第十一轮盘点的 ISSUE-079 实证）：

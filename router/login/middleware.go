@@ -136,6 +136,31 @@ func _logincontrollermfapostloginmfarecoverycodesregenerateMw() []app.HandlerFun
 	return nil
 }
 
+func _login_sync_degradedMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _logincontrollermutesyncdegradedtodoMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _login_sync_failedMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _logincontrollermutesyncfailedtodoMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _logincontrollergetsyncfailedtodostatusMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
 func _user_key_secretMw() []app.HandlerFunc {
 	// your code...
 	return nil

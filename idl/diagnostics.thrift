@@ -4,6 +4,8 @@
 // 生成器：tools/gen_thrift_idl.py
 // 域：diagnostics（上游 Java 包 cn.kuboard.diagnostics.*）
 
+include "cluster.thrift"
+
 // cn.kuboard.diagnostics.model.KuboardDiagnostics
 struct KubuddyDiagnostics {
   1: string timestamp,
@@ -12,9 +14,12 @@ struct KubuddyDiagnostics {
   4: KubuddyDiagnosticsProxy proxy,
   5: KubuddyDiagnosticsWebSocket webSocket,
   6: KubuddyDiagnosticsProxyProbe proxyProbe,
-  7: list<KubuddyDiagnosticsCluster> clusters,
-  8: list<KubuddyDiagnosticsCacheResource> cacheResources,
-  9: list<KubuddyDiagnosticsFinding> findings,
+  7: i64 maxRequestHeaderBytes,
+  8: KubuddyDiagnosticsRequestSizeFormula requestSizeFormula,
+  9: KubuddyDiagnosticsRequestSizeProbe requestSizeProbe,
+  10: list<KubuddyDiagnosticsCluster> clusters,
+  11: list<KubuddyDiagnosticsCacheResource> cacheResources,
+  12: list<KubuddyDiagnosticsFinding> findings,
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsAction
@@ -93,16 +98,19 @@ struct KubuddyDiagnosticsPlatform {
   3: i64 uptimeSeconds,
   4: string cacheProvider,
   5: bool schedulerLeader,
-  6: KubuddyDiagnosticsDatabase database,
-  7: i64 jvmHeapUsedBytes,
-  8: i64 jvmHeapMaxBytes,
-  9: i32 jvmThreadCount,
-  10: i32 jvmProcessorCount,
-  11: i32 sseConnections,
-  12: i32 sseSubscriptions,
-  13: i32 websocketConnections,
-  14: i64 auditEventsWritten,
-  15: i32 auditWritesInLastMinute,
+  6: string instanceId,
+  7: i64 leaderLeaseTtlSeconds,
+  8: i32 watchesHeld,
+  9: KubuddyDiagnosticsDatabase database,
+  10: i64 jvmHeapUsedBytes,
+  11: i64 jvmHeapMaxBytes,
+  12: i32 jvmThreadCount,
+  13: i32 jvmProcessorCount,
+  14: i32 sseConnections,
+  15: i32 sseSubscriptions,
+  16: i32 websocketConnections,
+  17: i64 auditEventsWritten,
+  18: i32 auditWritesInLastMinute,
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsProxy
@@ -129,6 +137,25 @@ struct KubuddyDiagnosticsProxyProbe {
   8: string message,
 }
 
+// cn.kuboard.diagnostics.model.KuboardDiagnosticsRequestSizeFormula
+struct KubuddyDiagnosticsRequestSizeFormula {
+  1: i32 baseQueryBytes,
+  2: i32 headerOverheadBytes,
+  3: i32 bytesPerScope,
+}
+
+// cn.kuboard.diagnostics.model.KuboardDiagnosticsRequestSizeProbe
+struct KubuddyDiagnosticsRequestSizeProbe {
+  1: string status,
+  2: i32 acceptedBytes,
+  3: i32 rejectedBytes,
+  4: bool authIncluded,
+  5: string path,
+  6: string browserHost,
+  7: string timestamp,
+  8: string message,
+}
+
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsSyncTask
 struct KubuddyDiagnosticsSyncTask {
   1: string id,
@@ -144,6 +171,15 @@ struct KubuddyDiagnosticsSyncTask {
   11: string incrementalSyncEndTime,
   12: i64 incrementalSyncCycleCount,
   13: i64 objectCount,
+  14: string k8sResourceVersion,
+  15: bool degraded,
+  16: string degradedSince,
+  17: string degradedReason,
+  18: string lastFailureSyncType,
+  19: i32 lastFailureResponseCode,
+  20: string lastFailureAt,
+  21: cluster.KubuddySyncDegradedInfo degradedInfo,
+  22: cluster.KubuddySyncFailureInfo failureInfo,
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsWebSocket
@@ -179,16 +215,34 @@ struct DiagnosticsController_reportProxyProbe_req {
   8: string message (api.body = "message");
 }
 
+// cn/kuboard/diagnostics/DiagnosticsController.java :: DiagnosticsController.reportRequestSizeProbe
+struct DiagnosticsController_reportRequestSizeProbe_req {
+  1: string status (api.body = "status");
+  2: i32 acceptedBytes (api.body = "acceptedBytes");
+  3: i32 rejectedBytes (api.body = "rejectedBytes");
+  4: bool authIncluded (api.body = "authIncluded");
+  5: string path (api.body = "path");
+  6: string browserHost (api.body = "browserHost");
+  7: string timestamp (api.body = "timestamp");
+  8: string message (api.body = "message");
+}
+
 service DiagnosticsController {
   KubuddyDiagnostics DiagnosticsControllerGetDiagnostics(1: DiagnosticsController_getDiagnostics_req req) (api.get = "/api/health.kuboard.cn/v4/diagnostics");
   KubuddyDiagnosticsActionResult DiagnosticsControllerExecuteAction(1: DiagnosticsController_executeAction_req req) (api.post = "/api/health.kuboard.cn/v4/diagnostics/actions");
   map<string,string> DiagnosticsControllerReportProxyProbe(1: DiagnosticsController_reportProxyProbe_req req) (api.post = "/api/health.kuboard.cn/v4/diagnostics/proxy-probe");
+  map<string,string> DiagnosticsControllerReportRequestSizeProbe(1: DiagnosticsController_reportRequestSizeProbe_req req) (api.post = "/api/health.kuboard.cn/v4/diagnostics/request-size-probe");
 }
 
 // cn/kuboard/diagnostics/ProxyProbeController.java :: ProxyProbeController.probeReachability
 struct ProxyProbeController_probeReachability_req {
 }
 
+// cn/kuboard/diagnostics/ProxyProbeController.java :: ProxyProbeController.probeRequestSize
+struct ProxyProbeController_probeRequestSize_req {
+}
+
 service ProxyProbeController {
   map<string,string> ProxyProbeControllerProbeReachability(1: ProxyProbeController_probeReachability_req req) (api.get = "/k8s-ws/reachability");
+  map<string,string> ProxyProbeControllerProbeRequestSize(1: ProxyProbeController_probeRequestSize_req req) (api.get = "/k8s-ws/request-size");
 }

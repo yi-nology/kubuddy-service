@@ -210,6 +210,25 @@ func populateAuditEvent(e *db.TableAuditEvent) *auditEventOut {
 	return out
 }
 
+// populateAuditEventSlim 是「列表 / 历史」投影：不带 appName / hostName / url / userAgent。
+//
+// 上游 listAuditEvents 与 listRevisionHistory 的 QueryWrapper 都显式 qw.select(...) 了一份
+// **不含** app_name / host_name / request_uri / user_agent 的列清单
+// （AuditEventService.java:194-226 与 :374-406）；被裁掉的列在 entry 上为 null，
+// 再经 @JsonInclude(NON_NULL) 从报文里消失。只有 retrieveAuditEvent 的 selectById
+// 走全列（AuditEventService.java:696-707），所以详情里才有这四项。
+//
+// 复刻端原先两处共用 populateAuditEvent ⇒ 列表比原版多出 4 个 status 键
+// （2026-12-02 第二十五轮对拍实测，ISSUE-122 ⑥ 组一并收口）。
+func populateAuditEventSlim(e *db.TableAuditEvent) *auditEventOut {
+	out := populateAuditEvent(e)
+	out.Status.AppName = ""
+	out.Status.HostName = ""
+	out.Status.UserAgent = ""
+	out.Status.URL = ""
+	return out
+}
+
 // decompressAuditBody 解压审计请求 / 响应体（Java Deflater ⇒ zlib 格式）。
 func decompressAuditBody(raw []byte) string {
 	r, err := zlib.NewReader(bytes.NewReader(raw))
@@ -303,7 +322,8 @@ func (s *Services) listAuditEvent(ctx context.Context, c *app.RequestContext, re
 
 	list := make([]*auditEventOut, 0, len(rows))
 	for i := range rows {
-		list = append(list, populateAuditEvent(&rows[i]))
+		// 列表投影：上游列清单不含 app_name / host_name / request_uri / user_agent
+		list = append(list, populateAuditEventSlim(&rows[i]))
 	}
 	response.OK(c, &auditResponseOut{
 		List:        list,
@@ -393,7 +413,7 @@ func (s *Services) auditRevisionHistoryGranted(ctx context.Context, c *app.Reque
 	if u == nil {
 		return false, nil
 	}
-	a, err := authz.LoadAuthority(s.DB, u.ID)
+	a, err := auth.GetAuthority(s.DB, u.Source, u.ID)
 	if err != nil {
 		return false, err
 	}
@@ -566,7 +586,8 @@ func (s *Services) listRevisionHistory(ctx context.Context, c *app.RequestContex
 
 	list := make([]*auditEventOut, 0, len(rows))
 	for i := range rows {
-		list = append(list, populateAuditEvent(&rows[i]))
+		// 历史投影同上：上游 listRevisionHistory 的列清单与列表一致（AuditEventService.java:374-406）
+		list = append(list, populateAuditEventSlim(&rows[i]))
 	}
 	response.OK(c, &auditResponseOut{
 		List:        list,

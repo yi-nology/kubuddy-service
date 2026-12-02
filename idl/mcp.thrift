@@ -19,8 +19,21 @@ struct ChangePlanController_listPlans_req {
   1: string status (api.query = "status");
   2: string planId (api.query = "planId");
   3: string clientName (api.query = "clientName");
-  4: i32 pageNum (api.query = "pageNum");
-  5: i32 pageSize (api.query = "pageSize");
+  4: string taskId (api.query = "taskId");
+  5: string clusterId (api.query = "clusterId");
+  6: string namespace (api.query = "namespace");
+  7: string dangerLevel (api.query = "dangerLevel");
+  8: string keyword (api.query = "keyword");
+  9: i32 expiresWithinMinutes (api.query = "expiresWithinMinutes");
+  10: i32 pageNum (api.query = "pageNum");
+  11: i32 pageSize (api.query = "pageSize");
+  12: string sortBy (api.query = "sortBy");
+  13: string sortOrder (api.query = "sortOrder");
+}
+
+// cn/kuboard/mcp/plan/ChangePlanController.java :: ChangePlanController.taskSummary
+struct ChangePlanController_taskSummary_req {
+  1: string status (api.query = "status");
 }
 
 // cn/kuboard/mcp/plan/ChangePlanController.java :: ChangePlanController.getPlan
@@ -52,6 +65,7 @@ struct ChangePlanController_rollbackPlan_req {
 
 service ChangePlanController {
   map<string,string> ChangePlanControllerListPlans(1: ChangePlanController_listPlans_req req) (api.get = "/api/mcp.kuboard.cn/v4/change-plans");
+  list<map<string,string>> ChangePlanControllerTaskSummary(1: ChangePlanController_taskSummary_req req) (api.get = "/api/mcp.kuboard.cn/v4/change-plans/task-summary");
   map<string,string> ChangePlanControllerGetPlan(1: ChangePlanController_getPlan_req req) (api.get = "/api/mcp.kuboard.cn/v4/change-plans/:planId");
   map<string,string> ChangePlanControllerApprovePlan(1: ChangePlanController_approvePlan_req req) (api.post = "/api/mcp.kuboard.cn/v4/change-plans/:planId/approve");
   map<string,string> ChangePlanControllerRejectPlan(1: ChangePlanController_rejectPlan_req req) (api.post = "/api/mcp.kuboard.cn/v4/change-plans/:planId/reject");

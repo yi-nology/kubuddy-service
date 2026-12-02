@@ -50,6 +50,8 @@ const (
 	UIDConfigMcp         = "00000001000"
 	UIDConfigOidc        = "00000001100"
 	UIDConfigBackup      = "00000001200"
+	// UIDConfigNodePools 对齐上游 SystemConfigLoader.java:458（newEntity("00000001400", …)）。
+	UIDConfigNodePools = "00000001400"
 )
 
 // CanonicalSystemConfigs 返回全部系统配置的身份信息（按 uid 升序）。
@@ -70,6 +72,7 @@ func CanonicalSystemConfigs() []SystemConfigMeta {
 		{UIDConfigMcp, "ConfigMcp", "cn.kuboard.systemconfig.config.ConfigMcp", "kuboard-server", false},
 		{UIDConfigOidc, "ConfigOidc", "cn.kuboard.systemconfig.config.ConfigOidc", "kuboard-server", true},
 		{UIDConfigBackup, "ConfigBackup", "cn.kuboard.systemconfig.config.ConfigBackup", "kuboard-server", true},
+		{UIDConfigNodePools, "ConfigNodePools", "cn.kuboard.systemconfig.config.ConfigNodePools", "kuboard-server", false},
 	}
 }
 
@@ -99,11 +102,13 @@ func DefaultSystemConfigValue(name string) (string, bool) {
 		return defaultConfigMcp, true
 	case "ConfigBackup":
 		return defaultConfigBackup, true
+	case "ConfigNodePools":
+		return defaultConfigNodePools, true
 	}
 	return "", false
 }
 
-// EnsureSystemConfigs 保证 12 条系统配置存在且「身份」与原实现一致。
+// EnsureSystemConfigs 保证 13 条系统配置存在且「身份」与原实现一致。
 //
 // 语义对齐原实现：
 //
@@ -199,48 +204,68 @@ func GenerateAuthTokenConfig(privateKey, publicKey, authTimeSalt string) (string
 // 默认值（原样 JSON 文本，见包注释）。
 const (
 	// ConfigClusterSync：集群同步与缓存资源清单。
-	defaultConfigClusterSync = `{"threadCorePoolSize":10,"threadMaxPoolSize":200,"fsyncRestartProcessingTaskNotFinishedInMinutes":5,"fsyncDelayFailedTas` +
-		`kInMinutes":1,"fsyncMaxDelayFailedTaskInMinutes":30,"isyncWatchTimeoutInSeconds":300,"isyncWathIntervalInSeconds":1,"isy` +
-		`ncRestartFullSyncForNotfinishedIncrementalSyncTaskInMinutes":10,"isyncRestartFullSyncForFailedIncrementalSyncTaskInMinut` +
-		`es":2,"isyncRestartFullSyncForSuccessIncrementalSyncTaskInMinutes":2,"cacheResources":[{"apiGroup":"","resource":"pods",` +
-		`"syncType":"watch","poolingIntervalInMinutes":0,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"","resource":"namespaces` +
-		`","syncType":"polling","poolingIntervalInMinutes":5,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"","resource":"events` +
-		`","syncType":"watch","poolingIntervalInMinutes":0,"keepForHoursAfterDeletedInK8s":168},{"apiGroup":"apps","resource":"de` +
-		`ployments","syncType":"watch","poolingIntervalInMinutes":0,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"apps","resour` +
-		`ce":"daemonsets","syncType":"watch","poolingIntervalInMinutes":0,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"apps","` +
-		`resource":"statefulsets","syncType":"watch","poolingIntervalInMinutes":0,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":` +
-		`"apiextensions.k8s.io","resource":"customresourcedefinitions","syncType":"polling","poolingIntervalInMinutes":5,"keepFor` +
-		`HoursAfterDeletedInK8s":0},{"apiGroup":"","resource":"services","syncType":"watch","poolingIntervalInMinutes":0,"keepFor` +
-		`HoursAfterDeletedInK8s":0},{"apiGroup":"","resource":"endpoints","syncType":"watch","poolingIntervalInMinutes":0,"keepFo` +
-		`rHoursAfterDeletedInK8s":0},{"apiGroup":"discovery.k8s.io","resource":"endpointslices","syncType":"watch","poolingInterv` +
-		`alInMinutes":0,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"","resource":"configmaps","syncType":"polling","poolingIn` +
-		`tervalInMinutes":5,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"","resource":"secrets","syncType":"polling","poolingI` +
-		`ntervalInMinutes":5,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"","resource":"persistentvolumeclaims","syncType":"po` +
-		`lling","poolingIntervalInMinutes":5,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"networking.k8s.io","resource":"ingre` +
-		`sses","syncType":"polling","poolingIntervalInMinutes":5,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"networking.k8s.i` +
-		`o","resource":"networkpolicies","syncType":"polling","poolingIntervalInMinutes":5,"keepForHoursAfterDeletedInK8s":0},{"a` +
-		`piGroup":"autoscaling","resource":"horizontalpodautoscalers","syncType":"polling","poolingIntervalInMinutes":5,"keepForH` +
-		`oursAfterDeletedInK8s":0},{"apiGroup":"batch","resource":"jobs","syncType":"polling","poolingIntervalInMinutes":5,"keepF` +
-		`orHoursAfterDeletedInK8s":0},{"apiGroup":"batch","resource":"cronjobs","syncType":"polling","poolingIntervalInMinutes":5` +
-		`,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"rbac.authorization.k8s.io","resource":"roles","syncType":"polling","poo` +
-		`lingIntervalInMinutes":5,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"rbac.authorization.k8s.io","resource":"rolebind` +
-		`ings","syncType":"polling","poolingIntervalInMinutes":5,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"","resource":"se` +
-		`rviceaccounts","syncType":"polling","poolingIntervalInMinutes":5,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"admissi` +
-		`onregistration.k8s.io","resource":"mutatingwebhookconfigurations","syncType":"polling","poolingIntervalInMinutes":300,"k` +
-		`eepForHoursAfterDeletedInK8s":0},{"apiGroup":"admissionregistration.k8s.io","resource":"validatingwebhookconfigurations"` +
-		`,"syncType":"polling","poolingIntervalInMinutes":300,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"admissionregistrati` +
-		`on.k8s.io","resource":"validatingadmissionpolicies","syncType":"polling","poolingIntervalInMinutes":300,"keepForHoursAft` +
-		`erDeletedInK8s":0},{"apiGroup":"admissionregistration.k8s.io","resource":"validatingadmissionpolicybindings","syncType":` +
-		`"polling","poolingIntervalInMinutes":300,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"flowcontrol.apiserver.k8s.io","` +
-		`resource":"flowschemas","syncType":"polling","poolingIntervalInMinutes":300,"keepForHoursAfterDeletedInK8s":0},{"apiGrou` +
-		`p":"flowcontrol.apiserver.k8s.io","resource":"prioritylevelconfigurations","syncType":"polling","poolingIntervalInMinute` +
-		`s":300,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"node.k8s.io","resource":"runtimeclasses","syncType":"polling","po` +
-		`olingIntervalInMinutes":300,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"resource.k8s.io","resource":"resourceclaims"` +
-		`,"syncType":"watch","poolingIntervalInMinutes":0,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"resource.k8s.io","resou` +
-		`rce":"resourceclaimtemplates","syncType":"watch","poolingIntervalInMinutes":0,"keepForHoursAfterDeletedInK8s":0},{"apiGr` +
-		`oup":"resource.k8s.io","resource":"resourceslices","syncType":"watch","poolingIntervalInMinutes":0,"keepForHoursAfterDel` +
-		`etedInK8s":0},{"apiGroup":"resource.k8s.io","resource":"podschedulingreadiness","syncType":"watch","poolingIntervalInMin` +
-		`utes":0,"keepForHoursAfterDeletedInK8s":0}]}`
+	defaultConfigClusterSync = `{"threadCorePoolSize":10,"threadMaxPoolSize":200,"fsyncRestartProcessingTaskNotFinishedInMinutes":5,"` +
+		`fsyncDelayFailedTaskInMinutes":1,"fsyncMaxDelayFailedTaskInMinutes":30,"isyncWatchTimeoutInSeconds":300,"` +
+		`fsyncMaxPages":0,"fsyncNoProgressPageThreshold":3,"fsyncRestartOnNoProgressInMinutes":10,"` +
+		`isyncWatchClientTimeoutInSeconds":0,"fsyncWatchResyncTimeoutSeconds":5400,"fsyncWatchResyncGraceSeconds":60,"` +
+		`fsyncWatchResyncPhaseMaxSeconds":5400,"fsyncWatchResyncIdleSeconds":60,"isyncResyncWatchTimeoutSeconds":5400,"` +
+		`isyncReplayInitialPhaseMaxSeconds":5400,"isyncReconcileEtaThresholdSeconds":300,"fsyncPeriodicHealHours":6,"` +
+		`isyncReconcileEnabled":true,"fsyncSnapshotEtaThresholdSeconds":300,"fsyncStripManagedFields":true,"` +
+		`isyncBookkeepMinIntervalMillis":1000,"isyncBufferFlushIntervalMillis":2000,"fsyncStaleCleanupMaxRowsPerRound"` +
+		`:100000,"isyncWatchReconnectJitterSeconds":5,"isyncResumeBeforeFullSyncEnabled":true,"` +
+		`isyncResumeAttemptsBeforeFullSync":1,"isyncWathIntervalInSeconds":1,"` +
+		`isyncRestartFullSyncForNotfinishedIncrementalSyncTaskInMinutes":10,"` +
+		`isyncRestartFullSyncForFailedIncrementalSyncTaskInMinutes":2,"` +
+		`isyncRestartFullSyncForSuccessIncrementalSyncTaskInMinutes":2,"cacheResources":[{"apiGroup":"","resource":"` +
+		`pods","syncType":"watch","poolingIntervalInMinutes":0,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"","` +
+		`resource":"namespaces","syncType":"polling","poolingIntervalInMinutes":5,"keepForHoursAfterDeletedInK8s":0},{"` +
+		`apiGroup":"","resource":"nodes","syncType":"polling","poolingIntervalInMinutes":5,"` +
+		`keepForHoursAfterDeletedInK8s":0},{"apiGroup":"","resource":"events","syncType":"watch","` +
+		`poolingIntervalInMinutes":0,"keepForHoursAfterDeletedInK8s":168},{"apiGroup":"apps","resource":"deployments","` +
+		`syncType":"watch","poolingIntervalInMinutes":0,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"apps","` +
+		`resource":"daemonsets","syncType":"watch","poolingIntervalInMinutes":0,"keepForHoursAfterDeletedInK8s":0},{"` +
+		`apiGroup":"apps","resource":"statefulsets","syncType":"watch","poolingIntervalInMinutes":0,"` +
+		`keepForHoursAfterDeletedInK8s":0},{"apiGroup":"apiextensions.k8s.io","resource":"customresourcedefinitions","` +
+		`syncType":"polling","poolingIntervalInMinutes":5,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"","resource"` +
+		`:"services","syncType":"watch","poolingIntervalInMinutes":0,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":""` +
+		`,"resource":"endpoints","syncType":"watch","poolingIntervalInMinutes":0,"keepForHoursAfterDeletedInK8s":0},{"` +
+		`apiGroup":"discovery.k8s.io","resource":"endpointslices","syncType":"watch","poolingIntervalInMinutes":0,"` +
+		`keepForHoursAfterDeletedInK8s":0},{"apiGroup":"","resource":"configmaps","syncType":"polling","` +
+		`poolingIntervalInMinutes":5,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"","resource":"secrets","syncType"` +
+		`:"polling","poolingIntervalInMinutes":5,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"","resource":"` +
+		`persistentvolumeclaims","syncType":"polling","poolingIntervalInMinutes":5,"keepForHoursAfterDeletedInK8s"` +
+		`:0},{"apiGroup":"networking.k8s.io","resource":"ingresses","syncType":"polling","poolingIntervalInMinutes":5,"` +
+		`keepForHoursAfterDeletedInK8s":0},{"apiGroup":"networking.k8s.io","resource":"networkpolicies","syncType":"` +
+		`polling","poolingIntervalInMinutes":5,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"autoscaling","resource"` +
+		`:"horizontalpodautoscalers","syncType":"polling","poolingIntervalInMinutes":5,"keepForHoursAfterDeletedInK8s"` +
+		`:0},{"apiGroup":"batch","resource":"jobs","syncType":"polling","poolingIntervalInMinutes":5,"` +
+		`keepForHoursAfterDeletedInK8s":0},{"apiGroup":"batch","resource":"cronjobs","syncType":"polling","` +
+		`poolingIntervalInMinutes":5,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"rbac.authorization.k8s.io","` +
+		`resource":"roles","syncType":"polling","poolingIntervalInMinutes":5,"keepForHoursAfterDeletedInK8s":0},{"` +
+		`apiGroup":"rbac.authorization.k8s.io","resource":"rolebindings","syncType":"polling","` +
+		`poolingIntervalInMinutes":5,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"","resource":"serviceaccounts","` +
+		`syncType":"polling","poolingIntervalInMinutes":5,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"` +
+		`admissionregistration.k8s.io","resource":"mutatingwebhookconfigurations","syncType":"polling","` +
+		`poolingIntervalInMinutes":300,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"admissionregistration.k8s.io","` +
+		`resource":"validatingwebhookconfigurations","syncType":"polling","poolingIntervalInMinutes":300,"` +
+		`keepForHoursAfterDeletedInK8s":0},{"apiGroup":"admissionregistration.k8s.io","resource":"` +
+		`validatingadmissionpolicies","syncType":"polling","poolingIntervalInMinutes":300,"` +
+		`keepForHoursAfterDeletedInK8s":0},{"apiGroup":"admissionregistration.k8s.io","resource":"` +
+		`validatingadmissionpolicybindings","syncType":"polling","poolingIntervalInMinutes":300,"` +
+		`keepForHoursAfterDeletedInK8s":0},{"apiGroup":"flowcontrol.apiserver.k8s.io","resource":"flowschemas","` +
+		`syncType":"polling","poolingIntervalInMinutes":300,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"` +
+		`flowcontrol.apiserver.k8s.io","resource":"prioritylevelconfigurations","syncType":"polling","` +
+		`poolingIntervalInMinutes":300,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"node.k8s.io","resource":"` +
+		`runtimeclasses","syncType":"polling","poolingIntervalInMinutes":300,"keepForHoursAfterDeletedInK8s":0},{"` +
+		`apiGroup":"resource.k8s.io","resource":"resourceclaims","syncType":"watch","poolingIntervalInMinutes":0,"` +
+		`keepForHoursAfterDeletedInK8s":0},{"apiGroup":"resource.k8s.io","resource":"resourceclaimtemplates","syncType"` +
+		`:"watch","poolingIntervalInMinutes":0,"keepForHoursAfterDeletedInK8s":0},{"apiGroup":"resource.k8s.io","` +
+		`resource":"resourceslices","syncType":"watch","poolingIntervalInMinutes":0,"keepForHoursAfterDeletedInK8s"` +
+		`:0},{"apiGroup":"resource.k8s.io","resource":"podschedulingreadiness","syncType":"watch","` +
+		`poolingIntervalInMinutes":0,"keepForHoursAfterDeletedInK8s":0}],"degradeEnabled":true,"degradeWindowMinutes"` +
+		`:30,"degradeStableMinutes":5,"fsyncWatchCacheWindowSeconds":0,"degradeEtaRatio":10,"` +
+		`degradeRetryBackoffSeconds":300,"degradeTodoEnabled":true,"degradeTodoMuteDays":7,"syncFailedTodoMuteDays":1,"` +
+		`degradeCooldownMinutes":60,"staleThresholdMinutes":60}`
 
 	// ConfigLogLevel：日志级别。
 	defaultConfigLogLevel = `{"normalLevel":"INFO","allowedLowestLevel":"INFO","syncTaskLogLevel":"INFO","logExceptionInStdout":true,"logExceptionInR` +
@@ -255,14 +280,16 @@ const (
 		`acity":10,"maximumSize":200,"expireAfterWrite":5}}`
 
 	// ConfigLogin：登录 / OIDC / 密码策略。
-	defaultConfigLogin = `{"enableUserRepositoryWebhook":false,"hideUserNotFoundExceptions":true,"initPasswordValidDays":3,"modifyPasswordValidDay` +
-		`s":90,"sessionTimeoutInMinutes":30,"allowMultipleLogins":false,"enableMfa":false,"mfaBindRequired":false,"mfaRecoveryCod` +
-		`esEnabled":true,"enableOidc":false,"oidcScopes":"openid profile email","oidcUsernameClaim":"preferred_username","oidcEma` +
-		`ilClaim":"email","oidcFullNameClaim":"name","oidcTrustEmail":true,"oidcDisplayName":"OIDC","oidcTrustIdpMfa":true,"oidcR` +
-		`equireMfa":false,"oidcAcrValuesForMfa":"mfa","oidcAuthTimeMaxAgeSeconds":300,"oidcAllowedOrigins":[],"oidcSilentRefreshE` +
-		`nabled":true,"oidcSilentRefreshThresholdSeconds":300,"passwordPolicy":{"minLength":6,"maxLength":24,"requireUpperCase":t` +
-		`rue,"requireLowerCase":true,"requireNumber":true,"requireSpecialChar":false,"maxPasswordRetryCount":5,"lockIntervalAfter` +
-		`PasswordTryCountHit":60,"passwordHistoryCount":3}}`
+	defaultConfigLogin = `{"enableUserRepositoryWebhook":false,"hideUserNotFoundExceptions":true,"initPasswordValidDays":3,"` +
+		`modifyPasswordValidDays":90,"sessionTimeoutInMinutes":30,"allowMultipleLogins":false,"enableMfa":false,"` +
+		`mfaBindRequired":false,"mfaRecoveryCodesEnabled":true,"detailedLoginFailureMessages":false,"enableOidc"` +
+		`:false,"oidcScopes":"openid profile email","oidcUsernameClaim":"preferred_username","oidcEmailClaim":"email","` +
+		`oidcFullNameClaim":"name","oidcTrustEmail":true,"oidcDisplayName":"OIDC","oidcTrustIdpMfa":true,"` +
+		`oidcRequireMfa":false,"oidcAcrValuesForMfa":"mfa","oidcAuthTimeMaxAgeSeconds":300,"oidcAllowedOrigins":[],"` +
+		`oidcBackchannelLogoutEnabled":false,"oidcSilentRefreshEnabled":true,"oidcSilentRefreshThresholdSeconds":300,"` +
+		`passwordPolicy":{"minLength":6,"maxLength":24,"requireUpperCase":true,"requireLowerCase":true,"requireNumber"` +
+		`:true,"requireSpecialChar":false,"maxPasswordRetryCount":5,"lockIntervalAfterPasswordTryCountHit":60,"` +
+		`passwordHistoryCount":3}}`
 
 	// ConfigNodeShell：节点 Shell 容器的镜像与资源。
 	defaultConfigNodeShell = `{"image":"nicolaka/netshoot","command":["sleep","infinity"],"resources":{"requests":{"memory":"128Mi","cpu":"100m"},"lim` +
@@ -270,6 +297,12 @@ const (
 
 	// ConfigMenu：默认禁用的 K8s 资源清单。
 	defaultConfigMenu = `{"disabledResources":["storage.k8s.io/csinodes","flowcontrol.apiserver.k8s.io/flowschemas","storage.k8s.io/csidrivers","admissionregistration.k8s.io/validatingwebhookconfigurations","admissionregistration.k8s.io/validatingadmissionpolicies","node.k8s.io/runtimeclasses","coordination.k8s.io/leases","resource.k8s.io/resourceclaimtemplates","resource.k8s.io/resourceclaims","storage.k8s.io/csistoragecapacities","snapshot.storage.k8s.io/volumesnapshotclasses","policy/poddisruptionbudgets","discovery.k8s.io/endpointslices","admissionregistration.k8s.io/mutatingwebhookconfigurations","storage.k8s.io/volumeattachments","admissionregistration.k8s.io/validatingadmissionpolicybindings","resource.k8s.io/resourceslices","scheduling.k8s.io/priorityclasses","resource.k8s.io/podschedulingreadiness","flowcontrol.apiserver.k8s.io/prioritylevelconfigurations","snapshot.storage.k8s.io/volumesnapshots"]}`
+
+	// ConfigNodePools：节点池（分组）配置。
+	//
+	// 上游默认值 = `new ConfigNodePools()`（groups 为空数组）⇒
+	// 「未配置自定义池，前端回落内置角色分类」（上游 ConfigNodePools.java 的 Schema 描述）。
+	defaultConfigNodePools = `{"groups":[]}`
 
 	// ConfigMcp：MCP 服务端默认开关。
 	defaultConfigMcp = `{"enabled":false,"toolsWhiteList":[],"corsAllowedOrigins":[],"maxRequestBodyBytes":10485760,"rateLimitPerUser":50,"rateL` +
@@ -282,7 +315,7 @@ const (
 // ConfigBranding：产品名 / 站点地址 / favicon。
 // favicon 是一段 45KB 的 base64 PNG，单独拆出来避免超长行。
 const (
-	defaultConfigBrandingHead = `{"title":"KuBuddy","productName":"Kubernetes 多集群管理","foot":"https://kuboard.cn","favicon":"` +
+	defaultConfigBrandingHead = `{"title":"KuBuddy","paletteId":"kubuddy","productName":"Kubernetes 多集群管理","foot":"https://kuboard.cn","favicon":"` +
 		`data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAAFoCAYAAAB65WHVAAAAAXNSR0IArs4c6QAAAAlwSFlzAAALEwAACxMBAJqcGAAAAVlpVF` +
 		`h0WE1MOmNvbS5hZG9iZS54bXAAAAAAADx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IlhNUCBDb3JlIDUuNC4wIj4KICAgPH` +
 		`JkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICAgICAgPHJkZjpEZXNjcmlwdGlvbiByZG` +

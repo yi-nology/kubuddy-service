@@ -27,11 +27,12 @@ struct MenuTreeNode {
 // cn.kuboard.systemconfig.config.ConfigBranding
 struct ConfigBranding {
   1: string title,
-  2: string productName,
-  3: string foot,
-  4: string favicon,
-  5: bool gaEnabled,
-  6: TerminalTheme terminalTheme,
+  2: string paletteId,
+  3: string productName,
+  4: string foot,
+  5: string favicon,
+  6: bool gaEnabled,
+  7: TerminalTheme terminalTheme,
 }
 
 // cn.kuboard.systemconfig.config.ConfigLoginPasswordPolicy

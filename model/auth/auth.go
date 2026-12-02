@@ -961,6 +961,49 @@ func (p *KubuddyUser) String() string {
 	return fmt.Sprintf("KubuddyUser(%+v)", *p)
 }
 
+// cn.kuboard.auth.model.KuboardUserAccessStateDetail
+type KubuddyUserAccessStateDetail struct {
+	ExpiredAt         string `thrift:"expiredAt,1" form:"expiredAt" json:"expiredAt" query:"expiredAt"`
+	PasswordExpiredAt string `thrift:"passwordExpiredAt,2" form:"passwordExpiredAt" json:"passwordExpiredAt" query:"passwordExpiredAt"`
+	LockUntil         string `thrift:"lockUntil,3" form:"lockUntil" json:"lockUntil" query:"lockUntil"`
+	FailedAttempts    int32  `thrift:"failedAttempts,4" form:"failedAttempts" json:"failedAttempts" query:"failedAttempts"`
+	MaxAttempts       int32  `thrift:"maxAttempts,5" form:"maxAttempts" json:"maxAttempts" query:"maxAttempts"`
+}
+
+func NewKubuddyUserAccessStateDetail() *KubuddyUserAccessStateDetail {
+	return &KubuddyUserAccessStateDetail{}
+}
+
+func (p *KubuddyUserAccessStateDetail) InitDefault() {
+}
+
+func (p *KubuddyUserAccessStateDetail) GetExpiredAt() (v string) {
+	return p.ExpiredAt
+}
+
+func (p *KubuddyUserAccessStateDetail) GetPasswordExpiredAt() (v string) {
+	return p.PasswordExpiredAt
+}
+
+func (p *KubuddyUserAccessStateDetail) GetLockUntil() (v string) {
+	return p.LockUntil
+}
+
+func (p *KubuddyUserAccessStateDetail) GetFailedAttempts() (v int32) {
+	return p.FailedAttempts
+}
+
+func (p *KubuddyUserAccessStateDetail) GetMaxAttempts() (v int32) {
+	return p.MaxAttempts
+}
+
+func (p *KubuddyUserAccessStateDetail) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("KubuddyUserAccessStateDetail(%+v)", *p)
+}
+
 // cn.kuboard.auth.model.KuboardUserGroup
 type KubuddyUserGroup struct {
 	ID              string `thrift:"id,1" form:"id" json:"id" query:"id"`
@@ -1142,18 +1185,20 @@ func (p *KubuddyUserSpec) String() string {
 
 // cn.kuboard.auth.model.KuboardUserStatus
 type KubuddyUserStatus struct {
-	Status                     string   `thrift:"status,1" form:"status" json:"status" query:"status"`
-	ExternalGroups             []string `thrift:"externalGroups,2,default,list<string>" form:"externalGroups" json:"externalGroups" query:"externalGroups"`
-	PasswordExpiryDate         string   `thrift:"passwordExpiryDate,3" form:"passwordExpiryDate" json:"passwordExpiryDate" query:"passwordExpiryDate"`
-	PasswordTryCount           int32    `thrift:"passwordTryCount,4" form:"passwordTryCount" json:"passwordTryCount" query:"passwordTryCount"`
-	AccountLocked              bool     `thrift:"accountLocked,5" form:"accountLocked" json:"accountLocked" query:"accountLocked"`
-	PasswordTryTime            string   `thrift:"passwordTryTime,6" form:"passwordTryTime" json:"passwordTryTime" query:"passwordTryTime"`
-	LastLoginTime              string   `thrift:"lastLoginTime,7" form:"lastLoginTime" json:"lastLoginTime" query:"lastLoginTime"`
-	LastLoginIp                string   `thrift:"lastLoginIp,8" form:"lastLoginIp" json:"lastLoginIp" query:"lastLoginIp"`
-	MfaEnabled                 bool     `thrift:"mfaEnabled,9" form:"mfaEnabled" json:"mfaEnabled" query:"mfaEnabled"`
-	MfaBoundAt                 string   `thrift:"mfaBoundAt,10" form:"mfaBoundAt" json:"mfaBoundAt" query:"mfaBoundAt"`
-	MfaRecoveryCodesRemaining  int32    `thrift:"mfaRecoveryCodesRemaining,11" form:"mfaRecoveryCodesRemaining" json:"mfaRecoveryCodesRemaining" query:"mfaRecoveryCodesRemaining"`
-	MfaEmergencyCodesRemaining int32    `thrift:"mfaEmergencyCodesRemaining,12" form:"mfaEmergencyCodesRemaining" json:"mfaEmergencyCodesRemaining" query:"mfaEmergencyCodesRemaining"`
+	Status                     string                        `thrift:"status,1" form:"status" json:"status" query:"status"`
+	ExternalGroups             []string                      `thrift:"externalGroups,2,default,list<string>" form:"externalGroups" json:"externalGroups" query:"externalGroups"`
+	PasswordExpiryDate         string                        `thrift:"passwordExpiryDate,3" form:"passwordExpiryDate" json:"passwordExpiryDate" query:"passwordExpiryDate"`
+	PasswordTryCount           int32                         `thrift:"passwordTryCount,4" form:"passwordTryCount" json:"passwordTryCount" query:"passwordTryCount"`
+	AccountLocked              bool                          `thrift:"accountLocked,5" form:"accountLocked" json:"accountLocked" query:"accountLocked"`
+	PasswordTryTime            string                        `thrift:"passwordTryTime,6" form:"passwordTryTime" json:"passwordTryTime" query:"passwordTryTime"`
+	LastLoginTime              string                        `thrift:"lastLoginTime,7" form:"lastLoginTime" json:"lastLoginTime" query:"lastLoginTime"`
+	LastLoginIp                string                        `thrift:"lastLoginIp,8" form:"lastLoginIp" json:"lastLoginIp" query:"lastLoginIp"`
+	MfaEnabled                 bool                          `thrift:"mfaEnabled,9" form:"mfaEnabled" json:"mfaEnabled" query:"mfaEnabled"`
+	MfaBoundAt                 string                        `thrift:"mfaBoundAt,10" form:"mfaBoundAt" json:"mfaBoundAt" query:"mfaBoundAt"`
+	MfaRecoveryCodesRemaining  int32                         `thrift:"mfaRecoveryCodesRemaining,11" form:"mfaRecoveryCodesRemaining" json:"mfaRecoveryCodesRemaining" query:"mfaRecoveryCodesRemaining"`
+	MfaEmergencyCodesRemaining int32                         `thrift:"mfaEmergencyCodesRemaining,12" form:"mfaEmergencyCodesRemaining" json:"mfaEmergencyCodesRemaining" query:"mfaEmergencyCodesRemaining"`
+	AccessState                string                        `thrift:"accessState,13" form:"accessState" json:"accessState" query:"accessState"`
+	AccessStateDetail          *KubuddyUserAccessStateDetail `thrift:"accessStateDetail,14" form:"accessStateDetail" json:"accessStateDetail" query:"accessStateDetail"`
 }
 
 func NewKubuddyUserStatus() *KubuddyUserStatus {
@@ -1209,6 +1254,23 @@ func (p *KubuddyUserStatus) GetMfaRecoveryCodesRemaining() (v int32) {
 
 func (p *KubuddyUserStatus) GetMfaEmergencyCodesRemaining() (v int32) {
 	return p.MfaEmergencyCodesRemaining
+}
+
+func (p *KubuddyUserStatus) GetAccessState() (v string) {
+	return p.AccessState
+}
+
+var KubuddyUserStatus_AccessStateDetail_DEFAULT *KubuddyUserAccessStateDetail
+
+func (p *KubuddyUserStatus) GetAccessStateDetail() (v *KubuddyUserAccessStateDetail) {
+	if !p.IsSetAccessStateDetail() {
+		return KubuddyUserStatus_AccessStateDetail_DEFAULT
+	}
+	return p.AccessStateDetail
+}
+
+func (p *KubuddyUserStatus) IsSetAccessStateDetail() bool {
+	return p.AccessStateDetail != nil
 }
 
 func (p *KubuddyUserStatus) String() string {
@@ -1555,6 +1617,8 @@ type GroupControllerListGroupReq struct {
 	ExcludeRole string `thrift:"excludeRole,7" json:"excludeRole" query:"excludeRole"`
 	StartTime   string `thrift:"startTime,8" json:"startTime" query:"startTime"`
 	EndTime     string `thrift:"endTime,9" json:"endTime" query:"endTime"`
+	SortBy      string `thrift:"sortBy,10" json:"sortBy" query:"sortBy"`
+	SortOrder   string `thrift:"sortOrder,11" json:"sortOrder" query:"sortOrder"`
 }
 
 func NewGroupControllerListGroupReq() *GroupControllerListGroupReq {
@@ -1598,6 +1662,14 @@ func (p *GroupControllerListGroupReq) GetStartTime() (v string) {
 
 func (p *GroupControllerListGroupReq) GetEndTime() (v string) {
 	return p.EndTime
+}
+
+func (p *GroupControllerListGroupReq) GetSortBy() (v string) {
+	return p.SortBy
+}
+
+func (p *GroupControllerListGroupReq) GetSortOrder() (v string) {
+	return p.SortOrder
 }
 
 func (p *GroupControllerListGroupReq) String() string {
@@ -1781,6 +1853,8 @@ type GroupRoleControllerListGroupRoleReq struct {
 	GroupUid    string `thrift:"groupUid,3" json:"groupUid" query:"groupUid"`
 	RoleUid     string `thrift:"roleUid,4" json:"roleUid" query:"roleUid"`
 	GroupStatus string `thrift:"groupStatus,5" json:"groupStatus" query:"groupStatus"`
+	SortBy      string `thrift:"sortBy,6" json:"sortBy" query:"sortBy"`
+	SortOrder   string `thrift:"sortOrder,7" json:"sortOrder" query:"sortOrder"`
 }
 
 func NewGroupRoleControllerListGroupRoleReq() *GroupRoleControllerListGroupRoleReq {
@@ -1808,6 +1882,14 @@ func (p *GroupRoleControllerListGroupRoleReq) GetRoleUid() (v string) {
 
 func (p *GroupRoleControllerListGroupRoleReq) GetGroupStatus() (v string) {
 	return p.GroupStatus
+}
+
+func (p *GroupRoleControllerListGroupRoleReq) GetSortBy() (v string) {
+	return p.SortBy
+}
+
+func (p *GroupRoleControllerListGroupRoleReq) GetSortOrder() (v string) {
+	return p.SortOrder
 }
 
 func (p *GroupRoleControllerListGroupRoleReq) String() string {
@@ -1840,9 +1922,32 @@ func (p *GroupRoleControllerDeleteGroupRoleByUidReq) String() string {
 	return fmt.Sprintf("GroupRoleControllerDeleteGroupRoleByUidReq(%+v)", *p)
 }
 
+// cn/kuboard/auth/oidc/OidcBackchannelLogoutController.java :: OidcBackchannelLogoutController.backchannelLogout
+type OidcBackchannelLogoutControllerBackchannelLogoutReq struct {
+	LogoutToken string `thrift:"logoutToken,1" json:"logoutToken" query:"logout_token"`
+}
+
+func NewOidcBackchannelLogoutControllerBackchannelLogoutReq() *OidcBackchannelLogoutControllerBackchannelLogoutReq {
+	return &OidcBackchannelLogoutControllerBackchannelLogoutReq{}
+}
+
+func (p *OidcBackchannelLogoutControllerBackchannelLogoutReq) InitDefault() {
+}
+
+func (p *OidcBackchannelLogoutControllerBackchannelLogoutReq) GetLogoutToken() (v string) {
+	return p.LogoutToken
+}
+
+func (p *OidcBackchannelLogoutControllerBackchannelLogoutReq) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("OidcBackchannelLogoutControllerBackchannelLogoutReq(%+v)", *p)
+}
+
 // cn/kuboard/auth/oidc/OidcLoginController.java :: OidcLoginController.loginStart
 type OidcLoginControllerLoginStartReq struct {
-	OriginParam string `thrift:"originParam,1" json:"originParam" query:"originParam"`
+	OriginParam string `thrift:"originParam,1" json:"originParam" query:"origin"`
 	RequireMfa  bool   `thrift:"requireMfa,2" json:"requireMfa" query:"requireMfa"`
 }
 
@@ -2063,6 +2168,8 @@ type RoleControllerListRoleReq struct {
 	ScopeType    string `thrift:"scopeType,6" json:"scopeType" query:"scopeType"`
 	StartTime    string `thrift:"startTime,7" json:"startTime" query:"startTime"`
 	EndTime      string `thrift:"endTime,8" json:"endTime" query:"endTime"`
+	SortBy       string `thrift:"sortBy,9" json:"sortBy" query:"sortBy"`
+	SortOrder    string `thrift:"sortOrder,10" json:"sortOrder" query:"sortOrder"`
 }
 
 func NewRoleControllerListRoleReq() *RoleControllerListRoleReq {
@@ -2102,6 +2209,14 @@ func (p *RoleControllerListRoleReq) GetStartTime() (v string) {
 
 func (p *RoleControllerListRoleReq) GetEndTime() (v string) {
 	return p.EndTime
+}
+
+func (p *RoleControllerListRoleReq) GetSortBy() (v string) {
+	return p.SortBy
+}
+
+func (p *RoleControllerListRoleReq) GetSortOrder() (v string) {
+	return p.SortOrder
 }
 
 func (p *RoleControllerListRoleReq) String() string {
@@ -2374,6 +2489,9 @@ type UserControllerListUserReq struct {
 	Status       string `thrift:"status,7" json:"status" query:"status"`
 	StartTime    string `thrift:"startTime,8" json:"startTime" query:"startTime"`
 	EndTime      string `thrift:"endTime,9" json:"endTime" query:"endTime"`
+	AccessState  string `thrift:"accessState,10" json:"accessState" query:"accessState"`
+	SortBy       string `thrift:"sortBy,11" json:"sortBy" query:"sortBy"`
+	SortOrder    string `thrift:"sortOrder,12" json:"sortOrder" query:"sortOrder"`
 }
 
 func NewUserControllerListUserReq() *UserControllerListUserReq {
@@ -2417,6 +2535,18 @@ func (p *UserControllerListUserReq) GetStartTime() (v string) {
 
 func (p *UserControllerListUserReq) GetEndTime() (v string) {
 	return p.EndTime
+}
+
+func (p *UserControllerListUserReq) GetAccessState() (v string) {
+	return p.AccessState
+}
+
+func (p *UserControllerListUserReq) GetSortBy() (v string) {
+	return p.SortBy
+}
+
+func (p *UserControllerListUserReq) GetSortOrder() (v string) {
+	return p.SortOrder
 }
 
 func (p *UserControllerListUserReq) String() string {
@@ -2660,6 +2790,8 @@ type UserGroupControllerListUserGroupReq struct {
 	GroupStatus     string `thrift:"groupStatus,7" json:"groupStatus" query:"groupStatus"`
 	ExpiryStartDate string `thrift:"expiryStartDate,8" json:"expiryStartDate" query:"expiryStartDate"`
 	ExpiryEndDate   string `thrift:"expiryEndDate,9" json:"expiryEndDate" query:"expiryEndDate"`
+	SortBy          string `thrift:"sortBy,10" json:"sortBy" query:"sortBy"`
+	SortOrder       string `thrift:"sortOrder,11" json:"sortOrder" query:"sortOrder"`
 }
 
 func NewUserGroupControllerListUserGroupReq() *UserGroupControllerListUserGroupReq {
@@ -2703,6 +2835,14 @@ func (p *UserGroupControllerListUserGroupReq) GetExpiryStartDate() (v string) {
 
 func (p *UserGroupControllerListUserGroupReq) GetExpiryEndDate() (v string) {
 	return p.ExpiryEndDate
+}
+
+func (p *UserGroupControllerListUserGroupReq) GetSortBy() (v string) {
+	return p.SortBy
+}
+
+func (p *UserGroupControllerListUserGroupReq) GetSortOrder() (v string) {
+	return p.SortOrder
 }
 
 func (p *UserGroupControllerListUserGroupReq) String() string {
@@ -2859,6 +2999,10 @@ type GroupRoleController interface {
 	GroupRoleControllerListGroupRole(ctx context.Context, req *GroupRoleControllerListGroupRoleReq) (r *KubuddyPageKubuddyGroupRole, err error)
 
 	GroupRoleControllerDeleteGroupRoleByUid(ctx context.Context, req *GroupRoleControllerDeleteGroupRoleByUidReq) (r int32, err error)
+}
+
+type OidcBackchannelLogoutController interface {
+	OidcBackchannelLogoutControllerBackchannelLogout(ctx context.Context, req *OidcBackchannelLogoutControllerBackchannelLogoutReq) (r string, err error)
 }
 
 type OidcLoginController interface {

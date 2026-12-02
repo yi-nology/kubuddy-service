@@ -26,6 +26,7 @@ func Register(r *server.Hertz) {
 				_v4 := _anonymous_kuboard_cn.Group("/v4", _v4Mw()...)
 				{
 					_oidc := _v4.Group("/oidc", _oidcMw()...)
+					_oidc.POST("/backchannel-logout", append(_oidcbackchannellogoutcontrollerbackchannellogoutMw(), auth.OidcBackchannelLogoutControllerBackchannelLogout)...)
 					_oidc.GET("/callback", append(_oidclogincontrollercallbackMw(), auth.OidcLoginControllerCallback)...)
 					_oidc.POST("/finish", append(_oidclogincontrollerfinishMw(), auth.OidcLoginControllerFinish)...)
 					_oidc.GET("/login-start", append(_oidclogincontrollerloginstartMw(), auth.OidcLoginControllerLoginStart)...)

@@ -33,7 +33,7 @@ const (
 	mcpJSONRPCErrorDisabled = -32001
 )
 
-// mcpSession 是��个 MCP 会话。
+// mcpSession 是一个 MCP 会话。
 type mcpSession struct {
 	ID        string
 	UserID    string

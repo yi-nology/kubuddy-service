@@ -40,7 +40,7 @@ func MenuCached() ([]byte, error) {
 	return menuData, menuErr
 }
 
-// MenuNode 是 menu.yaml 的一���节点。
+// MenuNode 是 menu.yaml 的一个节点。
 //
 // ⚠️ 字段名与 yaml 键一一对应（gopkg.in/yaml.v3 默认小写匹配，这里显式标注）。
 type MenuNode struct {

@@ -171,7 +171,7 @@ func (s *Services) authSelectUserGroupRole(userID string) ([]authAuthEntity, err
 SELECT g.id AS group_id, g.name AS group_name, gr.scope_cluster AS scope_cluster,
        c.name AS scope_cluster_name, gr.scope_namespace AS scope_namespace,
        r.id AS role_id, r.name AS role_name, r.scope_type AS scope_type,
-       r.rules AS role_rules
+       r.role_rules AS role_rules
 FROM kb_u_user_group AS ug
 LEFT JOIN kb_u_group AS g ON g.id = ug.kb_group_id
 LEFT JOIN kb_u_group_role AS gr ON ug.kb_group_id = gr.kb_group_id
@@ -194,7 +194,7 @@ func (s *Services) authSelectGroupRole(groupID string) ([]authAuthEntity, error)
 SELECT g.id AS group_id, g.name AS group_name, gr.scope_cluster AS scope_cluster,
        c.name AS scope_cluster_name, gr.scope_namespace AS scope_namespace,
        r.id AS role_id, r.name AS role_name, r.scope_type AS scope_type,
-       r.rules AS role_rules
+       r.role_rules AS role_rules
 FROM kb_u_group AS g
 LEFT JOIN kb_u_group_role AS gr ON g.id = gr.kb_group_id
 LEFT JOIN kb_u_role AS r ON r.id = gr.kb_role_id
@@ -216,7 +216,7 @@ func (s *Services) authSelectGroupRoleByGroupNames(groupNames []string) ([]authA
 SELECT g.id AS group_id, g.name AS group_name, gr.scope_cluster AS scope_cluster,
        c.name AS scope_cluster_name, gr.scope_namespace AS scope_namespace,
        r.id AS role_id, r.name AS role_name, r.scope_type AS scope_type,
-       r.rules AS role_rules
+       r.role_rules AS role_rules
 FROM kb_u_group AS g
 LEFT JOIN kb_u_group_role AS gr ON g.id = gr.kb_group_id
 LEFT JOIN kb_u_role AS r ON r.id = gr.kb_role_id
@@ -468,7 +468,12 @@ func (s *Services) getAuthorityOptions(ctx context.Context, c *app.RequestContex
 		response.Fail(c, http.StatusInternalServerError, err.Error())
 		return
 	}
-	response.OK(c, options)
+	// 上游 AuthorityOptionController.java:63：response.setWarnings(result.getWarnings())
+	// ⇒ 顶层**必须**有 warnings 键；warnings 取自 KuboardAuthorityOptionResult
+	// （cn/kuboard/auth/model/KuboardAuthorityOptionResult.java:9，默认空 ArrayList）
+	// ⇒ 本端点恒为 "warnings":[]（复刻没有「模板集群不可达」那条 warning 来源：
+	// 上游 AuthorityOptionService.java:183-198 的告警只在集群发现失败时产生）。
+	response.OKWithWarnings(c, options, nil)
 }
 
 // getAuthorityCatalog 实现 GET /api/auth.kuboard.cn/v4/authority-option/catalog。

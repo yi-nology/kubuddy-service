@@ -175,6 +175,18 @@ else
 fi
 gofmt -w "${GOFMT_PATHS[@]}" >/dev/null
 
+echo "==> 3.96/4 刷新路由元数据内嵌副本（契约闸的运行时依据）"
+# ⚠ pkg/routemeta/routes.meta.json 是 idl/routes.meta.json 的**内嵌副本**（go:embed）
+# ⇒ 生成链必须每次刷新，否则契约闸的 routemeta.Match 认不出新增/变更路由
+# ⇒ 请求落到 SPA/静态兜底 ⇒ **真路由返 404**。
+#
+# 实测（2026-12-02 第十八轮）：副本冻结在 2026-12-01（168 条）而真相源已是
+# 185 条 ⇒ 15 条上游新路由在副本里缺失（含 login-sync-failed/*、
+# cluster-cache/label-keys、cluster/{uid}/certificates …）。
+# 补这一步前，副本与真相源的漂移没有任何门禁能发现 ⇒ 同时加 gates_static.sh 的
+# 「内嵌副本 ⇄ 真相源逐字节一致」门禁。
+cp idl/routes.meta.json pkg/routemeta/routes.meta.json
+
 echo "==> 4/4 编译校验"
 go build ./...
 

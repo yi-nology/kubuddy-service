@@ -159,9 +159,13 @@ func TestLoginDaoUserNotFoundAlwaysBadCredentials(t *testing.T) {
 		Username: "ghost", Password: "cGFzcw==", UserSource: "dao",
 	})
 
+	// ⚠️ 状态码是 **401**（不是 500）：上游 BadCredentialsException / UsernameNotFoundException
+	// 都由 CustomSecurityException.handleAuthenticationException 渲染成
+	// ResponseEntity.status(UNAUTHORIZED) + KuboardResponse（code=401）。
+	// 实测坐实（19080）：dao 错口令 / 用户不存在 ⇒ 401「用户名或密码错误」。
 	code, msg, _ := loginTestEnvelope(t, c)
-	if code != http.StatusInternalServerError {
-		t.Fatalf("code = %d, want 500", code)
+	if code != http.StatusUnauthorized {
+		t.Fatalf("code = %d, want 401", code)
 	}
 	if msg != msgBadCredentials {
 		t.Fatalf("message = %q, want %q（原版 provider 硬编码 hide=true ⇒ 恒 Bad credentials）", msg, msgBadCredentials)

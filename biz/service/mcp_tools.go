@@ -52,7 +52,7 @@ func init() {
 
 // mcpAuthority 载入用户授权集。
 func mcpAuthority(user *auth.User) (*authz.Authority, error) {
-	return authz.LoadAuthority(Current().DB, user.ID)
+	return auth.GetAuthority(Current().DB, user.Source, user.ID)
 }
 
 // mcpCanClusterList 判定用户对某集群是否有 list 权限

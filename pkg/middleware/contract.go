@@ -1016,7 +1016,10 @@ func hasAuthTime(path string) bool {
 func isPermitAll(path string) bool {
 	switch path {
 	case "/api/login.kuboard.cn/v4/login", "/api/login.kuboard.cn/v4/logout",
-		"/actuator/health", "/k8s-ws/probe", "/k8s-ws/reachability":
+		"/actuator/health", "/k8s-ws/probe", "/k8s-ws/reachability",
+		// /k8s-ws/request-size：上游 v4.3.7.1 起纳入 ConfigSecurity 的 permitAll
+		// （浏览器在**未登录**页也要用它量 request line 长度上限）。
+		"/k8s-ws/request-size":
 		return true
 	}
 	return strings.HasPrefix(path, "/api/anonymous.kuboard.cn/v4/")

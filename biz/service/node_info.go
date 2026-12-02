@@ -9,11 +9,15 @@ package service
 // ⚠️ **响应形态**：原版方法签名是 `Map<String, Object> listNodes(...)`，
 // 直接返回集群的 /api/v1/nodes 响应体 ⇒ **没有 KuboardResponse 信封**。
 //
-// ⚠️ **执行顺序**（与直觉相反，务必对齐）：
-//  1. 先用集群 apiserver 把 apiGroup+resource 解析成 kind（决定是否命名空间级）
-//     ⇒ 这一步就会访问集群，**集群不存在 ⇒ 404**（早于鉴权）
+// ⚠️ **执行顺序**（务必对齐上游 NodeInfoController.java:49-85）：
+//  1. 先解析 kind（apiGroup+resource ⇒ 是否命名空间级）
 //  2. 再做鉴权（命名空间级 / 集群级，verb=list）
-//  3. 最后 GET /api/v1/nodes 并原样返回
+//  3. 最后构建集群客户端并 GET /api/v1/nodes，原样返回
+//
+// ⚠️ **集群不存在 ⇒ 502**（不是 404）：上游 kind 解析阶段的异常被它内部的
+// catch(Exception) 吞掉（ClusterCacheService.java:1293-1297）⇒ 落 NOT_FOUND 哨兵
+// ⇒ 流程继续往下走 ⇒ 客户端构建再次失败 ⇒ catch(Throwable)
+// （NodeInfoController.java:79-83）⇒ 502「调用集群 <clusterId>的接口失败 /api/v1/nodes」。
 
 import (
 	"context"
@@ -41,20 +45,73 @@ func init() {
 	})
 }
 
-// nodeInfoClusterClient 取集群客户端；集群不存在时返回 404 文案。
+// nodeInfoNodesURL 是上游 list-nodes 最终读取的集群内路径
+// （cn/kuboard/k8s/api/v1/node/NodeInfoController.java:77：String url = "/api/v1/nodes";）。
+const nodeInfoNodesURL = "/api/v1/nodes"
+
+// nodeInfoClusterCallFailedMessage 对齐上游 NodeInfoController.java:79-83 的逐字文案：
 //
-// 对齐原 ClusterBuilderCacheSupport 的
-// KbAssert.Exists(KuboardCluster.class, …) ⇒ "cluster.kuboard.cn/v4/Cluster/{id} is not found."。
+//	try {
+//	    return (Map<String, Object>)this.clientFactory.buildClusterRestClient(clusterId)
+//	        .get(url).header("TEST", new String[]{KbUid.generateShortUid()})
+//	        .retrieve().body(Map.class);
+//	} catch (Throwable var12) {
+//	    throw new KuboardException(HttpStatus.BAD_GATEWAY, "调用集群 " + clusterId + "的接口失败 " + url, var12);
+//	}
+//
+// ⇒ **客户端构建失败（集群不存在）也被吞掉 ⇒ 502**，文案逐字
+// 「调用集群 <clusterId>的接口失败 /api/v1/nodes」。
+func nodeInfoClusterCallFailedMessage(clusterID string) string {
+	return "调用集群 " + clusterID + "的接口失败 " + nodeInfoNodesURL
+}
+
+// nodeInfoClusterClient 取集群客户端；集群不存在（或客户端构建失败）时返回 502。
+//
+// 对齐上游 NodeInfoController.java:79-83：buildClusterRestClient 失败被
+// catch(Throwable) 吞掉 ⇒ KuboardException(BAD_GATEWAY) + 逐字文案。
 func (s *Services) nodeInfoClusterClient(clusterID string) (*cluster.Client, int, string) {
 	var row db.TableCluster
 	if err := s.DB.Where("id = ?", clusterID).First(&row).Error; err != nil {
-		return nil, http.StatusNotFound, "cluster.kuboard.cn/v4/Cluster/" + clusterID + " is not found."
+		return nil, http.StatusBadGateway, nodeInfoClusterCallFailedMessage(clusterID)
 	}
 	cl, err := cluster.BuildClient(&row)
 	if err != nil {
-		return nil, http.StatusInternalServerError, err.Error()
+		return nil, http.StatusBadGateway, nodeInfoClusterCallFailedMessage(clusterID)
 	}
 	return cl, 0, ""
+}
+
+// nodeInfoResolveKindForListNodes 解析 apiGroup+resource ⇒ 是否命名空间级。
+//
+// 上游顺序（NodeInfoController.java:49）：**kind 解析在鉴权与节点读取之前**。
+//
+// 集群不存在时上游的解析失败被**吞掉**（不是 404）：
+//   - ClusterCacheService.java:1293-1297：buildClusterRestClient 抛出的异常被
+//     catch(Exception) 吞掉 ⇒ markResourceNameToKindNotFound（:1341-1348）；
+//   - 该方法落一个 NOT_FOUND 哨兵（KindToResourceNameItem 只设 resource="NOT_FOUND"
+//     ⇒ namespaced 保持默认 false）⇒ 控制器继续往下走；
+//   - 随后 NodeInfoController.java:79-83 的客户端构建再次失败 ⇒ catch(Throwable)
+//     ⇒ 502「调用集群 <id>的接口失败 /api/v1/nodes」。
+//
+// ⇒ 复刻按同一路径实现：**集群不存在 ⇒ namespaced=false（哨兵语义），不报错**，
+// 让流程走到客户端构建那一步产出 502（与原版实测一致：原版对不存在的集群返回
+// 502「调用集群 <id>的接口失败 /api/v1/nodes」）。
+func (s *Services) nodeInfoResolveKindForListNodes(clusterID, apiGroup, resource string) (bool, error) {
+	var row db.TableCluster
+	if err := s.DB.Where("id = ?", clusterID).First(&row).Error; err != nil {
+		// 集群不存在 ⇒ 上游的 NOT_FOUND 哨兵路径（namespaced 默认 false）⇒ 不报错。
+		return false, nil
+	}
+	cl, err := cluster.BuildClient(&row)
+	if err != nil {
+		// 客户端构建失败 ⇒ 上游同样被 catch(Exception) 吞掉 ⇒ 哨兵路径。
+		return false, nil
+	}
+	namespaced, _, err := s.nodeInfoResolveKind(cl, apiGroup, resource)
+	if err != nil {
+		return false, err
+	}
+	return namespaced, nil
 }
 
 // nodeInfoELPreferredVersionMissing 是 preferredVersion 缺失时原版
@@ -228,12 +285,6 @@ func (s *Services) nodeInfoListNodes(ctx context.Context, c *app.RequestContext,
 		return
 	}
 
-	cl, status, msg := s.nodeInfoClusterClient(r.ClusterId)
-	if status != 0 {
-		response.Fail(c, status, msg)
-		return
-	}
-
 	// ---- 1. 解析 resource ⇒ kind（决定鉴权作用域）----
 	// 原版 NodeInfoController.java:48 是 @RequestParam(defaultValue="apps")，且
 	// AbstractNamedValueMethodArgumentResolver 对「参数缺省」和「参数为空串」都回退
@@ -243,7 +294,9 @@ func (s *Services) nodeInfoListNodes(ctx context.Context, c *app.RequestContext,
 	if apiGroup == "" {
 		apiGroup = "apps"
 	}
-	namespaced, _, err := s.nodeInfoResolveKind(cl, apiGroup, r.Resource)
+	// 上游顺序：kind 解析（:49）**在鉴权之前**，且集群不存在时走 NOT_FOUND 哨兵
+	// （不报错）⇒ 流程继续到客户端构建那一步才产出 502。
+	namespaced, err := s.nodeInfoResolveKindForListNodes(r.ClusterId, apiGroup, r.Resource)
 	if err != nil {
 		if up, ok := errors.AsType[*nodeInfoUpstreamError](err); ok {
 			nodeInfoFailUpstream(c, up)
@@ -269,7 +322,7 @@ func (s *Services) nodeInfoListNodes(ctx context.Context, c *app.RequestContext,
 			"Full authentication is required to access this resource")
 		return
 	}
-	authority, err := authz.LoadAuthority(s.DB, u.ID)
+	authority, err := auth.GetAuthority(s.DB, u.Source, u.ID)
 	if err != nil {
 		response.Fail(c, http.StatusInternalServerError, "计算权限失败")
 		return
@@ -293,8 +346,14 @@ func (s *Services) nodeInfoListNodes(ctx context.Context, c *app.RequestContext,
 		return
 	}
 
-	// ---- 3. 读节点列表（原样返回，不套信封）----
-	url := "/api/v1/nodes"
+	// ---- 3. 构建集群客户端 + 读节点列表（原样返回，不套信封）----
+	// 上游 NodeInfoController.java:79-83：客户端构建失败 ⇒ 502 + 逐字文案。
+	cl, status, msg := s.nodeInfoClusterClient(r.ClusterId)
+	if status != 0 {
+		response.Fail(c, status, msg)
+		return
+	}
+	url := nodeInfoNodesURL
 	raw, err := nodeInfoGet(cl, url)
 	if err != nil {
 		// 透传 typed 上游错误（4xx⇒502+targetUrl/response、5xx⇒500+状态行、

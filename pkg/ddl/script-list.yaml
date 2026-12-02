@@ -34,3 +34,16 @@ upgrade:
   - upgrade/v4.3.3.0/kb_backup_record.sql
   - upgrade/v4.3.3.0/kb_u_user.sql
   - upgrade/v4.3.3.0/kb_system_config_branding.sql
+  - upgrade/v4.3.4.0/kb_u_oidc_session_backchannel.sql
+  - upgrade/v4.3.4.0/kb_cluster_sync_data_k8s_name_length.sql
+  - upgrade/v4.3.4.0/kb_cluster_sync_data_task_batch_idx.sql
+  - upgrade/v4.3.5.0/kb_cluster_sync_data_index_cleanup.sql
+  - upgrade/v4.3.5.0/kb_cluster_sync_data_resource_version_num.sql
+  - upgrade/v4.3.5.0/kb_cluster_sync_data_owner_uid_length.sql
+  - upgrade/v4.3.5.0/kb_mcp_change_plan_task.sql
+  - upgrade/v4.3.5.0/kb_mcp_plan_event.sql
+  - upgrade/v4.3.5.0/kb_cluster_sync_task_owner.sql
+  - upgrade/v4.3.5.0/kb_cluster_sync_task_degraded.sql
+  - upgrade/v4.3.5.0/kb_u_user_sync_degraded_mute.sql
+  - upgrade/v4.3.5.0/kb_u_user_sync_failed_mute.sql
+  - upgrade/v4.3.7.1/kb_cluster_service_node_port_range.sql

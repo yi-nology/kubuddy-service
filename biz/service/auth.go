@@ -499,6 +499,12 @@ var (
 			`|\[IPv6:(?i:` + emailIPv6Atom + `)])$`)
 )
 
+// authOidcPrebindEmailRe：上游 OidcUserPrebindService.normalizeEmail 的**服务层**
+// 正则（比 Spring/HV 的 @Email 严一档：域名必须含点）。
+// 原文：normalized.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
+// ⇒ "a@b" 过了 @Email 却在这里被拒（上游实测 400 EMAIL_INVALID）。
+var authOidcPrebindEmailRe = regexp.MustCompile(`^[^@\s]+@[^@\s]+\.[^@\s]+$`)
+
 // authEmailValid 对应 HV AbstractEmailValidator.isValid +
 // DomainNameUtil.isValidEmailDomainAddress（见上方移植记档）。
 func authEmailValid(v string) bool {
@@ -1301,7 +1307,7 @@ func authRoleOut(r *db.TableRole) *orderedmap.Map {
 	return out
 }
 
-// authParseRoleRules 解析 kb_u_role.rules（JSON 文本）里的 rules 数组。
+// authParseRoleRules 解析 kb_u_role.role_rules（JSON 文本）里的 rules 数组。
 func authParseRoleRules(raw string) []any {
 	if strings.TrimSpace(raw) == "" {
 		return nil
@@ -2070,6 +2076,15 @@ func (s *Services) prebindOidcUser(ctx context.Context, c *app.RequestContext, r
 		return
 	}
 
+	// 上游 OidcUserPrebindService.prebind 的**语句顺序**：normalizeEmail 在前，
+	// OIDC 策略判断在后 ⇒ email 形态非法时先报 EMAIL_INVALID（实测坐实：
+	// 上游 a@b ⇒ "EMAIL_INVALID: email 格式不正确"，不是 OIDC_NOT_ENABLED）。
+	normalized := strings.ToLower(strings.TrimSpace(email))
+	if !authOidcPrebindEmailRe.MatchString(normalized) {
+		response.Fail(c, http.StatusBadRequest, "EMAIL_INVALID: email 格式不正确")
+		return
+	}
+
 	policy := s.Conf.LoadConfigLogin()
 	if !policy.EnableOidc {
 		response.Fail(c, http.StatusBadRequest, "OIDC_NOT_ENABLED: OIDC 未启用，请在系统配置中开启")
@@ -2081,13 +2096,34 @@ func (s *Services) prebindOidcUser(ctx context.Context, c *app.RequestContext, r
 		return
 	}
 
-	normalized := strings.ToLower(strings.TrimSpace(email))
+	// 上游按 **email 单独**查（不限 source）⇒ 命中非 oidc 来源的行 ⇒ 409 冲突。
 	var user db.TableUser
-	err := s.DB.Where("source = ? AND email = ?", authSourceOIDC, normalized).First(&user).Error
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	err := s.DB.Where("email = ?", normalized).First(&user).Error
+	if err == nil {
+		if user.Source != authSourceOIDC {
+			response.Fail(c, http.StatusConflict, fmt.Sprintf(
+				"USER_EMAIL_EXISTS: email【%s】已被 source=%s 的用户占用（uid=%s）",
+				normalized, user.Source, user.ID))
+			return
+		}
+		// 幂等命中（同 email 的 oidc 占位行）⇒ 上游 backfillFullName：
+		// fullName 非空且与现值不同才写库。
+		if r.FullName != "" && (user.FullName == nil || *user.FullName != r.FullName) {
+			_ = s.DB.Model(&db.TableUser{}).Where("id = ?", user.ID).Updates(map[string]any{
+				"full_name": r.FullName, "update_time": time.Now(),
+			}).Error
+			user.FullName = strPtr(r.FullName)
+		}
+	} else if errors.Is(err, gorm.ErrRecordNotFound) {
 		user = db.TableUser{
-			ID:       authNextUid(),
-			Username: strPtr(normalized),
+			ID: authNextUid(),
+			// 上游占位行 **username = NULL**（KuboardOidcPrebindRequest 的语义：
+			// 「提前建占位行，用户首次 OIDC 登录后按 email 合并到本行」）。
+			// ⚠️ 不能拿 email 当 username：上游 OidcUserProvisioningService 的
+			// pickEmailMergeTarget **只认 username 为空的 oidc 行**（占位行首选）
+			// ⇒ username 非空 ⇒ 首次登录匹配不上 ⇒ 预绑定承诺的
+			// 「用户组绑定无缝生效」不成立。
+			Username: nil,
 			FullName: strPtr(r.FullName),
 			Email:    strPtr(normalized),
 			Source:   authSourceOIDC,
@@ -2097,7 +2133,7 @@ func (s *Services) prebindOidcUser(ctx context.Context, c *app.RequestContext, r
 			response.Fail(c, http.StatusInternalServerError, err.Error())
 			return
 		}
-	} else if err != nil {
+	} else {
 		response.Fail(c, http.StatusInternalServerError, "查询用户失败")
 		return
 	}
@@ -2337,6 +2373,9 @@ func (s *Services) updateGroup(ctx context.Context, c *app.RequestContext, req a
 		updates["status"] = v
 	}
 
+	// 上游 GroupService.updateGroup 更新后逐用户驱逐该组下的用户
+	// （GroupService.java:206-208）⇒ 这里照抄。
+	affected := s.authAffectedGroupUsers(r.UID)
 	res := s.authVersionedUpdate(&db.TableGroup{}, r.UID, version, versionPresent, updates)
 	if res.Error != nil {
 		response.Fail(c, http.StatusInternalServerError, res.Error.Error())
@@ -2346,6 +2385,7 @@ func (s *Services) updateGroup(ctx context.Context, c *app.RequestContext, req a
 		response.Fail(c, http.StatusInternalServerError, authMsgUpdateConflict)
 		return
 	}
+	s.authEvictUsers(affected)
 	response.OK(c, "success")
 }
 
@@ -2375,6 +2415,9 @@ func (s *Services) deleteGroupByUid(ctx context.Context, c *app.RequestContext, 
 		response.Fail(c, http.StatusConflict, authMsgNotSystemObject)
 		return
 	}
+	// 上游 GroupService.deleteGroup 先收集该组下的用户、再删关联行与主行、
+	// 最后逐用户驱逐（GroupService.java:187-192）⇒ 删除**前**收集。
+	affected := s.authAffectedGroupUsers(r.UID...)
 	count := 0
 	err := s.txRun(func(tx *gorm.DB) error {
 		for _, uid := range r.UID {
@@ -2400,6 +2443,8 @@ func (s *Services) deleteGroupByUid(ctx context.Context, c *app.RequestContext, 
 		response.Fail(c, http.StatusInternalServerError, err.Error())
 		return
 	}
+	// 上游：删除成功后逐用户驱逐该组下的用户（GroupService.java:192）。
+	s.authEvictUsers(affected)
 	response.OK(c, count)
 }
 
@@ -2463,8 +2508,12 @@ func (s *Services) listRole(ctx context.Context, c *app.RequestContext, req any)
 		response.Fail(c, http.StatusInternalServerError, "查询角色失败")
 		return
 	}
+	// 对齐原 RoleService.java:128-130（配合 cn/kuboard/utils/KbListSort.java:23-34）：
+	//   sortBy 命中白名单 ⇒ ORDER BY <列> ASC|DESC, id ASC
+	//   sortBy 未命中（含空 / 非法值）⇒ ORDER BY name ASC, id ASC
+	q = applyRoleListSort(q, authQueryString(c, "sortBy"), authQueryString(c, "sortOrder"))
 	var rows []db.TableRole
-	if err := q.Order("id").Offset((pageNum - 1) * pageSize).Limit(pageSize).
+	if err := q.Offset((pageNum - 1) * pageSize).Limit(pageSize).
 		Find(&rows).Error; err != nil {
 		response.Fail(c, http.StatusInternalServerError, "查询角色失败")
 		return
@@ -2474,6 +2523,54 @@ func (s *Services) listRole(ctx context.Context, c *app.RequestContext, req any)
 		list = append(list, authRoleOut(&rows[i]))
 	}
 	response.OK(c, authPageOut(list, int64(pageNum), int64(pageSize), total))
+}
+
+// roleListSortableColumns 对齐原 RoleService.ROLE_LIST_SORTABLE_COLUMNS
+// （cn/kuboard/auth/RoleService.java:46-48）：参数名 → 真实列名。
+var roleListSortableColumns = map[string]string{
+	"name":        "name",
+	"description": "description",
+	"scopeType":   "scope_type",
+	"createTime":  "create_time",
+	"updateTime":  "update_time",
+}
+
+// applyRoleListSort 对齐原 KbListSort.apply + RoleService 的默认排序。
+//
+// 上游口径（cn/kuboard/auth/RoleService.java:128-130）：
+//
+//	sortBy 命中白名单 ⇒ ORDER BY <列> [ASC|DESC], id ASC
+//	sortBy 未命中/为空 ⇒ ORDER BY name ASC, id ASC
+//
+// 方向只有 sortOrder == "desc"（忽略大小写、去首尾空格）才是降序，其余
+// （含缺省）都是升序（cn/kuboard/utils/KbListSort.java:19-21）。
+// 列名只取自上面的固定白名单 ⇒ 不存在注入面。
+func applyRoleListSort(q *gorm.DB, sortBy, sortOrder string) *gorm.DB {
+	col, ok := roleListSortColumn(sortBy)
+	if !ok {
+		return q.Order("name ASC").Order("id ASC")
+	}
+	if roleListSortDesc(sortOrder) {
+		return q.Order(col + " DESC").Order("id ASC")
+	}
+	return q.Order(col + " ASC").Order("id ASC")
+}
+
+// roleListSortColumn 解析 sortBy ⇒ 真实列名。
+//
+// 对齐原 KbListSort.resolveColumn（cn/kuboard/utils/KbListSort.java:10-17）：
+// sortBy 去首尾空格后查白名单，查不到（含空串）⇒ 未命中。
+func roleListSortColumn(sortBy string) (string, bool) {
+	col, ok := roleListSortableColumns[strings.TrimSpace(sortBy)]
+	return col, ok
+}
+
+// roleListSortDesc 判断是否降序。
+//
+// 对齐原 KbListSort.isDescending（cn/kuboard/utils/KbListSort.java:19-21）：
+// 只有 sortOrder == "desc"（忽略大小写、去首尾空格）才是降序。
+func roleListSortDesc(sortOrder string) bool {
+	return strings.EqualFold(strings.TrimSpace(sortOrder), "desc")
 }
 
 // getRoleByUid 实现 GET /api/auth.kuboard.cn/v4/role/{uid}。
@@ -2556,7 +2653,7 @@ func (s *Services) createRole(ctx context.Context, c *app.RequestContext, req an
 		cols = append(cols, "scope_type")
 		values = append(values, scopeType)
 	}
-	cols = append(cols, "rules", "resource_version")
+	cols = append(cols, "role_rules", "resource_version")
 	values = append(values, rules, 0)
 
 	placeholders := make([]string, len(cols))
@@ -2636,13 +2733,18 @@ func (s *Services) updateRole(ctx context.Context, c *app.RequestContext, req an
 	}
 
 	// 原版：只写「非 null」的字段；rules 由 spec.rules 推导，恒非 null。
+	// ⚠ map 的键是**列名**（GORM Updates(map)）⇒ 必须是 role_rules 而不是 rules
+	// （上游 v4.3.7.1 已把 kb_u_role.rules 改名 role_rules，见 ISSUE-118）。
 	updates := map[string]any{
-		"rules":       authBuildRoleRules(r.Spec.Rules),
+		"role_rules":  authBuildRoleRules(r.Spec.Rules),
 		"update_time": time.Now(),
 	}
 	if v, ok := authStringField(body, "spec", "description"); ok {
 		updates["description"] = v
 	}
+	// 上游 RoleService.updateRole 更新后逐用户驱逐该角色下的用户
+	// （RoleService.java:206-209）⇒ 这里照抄。
+	affected := s.authAffectedRoleUsers(r.UID)
 	res := s.authVersionedUpdate(&db.TableRole{}, r.UID, version, versionPresent, updates)
 	if res.Error != nil {
 		response.Fail(c, http.StatusInternalServerError, res.Error.Error())
@@ -2652,6 +2754,7 @@ func (s *Services) updateRole(ctx context.Context, c *app.RequestContext, req an
 		response.Fail(c, http.StatusInternalServerError, authMsgUpdateConflict)
 		return
 	}
+	s.authEvictUsers(affected)
 	response.OK(c, "success")
 }
 
@@ -2681,6 +2784,9 @@ func (s *Services) deleteRoleByUid(ctx context.Context, c *app.RequestContext, r
 		response.Fail(c, http.StatusConflict, authMsgNotSystemObject)
 		return
 	}
+	// 上游 RoleService.deleteRoleByUid 先查该角色下的用户、再删除、最后逐用户驱逐
+	// （RoleService.java:175-181）⇒ 删除**前**收集（删完就查不到了）。
+	affected := s.authAffectedRoleUsers(r.UID...)
 	count := 0
 	err := s.txRun(func(tx *gorm.DB) error {
 		for _, uid := range r.UID {
@@ -2696,6 +2802,8 @@ func (s *Services) deleteRoleByUid(ctx context.Context, c *app.RequestContext, r
 		response.Fail(c, http.StatusInternalServerError, err.Error())
 		return
 	}
+	// 上游：删除成功后逐用户驱逐该角色下的用户（RoleService.java:180）。
+	s.authEvictUsers(affected)
 	response.OK(c, count)
 }
 
@@ -3048,6 +3156,9 @@ func (s *Services) createUserGroup(ctx context.Context, c *app.RequestContext, r
 			response.Fail(c, http.StatusInternalServerError, err.Error())
 			return
 		}
+		// 上游 UserGroupService.createUserGroup 写入后逐用户驱逐权限缓存
+		// （UserGroupService.java:136-139）⇒ 这里照抄。
+		s.authEvictUser(item.userSource, userID)
 		count++
 		_ = i
 	}
@@ -3083,6 +3194,10 @@ func (s *Services) updateUserGroup(ctx context.Context, c *app.RequestContext, r
 		"expiry_date": authParseDateOrZero(r.ExpiryDate),
 		"update_time": time.Now(),
 	}
+	// 上游 UserGroupService.updateUserGroup 先取绑定行拿到 kb_user_id /
+	// kb_user_source，更新后逐用户驱逐（UserGroupService.java:365-368）⇒ 照抄。
+	var ubinding db.TableUserGroup
+	_ = s.DB.Where("id = ?", r.ID).First(&ubinding).Error
 	res := s.authVersionedUpdate(&db.TableUserGroup{}, r.ID, r.ResourceVersion, true, updates)
 	if res.Error != nil {
 		response.Fail(c, http.StatusInternalServerError, res.Error.Error())
@@ -3092,6 +3207,7 @@ func (s *Services) updateUserGroup(ctx context.Context, c *app.RequestContext, r
 		response.Fail(c, http.StatusInternalServerError, authMsgUpdateConflict)
 		return
 	}
+	s.authEvictUser(ubinding.KBUserSource, ubinding.KBUserID)
 	response.OK(c, 1)
 }
 
@@ -3123,6 +3239,9 @@ func (s *Services) deleteUserGroupByUid(ctx context.Context, c *app.RequestConte
 	}
 	// 原版：先 selectById 取 kb_user_id，再删除；记录不存在 ⇒ NullPointerException（500）。
 	// select 放在事务内：原版同在 @Transactional 方法内，语义一致。
+	// 上游 UserGroupService.deleteUserGroupByUid 先取绑定行的 kb_user_id、再删除、
+	// 最后逐用户驱逐（UserGroupService.java:345-352）⇒ 删除**前**收集（删完查不到）。
+	affected := s.authAffectedUserGroupUsers(r.UID...)
 	count := 0
 	err := s.txRun(func(tx *gorm.DB) error {
 		for _, uid := range r.UID {
@@ -3152,6 +3271,8 @@ func (s *Services) deleteUserGroupByUid(ctx context.Context, c *app.RequestConte
 		response.Fail(c, http.StatusInternalServerError, err.Error())
 		return
 	}
+	// 上游：删除成功后逐用户驱逐（UserGroupService.java:349-352）。
+	s.authEvictUsers(affected)
 	response.OK(c, count)
 }
 
@@ -3372,6 +3493,9 @@ func (s *Services) createGroupRole(ctx context.Context, c *app.RequestContext, r
 			response.Fail(c, http.StatusInternalServerError, err.Error())
 			return
 		}
+		// 上游 GroupRoleService.createGroupRole 写入后逐用户驱逐该组下的用户
+		// （GroupRoleService.java:109-114）⇒ 这里照抄。
+		s.authEvictUsers(s.authAffectedGroupUsers(item.groupID))
 		realCount++
 	}
 	response.OK(c, realCount)
@@ -3404,6 +3528,9 @@ func (s *Services) deleteGroupRoleByUid(ctx context.Context, c *app.RequestConte
 		return
 	}
 	// 原版：先 selectById 取 kb_group_id，再删除；记录不存在 ⇒ NullPointerException（500）。
+	// 上游 GroupRoleService.deleteGroupRoleByUid 先取绑定行的 kb_group_id、再删除、
+	// 最后驱逐该组下的用户（GroupRoleService.java:177-182）⇒ 删除**前**收集。
+	affected := s.authAffectedGroupRoleUsers(r.UID...)
 	count := 0
 	err := s.txRun(func(tx *gorm.DB) error {
 		for _, uid := range r.UID {
@@ -3433,6 +3560,8 @@ func (s *Services) deleteGroupRoleByUid(ctx context.Context, c *app.RequestConte
 		response.Fail(c, http.StatusInternalServerError, err.Error())
 		return
 	}
+	// 上游：删除成功后逐用户驱逐该组下的用户（GroupRoleService.java:181-182）。
+	s.authEvictUsers(affected)
 	response.OK(c, count)
 }
 
@@ -3549,14 +3678,14 @@ func authGroupInsertFields(withName, withDescription bool) []authInsertField {
 //
 // 实测（原版 metadata.name 缺席那一档）：
 //
-//	INSERT INTO kb_u_role  ( id,  description, scope_type, rules,    resource_version )
+//	INSERT INTO kb_u_role  ( id,  description, scope_type, role_rules,    resource_version )
 func authRoleInsertFields(withName, withDescription, withScopeType bool) []authInsertField {
 	return []authInsertField{
 		{text: "id", present: true, sep: " "},
 		{text: "name", present: withName, sep: " "},
 		{text: "description", present: withDescription, sep: " "},
 		{text: "scope_type", present: withScopeType, sep: " "},
-		{text: "rules", present: true, sep: "    "},
+		{text: "role_rules", present: true, sep: "    "},
 		{text: "resource_version", present: true},
 	}
 }

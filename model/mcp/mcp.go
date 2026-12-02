@@ -60,11 +60,19 @@ func (p *RejectRequest) String() string {
 
 // cn/kuboard/mcp/plan/ChangePlanController.java :: ChangePlanController.listPlans
 type ChangePlanControllerListPlansReq struct {
-	Status     string `thrift:"status,1" json:"status" query:"status"`
-	PlanId     string `thrift:"planId,2" json:"planId" query:"planId"`
-	ClientName string `thrift:"clientName,3" json:"clientName" query:"clientName"`
-	PageNum    int32  `thrift:"pageNum,4" json:"pageNum" query:"pageNum"`
-	PageSize   int32  `thrift:"pageSize,5" json:"pageSize" query:"pageSize"`
+	Status               string `thrift:"status,1" json:"status" query:"status"`
+	PlanId               string `thrift:"planId,2" json:"planId" query:"planId"`
+	ClientName           string `thrift:"clientName,3" json:"clientName" query:"clientName"`
+	TaskId               string `thrift:"taskId,4" json:"taskId" query:"taskId"`
+	ClusterId            string `thrift:"clusterId,5" json:"clusterId" query:"clusterId"`
+	Namespace            string `thrift:"namespace,6" json:"namespace" query:"namespace"`
+	DangerLevel          string `thrift:"dangerLevel,7" json:"dangerLevel" query:"dangerLevel"`
+	Keyword              string `thrift:"keyword,8" json:"keyword" query:"keyword"`
+	ExpiresWithinMinutes int32  `thrift:"expiresWithinMinutes,9" json:"expiresWithinMinutes" query:"expiresWithinMinutes"`
+	PageNum              int32  `thrift:"pageNum,10" json:"pageNum" query:"pageNum"`
+	PageSize             int32  `thrift:"pageSize,11" json:"pageSize" query:"pageSize"`
+	SortBy               string `thrift:"sortBy,12" json:"sortBy" query:"sortBy"`
+	SortOrder            string `thrift:"sortOrder,13" json:"sortOrder" query:"sortOrder"`
 }
 
 func NewChangePlanControllerListPlansReq() *ChangePlanControllerListPlansReq {
@@ -86,6 +94,30 @@ func (p *ChangePlanControllerListPlansReq) GetClientName() (v string) {
 	return p.ClientName
 }
 
+func (p *ChangePlanControllerListPlansReq) GetTaskId() (v string) {
+	return p.TaskId
+}
+
+func (p *ChangePlanControllerListPlansReq) GetClusterId() (v string) {
+	return p.ClusterId
+}
+
+func (p *ChangePlanControllerListPlansReq) GetNamespace() (v string) {
+	return p.Namespace
+}
+
+func (p *ChangePlanControllerListPlansReq) GetDangerLevel() (v string) {
+	return p.DangerLevel
+}
+
+func (p *ChangePlanControllerListPlansReq) GetKeyword() (v string) {
+	return p.Keyword
+}
+
+func (p *ChangePlanControllerListPlansReq) GetExpiresWithinMinutes() (v int32) {
+	return p.ExpiresWithinMinutes
+}
+
 func (p *ChangePlanControllerListPlansReq) GetPageNum() (v int32) {
 	return p.PageNum
 }
@@ -94,11 +126,42 @@ func (p *ChangePlanControllerListPlansReq) GetPageSize() (v int32) {
 	return p.PageSize
 }
 
+func (p *ChangePlanControllerListPlansReq) GetSortBy() (v string) {
+	return p.SortBy
+}
+
+func (p *ChangePlanControllerListPlansReq) GetSortOrder() (v string) {
+	return p.SortOrder
+}
+
 func (p *ChangePlanControllerListPlansReq) String() string {
 	if p == nil {
 		return "<nil>"
 	}
 	return fmt.Sprintf("ChangePlanControllerListPlansReq(%+v)", *p)
+}
+
+// cn/kuboard/mcp/plan/ChangePlanController.java :: ChangePlanController.taskSummary
+type ChangePlanControllerTaskSummaryReq struct {
+	Status string `thrift:"status,1" json:"status" query:"status"`
+}
+
+func NewChangePlanControllerTaskSummaryReq() *ChangePlanControllerTaskSummaryReq {
+	return &ChangePlanControllerTaskSummaryReq{}
+}
+
+func (p *ChangePlanControllerTaskSummaryReq) InitDefault() {
+}
+
+func (p *ChangePlanControllerTaskSummaryReq) GetStatus() (v string) {
+	return p.Status
+}
+
+func (p *ChangePlanControllerTaskSummaryReq) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ChangePlanControllerTaskSummaryReq(%+v)", *p)
 }
 
 // cn/kuboard/mcp/plan/ChangePlanController.java :: ChangePlanController.getPlan
@@ -256,6 +319,8 @@ func (p *McpResourceSubscriptionSseControllerSubscribeSseReq) String() string {
 
 type ChangePlanController interface {
 	ChangePlanControllerListPlans(ctx context.Context, req *ChangePlanControllerListPlansReq) (r map[string]string, err error)
+
+	ChangePlanControllerTaskSummary(ctx context.Context, req *ChangePlanControllerTaskSummaryReq) (r []map[string]string, err error)
 
 	ChangePlanControllerGetPlan(ctx context.Context, req *ChangePlanControllerGetPlanReq) (r map[string]string, err error)
 

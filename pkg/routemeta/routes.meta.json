@@ -48,140 +48,176 @@
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageNum"
         },
         {
           "name": "pageSize",
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageSize"
         },
         {
           "name": "userId",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "userId"
         },
         {
           "name": "scopeType",
           "java_type": "KuboardAuthScopeTypeEnum",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "scopeType"
         },
         {
           "name": "scopeCluster",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "scopeCluster"
         },
         {
           "name": "scopeNamespace",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "scopeNamespace"
         },
         {
           "name": "apiGroup",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "apiGroup"
         },
         {
           "name": "resource",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "resource"
         },
         {
           "name": "resources",
           "java_type": "List<String>",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "resources"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "clientKind",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clientKind"
         },
         {
           "name": "clientName",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clientName"
         },
         {
           "name": "planId",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "planId"
         },
         {
           "name": "sessionId",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "sessionId"
         },
         {
           "name": "accessKeyId",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "accessKeyId"
         },
         {
           "name": "verb",
           "java_type": "KuboardRoleSpecRuleVerbEnum",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "verb"
         },
         {
           "name": "verbs",
           "java_type": "List<KuboardRoleSpecRuleVerbEnum>",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "verbs"
         },
         {
           "name": "status",
           "java_type": "Integer",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "status"
         },
         {
           "name": "startTime",
           "java_type": "Date",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "startTime"
         },
         {
           "name": "endTime",
           "java_type": "Date",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "endTime"
+        },
+        {
+          "name": "sortBy",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "sortBy"
+        },
+        {
+          "name": "sortOrder",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "sortOrder"
         }
       ],
       "required_query": [
@@ -207,84 +243,96 @@
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageNum"
         },
         {
           "name": "pageSize",
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageSize"
         },
         {
           "name": "scopeType",
           "java_type": "KuboardAuthScopeTypeEnum",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "scopeType"
         },
         {
           "name": "scopeCluster",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "scopeCluster"
         },
         {
           "name": "scopeNamespace",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "scopeNamespace"
         },
         {
           "name": "apiGroup",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "apiGroup"
         },
         {
           "name": "resource",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "resource"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "verbs",
           "java_type": "List<KuboardRoleSpecRuleVerbEnum>",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "verbs"
         },
         {
           "name": "status",
           "java_type": "Integer",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "status"
         },
         {
           "name": "startTime",
           "java_type": "Date",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "startTime"
         },
         {
           "name": "endTime",
           "java_type": "Date",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "endTime"
         }
       ],
       "required_query": [
@@ -310,14 +358,16 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         },
         {
           "name": "requestTime",
           "java_type": "Date",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "requestTime"
         }
       ],
       "required_query": [
@@ -343,140 +393,160 @@
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageNum"
         },
         {
           "name": "pageSize",
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageSize"
         },
         {
           "name": "userId",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "userId"
         },
         {
           "name": "scopeType",
           "java_type": "KuboardAuthScopeTypeEnum",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "scopeType"
         },
         {
           "name": "scopeCluster",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "scopeCluster"
         },
         {
           "name": "scopeNamespace",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "scopeNamespace"
         },
         {
           "name": "apiGroup",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "apiGroup"
         },
         {
           "name": "resource",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "resource"
         },
         {
           "name": "resources",
           "java_type": "List<String>",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "resources"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "clientKind",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clientKind"
         },
         {
           "name": "clientName",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clientName"
         },
         {
           "name": "planId",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "planId"
         },
         {
           "name": "sessionId",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "sessionId"
         },
         {
           "name": "accessKeyId",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "accessKeyId"
         },
         {
           "name": "verb",
           "java_type": "KuboardRoleSpecRuleVerbEnum",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "verb"
         },
         {
           "name": "verbs",
           "java_type": "List<KuboardRoleSpecRuleVerbEnum>",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "verbs"
         },
         {
           "name": "status",
           "java_type": "Integer",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "status"
         },
         {
           "name": "startTime",
           "java_type": "Date",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "startTime"
         },
         {
           "name": "endTime",
           "java_type": "Date",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "endTime"
         }
       ],
       "required_query": [
@@ -502,21 +572,24 @@
           "java_type": "KuboardAuthScopeTypeEnum",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "type"
         },
         {
           "name": "clusterIds",
           "java_type": "List<String>",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterIds"
         },
         {
           "name": "hideItemsForAllUser",
           "java_type": "Boolean",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "hideItemsForAllUser"
         }
       ],
       "required_query": [
@@ -542,21 +615,24 @@
           "java_type": "KuboardAuthScopeTypeEnum",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "type"
         },
         {
           "name": "clusterIds",
           "java_type": "List<String>",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterIds"
         },
         {
           "name": "hideItemsForAllUser",
           "java_type": "Boolean",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "hideItemsForAllUser"
         }
       ],
       "required_query": [
@@ -582,28 +658,32 @@
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "sections"
         },
         {
           "name": "includeMfa",
           "java_type": "boolean",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "includeMfa"
         },
         {
           "name": "includeClusterSecret",
           "java_type": "boolean",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "includeClusterSecret"
         },
         {
           "name": "includeHelmPassword",
           "java_type": "boolean",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "includeHelmPassword"
         }
       ],
       "required_query": [],
@@ -627,28 +707,32 @@
           "java_type": "KuboardConfigSnapshot",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "snapshot"
         },
         {
           "name": "mode",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "mode"
         },
         {
           "name": "dryRun",
           "java_type": "boolean",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "dryRun"
         },
         {
           "name": "overwrite",
           "java_type": "boolean",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "overwrite"
         }
       ],
       "required_query": [],
@@ -672,42 +756,48 @@
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "cluster"
         },
         {
           "name": "kind",
           "java_type": "WorkloadKindEnum",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "kind"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "dryRun",
           "java_type": "Boolean",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "dryRun"
         },
         {
           "name": "images",
           "java_type": "Map<String, String>",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "images"
         }
       ],
       "required_query": [],
@@ -731,35 +821,40 @@
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "cluster"
         },
         {
           "name": "kind",
           "java_type": "WorkloadKindEnum",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "kind"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "dryRun",
           "java_type": "Boolean",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "dryRun"
         }
       ],
       "required_query": [],
@@ -783,40 +878,134 @@
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "status"
         },
         {
           "name": "planId",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "planId"
         },
         {
           "name": "clientName",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clientName"
+        },
+        {
+          "name": "taskId",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "taskId"
+        },
+        {
+          "name": "clusterId",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "clusterId"
+        },
+        {
+          "name": "namespace",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "namespace"
+        },
+        {
+          "name": "dangerLevel",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "dangerLevel"
+        },
+        {
+          "name": "keyword",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "keyword"
+        },
+        {
+          "name": "expiresWithinMinutes",
+          "java_type": "Integer",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "expiresWithinMinutes"
         },
         {
           "name": "pageNum",
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageNum"
         },
         {
           "name": "pageSize",
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageSize"
+        },
+        {
+          "name": "sortBy",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "sortBy"
+        },
+        {
+          "name": "sortOrder",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "sortOrder"
         }
       ],
       "required_query": [],
       "not_empty_query": [],
       "return_type": "Map<String, Object>",
+      "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
+    },
+    {
+      "controller": "ChangePlanController",
+      "java_method": "taskSummary",
+      "http_method": "GET",
+      "spring_path": "/api/mcp.kuboard.cn/v4/change-plans/task-summary",
+      "hertz_path": "/api/mcp.kuboard.cn/v4/change-plans/task-summary",
+      "request_struct": "ChangePlanController_taskSummary_req",
+      "merged_segments": {},
+      "regex_vars": {},
+      "raw_body": false,
+      "fields": [
+        {
+          "name": "status",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "status"
+        }
+      ],
+      "required_query": [],
+      "not_empty_query": [],
+      "return_type": "List<Map<String, Object>>",
       "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
     },
     {
@@ -835,7 +1024,8 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "planId"
         }
       ],
       "required_query": [],
@@ -859,14 +1049,16 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "planId"
         },
         {
           "name": "stepIds",
           "java_type": "List<String>",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "stepIds"
         }
       ],
       "required_query": [],
@@ -890,14 +1082,16 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "planId"
         },
         {
           "name": "reason",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "reason"
         }
       ],
       "required_query": [],
@@ -921,7 +1115,8 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "planId"
         }
       ],
       "required_query": [],
@@ -945,7 +1140,8 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "planId"
         }
       ],
       "required_query": [],
@@ -969,154 +1165,208 @@
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageNum"
         },
         {
           "name": "pageSize",
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageSize"
         },
         {
           "name": "apiGroup",
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "apiGroup"
         },
         {
           "name": "resource",
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "resource"
         },
         {
           "name": "namespaced",
           "java_type": "boolean",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespaced"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "clusterId",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "clusterIdNamespaces",
           "java_type": "List<String>",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterIdNamespaces"
         },
         {
           "name": "ownerUid1",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "ownerUid1"
         },
         {
           "name": "ownerUid2",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "ownerUid2"
         },
         {
           "name": "ownerUid3",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "ownerUid3"
         },
         {
           "name": "column1",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "column1"
         },
         {
           "name": "column2",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "column2"
         },
         {
           "name": "column3",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "column3"
         },
         {
           "name": "createTimeStart",
           "java_type": "Date",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "createTimeStart"
         },
         {
           "name": "createTimeEnd",
           "java_type": "Date",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "createTimeEnd"
         },
         {
           "name": "aliveType",
           "java_type": "CacheAliveTypeEnum",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "aliveType"
         },
         {
           "name": "deleteTimeStart",
           "java_type": "Date",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "deleteTimeStart"
         },
         {
           "name": "deleteTimeEnd",
           "java_type": "Date",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "deleteTimeEnd"
         },
         {
           "name": "orderBy",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "orderBy"
+        },
+        {
+          "name": "sortOrder",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "sortOrder"
         },
         {
           "name": "abnormalWorkloadFirst",
           "java_type": "boolean",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "abnormalWorkloadFirst"
         },
         {
           "name": "onlyAbnormal",
           "java_type": "boolean",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "onlyAbnormal"
+        },
+        {
+          "name": "labelSelector",
+          "java_type": "/ key notin (a,b)\") String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "labelSelector"
+        },
+        {
+          "name": "taintSelector",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "taintSelector"
+        },
+        {
+          "name": "nodeStatus",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "nodeStatus"
         }
       ],
       "required_query": [
@@ -1126,6 +1376,71 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardPage<ClusterCacheItem>>",
+      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+    },
+    {
+      "controller": "ClusterCacheController",
+      "java_method": "labelKeys",
+      "http_method": "GET",
+      "spring_path": "/api/cluster.kuboard.cn/v4/cluster-cache/label-keys",
+      "hertz_path": "/api/cluster.kuboard.cn/v4/cluster-cache/label-keys",
+      "request_struct": "ClusterCacheController_labelKeys_req",
+      "merged_segments": {},
+      "regex_vars": {},
+      "raw_body": false,
+      "fields": [
+        {
+          "name": "clusterIds",
+          "java_type": "List<String>",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "clusterIds"
+        },
+        {
+          "name": "apiGroup",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "apiGroup"
+        },
+        {
+          "name": "resource",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "resource"
+        },
+        {
+          "name": "namespaced",
+          "java_type": "boolean",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "namespaced"
+        },
+        {
+          "name": "prefix",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "prefix"
+        },
+        {
+          "name": "limit",
+          "java_type": "int",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "limit"
+        }
+      ],
+      "required_query": [],
+      "not_empty_query": [],
+      "return_type": "KuboardResponse<LabelKeysResponse>",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
     },
     {
@@ -1144,7 +1459,8 @@
           "java_type": "List<String>",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "ids"
         }
       ],
       "required_query": [
@@ -1170,21 +1486,24 @@
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "apiGroupName"
         },
         {
           "name": "resource",
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "resource"
         },
         {
           "name": "namespaced",
           "java_type": "boolean",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespaced"
         }
       ],
       "required_query": [
@@ -1211,21 +1530,24 @@
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": true
+          "not_empty": true,
+          "wire": "clusterId"
         },
         {
           "name": "apiGroup",
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "apiGroup"
         },
         {
           "name": "resource",
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": true
+          "not_empty": true,
+          "wire": "resource"
         }
       ],
       "required_query": [
@@ -1256,28 +1578,32 @@
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": true
+          "not_empty": true,
+          "wire": "apiGroup"
         },
         {
           "name": "resource",
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": true
+          "not_empty": true,
+          "wire": "resource"
         },
         {
           "name": "clusterId",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "apiVersion",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "apiVersion"
         }
       ],
       "required_query": [
@@ -1307,21 +1633,24 @@
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "apiVersion",
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "apiVersion"
         },
         {
           "name": "kind",
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "kind"
         }
       ],
       "required_query": [
@@ -1349,21 +1678,24 @@
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "apiGroup",
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "apiGroup"
         },
         {
           "name": "resource",
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "resource"
         }
       ],
       "required_query": [
@@ -1391,56 +1723,80 @@
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "apiVersion",
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "apiVersion"
         },
         {
           "name": "resource",
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "resource"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "ownerUid",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "ownerUid"
         },
         {
           "name": "limit",
           "java_type": "Integer",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "limit"
         },
         {
           "name": "continueToken",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "continueToken"
+        },
+        {
+          "name": "fieldSelector",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "fieldSelector"
+        },
+        {
+          "name": "labelSelector",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "labelSelector"
         }
       ],
       "required_query": [
@@ -1468,28 +1824,32 @@
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "authApiGroup",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "authApiGroup"
         },
         {
           "name": "authResource",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "authResource"
         },
         {
           "name": "authVerb",
           "java_type": "KuboardRoleSpecRuleVerbEnum",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "authVerb"
         }
       ],
       "required_query": [
@@ -1515,35 +1875,48 @@
           "java_type": "KuboardAuthScopeTypeEnum",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "authScopeType"
         },
         {
           "name": "authApiGroup",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "authApiGroup"
         },
         {
           "name": "authResource",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "authResource"
         },
         {
           "name": "authVerb",
           "java_type": "KuboardRoleSpecRuleVerbEnum",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "authVerb"
         },
         {
           "name": "readyStatusOnly",
           "java_type": "boolean",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "readyStatusOnly"
+        },
+        {
+          "name": "includeAllImportStatus",
+          "java_type": "boolean",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "includeAllImportStatus"
         }
       ],
       "required_query": [],
@@ -1567,14 +1940,16 @@
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "apiGroup"
         },
         {
           "name": "resource",
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "resource"
         }
       ],
       "required_query": [
@@ -1617,7 +1992,8 @@
           "java_type": "List<String>",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterIds"
         }
       ],
       "required_query": [],
@@ -1641,49 +2017,56 @@
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": true
+          "not_empty": true,
+          "wire": "keyword"
         },
         {
           "name": "clusterIds",
           "java_type": "List<String>",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterIds"
         },
         {
           "name": "clusterIdNamespaces",
           "java_type": "List<String>",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterIdNamespaces"
         },
         {
           "name": "apiGroups",
           "java_type": "List<String>",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "apiGroups"
         },
         {
           "name": "resources",
           "java_type": "List<String>",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "resources"
         },
         {
           "name": "limit",
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "limit"
         },
         {
           "name": "globalLimit",
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "globalLimit"
         }
       ],
       "required_query": [
@@ -1711,14 +2094,16 @@
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         }
       ],
       "required_query": [
@@ -1744,14 +2129,16 @@
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "nodeName",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "nodeName"
         }
       ],
       "required_query": [
@@ -1777,14 +2164,16 @@
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "nodeName",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "nodeName"
         }
       ],
       "required_query": [
@@ -1793,6 +2182,124 @@
       "not_empty_query": [],
       "return_type": "KuboardResponse<List<NodeRequestOnNode>>",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+    },
+    {
+      "controller": "ClusterCacheController",
+      "java_method": "nodeSummary",
+      "http_method": "GET",
+      "spring_path": "/api/cluster.kuboard.cn/v4/cluster-cache/node-summary",
+      "hertz_path": "/api/cluster.kuboard.cn/v4/cluster-cache/node-summary",
+      "request_struct": "ClusterCacheController_nodeSummary_req",
+      "merged_segments": {},
+      "regex_vars": {},
+      "raw_body": false,
+      "fields": [
+        {
+          "name": "clusterId",
+          "java_type": "String",
+          "binding": "query",
+          "required": true,
+          "not_empty": true,
+          "wire": "clusterId"
+        },
+        {
+          "name": "includeNodes",
+          "java_type": "boolean",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "includeNodes"
+        }
+      ],
+      "required_query": [
+        "clusterId"
+      ],
+      "not_empty_query": [
+        "clusterId"
+      ],
+      "return_type": "KuboardResponse<KuboardNodeSummary>",
+      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+    },
+    {
+      "controller": "ClusterCacheExportController",
+      "java_method": "export",
+      "http_method": "POST",
+      "spring_path": "/api/cluster.kuboard.cn/v4/cluster-cache/export",
+      "hertz_path": "/api/cluster.kuboard.cn/v4/cluster-cache/export",
+      "request_struct": "ClusterCacheExportController_export_req",
+      "merged_segments": {},
+      "regex_vars": {},
+      "raw_body": false,
+      "fields": [
+        {
+          "name": "apiGroup",
+          "java_type": "String",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "apiGroup"
+        },
+        {
+          "name": "resource",
+          "java_type": "String",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "resource"
+        },
+        {
+          "name": "namespaced",
+          "java_type": "boolean",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "namespaced"
+        },
+        {
+          "name": "clusterId",
+          "java_type": "String",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "clusterId"
+        },
+        {
+          "name": "limit",
+          "java_type": "Integer",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "limit"
+        },
+        {
+          "name": "scopes",
+          "java_type": "List<String>",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "scopes"
+        },
+        {
+          "name": "filters",
+          "java_type": "KuboardExportRequest.Filters",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "filters"
+        },
+        {
+          "name": "columns",
+          "java_type": "List<KuboardExportRequest.Column>",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "columns"
+        }
+      ],
+      "required_query": [],
+      "not_empty_query": [],
+      "return_type": "ResponseEntity<StreamingResponseBody>",
+      "file": "cn/kuboard/cluster/cache/export/ClusterCacheExportController.java"
     },
     {
       "controller": "ClusterController",
@@ -1826,7 +2333,33 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
+        }
+      ],
+      "required_query": [],
+      "not_empty_query": [],
+      "return_type": "KuboardResponse<String>",
+      "file": "cn/kuboard/cluster/ClusterController.java"
+    },
+    {
+      "controller": "ClusterController",
+      "java_method": "updateClusterConfig",
+      "http_method": "PUT",
+      "spring_path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/config",
+      "hertz_path": "/api/cluster.kuboard.cn/v4/cluster/:uid/config",
+      "request_struct": "ClusterController_updateClusterConfig_req",
+      "merged_segments": {},
+      "regex_vars": {},
+      "raw_body": false,
+      "fields": [
+        {
+          "name": "uid",
+          "java_type": "String",
+          "binding": "path",
+          "required": true,
+          "not_empty": false,
+          "wire": "uid"
         }
       ],
       "required_query": [],
@@ -1850,63 +2383,88 @@
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageNum"
         },
         {
           "name": "pageSize",
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageSize"
         },
         {
           "name": "uid",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "importType",
           "java_type": "KuboardClusterImportTypeEnum",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "importType"
         },
         {
           "name": "importStatus",
           "java_type": "KuboardClusterImportStatusEnum",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "importStatus"
         },
         {
           "name": "healthStatus",
           "java_type": "KuboardClusterHealthStatusEnum",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "healthStatus"
         },
         {
           "name": "startTime",
           "java_type": "Date",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "startTime"
         },
         {
           "name": "endTime",
           "java_type": "Date",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "endTime"
+        },
+        {
+          "name": "sortBy",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "sortBy"
+        },
+        {
+          "name": "sortOrder",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "sortOrder"
         }
       ],
       "required_query": [],
@@ -1930,7 +2488,8 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         }
       ],
       "required_query": [],
@@ -1954,7 +2513,8 @@
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         }
       ],
       "required_query": [
@@ -1980,7 +2540,8 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         }
       ],
       "required_query": [],
@@ -2004,12 +2565,29 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
+        },
+        {
+          "name": "scope",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "scope"
+        },
+        {
+          "name": "taskIds",
+          "java_type": "List<String>",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "taskIds"
         }
       ],
       "required_query": [],
       "not_empty_query": [],
-      "return_type": "KuboardResponse<String>",
+      "return_type": "KuboardResponse<KuboardClusterRestartResult>",
       "file": "cn/kuboard/cluster/ClusterController.java"
     },
     {
@@ -2028,28 +2606,32 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         },
         {
           "name": "clusterSyncTaskId",
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterSyncTaskId"
         },
         {
           "name": "limit",
           "java_type": "Integer",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "limit"
         },
         {
           "name": "stack",
           "java_type": "Boolean",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "stack"
         }
       ],
       "required_query": [
@@ -2057,6 +2639,56 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<List<KuboardClusterSyncTaskLog>>",
+      "file": "cn/kuboard/cluster/ClusterController.java"
+    },
+    {
+      "controller": "ClusterController",
+      "java_method": "getClusterCertificates",
+      "http_method": "GET",
+      "spring_path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/certificates",
+      "hertz_path": "/api/cluster.kuboard.cn/v4/cluster/:uid/certificates",
+      "request_struct": "ClusterController_getClusterCertificates_req",
+      "merged_segments": {},
+      "regex_vars": {},
+      "raw_body": false,
+      "fields": [
+        {
+          "name": "uid",
+          "java_type": "String",
+          "binding": "path",
+          "required": true,
+          "not_empty": false,
+          "wire": "uid"
+        }
+      ],
+      "required_query": [],
+      "not_empty_query": [],
+      "return_type": "KuboardResponse<KuboardClusterCertificateReport>",
+      "file": "cn/kuboard/cluster/ClusterController.java"
+    },
+    {
+      "controller": "ClusterController",
+      "java_method": "refreshClusterCertificates",
+      "http_method": "POST",
+      "spring_path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/certificates/refresh",
+      "hertz_path": "/api/cluster.kuboard.cn/v4/cluster/:uid/certificates/refresh",
+      "request_struct": "ClusterController_refreshClusterCertificates_req",
+      "merged_segments": {},
+      "regex_vars": {},
+      "raw_body": false,
+      "fields": [
+        {
+          "name": "uid",
+          "java_type": "String",
+          "binding": "path",
+          "required": true,
+          "not_empty": false,
+          "wire": "uid"
+        }
+      ],
+      "required_query": [],
+      "not_empty_query": [],
+      "return_type": "KuboardResponse<KuboardClusterCertificateReport>",
       "file": "cn/kuboard/cluster/ClusterController.java"
     },
     {
@@ -2091,7 +2723,8 @@
           "java_type": "Map<String, Object>",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "body"
         }
       ],
       "required_query": [],
@@ -2115,56 +2748,145 @@
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "status"
         },
         {
           "name": "reachedBackend",
           "java_type": "Boolean",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "reachedBackend"
         },
         {
           "name": "upgradeForwarded",
           "java_type": "Boolean",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "upgradeForwarded"
         },
         {
           "name": "authForwarded",
           "java_type": "Boolean",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "authForwarded"
         },
         {
           "name": "path",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "path"
         },
         {
           "name": "browserScheme",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "browserScheme"
         },
         {
           "name": "timestamp",
           "java_type": "Date",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "timestamp"
         },
         {
           "name": "message",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "message"
+        }
+      ],
+      "required_query": [],
+      "not_empty_query": [],
+      "return_type": "KuboardResponse<Map<String, Object>>",
+      "file": "cn/kuboard/diagnostics/DiagnosticsController.java"
+    },
+    {
+      "controller": "DiagnosticsController",
+      "java_method": "reportRequestSizeProbe",
+      "http_method": "POST",
+      "spring_path": "/api/health.kuboard.cn/v4/diagnostics/request-size-probe",
+      "hertz_path": "/api/health.kuboard.cn/v4/diagnostics/request-size-probe",
+      "request_struct": "DiagnosticsController_reportRequestSizeProbe_req",
+      "merged_segments": {},
+      "regex_vars": {},
+      "raw_body": false,
+      "fields": [
+        {
+          "name": "status",
+          "java_type": "String",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "status"
+        },
+        {
+          "name": "acceptedBytes",
+          "java_type": "Integer",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "acceptedBytes"
+        },
+        {
+          "name": "rejectedBytes",
+          "java_type": "Integer",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "rejectedBytes"
+        },
+        {
+          "name": "authIncluded",
+          "java_type": "Boolean",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "authIncluded"
+        },
+        {
+          "name": "path",
+          "java_type": "String",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "path"
+        },
+        {
+          "name": "browserHost",
+          "java_type": "String",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "browserHost"
+        },
+        {
+          "name": "timestamp",
+          "java_type": "Date",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "timestamp"
+        },
+        {
+          "name": "message",
+          "java_type": "String",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "message"
         }
       ],
       "required_query": [],
@@ -2188,35 +2910,40 @@
           "java_type": "KuboardGroupSpec",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "spec"
         },
         {
           "name": "status",
           "java_type": "KuboardGroupStatus",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "status"
         },
         {
           "name": "metadata",
           "java_type": "KuboardMetadata",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "metadata"
         },
         {
           "name": "apiVersion",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "apiVersion"
         },
         {
           "name": "kind",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "kind"
         }
       ],
       "required_query": [],
@@ -2240,63 +2967,88 @@
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageNum"
         },
         {
           "name": "pageSize",
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageSize"
         },
         {
           "name": "uid",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "status",
           "java_type": "KuboardGroupStatusEnum",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "status"
         },
         {
           "name": "excludeUser",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "excludeUser"
         },
         {
           "name": "excludeRole",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "excludeRole"
         },
         {
           "name": "startTime",
           "java_type": "Date",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "startTime"
         },
         {
           "name": "endTime",
           "java_type": "Date",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "endTime"
+        },
+        {
+          "name": "sortBy",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "sortBy"
+        },
+        {
+          "name": "sortOrder",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "sortOrder"
         }
       ],
       "required_query": [],
@@ -2320,7 +3072,8 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         }
       ],
       "required_query": [],
@@ -2344,42 +3097,48 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         },
         {
           "name": "spec",
           "java_type": "KuboardGroupSpec",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "spec"
         },
         {
           "name": "status",
           "java_type": "KuboardGroupStatus",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "status"
         },
         {
           "name": "metadata",
           "java_type": "KuboardMetadata",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "metadata"
         },
         {
           "name": "apiVersion",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "apiVersion"
         },
         {
           "name": "kind",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "kind"
         }
       ],
       "required_query": [],
@@ -2403,7 +3162,8 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         }
       ],
       "required_query": [],
@@ -2427,7 +3187,8 @@
           "java_type": "List<String>",
           "binding": "query",
           "required": true,
-          "not_empty": true
+          "not_empty": true,
+          "wire": "uid"
         }
       ],
       "required_query": [
@@ -2455,7 +3216,8 @@
           "java_type": "List<KuboardGroupRoleCreate>",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "body"
         }
       ],
       "required_query": [],
@@ -2479,35 +3241,56 @@
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageNum"
         },
         {
           "name": "pageSize",
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageSize"
         },
         {
           "name": "groupUid",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "groupUid"
         },
         {
           "name": "roleUid",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "roleUid"
         },
         {
           "name": "groupStatus",
           "java_type": "KuboardGroupStatusEnum",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "groupStatus"
+        },
+        {
+          "name": "sortBy",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "sortBy"
+        },
+        {
+          "name": "sortOrder",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "sortOrder"
         }
       ],
       "required_query": [],
@@ -2531,7 +3314,8 @@
           "java_type": "List<String>",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         }
       ],
       "required_query": [
@@ -2557,21 +3341,24 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "ns",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "ns"
         }
       ],
       "required_query": [],
@@ -2595,28 +3382,32 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "ns",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "ns"
         }
       ],
       "required_query": [],
@@ -2640,28 +3431,32 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "ns",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "ns"
         }
       ],
       "required_query": [],
@@ -2685,28 +3480,32 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "ns",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "ns"
         }
       ],
       "required_query": [],
@@ -2730,28 +3529,32 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "ns",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "ns"
         }
       ],
       "required_query": [],
@@ -2775,35 +3578,40 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "revision",
           "java_type": "int",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "revision"
         },
         {
           "name": "ns",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "ns"
         }
       ],
       "required_query": [],
@@ -2827,35 +3635,40 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "revision",
           "java_type": "int",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "revision"
         },
         {
           "name": "ns",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "ns"
         }
       ],
       "required_query": [],
@@ -2879,35 +3692,40 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "revision",
           "java_type": "int",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "revision"
         },
         {
           "name": "ns",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "ns"
         }
       ],
       "required_query": [],
@@ -2931,35 +3749,40 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "sessionId",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "sessionId"
         },
         {
           "name": "ns",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "ns"
         }
       ],
       "required_query": [],
@@ -2983,84 +3806,96 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "chart",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "chart"
         },
         {
           "name": "version",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "version"
         },
         {
           "name": "values",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "values"
         },
         {
           "name": "createNamespace",
           "java_type": "boolean",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "createNamespace"
         },
         {
           "name": "wait",
           "java_type": "boolean",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "wait"
         },
         {
           "name": "timeout",
           "java_type": "int",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "timeout"
         },
         {
           "name": "dryRun",
           "java_type": "boolean",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "dryRun"
         },
         {
           "name": "chartUploadId",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "chartUploadId"
         },
         {
           "name": "ns",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "ns"
         }
       ],
       "required_query": [],
@@ -3084,21 +3919,24 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "ns",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "ns"
         }
       ],
       "required_query": [],
@@ -3122,84 +3960,96 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "chart",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "chart"
         },
         {
           "name": "version",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "version"
         },
         {
           "name": "values",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "values"
         },
         {
           "name": "createNamespace",
           "java_type": "boolean",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "createNamespace"
         },
         {
           "name": "wait",
           "java_type": "boolean",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "wait"
         },
         {
           "name": "timeout",
           "java_type": "int",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "timeout"
         },
         {
           "name": "dryRun",
           "java_type": "boolean",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "dryRun"
         },
         {
           "name": "chartUploadId",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "chartUploadId"
         },
         {
           "name": "ns",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "ns"
         }
       ],
       "required_query": [],
@@ -3223,49 +4073,56 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "revision",
           "java_type": "int",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "revision"
         },
         {
           "name": "wait",
           "java_type": "boolean",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "wait"
         },
         {
           "name": "timeout",
           "java_type": "int",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "timeout"
         },
         {
           "name": "ns",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "ns"
         }
       ],
       "required_query": [],
@@ -3289,28 +4146,32 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "ns",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "ns"
         }
       ],
       "required_query": [],
@@ -3334,35 +4195,40 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "sessionId",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "sessionId"
         },
         {
           "name": "ns",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "ns"
         }
       ],
       "required_query": [],
@@ -3386,7 +4252,8 @@
           "java_type": "String",
           "binding": "header",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "X-User-Role"
         }
       ],
       "required_query": [],
@@ -3410,42 +4277,48 @@
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "url",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "url"
         },
         {
           "name": "username",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "username"
         },
         {
           "name": "password",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "password"
         },
         {
           "name": "insecureSkipTlsVerify",
           "java_type": "Boolean",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "insecureSkipTlsVerify"
         },
         {
           "name": "passCredentialsAll",
           "java_type": "Boolean",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "passCredentialsAll"
         }
       ],
       "required_query": [],
@@ -3469,42 +4342,48 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "id"
         },
         {
           "name": "url",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "url"
         },
         {
           "name": "username",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "username"
         },
         {
           "name": "password",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "password"
         },
         {
           "name": "insecureSkipTlsVerify",
           "java_type": "Boolean",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "insecureSkipTlsVerify"
         },
         {
           "name": "passCredentialsAll",
           "java_type": "Boolean",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "passCredentialsAll"
         }
       ],
       "required_query": [],
@@ -3528,7 +4407,8 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "id"
         }
       ],
       "required_query": [],
@@ -3552,7 +4432,8 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "id"
         }
       ],
       "required_query": [],
@@ -3576,14 +4457,16 @@
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "keyword"
         },
         {
           "name": "repoName",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "repoName"
         }
       ],
       "required_query": [],
@@ -3607,14 +4490,16 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "repo"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         }
       ],
       "required_query": [],
@@ -3638,21 +4523,24 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "repo"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "version",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "version"
         }
       ],
       "required_query": [],
@@ -3676,21 +4564,24 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "repo"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "version",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "version"
         }
       ],
       "required_query": [],
@@ -3714,42 +4605,48 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "repo",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "repo"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "version",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "version"
         },
         {
           "name": "ns",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "ns"
         }
       ],
       "required_query": [],
@@ -3773,21 +4670,24 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "repo"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "version",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "version"
         }
       ],
       "required_query": [],
@@ -3827,14 +4727,16 @@
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "features",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "features"
         }
       ],
       "required_query": [
@@ -3843,6 +4745,222 @@
       "not_empty_query": [],
       "return_type": "ResponseEntity<KuboardResponse<K8sCapabilityResponse>>",
       "file": "cn/kuboard/cluster/K8sCapabilityController.java"
+    },
+    {
+      "controller": "K8sFileDownloadController",
+      "java_method": "download",
+      "http_method": "GET",
+      "spring_path": "/k8s-download/{clusterId}/api/v1/namespaces/{namespace}/pods/{pod}/files",
+      "hertz_path": "/k8s-download/:clusterId/api/v1/namespaces/:namespace/pods/:pod/files",
+      "request_struct": "K8sFileDownloadController_download_req",
+      "merged_segments": {},
+      "regex_vars": {},
+      "raw_body": false,
+      "fields": [
+        {
+          "name": "clusterId",
+          "java_type": "String",
+          "binding": "path",
+          "required": true,
+          "not_empty": false,
+          "wire": "clusterId"
+        },
+        {
+          "name": "namespace",
+          "java_type": "String",
+          "binding": "path",
+          "required": true,
+          "not_empty": false,
+          "wire": "namespace"
+        },
+        {
+          "name": "pod",
+          "java_type": "String",
+          "binding": "path",
+          "required": true,
+          "not_empty": false,
+          "wire": "pod"
+        },
+        {
+          "name": "container",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "container"
+        },
+        {
+          "name": "path",
+          "java_type": "String",
+          "binding": "query",
+          "required": true,
+          "not_empty": false,
+          "wire": "path"
+        }
+      ],
+      "required_query": [
+        "path"
+      ],
+      "not_empty_query": [],
+      "return_type": "ResponseEntity<StreamingResponseBody>",
+      "file": "cn/kuboard/k8s/download/K8sFileDownloadController.java"
+    },
+    {
+      "controller": "K8sFileDownloadController",
+      "java_method": "probe",
+      "http_method": "HEAD",
+      "spring_path": "/k8s-download/{clusterId}/api/v1/namespaces/{namespace}/pods/{pod}/files",
+      "hertz_path": "/k8s-download/:clusterId/api/v1/namespaces/:namespace/pods/:pod/files",
+      "request_struct": "K8sFileDownloadController_probe_req",
+      "merged_segments": {},
+      "regex_vars": {},
+      "raw_body": false,
+      "fields": [
+        {
+          "name": "clusterId",
+          "java_type": "String",
+          "binding": "path",
+          "required": true,
+          "not_empty": false,
+          "wire": "clusterId"
+        },
+        {
+          "name": "namespace",
+          "java_type": "String",
+          "binding": "path",
+          "required": true,
+          "not_empty": false,
+          "wire": "namespace"
+        },
+        {
+          "name": "pod",
+          "java_type": "String",
+          "binding": "path",
+          "required": true,
+          "not_empty": false,
+          "wire": "pod"
+        }
+      ],
+      "required_query": [],
+      "not_empty_query": [],
+      "return_type": "ResponseEntity<Void>",
+      "file": "cn/kuboard/k8s/download/K8sFileDownloadController.java"
+    },
+    {
+      "controller": "K8sFileUploadController",
+      "java_method": "upload",
+      "http_method": "POST",
+      "spring_path": "/k8s-upload/{clusterId}/api/v1/namespaces/{namespace}/pods/{pod}/files",
+      "hertz_path": "/k8s-upload/:clusterId/api/v1/namespaces/:namespace/pods/:pod/files",
+      "request_struct": "K8sFileUploadController_upload_req",
+      "merged_segments": {},
+      "regex_vars": {},
+      "raw_body": false,
+      "fields": [
+        {
+          "name": "clusterId",
+          "java_type": "String",
+          "binding": "path",
+          "required": true,
+          "not_empty": false,
+          "wire": "clusterId"
+        },
+        {
+          "name": "namespace",
+          "java_type": "String",
+          "binding": "path",
+          "required": true,
+          "not_empty": false,
+          "wire": "namespace"
+        },
+        {
+          "name": "pod",
+          "java_type": "String",
+          "binding": "path",
+          "required": true,
+          "not_empty": false,
+          "wire": "pod"
+        },
+        {
+          "name": "container",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "container"
+        },
+        {
+          "name": "path",
+          "java_type": "String",
+          "binding": "query",
+          "required": true,
+          "not_empty": false,
+          "wire": "path"
+        },
+        {
+          "name": "offset",
+          "java_type": "long",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "offset"
+        },
+        {
+          "name": "resumePath",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "resumePath"
+        }
+      ],
+      "required_query": [
+        "path"
+      ],
+      "not_empty_query": [],
+      "return_type": "ResponseEntity<Map<String, Object>>",
+      "file": "cn/kuboard/k8s/upload/K8sFileUploadController.java"
+    },
+    {
+      "controller": "K8sFileUploadController",
+      "java_method": "probe",
+      "http_method": "HEAD",
+      "spring_path": "/k8s-upload/{clusterId}/api/v1/namespaces/{namespace}/pods/{pod}/files",
+      "hertz_path": "/k8s-upload/:clusterId/api/v1/namespaces/:namespace/pods/:pod/files",
+      "request_struct": "K8sFileUploadController_probe_req",
+      "merged_segments": {},
+      "regex_vars": {},
+      "raw_body": false,
+      "fields": [
+        {
+          "name": "clusterId",
+          "java_type": "String",
+          "binding": "path",
+          "required": true,
+          "not_empty": false,
+          "wire": "clusterId"
+        },
+        {
+          "name": "namespace",
+          "java_type": "String",
+          "binding": "path",
+          "required": true,
+          "not_empty": false,
+          "wire": "namespace"
+        },
+        {
+          "name": "pod",
+          "java_type": "String",
+          "binding": "path",
+          "required": true,
+          "not_empty": false,
+          "wire": "pod"
+        }
+      ],
+      "required_query": [],
+      "not_empty_query": [],
+      "return_type": "ResponseEntity<Void>",
+      "file": "cn/kuboard/k8s/upload/K8sFileUploadController.java"
     },
     {
       "controller": "K8sResourceController",
@@ -3892,7 +5010,8 @@
           "java_type": "Map<String, List<String>>",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "body"
         }
       ],
       "required_query": [],
@@ -3916,7 +5035,8 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         }
       ],
       "required_query": [],
@@ -3940,7 +5060,8 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         }
       ],
       "required_query": [],
@@ -3964,21 +5085,24 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "body",
           "java_type": "byte[]",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "body"
         },
         {
           "name": "contentType",
           "java_type": "String",
           "binding": "header",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "Content-Type"
         }
       ],
       "required_query": [],
@@ -4002,21 +5126,24 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "body",
           "java_type": "byte[]",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "body"
         },
         {
           "name": "contentType",
           "java_type": "String",
           "binding": "header",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "Content-Type"
         }
       ],
       "required_query": [],
@@ -4040,21 +5167,24 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "body",
           "java_type": "byte[]",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "body"
         },
         {
           "name": "contentType",
           "java_type": "String",
           "binding": "header",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "Content-Type"
         }
       ],
       "required_query": [],
@@ -4068,7 +5198,7 @@
       "http_method": "GET",
       "spring_path": "/k8s-proxy/{clusterId}/api/v1/namespaces/{namespace}/{resource}/{name}/proxy-discover/{port}",
       "hertz_path": "/k8s-proxy/:clusterId/api/v1/namespaces/:namespace/:resource/:name/proxy-discover/:port",
-      "request_struct": "KuboardProxyController_proxyDiscover_req",
+      "request_struct": "KubuddyProxyController_proxyDiscover_req",
       "merged_segments": {},
       "regex_vars": {},
       "raw_body": false,
@@ -4078,35 +5208,40 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "resource",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "resource"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "port",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "port"
         }
       ],
       "required_query": [],
@@ -4120,7 +5255,7 @@
       "http_method": "GET",
       "spring_path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
       "hertz_path": "/k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path",
-      "request_struct": "KuboardProxyController_get_req",
+      "request_struct": "KubuddyProxyController_get_req",
       "merged_segments": {
         "protocol_name_port": [
           "protocol",
@@ -4136,42 +5271,48 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "protocol_name_port"
         },
         {
           "name": "clusterIdOrName",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterIdOrName"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "resource",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "resource"
         },
         {
           "name": "path",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "path"
         },
         {
           "name": "body",
           "java_type": "byte[]",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "body"
         }
       ],
       "required_query": [],
@@ -4185,7 +5326,7 @@
       "http_method": "POST",
       "spring_path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
       "hertz_path": "/k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path",
-      "request_struct": "KuboardProxyController_post_req",
+      "request_struct": "KubuddyProxyController_post_req",
       "merged_segments": {
         "protocol_name_port": [
           "protocol",
@@ -4201,42 +5342,48 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "protocol_name_port"
         },
         {
           "name": "clusterIdOrName",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterIdOrName"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "resource",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "resource"
         },
         {
           "name": "path",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "path"
         },
         {
           "name": "body",
           "java_type": "byte[]",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "body"
         }
       ],
       "required_query": [],
@@ -4250,7 +5397,7 @@
       "http_method": "PATCH",
       "spring_path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
       "hertz_path": "/k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path",
-      "request_struct": "KuboardProxyController_patch_req",
+      "request_struct": "KubuddyProxyController_patch_req",
       "merged_segments": {
         "protocol_name_port": [
           "protocol",
@@ -4266,42 +5413,48 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "protocol_name_port"
         },
         {
           "name": "clusterIdOrName",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterIdOrName"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "resource",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "resource"
         },
         {
           "name": "path",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "path"
         },
         {
           "name": "body",
           "java_type": "byte[]",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "body"
         }
       ],
       "required_query": [],
@@ -4315,7 +5468,7 @@
       "http_method": "DELETE",
       "spring_path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
       "hertz_path": "/k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path",
-      "request_struct": "KuboardProxyController_delete_req",
+      "request_struct": "KubuddyProxyController_delete_req",
       "merged_segments": {
         "protocol_name_port": [
           "protocol",
@@ -4331,42 +5484,48 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "protocol_name_port"
         },
         {
           "name": "clusterIdOrName",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterIdOrName"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "resource",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "resource"
         },
         {
           "name": "path",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "path"
         },
         {
           "name": "body",
           "java_type": "byte[]",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "body"
         }
       ],
       "required_query": [],
@@ -4380,7 +5539,7 @@
       "http_method": "PUT",
       "spring_path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
       "hertz_path": "/k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path",
-      "request_struct": "KuboardProxyController_put_req",
+      "request_struct": "KubuddyProxyController_put_req",
       "merged_segments": {
         "protocol_name_port": [
           "protocol",
@@ -4396,42 +5555,48 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "protocol_name_port"
         },
         {
           "name": "clusterIdOrName",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterIdOrName"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "resource",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "resource"
         },
         {
           "name": "path",
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "path"
         },
         {
           "name": "body",
           "java_type": "byte[]",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "body"
         }
       ],
       "required_query": [],
@@ -4455,21 +5620,40 @@
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageNum"
         },
         {
           "name": "pageSize",
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageSize"
         },
         {
           "name": "statuses",
           "java_type": "List<KuboardLicenseStatusEnum>",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "statuses"
+        },
+        {
+          "name": "sortBy",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "sortBy"
+        },
+        {
+          "name": "sortOrder",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "sortOrder"
         }
       ],
       "required_query": [],
@@ -4493,7 +5677,8 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         }
       ],
       "required_query": [],
@@ -4517,35 +5702,40 @@
           "java_type": "KuboardLicenseSpec",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "spec"
         },
         {
           "name": "status",
           "java_type": "KuboardLicenseStatus",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "status"
         },
         {
           "name": "metadata",
           "java_type": "KuboardMetadata",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "metadata"
         },
         {
           "name": "apiVersion",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "apiVersion"
         },
         {
           "name": "kind",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "kind"
         }
       ],
       "required_query": [],
@@ -4569,7 +5759,8 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         }
       ],
       "required_query": [],
@@ -4593,28 +5784,32 @@
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "password"
         },
         {
           "name": "username",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "username"
         },
         {
           "name": "totpCode",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "totpCode"
         },
         {
           "name": "userSource",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "userSource"
         }
       ],
       "required_query": [],
@@ -4702,7 +5897,8 @@
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "password"
         }
       ],
       "required_query": [
@@ -4728,35 +5924,40 @@
           "java_type": "KuboardUserSpec",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "spec"
         },
         {
           "name": "status",
           "java_type": "KuboardUserStatus",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "status"
         },
         {
           "name": "metadata",
           "java_type": "KuboardMetadata",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "metadata"
         },
         {
           "name": "apiVersion",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "apiVersion"
         },
         {
           "name": "kind",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "kind"
         }
       ],
       "required_query": [],
@@ -4796,42 +5997,64 @@
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageNum"
         },
         {
           "name": "pageSize",
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageSize"
         },
         {
           "name": "status",
           "java_type": "KuboardUserGroupStatusEnum",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "status"
         },
         {
           "name": "groupStatus",
           "java_type": "KuboardGroupStatusEnum",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "groupStatus"
         },
         {
           "name": "expiryStartDate",
           "java_type": "Date",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "expiryStartDate"
         },
         {
           "name": "expiryEndDate",
           "java_type": "Date",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "expiryEndDate"
+        },
+        {
+          "name": "sortBy",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "sortBy"
+        },
+        {
+          "name": "sortOrder",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "sortOrder"
         }
       ],
       "required_query": [],
@@ -4888,6 +6111,54 @@
       "file": "cn/kuboard/login/LoginController.java"
     },
     {
+      "controller": "LoginController",
+      "java_method": "muteSyncDegradedTodo",
+      "http_method": "POST",
+      "spring_path": "/api/login.kuboard.cn/v4/login-sync-degraded/mute",
+      "hertz_path": "/api/login.kuboard.cn/v4/login-sync-degraded/mute",
+      "request_struct": "LoginController_muteSyncDegradedTodo_req",
+      "merged_segments": {},
+      "regex_vars": {},
+      "raw_body": false,
+      "fields": [],
+      "required_query": [],
+      "not_empty_query": [],
+      "return_type": "KuboardResponse<Date>",
+      "file": "cn/kuboard/login/LoginController.java"
+    },
+    {
+      "controller": "LoginController",
+      "java_method": "muteSyncFailedTodo",
+      "http_method": "POST",
+      "spring_path": "/api/login.kuboard.cn/v4/login-sync-failed/mute",
+      "hertz_path": "/api/login.kuboard.cn/v4/login-sync-failed/mute",
+      "request_struct": "LoginController_muteSyncFailedTodo_req",
+      "merged_segments": {},
+      "regex_vars": {},
+      "raw_body": false,
+      "fields": [],
+      "required_query": [],
+      "not_empty_query": [],
+      "return_type": "KuboardResponse<Date>",
+      "file": "cn/kuboard/login/LoginController.java"
+    },
+    {
+      "controller": "LoginController",
+      "java_method": "getSyncFailedTodoStatus",
+      "http_method": "GET",
+      "spring_path": "/api/login.kuboard.cn/v4/login-sync-failed/status",
+      "hertz_path": "/api/login.kuboard.cn/v4/login-sync-failed/status",
+      "request_struct": "LoginController_getSyncFailedTodoStatus_req",
+      "merged_segments": {},
+      "regex_vars": {},
+      "raw_body": false,
+      "fields": [],
+      "required_query": [],
+      "not_empty_query": [],
+      "return_type": "KuboardResponse<KuboardSyncFailedTodoStatus>",
+      "file": "cn/kuboard/login/LoginController.java"
+    },
+    {
       "controller": "LoginControllerMfa",
       "java_method": "getEnroll",
       "http_method": "GET",
@@ -4919,14 +6190,16 @@
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "totpCode"
         },
         {
           "name": "currentPassword",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "currentPassword"
         }
       ],
       "required_query": [],
@@ -4950,7 +6223,8 @@
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "currentPassword"
         }
       ],
       "required_query": [],
@@ -4974,7 +6248,8 @@
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "authCode"
         }
       ],
       "required_query": [],
@@ -4998,14 +6273,16 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "subscriptionId"
         },
         {
           "name": "sessionId",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "sessionId"
         }
       ],
       "required_query": [],
@@ -5029,7 +6306,8 @@
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         }
       ],
       "required_query": [
@@ -5055,21 +6333,24 @@
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         }
       ],
       "required_query": [
@@ -5096,35 +6377,40 @@
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "targetType",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "targetType"
         },
         {
           "name": "metric",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "metric"
         }
       ],
       "required_query": [
@@ -5152,35 +6438,40 @@
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "apiGroup",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "apiGroup"
         },
         {
           "name": "resource",
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "resource"
         },
         {
           "name": "resourceName",
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "resourceName"
         }
       ],
       "required_query": [
@@ -5209,35 +6500,40 @@
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "nodeName",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "nodeName"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "image",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "image"
         },
         {
           "name": "containerName",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "containerName"
         }
       ],
       "required_query": [],
@@ -5261,21 +6557,24 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "podName"
         },
         {
           "name": "clusterId",
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         }
       ],
       "required_query": [
@@ -5302,14 +6601,16 @@
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "node",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "node"
         }
       ],
       "required_query": [
@@ -5318,6 +6619,31 @@
       "not_empty_query": [],
       "return_type": "ResponseEntity<KuboardResponse<List<NodeShellListItem>>>",
       "file": "cn/kuboard/k8s/shell/NodeShellController.java"
+    },
+    {
+      "controller": "OidcBackchannelLogoutController",
+      "java_method": "backchannelLogout",
+      "http_method": "POST",
+      "spring_path": "/api/anonymous.kuboard.cn/v4/oidc/backchannel-logout",
+      "hertz_path": "/api/anonymous.kuboard.cn/v4/oidc/backchannel-logout",
+      "request_struct": "OidcBackchannelLogoutController_backchannelLogout_req",
+      "merged_segments": {},
+      "regex_vars": {},
+      "raw_body": false,
+      "fields": [
+        {
+          "name": "logoutToken",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "logout_token"
+        }
+      ],
+      "required_query": [],
+      "not_empty_query": [],
+      "return_type": "KuboardResponse<OidcBackchannelLogoutService.BackchannelLogoutResult>",
+      "file": "cn/kuboard/auth/oidc/OidcBackchannelLogoutController.java"
     },
     {
       "controller": "OidcLoginController",
@@ -5335,14 +6661,16 @@
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "origin"
         },
         {
           "name": "requireMfa",
           "java_type": "boolean",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "requireMfa"
         }
       ],
       "required_query": [],
@@ -5366,21 +6694,24 @@
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "code"
         },
         {
           "name": "state",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "state"
         },
         {
           "name": "error",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "error"
         }
       ],
       "required_query": [],
@@ -5404,14 +6735,16 @@
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "code"
         },
         {
           "name": "state",
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "state"
         }
       ],
       "required_query": [
@@ -5486,49 +6819,56 @@
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "namespace",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "namespace"
         },
         {
           "name": "podName",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "podName"
         },
         {
           "name": "containerName",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "containerName"
         },
         {
           "name": "image",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "image"
         },
         {
           "name": "command",
           "java_type": "List<String>",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "command"
         },
         {
           "name": "securityContext",
           "java_type": "Map<String, Object>",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "securityContext"
         }
       ],
       "required_query": [],
@@ -5552,7 +6892,8 @@
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         }
       ],
       "required_query": [
@@ -5578,35 +6919,40 @@
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "query",
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "query"
         },
         {
           "name": "start",
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "start"
         },
         {
           "name": "end",
           "java_type": "String",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "end"
         },
         {
           "name": "step",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "step"
         }
       ],
       "required_query": [
@@ -5636,6 +6982,22 @@
       "file": "cn/kuboard/diagnostics/ProxyProbeController.java"
     },
     {
+      "controller": "ProxyProbeController",
+      "java_method": "probeRequestSize",
+      "http_method": "GET",
+      "spring_path": "/k8s-ws/request-size",
+      "hertz_path": "/k8s-ws/request-size",
+      "request_struct": "ProxyProbeController_probeRequestSize_req",
+      "merged_segments": {},
+      "regex_vars": {},
+      "raw_body": false,
+      "fields": [],
+      "required_query": [],
+      "not_empty_query": [],
+      "return_type": "KuboardResponse<Map<String, Object>>",
+      "file": "cn/kuboard/diagnostics/ProxyProbeController.java"
+    },
+    {
       "controller": "RoleController",
       "java_method": "createRole",
       "http_method": "POST",
@@ -5651,35 +7013,40 @@
           "java_type": "KuboardRoleSpec",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "spec"
         },
         {
           "name": "status",
           "java_type": "KuboardStatus<String>",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "status"
         },
         {
           "name": "metadata",
           "java_type": "KuboardMetadata",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "metadata"
         },
         {
           "name": "apiVersion",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "apiVersion"
         },
         {
           "name": "kind",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "kind"
         }
       ],
       "required_query": [],
@@ -5703,56 +7070,80 @@
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageNum"
         },
         {
           "name": "pageSize",
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageSize"
         },
         {
           "name": "uid",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "excludeGroup",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "excludeGroup"
         },
         {
           "name": "scopeType",
           "java_type": "KuboardAuthScopeTypeEnum",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "scopeType"
         },
         {
           "name": "startTime",
           "java_type": "Date",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "startTime"
         },
         {
           "name": "endTime",
           "java_type": "Date",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "endTime"
+        },
+        {
+          "name": "sortBy",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "sortBy"
+        },
+        {
+          "name": "sortOrder",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "sortOrder"
         }
       ],
       "required_query": [],
@@ -5776,7 +7167,8 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         }
       ],
       "required_query": [],
@@ -5800,7 +7192,8 @@
           "java_type": "List<String>",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         }
       ],
       "required_query": [
@@ -5826,42 +7219,48 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         },
         {
           "name": "spec",
           "java_type": "KuboardRoleSpec",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "spec"
         },
         {
           "name": "status",
           "java_type": "KuboardStatus<String>",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "status"
         },
         {
           "name": "metadata",
           "java_type": "KuboardMetadata",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "metadata"
         },
         {
           "name": "apiVersion",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "apiVersion"
         },
         {
           "name": "kind",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "kind"
         }
       ],
       "required_query": [],
@@ -5887,7 +7286,8 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "path"
         }
       ],
       "required_query": [],
@@ -5959,7 +7359,8 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         }
       ],
       "required_query": [],
@@ -5983,42 +7384,48 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         },
         {
           "name": "spec",
           "java_type": "KuboardSystemConfigSpec",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "spec"
         },
         {
           "name": "status",
           "java_type": "KuboardSystemConfigStatus",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "status"
         },
         {
           "name": "metadata",
           "java_type": "KuboardMetadata",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "metadata"
         },
         {
           "name": "apiVersion",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "apiVersion"
         },
         {
           "name": "kind",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "kind"
         }
       ],
       "required_query": [],
@@ -6042,21 +7449,24 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         },
         {
           "name": "reason",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "reason"
         },
         {
           "name": "issueRecoveryCodes",
           "java_type": "Boolean",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "issueRecoveryCodes"
         }
       ],
       "required_query": [],
@@ -6080,35 +7490,40 @@
           "java_type": "KuboardUserSpec",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "spec"
         },
         {
           "name": "status",
           "java_type": "KuboardUserStatus",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "status"
         },
         {
           "name": "metadata",
           "java_type": "KuboardMetadata",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "metadata"
         },
         {
           "name": "apiVersion",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "apiVersion"
         },
         {
           "name": "kind",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "kind"
         }
       ],
       "required_query": [],
@@ -6132,14 +7547,16 @@
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "email"
         },
         {
           "name": "fullName",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "fullName"
         }
       ],
       "required_query": [],
@@ -6163,63 +7580,96 @@
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageNum"
         },
         {
           "name": "pageSize",
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageSize"
         },
         {
           "name": "source",
           "java_type": "KuboardAuthenticationReader.KuboardUserSourceEnum",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "source"
         },
         {
           "name": "uid",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "name"
         },
         {
           "name": "excludeGroup",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "excludeGroup"
         },
         {
           "name": "status",
           "java_type": "KuboardUserStatusEnum",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "status"
         },
         {
           "name": "startTime",
           "java_type": "Date",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "startTime"
         },
         {
           "name": "endTime",
           "java_type": "Date",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "endTime"
+        },
+        {
+          "name": "accessState",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "accessState"
+        },
+        {
+          "name": "sortBy",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "sortBy"
+        },
+        {
+          "name": "sortOrder",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "sortOrder"
         }
       ],
       "required_query": [],
@@ -6243,14 +7693,16 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         },
         {
           "name": "source",
           "java_type": "KuboardAuthenticationReader.KuboardUserSourceEnum",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "source"
         }
       ],
       "required_query": [],
@@ -6274,42 +7726,48 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         },
         {
           "name": "spec",
           "java_type": "KuboardUserSpec",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "spec"
         },
         {
           "name": "status",
           "java_type": "KuboardUserStatus",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "status"
         },
         {
           "name": "metadata",
           "java_type": "KuboardMetadata",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "metadata"
         },
         {
           "name": "apiVersion",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "apiVersion"
         },
         {
           "name": "kind",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "kind"
         }
       ],
       "required_query": [],
@@ -6333,7 +7791,8 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         }
       ],
       "required_query": [],
@@ -6357,7 +7816,8 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         }
       ],
       "required_query": [],
@@ -6381,7 +7841,8 @@
           "java_type": "List<String>",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         }
       ],
       "required_query": [
@@ -6407,14 +7868,16 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         },
         {
           "name": "userSource",
           "java_type": "KuboardAuthenticationReader.KuboardUserSourceEnum",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "userSource"
         }
       ],
       "required_query": [],
@@ -6438,7 +7901,8 @@
           "java_type": "List<KuboardUserGroupCreate>",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "body"
         }
       ],
       "required_query": [],
@@ -6462,63 +7926,88 @@
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageNum"
         },
         {
           "name": "pageSize",
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageSize"
         },
         {
           "name": "groupUid",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "groupUid"
         },
         {
           "name": "userUid",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "userUid"
         },
         {
           "name": "status",
           "java_type": "KuboardUserGroupStatusEnum",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "status"
         },
         {
           "name": "userStatus",
           "java_type": "KuboardUserStatusEnum",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "userStatus"
         },
         {
           "name": "groupStatus",
           "java_type": "KuboardGroupStatusEnum",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "groupStatus"
         },
         {
           "name": "expiryStartDate",
           "java_type": "Date",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "expiryStartDate"
         },
         {
           "name": "expiryEndDate",
           "java_type": "Date",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "expiryEndDate"
+        },
+        {
+          "name": "sortBy",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "sortBy"
+        },
+        {
+          "name": "sortOrder",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "sortOrder"
         }
       ],
       "required_query": [],
@@ -6542,112 +8031,128 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         },
         {
           "name": "id",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "id"
         },
         {
           "name": "kbUserSource",
           "java_type": "KuboardAuthenticationReader.KuboardUserSourceEnum",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "kbUserSource"
         },
         {
           "name": "kbUserId",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "kbUserId"
         },
         {
           "name": "kbGroupId",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "kbGroupId"
         },
         {
           "name": "status",
           "java_type": "KuboardUserGroupStatusEnum",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "status"
         },
         {
           "name": "createTime",
           "java_type": "Date",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "createTime"
         },
         {
           "name": "updateTime",
           "java_type": "Date",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "updateTime"
         },
         {
           "name": "expiryDate",
           "java_type": "Date",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "expiryDate"
         },
         {
           "name": "resourceVersion",
           "java_type": "long",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "resourceVersion"
         },
         {
           "name": "username",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "username"
         },
         {
           "name": "userFullName",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "userFullName"
         },
         {
           "name": "userEmail",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "userEmail"
         },
         {
           "name": "groupName",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "groupName"
         },
         {
           "name": "userStatus",
           "java_type": "KuboardUserStatusEnum",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "userStatus"
         },
         {
           "name": "groupStatus",
           "java_type": "KuboardGroupStatusEnum",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "groupStatus"
         }
       ],
       "required_query": [],
@@ -6671,7 +8176,8 @@
           "java_type": "List<String>",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         }
       ],
       "required_query": [
@@ -6697,35 +8203,40 @@
           "java_type": "KuboardUserKeySecretSpec",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "spec"
         },
         {
           "name": "status",
           "java_type": "KuboardUserKeySecretStatus",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "status"
         },
         {
           "name": "metadata",
           "java_type": "KuboardMetadata",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "metadata"
         },
         {
           "name": "apiVersion",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "apiVersion"
         },
         {
           "name": "kind",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "kind"
         }
       ],
       "required_query": [],
@@ -6749,35 +8260,56 @@
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageNum"
         },
         {
           "name": "pageSize",
           "java_type": "int",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "pageSize"
         },
         {
           "name": "uid",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         },
         {
           "name": "description",
           "java_type": "String",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "description"
         },
         {
           "name": "status",
           "java_type": "KuboardUserKeySecretStatusEnum",
           "binding": "query",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "status"
+        },
+        {
+          "name": "sortBy",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "sortBy"
+        },
+        {
+          "name": "sortOrder",
+          "java_type": "String",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "sortOrder"
         }
       ],
       "required_query": [],
@@ -6801,7 +8333,8 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         }
       ],
       "required_query": [],
@@ -6825,42 +8358,48 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         },
         {
           "name": "spec",
           "java_type": "KuboardUserKeySecretSpec",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "spec"
         },
         {
           "name": "status",
           "java_type": "KuboardUserKeySecretStatus",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "status"
         },
         {
           "name": "metadata",
           "java_type": "KuboardMetadata",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "metadata"
         },
         {
           "name": "apiVersion",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "apiVersion"
         },
         {
           "name": "kind",
           "java_type": "String",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "kind"
         }
       ],
       "required_query": [],
@@ -6884,14 +8423,16 @@
           "java_type": "String",
           "binding": "path",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         },
         {
           "name": "status",
           "java_type": "KuboardUserKeySecretStatusEnum",
           "binding": "json",
           "required": false,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "status"
         }
       ],
       "required_query": [],
@@ -6915,7 +8456,8 @@
           "java_type": "List<String>",
           "binding": "query",
           "required": true,
-          "not_empty": false
+          "not_empty": false,
+          "wire": "uid"
         }
       ],
       "required_query": [

@@ -20,11 +20,42 @@ struct ListIngressControllersResponse {
   1: list<IngressControllerOption> controllers,
 }
 
+// cn.kuboard.cluster.cache.export.KuboardExportRequest
+struct KubuddyExportRequest {
+  1: string apiGroup,
+  2: string resource,
+  3: bool namespaced,
+  4: string clusterId,
+  5: i32 limit,
+  6: list<string> scopes,
+  7: Filters filters,
+  8: list<Column> columns,
+}
+
+// cn.kuboard.cluster.cache.export.KuboardExportRequest.Column
+struct Column {
+  1: string key,
+  2: string header,
+}
+
+// cn.kuboard.cluster.cache.export.KuboardExportRequest.Filters
+struct Filters {
+  1: string name,
+  2: string labelSelector,
+  3: string taintSelector,
+  4: string nodeStatus,
+  5: string createTimeStart,
+  6: string createTimeEnd,
+  7: string orderBy,
+}
+
 // cn.kuboard.cluster.cache.model.CacheStatus
 struct CacheStatus {
   1: list<CacheStatusItem> items,
   2: string type,
   3: i32 pollingIntervalInMinutes,
+  4: string cachedRowsUpdatedAt,
+  5: i32 staleThresholdMinutes,
 }
 
 // cn.kuboard.cluster.cache.model.CacheStatusItem
@@ -50,6 +81,15 @@ struct CacheStatusItem {
   19: string healthStatus,
   20: string healthStatusReason,
   21: string healthStatusLastCheckTime,
+  22: i64 progressObjectCount,
+  23: i64 progressPageCount,
+  24: string progressUpdatedAt,
+  25: KubuddySyncDegradedInfo degradedInfo,
+  26: KubuddySyncFailureInfo failureInfo,
+  27: i64 cachedRows,
+  28: string lastSuccessEndTime,
+  29: string lastDataUpdateTime,
+  30: bool stale,
 }
 
 // cn.kuboard.cluster.cache.model.CachedResourceConfig
@@ -111,12 +151,55 @@ struct KindToResourceNameItem {
   5: bool namespaced,
 }
 
+// cn.kuboard.cluster.cache.model.KuboardNodeSlim
+struct KubuddyNodeSlim {
+  1: string name,
+  2: map<string,string> roleLabels,
+  3: list<map<string,string>> taints,
+  4: bool unschedulable,
+  5: bool ready,
+  6: bool cordoned,
+  7: i64 allocatableCpuMilli,
+  8: i64 allocatableMemoryByte,
+  9: i64 allocatablePods,
+  10: string internalIp,
+  11: string instanceType,
+  12: string creationTimestamp,
+  13: string deletionTimestamp,
+  14: string poolId,
+  15: string poolName,
+}
+
+// cn.kuboard.cluster.cache.model.KuboardNodeSummary
+struct KubuddyNodeSummary {
+  1: bool cached,
+  2: KubuddyNodeSummaryTotals summary,
+  3: list<KubuddyNodeSlim> nodes,
+  4: string nodePoolGroupId,
+  5: string nodePoolGroupName,
+}
+
+// cn.kuboard.cluster.cache.model.KuboardNodeSummaryTotals
+struct KubuddyNodeSummaryTotals {
+  1: i32 nodeCount,
+  2: i32 readyCount,
+  3: i32 cordonedCount,
+  4: i64 allocatableCpuMilli,
+  5: i64 allocatableMemoryByte,
+  6: i64 allocatablePods,
+}
+
 // cn.kuboard.cluster.cache.model.KuboardSearchResult
 struct KubuddySearchResult {
   1: i32 searchedTypes,
   2: bool truncated,
   3: i64 tookMs,
   4: list<SearchGroup> groups,
+}
+
+// cn.kuboard.cluster.cache.model.LabelKeysResponse
+struct LabelKeysResponse {
+  1: list<string> keys,
 }
 
 // cn.kuboard.cluster.cache.model.SearchGroup
@@ -166,11 +249,48 @@ struct SelectClusterItem {
   2: string name,
   3: string version,
   4: string timeZone,
+  5: string importStatus,
+  6: string healthStatus,
+  7: string healthStatusReason,
+  8: string healthStatusLastCheckTime,
 }
 
 // cn.kuboard.cluster.cache.model.SelectNamespaceItem
 struct SelectNamespaceItem {
   1: string name,
+}
+
+// cn.kuboard.cluster.certificate.model.KuboardClusterCertificate
+struct KubuddyClusterCertificate {
+  1: string key,
+  2: string scope,
+  3: string subject,
+  4: string issuer,
+  5: string notBefore,
+  6: string notAfter,
+  7: i32 daysRemaining,
+  8: bool ca,
+  9: string source,
+  10: string status,
+  11: string message,
+}
+
+// cn.kuboard.cluster.certificate.model.KuboardClusterCertificateReport
+struct KubuddyClusterCertificateReport {
+  1: string clusterId,
+  2: string clusterName,
+  3: string importType,
+  4: string collectedAt,
+  5: bool stale,
+  6: bool refreshing,
+  7: list<KubuddyClusterCertificate> items,
+  8: list<KubuddyClusterCertificateWarning> warnings,
+}
+
+// cn.kuboard.cluster.certificate.model.KuboardClusterCertificateWarning
+struct KubuddyClusterCertificateWarning {
+  1: string code,
+  2: string detail,
 }
 
 // cn.kuboard.cluster.entity.ClusterSyncDataCount
@@ -216,6 +336,18 @@ struct KubuddyClusterCacheK8sVersion {
   9: string platform,
 }
 
+// cn.kuboard.cluster.model.KuboardClusterRestartResult
+struct KubuddyClusterRestartResult {
+  1: string scope,
+  2: i32 requestedCount,
+  3: i32 retriedCount,
+  4: i32 skippedCount,
+  5: bool nothingToDo,
+  6: list<string> retriedResources,
+  7: list<string> skippedResources,
+  8: map<string,string> skippedReasons,
+}
+
 // cn.kuboard.cluster.model.KuboardClusterSpec
 struct KubuddyClusterSpec {
   1: string description,
@@ -225,6 +357,7 @@ struct KubuddyClusterSpec {
   5: bool apiServerSkipVerifyHostname,
   6: string proxyUrl,
   7: string timeZone,
+  8: string serviceNodePortRange,
 }
 
 // cn.kuboard.cluster.model.KuboardClusterStatus
@@ -236,6 +369,12 @@ struct KubuddyClusterStatus {
   5: list<KubuddyClusterStatusSync> synchronizeStatus,
   6: string healthStatusReason,
   7: string healthStatusLastCheckTime,
+  8: KubuddySyncFailureInfo importFailureInfo,
+  9: i32 failingResourceCount,
+  10: i32 pendingRetryCount,
+  11: i64 cachedRowsTotal,
+  12: string cachedRowsUpdatedAt,
+  13: i32 staleThresholdMinutes,
 }
 
 // cn.kuboard.cluster.model.KuboardClusterStatusSync
@@ -257,6 +396,15 @@ struct KubuddyClusterStatusSync {
   15: i64 incrementalSyncCycleCount,
   16: string createTime,
   17: i64 resourceVersion,
+  18: KubuddySyncDegradedInfo degradedInfo,
+  19: KubuddySyncFailureInfo failureInfo,
+  20: i64 cachedRows,
+  21: string lastSuccessEndTime,
+  22: string lastDataUpdateTime,
+  23: bool stale,
+  24: i64 progressObjectCount,
+  25: i64 progressPageCount,
+  26: string progressUpdatedAt,
 }
 
 // cn.kuboard.cluster.model.KuboardClusterSyncTaskLog
@@ -270,6 +418,57 @@ struct KubuddyClusterSyncTaskLog {
   7: string exceptionMessage,
   8: string exceptionStack,
   9: string createTime,
+}
+
+// cn.kuboard.cluster.model.KuboardSyncDegradedAdvice
+struct KubuddySyncDegradedAdvice {
+  1: string code,
+  2: string level,
+  3: string actionPath,
+  4: map<string,string> params,
+}
+
+// cn.kuboard.cluster.model.KuboardSyncDegradedInfo
+struct KubuddySyncDegradedInfo {
+  1: bool degraded,
+  2: string reason,
+  3: string since,
+  4: i64 objectCount,
+  5: i32 fullSyncCount,
+  6: i64 longestStableMillis,
+  7: i64 fullSyncMillis,
+  8: i32 cacheWindowSeconds,
+  9: i64 projectedMillis,
+  10: double fullSyncMinutes,
+  11: double longestStableMinutes,
+  12: list<KubuddySyncDegradedAdvice> advices,
+}
+
+// cn.kuboard.cluster.model.KuboardSyncFailureDetail
+struct KubuddySyncFailureDetail {
+  1: string requestUrl,
+  2: i32 responseCode,
+  3: string message,
+  4: string logId,
+  5: string logTime,
+}
+
+// cn.kuboard.cluster.model.KuboardSyncFailureHint
+struct KubuddySyncFailureHint {
+  1: string code,
+  2: map<string,string> params,
+}
+
+// cn.kuboard.cluster.model.KuboardSyncFailureInfo
+struct KubuddySyncFailureInfo {
+  1: string category,
+  2: string severity,
+  3: string failedAt,
+  4: i64 silentSeconds,
+  5: i32 attempts,
+  6: KubuddySyncFailureDetail detail,
+  7: list<KubuddySyncFailureHint> hints,
+  8: list<KubuddySyncDegradedAdvice> advices,
 }
 
 // KuboardPage<KuboardCluster> 具体化
@@ -317,8 +516,22 @@ struct ClusterCacheController_listK8sObjectInCache_req {
   18: string deleteTimeStart (api.query = "deleteTimeStart");
   19: string deleteTimeEnd (api.query = "deleteTimeEnd");
   20: string orderBy (api.query = "orderBy");
-  21: bool abnormalWorkloadFirst (api.query = "abnormalWorkloadFirst");
-  22: bool onlyAbnormal (api.query = "onlyAbnormal");
+  21: string sortOrder (api.query = "sortOrder");
+  22: bool abnormalWorkloadFirst (api.query = "abnormalWorkloadFirst");
+  23: bool onlyAbnormal (api.query = "onlyAbnormal");
+  24: string labelSelector (api.query = "labelSelector");
+  25: string taintSelector (api.query = "taintSelector");
+  26: string nodeStatus (api.query = "nodeStatus");
+}
+
+// cn/kuboard/cluster/cache/ClusterCacheController.java :: ClusterCacheController.labelKeys
+struct ClusterCacheController_labelKeys_req {
+  1: list<string> clusterIds (api.query = "clusterIds");
+  2: string apiGroup (api.query = "apiGroup");
+  3: string resource (api.query = "resource");
+  4: bool namespaced (api.query = "namespaced");
+  5: string prefix (api.query = "prefix");
+  6: i32 limit (api.query = "limit");
 }
 
 // cn/kuboard/cluster/cache/ClusterCacheController.java :: ClusterCacheController.deleteClusterCacheItems
@@ -372,6 +585,8 @@ struct ClusterCacheController_listK8sObjectDirectly_req {
   6: string ownerUid (api.query = "ownerUid");
   7: i32 limit (api.query = "limit");
   8: string continueToken (api.query = "continueToken");
+  9: string fieldSelector (api.query = "fieldSelector");
+  10: string labelSelector (api.query = "labelSelector");
 }
 
 // cn/kuboard/cluster/cache/ClusterCacheController.java :: ClusterCacheController.selectNamespace
@@ -389,6 +604,7 @@ struct ClusterCacheController_selectCluster_req {
   3: string authResource (api.query = "authResource");
   4: string authVerb (api.query = "authVerb");
   5: bool readyStatusOnly (api.query = "readyStatusOnly");
+  6: bool includeAllImportStatus (api.query = "includeAllImportStatus");
 }
 
 // cn/kuboard/cluster/cache/ClusterCacheController.java :: ClusterCacheController.cacheStatus
@@ -435,8 +651,15 @@ struct ClusterCacheController_requestOnNodes_req {
   2: string nodeName (api.query = "nodeName");
 }
 
+// cn/kuboard/cluster/cache/ClusterCacheController.java :: ClusterCacheController.nodeSummary
+struct ClusterCacheController_nodeSummary_req {
+  1: string clusterId (api.query = "clusterId");
+  2: bool includeNodes (api.query = "includeNodes");
+}
+
 service ClusterCacheController {
   KubuddyPage_ClusterCacheItem ClusterCacheControllerListK8sObjectInCache(1: ClusterCacheController_listK8sObjectInCache_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache");
+  LabelKeysResponse ClusterCacheControllerLabelKeys(1: ClusterCacheController_labelKeys_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache/label-keys");
   i32 ClusterCacheControllerDeleteClusterCacheItems(1: ClusterCacheController_deleteClusterCacheItems_req req) (api.delete = "/api/cluster.kuboard.cn/v4/cluster-cache/cluster-cache");
   ClusterTree ClusterCacheControllerGetClusterNamespaceTree(1: ClusterCacheController_getClusterNamespaceTree_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache/cluster-namespace-tree");
   model.KubuddyAvailabilityResponse ClusterCacheControllerCheckResourceAvailable(1: ClusterCacheController_checkResourceAvailable_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache/check-resource-available");
@@ -453,6 +676,23 @@ service ClusterCacheController {
   list<ClusterSyncDataCount> ClusterCacheControllerCacheDataCount(1: ClusterCacheController_cacheDataCount_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache/cache-data-count");
   list<PodCountOnNode> ClusterCacheControllerPodCountOnNodes(1: ClusterCacheController_podCountOnNodes_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache/pod-count-on-nodes");
   list<NodeRequestOnNode> ClusterCacheControllerRequestOnNodes(1: ClusterCacheController_requestOnNodes_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache/request-on-nodes");
+  KubuddyNodeSummary ClusterCacheControllerNodeSummary(1: ClusterCacheController_nodeSummary_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster-cache/node-summary");
+}
+
+// cn/kuboard/cluster/cache/export/ClusterCacheExportController.java :: ClusterCacheExportController.export
+struct ClusterCacheExportController_export_req {
+  1: string apiGroup (api.body = "apiGroup");
+  2: string resource (api.body = "resource");
+  3: bool namespaced (api.body = "namespaced");
+  4: string clusterId (api.body = "clusterId");
+  5: i32 limit (api.body = "limit");
+  6: list<string> scopes (api.body = "scopes");
+  7: Filters filters (api.body = "filters");
+  8: list<Column> columns (api.body = "columns");
+}
+
+service ClusterCacheExportController {
+  string ClusterCacheExportControllerExport(1: ClusterCacheExportController_export_req req) (api.post = "/api/cluster.kuboard.cn/v4/cluster-cache/export");
 }
 
 // cn/kuboard/cluster/ClusterController.java :: ClusterController.importCluster
@@ -461,6 +701,11 @@ struct ClusterController_importCluster_req {
 
 // cn/kuboard/cluster/ClusterController.java :: ClusterController.updateCluster
 struct ClusterController_updateCluster_req {
+  1: string uid (api.path = "uid");
+}
+
+// cn/kuboard/cluster/ClusterController.java :: ClusterController.updateClusterConfig
+struct ClusterController_updateClusterConfig_req {
   1: string uid (api.path = "uid");
 }
 
@@ -475,6 +720,8 @@ struct ClusterController_listClusters_req {
   7: string healthStatus (api.query = "healthStatus");
   8: string startTime (api.query = "startTime");
   9: string endTime (api.query = "endTime");
+  10: string sortBy (api.query = "sortBy");
+  11: string sortOrder (api.query = "sortOrder");
 }
 
 // cn/kuboard/cluster/ClusterController.java :: ClusterController.getClusterByUid
@@ -495,6 +742,8 @@ struct ClusterController_pingApiServer_req {
 // cn/kuboard/cluster/ClusterController.java :: ClusterController.restartFullSync
 struct ClusterController_restartFullSync_req {
   1: string uid (api.path = "uid");
+  2: string scope (api.query = "scope");
+  3: list<string> taskIds (api.query = "taskIds");
 }
 
 // cn/kuboard/cluster/ClusterController.java :: ClusterController.listSyncTaskLogs
@@ -505,15 +754,28 @@ struct ClusterController_listSyncTaskLogs_req {
   4: bool stack (api.query = "stack");
 }
 
+// cn/kuboard/cluster/ClusterController.java :: ClusterController.getClusterCertificates
+struct ClusterController_getClusterCertificates_req {
+  1: string uid (api.path = "uid");
+}
+
+// cn/kuboard/cluster/ClusterController.java :: ClusterController.refreshClusterCertificates
+struct ClusterController_refreshClusterCertificates_req {
+  1: string uid (api.path = "uid");
+}
+
 service ClusterController {
   string ClusterControllerImportCluster(1: ClusterController_importCluster_req req) (api.post = "/api/cluster.kuboard.cn/v4/cluster");
   string ClusterControllerUpdateCluster(1: ClusterController_updateCluster_req req) (api.put = "/api/cluster.kuboard.cn/v4/cluster/:uid");
+  string ClusterControllerUpdateClusterConfig(1: ClusterController_updateClusterConfig_req req) (api.put = "/api/cluster.kuboard.cn/v4/cluster/:uid/config");
   KubuddyPage_KubuddyCluster ClusterControllerListClusters(1: ClusterController_listClusters_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster");
   KubuddyCluster ClusterControllerGetClusterByUid(1: ClusterController_getClusterByUid_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster/:uid");
   i32 ClusterControllerDeleteClusterById(1: ClusterController_deleteClusterById_req req) (api.delete = "/api/cluster.kuboard.cn/v4/cluster");
   map<string,string> ClusterControllerPingApiServer(1: ClusterController_pingApiServer_req req) (api.post = "/api/cluster.kuboard.cn/v4/cluster/:uid/ping-apiserver");
-  string ClusterControllerRestartFullSync(1: ClusterController_restartFullSync_req req) (api.post = "/api/cluster.kuboard.cn/v4/cluster/:uid/restart-full-sync");
+  KubuddyClusterRestartResult ClusterControllerRestartFullSync(1: ClusterController_restartFullSync_req req) (api.post = "/api/cluster.kuboard.cn/v4/cluster/:uid/restart-full-sync");
   list<KubuddyClusterSyncTaskLog> ClusterControllerListSyncTaskLogs(1: ClusterController_listSyncTaskLogs_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster/:uid/sync-task-logs");
+  KubuddyClusterCertificateReport ClusterControllerGetClusterCertificates(1: ClusterController_getClusterCertificates_req req) (api.get = "/api/cluster.kuboard.cn/v4/cluster/:uid/certificates");
+  KubuddyClusterCertificateReport ClusterControllerRefreshClusterCertificates(1: ClusterController_refreshClusterCertificates_req req) (api.post = "/api/cluster.kuboard.cn/v4/cluster/:uid/certificates/refresh");
 }
 
 // cn/kuboard/cluster/cache/controller/IngressControllerRegistryController.java :: IngressControllerRegistryController.listIngressControllers

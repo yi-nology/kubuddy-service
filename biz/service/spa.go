@@ -89,8 +89,15 @@ func (s *Services) spaIndex(path string) bool {
 		return false
 	}
 	switch segs[0] {
-	case "helm", "cluster", "profile", "k8s", "auth":
+	case "helm", "cluster", "profile", "k8s", "auth", "login", "home", "config":
 		// 前缀族：任意深度、尾斜杠、含点都进 SPA
+		//
+		// "login"/"home"/"config" 三族来自上游 VueController.forwardAuthVue 的
+		// `@GetMapping({"/auth/**", "/home/**", "/cluster/**", "/config/**",
+		// "/login/**", "/profile", "/profile/**"})`。
+		// ⚠️ 漏掉 "login" 会让 **OIDC 落地页 /login/oidc-callback 直接 404**
+		// （实测：上游 200 index.html，复刻端 404 "No static resource …"）
+		// ⇒ IdP 回调后浏览器根本进不了落地页，整条 OIDC 链断在最后一步。
 		return true
 	case "audit":
 		return path == "/audit/event"

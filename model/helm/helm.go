@@ -1219,7 +1219,7 @@ func (p *HelmControllerCancelReq) String() string {
 
 // cn/kuboard/helm/market/controller/HelmMarketController.java :: HelmMarketController.listRepos
 type HelmMarketControllerListReposReq struct {
-	UserRole string `thrift:"userRole,1" header:"userRole" json:"userRole"`
+	UserRole string `thrift:"userRole,1" header:"X-User-Role" json:"userRole"`
 }
 
 func NewHelmMarketControllerListReposReq() *HelmMarketControllerListReposReq {

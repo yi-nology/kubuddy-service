@@ -94,6 +94,8 @@ func main() {
 	svc.StartSyncDeletedCleanupWorker()
 	// 变更计划崩溃恢复（ISSUE-010，原 McpChangePlanRecoveryTask @Scheduled(fixedDelay=60s)）
 	svc.StartChangePlanRecoveryWorker()
+	// plan 事件日志清理（原 McpPlanEventCleanupTask @Scheduled(fixedDelay=1h, initialDelay=5min)）
+	svc.StartPlanEventCleanupWorker()
 	// 独立日志流式端口（ISSUE-004：Hertz(netpoll) 下 chunked/hijack 不工作，标准库实现）
 	svc.StartLogStreamServer()
 

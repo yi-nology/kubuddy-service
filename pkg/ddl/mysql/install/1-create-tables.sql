@@ -78,7 +78,7 @@ CREATE TABLE
     name varchar(120) NOT NULL,
     description varchar(500) NOT NULL,
     scope_type varchar(20) NOT NULL,
-    rules TEXT NOT NULL,
+    role_rules TEXT NOT NULL,
     create_time TIMESTAMP(3) DEFAULT current_timestamp(3) NOT NULL,
     update_time TIMESTAMP(3) DEFAULT current_timestamp(3) NOT NULL,
     resource_version BIGINT DEFAULT 0,

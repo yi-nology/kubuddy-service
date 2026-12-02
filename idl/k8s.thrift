@@ -88,6 +88,50 @@ service CdController {
   string CdControllerRestartWorkload(1: CdController_restartWorkload_req req) (api.post = "/api/cd.kuboard.cn/v4/restart-workload");
 }
 
+// cn/kuboard/k8s/download/K8sFileDownloadController.java :: K8sFileDownloadController.download
+struct K8sFileDownloadController_download_req {
+  1: string clusterId (api.path = "clusterId");
+  2: string namespace (api.path = "namespace");
+  3: string pod (api.path = "pod");
+  4: string container (api.query = "container");
+  5: string path (api.query = "path");
+}
+
+// cn/kuboard/k8s/download/K8sFileDownloadController.java :: K8sFileDownloadController.probe
+struct K8sFileDownloadController_probe_req {
+  1: string clusterId (api.path = "clusterId");
+  2: string namespace (api.path = "namespace");
+  3: string pod (api.path = "pod");
+}
+
+service K8sFileDownloadController {
+  string K8sFileDownloadControllerDownload(1: K8sFileDownloadController_download_req req) (api.get = "/k8s-download/:clusterId/api/v1/namespaces/:namespace/pods/:pod/files");
+  string K8sFileDownloadControllerProbe(1: K8sFileDownloadController_probe_req req) (api.head = "/k8s-download/:clusterId/api/v1/namespaces/:namespace/pods/:pod/files");
+}
+
+// cn/kuboard/k8s/upload/K8sFileUploadController.java :: K8sFileUploadController.upload
+struct K8sFileUploadController_upload_req {
+  1: string clusterId (api.path = "clusterId");
+  2: string namespace (api.path = "namespace");
+  3: string pod (api.path = "pod");
+  4: string container (api.query = "container");
+  5: string path (api.query = "path");
+  6: i64 offset (api.query = "offset");
+  7: string resumePath (api.query = "resumePath");
+}
+
+// cn/kuboard/k8s/upload/K8sFileUploadController.java :: K8sFileUploadController.probe
+struct K8sFileUploadController_probe_req {
+  1: string clusterId (api.path = "clusterId");
+  2: string namespace (api.path = "namespace");
+  3: string pod (api.path = "pod");
+}
+
+service K8sFileUploadController {
+  string K8sFileUploadControllerUpload(1: K8sFileUploadController_upload_req req) (api.post = "/k8s-upload/:clusterId/api/v1/namespaces/:namespace/pods/:pod/files");
+  string K8sFileUploadControllerProbe(1: K8sFileUploadController_probe_req req) (api.head = "/k8s-upload/:clusterId/api/v1/namespaces/:namespace/pods/:pod/files");
+}
+
 // cn/kuboard/k8s/api/KubeApiController.java :: KubeApiController.get
 struct KubeApiController_get_req {
   1: string clusterId (api.path = "clusterId");
@@ -102,21 +146,21 @@ struct KubeApiController_delete_req {
 struct KubeApiController_post_req {
   1: string clusterId (api.path = "clusterId");
   2: binary body (api.body = "body");
-  3: string contentType (api.header = "contentType");
+  3: string contentType (api.header = "Content-Type");
 }
 
 // cn/kuboard/k8s/api/KubeApiController.java :: KubeApiController.put
 struct KubeApiController_put_req {
   1: string clusterId (api.path = "clusterId");
   2: binary body (api.body = "body");
-  3: string contentType (api.header = "contentType");
+  3: string contentType (api.header = "Content-Type");
 }
 
 // cn/kuboard/k8s/api/KubeApiController.java :: KubeApiController.patch
 struct KubeApiController_patch_req {
   1: string clusterId (api.path = "clusterId");
   2: binary body (api.body = "body");
-  3: string contentType (api.header = "contentType");
+  3: string contentType (api.header = "Content-Type");
 }
 
 service KubeApiController {

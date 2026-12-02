@@ -52,14 +52,21 @@ const (
 
 // planStepAllowedTools 是 append_step_to_plan 的子工具白名单（原版 ALLOWED_STEP_TOOLS）。
 //
-// ⚠️ 实测原版：白名单 = **全部 9 个写工具**（含 scale_workload / rollback_workload /
-// restart_workload），越权提示文案用 Java Set.toString() 形态：
+// 上游 PlanToolset.java:54 ——
 //
-//	tool 'list_clusters' is not allowed for append_step_to_plan; allowed:
-//	[apply_k8s, delete_k8s_collection, patch_k8s, evict_pod, rollback_workload,
-//	 scale_workload, delete_k8s, restart_workload, drain_node]
+//	private static final Set<String> ALLOWED_STEP_TOOLS = WriteToolRegistry.WRITE_TOOLS;
 //
-// 括号里的顺序是 Java HashSet 的迭代顺序（固定值，逐字照抄）。
+// ⇒ 白名单**恒等于写工具集合**，v4.3.7.1 起是 **10 个**
+// （WriteToolRegistry.java:6-17，比 v4.3.3.0 多 exec_pod_change）。
+//
+// 越权提示文案用 Java Set.toString() 形态：
+//
+//	tool 'list_clusters' is not allowed for append_step_to_plan; allowed: [...]
+//
+// ⚠️ 文案里的**顺序**不是稳定值：上游用 Set.of(...)（ImmutableCollections.SetN），
+//
+//	其迭代顺序由 JVM 的 SALT 决定，**每次进程启动都不同**（实测同一 jar 连跑
+//	8 次得到 8 种顺序）。故复刻侧固定一份确定性顺序，集合成员与上游逐项一致。
 var planStepAllowedTools = map[string]bool{
 	"apply_k8s":             true,
 	"patch_k8s":             true,
@@ -70,12 +77,14 @@ var planStepAllowedTools = map[string]bool{
 	"scale_workload":        true,
 	"rollback_workload":     true,
 	"restart_workload":      true,
+	"exec_pod_change":       true,
 }
 
-// planStepAllowedOrder 是原版提示文案里的白名单顺序（Java HashSet 迭代顺序，逐字照抄）。
+// planStepAllowedOrder 是原版提示文案里的白名单顺序（上游非确定 ⇒ 此处取固定顺序）。
 var planStepAllowedOrder = []string{
 	"apply_k8s", "delete_k8s_collection", "patch_k8s", "evict_pod",
 	"rollback_workload", "scale_workload", "delete_k8s", "restart_workload", "drain_node",
+	"exec_pod_change",
 }
 
 func init() {
@@ -208,6 +217,20 @@ func mcpCreatePlan(c *app.RequestContext, user *auth.User, args map[string]any) 
 	if description == "" {
 		return mcpPlanErrorText("description is required"), nil
 	}
+	// taskId / taskTitle：上游 create_plan 的第二、第三个参数
+	//（PlanToolset.java:110-112）。
+	//   · taskId 落库到 kb_mcp_change_plan.client_task_id —— 「这次变更属于哪个
+	//     对话 / 任务」的标识；apply 时必须带同一个 taskId（亲和性校验，
+	//     McpChangePlanService.checkTaskAffinity :918-930）。
+	//   · taskTitle 给审批页按任务分组展示。
+	taskID, err := planNormalizeTaskID(mcpArg(args, "taskId"))
+	if err != nil {
+		return mcpPlanErrorText(err.Error()), nil
+	}
+	taskTitle, err := planNormalizeTaskTitle(mcpArg(args, "taskTitle"))
+	if err != nil {
+		return mcpPlanErrorText(err.Error()), nil
+	}
 
 	// 每用户活动 plan 上限
 	var active int64
@@ -232,6 +255,12 @@ func mcpCreatePlan(c *app.RequestContext, user *auth.User, args map[string]any) 
 		Status:         "CREATED",
 		CreateTime:     now,
 		ExpiresAt:      new(now.Add(planDefaultTTL)),
+	}
+	if taskID != "" {
+		plan.ClientTaskID = &taskID
+	}
+	if taskTitle != "" {
+		plan.TaskTitle = &taskTitle
 	}
 	if err := Current().DB.Create(&plan).Error; err != nil {
 		return mcpPlanErrorText("failed to create plan: " + err.Error()), nil
@@ -259,6 +288,13 @@ func mcpCreatePlan(c *app.RequestContext, user *auth.User, args map[string]any) 
 	out.Put("planId", plan.ID)
 	out.Put("status", plan.Status)
 	out.Put("description", plan.Description)
+	// taskId / taskTitle 仅在非空时回显（对齐上游 PlanToolset.java:122-128）。
+	if taskID != "" {
+		out.Put("taskId", taskID)
+	}
+	if taskTitle != "" {
+		out.Put("taskTitle", taskTitle)
+	}
 	out.Put("createdAt", mcpMillisISO(plan.CreateTime))
 	out.Put("expiresAt", mcpMillisISO(*plan.ExpiresAt))
 	out.Put("stepCount", 0)
@@ -555,6 +591,12 @@ func mcpGetPlanApproveStatus(c *app.RequestContext, user *auth.User, args map[st
 func mcpApplyPlan(c *app.RequestContext, user *auth.User, args map[string]any) (*orderedmap.Map, error) {
 	planID := mcpArg(args, "planId")
 	approvalToken := mcpArg(args, "approvalToken")
+	// taskId：上游 apply_plan 的第三个参数（PlanToolset.java:382），
+	// 用于与 plan 的 client_task_id 做亲和性校验（防跨会话误执行）。
+	taskID, err := planNormalizeTaskID(mcpArg(args, "taskId"))
+	if err != nil {
+		return mcpPlanErrorText(err.Error()), nil
+	}
 
 	plan, err := Current().loadPlan(planID)
 	if err != nil {
@@ -569,6 +611,11 @@ func mcpApplyPlan(c *app.RequestContext, user *auth.User, args map[string]any) (
 	// 的调用者可直接执行别人的变更计划。
 	if plan.UserID != user.ID {
 		return mcpPlanErrorText(mcpPlanForbiddenMsg("apply", plan, user)), nil
+	}
+	// taskId 亲和性校验：上游 applyPlan 在「token 归属 + owner」校验之后、
+	// 消费 token 之前调用 checkTaskAffinity（McpChangePlanService.java:590）。
+	if aerr := planCheckTaskAffinity(plan, taskID, "apply"); aerr != nil {
+		return mcpPlanErrorText(aerr.Error()), nil
 	}
 	if plan.Status != "APPROVED" && plan.Status != "PENDING" {
 		return mcpPlanErrorText(fmt.Sprintf(

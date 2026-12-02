@@ -29,6 +29,7 @@ func Register(r *server.Hertz) {
 					_change_plans := _v4.Group("/change-plans", _change_plansMw()...)
 					_change_plans.DELETE("/:planId", append(_changeplancontrollerdeleteplanMw(), mcp.ChangePlanControllerDeletePlan)...)
 					_change_plans.GET("/:planId", append(_changeplancontrollergetplanMw(), mcp.ChangePlanControllerGetPlan)...)
+					_change_plans.GET("/task-summary", append(_changeplancontrollertasksummaryMw(), mcp.ChangePlanControllerTaskSummary)...)
 					{
 						_planid := _change_plans.Group("/:planId", _planidMw()...)
 						_planid.POST("/approve", append(_changeplancontrollerapproveplanMw(), mcp.ChangePlanControllerApprovePlan)...)

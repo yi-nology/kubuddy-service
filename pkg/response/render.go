@@ -15,6 +15,7 @@ import (
 	"bytes"
 	"crypto/rand"
 	"encoding/hex"
+	"strings"
 	"time"
 
 	"github.com/cloudwego/hertz/pkg/app"
@@ -49,17 +50,115 @@ var CorsVary = []string{"Origin", "Access-Control-Request-Method", "Access-Contr
 // NowStamp 当前时间戳字符串（复用 response.go 的 FormatTime/TimeLayout）。
 func NowStamp() string { return FormatTime(time.Now()) }
 
-// SecHeaders 写安全 6 头（顺序与原版一致）。
-// 键字节走 SetCanonical：hertz 的 Set 会把 X-XSS-Protection 规范成
+// springDefaultCacheControl 是 Spring Security 的 CacheControlHeadersWriter
+// 在「响应尚未带 Cache-Control」时写入的值（上游原版线上真值）。
+const springDefaultCacheControl = "no-cache, no-store, max-age=0, must-revalidate"
+
+// upstreamNoCachePrefixes 是上游 StaticResourceCacheControlFilter 的
+// NO_CACHE_HEADER_PREFIXES（逐字抄录；命中 ⇒ 该过滤器**不**预置 Cache-Control）。
+var upstreamNoCachePrefixes = []string{
+	"/api/", "/k8s-api/", "/k8s-proxy/", "/k8s-ws/", "/mcp",
+	"/swagger/", "/swagger-ui", "/v3/api-docs", "/actuator", "/error",
+}
+
+// upstreamStaticExts 是上游 StaticResourceCacheControlFilter 的
+// STATIC_FILE_EXTENSIONS（逐字抄录；命中 ⇒ Cache-Control: public, max-age=3600）。
+var upstreamStaticExts = map[string]bool{
+	"js": true, "css": true, "png": true, "svg": true, "ico": true,
+	"jpg": true, "jpeg": true, "gif": true, "webp": true, "woff": true,
+	"woff2": true, "ttf": true, "eot": true, "map": true, "txt": true,
+	"xml": true, "webmanifest": true,
+}
+
+// upstreamCacheControl 复刻上游 StaticResourceCacheControlFilter.resolveCacheControl
+// （cn/kuboard/config/StaticResourceCacheControlFilter.java:32-66）。
+//
+// 返回值 = 该过滤器**预置**的 Cache-Control 值；空串表示「不预置」⇒
+// 交给 Spring Security 的 CacheControlHeadersWriter 写默认三头。
+//
+// ⚠️ 上游取的是 request.getRequestURI()（整条 URI 的最后一个点），
+// 不是「最后一段的扩展名」⇒ 本实现同样按整串取最后一个点。
+func upstreamCacheControl(path string) string {
+	if path == "" {
+		return "no-cache, must-revalidate"
+	}
+	for _, p := range upstreamNoCachePrefixes {
+		if strings.HasPrefix(path, p) {
+			return ""
+		}
+	}
+	if strings.HasPrefix(path, "/assets/") {
+		return "public, max-age=31536000, immutable"
+	}
+	dot := strings.LastIndex(path, ".")
+	if dot >= 0 && dot < len(path)-1 {
+		ext := strings.ToLower(path[dot+1:])
+		if ext == "html" {
+			return "no-cache, must-revalidate"
+		}
+		if upstreamStaticExts[ext] {
+			return "public, max-age=3600"
+		}
+		return ""
+	}
+	return "no-cache, must-revalidate"
+}
+
+// isMCPChainPath 判定请求是否落在上游的 **MCP 安全链**
+// （ConfigSecurity.java:265 securityMatcher("/mcp", "/mcp/**", "/mcp-subscriptions/**")）。
+func isMCPChainPath(path string) bool {
+	return path == "/mcp" || strings.HasPrefix(path, "/mcp/") ||
+		path == "/mcp-subscriptions" || strings.HasPrefix(path, "/mcp-subscriptions/")
+}
+
+// SecHeaders 写安全头（上游 v4.3.7.1 语义）。
+//
+// 上游有**两套**安全链，差异只有两处：
+//
+//  1. Referrer-Policy：主链配了（ConfigSecurity.java:196
+//     .headers(h -> h.frameOptions(sameOrigin()).referrerPolicy(NO_REFERRER))），
+//     MCP 链没配（:272 只配 frameOptions）⇒ MCP 链**无** Referrer-Policy。
+//     实测原版活实例：/mcp 成功响应头里没有 referrer-policy，其余域都有。
+//
+//  2. Pragma/Expires：主链前置了 StaticResourceCacheControlFilter，它按请求
+//     路径预置 Cache-Control；而 Spring 的 CacheControlHeadersWriter 在
+//     **响应已带 Cache-Control 时三个头（Cache-Control/Pragma/Expires）全不写**
+//     ⇒ 静态类路径上原版**没有** Pragma/Expires。
+//     MCP 链不含该过滤器 ⇒ Cache-Control/Pragma/Expires 恒由 Spring 写齐。
+//
+// 判定口径（实测原版 v4.3.7.1 活实例 819 例）：
+//
+//	623 例走主链：其中 371 例三头齐写、252 例只有 Cache-Control；
+//	196 例（TRACE/FOO 未知方法 + /mcp 的 401）在链外早提交 ⇒ 一个安全头都没有。
+//
+// ⚠️ 键字节走 SetCanonical：hertz 的 Set 会把 X-XSS-Protection 规范成
 // X-Xss-Protection，而原版（Spring Security）落线就是全大写 XSS ⇒ 按字节对齐。
 func SecHeaders(c *app.RequestContext) {
 	h := &c.Response.Header
+	path := string(c.Request.URI().Path())
+
 	h.SetCanonical([]byte("X-Content-Type-Options"), []byte("nosniff"))
 	h.SetCanonical([]byte("X-XSS-Protection"), []byte("0"))
-	h.SetCanonical([]byte("Cache-Control"), []byte("no-cache, no-store, max-age=0, must-revalidate"))
-	h.SetCanonical([]byte("Pragma"), []byte("no-cache"))
-	h.SetCanonical([]byte("Expires"), []byte("0"))
+
+	if isMCPChainPath(path) {
+		// MCP 链：无静态缓存过滤器 ⇒ Spring 默认三头齐写；该链未配 referrerPolicy。
+		h.SetCanonical([]byte("Cache-Control"), []byte(springDefaultCacheControl))
+		h.SetCanonical([]byte("Pragma"), []byte("no-cache"))
+		h.SetCanonical([]byte("Expires"), []byte("0"))
+		h.SetCanonical([]byte("X-Frame-Options"), []byte("SAMEORIGIN"))
+		return
+	}
+
+	if cc := upstreamCacheControl(path); cc != "" {
+		// 静态缓存过滤器已预置 ⇒ Spring 的 CacheControlHeadersWriter 三头全不写。
+		h.SetCanonical([]byte("Cache-Control"), []byte(cc))
+	} else {
+		h.SetCanonical([]byte("Cache-Control"), []byte(springDefaultCacheControl))
+		h.SetCanonical([]byte("Pragma"), []byte("no-cache"))
+		h.SetCanonical([]byte("Expires"), []byte("0"))
+	}
 	h.SetCanonical([]byte("X-Frame-Options"), []byte("SAMEORIGIN"))
+	h.SetCanonical([]byte("Referrer-Policy"), []byte("no-referrer"))
 }
 
 // NewRequestID 生成 12 位小写随机 ID（kb-request-id 形状）。

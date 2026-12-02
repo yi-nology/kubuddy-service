@@ -965,7 +965,7 @@ func (s *Services) applySnapshot(snapshot *snapshotOut, mode string, dryRun, ove
 				if !dryRun {
 					rules, _ := json.Marshal(map[string]any{"rules": item.Rules})
 					upd := map[string]any{
-						"rules":      string(rules),
+						"role_rules": string(rules),
 						"scope_type": derefStr(item.ScopeType),
 					}
 					// 快照没带 description ⇒ 不动本地值（对齐原 MyBatis-Plus 的

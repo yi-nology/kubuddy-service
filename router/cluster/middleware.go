@@ -71,6 +71,16 @@ func _uidMw() []app.HandlerFunc {
 	return nil
 }
 
+func _clustercontrollergetclustercertificatesMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _clustercontrollerupdateclusterconfigMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
 func _clustercontrollerpingapiserverMw() []app.HandlerFunc {
 	// your code...
 	return nil
@@ -82,6 +92,16 @@ func _clustercontrollerrestartfullsyncMw() []app.HandlerFunc {
 }
 
 func _clustercontrollerlistsynctasklogsMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _certificatesMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _clustercontrollerrefreshclustercertificatesMw() []app.HandlerFunc {
 	// your code...
 	return nil
 }
@@ -131,12 +151,27 @@ func _clustercachecontrollerlistk8sobjectdirectlyMw() []app.HandlerFunc {
 	return nil
 }
 
+func _clustercacheexportcontrollerexportMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
 func _clustercachecontrollermapkindtoresourcenameMw() []app.HandlerFunc {
 	// your code...
 	return nil
 }
 
+func _clustercachecontrollerlabelkeysMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
 func _ingresscontrollerregistrycontrollerlistingresscontrollersMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _clustercachecontrollernodesummaryMw() []app.HandlerFunc {
 	// your code...
 	return nil
 }

@@ -72,9 +72,9 @@ func Register(r *server.Hertz) {
 		}
 	}
 	{
-		_k8s_proxy := root.Group("/k8s-proxy", _k8s_proxyMw()...)
+		_k8s_download := root.Group("/k8s-download", _k8s_downloadMw()...)
 		{
-			_clusterid0 := _k8s_proxy.Group("/:clusterId", _clusterid0Mw()...)
+			_clusterid0 := _k8s_download.Group("/:clusterId", _clusterid0Mw()...)
 			{
 				_api0 := _clusterid0.Group("/api", _api0Mw()...)
 				{
@@ -84,7 +84,33 @@ func Register(r *server.Hertz) {
 						{
 							_namespace := _namespaces.Group("/:namespace", _namespaceMw()...)
 							{
-								_resource := _namespace.Group("/:resource", _resourceMw()...)
+								_pods0 := _namespace.Group("/pods", _pods0Mw()...)
+								{
+									_pod := _pods0.Group("/:pod", _podMw()...)
+									_pod.GET("/files", append(_k8sfiledownloadcontrollerdownloadMw(), k8s.K8sFileDownloadControllerDownload)...)
+									_pod.HEAD("/files", append(_k8sfiledownloadcontrollerprobeMw(), k8s.K8sFileDownloadControllerProbe)...)
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	{
+		_k8s_proxy := root.Group("/k8s-proxy", _k8s_proxyMw()...)
+		{
+			_clusterid1 := _k8s_proxy.Group("/:clusterId", _clusterid1Mw()...)
+			{
+				_api1 := _clusterid1.Group("/api", _api1Mw()...)
+				{
+					_v10 := _api1.Group("/v1", _v10Mw()...)
+					{
+						_namespaces0 := _v10.Group("/namespaces", _namespaces0Mw()...)
+						{
+							_namespace0 := _namespaces0.Group("/:namespace", _namespace0Mw()...)
+							{
+								_resource := _namespace0.Group("/:resource", _resourceMw()...)
 								{
 									_name := _resource.Group("/:name", _nameMw()...)
 									{
@@ -101,15 +127,15 @@ func Register(r *server.Hertz) {
 		{
 			_clusteridorname := _k8s_proxy.Group("/:clusterIdOrName", _clusteridornameMw()...)
 			{
-				_api1 := _clusteridorname.Group("/api", _api1Mw()...)
+				_api2 := _clusteridorname.Group("/api", _api2Mw()...)
 				{
-					_v10 := _api1.Group("/v1", _v10Mw()...)
+					_v11 := _api2.Group("/v1", _v11Mw()...)
 					{
-						_namespaces0 := _v10.Group("/namespaces", _namespaces0Mw()...)
+						_namespaces1 := _v11.Group("/namespaces", _namespaces1Mw()...)
 						{
-							_namespace0 := _namespaces0.Group("/:namespace", _namespace0Mw()...)
+							_namespace1 := _namespaces1.Group("/:namespace", _namespace1Mw()...)
 							{
-								_resource0 := _namespace0.Group("/:resource", _resource0Mw()...)
+								_resource0 := _namespace1.Group("/:resource", _resource0Mw()...)
 								{
 									_protocol_name_port := _resource0.Group("/:protocol_name_port", _protocol_name_portMw()...)
 									{
@@ -120,6 +146,32 @@ func Register(r *server.Hertz) {
 										_proxy.POST("/*path", append(_kubuddyproxycontrollerpostMw(), k8s.KubuddyProxyControllerPost)...)
 										_proxy.PUT("/*path", append(_kubuddyproxycontrollerputMw(), k8s.KubuddyProxyControllerPut)...)
 									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	{
+		_k8s_upload := root.Group("/k8s-upload", _k8s_uploadMw()...)
+		{
+			_clusterid2 := _k8s_upload.Group("/:clusterId", _clusterid2Mw()...)
+			{
+				_api3 := _clusterid2.Group("/api", _api3Mw()...)
+				{
+					_v12 := _api3.Group("/v1", _v12Mw()...)
+					{
+						_namespaces2 := _v12.Group("/namespaces", _namespaces2Mw()...)
+						{
+							_namespace2 := _namespaces2.Group("/:namespace", _namespace2Mw()...)
+							{
+								_pods1 := _namespace2.Group("/pods", _pods1Mw()...)
+								{
+									_pod0 := _pods1.Group("/:pod", _pod0Mw()...)
+									_pod0.HEAD("/files", append(_k8sfileuploadcontrollerprobeMw(), k8s.K8sFileUploadControllerProbe)...)
+									_pod0.POST("/files", append(_k8sfileuploadcontrolleruploadMw(), k8s.K8sFileUploadControllerUpload)...)
 								}
 							}
 						}

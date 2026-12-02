@@ -1,0 +1,58 @@
+-- kb_cluster_sync_data 冗余索引清理（PostgreSQL / openGauss 侧）—— **本脚本刻意不含任何 SQL**
+--
+-- Phase 1b（docs/sync/optimization-plan.md §2b）在 MySQL / MariaDB 上删掉了 4 条冗余二级索引，
+-- 但 PG / openGauss 侧**不能照搬结论**：索引定义与 MySQL 不同，必须逐条 EXPLAIN 后才能定。
+-- 本文件存在的意义：
+--   1) 保留双轨脚本位（ddl/AGENTS.md 要求涉及表结构变更时 mysql/postgre 各放一份），
+--      避免后来者误以为「PG 侧漏了」；
+--   2) 把「已核对过的 PG 侧定义差异」与「待验证清单」写成可交接的事实。
+--
+-- ── PG / openGauss 侧四条候选索引的实际定义与差异 ────────────────────────────
+--
+-- 1) idx_kb_cluster_sync_data_events_2_live
+--    PG：`CREATE INDEX IF NOT EXISTS … ON kb_cluster_sync_data (k8s_api_group,
+--         k8s_resource_name, cluster_id_and_k8s_namespace, k8s_owner_uid_1)`
+--        —— 见 upgrade/v4.3.2.0/kb_cluster_sync_data_events_2_live.sql。
+--    **判定：DROP ❌ 禁止**。PG 的索引名是 schema 内全局唯一，v4.1.0.2 那条同名的
+--    `idx_kb_cluster_sync_data_events_2` 只会建到 kb_cluster_sync_data_deleted 上，
+--    活表这边**只有 _live 这一条** —— 删掉等于让「命名空间范围列表 / 全局搜索」
+--    退化成全表扫描。DdlServiceSyncDataIndexIT 在 PG 侧专门断言了它必须存在。
+--    （MySQL 侧相反：两条同名列都存在，_live 纯属冗余 —— 已在 mysql 侧脚本删除。）
+--
+-- 2) kb_cluster_sync_data_k8s_xxx_IDX
+--    PG：`(cluster_id, k8s_uid, k8s_api_version, k8s_kind)` —— **四列、首列 cluster_id**
+--        （install/1-create-tables.sql:185），与 MySQL 的三列版
+--        `(k8s_uid, k8s_api_version, k8s_kind)` 完全不同。
+--    风险：首列 cluster_id 意味着它可能服务「只按 cluster_id 等值」的形态。
+--    不过同类索引 kb_cluster_sync_data_cluster_id_IDX 已在 v4.3.2.0 经 10 种形态 EXPLAIN
+--    核对后删除（结论：规划器选 list_order / Seq Scan，从不选单列 cluster_id 索引），
+--    所以它大概率同样不被选中 —— **但仍需实测**（含 pg_stat_user_indexes.idx_scan）。
+--
+-- 3) idx_kb_cluster_sync_data_pod_count
+--    PG：`(cluster_id, k8s_api_group, k8s_resource_name, column_1)`（upgrade/v4.3.1.0）。
+--    与 MySQL 同构。理论上被 `idx_kb_cluster_sync_data_request`
+--    (…, column_1, request_cpu_milli, request_memory_byte) 覆盖为严格前缀，
+--    但 PG 的代价模型对「窄索引 vs 宽索引」的选择与 InnoDB 不同，需 EXPLAIN 确认
+--    podCountOnNodes / requestOnNodes / countByEw 三类聚合仍走 request。
+--
+-- 4) idx_kb_cluster_sync_data_task_id
+--    PG：`(cluster_sync_task_id)`（upgrade/v4.1.0.1）。与 MySQL 同构，
+--    理论上被 `idx_kb_cluster_sync_data_task_batch (cluster_sync_task_id, full_sync_batch_id)`
+--    覆盖为前缀，同样需 EXPLAIN 确认覆盖率护栏 COUNT 与按任务行过滤不退化为 Seq Scan。
+--
+-- ── 落地 PG 侧前必须做的事 ────────────────────────────────────────────────
+--   a) 起一个 PG 16 / openGauss 5.x 实例（Testcontainers 即可），把
+--      docs/sync/optimization-plan.md §2b.7 的 13 条查询形态逐条 EXPLAIN（含 ANALYZE）；
+--   b) 用 IGNORE INDEX 的等价手段验证顶替关系：PG 没有 IGNORE INDEX，改用
+--      `SET enable_indexscan = on; SET enable_seqscan = off;` 配合对候选索引的重命名/
+--      临时索引做交叉验证，或在影子库上 DROP 后对比执行计划；
+--   c) 采集 pg_stat_user_indexes.idx_scan（stats_reset 起）作为「是否真被使用」的硬证据；
+--   d) 通过后把 DROP 语句写进本文件（PG 支持 `DROP INDEX IF EXISTS`，天然幂等，
+--      参考 upgrade/v4.3.2.0/kb_cluster_sync_data_drop_cluster_id_idx.sql 的写法）；
+--   e) 同步检查 install/1-create-tables.sql 的 PG 侧是否需要一并去掉对应 CREATE INDEX
+--      （注意 PG install 只建了 k8s_xxx_IDX / cluster_id_IDX / k8s_name_IDX 三条）。
+--
+-- ── 当前状态 ──────────────────────────────────────────────────────────────
+-- PG / openGauss 侧索引治理：**未执行**。本次变更（v4.3.5.0）对 PG 侧 schema 无任何影响。
+-- 留空是刻意设计，而不是遗漏 —— 空脚本对 DdlService 无害（切分后无语句，直接跳过，
+-- 但仍会记账到 kb_ddl_history，避免以后补语句时被误判为「已应用」而跳过）。

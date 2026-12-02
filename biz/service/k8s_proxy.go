@@ -118,7 +118,7 @@ func (s *Services) k8sProxy(ctx context.Context, c *app.RequestContext, req any,
 		// 匿名可直接进 Controller ⇒ 走集群查找（404），不走 RBAC。
 		// 其余形态已在契约闸被 401 拦下，不会到这里。
 	} else {
-		authority, err := authz.LoadAuthority(s.DB, u.ID)
+		authority, err := auth.GetAuthority(s.DB, u.Source, u.ID)
 		if err != nil {
 			response.Fail(c, http.StatusInternalServerError, "计算权限失败")
 			return
@@ -332,6 +332,16 @@ func (s *Services) k8sProxy(ctx context.Context, c *app.RequestContext, req any,
 	// 原版 setClusterNameHeader(clusterIdFinal)：响应头带集群名
 	// （/k8s-proxy 路径已有同名头，见 k8s_proxy_controller.go）。
 	c.Response.Header.Set("Kb-Cluster-Name", proxyClusterName(s, clusterID))
+	// 审计旁路捕获：原版对 cluster/namespace 作用域**只在写方法**包
+	// ContentCachingResponseWrapper（AuditFilter.java:150-160），GET 直接用原始
+	// response ⇒ 写方法才有 status.response 与从响应提取的 metadata.uid/name。
+	// ⚠️ 复刻端此前所有 /k8s-api 响应都不写 AuditRespBodyKey（Emit 才写）⇒
+	// 写操作的审计行缺 status.response，spec.uid 恒空（详情对话框「响应」为空、
+	// 修订历史「metadata.uid」列恒为 --）。GET 不设：list 响应可能是几十 MB，
+	// 且上游 GET 本来就不采集。
+	if method != http.MethodGet {
+		c.Set(response.AuditRespBodyKey, data)
+	}
 	c.Data(resp.StatusCode, resp.Header.Get("Content-Type"), data)
 }
 

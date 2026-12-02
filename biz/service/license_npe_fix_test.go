@@ -2,13 +2,16 @@ package service
 
 // ISSUE-058②：importLicense 空 content 的 500 文案参数名对齐原版。
 //
-// 原版取证（2026-11-23 对 kb-orig 活体实测，POST /api/license.kuboard.cn/v4/license
+// 原版取证（v4.3.7.1 活体实测，POST /api/license.kuboard.cn/v4/license
 // body={"spec":{}}）：
-//   500 {"message":"Cannot invoke \"String.getBytes(java.nio.charset.Charset)\" because \"<parameter1>\" is null",...}
+//   500 {"message":"Cannot invoke \"String.getBytes(java.nio.charset.Charset)\" because \"src\" is null",...}
 // 链路：LicenseService.importLicense → checkSignature(String content, String signData)
-// （LicenseService.java:96-102）→ java.util.Base64.Decoder.decode(String)
-// → src.getBytes(UTF_8) ⇒ NPE；JVM 取不到该参数名 ⇒ 占位 "<parameter1>"。
-// 复刻此前写成 "src"（仿真细节偏差）。
+// （LicenseService.java:107-122）→ java.util.Base64.Decoder.decode(String src)
+// → src.getBytes(UTF_8) ⇒ NPE；helpful-NPE 的参数名取自 **JDK 内部局部变量名 src**
+// ⇒ 文案逐字稳定（不是编译产物伪影）。
+//
+// ⚠ 订正：本条早前（2026-11-23 对 v4.3.3.0 原版）记为 "<parameter1>"，并被当成
+// 「JVM 合成参数名伪影」；本轮按上游 v4.3.7.1 的真实调用链与活体实测订正为 "src"。
 //
 // 只钉这条脏数据分支：正常签名校验路径不经过本分支、不受影响。
 
@@ -22,7 +25,7 @@ import (
 )
 
 func TestImportLicenseNullContentNPEText(t *testing.T) {
-	const want = `Cannot invoke "String.getBytes(java.nio.charset.Charset)" because "<parameter1>" is null`
+	const want = `Cannot invoke "String.getBytes(java.nio.charset.Charset)" because "src" is null`
 	s := &Services{}
 	c := newFixCtx(http.MethodPost, "/api/license.kuboard.cn/v4/license")
 	fixJSONBody(c, `{"spec":{}}`)

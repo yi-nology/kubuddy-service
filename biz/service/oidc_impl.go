@@ -530,20 +530,36 @@ func oidcReadEpochSecondsClaim(raw map[string]any, name string) *time.Time {
 }
 
 // oidcEnsureUser 对齐 OidcUserProvisioningService.ensureUser：
-// 按 (username, source=oidc) 查 kb_u_user；存在则刷新 profile；不存在则建行（随机密码占位）。
+//
+//  1. trustEmail 且 email 非空 ⇒ 按 email 查**全部**同 email 行，挑合并目标
+//     （oidcPickEmailMergeTarget：oidc 占位行 ⇒ 同名 oidc 行 ⇒ 任意 oidc 行 ⇒ 任意非保护账号）；
+//  2. 否则按 (username, source=oidc) 查；命中 ⇒ 回填 profile；
+//  3. 都没命中 ⇒ 建新行。
+//
+// ⚠️ 第 1 步是「admin 预绑定占位行」能生效的前提：预建占位行 username 为空，
+// 用户首次 OIDC 登录时按 email 合并到该行 ⇒ uid 不变 ⇒ 已绑定的用户组关系无缝生效。
+// 缺这一步 ⇒ 每次首次登录都新建一行，用户组绑定全部落空（预绑定形同虚设）。
 func (s *Services) oidcEnsureUser(claims *oidcClaims) (*db.TableUser, error) {
 	username := claims.Username
+	email := oidcNormalizeClaimEmail(claims.Email)
+	cfg := s.oidcLoginConfig()
+	if cfg != nil && cfg.OidcTrustEmail && email != "" {
+		var matches []db.TableUser
+		if err := s.DB.Where("email = ?", email).Find(&matches).Error; err == nil {
+			if target := oidcPickEmailMergeTarget(matches, username); target != nil {
+				if err := s.oidcBackfillUser(target, claims, email); err != nil {
+					return nil, err
+				}
+				return target, nil
+			}
+		}
+	}
 	var row db.TableUser
 	err := s.DB.Where("username = ? AND source = ?", username, "oidc").First(&row).Error
 	if err == nil {
-		upd := map[string]any{
-			"full_name":   claims.FullName,
-			"email":       claims.Email,
-			"update_time": time.Now(),
+		if err := s.oidcBackfillUser(&row, claims, email); err != nil {
+			return nil, err
 		}
-		_ = s.DB.Model(&db.TableUser{}).Where("id = ?", row.ID).Updates(upd).Error
-		row.FullName = &claims.FullName
-		row.Email = &claims.Email
 		return &row, nil
 	}
 	now := time.Now()
@@ -552,7 +568,7 @@ func (s *Services) oidcEnsureUser(claims *oidcClaims) (*db.TableUser, error) {
 		Username:   &username,
 		Source:     "oidc",
 		FullName:   &claims.FullName,
-		Email:      &claims.Email,
+		Email:      &email,
 		Status:     "enabled",
 		CreateTime: now,
 		UpdateTime: now,
@@ -561,6 +577,104 @@ func (s *Services) oidcEnsureUser(claims *oidcClaims) (*db.TableUser, error) {
 		return nil, fmt.Errorf("OIDC 用户落库失败: %w", err)
 	}
 	return &row, nil
+}
+
+// oidcNormalizeClaimEmail 对齐 OidcUserProvisioningService.normalizeEmail：
+// trim + 小写（Java 用 Locale.ROOT）；空 ⇒ ""（等价上游的 null）。
+func oidcNormalizeClaimEmail(email string) string {
+	return strings.ToLower(strings.TrimSpace(email))
+}
+
+// oidcPickEmailMergeTarget 对齐 OidcUserProvisioningService.pickEmailMergeTarget。
+//
+// 四轮扫描（顺序即优先级，不能合并成一轮 —— 合并后「先遇到的同名行」会盖掉
+// 后面的空 username 占位行，与上游不符）：
+//
+//  1. source=oidc 且 username 为空   ⇒ admin 预建的占位行（首选）
+//  2. source=oidc 且 username == preferred_username
+//  3. 任意 source=oidc 行
+//  4. 任意非受保护账号行
+//
+// 全是受保护系统账号 ⇒ nil（不合并）。
+func oidcPickEmailMergeTarget(matches []db.TableUser, preferredUsername string) *db.TableUser {
+	for i := range matches {
+		u := &matches[i]
+		if !oidcIsProtectedAccount(u) && u.Source == "oidc" && (u.Username == nil || *u.Username == "") {
+			return u
+		}
+	}
+	if preferredUsername != "" {
+		for i := range matches {
+			u := &matches[i]
+			if !oidcIsProtectedAccount(u) && u.Source == "oidc" &&
+				u.Username != nil && *u.Username == preferredUsername {
+				return u
+			}
+		}
+	}
+	for i := range matches {
+		u := &matches[i]
+		if !oidcIsProtectedAccount(u) && u.Source == "oidc" {
+			return u
+		}
+	}
+	for i := range matches {
+		u := &matches[i]
+		if !oidcIsProtectedAccount(u) {
+			return u
+		}
+	}
+	return nil
+}
+
+// oidcIsProtectedAccount 对齐 OidcUserProvisioningService.isProtectedAccount：
+// id 以 "000000" 开头，或 username == "admin" ⇒ 系统保护账号（不参与 email 合并）。
+func oidcIsProtectedAccount(u *db.TableUser) bool {
+	if u == nil {
+		return false
+	}
+	if u.ID != "" && strings.HasPrefix(u.ID, "000000") {
+		return true
+	}
+	return u.Username != nil && *u.Username == "admin"
+}
+
+// oidcBackfillUser 对齐 OidcUserProvisioningService.backfill：
+//
+//   - full_name / email 有变化就写；
+//   - username 为空 ⇒ 用 preferred_username 补上（claim 为空 ⇒ 400
+//     "OIDC preferred_username claim is empty"，上游 KuboardException(BAD_REQUEST)）。
+func (s *Services) oidcBackfillUser(row *db.TableUser, claims *oidcClaims, email string) error {
+	upd := map[string]any{}
+	if claims.FullName != "" && (row.FullName == nil || *row.FullName != claims.FullName) {
+		upd["full_name"] = claims.FullName
+	}
+	if email != "" && (row.Email == nil || *row.Email != email) {
+		upd["email"] = email
+	}
+	if row.Username == nil || *row.Username == "" {
+		if claims.Username == "" {
+			return errors.New("OIDC preferred_username claim is empty")
+		}
+		upd["username"] = claims.Username
+	}
+	if len(upd) == 0 {
+		return nil
+	}
+	upd["update_time"] = time.Now()
+	if err := s.DB.Model(&db.TableUser{}).Where("id = ?", row.ID).Updates(upd).Error; err != nil {
+		return fmt.Errorf("OIDC 用户资料回填失败: %w", err)
+	}
+	if v, ok := upd["full_name"]; ok {
+		row.FullName = strPtr(fmt.Sprintf("%v", v))
+	}
+	if v, ok := upd["email"]; ok {
+		row.Email = strPtr(fmt.Sprintf("%v", v))
+	}
+	if v, ok := upd["username"]; ok {
+		row.Username = strPtr(fmt.Sprintf("%v", v))
+	}
+	return nil
 }
 
 // oidcBuildRedirectURI 对齐 buildRedirectUri：scheme://host/api/anonymous.kuboard.cn/v4/oidc/callback。
@@ -987,7 +1101,14 @@ func (s *Services) oidcCompleteLogin(c *app.RequestContext, code, state string, 
 	// mfaVerified 用**门禁判定结果**，不是配置开关 oidcTrustIdpMfa：
 	// 原版 createJwtForUser(user, "oidc", timeout, mfaResult.mfaVerified())。
 	// 旧实现直接把开关当结论传下去 ⇒ 开关为 true 时任何 IdP 登录都被标成「已做 MFA」。
-	token, err := s.issueToken(user.ID, *user.Username, "oidc", tokenID, mfa.MfaVerified, policy)
+	// ⚠️ user.Username 可能是 nil（上游占位行 username 为空，靠 backfill 补齐；
+	// 若 IdP 没给 preferred_username，backfill 会先返回错误 ⇒ 走不到这里）。
+	// 仍旧做空值保护：解引用 nil 会 panic 整个进程。
+	tokenUsername := ""
+	if user.Username != nil {
+		tokenUsername = *user.Username
+	}
+	token, err := s.issueToken(user.ID, tokenUsername, "oidc", tokenID, mfa.MfaVerified, policy)
 	if err != nil {
 		if wantRedirect {
 			s.oidcRedirectLoginError(c, "oidc_internal_error")
@@ -999,7 +1120,7 @@ func (s *Services) oidcCompleteLogin(c *app.RequestContext, code, state string, 
 	// 原版 OidcLoginController#persistSession（callback:161 / finish:206 两处调用）：
 	// 签发成功后落一行 OIDC 会话（jti=tokenId），供 silent-refresh 查行、logout 取
 	// id_token hint。失败只告警不阻断登录（原版 try/catch 同语义）。
-	s.oidcPersistSession(tokenID, user.ID, tokens)
+	s.oidcPersistSession(tokenID, user.ID, claims.Subject, tokens)
 	return entry.FrontendOrigin, token, nil
 }
 

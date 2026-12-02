@@ -33,3 +33,25 @@ func ProxyProbeControllerProbeReachability(ctx context.Context, c *app.RequestCo
 	}
 	service.Invoke(ctx, c, "ProxyProbeController.probeReachability", &req)
 }
+
+// ProxyProbeControllerProbeRequestSize .
+// @router /k8s-ws/request-size [GET]
+func ProxyProbeControllerProbeRequestSize(ctx context.Context, c *app.RequestContext) {
+	var err error
+	var req diagnostics.ProxyProbeControllerProbeRequestSizeReq
+	err = service.BindLoose(c, &req)
+	if err != nil {
+		// query 参数类型转换失败 ⇒ 原版 MethodArgumentTypeMismatchException
+		// ⇒ 400 ProblemDetail detail=Failed to convert 'x' with value: 'y'
+		//（ISSUE-082 实测）
+		if qe, ok := problem.AsQueryConvertError(err); ok {
+			problem.BadRequest(c, qe.Detail)
+			return
+		}
+		// body 形态/类型不可绑定 ⇒ 原版 HttpMessageNotReadableException ⇒
+		// 400 ProblemDetail detail=Failed to read request（ISSUE-053 实测）
+		problem.BadRequest(c, "Failed to read request")
+		return
+	}
+	service.Invoke(ctx, c, "ProxyProbeController.probeRequestSize", &req)
+}

@@ -101,11 +101,12 @@ func (p *MenuTreeNode) String() string {
 // cn.kuboard.systemconfig.config.ConfigBranding
 type ConfigBranding struct {
 	Title         string         `thrift:"title,1" form:"title" json:"title" query:"title"`
-	ProductName   string         `thrift:"productName,2" form:"productName" json:"productName" query:"productName"`
-	Foot          string         `thrift:"foot,3" form:"foot" json:"foot" query:"foot"`
-	Favicon       string         `thrift:"favicon,4" form:"favicon" json:"favicon" query:"favicon"`
-	GaEnabled     bool           `thrift:"gaEnabled,5" form:"gaEnabled" json:"gaEnabled" query:"gaEnabled"`
-	TerminalTheme *TerminalTheme `thrift:"terminalTheme,6" form:"terminalTheme" json:"terminalTheme" query:"terminalTheme"`
+	PaletteId     string         `thrift:"paletteId,2" form:"paletteId" json:"paletteId" query:"paletteId"`
+	ProductName   string         `thrift:"productName,3" form:"productName" json:"productName" query:"productName"`
+	Foot          string         `thrift:"foot,4" form:"foot" json:"foot" query:"foot"`
+	Favicon       string         `thrift:"favicon,5" form:"favicon" json:"favicon" query:"favicon"`
+	GaEnabled     bool           `thrift:"gaEnabled,6" form:"gaEnabled" json:"gaEnabled" query:"gaEnabled"`
+	TerminalTheme *TerminalTheme `thrift:"terminalTheme,7" form:"terminalTheme" json:"terminalTheme" query:"terminalTheme"`
 }
 
 func NewConfigBranding() *ConfigBranding {
@@ -117,6 +118,10 @@ func (p *ConfigBranding) InitDefault() {
 
 func (p *ConfigBranding) GetTitle() (v string) {
 	return p.Title
+}
+
+func (p *ConfigBranding) GetPaletteId() (v string) {
+	return p.PaletteId
 }
 
 func (p *ConfigBranding) GetProductName() (v string) {

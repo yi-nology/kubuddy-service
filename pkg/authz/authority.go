@@ -65,7 +65,7 @@ func LoadAuthority(d *gorm.DB, userID string) (*Authority, error) {
 	var rows []groupRoleRuleRow
 	if err := d.Table("kb_u_group_role").
 		Select("kb_u_group_role.scope_cluster, kb_u_group_role.scope_namespace, "+
-			"kb_u_role.scope_type AS role_scope_type, kb_u_role.rules AS role_rules").
+			"kb_u_role.scope_type AS role_scope_type, kb_u_role.role_rules AS role_rules").
 		Joins("JOIN kb_u_user_group ON kb_u_user_group.kb_group_id = kb_u_group_role.kb_group_id AND kb_u_user_group.deleted = 0").
 		Joins("JOIN kb_u_group AS g ON g.id = kb_u_user_group.kb_group_id AND g.deleted = 0 AND g.status = 'enabled'").
 		Joins("JOIN kb_u_role ON kb_u_role.id = kb_u_group_role.kb_role_id AND kb_u_role.deleted = 0").
@@ -144,7 +144,7 @@ func normalizeRuleVerb(v string) string {
 	return v
 }
 
-// ParseRules 解析 kb_u_role.rules（JSON 文本）——roles 规则 JSON 的唯一
+// ParseRules 解析 kb_u_role.role_rules（JSON 文本）——roles 规则 JSON 的唯一
 // 解析单源（biz/service 的菜单视图也经本函数收编，消除双写点）。
 func ParseRules(raw string) []Rule {
 	raw = strings.TrimSpace(raw)
@@ -175,9 +175,17 @@ func (a *Authority) Evaluate(r *ApiResource) bool {
 	if !r.Acceptable {
 		return true
 	}
-	if r.Resource == "" {
-		return false
-	}
+	// ⚠ 原版 propNotFound 只判 **null**（KuboardUserAuthority.evaluate 的
+	//  `propNotFound(resourceRuntime, "resource", resourceRuntime.getResource())`
+	//  —— 空串**不算缺**）⇒ resource="" 仍继续走三键匹配。
+	// 复刻端此前把空串当缺 ⇒ 少一次放行：
+	// GET /api/k8s.kuboard.cn/v4/list-nodes?clusterId=&resource= 原版 502（鉴权过、
+	// 建客户端失败）/ 复刻 403（鉴权没过）。
+	//
+	// 「resource 为 null ⇒ 已认证即放行」这条在上游位于 **checkAuthority**
+	// （KuboardAuthorizationManagerUrl.java:63-64，判 null 后直接 grant），
+	// 本仓对应 pkg/middleware/apiauthz.go 的 `res.Resource == ""` 分支
+	// ⇒ 真正的 null 语义在那一层，本函数不必再兜。
 	switch r.ScopeType {
 	case ScopeKubuddy:
 		keys := []string{r.Key(), groupOf(r) + "->*", "*->*"}
@@ -193,9 +201,17 @@ func (a *Authority) Evaluate(r *ApiResource) bool {
 		return false
 
 	case ScopeCluster:
-		if r.Cluster == "" {
-			return false
-		}
+		// ⚠ 原版 propNotFound 只判 **null**
+		// （KuboardUserAuthority.evaluate 的
+		//  `propNotFound(resourceRuntime, "cluster", resourceRuntime.getCluster())`
+		//  —— 空串**不算缺**）⇒ cluster="" 仍继续走三键匹配，最终落到 "*" 兜底。
+		//
+		// 复刻端此前把空串当缺 ⇒ 少一次放行 ⇒ 与原版差一个状态码：
+		// GET /api/k8s.kuboard.cn/v4/list-nodes?clusterId= 原版 502（鉴权过、
+		// 建客户端失败）/ 复刻 403（鉴权没过）。
+		//
+		// 本仓所有 ApiResource 构造点都传**真实值**（URL 段 / 查询参数），
+		// 空串即「有值但为空」⇒ 这里不再提前拒绝。
 		keys := []string{r.Key(), groupOf(r) + "->*", "*->*"}
 		for _, k := range keys {
 			m, ok := a.Cluster[k]

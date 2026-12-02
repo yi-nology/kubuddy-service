@@ -74,7 +74,7 @@ CREATE TABLE IF NOT EXISTS kb_u_role (
   name varchar(120) NOT NULL,
   description varchar(500) NOT NULL,
   scope_type varchar(20) NOT NULL,
-  rules TEXT NOT NULL,
+  role_rules TEXT NOT NULL,
   create_time TIMESTAMP DEFAULT current_timestamp NOT NULL,
   update_time TIMESTAMP DEFAULT current_timestamp NOT NULL,
   resource_version BIGINT DEFAULT 0,

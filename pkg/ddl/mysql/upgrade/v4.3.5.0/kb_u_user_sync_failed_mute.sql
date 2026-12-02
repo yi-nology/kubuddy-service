@@ -1,0 +1,16 @@
+-- kb_u_user 新增 sync_failed_todo_muted_until 列（同步失败待办 · 用户级静音，批次 W4 / P41）。
+--
+-- 为什么需要：同步失败是「这一轮失败了」的事实，可能下一轮就自愈，也可能需要人工介入。
+-- 诊断页 finding 已经给出结论与原因，但用户不进诊断页就不知道该处置；消息中心待办负责提醒。
+-- 提醒必须可静音 —— 否则「平台每 5 分钟重试一次」会让同一条待办在每次登录时出现。
+--
+-- 为什么不复用 sync_degraded_todo_muted_until：两者处置节奏不同。
+--   degraded = 「本环境不可能完成」（要改配置 / 改架构，短期不会变）；
+--   failed   = 「这次失败了」（可能明天就好，也可能需要人工）。
+-- 共用一列会让「知道了」互相影响（静音了受限同步，顺带把失败提醒也静音）。
+--
+-- 兼容性：可空、无默认值 → 存量行不受影响（NULL = 从未静音）。
+-- 幂等：install 建表语句已包含该列（全新库），重复加列由 DdlService 的
+-- 「Duplicate column name」容错跳过；openGauss 5.0.1 不支持 ADD COLUMN IF NOT EXISTS，
+-- 由 kb_ddl_history 台账防重复执行。
+ALTER TABLE kb_u_user ADD COLUMN sync_failed_todo_muted_until TIMESTAMP(3) NULL DEFAULT NULL;

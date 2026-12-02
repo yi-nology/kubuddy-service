@@ -146,7 +146,7 @@ func _kubeapicontrollerputMw() []app.HandlerFunc {
 	return nil
 }
 
-func _k8s_proxyMw() []app.HandlerFunc {
+func _k8s_downloadMw() []app.HandlerFunc {
 	// your code...
 	return nil
 }
@@ -176,6 +176,56 @@ func _namespaceMw() []app.HandlerFunc {
 	return nil
 }
 
+func _pods0Mw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _podMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _k8sfiledownloadcontrollerdownloadMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _k8sfiledownloadcontrollerprobeMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _k8s_proxyMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _clusterid1Mw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _api1Mw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _v10Mw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _namespaces0Mw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _namespace0Mw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
 func _resourceMw() []app.HandlerFunc {
 	// your code...
 	return nil
@@ -201,22 +251,22 @@ func _clusteridornameMw() []app.HandlerFunc {
 	return nil
 }
 
-func _api1Mw() []app.HandlerFunc {
+func _api2Mw() []app.HandlerFunc {
 	// your code...
 	return nil
 }
 
-func _v10Mw() []app.HandlerFunc {
+func _v11Mw() []app.HandlerFunc {
 	// your code...
 	return nil
 }
 
-func _namespaces0Mw() []app.HandlerFunc {
+func _namespaces1Mw() []app.HandlerFunc {
 	// your code...
 	return nil
 }
 
-func _namespace0Mw() []app.HandlerFunc {
+func _namespace1Mw() []app.HandlerFunc {
 	// your code...
 	return nil
 }
@@ -257,6 +307,56 @@ func _kubuddyproxycontrollerpostMw() []app.HandlerFunc {
 }
 
 func _kubuddyproxycontrollerputMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _k8s_uploadMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _clusterid2Mw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _api3Mw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _v12Mw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _namespaces2Mw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _namespace2Mw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _pods1Mw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _pod0Mw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _k8sfileuploadcontrollerprobeMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _k8sfileuploadcontrolleruploadMw() []app.HandlerFunc {
 	// your code...
 	return nil
 }

@@ -125,6 +125,31 @@
 | ISSUE-097 | P2 | 前端 | **`/config/health`、`/config/systemconfigs`、`/config/backup` 三页语义不同**：原版＝「问题检测 + 集群同步状态表（K8s 版本/apiserver/导入状态/同步方式/最近全量同步/轮询间隔/缓存健康…）+ 检测连通性/开始探测/重启全量同步」/「分栏设置（JWT Token/集群缓存/日志参数/用户登录/审计策略/界面/节点 Shell/MCP Server/配置备份/菜单项）+ 重新生成」/「导出配置快照（包含内容/导出格式 JSON·YAML/敏感信息/上次导出）」；复刻＝「平台信息+诊断结论」/「配置对象列表」/「备份提醒」 | 📌 备料完成（2026-11-30 第十五轮：**原版三页的 DOM 结构与全部中文字面已从原版构建产物取全**——备份页 95 条 i18n（`index-sNxpP6jV.js`）、授权树/角色页（`RolePageAuthorities-rPwzAGI-.js`）、健康页 4 个子组件 chunk；**实现待做**；另记：复刻后端**没有** `config.kuboard.cn/v4/backup` 与 `login-backup-reminder/status` 端点 ⇒ 备份页要真落地需先补后端） |
 | ISSUE-099 | P2 | 后端 | **授权目录按 scopeType 过滤**：复刻 `authority-option/catalog?type=kuboard` 只返回 kuboard 作用域的 4 个分组（集群管理 / 应用管理 / …），而原版业务视图树展示**全量资源**（节点 / 服务 / 部署 / 存储卷 / …）并把「其他类型角色的授权项仅作展示，请在对应类型角色中配置。」置为只读 ⇒ kuboard 角色页在复刻里看不到 cluster/namespace 资源，**授权面比原版窄** | 🚧 进行中（2026-11-30 第十五轮：**前端已规避**——三种作用域各拉一份目录并按 key 合并成全量树，他作用域叶子只读；**后端口径未改**（待与 ISSUE-097 一起排期）） |
 | ISSUE-098 | P3 | 前端 | **菜单分组节点可点击性分歧**：原版 `/auth`、`/config`、`/cluster-management`、`/app-management` 等**分组节点无 component ⇒ 点进去是 404 页**；复刻把它们**渲染成了真实页面**（用户列表/系统设置/集群列表/Helm Release） | 记档（2026-11-30：有意分歧，**不改**——原版行为是缺陷、复刻是改进；记档防后续对拍误判为 bug） |
+| ISSUE-100 | P1 | 前端 | **模板用了 `<el-radio-button>`，但 Element Plus 按需注册表里没有 `ElRadioButton`**：第十四轮 auth 角色页新增「业务视图 / API 视图（高级）」切换用了 `el-radio-button` ⇒ 组件注册门（`tools/kb_ep_registry_check.mjs`）判红 ⇒ `deploy_fe.sh` 中断 ⇒ **前端产物没更新到 `public/`**（部署面继续跑旧资产）；若只看「构建成功」会误判已部署 | ✅ 已收口（2026-11-30 第十六轮：`adapter/element-plus.ts` 按既有约定补 import / 组件导出 / `EP_COMPONENTS` 三处登记；注册门 36 个模板组件 / 41 个注册项通过；随后 `deploy_fe.sh` DEPLOY_OK，`public/index.html` 与最新构建 sha 一致） |
+| ISSUE-101 | P2 | 后端 | **DDL 咨询锁的键只按 sqlMode 取、不含目标库维度**：`pkg/ddl/ddl.go` 注释写「锁键取『目标库』维度」，实现是 `LockKey: "kuboard-ddl-" + sqlMode` ⇒ 同一个 MySQL 服务端上、**不同库**的两个实例会互相阻塞（实测：本机复刻实例持锁期间，集群内新 Pod 的建表在 `information_schema.processlist` 里显示 `User lock` 等待 4 分钟以上）；且进程被杀后 TCP 处于假死态时 `GET_LOCK` 随会话存活 ⇒ 锁不自动释放，需在服务端 `KILL` 会话才能放 | 🚧 进行中（2026-11-30 第十六轮：记档；改法＝锁键加库名维度（`kuboard-ddl-<sqlMode>-<db>`）＋补「进程退出/连接断开必释放」用例；**本轮未改**） |
+| ISSUE-102 | P3 | 行为 | **「系统管理→资源定义」菜单树里，复刻自动登记了集群里发现的 11 个 CRD 组**（复刻 `CustomResources` 子项 **12** 个＝内建 `apiextensions.k8s.io-customresourcedefinitions` ＋ 11 个 `cr-*` 组；原版只列内建那 **1** 个）⇒ 根因（两库实测非推测）：复刻把 CRD 对象同步进 `kb_cluster_sync_data`（`k8s_api_group='apiextensions.k8s.io'` **66** 行），原版**一行 CRD 对象都没落**（**0** 行，CRD 实例进空 `api_group` 桶）⇒ 复刻是**超集**，用户菜单两侧完全一致 | 🚧 进行中（2026-11-30 第十六轮：记档待裁决，**本轮未改**——超集不破坏功能且对用户更友好；⚠ 原版侧该接口子项数实测在 12↔1 间漂 ⇒ 对拍须隔离复测后再定性） |
+| ISSUE-103 | P1 | 后端 | **MCP 工具分类集合相对上游 v4.3.7.1 漂移**：上游 `WriteToolRegistry` 10 个（新增 `exec_pod_change`）、`PlanToolRegistry` 10 个（新增 5 个 plan 工具），复刻 `pkg/mcp/plantools.go` 仍只有**旧 5 个** ⇒ 审批门关闭时 5 个新 plan 工具**该藏没藏**（tools/list 多暴露 5 个）；`planStepAllowedTools` 只 9 个 ⇒ `exec_pod_change` **进不了 plan 审批流** | ✅ 已收口（2026-12-02 第十七轮：字节码级核实上游两个注册表（javap 常量池）⇒ 补齐 Go 侧两处集合；三条 tools/list 计数断言按上游新口径 24→31 / 5→10 / 28→31 更新并注明上游行号） |
+| ISSUE-104 | P1 | 判据 | **`extract_api.py` 的 `wire_name` 同时当「线上名」和「thrift 字段名」** ⇒ header 名 `X-User-Role` 被写进 thrift 字段名 ⇒ hz 解析报 `parse error near Letter … "X"` ⇒ **生成链整条断在 hz 阶段**（185 路由出不来） | ✅ 已收口（2026-12-02 第十七轮：字段名用 Java 变量名（合法标识符）、线上名单独走 `wire` 字段作 `api.header`/`api.query` 字面量 ⇒ 4 处线上名（`X-User-Role` / `logout_token` / `origin` / `Content-Type`）逐字对齐上游且生成链可复现（两次产物逐字节一致）） |
+| ISSUE-105 | P3 | 行为 | **上游 `Set.of(...)` 的迭代顺序跨 JVM 随机**：`WriteToolRegistry`/`PlanToolRegistry` 用 `Set.of` ⇒ `Set.toString()` 顺序由 JVM SALT 决定 ⇒ 同 jar 连跑 8 次得到 8 种顺序 ⇒ 复刻无法逐字照抄「allowed: [...]」清单的顺序 | ✅ 已收口（2026-12-02 第十七轮：实测确认（javap + 8 次连跑）；复刻侧固定一份确定性顺序并在注释注明上游非确定性 ⇒ 集合成员逐项对齐上游，顺序不保证逐字） |
+| ISSUE-106 | P2 | 后端 | **`pkg/db/entity.go` 缺上游 v4.3.5.0/4.3.7.1 新增的 8 列 + 2 张表**：DDL 脚本已同步登记，但 Go 侧无映射 ⇒ GORM 读不到 `client_task_id`/`task_title`（task-summary 分组恒退化为「全部未分组」）、`incremental_sync_owner`/`incremental_resume_attempts`、以及 `kb_mcp_plan_event`/`kb_mcp_event_cursor` 两张新表 | ✅ 已收口（2026-12-02 第十七轮：按上游 DDL 逐列补 entity（kb_mcp_change_plan ＋2 列、kb_cluster_sync_task ＋6 列）＋ 新增 TableMCPPlanEvent / TableMCPEventCursor 两张表；`planTaskColumns` 本身是运行时探测式，列到位后分组自动生效，无需改业务代码） |
+| ISSUE-113 | P3 | 行为 | **运行态对拍发现的 3 处 MCP 差异全部是「上游非确定性 / 夹具」，不是复刻端缺陷**：① `list_clusters` 的 `data` 键序（上游 `ClusterTools.java:65` 用 `Map.of(...)` ⇒ JDK **SALT 随机化** ⇒ 跨 JVM 启动漂移，实测重启前 `count→clusters`、重启后 `clusters→count`）；② tools/list 的**工具顺序**（上游 Spring AI 把工具放进 `java.util.HashMap` 再迭代 ⇒ 桶迭代序，已用 Python 模拟 Java `String.hashCode`+扩散+桶序**逐字复现**，且 cap=16/32/128/256 均不吻合 ⇒ 唯一解 cap=64；但桶内相对序取决于 Spring bean 注册顺序，源码不可推导）；③ 4 个错误场景响应体只差 `moduleVersion`（原版 JDK 25.0.5 vs 复刻端回放的栈夹具 25.0.4.1） | 记档（2026-12-02 第十八轮：**不改复刻端**——① 复刻端固定成上游**源码声明序**（`clusters→count`），恰与上游 50% 的 JVM 实例逐字相同；② 工具**集合 / 描述 / schema 逐项一致**（契约探针 0 差异），顺序在 MCP 协议里无语义；③ 栈是复刻端回放的上游栈，JDK 版本号随上游升级漂移） |
+| ISSUE-111 | P1 | 后端 | **`cluster_id_and_k8s_namespace` 写入侧无条件拼 `"clusterId/"`** ⇒ 集群级资源（nodes / namespaces / PV…）的行写入的是 `"c1/"`，而上游写入的是**裸 `c1`** ⇒ 上游查询侧 `in("d.cluster_id_and_k8s_namespace", queryScopes)`（集群级 scope 值 = 裸 clusterId）**永远匹配不到** ⇒ 集群级资源缓存查不到 | ✅ 已收口（2026-12-02 第十八轮：写入侧改走 `mcpScopeColumn(clusterID, ns)`（namespace 为空 ⇒ 裸 clusterId，逐字对齐上游 `SyncTaskFullSyncResource.java:1050-1052` / `SyncTaskIncrementalSyncResource.java:1012-1014`）＋ 3 个新测试；**变异验证**：回退那一行即复现「集群级 scope 查询命中 0 行」） |
+| ISSUE-112 | P1 | 后端 | **plan 事件不落库**：`kb_mcp_plan_event` / `kb_mcp_event_cursor` 两张表虽已随 ISSUE-106 登记，但 Go 侧**无任何写入** ⇒ 复刻端事件流是「用 plan + step 当前状态**合成**的」⇒ `busy` 恒 false、`replay` 恒空数组、无 per-plan 序号、无跨重启 / 跨实例续拉、无保留期清理 | ✅ 已收口（2026-12-02 第十八轮：新增 `biz/service/plan_event_log.go`（落库 / 游标读取 / 清理 / 等待者配额）＋ `biz/service/plan_event_bus.go`（事件构造与发布）＋ `mcp_tools_plan_events.go` 改为**读 DB**；清理 worker 接进启动点（`StartPlanEventCleanupWorker`，main.go 模板与 main.go 逐字一致）） |
+| ISSUE-107 | P1 | 判据 | **生成链的第二份真相源（`analysis/mcp-tools-schema.json`）是上游 v4.3.3.0 时期的 24 工具快照，生成器让它**优先于**「当前上游 Java 源码的新鲜抽取」** ⇒ `create_plan`（缺 `taskId`/`taskTitle`）、`apply_plan`（缺 `taskId`）、`list_k8s`（缺 `fieldSelector`/`labelSelector`/`limit`/`continueToken`）的 MCP 入参形状**落后上游一个版本**；连带 `apply_plan_after_approval` 的 taskId 亲和性校验**根本无从触发**（调用方既拿不到 taskId，也传不了 taskId） | ✅ 已收口（2026-12-02 第十八轮：新增 `tools/probe/capture_mcp_tools_schema.py`（从**运行实例**抓 tools/list；认证口径＝API Key `<AK>.<SK>`，上游 `kb_u_key_secret.secret` 是**明文**存储故可直接种测试 key）⇒ 用 v4.3.7.1 原版实例刷新快照（31 工具）⇒ 抽取器补 `format`（`Double`→`double`，victools 口径）、合成器透传 ⇒ 复刻 31 个上游工具的 inputSchema 与原版运行实例**逐字 0 差异**） |
+| ISSUE-108 | P2 | 后端 | **`ConfigMcp` 的落库默认配置串缺上游 v4.3.7.1 新增的 9 个字段 + `podExec` 子配置**（`pkg/sysconf/config_system.go` 的 `defaultConfigMcp`）⇒ 配置 API 回显的字段集比上游少 9 项；且 `ConfigMcpPrometheus` **没有** `discovery` 子结构（上游 `ConfigMcp.java:787` / `PrometheusDiscoveryConfig :983-1032` / `PerClusterDiscovery :453-469`）⇒ 按集群覆盖的 Prometheus 服务发现规则在复刻端**无处可配** | ✅ 已收口（2026-12-02 第十八轮：`defaultConfigMcp` 逐字对齐上游（程序化比对 == 原版实例 `kb_system_config.ConfigMcp` 行，**已断言相等**）；`ConfigMcpPrometheus` 补 `Discovery` ＋ 两个新类型（`ConfigMcpPrometheusDiscovery` / `ConfigMcpPerClusterDiscovery`），`DefaultMcp()` 同步给默认值） |
+| ISSUE-109 | P1 | 后端 | **`apply_plan_after_approval` 没有 taskId 亲和性校验，且 `create_plan` / `apply_plan` 根本不接受 taskId** ⇒ 复刻端**没有 client_task_id 的写入口** ⇒ 上游「防跨会话误执行」能力整体缺失（上游 `create_plan` 的 `taskId`/`taskTitle` 参数、`apply_plan` 的 `taskId` 参数、`checkTaskAffinity` 校验） | 🚧 进行中（2026-12-02 第十八轮：✅ 已收口（2026-12-02 第十八轮：新增 `biz/service/plan_task_affinity.go`（`normalizeTaskId` / `normalizeTaskTitle` / `checkTaskAffinity`，逐字对齐上游 `PlanToolset.java:1208-1231` 与 `McpChangePlanService.java:918-942`）＋ 接入 `create_plan`（落 `client_task_id` / `task_title` 并回显）与 `apply_plan`（校验）；`apply_plan_after_approval` 亦已接入（归一化排在取 plan **之前**、亲和性校验排在任何状态分支之前，逐字对齐上游 `PlanToolset.java:1353-1355`）） |
+| ISSUE-110 | P2 | 后端 | **`exec_pod` 的子配置被硬编码成上游默认值**：`podExecCurrentConfig()` 原注释自承「复刻端 sysconf.ConfigMcp 没有 podExec 子配置」⇒ 管理员在配置页改 `ConfigMcp.podExec.policy` / `maxTimeoutSeconds` / `maxOutputBytes` / `maxConcurrentPerUser` **不生效**（A1 批次已把 `PodExec` 子配置补进 `sysconf.ConfigMcp`，但消费侧没跟上） | ✅ 已收口（2026-12-02 第十八轮：`podExecCurrentConfig()` 改为真读 `cfg.PodExec`（6 个字段逐项映射），保留 `podExecConfigOverride` 单测注入口） |
+| ISSUE-114 | P1 | 后端 | **上游 v4.3.7.1 的安全头集合变了**（主链新增 `Referrer-Policy: no-referrer`；主链前置的静态缓存过滤器让静态类路径**不再有** Pragma/Expires）⇒ 复刻端 `SecHeaders` 恒发旧版 6 头 ⇒ 819 契约「实时对实时」**598 处不匹配**（100% 含 referrer-policy） | ✅ 已收口（2026-12-02 第十八轮：`pkg/response/render.go` 的 `SecHeaders` 改「按路径判链」（主链带 Referrer-Policy ＋ 按上游 `resolveCacheControl` 决定三头；MCP 链无 Referrer-Policy 且三头齐写）＋ 新增 `pkg/response/render_headers_test.go`（22 条表驱动 ＋ 5 场景）；**变异验证**：删 Referrer-Policy 行 / 忽略 resolveCacheControl 规则 ⇒ 两处均变红；**819 对拍 598 ⇒ 0**；黄金基线同步刷新到 v4.3.7.1） |
+| ISSUE-115 | P1 | 前端 | **前端产物投递断链 ⇒ `kuboard-go/public/` 只有 css/js/jse、缺 `index.html`** ⇒ 复刻端 SPA 兜底**整体 404**（`GET /`、`/audit/event`、`/cluster/x` …；`HEAD /` 更怪：200 但一个头都没有）⇒ 819 的 18 个 SPA 例 ＋ 路由暴露面门同时变红 | ✅ 已收口（2026-12-02 第十八轮：根因＝`deploy_fe.sh` 默认投递目录是 `kubuddy-service/public`（本机仓名 `kuboard-go`）且缺 `KB_GO_DIR` ⇒ 图标注册门判红 ⇒ `set -e` 中断在投递前 ⇒ 补 `KB_GO_DIR` ＋ `KUBUDDY_SERVICE_DIR` 跑通 DEPLOY_OK ⇒ `public/index.html` 就位；SPA 18 例两侧状态码与头键集逐条一致，路由暴露面 14/14 一致） |
+| ISSUE-116 | P1 | 判据 | **生成链没有「路由元数据内嵌副本」的拷贝步骤** ⇒ `pkg/routemeta/routes.meta.json`（契约闸 `routemeta.Match` 的 `go:embed` 副本）冻结在 168 条，而真相源 `idl/routes.meta.json` 已 185 条 ⇒ **15 条上游新路由在副本里缺失**；契约闸 login 域分支（`contract.go:697`）以「`routemeta.Match` 命中且方法匹配」为**放行条件** ⇒ 未命中即按「非真路由」落 SPA/静态兜底 ⇒ **3 条新路由运行态 404**（`login-sync-degraded/mute`、`login-sync-failed/mute`、`login-sync-failed/status`） | ✅ 已收口（2026-12-02 第十八轮：`tools/gen.sh` 新增 3.96/4 拷贝步骤 ＋ `tools/gates_static.sh` 新增「内嵌副本 ⇄ 真相源逐字节一致」常驻门禁；复测 3 条路由 **200**（含真实体 `enabled/muted/failingResourceCount/todoVisible`）） |
+| ISSUE-117 | P1 | 后端 | **运行态 query 语义对拍的 15 处差异里 4 处是真缺陷**：`DELETE /cluster` 集群不存在返 500（上游 v4.3.7.1 已加 null 守卫 ⇒ 应 200+data=0）；`authority-option` 顶层缺 `warnings` 键（上游 `KuboardResponse.warnings`）；`cluster-cache/cache-status` 的 data 缺 `staleThresholdMinutes`；`list-nodes` 集群不存在返 404（上游 try/catch ⇒ **502**，且 kind 解析先于集群查找） | ✅ 已收口（2026-12-02 第十八轮：4 项逐条对齐上游 `ClusterService.java:495-498` / `KuboardResponse.java:19` / `ClusterCacheService.java:1396-1401` / `NodeInfoController.java:49,77-83`；新增 4 个 `*_query_semantics_test.go` ＋ 改写 `cluster_delete_test.go`；**逐项变异验证**（null 守卫 / warnings 指针 / Put 键 / 502 映射 / 次序）全部变红；第 5 项 group-role total 2 vs 3 经 SQL 证实为**活数据差异**，不改） |
+| ISSUE-118 | P2 | 后端 | **上游 v4.3.7.1 已把 `kb_u_role.rules` 改名 `role_rules`**（issue #691：`RULES` 是移动云/腾讯云 TXSQL 等 MySQL 兼容内核的**保留字** ⇒ 建表语句自身 ER 1064 失败 ⇒ 整站起不来）⇒ 复刻端 DDL/种子仍是 `rules` ⇒ 在该类内核上不可用 | ✅ 已收口（2026-12-02 第十九轮：建表基线＋种子列名改 `role_rules` ＋ 新增 `pkg/ddl/role_rules.go`（DDL 层判存在后改名，语义等价上游：改名早于种子写入、幂等、数据保留）＋ 实体/三处查询/INSERT 列/备份 `Updates` 键同步改名；**活库迁移实测**：复刻端 `kuboard` 库旧列已改名、种子重放正常、角色接口 200；**两库 schema 全量对比**：唯一实质差异已消除，其余仅列序/索引序与上游的 DDL 记账表 `kb_ddl_history`） |
+| ISSUE-121 | P1 | 后端 | **185 路由对拍剩余差异里，有 8 处是真缺陷**（其余是数据面 ⇒ 已随 ISSUE-120 收口，或品牌名/环境类）：① `cluster-cache/export` 不做 `produces` 内容协商（上游 `Accept: application/json` ⇒ **406**，复刻端 400）；② `restart-full-sync` 只有 `scope=all` 一套语义（上游默认 `retryFailed` ⇒ 200 + `nothingToDo`）；③ `login-update-profile` / `users/{uid}` 的**校验分组**语义不同（上游 Default 组不含 spec 的 @NotNull ⇒ 进方法体）；④ `searchable-types` 缺 `TYPE_PRIORITY` 排序；⑤ 角色列表排序与 `sortBy`/`sortOrder` 白名单缺失（上游 `name ASC, id ASC`）；⑥ 用户列表缺 `accessState`/`accessStateDetail`（上游 `UserAccessStateResolver`）；⑦ `ephemeral-containers` 的 NPE 文案（上游 `K8sCapabilityCache.getClusterVersion(null)` ⇒ `ConcurrentHashMap.get(null)`）；⑧ 诊断 `platform` 块缺 `instanceId`/`leaderLeaseTtlSeconds`/`watchesHeld` | 🟡 部分收口（2026-12-02 第十九轮：逐条定性完成并给出上游 `文件:行号` 证据与复刻端落点；**对拍 185 路由：一致 172 ⇒ 176 ⇒ 179**（本轮修掉 4 处：集群配置文案 / license NPE 参数名 / 诊断快照 3 字段 / 系统配置数据面；**第二十轮再修 4 处**：导出内容协商 / searchable-types 排序 / 角色列表排序 / 诊断 platform 三键）；**第二十轮共修 4 处**：① `cluster-cache/export` 的 `produces` 内容协商、④ `searchable-types` 的 `TYPE_PRIORITY` 排序、⑤ 角色列表 `sortBy`/`sortOrder` 白名单排序、⑧ 诊断 `platform` 块补 3 键（**均已实测与原版逐字节/逐项一致**）；**另订正 1 处分类**（⑦ `ephemeral-containers`：实测两侧稳态响应逐字节一致 ⇒ 是重启首调瞬态，非缺陷）；余 3 处待修（②/③/⑥）） |
+| ISSUE-122 | P1 | 前端 | **后端已具备、原版前端已调用、复刻端前端却零入口的端点共 46 个**（三方对账：后端 185 路由 ∩ 原版 SPA bundle 调用面 − 复刻端调用面）⇒ 缺的不是「页面」而是**功能入口**：① OIDC 单点登录 9 条；② K8s 运维动作 6 条（重启工作负载 / 改镜像 tag / 注入调试容器 / 节点 Shell）；③ 监控指标 5 条（metrics-server ×3 + Prometheus ×2）；④ 全局搜索 2 条；⑤ 通用资源页支撑 6 条；⑥ 审计详情 3 条；⑦ 诊断动作与上报 3 条；⑧ 品牌/登录配置 2 条；⑨ 密钥与账号 10 条 | 🟡 部分收口（2026-12-02 第二十一轮：**缺口清单已量化落档**（取证可复现）；**本轮已修「全局搜索」**：顶栏搜索框 + 按 Kind 分组的结果面板 + 点击跳详情（后端 `search` 早就有，本轮后端还先修了 `searchable-types` 的 `TYPE_PRIORITY` 排序 ⇒ 前后端闭环）；**浏览器实测通过**（登录后顶栏出现「搜索 K8s 对象」→ 输入 → 300ms 防抖 → 请求 → 面板渲染）；**第二十二轮已修「② K8s 运维动作」**：重启工作负载 / 修改镜像 tag / 注入调试容器 / 节点 Shell 四个动作的前端入口（API 层 ＋ 4 个对话框 ＋ 通用资源页挂载），**四个动作全部浏览器实测闭环**（请求发出 + 响应渲染 + 集群侧真实生效）；本轮还由浏览器实测抓到并修掉 2 个真缺陷（`images` map 形态、扁平行取名）；**第二十三轮已修「① OIDC 单点登录」**：登录页 OIDC 入口 ＋ 落地页 ＋ 静默续期 composable ＋ 登出链 ＋ 预绑定对话框（上游 `GLe`/`xMe` 逐字移植），**浏览器实测闭环**（OIDC 入口 / 落地页成败两分支 / 登出链 / 静默续期近过期触发 ＋ 远期不触发 / 预绑定新建・幂等・409 冲突・非法邮箱四分支）；本轮还由浏览器实测抓到并修掉 3 个真缺陷（`requestClient` 把响应体原样抛出导致 409 分支进不去 ⇒ 中心化归一 `KubuddyHttpError`、两条正则漏反斜杠、`listUsers` 参数名 `username`→`name`）；**第二十四轮已修「③ 监控指标」**：后端补「坏 `cache_k8s_version` ⇒ 建 apiserver 客户端即 500」这条上游语义（`ClusterBuilderCacheSupport.populateKuboardCluster:113` 无条件解析、`KbObjectMapper` 包成 500），并修掉 metrics 透传体的键序失真（Go map 字母序 → 保序解码器）；该修法只覆盖 `buildClusterRestClient` 等价面（`clusterClient()` 的 11 个调用点）。前端新建 7 个文件（API / 单位解析 / 常量含 PromQL / 三级回落状态机 / 面板 / 折线图 / 提示条）＋ Pod·Node 详情页挂载；**逐字核对推翻了两处原有取证线索**（pod 的 PromQL 实际是容器级双分支查询、deployment 族同样带 namespace 与 container 过滤），另外纠正一处自己定的偏差（内存纵轴单位是自适应的 bytes→Ki→Mi→Gi→Ti→Pi，不是固定 MiB）。**双后端逐字节对拍**（剥 timestamp）：5 端点 × 3 夹具集群 = 21 组 ＋ 边界语义 11 组 ＋ 有真实 metrics 数据 4 组，**全部一致**，坏 JSON 集群的三端点现在与原版 500 文案逐字相同。**浏览器实测 7 个场景通过**：Pod 详情出图（来源 metrics-server、纵轴 CPU（核）/内存（Mi））、30s 轮询累积（请求 1→2）、提示条四条文案、Node 详情（内存自适应到 Gi、请求序列 dashboard×2→nodes 印证回落顺序）、非 Pod/Node 资源不渲染、坏 JSON 集群错误分支不崩、安装按钮跳 `/cluster/clusters/<cid>?tab=addons`。**偏差 2 处**（原版安装器改跳转 addons 页、挂载面收敛为 Pod/Node 详情）；**未端到端 2 项**（真实 Prometheus 与 metrics-scraper 两条数据路径；「metrics-server 未安装」只验到 dashboard 404 层）；**第二十五轮已修「⑥ 审计详情」**：三条端点前端入口（审计日志详情对话框 ＋ 审计页「按事件/按会话」切换与会话下钻 ＋ 资源页「变更历史」按月累加），**并修掉 3 处后端真缺陷**：① 列表/历史投影多吐 4 键（上游 `qw.select` 裁列）；② `/k8s-api` 路径解析按「前缀+偏移」猜 ⇒ `namespaces` 分支字段错位（`resource=namespaces`、`namespace/instance` 空）⇒ 修订历史永远查不到命名空间级工作负载，改为逐字复刻上游定长下标；③ `cd` 域未用请求体覆盖 `cluster/namespace/instance`、且 `/k8s-api` 写响应从不被采集（`status.response` 空、`spec.uid` 恒空）；**43 真集群实测**：修复后 PATCH 行 `resource=deployments/namespace=default/instance=audit-probe`、`revision-history` 由 0 条变 1→2 条、`spec.uid` 与 6297 B 响应体齐备；变异验证（下标改回旧口径）转红；**余 4 组待做**） |
+| ISSUE-123 | P2 | 后端 | **集群载荷（list / detail）的 `status` 块少 2～5 个上游字段**：`KuboardClusterStatus.cachedRowsTotal(long)` / `staleThresholdMinutes(int)` 与 `KuboardClusterStatusSync.cachedRows(long)` / `stale(boolean)` 是 **primitive** ⇒ Jackson 的 NON_NULL 也**恒输出**（list 路径恒 0/0、detail 路径为真实值）⇒ 复刻端全缺；detail 路径另缺 `failingResourceCount` / `pendingRetryCount` / `cachedRowsUpdatedAt`；`spec` 键序与上游 `KuboardClusterSpec` **声明序**不符（`description` 应在 `importType` 前）；**无任务时 `synchronizeStatus` 应输出 `[]` 而不是缺字段** | 🟡 open（2026-12-02 第二十二轮：**list 路径与 spec 键序已修**（两个 primitive 字段恒输出 ＋ 声明序对齐）；**detail 路径已移植上游可移植部分**（SyncFreshness 三函数 / SyncFailureEnricher.countFailingResources / SyncTaskRetrySelector / SyncRowCountService 的行数快照）⇒ **对拍：ClusterController 4 条端点 一致 4 / 差异 0**；**新增 5 个回归用例 ＋ 逐项变异验证**；**仍未移植**：上游 `degradedInfo` / `failureInfo` / `importFailureInfo` / `progress*` 四组（依赖本仓不存在的 `FullSyncRunRegistry` 与失败详情模型）） |
+
+| ISSUE-120 | P2 | 后端 | **复刻端的系统配置默认面落后上游 v4.3.7.1**：`ConfigClusterSync` 少 33 个字段（degrade/fsync/isync 全套 ＋ `staleThresholdMinutes` ＋ `syncFailedTodoMuteDays`）且缓存资源清单少 `nodes`（32 vs 33）；`ConfigLogin` 少 `detailedLoginFailureMessages` / `oidcBackchannelLogoutEnabled`；`ConfigBranding` 少 `paletteId`；**`ConfigNodePools` 这条配置整个缺失**（上游 uid `00000001400`、默认 `{"groups":[]}`）⇒ 配置页看不到上游的同步降级/节点池等开关 | ✅ 部分收口（2026-12-02 第十九轮：四条配置默认值与上游注入值逐字对齐 ＋ 补 `ConfigNodePools` 条目（uid/is_inject/默认）与 `paletteId`；**两库配置行逐行逐字段比对**后仅剩「品牌名 / 每实例密钥 / 集合顺序」三类可解释差异；**节点池解析服务尚未实现**（上游 `NodePoolDefinitionService` ＋ K8s `LabelSelector` 解析器共 279 行），列入下一轮） |
+| ISSUE-119 | P1 | 后端 | **上游把用户的权限对象整体缓存**（`@Cacheable("KuboardUserAuthority")`，运行态 TTL 30 分钟 / 容量 500）**且 `ClusterService.deleteClusterById` 物理删除 `scope_cluster=''` 的组角色绑定时从不驱逐该缓存** ⇒ 被删权限在缓存过期前仍生效；复刻端此前只缓存「判定通过」标记（规则每次重算）⇒ 权限立即生效 | ✅ 已收口（2026-12-02 第十九轮：`pkg/auth/authority.go` 的缓存条目从「判定通过标记」升级为**权限对象内容**（新增 `GetAuthority`）＋ TTL/容量对齐运行态实际值 **30 分钟 / 500**（非上游字段默认 5/200）＋ 照抄上游两条「受影响用户」SQL 实现**按用户精确驱逐** ＋ `biz/service/auth.go` 补齐上游 **9 处**驱逐点（组/角色/用户组/组角色 增删改）＋ 12 处服务层判定改走缓存 ＋ 另修 `propNotFound` 的 null-vs-空串语义 2 处；**query 语义对拍 168 ⇒ 0**；对拍门新增「复位内置角色绑定」＋「两侧授权自检」前置闸，消掉探针破坏性用例带来的状态漂移；**第二十轮完成 TTL 实测**：原版活体实测权限缓存 **expireAfterWrite = 精确 30 分钟**（见下方章节）） |
 
 ---
 
@@ -3142,7 +3167,7 @@ Kuboard 部署在**内网** ⇒ 图标空白 + 出网依赖（还把菜单结构
 #### ⑱ 第八轮：登录页深度改造（对齐原版 + 切掉模板痕迹与死重量）
 
 第七轮把「门禁假绿」和「图标走外网」清掉之后，这一轮盯的是**门面**：登录页。
-它是每个用户见到的第一屏，也是 vben 模板痕迹最重的���方。
+它是每个用户见到的第一屏，也是 vben 模板痕迹最重的地方。
 
 ##### ⑱.1 原版 vs 复刻的活体对拍（19080 / 19090 同屏截图）
 
@@ -3466,7 +3491,7 @@ POST /api/auth.kuboard.cn/v4/user-group  body=[{"userSource":"dao"}]
 - **新增** `tools/fix_list_body.py`（生成链第三道补丁：列表体 handler 不绑结构体）
 - `biz/service/auth.go`（createUserGroup / createGroupRole 重写；8 个写端点补 CT 门）
 - `biz/service/login.go` / `login_extra.go` / `user_key_secret.go`（补 CT 门）
-- `biz/handler/kubuddy/model/group_role_controller.go` / `user_group_controller.go`（列表体 handler 形态）
+- `biz/handler/kuboard/model/group_role_controller.go` / `user_group_controller.go`（列表体 handler 形态）
 - `tools/diff.sh`（接入写往返门，退出码合并）
 - `tools/gen.sh`（接入 `fix_list_body.py`）
 
@@ -3701,7 +3726,7 @@ else             throw ... entity.getClass().getSimpleName() + "AlreadyExist";
   `authStringField` 补强转；重复键文案）
 - `biz/service/cd.go`（`cdAuditApplies` CT 分流；CT 解析失败分支）
 - `biz/service/login.go` / `auth_list_body.go`（`authCTPresent` → `requestCTPresent`）
-- `biz/handler/kubuddy/model/cd_controller.go`（生成物，经补丁脚本改写）
+- `biz/handler/kuboard/model/cd_controller.go`（生成物，经补丁脚本改写）
 - `tools/diff.sh`（接入矩阵门 + 残留行清理）
 - `tools/gen.sh`（接入 `fix_cd_bind.py` / `fix_bind_loose.py`）
 
@@ -4650,7 +4675,7 @@ API 视图（高级）/ 套用模板 / 仅显示 Kuboard 类型的授权项 / �
 复刻三页只有「查询 / 重置」＋只读描述面板 ⇒ **在复刻上根本建不了用户、用户组、角色**。
 
 **为什么判 open 而不是「后端缺失」**：复刻**后端已具备**对应能力
-（`biz/handler/kubuddy/model/{user,group,role}_controller.go` 里
+（`biz/handler/kuboard/model/{user,group,role}_controller.go` 里
 `POST/PUT/DELETE /api/auth.kuboard.cn/v4/users|group|role`、
 `users/:uid/reset-password`、`user-group` / `group-role` 绑定面全都在）⇒ **纯前端缺口**。
 
@@ -4869,3 +4894,1227 @@ reset-mfa / unlock / reset-password、user-group 与 group-role 绑定）前端 
 4. k8s 资源页的新建/编辑表单仍是 **YAML 通用页**，未按原版做成逐资源表单（基本信息 / 元数据 / 标签 / 注解）。
 
 ⇒ 下一轮从 `:uid` 详情页与授权编辑入手。
+
+## 2026-11-30 第十六轮（把最新版本部署进 10.10.10.20 真实环境 ＋ 全量门禁复跑）
+
+### ISSUE-100 模板用了 `<el-radio-button>`，但 Element Plus 按需注册表没有 `ElRadioButton` —— ✅ 已收口（2026-11-30 第十六轮）
+
+**现象**：第十四轮 auth 角色页新增「业务视图 / API 视图（高级）」切换（`views/auth/roles/RolePage.vue`）
+用了 `<el-radio-button>`，但 `adapter/element-plus.ts` 的 `EP_COMPONENTS` 里只登记了 `ElRadio` / `ElRadioGroup`。
+
+**后果链（这才是关键）**：
+
+1. 组件注册门 `tools/kb_ep_registry_check.mjs` 判红 ⇒ `tools/deploy_fe.sh`（`set -euo pipefail`）**中断**；
+2. 中断发生在「构建 + 部署 `public/`」之前 ⇒ **`public/` 停留在旧资产**（实测 sha 不一致、mtime 停在 13:10）；
+3. 而后端服务的就是 `kuboard-go/public` ⇒ **部署面继续跑旧前端**，且「构建成功」的表象会让人以为已部署。
+
+⇒ 这正是 ISSUE-093 记过的「门禁只构建不部署」的假绿面**第二次**被同一个门抓到，只是这次拦的是**部署链**而不是构建链。
+
+**修法**（按 `adapter/element-plus.ts` 既有约定，三处同改）：
+
+- `import { ElRadio, ElRadioButton, ElRadioGroup } from 'element-plus/es/components/radio/index';`
+- 组件按需导出清单补 `ElRadioButton`（`ElRadio` 与 `ElRadioGroup` 之间，保持字母序）
+- `EP_COMPONENTS` 补 `ElRadioButton`（同上位置）
+
+**验收**：注册门「模板用到的 el 组件 36 个 / 注册表 41 个」通过 ⇒ `deploy_fe.sh` 走完（DEPLOY_OK）
+⇒ `public/index.html` 与最新构建 sha 一致（`e88b210a00194955…`）⇒ 部署到集群后前端指纹为 vben 布局
+（`/jse/index-index-*.js` ＋ `css/` ＋ `js/`，旧 legacy 的 `assets/` 布局已整目录替换并留备份
+`public.legacy.bak-20261130-225705`）。
+
+### ISSUE-101 DDL 咨询锁的键只按 sqlMode 取、不含目标库维度 —— 🚧 进行中（2026-11-30 第十六轮）
+
+**代码与注释不一致**（`pkg/ddl/ddl.go`）：
+
+- 注释写：「多副本同时首启的 DDL 串行化……**锁键取「目标库」维度**」；
+- 实现是 `LockKey: "kuboard-ddl-" + sqlMode` ⇒ **只按方言取，不含库名**。
+
+**实测后果**（本轮部署时撞上）：同一个 MySQL 服务端上跑着**两个不同库**的实例 ——
+
+| 实例 | 库 | 角色 |
+|---|---|---|
+| 本机复刻（19090） | `kb_test` | 测试台 |
+| 集群内新 Pod | `kuboard` | 部署面 |
+
+⇒ 本机实例持锁期间，集群实例的建表在 `information_schema.processlist` 里显示 **`User lock`（等待 4 分钟以上）**，
+新 Pod 一直起不来（`/ping` 不通）；**必须先停本机实例**才放行。
+
+**更隐蔽的一层**：`GET_LOCK` 是**会话级**的 —— 进程被杀后若 TCP 处于「假死」态（服务端未回收会话），
+**锁不会自动释放**；本轮实测到一条 `Sleep` 状态、`time=3102` 秒的 `kb_test` 残留会话仍在持锁，
+只能在**服务端** `KILL <id>` 才放掉（脚本已固化在 `deploy/k8s-home/k.sh` 的运维路径里）。
+
+**改法（未实施）**：锁键加库名维度 ⇒ `kuboard-ddl-<sqlMode>-<db>`；并补「进程退出 / 连接断开必释放」的用例
+（当前 `advisory unlock failed: 会话锁将泄漏到持锁连接关闭（池 lifetime 兜底）` 的日志已经暴露了这个洞）。
+
+### ISSUE-102 「系统管理→资源定义」菜单树：复刻自动登记集群发现的 CRD 组 —— 🚧 进行中（2026-11-30 第十六轮）
+
+**现象**（168 路差分收敛到 8 处后，逐条复现只剩这 1 条**行为差异**）：
+
+| 接口 | 原版 | 复刻 |
+|---|---|---|
+| `/api/system-config.kuboard.cn/v4/k8s-resources/menu-tree` | `CustomResources` 子项 **1** 个（仅内建 `apiextensions.k8s.io-customresourcedefinitions`） | **12** 个（内建 ＋ 集群里发现的 11 个 CRD 组：`cr-acme.cert-manager.io` / `cr-apisix.apache.org` / `cr-argoproj.io` / …） |
+| `/api/login.kuboard.cn/v4/login-menu` | 12 个 | 12 个（**两侧逐项同名同序，完全一致**） |
+
+**根因（取自两库实测，不是推测）**：
+
+- 复刻把 CRD **对象本身**同步进 `kb_cluster_sync_data`：`k8s_api_group='apiextensions.k8s.io'` 共 **66** 行；
+- 原版**一行 CRD 对象都没落**（`apiextensions.k8s.io` = **0** 行），CRD 实例全落进空 `api_group` 桶（**688** 行 vs 复刻 **1029** 行）
+  ⇒ 原版把 CRD 组存在**菜单/内存态**、不落同步表 ⇒ 「资源定义」树只列得出内建那 1 项。
+
+⇒ 复刻侧是**超集**（把发现的 CRD 组自动登记成资源定义），**用户可见菜单不受影响**（两侧 login-menu 一致）。
+
+**⚠ 但原版侧该接口的状态会漂**（对拍台取证，不是复刻的锅）：同一原版实例、同一接口，
+`CustomResources` 子项数在 **12 ↔ 1** 之间来回变过（23:52 读到 12 → 23:53–23:54 稳定 1 → 23:54 login-menu 又回到 12）。
+这与 ISSUE-059 记的「原版侧 CRD 同步/熔断脆弱 ⇒ 对拍时可能缺 CRD 组」属同一类现象。
+
+**判定**：复刻是**有意超集**（原版行为可视为缺陷：已发现的 CRD 组不出现在资源定义树里）⇒ **不判复刻缺陷**；
+但属**行为差异**，记档防后续对拍误判。
+
+**改法（未实施）**：若要对齐原版口径 ⇒ 资源定义树只列「已登记的 K8sResourceDef」，不把集群自动发现的 CRD 组直接登记为资源定义；
+**本轮不改**。
+
+### ISSUE-103 MCP 工具分类集合相对上游 v4.3.7.1 漂移 —— ✅ 已收口（2026-12-02 第十七轮）
+
+**现象**：上游 v4.3.7.1 的 MCP 工具从 33 扩到 **41**，但复刻侧两处**分类集合**没跟着扩：
+
+| 集合 | 上游 v4.3.3.0 | 上游 v4.3.7.1 | 复刻修前 |
+|---|---|---|---|
+| 总工具 | 33 | **41** | 41 ✅ |
+| 写工具 WRITE_TOOLS | 9 | **10**（＋exec_pod_change） | 10 ✅ |
+| plan 工具 PLAN_TOOLS | 5 | **10**（＋5 个） | **5** ❌ |
+| kuboardSkipRbac=true 工具 | 5 | **10** | 10 ✅ |
+
+**两处真实缺陷**：
+
+1. `pkg/mcp/plantools.go` 的 `PlanToolNames` 只列旧 5 个 ⇒ 上游 `KuboardScopedToolCallbackProvider:210`
+   「审批门关 ⇒ 藏 plan 工具」时，5 个新 plan 工具**该藏没藏** ⇒ tools/list **多暴露 5 个**；
+2. `biz/service/mcp_tools_plan.go` 的 `planStepAllowedTools` 只 9 个 ⇒ 上游 `PlanToolset.java:54`
+   `ALLOWED_STEP_TOOLS = WriteToolRegistry.WRITE_TOOLS`（**恒等于**写工具集）⇒ `exec_pod_change`
+   **进不了 plan 审批流**（上游允许它作为 plan step）。
+
+**取证方式（字节码级，不靠反编译文本）**：`javap -p -c` 读两个注册表 class 的常量池，逐项比对：
+
+- `WriteToolRegistry.class` ⇒ 10 个字符串（apply_k8s … exec_pod_change）
+- `PlanToolRegistry.class` ⇒ 10 个字符串（含 await_plan_result / await_plan_results /
+  list_plan_events / await_plan_events / apply_plan_after_approval）
+- `PlanToolset.java` 的 `kuboardSkipRbac = true` 出现 **10** 次，逐一配对到方法名 ⇒ 10 个 plan 工具全部 skip RBAC
+
+**修法**（改实现，不改判据去迎合）：`pkg/mcp/plantools.go` 补齐 10 个 plan 工具；
+`planStepAllowedTools` 补 `exec_pod_change`；三条 tools/list 计数断言按上游新口径更新
+（24→31 / 5→10 / 28→31），并在注释里写明数字的上游出处（WriteToolRegistry.java:6-17、
+PlanToolRegistry.java:6-17、PlanToolset.java:107/147/225/328/377/463/647/1016/1061/1344）。
+
+**验收**：`go test ./biz/service/` 全绿（TestMcpVisibleTools 3 个子用例 +
+TestMcpVisibleToolsCapabilityGate 由红转绿）。
+
+### ISSUE-104 wire_name 同时当「线上名」和「thrift 字段名」⇒ 生成链断在 hz 阶段 —— ✅ 已收口（2026-12-02 第十七轮）
+
+**现象**：第十七轮重跑 `tools/gen.sh` 时，生成链在第 3 步（hz）直接报错：
+
+    plugin thriftgo_gen_hertz returns error: exit status 2, cause:
+    parse idl/helm.thrift err:
+    parse error near Letter (line 278 symbol 13 - line 278 symbol 14):
+    "X"
+
+**根因**：`tools/extract_api.py` 里 `wire_name`（取自注解的 value= / name=）被**同时**用作
+线上名与 thrift 字段名：
+
+    if wire_name:
+        pname = wire_name          # ← 字段名也被换成了线上名
+
+线上名允许 `-`（header 名 X-User-Role），但 thrift 字段名是**标识符**，不允许 `-`
+⇒ `idl/helm.thrift:278` 写出 `1: string X-User-Role (api.header = "X-User-Role");` ⇒ hz 解析报
+`near Letter … "X"`。
+
+⚠️ 注意：这个缺陷是**第十六轮**为修「线上参数名绑错（4 处对拍差异）」引入的——那一轮修对了
+「线上名取值」，但没把「线上名」与「字段名」两个概念分开。
+
+**修法**（改生成器，不手改生成物）：字段名与线上名彻底分离——
+
+- `extract_api.py`：新增 wire 输出字段；name 保留 Java 变量名（合法标识符），
+  wire 存注解里的 value=；
+- `gen_thrift_idl.py`：fields 元组扩为 6 元组（末位带 wire）；emit 时
+  **字段名 = name（thrift 标识符）**、**注解字面量 = wire（线上名）**。
+
+**验收**：4 处线上名逐字对齐上游且字段名合法——
+
+| IDL 位置 | 字段名 | 线上名 |
+|---|---|---|
+| idl/helm.thrift:278 | userRole | X-User-Role |
+| idl/auth.thrift:402 | logoutToken | logout_token |
+| idl/auth.thrift:411 | originParam | origin |
+| idl/k8s.thrift:149 | contentType | Content-Type |
+
+且**生成链可复现**：连跑两次 `gen.sh`，`analysis/api-map.json` / `idl/*.thrift` /
+`pkg/mcp/tools.go` / `router/routes.golden.txt` 产物**逐字节一致**（md5 比对）。
+
+### ISSUE-105 上游 Set.of(...) 的迭代顺序跨 JVM 随机 —— ✅ 已收口（2026-12-02 第十七轮）
+
+**现象**：`biz/service/mcp_tools_plan.go` 的越权提示文案形如
+
+    tool 'list_clusters' is not allowed for append_step_to_plan; allowed: [apply_k8s, …]
+
+旧代码注释写「括号里的顺序是 Java HashSet 的迭代顺序（固定值，逐字照抄）」——**这个前提是错的**。
+
+**根因（实测）**：上游两个注册表用的是 `Set.of(...)`（`ImmutableCollections.SetN`），
+其迭代顺序由 JVM 的 SALT 决定 ⇒ **每次进程启动都不同**。实测同一个 `Set.of` 表达式连跑 8 次，
+得到 **8 种不同顺序**（含 9 元素与 10 元素两组，均如此）；字节码也确认是
+`invokestatic java/util/Set.of` 而非有序集。
+
+⇒ 上游这条文案里的**顺序本身不是稳定值**，任何「逐字照抄」都只能对上某一次进程启动。
+
+**修法**：复刻侧固定一份**确定性**顺序，并在注释里写明「上游非确定 ⇒ 此处取固定顺序」；
+**集合成员**逐项对齐上游（10 个写工具），这是语义面；顺序不保证逐字。
+
+**验收**：planStepAllowedTools 集合 == 上游 WRITE_TOOLS（10 项，程序化比对），
+文案顺序在注释中标明来源与不确定性。
+
+### ISSUE-106 entity.go 缺上游 v4.3.5.0/4.3.7.1 新增的 8 列 + 2 张表 —— ✅ 已收口（2026-12-02 第十七轮）
+
+**现象**：上游 v4.3.7.1 的 DDL 脚本已全部同步进 `pkg/ddl/{mysql,postgre}/upgrade/`（13 个脚本，双库登记），
+但 `pkg/db/entity.go` **只补了一半**：DDL 加了列，Go 侧没有映射 ⇒ GORM 读不到 ⇒ 功能静默降级。
+
+**逐列核对结果**（对照上游 DDL 脚本）：
+
+| 上游列 | 所在表 | 复刻修前 | 影响 |
+|---|---|---|---|
+| client_task_id | kb_mcp_change_plan | ❌ 缺 | task-summary 分组恒退化为「全部未分组」 |
+| task_title | kb_mcp_change_plan | ❌ 缺 | 审批页任务名恒空 |
+| incremental_sync_owner | kb_cluster_sync_task | ❌ 缺 | 增量 watch 归属判不出 |
+| incremental_resume_attempts | kb_cluster_sync_task | ❌ 缺 | 续播计数丢失 |
+| sync_degraded_since | kb_cluster_sync_task | ❌ 缺 | 受限同步时刻丢失 |
+| sync_degraded_reason | kb_cluster_sync_task | ❌ 缺 | 受限同步原因丢失 |
+| sync_degraded_evidence | kb_cluster_sync_task | ❌ 缺 | 受限同步证据丢失 |
+| kb_mcp_plan_event / kb_mcp_event_cursor | 两张新表 | ❌ 缺 | plan 事件不落库（上游有持久化 + 游标续拉） |
+
+**修法**（按上游 DDL 逐字段照搬，含类型与索引）：
+
+- `TableMCPChangePlan` ＋ `ClientTaskID`（varchar(64)，索引 kb_mcp_change_plan_task_IDX）／ `TaskTitle`（varchar(256)）
+- `TableClusterSyncTask` ＋ `IncrementalSyncOwner`（varchar(128)）／ `IncrementalResumeAttempts`（INT）／
+  `SyncDegraded`（TINYINT）／ `SyncDegradedSince`（TIMESTAMP）／ `SyncDegradedReason`（varchar(64)）／
+  `SyncDegradedEvidence`（TEXT）
+- 新增 `TableMCPPlanEvent`（kb_mcp_plan_event）与 `TableMCPEventCursor`（kb_mcp_event_cursor）
+
+**注意**：业务侧**无需改代码**——`change_plan_task_summary.go` 的 `planTaskColumns` 本就是
+运行时探测式（读不到列 ⇒ 静默降级为「全部未分组」），列到位后分组自动生效。
+
+**验收**：`go build ./...` 通过；`go test ./biz/service/ -run 'TaskSummary|SyncTodo'` 全绿（11 例）。
+
+### ISSUE-107 生成链的第二真相源（运行实例快照）过期 ⇒ 它**覆盖**了「当前上游源码的新鲜抽取」 —— ✅ 已收口（2026-12-02 第十八轮）
+
+**现象**：`pkg/mcp/tools.go`（生成物）里 `create_plan` / `apply_plan` / `list_k8s` 三个工具的 `inputSchema` 与上游 v4.3.7.1 **不一致**：
+
+| 工具 | 上游 v4.3.7.1 运行实例 | 复刻端（修前） |
+|---|---|---|
+| `create_plan` | `description, taskId, taskTitle` | `description` |
+| `apply_plan` | `planId, approvalToken, taskId` | `planId, approvalToken` |
+| `list_k8s` | `clusterId, apiGroup, resource, namespace, fieldSelector, labelSelector, limit, continueToken` | `clusterId, apiGroup, resource, namespace` |
+
+**根因**：`pkg/mcp/tools.go` 的 `inputSchema` 有两个来源，生成器 `tools/gen_mcp_tools.py` 的优先级写反了：
+
+```
+if sch is not None:              # analysis/mcp-tools-schema.json（某次运行实例的**快照**）
+    input_schema = sch["inputSchema"]
+else:
+    input_schema = synthesize_input_schema(t.get("params") or [])   # analysis/api-map.json（**当前**上游源码抽取）
+```
+
+而 `analysis/mcp-tools-schema.json` 停在上游 v4.3.3.0 时期的 **24 个工具** ⇒ 那 24 个工具的 schema 永远用旧快照，**上游源码的新鲜抽取被静默丢弃**。
+
+**证据**（运行实例对拍，非推测）：
+
+1. 抓取工具：新增 `tools/probe/capture_mcp_tools_schema.py` —— 从**原版运行实例** `POST /mcp` 的 `tools/list` 抓 inputSchema。
+   · 认证口径：上游 `/mcp` **只认 API Key**（`Authorization: Bearer <AK>.<SK>`，见 `McpAuthenticationFilter.java:115-137`），不认 JWT；
+   · 上游 `kb_u_key_secret.secret` 是**明文**存储（`KuboardAccessKeyAuthenticationManager.java:57` 用 `MessageDigest.isEqual` 直接比对）⇒ 可直接在库里种测试 key（本轮用 `akprobe001`）；
+   · MCP 总开关默认关闭（`ConfigMcp.enabled=false` ⇒ `/mcp` 回 404 `MCP endpoint is disabled`）⇒ 抓取前需先把该配置置 true。
+2. 原版 v4.3.7.1 实例（`swr.cn-east-2.myhuaweicloud.com/kuboard/kuboard:v4`，**监听 80 端口**、镜像内置 `SERVER_PORT=80`）抓得 **31 个工具**；
+3. 逐项比对：修前 3 个工具 schema 不一致；修后 **0 差异**（31 个工具的 inputSchema 与运行实例逐字相同）。
+
+**修法**：
+
+1. 新增抓取工具（可复用）：`tools/probe/capture_mcp_tools_schema.py`；
+2. 用 v4.3.7.1 运行实例刷新 `analysis/mcp-tools-schema.json`（24 → 31 个工具）；
+3. 抽取器补 `format`：`tools/extract_api.py` 增加 `JAVA_SCALAR_TO_JSON_FORMAT`（`Double`→`double`、`Float`→`float`、`Long`→`int64`、`Short`/`Byte`→`int32`；`Integer` / `BigDecimal` / `BigInteger` **不带** format —— 口径取自上游运行实例：全部 41 个工具的 schema 里 `format` 只出现在 `diagnose_workload.metricBaselines`（`List<Double>`）这一处）；
+4. 合成器透传 `format`（`tools/gen_mcp_tools.py`）。
+
+**验收**：复刻 31 个上游工具的 inputSchema 与原版运行实例**逐字 0 差异**；`./tools/gen.sh` 连跑两次产物 md5 一致。
+
+### ISSUE-108 `ConfigMcp` 落库默认配置串与 `prometheus.discovery` 子结构缺失 —— ✅ 已收口（2026-12-02 第十八轮）
+
+**现象**：
+
+1. `pkg/sysconf/config_system.go` 的 `defaultConfigMcp` 只到上游 v4.3.3.0 的 10 个顶层字段 —— 缺 v4.3.7.1 新增的 9 个（`autoContinueAfterApproval` / `planBatchWaitMaxPlans` / `planBatchWaitMaxSeconds` / `planEventStreamEnabled` / `planEventStreamDefaultScope` / `planEventRetentionDays` / `planEventMaxPayloadBytes` / `planEventIncludeApplyProgress` / `planTaskAffinityEnabled`）**与整个 `podExec` 子配置**；
+2. `ConfigMcpPrometheus` 没有 `discovery` 子结构（上游 `ConfigMcp.java:787`，`PrometheusDiscoveryConfig` 在 `:983-1032`，单集群覆盖项 `PerClusterDiscovery` 在 `:453-469`）⇒ 按集群覆盖的 Prometheus 服务发现规则（`labelSelector` / `serviceName` / `namespace` / `port`，缺省 9090）在复刻端**无处可配**。
+
+**影响**：运行时取值不受影响（`LoadMcp()` 以 `DefaultMcp()` 为底反序列化，缺字段保留默认值），但
+① **配置 API 回显**的字段集比上游少 9 项 ＋ 少 `podExec` ＋ 少 `prometheus.discovery`；
+② 管理员在配置页**保存**一次，就会把上游那 9 个字段与 `podExec` 抹掉；
+③ `prometheus.discovery.perCluster` 的服务发现覆盖能力整体缺失。
+
+**证据**：原版 v4.3.7.1 实例 `kb_system_config` 的 `ConfigMcp` 行（逐字）：
+
+```json
+{"enabled":false,"toolsWhiteList":[],"corsAllowedOrigins":[],"maxRequestBodyBytes":10485760,"rateLimitPerUser":50,"rateLimitWindowSeconds":60,"maxSubscriptionsPerUser":100,"requireApprovalForAgentWrites":true,"autoContinueAfterApproval":true,"planBatchWaitMaxPlans":20,"planBatchWaitMaxSeconds":300,"planEventStreamEnabled":true,"planEventStreamDefaultScope":"task","planEventRetentionDays":7,"planEventMaxPayloadBytes":16384,"planEventIncludeApplyProgress":true,"planTaskAffinityEnabled":true,"prometheus":{"enabled":true,"maxSeriesPerQuery":10000,"maxPointsPerRangeQuery":100000,"queryTimeoutSeconds":30,"rbacPerQuery":true,"complexQueryPolicy":"ALLOW_WITH_SCOPE_CHECK","complexQueryMaxScopeExpansion":100,"complexQueryRateMultiplier":5,"discovery":{"perCluster":{}}},"podExec":{"enabled":true,"policy":"APPROVAL","readOnlyCommands":[],"maxTimeoutSeconds":120,"maxOutputBytes":262144,"maxConcurrentPerUser":4}}
+```
+
+**修法**：
+
+1. `defaultConfigMcp` 逐字对齐上面这份（程序化比对 == 上游，**已写成断言**）；
+2. `pkg/sysconf/config_mcp.go` 新增 `ConfigMcpPrometheusDiscovery` / `ConfigMcpPerClusterDiscovery` 两个类型，`ConfigMcpPrometheus` 补 `Discovery` 字段，`DefaultMcp()` 给默认值。
+
+**验收**：程序化比对 `defaultConfigMcp` 与上游实例行 —— `defaultConfigMcp == upstream: True`。
+
+### ISSUE-109 taskId 亲和性校验整体缺失 —— 🚧 进行中（2026-12-02 第十八轮）
+
+**上游语义**（真相源）：
+
+- `PlanToolset.normalizeTaskId`（`PlanToolset.java:1208-1219`）：trim ⇒ 空则 null ⇒ 不匹配 `[A-Za-z0-9._-]{1,64}` 则报错；
+- `PlanToolset.normalizeTaskTitle`（`:1221-1231`）：trim ⇒ 空则 null ⇒ 长度 > 256 报错；
+- `McpChangePlanService.checkTaskAffinity`（`McpChangePlanService.java:918-930`）：plan 声明了 `clientTaskId` **且**亲和性开关打开 **且**（taskId 为空或不等于 plan.clientTaskId）⇒ 拒绝，文案 `taskId does not match plan <planId>: apply requires the same taskId that created the plan`；
+- `planTaskAffinityEnabled`（`:932-942`）：配置缺失 / 读取异常 ⇒ 一律 **true**；
+- 调用点：`apply_plan` 路径（`McpChangePlanService.java:590`，operation=`apply`）与 `apply_plan_after_approval`（`PlanToolset.java:1355`，operation=`apply_after_approval`）；
+- `create_plan` 的 `taskId` / `taskTitle` 是**上游 v4.3.7.1 新增参数**（`PlanToolset.java:110-112`）⇒ 没有它就没有 `client_task_id` 的写入口。
+
+**复刻端修前状态**：`create_plan` / `apply_plan` / `apply_plan_after_approval` 三个工具**都不认 taskId**（`pkg/mcp/tools.go` 的 schema 里没有，handler 里也不读）⇒ `kb_mcp_change_plan.client_task_id` 恒 NULL ⇒ 亲和性校验无对象 ⇒ 上游「防跨会话误执行」能力**整体缺失**。
+
+**修法**（本轮）：
+
+1. 新增 `biz/service/plan_task_affinity.go`：`planNormalizeTaskID` / `planNormalizeTaskTitle` / `planTaskAffinityEnabled` / `planCheckTaskAffinity`（逐字对齐上游，报错文案也逐字对齐）；
+2. `create_plan` 接受 `taskId` / `taskTitle` ⇒ 落 `client_task_id` / `task_title` ⇒ 非空时回显（对齐上游 `PlanToolset.java:122-128`）；
+3. `apply_plan` 接受 `taskId` ⇒ 在「token 归属 + owner」校验之后、消费 token 之前做亲和性校验（对齐上游 `McpChangePlanService.java:590` 的位置）；
+4. 新增单测 `biz/service/plan_task_affinity_test.go`（归一化表驱动 + 四个亲和性分支 + `create_plan` 落库/回显/非法入参）。
+
+**待补**：`apply_plan_after_approval` 的 `taskId` 接入 —— 该 handler 在 B2「plan 事件落库」批次的改动面内，等该批次收尾后补（同批还会把上游的 `checkTaskAffinity` 位置对齐到 `getApproveStatus` 之后、任何分支之前）。
+
+### ISSUE-110 `exec_pod` 子配置被硬编码成上游默认值 —— ✅ 已收口（2026-12-02 第十八轮）
+
+**现象**：`biz/service/mcp_tools_pod_exec.go` 的 `podExecCurrentConfig()` 返回**写死**的上游默认值（`enabled=true` / `policy=APPROVAL` / `maxTimeoutSeconds=120` / `maxOutputBytes=262144` / `maxConcurrentPerUser=4`），原注释自承「复刻端的 sysconf.ConfigMcp **没有** podExec 子配置」。
+
+**根因**：A1 批次已把上游 `ConfigMcp.PodExecConfig`（`ConfigMcp.java:583-613`，6 个字段）补进 `pkg/sysconf/config_mcp.go`，但**消费侧没跟上** ⇒ 管理员在配置页改 `ConfigMcp.podExec.*` 一律不生效（配置是「死配置」）。
+
+**修法**：`podExecCurrentConfig()` 改为真读 `cfg.PodExec`（6 个字段逐项映射：`Enabled` / `Policy` / `ReadOnlyCommands` / `MaxTimeoutSeconds` / `MaxOutputBytes` / `MaxConcurrentPerUser`），配置不可用时才回落到上游默认值；保留 `podExecConfigOverride` 单测注入口。
+### ISSUE-111 `cluster_id_and_k8s_namespace` 写入侧无条件拼 `"clusterId/"` ⇒ 集群级资源缓存查不到 —— ✅ 已收口（2026-12-02 第十八轮）
+
+**现象**：集群级资源（nodes / namespaces / persistentvolumes…）在缓存查询侧**查不到**。
+
+**根因（写入侧口径错）**：复刻端写入 `cluster_id_and_k8s_namespace` 时无条件拼 `"<clusterId>/<namespace>"`，namespace 为空也写成 `"c1/"`；而**上游写的是裸 `c1`**：
+
+```java
+// SyncTaskFullSyncResource.java:1050-1052（Incremental 版 :1012-1014 同）
+dataEntity.setClusterIdAndK8sNamespace(task.getClusterId() + "/" + meta.getNamespace());
+if (meta.getNamespace() == null) {
+    dataEntity.setClusterIdAndK8sNamespace(task.getClusterId());
+}
+```
+
+而上游查询侧正是拿这一列做 `IN` 过滤，集群级 scope 的值**就是裸 clusterId**：
+
+```
+// ClusterCacheService.java:443 / ClusterCacheSearchService.java:339
+in("d.cluster_id_and_k8s_namespace", queryScopes)
+```
+
+⇒ 写入口径写成 `"c1/"` ⇒ 与查询值永远不相等 ⇒ 集群级资源缓存命中 0 行。
+
+**「空」的判定口径**：上游判的是 Java `null`（metadata 里没有 `namespace` 键 ⇒ Jackson 映射成 null，而集群级资源本来就不带该键）；复刻端的 `ns` 是普通 `string`，键不存在时为 `""` ⇒ 与上游 null **同义**，故 `""` 按集群级处理。
+
+**修法**：写入侧改走新 helper `mcpScopeColumn(clusterID, ns)`（`biz/service/cluster_sync.go`），namespace 为空 ⇒ 裸 clusterId。
+
+**验收（3 个新测试，含变异验证）**：
+
+- `TestSaveSyncDataItemObjScopeColumn` —— 驱动**生产写入路径** `saveSyncDataItemObj`：集群级（nodes，无 namespace 键）⇒ 作用域列 `"c-scope"` 且 `k8s_namespace` 为 NULL；命名空间级（configmaps）⇒ `"c-scope/default"`；
+- `TestScopeColumnMatchesUpstreamQueryValue` —— 断言落库值能被**上游自己的查询值**命中（`IN ("c-scope")` 只命中 node 行、`IN ("c-scope/default")` 只命中 configmap 行）；
+- `TestMcpScopeColumn` —— 钉住「空串 ⇔ 上游 null ⇒ 集群级」的判定口径；
+- **变异验证**：把写入侧那一行改回旧形态 ⇒ 前两个测试立即失败，报 `集群级 scope 查询命中 0 行` ⇒ 复刻症状逐字一致。
+
+**附带修正**：`biz/service/cluster_cache_export.go` 的导出路径注释仍描述旧的 `"clusterId/"` 写入形态，已同步更正（该路径按 `cluster_id` 过滤，语义等价，且集群级资源 cluster_id 与该列一一对应）。
+
+### ISSUE-112 plan 事件不落库 —— ✅ 已收口（2026-12-02 第十八轮）
+
+**上游真相源**：`mcp/plan/event/PlanEventLogService.java`（落库 / 游标读取 / 清理）、`PlanEventLogListener.java`（事件监听 + plan_seq 估算）、`PlanEventVisibility.java`（`step_accepted` / `deleted` 不落库）、`McpPlanEventCleanupTask.java`（每小时清理、保留期 [1,30] 否则 7 天）、`PlanWaitSubscriptionManager.java`（等待者配额 每用户 2 / 全局 32、回放缓冲 50 条）、`ChangePlanEventBus.java`（事件构造与「哪些事件带全量 step 快照」）。
+
+**复刻端修前状态**：事件流是**用 plan + step 的当前状态合成**的 —— `busy` 恒 false、`replay` 恒空数组、无 per-plan 序号、无跨重启 / 跨实例续拉，也没有保留期清理（上游两表虽有登记却无任何写入）。
+
+**修法**：
+
+1. 新增 `biz/service/plan_event_log.go` —— 落库（可见性判定 → 锁用户游标行 → payload 截断 → 插入）、游标读取（`"e:<id>"` 游标、`limit` clamp [1,200]、`client_task_id` / `plan_id IN` / `apply_progress` 过滤、`hasMore` / `truncatedBefore`）、保留期清理（分批 1000 行）、等待者配额；
+2. 新增 `biz/service/plan_event_bus.go` —— 事件对象与发布入口（键序与「可空才写键」规则对齐上游 `PlanEvent.toStreamPayload`；`apply_*` 与 recovered/rolled_back/approved/rejected/canceled/expired 携带**全量** step 快照）；
+3. `biz/service/mcp_tools_plan_events.go` 改为**读 DB**（`list_plan_events` / `await_plan_events` / `await_plan_result(s)` 的 `replay` / `latestSeq` / `busy` 全部落到真实数据）；
+4. 清理 worker 接进启动点：`svc.StartPlanEventCleanupWorker()`（**`tools/templates/main.go.tmpl` 与 `main.go` 逐字一致**，gen.sh 门禁要求）。
+
+**与上游的有意差异（已在实现注释中逐条标注）**：
+
+- `plan_seq`：上游由**内存缓冲** seq+1 估算（只统计 agent 可见事件），复刻端按**已落库**事件的 `MAX(plan_seq)+1` ⇒ 数值可能不同，但「每 plan 单调 + latestSeq/replay 配对」一致；
+- 等待机制：上游是内存 latch ＋ Redis 扇出，复刻端是**轮询 DB**（本仓无 Redis 客户端）；唤醒判据用 agent 可见事件集（排除 created/step_accepted/deleted），与上游 latch 口径一致；
+- 批量游标换成上游 `PlanBatchCursor` 的 `v1:<planId>=<seq>,...` 形态（planId 字典序、报错文案逐字对齐）。
+### ISSUE-113 运行态对拍发现的 3 处 MCP 差异＝上游非确定性 / 夹具（非复刻端缺陷） —— 记档（2026-12-02 第十八轮）
+
+**取证环境**：原版 v4.3.7.1 容器（`swr.cn-east-2.myhuaweicloud.com/kuboard/kuboard:v4`，**镜像内置 `SERVER_PORT=80`**，宿主映射 19080）＋ 复刻端实例（19090）＋ 同一个 MySQL 8.0；两侧 MCP 开关与 API Key 同步置位后，用 `tools/probe/probe_mcp_contract.py` 对打。
+
+**契约探针结论**：
+
+- 工具集合：**原版 31 个 / 复刻 31 个**，`orig_only` / `mine_only` / `desc_diff` / `schema_diff` **全空**（逐名比对 0 差异）⇒ 本轮修好的生成链真相源（ISSUE-107）在运行态得到验证；
+- 13 个认证 / 会话 / Accept 场景的**状态码全部一致**（401 / 200 / 404 / 400）。
+
+**差异 ①：`list_clusters` 的 `data` 键序**
+
+- 上游源码：`ClusterTools.java:65` —— `Map.of("clusters", clusterList, "count", clusters.size())`；
+- `java.util.Map.of(...)` 的迭代顺序被 JDK 的 **SALT** 随机化（与 ISSUE-105 记录的 `Set.of` 同源）⇒ **跨 JVM 启动会漂**；
+- 实测：重启前的原版实例返回 `{"count":0,"clusters":[]}`，**重启后**返回 `{"clusters":[],"count":0}` ⇒ 确证非确定性；
+- 复刻端固定成**上游源码声明序**（`clusters → count`），恰与上游 50% 的实例逐字相同 ⇒ **不是缺陷**，不改。
+
+**差异 ②：tools/list 的工具顺序**
+
+- 上游顺序实测：`await_plan_result, list_events, diagnose_workload, await_plan_events, list_endpoints, apply_plan, …`（既非字母序也非声明序）；
+- **跨重启稳定**（两次抓取 md5 相同 ⇒ 不是带 SALT 的 `Set.of`/`Map.of`）；
+- 复现：用 Python 模拟 `java.util.HashMap` 的桶迭代（`String.hashCode` → `h ^ (h>>>16)` → `& (cap-1)`，cap=64）⇒ **逐字复现上游顺序**；且 cap=16/32/128/256 **均不吻合** ⇒ 唯一解 cap=64（31 键、负载因子 0.75 ⇒ 12→24→48 三次扩容的终态）；
+- 剩余变量：6 个桶各有 2 个键**同桶**，其相对序取决于 Spring 的 **bean 注册顺序**（源码不可推导）⇒ 无法稳定复刻；
+- 结论：工具**集合 / 描述 / schema 逐项一致**（探针 0 差异），而顺序在 MCP 协议里无语义（客户端按名索引）⇒ **记档，不改**。
+
+**差异 ③：4 个错误场景响应体的 `moduleVersion`**
+
+- 场景：`bad_session` / `no_accept` / `init_no_accept` / `no_session_header`；两侧状态码一致（404 / 400）、前 900 字符**逐字相同**；
+- 唯一差异在栈回放里的 `moduleVersion`：原版 JDK **25.0.5** vs 复刻端回放夹具 **25.0.4.1**；
+- 该栈本就是复刻端**回放**的上游栈夹具，JDK 版本号随上游升级漂移 ⇒ 记档。
+### ISSUE-121 185 路由对拍剩余 13 处差异的逐条定性（4 处真缺陷已收口 / 3 处数据面已收口 / 3 处伪影 / 1 处分类订正 / 4 处真缺陷待修）—— 🟡 部分收口（2026-12-02 第二十轮）
+
+**取证**：`tools/diff.sh` 全量对拍（185 条业务路由）。
+
+- **本轮修复前**：一致 172 / 状态码不同 3 / 内容差异 10 / 信封不同 0 / 错误 0；
+- **本轮修复后（最终）**：**一致 176 / 状态码不同 3 / 内容差异 6**（+4 一致）；同轮其余门禁：写往返 CRUD `43/43`、验证矩阵 `81/81`、query 语义 `312/312`、819 契约实时对拍 `TOTAL=819 REAL_MISMATCH=0`（豁免 SPA×18）。
+
+逐条按上游 Java 源码定性（上游＝唯一真相源，结论都带 `文件:行号`）。
+
+| # | 路由 | 定性 | 上游证据 | 复刻端落点 | 修法 |
+|---|---|---|---|---|---|
+| 1 | `cluster-cache/export` | ✅ **第二十轮已修** | `ClusterCacheExportController.export` 带 `produces = "text/csv;charset=UTF-8"`（`ClusterCacheExportController.java:64-68`）⇒ 探针统一发 `Accept: application/json` ⇒ **406** + ProblemDetail（`Acceptable representations: [text/csv;charset=UTF-8].`） | 复刻端直接进参数校验 ⇒ 400「导出参数不合法：…」 | 已补内容协商（`biz/service/cluster_cache_export.go` 的 `acceptsTextCSV`）：`Accept` 不接受 `text/csv` ⇒ 406 + `application/problem+json`；**实测三种 Accept（`application/json`/`text/csv`/`*/*`）两侧状态码、Content-Type、响应体逐字节一致 ✓** |
+| 2 | `cluster/{uid}/restart-full-sync` | **真缺陷** | 默认 `scope=retryFailed` ⇒ `ClusterService.restartFailed(uid)`（**不触碰 cluster 实体**）⇒ 无任务 ⇒ 200 + `{"scope":"retryFailed","requestedCount":0,…,"nothingToDo":true}` | 只有 `scope=all` 一套语义 ⇒ 对不存在的集群触发 `setImportStatus` ⇒ **500 NPE** | 补 scope 分派（`retryFailed`/`selected`/`all`）与 `KubuddyClusterRestartResult` 输出（**模型已生成但从未被使用**） |
+| 3 | `login-update-profile` | **真缺陷** | 上游的**校验分组**里 `Default` 组不含 `spec` 的 `@NotNull` ⇒ `{"__probe__":true}` 绑定通过 ⇒ 进方法体 ⇒ 403「只能修改当前登录用户自己的个人信息」 | 复刻端在绑定层就判违规 ⇒ 400 ProblemDetail | 对齐校验分组（哪些字段属 Default 组） |
+| 4 | `users/{uid}` (PUT) | **真缺陷** | 同上（`KuboardUserSpec` 的 `@NotNull` 不在 Default 组）⇒ 进方法体 ⇒ 400 + `KuboardResponse` 信封 | 复刻端绑定层 ⇒ 400 ProblemDetail | 同 #3 |
+| 5 | `cluster/{uid}/config` (PUT) | ✅ **本轮已修** | `KbAssert.Exists`（`cn/kuboard/utils/KbAssert.java:9-27`）**忽略传入 message**，改用 `{apiVersion}/{kind}/{name} is not found.` ⇒ `cluster.kuboard.cn/v4/Cluster/{uid} is not found.` | `biz/service/cluster_config_update.go:58` 原为「集群 X 不存在」 | 已改为逐字同形 ＋ 单测更新 |
+| 6 | `backup` (exportSnapshot) | ✅ **数据面已收口** | systemConfigs 11 vs 10、cacheResources 33 vs 32 ⇒ 复刻端系统配置**种子落后上游** | `pkg/sysconf/config_system.go` 的硬编码默认值 | 见 ISSUE-120（已对齐） |
+| 7 | `cluster-cache/searchable-types` | ✅ **第二十轮已修** | `listSearchableTypes` 末尾 `result.sort(Comparator.comparingInt(typeRank(…)))` ⇒ 按 `TYPE_PRIORITY` 排序；表在 `ClusterCacheSearchService.java:59-105`（46 条）、`UNKNOWN_TYPE_RANK=1100`（:106）、`typeRank`（:157-160）、排序键 `typeRank → apiGroup → resource`（:451-455） | 原先直接按 `cachedResources()` 顺序输出，**无 typeRank** | 已补 `cacheSearchTypePriority`（46 条逐字对齐）＋ `cacheSearchTypeRank`（未命中 1100）＋ `sortSearchableTypes`（三级排序键）；**实测 33 项顺序与原版逐项一致 ✓** |
+| 8 | `diagnostics` | ✅ **本轮已修** | `DiagnosticsService.getDiagnostics:197-201` 还挂 `maxRequestHeaderBytes` / `requestSizeFormula` / `requestSizeProbe` | 复刻端诊断快照缺这 3 个字段（探针端点与存储其实早已实现，只是没接线） | 已接线（`biz/service/diagnostics.go` ＋ `pkg/config/datasize.go` 的 Spring `DataSize.parse` 等价实现） |
+| 9 | `system-config` | ✅ **数据面已收口** | 上游 13 条（多 `ConfigNodePools`） | 复刻端只有 12 条 | 见 ISSUE-120（已补） |
+| 10 | `role` (list) | ✅ **第二十轮已修** | `RoleService.listRole`：`ORDER BY name ASC, id ASC`，并支持 `sortBy`/`sortOrder` **白名单**（`RoleService.java:46-48` 白名单 5 列、`:128-130` 分派、`KbListSort.java:10-21` 解析与方向） | `biz/service/auth.go` 只 `Order("id")`，**完全忽略 sortBy/sortOrder** | 已补 `roleListSortableColumns`（name/description/scopeType/createTime/updateTime）＋ `applyRoleListSort`（命中⇒该列 ASC/DESC + `id ASC`；未命中⇒`name ASC, id ASC`）；**实测默认 / `sortBy=createTime&sortOrder=desc` / `sortBy=scopeType` 三种口径与原版顺序逐项一致 ✓** |
+| 11 | `users` (list) | **真缺陷** | 上游 `UserAccessStateResolver` 算 `accessState`（enabled/locked/disabled/expired/passwordExpired）与 `accessStateDetail` | 复刻端 `authUserOut` **无这两个键**，全仓零实现 | 补解析器与输出字段 |
+| 12 | `license` (import) | ✅ **本轮已修** | `LicenseService.checkSignature:113` → `Base64.getDecoder().decode(content)` ⇒ JDK `Base64.Decoder.decode(String src)` 的 `src.getBytes(UTF_8)` ⇒ helpful-NPE 文案里参数名是 **`src`**（**JDK 内部局部变量名，逐字稳定**） | 复刻端原写 `<parameter1>`（早前按 2026-11-23 的 v4.3.3.0 原版实测记成「JVM 产物伪影」） | 已订正为 `src` ＋ 单测与注释同步 |
+| 13 | `pods/ephemeral-containers` | ✅ **第二十轮复核：非缺陷**（分类订正） | 原版活体堆栈坐实：`K8sCapabilityCache.getClusterVersion(null)` → Caffeine `getIfPresent(null)` → `ConcurrentHashMap.get(null)` ⇒ `Cannot invoke "Object.hashCode()" because "key" is null`。但这是**重启后首次调用**的瞬态（capability 缓存冷 ⇒ 走 null key）；缓存热起来后命中缓存 ⇒ 稳态就是**无 message 的 500** | 复刻端返 500 但**无该 message** —— 这正是上游**稳态** | **实测两侧稳态响应逐字节一致**（`{"code":500,"timestamp":…}`，连续两次调用均是），⇒ 稳态无差异可修；对拍门早已用暖机调用把首调瞬态归一化（`tools/diff_probe.py:471-477`）⇒ 原分类「真缺陷」不成立，**不做改动** |
+| 14 | `diagnostics` 的 `platform` 块 | ✅ **第二十轮已修** | 上游 `KuboardDiagnosticsPlatform` 有 `instanceId` / `leaderLeaseTtlSeconds` / `watchesHeld` 三个字段（模型 `:6-24` 声明序、`DiagnosticsService.java:502-504` 取值） | 复刻端平台块**缺这 3 个键**（其余差异是 uptime/jvm 堆/审计计数/版本号 ⇒ 环境类） | 已补 3 个键并按上游声明序插入（键序一致 ✓）；取值：`instanceId`= 本实例标识、`leaderLeaseTtlSeconds`= **本仓真实**租约 TTL 90s（上游常量 120s 是 Redis 模式 TTL，见下）、`watchesHeld`= 在途增量同步数 |
+
+**伪影（不改）**：#12 的旧分类已被本轮订正（不是伪影）；另两处已知的运行态伪影（`injectDebugContainer` 首请求 NPE 相位、用户列表探针残留行）见本轮之前的台账记录。
+
+**为什么不在本轮全修**：#2/#3/#4/#7/#10/#11/#13 各自需要单独的上游语义取证 ＋ 变异验证（改错方向的成本高于收益），而本轮已落地的三处（#5/#8/#12）与 ISSUE-118/119/120 已构成可交付的一组 ⇒ 其余 7 处按「有上游证据 ＋ 有复刻端落点」的形态记档，下一轮按优先级逐条修。**第二十轮已按该判据修掉 #1/#7/#10/#14 四处**（每处单独取证 ＋ 单测 ＋ 实测对拍），并把 #13 从「真缺陷」订正为**重启首调瞬态**（两侧稳态逐字节一致）；余下 #2（`restart-full-sync` scope 分派）、#3/#4（校验分组语义）、#11（`accessState`/`accessStateDetail`）4 处待修。
+
+#### 第二十轮：#7 / #10 / #14 三处真缺陷的修复与实测（2026-12-02）
+
+| # | 缺陷 | 上游真相源 | 复刻端改动 | 实测 |
+|---|---|---|---|---|
+| #1 | `cluster-cache/export` 缺 `produces` 内容协商 | `ClusterCacheExportController.java:64-68`（`@PostMapping(produces = "text/csv;charset=UTF-8")`）⇒ Accept 不兼容 ⇒ **406** `application/problem+json`，detail=`"Acceptable representations: [text/csv;charset=UTF-8]."` | `biz/service/cluster_cache_export.go`：新增 `acceptsTextCSV`（Spring `MediaType.isCompatibleWith` 口径：`*/*`/`text/*`/`text/csv` 接受、无 Accept 视作 `*/*`、多个候选任一兼容即接受、大小写不敏感），在 `exportClusterCache` **最前面**返回 406 | 三种 Accept（`application/json`/`text/csv`/`*/*`）两侧**状态码 + Content-Type + 响应体逐字节一致 ✓**；且 `Accept: application/json` + 非法请求体**仍然**是 406 ⇒ 证明 406 早于参数校验 |
+| #7 | `searchable-types` 缺 `TYPE_PRIORITY` 排序 | `ClusterCacheSearchService.java:59-105`（46 条权重表）、`:106`（`UNKNOWN_TYPE_RANK = 1100`）、`:157-160`（`typeRank`）、`:451-455`（排序键 `typeRank → apiGroup → resource`） | `biz/service/cluster_cache.go`：新增 `cacheSearchTypePriority`（46 条逐条对齐）／`cacheSearchTypeRank`（未命中一律 1100）／`sortSearchableTypes`（三级排序键） | 两侧各 33 项，**顺序逐项一致 ✓** |
+| #10 | 角色列表忽略 `sortBy`/`sortOrder` | `RoleController.java:59-60`（收参）、`RoleService.java:46-48`（白名单 5 列）／`:128-130`（分派）、`KbListSort.java:10-17`（`resolveColumn`）／`:19-21`（`isDescending`） | `biz/service/auth.go`：新增 `roleListSortableColumns`／`roleListSortColumn`／`roleListSortDesc`／`applyRoleListSort`；默认序由 `Order("id")` 改为 `name ASC, id ASC` | 默认 / `sortBy=createTime&sortOrder=desc` / `sortBy=scopeType` 三种口径**顺序逐项一致 ✓** |
+| #14 | 诊断 `platform` 块缺 3 个键 | `KuboardDiagnosticsPlatform.java:6-24`（声明序）、`DiagnosticsService.java:502-504`（取值） | `biz/service/diagnostics.go`：`diagnosticsPlatformOut` 按上游声明序插入 3 键并在 `buildDiagnosticsPlatform` 接线；新增 `biz/service/leader.go` 的 `instanceID()` 与 `biz/service/cluster_sync.go` 的 `runningIncrementalCount()` | 两侧 3 键**都在**且**键序一致 ✓** |
+
+**取值口径说明（两处与上游数值不同，是有意的）**：
+
+- `leaderLeaseTtlSeconds`：上游这个值来自 `SchedulerLeaderLease.leaseTtlSeconds()`（`cn/kuboard/config/SchedulerLeaderLease.java:54-56`），是 **Redis 模式**的租约 TTL 常量（`LEASE_TTL = Duration.ofSeconds(120)`，静态方法 ⇒ 单实例模式也报 120）。本仓**没有 Redis 客户端**，leader 租约落在 `kb_instance_runtime` 单槽位（`pkg/leader/lease.go`，`HeartbeatTTL = 90s`）⇒ 报**本仓真实**的租约 TTL 90s，不冒充上游常量（口径同 `version` 字段：对外只报自己的事实）。
+- `watchesHeld`：上游数的是 K8s **watch 长连接**（`IncrementalSyncWatchRegistry.size()`）；本仓用「周期性 list + 按 resourceVersion 增量比对」代替 watch（`biz/service/cluster_sync.go` 的 `incrementalSyncInterval`）⇒ 同一语义的计数口径 = 在跑的增量同步循环数（`runningIncremental` 条目数）。实测两侧均为 0。
+
+#### 第二十轮对拍终态（2026-12-02 06:15）
+
+**185 路由全量对拍：一致 179 / 状态码不同 2 / 内容差异 4 / 信封不同 0 / 错误 0**（本轮起点 176 ⇒ **+3**；本次会话起点 172 ⇒ **+7**）。同轮其余门禁：写往返 CRUD `43/43`（`FACT_MISMATCH=0`）、验证矩阵 `81/81`、query 语义 `312/312`、819 契约实时对拍 `TOTAL=819 REAL_MISMATCH=0`、路由暴露面 `14/14`、两侧授权自检 OK。
+
+剩余 5 条路由差异的定性（**已全部归因，无未知项**）：
+
+| 路由 | 差异 | 定性 | 处置 |
+|---|---|---|---|
+| `BackupController.exportSnapshot` | 3 处内容（`paletteId` kuboard/kubuddy、`title` Kuboard/KuBuddy） | **品牌名差异**（产品改名，预期不同） | 不改 |
+| `DiagnosticsController.getDiagnostics` | 3 处内容（`instanceId`、`leaderLeaseTtlSeconds` 120/90、`version`） | **环境/产品口径**：platform 块**键集已完全相同**，仅取值随运行环境与产品不同 | 不改（口径见上） |
+| `ClusterController.restartFullSync` | 200 vs 500 | **真缺陷 #2**（上游默认 `scope=retryFailed` ⇒ 200 + `nothingToDo`；复刻端只有 `scope=all` 语义 ⇒ 不存在的集群触发 `setImportStatus` ⇒ 500 NPE） | 待下一轮 |
+| `LoginController.updateUserProfile` | 403 vs 400 | **真缺陷 #3**（上游 Default 校验组不含 spec 的 `@NotNull` ⇒ 进方法体 ⇒ 403；复刻端在绑定层就判违规 ⇒ 400 ProblemDetail） | 待下一轮 |
+| `UserController.updateUser` | 7 处内容（`code`/信封形状） | **真缺陷 #4**（同上校验分组语义；上游 400 + `KuboardResponse` 信封，复刻端 400 + ProblemDetail） | 待下一轮 |
+| `UserController.listUser` | 1 处内容（`accessState` 键缺失） | **真缺陷 #11**（上游 `UserAccessStateResolver` 算 `accessState`/`accessStateDetail`） | 待下一轮 |
+
+**新增单测**（4 个文件 / 8 例）：`biz/service/cluster_cache_type_priority_test.go`（权重表逐条钉住 ＋ 未命中 1100 ＋ 三级排序）、`biz/service/auth_role_list_sort_test.go`（白名单命中 ＋ 方向口径）、`biz/service/diagnostics_platform_keys_test.go`（3 键存在性 ＋ 键序 ＋ 计数 ＋ nil 安全）。
+### ISSUE-120 系统配置默认面落后上游 v4.3.7.1（`ConfigClusterSync` 少 33 字段 / `ConfigLogin` 少 2 字段 / `ConfigBranding` 少 `paletteId` / **`ConfigNodePools` 整条缺失**）—— ✅ 部分收口（2026-12-02 第十九轮）
+
+**取证**：把两库 `kb_system_config` 的 13/12 条配置行逐行逐字段比对（`docker exec … mysqldump`/JSON 规范化），差异聚成 4 类：
+
+| 配置 | 上游有、复刻端缺 | 性质 |
+|---|---|---|
+| `ConfigClusterSync` | 33 个字段（`degrade*` 8 个、`fsync*` 8 个、`isync*` 13 个、`staleThresholdMinutes`、`syncFailedTodoMuteDays`）＋ `cacheResources` 少 `("", "nodes", polling, 5)`（32 vs 33） | **真差距**（同步降级 / fsync 全量 / isync 增量三套开关整体缺失） |
+| `ConfigLogin` | `detailedLoginFailureMessages`、`oidcBackchannelLogoutEnabled` | **真差距**（两个上游开关没有配置面） |
+| `ConfigBranding` | `paletteId` | **真差距**（键缺） |
+| `ConfigNodePools` | 整条配置缺失（uid `00000001400`、`is_inject=0`、默认 `{"groups":[]}`） | **真差距**（节点池功能面） |
+
+另有三类**可解释**差异（本轮定性为伪影/预期，不改）：
+
+- `ConfigAuthToken`（JWT 密钥对 / `authTimeSalt`）、`ConfigOidc.cipherKey` —— **每实例随机生成**的密钥，两侧必然不同（上游 `SystemConfigLoader` 对这两类走 `ok=false` 的随机默认值路径）；
+- `ConfigBranding.title`（`Kuboard` vs `KuBuddy`）、`paletteId`（`kuboard` vs `kubuddy`）—— **品牌改名**的预期差异（同 `kuboardVersion`/`kubuddyVersion` 的既有口径）；
+- `ConfigAudit` 的三条规则数组、`ConfigMenu.disabledResources` 的 21 项 —— **集合完全相等**，仅元素顺序不同（上游用 `Set.of(...)`/集合构造 ⇒ **JVM 每进程随机迭代序**，不是稳定契约；复刻端无法也不必对齐）。
+
+**上游真相源**：
+
+- `cn/kuboard/systemconfig/loader/SystemConfigLoader.java:140-458` —— 13 条 `newEntity(uid, config, "kuboard-server", isInject)`，uid 依次 `00000000100`(AuthToken) / `00000000200`(ClusterSync) / `00000000300`(LogLevel) / `00000000400`(Cache) / `00000000500`(Login) / `00000000600`(Audit) / `00000000700`(Branding) / `00000000800`(NodeShell) / `00000000900`(Menu) / `00000001000`(Mcp) / `00000001100`(Oidc) / `00000001200`(Backup) / **`00000001400`(NodePools)**；
+- `cn/kuboard/systemconfig/loader/SystemConfigLoader.java:152-187` —— `ConfigClusterSync` 的 37 个同步字段默认值 ＋ `:189-254` 的 33 项 `cacheResources`（含 `:191` 的 `("", "nodes", polling, 5)`）；
+- `cn/kuboard/systemconfig/config/ConfigNodePools.java` —— `groups[]`（`id`/`name`/`clusterIds[]`/`rules[]`），`rules[]` 每条是 `{name, selector}`，`selector` 是 K8s LabelSelector 字符串；
+- `cn/kuboard/systemconfig/loader/SystemConfigLoader.java:541-560`（`newEntity`）—— **已存在则跳过插入**（保留用户改过的 value）⇒ 存量库里那三条旧值不会自动刷新。
+
+**根因**：复刻端的默认值是**硬编码 JSON 快照**（`pkg/sysconf/config_system.go` 的 `defaultConfigClusterSync` / `defaultConfigLogin` / `defaultConfigBrandingHead` ＋ `pkg/sysconf/config_audit.go` 的 `defaultConfigAudit`），快照取自**旧版上游** ⇒ 随上游演进逐项落后。
+
+**本轮修法与验收**：
+
+1. `defaultConfigClusterSync` / `defaultConfigLogin` 改为**与上游注入值逐字一致**（以原版容器启动时注入的行内容为准 —— 该行 `create_time == update_time`、从未被改过 ⇒ 即上游默认值本身）；
+2. 补 `ConfigNodePools` 条目：`UIDConfigNodePools = "00000001400"`、`CanonicalSystemConfigs()` 增一条（`target_type = cn.kuboard.systemconfig.config.ConfigNodePools`、`is_inject = false`，与上游 `:458` 一致）、`DefaultSystemConfigValue` 分支 ＋ 默认值 `{"groups":[]}`（与上游 `new ConfigNodePools()` 一致）；`EnsureSystemConfigs` 的条数口径 12 → 13；
+3. `defaultConfigBrandingHead` 补 `"paletteId":"kubuddy"`（品牌口径与 `title:KuBuddy` 对齐）；
+4. **存量库刷新**：上游语义是「已存在 ⇒ 保留用户改过的值」⇒ 复刻端那三条旧行不会自动刷新。本次在**对照环境**里删掉 `ConfigClusterSync` / `ConfigLogin` / `ConfigBranding` 三行后重启复刻端 ⇒ 由启动期注入新默认值（等价全新安装）；**生产/存量库升级时需要同样的「删行 + 重启」或专门的数据迁移脚本**（待下一轮）。
+5. **验收**：两库配置行逐行逐字段比对后，**只剩「品牌名 / 每实例密钥 / 集合顺序」三类可解释差异**；`ConfigClusterSync` 与上游逐字一致（含 33 项 `cacheResources` 与 `nodes`）、`ConfigLogin` 逐字一致、`ConfigNodePools` 两侧同在（默认 `{"groups":[]}`）。
+
+**本轮未做（列入下一轮）**：**节点池的解析与生效**。上游链路是 `NodePoolDefinitionService`（`cn/kuboard/cluster/cache/NodePoolDefinitionService.java`）＋ K8s `LabelSelector` 解析器（`cn/kuboard/cluster/cache/filter/LabelSelector.java`，279 行）：
+
+- `resolveGroup(clusterId)`：首个 `clusterIds` 含该集群的组 → `(groupId, groupName)`；
+- `compileForCluster(clusterId)`：逐组（顺序）逐规则（顺序）编译，池 id = `"custom:" + rule.name`；规则缺 `name` 或 `selector` 为空/非法 ⇒ **跳过并告警**；
+- `resolvePool(clusterId, labels)`：按编译顺序首条命中该集群的规则，其 selector 匹配节点 labels ⇒ `(poolId, poolName)`，否则 null；
+- 生效点：`NodeSummaryService.summarize` 给汇总加 `nodePoolGroupId`/`nodePoolGroupName`，给每个节点加 `poolId`/`poolName`（`KuboardNodeSlim`）。
+
+**节点池的「解析与生效」复刻端其实早已实现**（订正）：`biz/service/cluster_node_summary.go` 里已有 `nodePoolsConfig` / `nodePoolGroupConfig` / `nodePoolRuleConfig`（只读）、`resolveNodePoolGroup`（首个命中的套）、`compileNodePoolRules`（池 id = `custom:` + 规则名）、`labelSelector.matches`（K8s LabelSelector 解析与匹配）、逐节点池归属与 `poolId`/`poolName` / `nodePoolGroupId`/`nodePoolGroupName` 的装配。
+
+⇒ **真正的缺口只有「那条配置行」**：`ConfigNodePools` 配置行不存在 ⇒ `loadNodePoolsConfig` 读不到 ⇒ 整条节点池链路**恒定失效**（管理员既看不到配置项、配了也不生效）⇒ 本轮补上该行（默认 `{"groups":[]}`）后功能即刻可用，且与上游默认态一致（空池 ⇒ 节点不带 pool 字段，Jackson NON_NULL 省略 ⇒ **API 响应形状零变化**）。
+
+⚠ 仍需留意的一处口径差：上游的 `ConfigNodePools.NodePoolRule` 只有 `{name, selector}`，复刻端的 Go 结构多了一个 `id` 字段（`json:"id"`）——读多不读少，不影响行为，仅记档。
+### ISSUE-119 上游把用户的**权限对象整体缓存**（`@Cacheable("KuboardUserAuthority")`）且集群删除**从不驱逐**它 ⇒ 复刻端「规则每次重算」与之不等价 —— ✅ 已收口（2026-12-02 第十九轮）
+
+**现象**：query 语义对拍 312 例中 **168 例不匹配**，形态完全一致 —— 复刻端一律 403「用户[admin]没有权限对接口分组[X]中的资源[Y]执行[Z]操作」，原版走真实业务响应（200/400/500）。
+
+**排查链（每一步排除一个候选根因）**：
+
+1. 两库 RBAC 数据逐表 dump ⇒ **完全一致**（不是数据差异）；
+2. 上游 `AuthMapper.selectUserGroupRole`（`auth/mapper/AuthMapper.java`）对 admin 实际只返回 2 行（cluster + namespace scope），**无 kuboard 域** ⇒ 静态推论「admin 无 kuboard 权限 ⇒ 应 403」，但原版实际放行 ⇒ 存在未发现的授权来源；
+3. 原版重启后仍放行 ⇒ 不是「进程内进程态」；但黄金基线 `tools/probe/golden/spa-golden-orig.json`（03:24 采集）显示原版**当时也是 403** ⇒ 原版是重启后才变成放行；
+4. 重启后再查库 ⇒ 原版的 `kb_u_group_role` **三条内置绑定被重建**（`create_time` = 重启那一刻），复刻端没有 ⇒ 定位到上游 `ddl/AGENTS.md:69`：**install 脚本每次启动重放**，`2-init-data.sql` 用 `REPLACE INTO` 承担内置角色/绑定的同步语义；
+5. 复刻端重启后（种子重播 ⇒ 三条绑定齐备）授权行为与原版**逐条一致**（含 `DEL group-role` → 500 NPE 文案、`DEL role` → 200 data=0、`GET audit-event` → 400）⇒ 机制定位完成；
+6. 复刻端 `pkg/ddl/ddl.go` 本就每次启动全量执行 install ⇒ **实现侧早已对齐**，问题在别处；
+7. **最终根因**：上游 `KuboardUserAuthorityCacheSupport.getCachedKuboardUserAuthority` 是 `@Cacheable(cacheNames = {"KuboardUserAuthority"})` ⇒ 缓存的是**整个权限对象**（含三张规则表装配出的规则集），不是「判定通过」标记；而 `ClusterService.deleteClusterById`（`cluster/ClusterService.java:492-494`）直接**物理删除** `scope_cluster = uid` 的 `kb_u_group_role` 行，**从不驱逐**该缓存 ⇒ 被删权限在缓存过期前仍生效。复刻端此前只缓存「判定通过」标记（规则每次重算）⇒ 权限立即生效 ⇒ 两侧不等价。
+
+**探针的放大机制**：`tools/probe/probe_query_semantics.py` 的**预热轮**会打 `DELETE /api/cluster.kuboard.cn/v4/cluster?uid=`（`empty_req` 用例）⇒ 命中 `scope_cluster = ''` 的 kuboard 域内置绑定并物理删除 ⇒ 复刻端（无缓存语义）立即掉权限、原版（缓存）仍健康 ⇒ 整轮不可比。
+
+**复刻端实现（对齐上游）**：
+
+1. `pkg/auth/authority.go`：缓存条目从 `map[string]time.Time` 升级为 `map[string]authorityEntry{written, authority *authz.Authority}` —— 缓存**权限对象内容**；新增 `GetAuthority(d, source, userID)`（命中返回缓存内容、未命中装配并写缓存）与 `loadAuthorityQuiet`；`CheckAuthority` 在缓存未命中时同时装配规则内容。
+2. **TTL / 容量 = 30 分钟 / 500**：对齐两库 `kb_system_config` 的 `ConfigCache` 行运行态实际值（`kuboardUserAuthority.expireAfterWrite=30, maximumSize=500`）—— 注意上游**字段默认**是 5 分钟 / 200（`systemconfig/config/ConfigCache.java:206-209`），但运行态配置行是 30/500，且 `config/cache/CaffeineConfig.java:47` 用 `configCache.getKuboardUserAuthority()` 建缓存 ⇒ 以运行态为准（复刻端此前取的是 5 分钟 / 10000）。
+3. **按用户精确驱逐**（照抄上游两条 mapper SQL，**不带 deleted 过滤**）：`auth/mapper/UserGroupMapper.java:16-20` 的 `searchForAffectedUserIdsByRoleId` / `ByGroupId` ⇒ 复刻端 `AffectedUsersByRoleID` / `AffectedUsersByGroupID` ＋ `EvictAuthorities`。**粗粒度驱逐全部用户会刷新所有用户的 `createdTime`** ⇒ 无关客户端回带旧 `Kb-Auth-Time` ⇒ 400「您的授权信息已发生变化」。
+4. `pkg/middleware/apiauthz.go`：闸门由 `authz.LoadAuthority` 改为 `auth.GetAuthority(d, user.Source, user.ID)`。
+5. **12 处服务层判定同步改走缓存**（上游这些判定一律经 `authorityFactory.getKuboardUserAuthority()`）：`biz/service/{node_info,audit,cd,k8s_proxy,k8s_proxy_controller,k8s_file_transfer,cluster_cache(×3),cluster_label_keys,cluster_node_summary,logstream_server,execws_server,mcp_tools}.go` —— 避免「中间件放行 + 服务层拒绝」的半缓存不一致。
+6. **上游 9 处驱逐点**（先收集受影响用户 → 写 → 再驱逐，次序与上游一致）：`biz/service/auth.go` 的 `createUserGroup`(:136-139)、`updateUserGroup`(:365-368)、`deleteUserGroupByUid`(:345-352)、`createGroupRole`(:109-114)、`deleteGroupRoleByUid`(:177-182)、`updateRole`(:206-209)、`deleteRoleByUid`(:175-181)、`updateGroup`(:206-208)、`deleteGroupByUid`(:187-192) ＋ 新建 `biz/service/auth_cache_evict.go`（`authAffectedGroupUsers` / `authAffectedRoleUsers` / `authAffectedUserGroupUsers` / `authAffectedGroupRoleUsers` / `authEvictUsers` / `authEvictUser`）。
+7. **集群删除不驱逐权限缓存**（上游语义，照此实现）。
+
+**顺带修掉的 2 处 `propNotFound` null-vs-空串语义偏差**：上游 `KuboardUserAuthority.evaluate` 的 `propNotFound` **只判 null，空串不算缺**；复刻端把空串当缺 ⇒ 少一次放行。已在 `pkg/authz/authority.go` 放宽：`ScopeCluster` 的 `r.Cluster == ""` 提前拒绝移除（空串继续走三键匹配，最终落到 `*` 兜底）；`Evaluate` 入口的 `r.Resource == ""` 提前拒绝移除（真正的 null 语义在上游 `checkAuthority`，本仓对应 `pkg/middleware/apiauthz.go` 的 `res.Resource == ""` 分支）。`ScopeNamespace` 的 `r.Cluster == "" || r.Namespace == ""` 守卫**有意保留**为近似（上游 null-only），已在代码注释标注。
+
+**测试隔离**：权限缓存是进程级（键 = source + userId）⇒ 各用例新库但同 userID ⇒ 规则跨用例沿用。在两个共享测试库构造器里统一驱逐：`biz/service/k8s_proxy_fix_test.go` 的 `newFixTestDB`、`biz/service/backup_export_order_test.go` 的 `newExportTestDB`（`auth.EvictAllAuthority()`）—— 上游同样成立（测试夹具直写库绕过服务层 ⇒ 不会触发驱逐）。
+
+**对拍门治理（消掉探针破坏性用例带来的状态漂移）**：
+
+- `tools/diff.sh` 新增「**复位内置角色绑定**」步骤（`REPLACE INTO kb_u_group_role` 三条内置绑定，等价于上游每次启动的 install 重放）：门禁开始前 ＋ query 语义阶段（破坏性用例）之后各执行一次 ⇒ 第 6/7 步（819 实时对拍、路由暴露面）在两侧状态一致的前提下跑，且门禁结束后环境回到完好态；
+- 新增 `tools/probe/probe_admin_authorized.py` 作**前置条件闸**：两侧内置 admin 都必须仍能列出角色，否则 fail-fast 并提示「重启该侧实例」（负缓存只能靠重启消除：启动时重播种子 ＋ 权限缓存冷启）。否则差分结果会被误读成「实现有 bug」。
+
+**验收**：query 语义对拍 `QUERY_CASE_TOTAL=312 / QUERY_CASE_MISMATCH=0`（原 168）；`gofmt -l biz pkg` 空；`go build ./...` / `go vet ./biz/... ./pkg/...` 通过；`go test ./biz/... ./pkg/...` 全绿；`golangci-lint run ./biz/... ./pkg/...` **0 issues**。
+
+**黄金基线同步刷新**：`tools/probe/golden/spa-golden-orig.json` 此前那份是 **2026-12-02 03:24 在「原版 admin 被夺权」的受损态**下采集的（819 例里 623 例与健康态不同：kuboard 域路由原版记的是 403，健康态应是 200/400/500）⇒ 该基线把「被夺权」固化成了期望值。已用**健康态原版**重采并替换：旧件归档 `spa-golden-orig-v4371-damaged-20261202.json`（仅作证据留档），新基线另存 `spa-golden-orig-v4371-20261202.json`，`SHA256SUMS` 同步更新，并补 `tools/probe/golden/README.md` 说明每份快照的来源与「采集前必须先过授权自检」的纪律。复测：复刻端 vs 新基线 **TOTAL=819 REAL_MISMATCH=0**（豁免 SPA×18）；采集前后两侧内置绑定条数不变（3 ⇒ 3）⇒ 采集本身非破坏。
+
+#### 第二十轮：上游权限缓存 TTL 的活体实测（结论：expireAfterWrite = 精确 30 分钟）
+
+**为什么要实测**：TTL 有**两个候选来源**，此前一直被「令牌过期」混淆：
+
+| 候选 | 值 | 依据 |
+|---|---|---|
+| 上游**字段默认** | 5 分钟 / 200 | `cn/kuboard/systemconfig/config/ConfigCache.java:206-209` |
+| **运行态配置行** | 30 分钟 / 500 | 两库 `kb_system_config` 的 `ConfigCache` 行（`kuboardUserAuthority.expireAfterWrite=30, maximumSize=500`） |
+
+**测法（修正版探针）**：删掉原版 `kuboard_orig.kb_u_group_role` 里 admin 的 `scope_cluster=''` 绑定（admin 的唯一授权来源），再每 5 秒打一次 `GET /api/auth.kuboard.cn/v4/role`，看权限缓存何时失效。
+
+⚠ **上一轮观测被令牌过期污染**：翻转码是 **401**（JWT 过期）而不是 403 ⇒ 当时看到的是令牌失效，不是权限缓存失效。修正版探针**每 3 分钟重登一次**，排除令牌有效期的干扰。
+
+**实测结果**：
+
+- 绑定删除：**05:44:29**；权限缓存条目写入：**05:42:31**（探针 t0 那次 `GET /role`）；
+- 翻转：**06:12:31**，码 **403**（不是 401 ⇒ 令牌有效，是权限被拒）；
+- 05:42:31 ＋ 1800s = **06:12:31** ⇒ 差值**精确 1800 秒 = 30 分钟**。
+
+⇒ **结论：上游 `KuboardUserAuthority` 缓存的 `expireAfterWrite` = 30 分钟**（运行态配置行的值）⇒ 本轮「TTL 取运行态实际值、不取字段默认」的判断**经实测坐实**，复刻端实现的 30 分钟 / 500 与上游一致。
+
+**副作用与处理**：探针把原版 admin 写成**负缓存**（403）⇒ 负缓存只能靠**重启实例**消除（启动时重播种子 ＋ 权限缓存冷启）⇒ 探针结束后已 `docker restart kb-orig-v4371`，对拍门的前置授权自检闸随后复核通过。
+### ISSUE-118 上游 v4.3.7.1 已把 `kb_u_role.rules` 改名 `role_rules`（`RULES` 是 TXSQL 等内核的保留字）⇒ 复刻端 DDL 仍是 `rules` —— ✅ 已收口（2026-12-02 第十九轮）
+
+**上游真相源**：
+
+- `ddl/mysql/install/1-create-tables.sql:400-414`（**上游 install 脚本末尾的幂等改名**）：
+  「【兼容迁移】kb_u_role.rules -> kb_u_role.role_rules（issue eip-work/kuboard-press#691）」；
+  `ALTER TABLE kb_u_role CHANGE COLUMN `rules` role_rules TEXT NOT NULL;`
+- `ddl/postgre/install/1-create-tables.sql:366-377`：PG 版 `ALTER TABLE kb_u_role RENAME COLUMN rules TO role_rules;`
+- `ddl/AGENTS.md:116`：改名理由逐字 ——「issue #691：`RULES` 是移动云 / 腾讯云 TXSQL 等 MySQL 兼容内核的**保留字**，**建表语句自身必然失败**（ER 1064），应用启动期就起不来，追加 upgrade 脚本根本走不到；且改名必须早于 `2-init-data.sql` 的种子数据。幂等由 `DdlService.isIdempotentSkip` 的「改名语句目标列不存在」窄口径白名单兜住；回归用例 `RoleSchemaMigrationTest`（MySQL 8.0 / MariaDB 11.2.2 / PostgreSQL 16，两轮重放 + 数据保留）」。
+
+**复刻端现状**：
+
+- `pkg/ddl/mysql/install/1-create-tables.sql:81` 与 `pkg/ddl/postgre/install/1-create-tables.sql` 仍是 `rules TEXT NOT NULL`；
+- `pkg/ddl/*/install/2-init-data.sql:8` 的 INSERT 列名同样是 `rules`；
+- ⇒ 在 移动云 / 腾讯云 TXSQL 这类 MySQL 兼容内核上，**复刻端的建表语句会直接 ER 1064 失败**（整站不可用，不是某功能失效）。
+
+**修法（下一轮）**：把复刻端 DDL 对齐上游 —— 建表列名改 `role_rules` ＋ install 脚本末尾追加上游同款幂等改名（MySQL `CHANGE COLUMN` / PG `RENAME COLUMN`）＋ 种子数据 INSERT 列名同步 ＋ `pkg/db/entity.go` 的 `TableRole` 字段加 `gorm:"column:role_rules"` ＋ 引用点（`biz/service/backup.go` 等 `row.Rules`）同步；并补「旧库改名后数据保留」的两轮重放用例。
+
+**本轮只记档不改（第十八轮）**：该改动触及 DDL / entity / 多处引用点，且需在**活库**上验证改名迁移（复刻端 `kuboard` 库已有 `rules` 列），与本轮「运行态对拍」的范围不同 ⇒ 列入下一轮。
+
+**第十九轮收口（2026-12-02）**：
+
+1. **建表基线 ＋ 种子**：`pkg/ddl/{mysql,postgre}/install/1-create-tables.sql` 的 `kb_u_role` 列名改 `role_rules`；`install/2-init-data.sql` 的 `REPLACE/insert INTO kb_u_role` 列名同步改 `role_rules`（与上游 `ddl/mysql/install/1-create-tables.sql:82`、`ddl/mysql/install/2-init-data.sql:8` 逐字一致）。
+2. **存量库改名（复刻端自有机制，语义等价上游）**：新增 `pkg/ddl/role_rules.go` 的 `migrateRoleRulesColumn`，在 `pkg/ddl.Run` 执行脚本**之前**调用。
+   - 判存在：`information_schema.columns`（MySQL 按 `table_schema = DATABASE()`、PG 按 `table_catalog = current_database()`）；全新库上 `kb_u_role` 尚不存在 ⇒ 计数 0 ⇒ 跳过。
+   - 改名：MySQL `ALTER TABLE kb_u_role CHANGE COLUMN \`rules\` role_rules TEXT NOT NULL`（逐字同上游）；PG `ALTER TABLE kb_u_role RENAME COLUMN rules TO role_rules`。
+   - **为什么不能照抄上游那段 SQL**：上游靠 `DdlService.isIdempotentSkip` 的「改名语句目标列不存在」窄口径白名单跳过 ER 1054（PG 42703）；复刻端的执行器是 `oekit/gormx/migrate`，其幂等白名单只有 1050/1060/1061/1062/1091（MySQL）与 42P07/42P01/42701/42710/23505（PG），**不含 1054/42703** ⇒ 同一段 SQL 在复刻端会把启动直接打断（DDL 出错即 fail-closed）。
+   - 并发首启：改名在 `migrate.Run` 的会话级咨询锁**之外**执行，两副本同时看到老列时后到者 ALTER 报错 ⇒ 复查目标列已就位即视为成功。
+3. **引用点同步改名**：`pkg/db/entity.go` 的 `TableRole.Rules` 改 `gorm:"column:role_rules"`；`pkg/authz/authority.go` 的 `kb_u_role.rules AS role_rules`；`biz/service/auth_authority.go` 的三处 `r.rules AS role_rules`（`selectUserGroupRole` / `selectGroupRole` / `selectGroupRoleByGroupNames`，逐条对齐上游 `auth/mapper/AuthMapper.java`）；`biz/service/auth.go` 的 INSERT 列清单与 **`authRoleInsertFields` 的错误文案模板**（上游 MyBatis-Plus 生成的是 `role_rules`，文案必须一致）；`biz/service/backup.go` 的 `Updates(map)` 键（GORM 的 map 键即列名）；`pkg/authz/authority.go` / `biz/service/auth.go` 的注释。
+4. **回归**：新增 `pkg/ddl/role_rules_test.go`（2 例，钉住两条方言 SQL）；活库迁移实测（复刻端 `kuboard` 库旧列已改名、启动时种子重放正常、`GET /api/auth.kuboard.cn/v4/role` 200 且 `spec.rules` 形状不变 ⇒ **API 契约零变化**，上游 `KuboardRoleSpec` 的字段名本就是 `rules`，改名只落在 DB 列与内部实体）；**两库 schema 全量对比**（`mysqldump --no-data`）：唯一实质差异（`role_rules` vs `rules`）已消除，其余差异仅为列序/索引序与上游的 DDL 记账表 `kb_ddl_history`（复刻端执行器不记账，属实现差异非契约差异）。
+
+### ISSUE-117 运行态 query 语义对拍暴露的 4 处真缺陷（DELETE cluster / warnings 键 / staleThresholdMinutes / list-nodes 502）—— ✅ 已收口（2026-12-02 第十八轮）
+
+**取证**：`tools/probe/probe_query_semantics.py --compare` 报 `QUERY_CASE_TOTAL=312 / QUERY_CASE_MISMATCH=15`，聚成 5 个议题；逐条分诊后 **4 个是真缺陷**、1 个是活数据差异。
+
+#### ① `DELETE /api/cluster.kuboard.cn/v4/cluster`：集群不存在应 200 而非 500
+
+- **上游真相源**：`cn/kuboard/cluster/ClusterService.java:482-506` —— `deleteClusterById` 里
+  `ClusterEntity clusterEntity = clusterMapper.selectById(uid);` 之后是
+  `if (clusterEntity != null) { clusterNameCache.evictClusterName2IdCache(clusterEntity.getName()); }`
+  ⇒ **有 null 守卫** ⇒ 集群不存在时跳过驱逐、`deleteById` 影响 0 行 ⇒ **200 + data=0**；
+- **复刻端原状**：`biz/service/cluster_extra.go` 查不到集群就 `return errClusterNotFound`，并把它硬编码成上游**旧版**的 NPE 文案出 500；
+- **修法**：按上游加 null 守卫语义（查不到 ⇒ 不报错、继续删 ⇒ 200 + 影响行数），删除硬编码 NPE 白标分支；
+  连带清理 `biz/service/tx.go` 里已成死代码的 `errClusterNotFound` 哨兵（否则 golangci-lint `unused` 判红）。
+- **测试**：`biz/service/cluster_delete_test.go` 旧用例改写 ＋ 新增 `biz/service/cluster_delete_query_semantics_test.go`（存在⇒data=1 / 不存在⇒data=0）；
+- **变异验证**：去掉 null 守卫 ⇒ 用例变红「状态码 = 500, want 200」。
+
+#### ② `GET /api/auth.kuboard.cn/v4/authority-option`：顶层缺 `warnings` 键
+
+- **上游真相源**：`cn/kuboard/model/KuboardResponse.java:19` `private List<String> warnings;`（Jackson NON_NULL ⇒ 未设置则无此键）；
+  `cn/kuboard/auth/AuthorityOptionController.java:63` `response.setWarnings(result.getWarnings())`；
+  `cn/kuboard/auth/model/KuboardAuthorityOptionResult.java:9` 默认空 ArrayList ⇒ kuboard 作用域下 `warnings=[]`（**空数组也要出现**）；
+- **修法**：`pkg/response/response.go` 的 `Response` 加 `Warnings *[]string`（**指针** ⇒ nil 缺席、非 nil 空数组出现 `[]`；普通切片 + `omitempty` 会被整个省略）；
+  增 `SuccessWithWarnings` / `OKWithWarnings`；`biz/service/auth_authority.go` 改用带 warnings 的封装；
+- **测试**：`pkg/response/response_query_semantics_test.go`（三形态 + 键序）＋ `biz/service/auth_authority_query_semantics_test.go`（顶层键集含 warnings，且**同控制器其它端点无** warnings 键）；
+- **变异验证**：指针改回普通切片 ⇒ 两处用例变红。
+
+#### ③ `GET /api/auth.kuboard.cn/v4/group-role`：total 2 vs 3 —— **活数据差异，不改**
+
+- SQL 实证：`kuboard_orig.kb_u_group_role` 2 行 vs `kuboard.kb_u_group_role` 3 行；两侧 `kb_u_role` 16 / `kb_u_group` 2 / `kb_u_user` 5 全同；
+- 复刻端与上游对**同一张表**计数（`biz/service/auth.go`）⇒ 语义一致，差在数据；
+- ⚠ **后记**：多出的那行（`scope_cluster=''`）正是「探针 DELETE 空 uid」的残留 —— 上游的删除**提交**、复刻端因 ① 的 NPE **回滚** ⇒ 修完 ① 后自动收敛；
+  本轮已通过「两侧重启重跑种子」把两库对齐到**逐字相同**的 3 行。
+
+#### ④ `GET /api/cluster.kuboard.cn/v4/cluster-cache/cache-status`：data 缺 `staleThresholdMinutes`
+
+- **上游真相源**：`cn/kuboard/cluster/cache/ClusterCacheService.java:1396-1401`
+  `int staleThresholdMinutes = clusterSyncConfig == null ? 60 : clusterSyncConfig.getStaleThresholdMinutes();` ＋ `result.setStaleThresholdMinutes(...)`；
+  取值源 `cn/kuboard/systemconfig/config/ConfigClusterSync.java:74`（默认 60）、`:194-196`（`<=0 ? 60 : 值`）；
+- **修法**：新增 `pkg/sysconf/config_cluster_sync.go`（配置读取 + 默认 60 + 读失败回退 60）；`biz/service/cluster_cache.go` 在 data 末尾补该键（键序对齐 DTO 声明序）；
+- **测试**：`biz/service/cluster_cache_query_semantics_test.go` 表驱动 4 例（无配置行⇒60 / 15⇒15 / 0⇒60 / 缺键⇒60）；
+- **变异验证**：删掉该 Put ⇒ 用例变红「data 必须含 staleThresholdMinutes」。
+
+#### ⑤ `GET /api/k8s.kuboard.cn/v4/list-nodes`：集群不存在应 502 而非 404，且 kind 解析先于集群查找
+
+- **上游真相源**：`cn/kuboard/k8s/api/v1/node/NodeInfoController.java:49`（kind 解析）→ `:58-70`（鉴权 403）→ `:77-83`：
+  `try { …buildClusterRestClient(clusterId).get(url)… } catch (Throwable var12) { throw new KuboardException(BAD_GATEWAY, "调用集群 " + clusterId + "的接口失败 " + url, var12); }`
+  ⇒ 集群客户端构建失败被 `catch(Throwable)` 吞掉 ⇒ **502**，文案逐字 `调用集群 <clusterId>的接口失败 /api/v1/nodes`；
+- **修法**：`biz/service/node_info.go` —— 客户端构建失败由 404 改 **502**（逐字文案）＋ kind 解析**前置**到集群查找之前（上游顺序）＋ 鉴权分支保持在两者之间；
+- **测试**：`biz/service/node_info_query_semantics_test.go` 表驱动 4 例（集群不存在⇒502 逐字文案 / resource 不在文档⇒400 逐字文案 / 无权限⇒403 逐字文案 / **集群不存在且无权限⇒403**（钉住「鉴权先于客户端构建」））；
+- **变异验证**：502 改回 404 ⇒ 变红；把客户端构建提到 kind 解析之前 ⇒ 次序用例变红（502 vs want 403）。
+
+#### 记档：上游 list-nodes 的「不存在集群」是**状态相关**的
+
+活体实测原版 19080：同一 clusterId **首次**调用落 NOT_FOUND 哨兵 ⇒ **400**「不能找到对应的 apiVersion 和 resource apps/nodes」，
+**之后**哨兵短路 ⇒ **502**。复刻端按上游**稳态**实现（直接 502，与原版实例当前状态一致）；
+若要复刻「冷启动首调 400」的瞬态，需按 key 存哨兵 —— **本轮不做**，记档。
+
+### ISSUE-115 前端产物投递断链 ⇒ public/index.html 缺失 ⇒ SPA 兜底整体 404 —— ✅ 已收口（2026-12-02 第十八轮）
+
+**现象**：复刻端 GET /、GET /audit/event、GET /cluster/x 等 SPA 域路径**全部 404**（响应体 "detail":"No static resource ."），而原版返 200 + index.html；HEAD / 更怪：返 200 但**一个头都没有**（只剩 kb-request-id）⇒ 差分门报 18 处 HEAD 静态路径头缺失。
+
+**根因（两层）**：
+
+1. **投递目标目录名错配**：kuboard-web-vben/tools/deploy_fe.sh 的默认投递目录是 ${WORKSPACE}/kubuddy-service/public，而本机后端仓目录名是 **kuboard-go** ⇒ 不显式传 KUBUDDY_SERVICE_DIR 就投不到复刻端的 public/；
+2. **脚本依赖 KB_GO_DIR 才能过图标注册门**：缺该变量时图标门判红（找不到后端菜单目录：…/kubuddy/pkg/resources/menu（用 KB_GO_DIR 指定后端仓根））⇒ set -euo pipefail **中断在构建之后、投递之前** ⇒ public/ 停在**半同步**状态（实测：只有 css/、js/、jse/，**没有** index.html、svg/、_app.config.js）。
+
+⇒ **不是后端代码缺陷，是部署链断链**；但它让「819 契约 ＋ 路由暴露面」两门同时变红。
+
+**修法**：补齐两个环境变量跑通唯一入口
+    KB_GO_DIR=<后端仓根> KUBUDDY_SERVICE_DIR=<后端仓根> tools/deploy_fe.sh
+⇒ typecheck / eslint / EP 注册门（36 个模板组件 vs 41 个注册项）/ 图标三方对账门 / vite build（11 tasks，7.03s）全绿 ⇒ DEPLOY_OK ⇒ public/index.html（2248B）就位。
+
+**验收**：819 的 18 个 SPA 例**两侧状态码与头键集逐条一致**（原版 2782B vs 复刻 2222B HTML，属两个前端构建产物不同源，属预期差异）；「路由暴露面」门 **14/14 一致**。
+
+### ISSUE-116 生成链缺「路由元数据内嵌副本」拷贝步骤 ⇒ 契约闸认不出新路由（无门禁可发现）—— ✅ 已收口（2026-12-02 第十八轮）
+
+**现象**：pkg/routemeta/routes.meta.json（契约闸 routemeta.Match 的 go:embed 副本）停留在 **2026-12-01 00:42 / 168 条**，而真相源 idl/routes.meta.json 已是 **2026-12-02 03:05 / 185 条** ⇒ **15 条上游新路由在副本里缺失**（login-sync-degraded/mute、login-sync-failed/mute、login-sync-failed/status、cluster-cache/export、cluster-cache/label-keys、cluster-cache/node-summary、cluster/{uid}/certificates、cluster/{uid}/certificates/refresh、cluster/{uid}/config、diagnostics/request-size-probe、oidc/backchannel-logout、change-plans/task-summary …）。
+
+**根因**：tools/gen.sh 只在第 2 步**写出** idl/routes.meta.json，**从未把它拷进 pkg/routemeta/** ⇒ 副本自 12-01 起就再没被刷新过；而该副本的漂移**没有任何门禁能发现**（生成链只校验「生成物 ⇄ 真相源」，不校验「真相源 ⇄ 内嵌副本」）⇒ 与 ISSUE-107（第二份真相源过期）同源。
+
+**修法**：
+
+1. tools/gen.sh 新增第 **3.96/4** 步：cp idl/routes.meta.json pkg/routemeta/routes.meta.json（放在 go build ./... 之前 ⇒ 内嵌副本随编译一起进二进制）；
+2. tools/gates_static.sh 新增常驻门禁：**内嵌副本 ⇄ 真相源逐字节一致**（cmp -s）⇒ 以后再漂移直接判红。
+
+**验收**：拷贝步骤落地后两份文件逐字节一致；门禁判红→修复链路可复跑。
+
+### ISSUE-114 上游 v4.3.7.1 安全头变更（新增 Referrer-Policy / 静态路径去掉 Pragma+Expires）⇒ 819 契约 598 处不匹配 —— ✅ 已收口（2026-12-02 第十八轮）
+
+**现象**：819 契约「实时对实时」对拍 TOTAL=819 REAL_MISMATCH=598。按差异签名分类后，**598 处 100% 都含 referrer-policy**（上游有、复刻端无）⇒ 单一根因。
+
+**上游真相源**：
+
+- cn/kuboard/security/ConfigSecurity.java:196（**主链**）
+  .headers(headers -> headers.frameOptions(f -> f.sameOrigin()).referrerPolicy(r -> r.policy(ReferrerPolicy.NO_REFERRER)))
+  ⇒ 主链响应带 Referrer-Policy: no-referrer；
+- ConfigSecurity.java:272（**MCP 链**，securityMatcher("/mcp","/mcp/**","/mcp-subscriptions/**")）
+  .headers(headers -> headers.frameOptions(f -> f.sameOrigin()))
+  ⇒ **MCP 链没有** Referrer-Policy（实测原版 /mcp initialize 成功响应头逐条确认）；
+- cn/kuboard/config/StaticResourceCacheControlFilter.java:32-66（resolveCacheControl）：主链前置的静态缓存过滤器按请求路径**预置** Cache-Control；
+  而 Spring Security 的 CacheControlHeadersWriter 在**响应已带 Cache-Control 时三个头（Cache-Control/Pragma/Expires）全不写**
+  ⇒ 静态类路径上原版**没有** Pragma/Expires；
+- **版本判据**：v4.3.3.0 黄金基线（tools/probe/golden/spa-golden-orig.json）819/819 **全部没有** referrer-policy
+  ⇒ 该头是 **v4.3.7.1 新增**（不是复刻端漏抄旧版本）。
+
+**量化（按差异签名）**：371 例「仅缺 referrer-policy」＋ 216 例「缺 referrer-policy 且多 Expires/Pragma」＋ 18 例 HEAD 静态路径整组头缺失 = **598**。
+
+**规则验证（先证规则再改实现）**：用上游 resolveCacheControl 的逐条语义对 819 例做**预测**（命中 NO_CACHE 前缀 / /assets/ / html / 已知静态扩展名 / 无点路径），**623 例全中、0 例误判**（196 例 TRACE/FOO 与 MCP 401 在链外早提交 ⇒ 不适用该规则）。
+
+**修法**（pkg/response/render.go）：把 SecHeaders 从「固定发 6 头」改成**按路径判链**：
+
+- 主链：Referrer-Policy: no-referrer ＋ 按 resolveCacheControl(path) 决定「Cache-Control 预置 ⇒ 只发 Cache-Control；不预置 ⇒ 三头齐写」；
+- MCP 链（/mcp、/mcp-subscriptions/**）：**无** Referrer-Policy，且**恒**三头齐写（MCP 链不含静态缓存过滤器）；
+- 新增 pkg/response/render_headers_test.go：upstreamCacheControl 22 条表驱动 ＋ SecHeaders 5 个场景（按**线上键集合**断言，与 819 门禁同一口径）。
+
+**变异验证（证明用例有牙齿）**：
+
+- 变异 A：删掉 Referrer-Policy 那一行 ⇒ 3 个场景立即变红（缺少头 referrer-policy）；
+- 变异 B：让 resolveCacheControl 恒返回「不预置」（忽略上游静态缓存规则）⇒ 静态资源与 SPA 根路径两个场景变红（头 cache-control 期望 public, max-age=3600 却拿到 Spring 默认值 / 头 pragma 不应存在）。
+
+**验收**：819 契约实时对拍 **TOTAL=819 REAL_MISMATCH=0**（仅剩豁免 SPA×18，见 ISSUE-115）。
+
+**附带**：黄金基线已从 v4.3.3.0 刷新到 v4.3.7.1（旧件归档 spa-golden-orig-v4330-20261201.json），避免第二份真相源再次过期（与 ISSUE-107 同源纪律）。
+
+#### ⑯.1 本轮交付：最新版本部署进 home-k8s（10.10.10.20）
+
+| 项 | 值 |
+|---|---|
+| 目标 | home-k8s 集群（k3s `v1.37.2+k3s1`，7 节点 arm64），`ns=kuboard` |
+| 入口 | NodePort `http://10.10.10.22:30893`（本机经隧道 127.0.0.1:30893） |
+| 后端 | `/tmp/kuboard-go-linux-arm64`（最新源码，`-tags timetzdata -ldflags '-s -w'`） |
+| 前端 | `kuboard-web-vben/apps/web-ele/dist`（vben 重写版，**替换**原 legacy `kuboard-web/dist`） |
+| 交付通道 | **跳板机 HTTP 直投**：`scp` 到 bridge-studio ⇒ `python3 -m http.server` ⇒ 集群内 `kb-seed` Pod `wget` ⇒ sha256 对账 ⇒ 解包进 PVC |
+| 终态 | `/ping` → pong；NodePort 首页 200；前端指纹为 vben 布局 |
+
+**为什么不用 `kubectl cp`**：整包 cp 在**抖动通道**上会 i/o timeout 断流；分块（3MB × 8）也实测卡在第一块
+**永久挂起**（`kubectl cp` 无超时 ⇒ 进程挂着不报错，看起来像在传其实不动）。
+⇒ 改成「**跳板机 HTTP 直投 + Pod 内 wget**」：Pod 从跳板机拉 23MB 实测数秒完成，sha256 逐字节对账。
+
+#### ⑯.2 环境侧：到 10.10.10.x 的通道会周期性断（本轮全程踩着走）
+
+本机到 10.10.10.x 有三条通道，**本轮三样都断过**：
+
+| 通道 | 跳板 | 断时表现 |
+|---|---|---|
+| aTrust VPN（utun4，100.64.0.200） | 100.64.0.1（tnode10） | `banner exchange 超时` ⇒ 后来连 `/dev/tcp` 都建连不上 |
+| Tailscale（100.64.0.x） | 100.64.0.1 / .2 / .3 | 同上（`MagicSock ReceiveIPv4 not running` 警告同时出现） |
+| 办公网直连 | 10.10.30.1（bridge-studio） | `Connection timed out during banner exchange`（一度） |
+
+⇒ 沉淀了 `deploy/k8s-home/kb-net.sh`（多跳板轮询 + **本地 TLS 探测验收隧道**）：
+**建好 ssh 进程 ≠ 隧道可用** —— 实测出现过「跳板自身到 apiserver TLS 正常（19ms），但 `ssh -L` 转发数据卡死
+（本地 curl 12s 超时返回 000）」，只用 `nc -z` 验收会选出不可用的跳板。
+
+#### ⑯.3 k3s 的 client-CA ≠ server-CA（导入集群必踩）
+
+用 kubeconfig 里的 `certificate-authority-data` 导入集群 ⇒ 原版报 `PKIX path building failed`、
+复刻报 `I/O error … : null`。原因：kubeconfig 里那份是 **client-CA**，而 apiserver 证书由 **k3s-server-ca** 签发。
+真 CA 从 k3s supervisor 端点取：**`GET https://<apiserver>/cacerts`**（sha `bbc7b24c…`，与第十二轮记录同源）。
+
+另外两点：
+
+- 隧道地址是 `127.0.0.1`（证书 SAN 是 `10.10.10.20`）⇒ 导入必须带 `apiServerSkipVerifyHostname=true`；
+- 客户端证书要按**用户名**取（`{.users[?(@.name=="prod-home")].user.…}`）——
+  取 `users[0]` 会拿到 `default` context 的证书 ⇒ apiserver 回 **401 Unauthorized**（TLS 过了、鉴权没过）。
+
+#### ⑯.4 原版的静态资源是**相对路径**
+
+原版 `application.yaml`：`spring.web.resources.static-locations: ${STATIC_LOCATIONS:file:./kuboard-server/public}`
+⇒ **相对进程 cwd**。本轮从 `work/orig-run` 启动 ⇒ 首页 404（API 正常）。
+⇒ 起原版必须给 `STATIC_LOCATIONS=/Users/zhangyi/kuboard/app-extracted/public`（或把 cwd 摆对）。
+
+#### ⑯.5 本轮测试台是**新建**的（不是沿用上一轮的）
+
+上一轮的测试库 `10.10.40.152:13306` **已下线**（本机与跳板机都 `No route to host`），
+本机 docker **0 镜像 0 容器**且拉不到镜像（registry-1.docker.io 不通）⇒ 改用**集群内 MySQL**：
+
+- 在部署实例同一个 MySQL 上新建**两个独立库** `kb_test`（复刻）/ `kb_test_orig`（原版），
+  **不动部署实例在用的 `kuboard` 库**；
+- 本机经 **NodePort 31306**（新增的 `mysql-np` Service，纯 TCP 转发，绕开 apiserver）访问它；
+- `tools/diff.sh` 依赖的 `docker exec kb-ddl-test-mysql mysql …` 用 **`/tmp/kb-bin/docker` shim** 映射到
+  集群内 Pod（并把库名 `kuboard`/`kuboard_orig` 改写为 `kb_test`/`kb_test_orig`、改写 root 口令）。
+
+⚠️ 代价（已记）：**同一 MySQL 服务端上跑不同库的实例会共享 DDL 咨询锁**（见 ISSUE-101）。
+
+#### ⑯.6 本轮终态
+
+**前端门禁 17 步**（`tools/verify_fe.sh`，日志 `/tmp/kb-verify-fe.log`，退出码 1）⇒ **11 PASS / 6 FAIL**。
+6 红逐条隔离复测，**无一为产品缺陷**：
+
+| # | 红项 | 隔离复测证据 | 定性 |
+|---|---|---|---|
+| 1 | 路由可达性探针 | 12 个空白页里绝大多数是**对象在本集群不存在**的详情/编辑页（runtimeclasses、volumesnapshotclasses、udproutes…）；在**部署实例**上复测只剩 2 个同类空页 | 夹具（探针清单含不存在对象） |
+| 2 | 壳层活体检查 | 3 条 `net::ERR_ABORTED` 均来自**浏览器主动中止**在途请求（页面跳转时取消）；console **0 错**、未解析组件 **0** | 夹具（浏览器中止，非后端错） |
+| 3 | 翻页语义 | 探针看到 `total=20` 单页 ⇒「点第 2 页应发 `pageNum=2`」落空；**部署实例上 `total=301` 且确实发出 `pageNum=2`** | 夹具（探针连的是测试台小数据集） |
+| 4 | 导入/导出功能门 | 导出侧卡在「名称空间」下拉（30s 超时）；**在部署实例上通过**，导出 4 行＝集群真值 | 夹具（本地测试台 UI 态） |
+| 5 | 页面语义对拍（棘轮） | 8 条覆盖率回退全落在**原版才有的页**（`/profile`、两个 CRD 组页）；定点直查 `/profile` 与两个 CRD 页在**部署实例**上均正常渲染 | 夹具（对拍台原版页缺失 ⇒ 覆盖率分母不同） |
+| 6 | 168 路 API 差分 | 根因＝**原版 JVM 未钉 locale**（macOS 中文 locale 让 Java 校验文案变中文）⇒ 钉 `-Duser.language=en -Duser.country=US` 后只剩 8 处差异，且 8 处逐条定案（见下表） | 夹具（原版运行时 locale） |
+
+**后端差分链（修正 locale 后重跑，`/tmp/kb-diff2.log`）**：
+
+| 链 | 结果 |
+|---|---|
+| 168 路 API 差分 | **一致 160 / 状态码不同 0 / 内容差异 8 / 信封不同 0 / 错误 0** |
+| 写操作往返（CRUD） | `STEP_TOTAL=43 STEP_MISMATCH=0 FACT_MISMATCH=0` |
+| 验证矩阵（auth / 标量强转 / CT / login-CD） | `CASE_TOTAL=81 CASE_MISMATCH=0` |
+| query 参数语义 | 60 路由 / **312 例 ⇒ 差 2**（差异**仅是错误文本里泄漏的库名** `kb_test_orig` vs `kb_test`） |
+| 819 SPA 契约实时对拍 | `TOTAL=819 REAL_MISMATCH=0`（豁免 SPA×18 / 活数据×1 / 原版状态×0） |
+| 路由暴露面 | **14 / 14 一致**（差异 0） |
+
+**8 处内容差异逐条定案**（A=原版、B=复刻）：
+
+| 路由 | 差异 | 根因 | 定性 |
+|---|---|---|---|
+| `HelmController.getValues` / `getManifest` / `getNotes` | 原版 `.data=""` vs 复刻 `.data="Error: Kubernetes cluster unreachable: the server could not find the requested resource"` | 原版 JVM 进程的 `PATH` **不含 `/opt/homebrew/bin`** ⇒ 找不到 helm 二进制 ⇒ `HelmService` catch IOException 后 `return ""`。这正是 ISSUE-060 早已记载的「原版缺 helm ⇒ 空串」；**装上 helm 后原版才是那句 Error** | 夹具（对侧环境缺 helm）；复刻侧正是 ISSUE-060 已对齐的正确行为 |
+| `K8sResourceController.getMenuTree` / `LoginController.getAuthorizedMenuList` | `.data[7].children` 长度 1 vs 12 | 原版侧该接口子项数在 **12↔1 间漂**（同一实例实测两个方向都漂过）；复刻侧恒 12 且与原版 login-menu 一致 ⇒ 见 ISSUE-102 | 夹具（原版运行态波动）＋ ISSUE-102 记档 |
+| `LicenseController.importLicense` | `.message` 里 `"src"` vs `"<parameter1>"` | 两侧是**同一个 `NullPointerException`**，只有 JVM 合成参数名不同（原版编译产物差异） | 夹具（原版产物） |
+| `PodDebugContainerController.injectDebugContainer` | 原版 `.message` 有一句 NPE 文本、复刻没有 | 原版**首请求**走 NPE 分支（带 message），之后两侧**逐字同形** `{"code":500,"timestamp":…}`；连续 3 轮复测一致 | 夹具（时序） |
+| `UserController.listUser`（18 处） | 两侧用户表都留着探针自建的 `kbvm-user-05` 与 `metadata_name=NULL` 残留行；原版列表**无稳定排序** ⇒ `list[0]` 落点不同 | 探针残留 ＋ 原版无排序 | 夹具（探针残留/无序） |
+
+**静态门禁全绿**（`tools/gates_static.sh`，退出码 0）：`gofmt` clean ／ `go vet` OK ／ `golangci-lint` **0 issues** ／ `go test ./...` 全过 ／ 台账一致性门 OK。
+
+**集群内活体核对（部署实例 vs kubectl 真值）**：namespaces 18/18、pods 169/169、services 104/104、
+deployments 87/87、nodes 7/7、configmaps 103/103；cache 端点 cache-data-count 21 / pod-count-on-nodes 7 / request-on-nodes 7。
+
+**本轮真实产品问题只有 2 条**：ISSUE-100（已修）＋ ISSUE-101（记档未改）；
+另 ISSUE-102 为行为差异记档；前端 6 红与后端 8 处差异**全部为夹具/环境类**。
+
+### ISSUE-122 复刻端前端**缺功能入口**（后端已具备、原版前端已调用、复刻端零入口的端点 46 个）—— 🟡 部分收口（2026-12-02 第二十五轮：已修 ④ 全局搜索 ＋ ② K8s 运维动作 ＋ ① OIDC ＋ ③ 监控指标 ＋ ⑥ 审计详情）
+
+**为什么不是「页面数量不足」**：原版 SPA 是 Vite 分包，**599 个 chunk**（含大量细粒度组件）；复刻端只有 61 个 view。看起来差 10 倍，但实测**架构等价**：
+
+- 后端 `login-menu` 会按 `pkg/resources/menu/menu-k8s.yaml` 的 **56 种 K8s 资源 × 4 个页面（list/view/edit/create）动态展开** ≈ 224 条路由（例：`/k8s/apps/deployments`、`/k8s/:clusterId/apps/:version/namespaces/:namespace/deployments/:name`）；
+- 前端用**一个通用资源页**（`/k8s/resource/{index,detail,create,edit}.vue`）统一承载（`menu-adapter.ts` 的 `resolveComponentPath` 把 `/k8s/**` 的 component 改写过去）。
+
+⇒ 复刻端的「通用化」是**正确取舍**，不是缺口。真正的缺口要用**端点调用面**量。
+
+**取证方法（可复现，三方对账）**：
+
+1. 后端路由真相源 = `kuboard-go/idl/routes.meta.json`（185 条）；
+2. 原版前端调用面 = 原版容器 `/app/public/assets/js/*.js` 全量 bundle（14.2MB）里 `/api/<host>.kuboard.cn/v4/**` 字面量；
+3. 复刻端前端调用面 = `kuboard-web-vben/apps/web-ele/src/**/*.{ts,vue}` 同类字面量；
+4. 归一：域名段 `kuboard.cn ≡ kubuddy.cn`（后端**两种都注册**，实测均 200 ⇒ 前端混用不是缺陷）、路径变量段归一；再按「路径前缀」匹配，避免 `${uid}` 动态拼接造成假阴性。
+
+**结论**：后端 159 个 `/api/` 端点里，**46 个**在复刻端前端**找不到任何调用点**，而原版前端全部调用过 ⇒ **后端能力已在，只差前端入口**。
+
+| 组 | 缺口端点（原版前端已调用，复刻端无入口） | 条数 |
+|---|---|---|
+| ① OIDC 单点登录 | `anonymous/oidc/{login-start,callback,finish,logout,backchannel-logout}`、`auth/oidc/{silent-refresh,logout}`、`auth/users/prebind-oidc` | 9 |
+| ② K8s 运维动作 | `cd/{restart-workload,update-image-tag}`、`pods/ephemeral-containers`、`node-shell`、`node-shell/start`、`node-shell/{podName}` | 6 |
+| ③ 监控指标 | `cluster-cache/metrics-server/{nodes,pods,dashboard}`、`cluster-cache/prometheus/{location,query-range}` | 5 |
+| ④ 全局搜索 | `cluster-cache/{search,searchable-types}` | 2 |
+| ⑤ 通用资源页支撑 | `cluster-cache/{kind-to-resource-name,resource-name-to-kind,crd-printer-columns,check-resource-available,list-ingress-controllers,request-on-nodes}`、`DELETE cluster-cache/cluster-cache` | 7 |
+| ⑥ 审计详情 | `audit-event/{uid}`、`audit-event/session-summary`、`revision-history` | 3 |
+| ⑦ 诊断动作与上报 | `diagnostics/{actions,proxy-probe,request-size-probe}` | 3 |
+| ⑧ 品牌/登录配置 | `anonymous/{branding,login-config}` | 2 |
+| ⑨ 密钥与账号 | `login/user-key-secret/{uid,uid/status,uid PUT}`、`login-refresh-token`、`login-backup-reminder/mute`、`login-mfa/recovery-codes/regenerate`、`auth/user-group/{uid} PUT`、`k8s/list-nodes` | 9 |
+
+**本轮已修：④ 全局搜索**（价值最高 / 风险最低：后端完备、原版前端有此交互、且第十九/二十轮刚把 `searchable-types` 的 `TYPE_PRIORITY` 排序对齐 ⇒ 前后端闭环）：
+
+- **新增** `apps/web-ele/src/api/core/search.ts`：类型（`SearchHit`/`SearchGroup`/`SearchResult` 对齐上游三个 model）＋ `searchK8sObjects()`；
+  ⚠️ **数组参数必须用重复参数形式**（`?apiGroups=apps&apiGroups=batch`）：Spring 的 `@RequestParam List<String>` 两种都认，hertz 的 query 绑定按参数名精确取（`PeekMulti`）**只认 `key=v` 重复形式** ⇒ axios 默认的 `key[]=v` 会**静默绑成空列表**（少筛不报错）。重复参数是两边语义交集 ⇒ API 层手动拼 URL，不走 axios 的 `params` 序列化；
+- **新增** `apps/web-ele/src/components/KubuddyGlobalSearch.vue`：顶栏搜索框（`header-left-2` 插槽）＋ 300ms 防抖 ＋ 请求序号防乱序 ＋ 按 Kind 分组的结果面板（命中类型数/耗时/截断提示）＋ 点击跳详情（复用 `views/k8s/resource/helpers.ts` 的 `objectDetailPath`；详情路由不存在时兜底回该资源类型的列表页）＋ 点击外部/Esc 收起；
+- **接入** `apps/web-ele/src/layouts/basic.vue`：`#header-left-2`（`header-left-1` 已被集群选择器占用）；
+- **实测**：`vue-tsc` 类型门 ＋ eslint ＋ build ＋ EP 组件登记门 ＋ 图标注册门 **全绿**（`DEPLOY_OK`）；**浏览器实测**（chrome-devtools）：登录 → 顶栏出现「搜索 K8s 对象」→ 输入 `pod` → 300ms 后面板渲染「未找到匹配的对象」（当前环境无 ready 集群，后端 `groups=0`，属环境态非功能问题）⇒ **交互链路通**。
+
+**本轮已修：② K8s 运维动作**（6 条端点：重启工作负载 / 修改镜像 tag / 注入调试容器 / 节点 Shell ×3）：
+
+**取证（上游 Java ＋ 原版 bundle）**：
+
+- `cn/kuboard/k8s/cd/CdController.java:44-70` —— 两个 cd 端点；⚠ `dryRun` 是 **query 参数**（`@RequestParam`），body 里的同名字段被 query 覆盖 ⇒ 前端必须把 dryRun 放 query；
+- `cn/kuboard/k8s/cd/model/UpdateImageTagRequest.java` —— `images: Map<String,String>`；**语义在 `cn/kuboard/k8s/cd/CdService.java:118-131`**：`if (image.startsWith(entry.getKey())) container.put("image", entry.getValue())` ⇒ **key 是镜像名前缀、value 是新的完整镜像串**（不是裸 tag）；
+- 原版 bundle 的 CICD 面板同构：`images[仓库名] = 仓库名 + ":yourNewVersionTag"`，仓库名取法 = `split(":")` 后 1 段⇒整串 / 2 段⇒（首段含 "." 且次段含 "/"）整串否则首段 / 3 段⇒首段+":"+次段；
+- `cn/kuboard/k8s/shell/PodDebugContainerController.java:44-52` ＋ `DebugContainerRequest` —— 注入调试容器（clusterId/namespace/podName/containerName/image/command/securityContext）；
+- 原版 bundle 的 `DebugContainerDialog`：默认镜像 `nicolaka/netshoot`、命令 `["/bin/sh"]`、`securityContext={privileged:true}`、容器名 `debugger-<6 位随机>`、成功后 `window.open(execUrl)`；
+- `cn/kuboard/k8s/shell/NodeShellController.java:44-78`（start / cleanup `DELETE /node-shell/{podName}?clusterId=&namespace=` / listActive `GET /node-shell?clusterId=&node=`）＋ `NodeShellService.java:45-46`（默认镜像 `nicolaka/netshoot`、默认命名空间 `kube-system`）。
+
+**实现**：
+
+- **新增** `apps/web-ele/src/api/core/k8s-ops.ts`：6 个端点的封装（`restartWorkload` / `updateImageTag` / `injectDebugContainer` / `listNodeShells` / `startNodeShell` / `cleanupNodeShell`）；域名段用前端主口径 `kubuddy.cn`（后端 `*.kubuddy.cn` 是 `*.kuboard.cn` 的**通用别名**：路由层补注册 ＋ 中间件改写 ⇒ 两套域名等价）；
+- **新增** 4 个对话框 `views/k8s/resource/components/{RestartWorkloadDialog,UpdateImageTagDialog,DebugContainerDialog,NodeShellDialog}.vue`；
+- **挂载**：`views/k8s/resource/detail.vue`（工作负载 ⇒ 重启 / 改镜像 tag；Pod ⇒ 注入调试容器）＋ `views/k8s/resource/index.vue`（nodes 行操作列 ⇒ 节点 Shell）；动作判定按 `ctx.resource`（`deployments`/`statefulsets`/`daemonsets` ⇒ 工作负载；`pods` ⇒ Pod；`nodes` ⇒ 节点），kind 直接用上游枚举值；
+- **复用**现成 Pod 终端路由 `/k8s/:clusterId/api/v1/namespaces/:ns/pods/:name/exec`（新增 `helpers.ts` 的 `podExecPath()`）⇒ 不新造终端协议。
+
+**浏览器实测（4 个动作全部闭环）**：本机起**假 apiserver**（`/tmp/kb_fake_apiserver.py`，仅测试夹具不入库）＋ 登记一个 token 类型的假集群（两侧 DB 同 URL）⇒ 走真实集群链路：
+
+- 节点 Shell：节点列表「操作」列出现 **Shell** ⇒ 启动 ⇒ `POST /node-shell/start` **200** ⇒ 轮询 `GET /node-shell?clusterId=&node=` **200** ⇒ 状态 Starting → **Running** ⇒ 「打开终端」由禁用转可用 ⇒ 清理 `DELETE /node-shell/{podName}` **200**；
+- 注入调试容器：Pod 详情页「注入调试容器」⇒ `POST /pods/ephemeral-containers` **200** ⇒ 自动跳终端路由（`container=debugger-xxxxxx`）⇒ Pod 的 `ephemeralContainers` 里真的多出该容器；
+- 重启工作负载：Deployment 详情页 ⇒ `POST /cd…/restart-workload` **200**（集群侧收到 `kubectl.kubernetes.io/restartedAt` 注解）；
+- 修改镜像 tag：Deployment 详情页 ⇒ `POST /cd…/update-image-tag` **200** ⇒ 集群侧镜像 `nginx:1.25` → **`nginx:1.27`**（刷新后可见）；
+- 前端四门（vue-tsc ＋ eslint ＋ EP 组件登记门 ＋ 图标注册门 ＋ build）**全绿**（`DEPLOY_OK`）。
+
+**本轮由浏览器实测抓到的 2 个真缺陷（已修）**：
+
+1. **`images` map 形态错**：初版按「容器名 → 新 tag」构造 ⇒ 上游 `image.startsWith(key)` 永不命中 ⇒ **静默不生效**（HTTP 200 但镜像没变）。改为「镜像仓库名 → 完整新镜像串」（含 `initContainers`，仓库名取法照抄原版）⇒ 实测镜像真的从 1.25 变成 1.27；
+2. **扁平行取不到对象名**：`index.vue` 的表格行是 `toRow()` 的**扁平行**（原对象在 `__raw`）⇒ `row.metadata.name` 取空 ⇒ 节点 Shell 报「缺少集群或节点名」。改为读 `row.__raw.metadata.name`。
+
+**第二十三轮续：① OIDC 单点登录（9 条端点）—— 本轮已修**
+
+**取证（上游 Java ＋ 原版 bundle 逐字）**：
+
+- `cn/kuboard/auth/oidc/OidcLoginController.java:48-57`（错误码常量 9 个）、`:82-107`（login-start）、`:114-188`（callback / finish）、`:193-216`、`:222-226`、`:324-388`、`:437-502`；
+- `cn/kuboard/auth/oidc/OidcUserPrebindService.java`（prebind / normalizeEmail / backfillFullName / 409）；
+- `cn/kuboard/auth/oidc/OidcUserProvisioningService.java`（ensureUser / pickEmailMergeTarget / backfill / isProtectedAccount）；
+- `cn/kuboard/auth/UserController.java:81-85`（prebind-oidc）、`cn/kuboard/auth/model/KuboardOidcPrebindRequest.java`（email @NotBlank @Size(max=180) @Email；fullName 可选 ≤120）；
+- `cn/kuboard/k8s/vue/VueController.java`（SPA 前缀族）、`cn/kuboard/config/SpaController.java`；
+- 原版 bundle：`index-BKoGh5c-.js`（静默续期 `GLe`、预绑定对话框 `xMe`）、`index-BciWXJO-.js`（登录页 ＋ login-config）、`LoginForm-Cj97bi5r.js`（登录表单的 OIDC 入口）、`index-DtXdn2mk.js`（落地页）、`index-Bjmm7dPl.js`（头像菜单登出链）。
+
+**后端补的 4 处契约缺口**（本轮实测坐实）：
+
+1. **prebind 占位行 `username` 必须为 NULL**：上游语义是「提前建占位行，用户首次 OIDC 登录后按 email 合并到本行」⇒ username 恒 NULL（复刻端原先写 email ⇒ 首次登录合并失配）；上游 `OidcUserProvisioningService#pickEmailMergeTarget` 的四轮优先级里「按 email 命中占位行 ⇒ 合并」⇒ **uid 不变** ⇒ 用户组绑定无缝生效；
+2. **409 `USER_EMAIL_EXISTS`**：上游按 **email 单独**查（**不限 source**）⇒ 命中非 oidc 来源的行 ⇒ 409，文案 `email【x】已被 source=y 的用户占用（uid=z）`；
+3. **幂等分支**：同 email 的 oidc 行 ⇒ `backfillFullName`（fullName 非空且与现值不同才写库）；
+4. **email 归一化 ＋ 格式判定**：上游服务层正则 `^[^@\s]+@[^@\s]+\.[^@\s]+$` ⇒ 非法先报 `EMAIL_INVALID: email 格式不正确`（**先于** OIDC 策略判断）。
+
+**前端实现（新增 6 个文件 ＋ 改 7 个文件）**：
+
+- 新增：`api/core/oidc.ts`（login-config / login-start URL / silent-refresh / logout / prebind / 查重）、`constants/oidc.ts`（上游中文文案逐字 ＋ 静默续期常量 60s / 300s / 30s）、`utils/oidc.ts`（上游 `$z`/`KLe`/`jLe`/`Jf`/`ZBe` 逐字移植）、`composables/useOidcSilentRefresh.ts`（上游 `GLe` 逐字移植）、`views/_core/authentication/oidc-callback.vue`（落地页）、`views/auth/users/components/PrebindOidcUserDialog.vue`（上游 `xMe` 逐字移植）；
+- 改：`store/auth.ts`（登出链）、`app.vue`（启动静默续期）、`views/_core/authentication/login.vue`、`layouts/basic.vue`（登出带 `to=`）、`views/auth/users/index.vue`（入口 ＋ 对话框）、`components/AuthListPage.vue`（`toolbar-extra` 插槽）、`api/core/auth.ts`（`listUsers` 参数名 `username` → **`name`**）。
+
+**浏览器实测（chrome-devtools）**：
+
+| 场景 | 结果 |
+|---|---|
+| 登录页 OIDC 入口 | 「用户来源」单选组出现，**OIDC 默认选中**（上游回落序 oidc > webhook > dao），口令框隐藏，按钮文案「使用 OIDC 登录」 |
+| OIDC 跳转 | URL = `/api/anonymous.kuboard.cn/v4/oidc/login-start?origin=…`；`sessionStorage['kuboard-redirect-to']` 写入；本环境无 IdP ⇒ 端点返 503 `oidc_not_configured`（与上游同） |
+| 落地页错误分支 | `/login/oidc-callback?oidcError=state_invalid` ⇒ 跳 `/login?oidcError=state_invalid`，错误条逐字显示「登录会话已过期或被重复使用，请回到本页重新发起 OIDC 登录。」 |
+| 落地页成功分支 | 带合法 token ⇒ 落 `/home/index`，令牌写入 vben secure-ls |
+| 登出链 | 伪造 `source=oidc` 令牌 ⇒ 请求顺序 **POST /oidc/logout 200 → POST /login/logout 200** ⇒ 落 `/login` |
+| 登录错误面 | 9 个变体（错口令 / 用户不存在 / 禁用 / 账号到期 / 口令到期 / 非 base64 / 缺 userSource / 错 userSource / webhook 未启用）与原版**逐字一致 9/9** |
+| SPA 兜底 | `/login/oidc-callback`、`/login/`、`/home/anything`、`/config/anything` 修复后均 200（原为 404 ⇒ 整条 OIDC 链断在最后一步） |
+| 静默续期（近过期） | 令牌 exp=now+60 ⇒ 轮询到点后 **GET /login-config 200 → POST /oidc/silent-refresh 200**；后端续不出新令牌 ⇒ `refreshRequired=true` ⇒ **停止重试**（上游同款） |
+| 静默续期（远期对照） | 令牌 exp=now+3600 ⇒ 轮询到点 **不发** silent-refresh（阈值 300 ＋ 偏移 30 未到） |
+| 预绑定 · 非法邮箱 | 客户端拦下 ⇒ 「email 格式不正确」，**不发请求** |
+| 预绑定 · 新建 | `GET /users?name=…&source=oidc&pageSize=5`（查重）→ `POST /users/prebind-oidc` **200**，body **扁平** `{"email":…,"fullName":…}`；落库 `username=NULL`、`source=oidc` |
+| 预绑定 · 幂等 | 同 email 再次提交 ⇒ 200 ⇒ `full_name` 回填、**uid 不变** |
+| 预绑定 · 409 | 弹「Email 被占用」对话框：正文 `email【x】已被 source=dao 的用户占用（uid=…）。如需预绑定该 OIDC 用户，请先禁用原账号。` ＋「查看原用户」按钮 ⇒ 点击跳 `/auth/users/<uid>` |
+
+**本轮浏览器实测抓到的 3 个真缺陷（已修）**：
+
+1. **409 分支进不去（真缺陷）**：`@kubuddy/request` 的 `RequestClient` 在 axios reject 时把**响应体原样抛出**（`packages/effects/request/src/request-client/request-client.ts:158` ⇒ `throw error.response ? error.response.data : error`）⇒ `error.response.status` / `error.response.data.message` **恒为 undefined** ⇒ 预绑定 409 落进通用失败分支，只弹原始消息，上游那个「Email 被占用」对话框根本没出现。**修法（中心化，不打补丁）**：`api/request.ts` 新增 `KubuddyHttpError`（`status` / `code` / `message` / `data`），在响应拦截器里把 HTTP 失败归一（`message` 语义不变 ⇒ 业务提示文案不受影响；归一对象**不能带 `response` 字段**，否则 RequestClient 会再把它拆回裸响应体）；预绑定对话框与 CSV 导出两条消费点随之改读新形状。
+2. **两条正则漏了反斜杠**：`uid=([^s）)]+)`（把字母 `s` 当成了排除字符）与 `source=(w+)`（缺 `\w`）⇒ uid 遇含 `s` 的值会被截断、source 永远解析不出 ⇒ 照上游逐字改成 `uid=([^\s）)]+)` 与 `source=(\w+)`。
+3. **`listUsers` 查询参数名错**：前端发 `username`，上游后端按 **`name`**（username LIKE）过滤 ⇒ 筛选被静默忽略（实测 `?username=admin` 返回未筛选列表）⇒ 已改并同步调用方。
+
+**本轮与上游的偏差（据实记录）**：
+
+1. **预绑定入口位置**：上游在「选择用户」组件（`KbSelectUser`）的 footer，复刻端无该选择器 ⇒ 挂在**用户管理页工具栏**（「+ 预创建 OIDC 用户」），功能等价、位置不同。
+2. **上游那个「预创建」按钮在原版上是坏的**：上游生成式 SDK 发的是**包裹式** body（`{kuboardOidcPrebindRequest:{…}}`），而上游后端 `@RequestBody` 是扁平绑定 ⇒ 实测原版点这个按钮直接 400「Invalid request content.」。复刻端发**扁平** body ⇒ 真正可用 ⇒ 属「更正确」而非「不一致」，但与原版行为不同。
+3. **预绑定查重口径照上游**：上游按 `source=oidc&name=<email>` 查（`name` 是 username LIKE）⇒ 对 username 为 NULL 的占位行**不会命中** ⇒ 「已存在占位用户」提示对占位行不触发，真正的兜底是后端幂等分支。复刻端**照抄**（不擅自改成 email 过滤）。
+4. **会话失效跳登录页的 query key**：上游用 `to=`，复刻端的 401 失效跳转用 `redirect=`（登录页两个都读、`to` 优先 ⇒ 落点行为一致，只是 URL 形态不同）。
+5. **静默续期的 `setTokenRefreshTime`**：上游 `GLe` 续期成功后调它（给请求拦截器的 login-refresh-token 时间戳用）⇒ 属 **第 ⑨ 组**的链，本轮不落。
+
+**本轮收尾对拍（2026-12-02 10:00 前后，`tools/diff.sh` 全量 ＋ `tools/diff_probe.py` 路由级）**：
+
+| 门禁 | 结果 |
+|---|---|
+| 路由级对拍 | 总计 **185 条：一致 177 / 状态码不同 2 / 内容差异 6 / 信封不同 0 / 错误 0**（与第二十二轮同数，但**差异项换了一批**） |
+| 写操作往返 | `CASE_TOTAL=81 CASE_MISMATCH=0` |
+| query 参数语义 | `QUERY_CASE_TOTAL=312 QUERY_CASE_MISMATCH=2`（两处都落在 `select-cluster`） |
+| 819 契约实时对拍 | `TOTAL=819 REAL_MISMATCH=0`（豁免 SPA×18 / 活数据×0 / 原版状态相关×0） |
+| 路由暴露面 | 用例 14 ／ 一致 14 ／ 差异 0 |
+
+- **上轮记的 `OidcLoginController.logout` 差异本轮消失** ⇒ OIDC 组 9 条端点与原版**逐字一致**（含 silent-refresh 的「data 键整个缺席」形态、logout 的 `{}` 形态）。
+- 新出现的 2 处差异都落在 `ClusterCacheController.selectCluster`，**根因是活数据不是契约**：上游 `SelectorService#selectCluster`（`cn/kuboard/cluster/cache/SelectorService.java:88-140`）按 `import_status='success'` 过滤，而本机两个夹具集群在**原版侧**的 `import_status` 是 `failed` ⇒ 原版只返回 1 个、复刻端返回 3 个；且复刻端那两个夹具的健康熔断器处于 **open**（`health circuit is open, fast-fail`）。上游模型 `SelectClusterItem`（`cn/kuboard/cluster/cache/model/SelectClusterItem.java`）**确实含** `healthStatusReason` / `healthStatusLastCheckTime` ⇒ 复刻端多出的这两个键**符合上游**，不是超发。
+- ⚠️ **环境取证（避免下次重复踩）**：本机 en0 IP 已从 `172.20.10.5` 变成 **`10.10.40.152`** ⇒ 三个假集群夹具的 `api_server_url` 全部指向失效地址 ⇒ 两侧健康检查全 error。本轮已把**两侧** `kb_cluster.api_server_url` 一并改到 `http://10.10.40.152:18443`（假 apiserver `/tmp/kb_fake_apiserver.py` 仍在 18443 监听，宿主与原版容器均可达）⇒ 下一轮做 ③ 监控指标前夹具集群是可用的。
+
+**本轮测试环境已还原**：`enableOidc` 复位为 `false`（两侧 login-config 形态逐字一致；且浏览器对拍确认**原版在 OIDC 关闭态同样不显示「用户来源」分组**）；本轮造的夹具行（`kbt0000006` 冲突行 ＋ `prebind-demo@example.com` 占位行）已删除 ⇒ 两侧用户表重新对称。
+
+**余下 4 组待做**（按价值排序）：⑤ 通用资源页支撑 → ⑨ 密钥与账号 → ⑦ 诊断动作 → ⑧ 品牌/登录配置。
+
+**第二十五轮：⑥ 审计详情（3 条端点）—— 本轮已修**
+
+**缺口定性**：这三条端点**纯前端缺口**（后端四条路由早已注册：`router/audit/audit.go:27-32`）。取证踩过一个坑并纠正：三条 URL 字面量只出现在主 bundle 的 SDK 层（1,289,000–1,293,000 字节区间），真正 UI 在三个**运行态分块**里 —— `public/assets/js/AuditEventView-D8vdVs0M.js`（详情对话框 ＋ 共享 zh/en i18n）、`index-C9K6LUez.js`（审计页 ＋ 按事件/按会话切换 ＋ 下钻）、`K8sHistory-BE8nc7If.js`（资源修订历史 ＋ 按月加载）。⇒ **用「主 bundle 里有没有该字符串」判断原版是否调用会误判**。
+
+**前端三件套**（均在 `kuboard-web-vben`）：
+
+- `api/core/audit.ts`：`AuditEvent` 改为上游 **CRD 形态**（`metadata.uid` ＋ `spec.*` ＋ `status.{status,request,response}`）；新增 `getAuditEvent` / `listAuditSessionSummary` / `listRevisionHistory`；
+- 新增 `views/audit/event/components/AuditEventDialog.vue`：90vw/5vh、「审计日志」＋ requestId 标题、原始内容/YAML/JSON 三选（yaml 走 `yaml` 包，JSON 仅 `{...}` 才解析 —— 照抄上游）、三栏字段、MCP 行条件渲染、状态色阶、url 行、request/response 分区；
+- 重写 `views/audit/event/index.vue`：按事件 / 按会话切换 ＋ 提示条「按会话聚合查看 MCP 操作，点击会话行下钻查看该会话的事件明细」＋ 会话表（客户端/会话 ID/用户/会话时间/操作数/成功/失败/Plan 数/集群数）＋ 会话行下钻（填 sessionId 并切回事件视图）＋ 跨月提示；
+- 新增 `views/k8s/resource/components/ResourceHistory.vue`（`detail.vue` 挂载「变更历史」按钮）：上游是**按月累加**不是分页器（页面大小 100、`deltaMonth` 月游标、push 累加、三种底部文案），参数逐字对齐（`verbs=['create','update','delete']`、`scopeType` 按 namespaced 切、`apiGroup` 必传）。
+
+**后端本轮修掉的 4 处真缺陷**（都不是「前端缺口」，是写/读两侧的契约偏差）：
+
+1. **列表/历史投影多吐 4 个键**：上游 `AuditEventService.java:194-226`（列表）与 `:374-406`（历史）都用 `qw.select(...)` 显式列清单，**不含** `app_name/host_name/request_uri/user_agent`；被裁列在 entry 上为 null ⇒ `@JsonInclude(NON_NULL)` 丢掉键号。复刻端三处共用同一填充函数 ⇒ 列表行多出 `status.{appName,hostName,userAgent,url}`。修法：`biz/service/audit.go` 新增 `populateAuditEventSlim`（列表/历史），详情仍走 `populateAuditEvent`（上游 `selectById` 全列）。→ 差异是**查询列裁剪**，不是序列化策略，所以没去动 JSON tag。
+2. **`/k8s-api` 路径解析按下标错位（本轮最关键的缺陷）**：`audit_write.go` 原来用「前缀 + 偏移量」猜（`rest[3]` 当资源名），实测把 `/k8s-api/{cid}/apis/apps/v1/namespaces/{ns}/deployments` 落成 `resource=namespaces`、`namespace=""`、`instance=""` ⇒ 而 `revision-history` 是按 `{cluster,namespace,resource,instance}` 查的 ⇒ **命名空间级工作负载的变更历史永远查不到**。上游是**纯定长下标**（`KuboardUrlAnalyzeUtil.java:126-215`，`namespaces` 两个分支就用了 6 个不同下标）⇒ 改为逐字复刻（含 Java `String.split` 的**尾随空段丢弃**语义，否则 `containsUid` 的「段数相等」判断会翻转）。同批修掉两个连带问题：`/k8s-api/{cid}/version` 这类**第 3 段既非 api 也非 apis** 的路径原版 scopeType 未赋值 ⇒ 不审计，复刻端此前会落一串假行；`ping-apiserver` 的脱敏条件用的是旧解析器产物 `"ping-apiserver"`，新口径下应为 `"cluster/ping-apiserver"`（否则脱敏静默失效）。
+3. **`cd` 域没用请求体覆盖作用域**：`AuditFilter.java:134-141` 对 `cd.kuboard.cn` 用请求体覆盖 `cluster_id/namespace/instance`（`instance = kind + "/" + name`）—— 因为 `/api/cd.kuboard.cn/v4/{update-image-tag,restart-workload}` 的 URL 里没有任何作用域信息。复刻端不覆盖 ⇒ 这些行 `cluster_id/namespace` 全空（原始库实测对照行是 `(kuboard, update-image-tag, kbvm-cluster, default, deployment/nope)`）。同时修反向：cd 的**响应**分支上游只取 `data.metadata.uid`、**不动 instance**（`AuditFilter.java:200-207`），复刻端此前把 instance 改成响应里的 `metadata.name`。
+4. **`/k8s-api` 写响应从不被采集**：`k8sProxy` 非流式回写直接 `c.Data(...)`，而审计旁路键（`response.AuditRespBodyKey`）只有 `response.Emit` 才写 ⇒ 写方法的审计行 `status.response` 恒空、`spec.uid` 恒空（详情对话框「响应」空、修订历史「metadata.uid」列恒显示 `--`）。上游对 cluster/namespace 作用域**只在写方法**包 `ContentCachingResponseWrapper`（`AuditFilter.java:150-160`）⇒ 复刻端同口径：写方法设旁路键，GET 不设（list 响应可能几十 MB）。
+
+**钉测**：新增 `biz/service/audit_parse_test.go`（24 条路径表，覆盖 `/api` 三特例 ＋ core/分组两组 × 命名空间级/集群级/子资源/watch/段数不足 ＋ 尾随斜杠；另有 cd 覆盖三分支）。**变异验证**：把命名空间级的 resource 下标改回旧口径 ⇒ 3 条断言转红，报错原文就是线上的缺陷形态（`resource = "namespaces"`，期望 `deployments`）⇒ 判据有牙齿。
+
+**43 真集群实测（arm64 换装，sha256 与本地一致）**：
+
+| 步骤 | 结果 |
+|---|---|
+| `PATCH /k8s-api/{cid}/apis/apps/v1/namespaces/default/deployments/audit-probe` | 200；审计行 `scopeType=namespace`、`apiGroup=apps`、`resource=deployments`、`clusterId=a1nexfdjki68`、`namespace=default`、`instance=audit-probe`、`verb=update`、`method=PATCH`、`status=200` |
+| `GET revision-history?apiGroup=apps&resource=deployments&name=audit-probe&scopeType=namespace&scopeCluster=…&scopeNamespace=default` | **修复前 total=0；修复后 total=1**（再跑一次 restart-workload ⇒ 合并 **total=2**） |
+| `POST /api/cd.kuboard.cn/v4/restart-workload`（kind=deployments） | 200；审计行 `apiGroup=cd.kuboard.cn`、`resource=restart-workload`、`clusterId=a1nexfdjki68`、`namespace=default`、`instance=deployments/audit-probe`（修复前三项全空） |
+| 响应采集修好后 | `spec.uid=c010f3c4-…`（Deployment 的 uid）、`status.response` 6297 B（Deployment 全文）|
+
+**未验与偏差（据实记录）**：
+
+1. **「有数据的变更历史对话框」已在 43 复测通过**（chrome-devtools ＋ 项目既有 `admin` 测试夹具账号）：Deployment 详情页点「变更历史」⇒ 3 行真实数据 —— `00000000001 / admin / deployments / c010f3c4-… / PATCH / 200 / 2026-12-02 15:17:36`、`… / restart-workload / POST / 200 / 15:13:12`、以及修复前那条 `metadata.uid` 显示 `--` 的旧行（这条 `--` 本身就是「写响应采集」修复前/后的对照证据）；页脚「已加载 3 条修订历史记录」＋「加载 2026-11 的记录」。点行内「查看详情」⇒「审计日志」对话框渲染 requestId（`b51f71f4700d`）、三格式单选、三栏 16 字段（含 `UID`、`耗时 20ms`、`操作 修改`）与 url 行；请求 textarea 68 B ＝ 本次 PATCH 体，响应 textarea 6297 B ＝ Deployment 全文；切「JSON 格式」后请求 textarea 68→95 B（重排生效）。⚠️ **探针陷阱（下次别重复踩）**：`innerText` 与 a11y 快照都读不到 `<textarea>` 的 value ⇒ 会误判成「请求/响应区没渲染」，必须读 `.value`。
+2. 上游行内还有「对比 / 回滚」（`compareVersion`，依赖 codemirror merge view）：本仓**无该依赖且不允许新增** ⇒ 明确未移植，也不留死按钮。
+3. 三处「更宽容而非更一致」的小偏差（均已写进代码注释）：cd 请求体缺字段时上游 `.toString()` NPE ⇒ **整条事件不落库**，复刻端逐字段判空；未知方法（HEAD/OPTIONS）上游抛 500 且不落审计行，复刻端记原方法名；`/k8s-api` 段数过短时上游 5xx，复刻端按「不审计」处理。
+4. 上游「该月无审计表时禁用加载更多」会卡死 ⇒ 复刻端允许继续往前翻（语义不变，避免死路）。每一组都需要单独取证（上游 bundle 的调用点 ＋ 后端契约）＋ 实现 ＋ 浏览器实测，故逐组推进，不一次铺开。
+---
+
+### ISSUE-123 集群载荷（list / detail）的 `status` 块少上游字段 ＋ `spec` 键序不符 —— 🟡 open（2026-12-02 第二十二轮）
+
+**发现路径**：第二十二轮为了给前端做浏览器实测，在本机起**假 apiserver** 并登记一个假集群 ⇒ 两侧 `GET /api/cluster.kuboard.cn/v4/cluster` 第一次都有内容 ⇒ **此前被「0 个集群」掩盖的载荷差异暴露出来**（对拍报 `cachedRowsTotal` / `staleThresholdMinutes` 仅原版有）。
+
+**根因（上游真相源）**：Jackson 的 NON_NULL **只丢 null，不丢 primitive 的默认值**：
+
+- `cn/kuboard/cluster/model/KuboardClusterStatus.java:18,20` —— `private long cachedRowsTotal;` / `private int staleThresholdMinutes;` ⇒ **恒输出**（list 路径上游 `populateKuboardCluster`（`ClusterService.java:455-483`）不设 ⇒ 恒 0；detail 路径 `getClusterByUid`（`:409-415`）显式 set ⇒ 真实值）；
+- `cn/kuboard/cluster/model/KuboardClusterStatusSync.java:26,31` —— `private long cachedRows;` / `private boolean stale;` ⇒ **恒输出**；
+- `cn/kuboard/cluster/model/KuboardClusterSpec.java:9-17` —— 声明序 = description / importType / importSecretInfo / apiServerUrl / apiServerSkipVerifyHostname / proxyUrl / timeZone / serviceNodePortRange ⇒ Jackson 按声明序序列化 ⇒ **`description` 必须在 `importType` 之前**（复刻端原先把 description 放在 importType 之后）。
+
+**本轮已修（逐条对齐上游）**：
+
+- **list 路径**：`status` 补 `cachedRowsTotal: 0` ＋ `staleThresholdMinutes: 0`（上游 list 不设 ⇒ primitive 默认值）；
+- **detail 路径**：移植上游可移植的富化逻辑到**新文件 `biz/service/cluster_sync_status.go`**：
+  - `SyncFreshness` 三函数（`lastSuccessEndTime` / `lastDataUpdateTime` / `isStale`，含 `MIN_VALID_TIME_MILLIS=1000000` 的有效时间过滤）；
+  - `SyncFailureEnricher.countFailingResources`（failed 或 degraded 计数）；
+  - `SyncTaskRetrySelector.resolve`（degraded / failed / created / processing 超时四分支 ＋ **API 发现任务跳过**；`processing` 的「无运行记录」分支按 `fsyncRestartProcessingTaskNotFinishedInMinutes` 判）；
+  - `SyncRowCountService` 的行数快照（`SELECT cluster_sync_task_id, COUNT(*) FROM kb_cluster_sync_data WHERE cluster_id=? GROUP BY cluster_sync_task_id`）⇒ 每任务 `cachedRows` ＋ 集群级 `cachedRowsTotal` ＋ `cachedRowsUpdatedAt`；
+  - 集群级 `failingResourceCount` / `pendingRetryCount` / `staleThresholdMinutes`（取 `ConfigClusterSync.staleThresholdMinutes`，缺失回退 60）。
+- **`spec` 键序**改成上游声明序 ＋ 补 `serviceNodePortRange`（可空 ⇒ nil 不出现）；
+- **无任务时 `synchronizeStatus` 输出 `[]`**（上游 `getClusterByUid` 恒 setSynchronizeStatus ⇒ 空列表也输出 []，不是「字段不出现」）。
+
+**回归与验证**：
+
+- **新增** `biz/service/cluster_sync_status_test.go`（5 个用例：list 的 primitive 字段 ＋ spec 键序、detail 的富化字段 ＋ 任务级字段、无任务 ⇒ `[]`、SyncFreshness 三函数、SyncTaskRetrySelector 分支）；
+- **变异验证**：删掉 list 的 `cachedRowsTotal` ＋ 打乱 spec 键序 ⇒ 用例变红 ⇒ 还原变绿（证明用例有牙齿）；
+- **对拍**：`ClusterController` 4 条端点 **一致 4 / 差异 0**（此前 1 处差异）；两侧 `GET /cluster/{uid}` 的 `status` **键集与键序完全一致**（仅剩 `synchronizeStatus` 条数属活数据差异：复刻端同步器为假集群建了 4 个任务，原版没建）。
+
+**仍未移植（open 的部分）**：上游 `degradedInfo` / `failureInfo` / `importFailureInfo` / `progress{ObjectCount,PageCount,UpdatedAt}` 四组字段：
+
+- `degradedInfo` 需要 `KuboardSyncDegradedInfoAdvisor`（上游按 `sync_degraded*` 列 ＋ 全量同步窗口计算）；复刻端**有** `sync_degraded` 列但没有该模型；
+- `failureInfo` / `importFailureInfo` 需要 `SyncFailureEnricher` 的详情模型（依赖同步任务日志解析）；
+- `progress*` 需要 `FullSyncRunRegistry`（上游进程内的全量同步运行注册表，本仓无对应运行时状态）。
+
+⇒ 三组都**不是**简单字段透传，需按上游语义补运行时状态后再做，**不得用近似值凑**。
+
+
+**第二十二轮续：对拍续测（2026-12-02 08:30～08:45）新增结论**
+
+**A. 已修（契约级）：集群载荷顶层键序**
+
+复刻端原先是 `metadata → spec → status → apiVersion → kind`，改成 `metadata → spec → status → kind → apiVersion`。
+
+- 依据（原版 19080 实测）：集群载荷 `"kind":"Cluster","apiVersion":"cluster.kuboard.cn/v4"`，用户载荷同形 `"kind":"User","apiVersion":"auth.kuboard.cn/v4"` ⇒ **kind 在 apiVersion 前是上游全局约定**（复刻端 auth 侧本来就是这个序，只有集群载荷曾写反）。
+- 改动：`biz/service/cluster_extra.go`（`kubuddyClusterPayload` 末两键换序 ＋ 注释钉死来源）。
+
+**B. `cache_k8s_version` 三路径错误语义的实测矩阵（2026-12-02，原版 19080 vs 复刻 19090，19 种取值逐字对拍，全部一致）**
+
+| 取值 | select-cluster（吞异常） | cluster list / detail（不吞异常） |
+|---|---|---|
+| NULL | 200，`version` 键缺席 | 200，`k8sVersion = {}` |
+| `""` | 200，键缺席 | 500 `No content to map due to end-of-input`（`line: 1`，无 column） |
+| `"null"` | 200，键缺席 | 200，`k8sVersion` 键缺席 |
+| `not-json` | 200，键缺席 | 500 `Unrecognized token 'not': …`（`column: 1`） |
+| `   not-json`（3 个前导空格） | 200，键缺席 | 500 同文案，**`column: 4`**（列号 = token 起始列） |
+| `123` | 200，键缺席 | 500 `Cannot construct instance of … no int/Int-argument … (123)` |
+| `"abc"` | 200，键缺席 | 500 `… no String-argument … ('abc')` |
+| `true` | 200，键缺席 | 500 `… no boolean/Boolean-argument … (true)` |
+| `[1,2]` | 200，键缺席 | 500 `Cannot deserialize value of type … from Array value` |
+| `{"gitVersion":123}` | 200，`version="123"` | 200，`k8sVersion.gitVersion="123"` |
+| `{"gitVersion":true}` | 200，`version="true"` | 200，`"true"` |
+| `{"gitVersion":""}` | 200，`version=""` | 200，`""` |
+| `{"gitVersion":null}` | 200，键缺席 | 200，`k8sVersion={}` |
+| `{"gitVersion":{"a":1}}` | 200，键缺席 | 500 `Cannot deserialize value of type 'java.lang.String' from Object value …`（`column: 15` ＋ 引用链 `KuboardClusterCacheK8sVersion["gitVersion"]`） |
+| `{"major":1,"minor":2.5}` | 200，键缺席 | 200，`{"major":"1","minor":"2.5"}` |
+
+⇒ 复刻端实现落在 `biz/service/cluster_k8s_version.go`（手写 Jackson 语义扫描器，错误文案与行列逐字复刻），回归在 `cluster_k8s_version_test.go`；**diagnostics 路径吞异常 ⇒ null**（上游 `DiagnosticsService.java:791-803`）。上游真相源：`SelectorService.java:186-198`（catch Exception）/ `ClusterService.java:455-483`（不吞）/ `KbObjectMapper.java:27-38`。
+
+**C. 新发现（未修，仍 open）**
+
+1. **`restart-full-sync` 响应形态不符**：上游 `data` 是汇总对象（`scope` / `requestedCount` / `retriedResources` / `skippedResources` / `retriedCount` / `skippedCount` / `skippedReasons` / …），复刻端是字面 `"success"` ⇒ **载荷级差异**（ISSUE-121 记的是「scope 分派 200 vs 500」的状态码面，此处是更进一步的载荷面）。
+2. **detail 路径 `synchronizeStatus` 任务条目字段族缺**：上游条目含 `k8sResourceVersion` / `incrementalSyncStatus` / `incrementalSyncStartTime` / `incrementalSyncEndTime` / `incrementalSyncCycleCount` / `failureInfo` / `cachedRows` / `lastSuccessEndTime` / `lastDataUpdateTime`，复刻端条目缺这批键（与 B 组同族的 `failureInfo` / `progress*` 未移植问题）。
+3. **detail 路径 `importFailureInfo` 缺**：上游有、复刻端无（同 `failureInfo` 家族，需失败详情模型）。
+4. **`metadata.resourceVersion` 差**：上游 1 / 复刻端 0（上游同步写集群行时递增 `resource_version`，复刻端未递增）。
+5. **同步资源集口径差（待继续取证）**：本机实测上游只建 **10 个 core v1 任务**（configmaps / endpoints / events / namespaces / nodes / persistentvolumeclaims / pods / secrets / serviceaccounts / services），复刻端建 **24 个**（含 apps / batch / rbac 等 group）。已排除：① 两侧 `ConfigClusterSync` 配置行 **md5 相同**（33 条 `cacheResources` 逐条一致）；② 上游发现算法（`SyncTaskFullSyncCacheKind.doFullSync:50-120`：`/apis` → 追加 core → 逐 group 枚举 → `shouldCacheApiResource` 过滤）与复刻端 `mcpDiscoverCacheableResources`（`cluster_sync.go:152-215`）**逐行一致**；③ 假 apiserver 的 group 列举体带 `name`/`kind`（两侧都拿到 200）。⇒ 差异疑在上游**运行期**（配置加载时机 / 集群凭据），**暂不判为复刻端缺陷**，需在真实集群上复测。
+
+**D. 环境取证（避免重复踩）**
+
+- **夹具集群 id 必须用短 id**：上游 `KbUid.generateShortUid()`（`KbUid.java:6-10`，`Encode32(snowflake)` ≈13 字符）；`kb_cluster_sync_data.id` 两侧 DDL 都是 `varchar(64)`，而主键 = `clusterId + "/" + uid`（上游 `SyncTaskFullSyncResource.java:1042`，复刻端 `cluster_sync.go:1129` 同口径）⇒ 用 36 字符 UUID 造夹具 ⇒ **73 > 64 ⇒ MySQL 1406 Data too long** ⇒ 同步失败 ⇒ 熔断打开 ⇒ 健康态 error（假故障）。两侧 DDL 一致 ⇒ **不是 DDL 缺陷**。
+- **`docker exec` 灌 SQL 必须带 `-i`**：否则 stdin 不挂载 ⇒ SQL **静默不执行**（退出码仍是 0，"SEEDED" 照样打印）。
+- **假 apiserver 双侧可达地址 = 本机 en0 IP `172.20.10.5:18443`**：`10.10.30.154` 走 Tailscale 隧道，此刻本机自连不通；容器侧可用 `host.docker.internal`（本机不解析该名）。
+  ⚠️ **2026-12-02 更新：本机 en0 IP 已变成 `10.10.40.152`** ⇒ 旧地址失效 ⇒ 三个夹具集群的 `api_server_url` 全指向死地址 ⇒ 两侧健康检查全 error（且复刻端健康熔断器会 open ⇒ fast-fail）。**第二十三轮已把两侧 `kb_cluster.api_server_url` 一并改到 `http://10.10.40.152:18443`**（假 apiserver 仍在 18443 监听，宿主与原版容器均可达）⇒ 做 ③ 监控指标前夹具集群可用；**下次换网络后第一件事就是复核这个地址**。
+- **原版容器的 `kb_cluster` 行会被运行期回写**（健康检查 / 同步写 `import_status`、`cache_health_status*`）⇒ 夹具必须两侧同构且等沉降后再对拍。
+
+**E. 本轮全量对拍裁决（2026-12-02 08:45～08:47，`tools/diff.sh` 全量 ＋ `tools/diff_probe.py` 路由级）**
+
+| 门禁 | 结果 |
+|---|---|
+| 路由级对拍 | 总计 185 条：**一致 177 / 状态码不同 2 / 内容差异 6 / 信封不同 0 / 错误 0** |
+| 写操作往返（CRUD 成功路径 ＋ 边界语义） | `CASE_TOTAL=81 CASE_MISMATCH=0` |
+| query 参数语义（60 路由 / 312 用例） | `QUERY_CASE_TOTAL=312 QUERY_CASE_MISMATCH=0` |
+| 819 契约实时对拍 | `TOTAL=819 REAL_MISMATCH=0`（豁免 SPA×18 / 活数据×0 / 原版状态相关×0） |
+| 路由暴露面（14 用例） | 一致 14 / 差异 0 |
+
+8 处差异逐条裁决（**无新增契约级缺陷**）：
+
+1. `BackupController.exportSnapshot`（3）—— **改名差异 ＋ 活数据**：`paletteId kuboard vs kubuddy`、`title Kuboard vs KuBuddy`（复刻端已改名，预期）。
+2. `ClusterController.restartFullSync`（HTTP 200 vs 500）—— **ISSUE-121 已登记项**（scope 分派）。
+3. `DiagnosticsController.getDiagnostics`（4）—— `platform.instanceId`（环境主机名）＋ `clusters[0].lastFullSyncEndTime`（上游该次为 null ⇒ 键缺席；上游确有该字段 `KuboardDiagnosticsCluster.java:19` ⇒ **活数据差，非契约差**）。
+4. `LoginController.updateUserProfile`（HTTP 403 vs 400）—— **ISSUE-121 已登记项**（校验分组）。
+5. `LoginController.getSyncFailedTodoStatus`（1）—— `failingResourceCount 7 vs 0`（上游本机假集群的核心 v1 全量同步失败 ⇒ 活数据差）。
+6. `OidcLoginController.logout`（1）—— **ISSUE-122 OIDC 组已登记项**。
+7. `UserController.listUser`（21）—— **ISSUE-121 已登记项**（`accessState` / `accessStateDetail`）＋ 用户 uid 活数据。
+8. `UserController.updateUser`（7）—— **ISSUE-121 已登记项**（PUT 校验分组）。
+
+**F. ③ 监控指标组（5 条端点）—— 第二十四轮收口**
+
+上游真相源（只读取证，`work/latest-image/server-src`）：
+
+- `cn/kuboard/cluster/cache/MetricsServerController.java`：`:44-70` nodes/pods（`namespace` 必填，空则 400 `namespace is required for metrics-server pods query`）、`:88-100` dashboard、`:114-152` proxyDashboard（`cpu ⇒ raw/1000`）、`:200-260` `resolvePreferredVersion`、`:270-306` proxy。
+- `cn/kuboard/cluster/cache/PrometheusController.java`：`:44-56` location（无服务 ⇒ `success(null)` ⇒ 无 data 键）、`:62-110` query-range（`PROM_NOT_FOUND` / `PROM_UNREACHABLE` / `PROM_QUERY_ERROR`）。
+- 原版 SPA bundle（`/tmp/kb_orig_js/`）：`MetricsPanel-P7Qekb0Z.js`（三级回落状态机 `Se`、PromQL `B`/`V`、时间窗 `pe`、样本环 `fe(60)`、`w`/`$`/`R`/`M`、`r` 续轮询判定）、`metrics-server-controller-CJMjB2QQ.js`、`kbQuantityUtil-Df1DzE4_.js`、`MetricsSourceHint-DCmhLQMk.js`、`MetricsScraperChartCpu-Ceb3xFv5.js`、`MetricsScraperChartMemory-FoXfRxy2.js`。
+
+**F.1 后端：修 1 处契约缺口 ＋ 1 处保真缺口**
+
+| 缺陷 | 根因（有调用栈取证，非猜测） | 修法 |
+|---|---|---|
+| 坏 `cache_k8s_version` 时复刻端仍返回 200，原版 500 | 上游 `ClusterBuilderCacheSupport.populateKuboardCluster:113` 在建客户端时**无条件**解析该列（`KbObjectMapper.readObject:29-37` 异常包成 `KuboardException(500)`），而 `buildClusterRestClient`（`ClusterClientFactory.java:30-31`）第一步就是它；复刻端 `clusterClient()` 从不解析该列 | `biz/service/cluster_cache2.go` `clusterClient()` 取到 row 后调 `clusterK8sVersionPayload(row.CacheK8sVersion)`，`err != nil` ⇒ `newKBError(500, err.Error())`。**只覆盖 `buildClusterRestClient` 等价面**（该函数 11 个调用点全是「建 apiserver 客户端」），不动 health/sync/logstream 各自不同的错误语义 |
+| `metrics-server/nodes|pods` 透传体键序被 Go map 重排（原版 `apiVersion→kind→metadata→items`，复刻端 `apiVersion→items→kind→metadata`） | 上游把响应体绑成 `Map<String,Object>` ⇒ Jackson `LinkedHashMap` 保序；复刻端 `json.Unmarshal` 到 `any` 得到 `map`，序列化按字母序 | 新增 `biz/service/json_order.go` `decodeJSONPreserveOrder`（`Decoder.Token` 递归重建 `*orderedmap.Map`，数字保留 `json.Number` 字面量），`metrics_prometheus.go` 的 proxy 改用它 |
+
+两处校验都补了钉测：`cluster_client_k8s_version_test.go`（NULL / 合法 JSON / 字面量 `null` / `not-json` / 空串 五分支，断言 500 状态码与**逐字** Jackson 文案）、`json_order_test.go`（键序往返、嵌套、大整数、坏 JSON）。
+
+**变异验证（判据有牙齿）**：临时删掉 `clusterClient` 里那两行校验 ⇒ `坏 JSON`/`空串` 两个子用例立刻转红（`期望失败，实得成功`）；还原后复绿。
+
+**F.2 前端：7 新建 ＋ 1 挂载**
+
+| 文件 | 承载 |
+|---|---|
+| `api/core/metrics.ts` | 5 条端点 ＋ `normalizePodMetricsResponse` ＋ 按 `targetType` 的序列构造 |
+| `utils/quantity.ts` | `parseCPU`/`parseMemory`（逐字移植 `kbQuantityUtil`）＋ `memoryAxisScale`（自适应单位） |
+| `constants/metrics.ts` | 面板 18 条 ＋ 提示条 4 条中文（逐字）、PromQL `buildPromql`/`buildContainerPromql`、状态点类名、`POLL_INTERVAL_MS`/`SAMPLE_CAPACITY` |
+| `composables/useMetricsPanel.ts` | 三级回落状态机 ＋ 30s 轮询 ＋ 60 点样本环 ＋ 四 prop watch 重置 |
+| `views/k8s/resource/components/MetricsPanel.vue` | 三视图：探测占位 / 已解析（两图 ＋ 提示条）/ 未解析（两个探测页签 ＋ 状态点 ＋ 安装与刷新引导） |
+| `MetricsSeriesChart.vue` / `MetricsSourceHint.vue` | 折线图（60px、smooth 0.3、点数 ≤2 才画点、从 0 起） / 提示条（仅 `flavor==='metrics-server'` 渲染） |
+| `views/k8s/resource/detail.vue` | 挂载点：`resource==='pods'` ⇒ `target-type="pod"`；`'nodes'` ⇒ `"node"`；其余资源不渲染 |
+
+**逐字核对的四处「容易错」**（读 bundle 原文后确认，其中两处**推翻了我原先的取证线索**）：
+
+1. pod 的 PromQL 不是 `pod="<name>"`，而是容器级双分支 ——
+   `sum(rate(container_cpu_usage_seconds_total{pod="x",namespace="ns",container!="",container!="POD"}[5m])) or max(rate(…{…,container=""}[5m]))`，内存用 `container_memory_working_set_bytes` 同构。
+2. deployment/statefulset/daemonset 同样带 `namespace` 与上述 `container` 过滤，不是裸的 `pod=~"n-.*"`。
+3. node：`instance=~"<name>.*"`；cpu 带 `mode!="idle"`，内存是 `max(MemTotal) - max(MemAvailable)`。
+4. 命中 Prometheus 时原版在 `try` 内 `return` ⇒ **跳过定时器调度**（Prometheus 路径不轮询）；`resolvedSource='metrics-server'` 的条件是 `msStatus ∈ installed|empty`（**empty 也算命中**）；内存纵轴单位**自适应**（bytes→Ki→Mi→Gi→Ti→Pi），不是固定 MiB。
+
+**F.3 门禁**
+
+| 门 | 结果 |
+|---|---|
+| 后端 `gofmt -l biz pkg` / `go build` / `go vet` / `go test ./biz/... ./pkg/...` | 全绿 |
+| `golangci-lint run ./biz/... ./pkg/...` | `0 issues` |
+| `tools/gates_static.sh` | 绿（含路由元数据内嵌副本 ⇄ 真相源一致） |
+| `tools/check_ledger_index.py` | 绿（122 索引行 / 103 章节 / 78 可判状态全一致） |
+| 前端 `vue-tsc --noEmit` / `eslint apps/web-ele/src` | 全绿 |
+| `kb_ep_registry_check.mjs` | `✓ EP 注册门禁通过` |
+| `kb_icon_registry_check.mjs` / `kb_icon_offline_check.mjs` | `ICON_REGISTRY_OK` / `ICON_OFFLINE_OK`（822 源文件 0 CDN 字符串） |
+| `vite build` ＋ 部署 `apps/web-ele/dist → kuboard-go/public` | `✓ built in 19.76s` / `EXIT=0` |
+
+**F.4 双后端契约对拍（原版 19080 ⇄ 复刻 19090）**
+
+metrics 组单独穷举，**逐字节比对（剥掉 `timestamp`）**：
+
+| 用例集 | 结果 |
+|---|---|
+| 5 端点 × 3 夹具集群（正常 / NULL 版本 / 坏 JSON） | `SAME=21 DIFF=0` |
+| 边界语义 11 组（缺 namespace / 空 namespace / 带 name / dashboard 默认值与 node 分支 / 不存在集群 / query-range 缺参） | 11/11 一致 |
+| 有真实 metrics 数据情形（假 apiserver 提供 NodeMetricsList ＋ PodMetrics ＋ metrics-scraper 404） | 4/4 一致 |
+
+坏 JSON 集群三端点现在是**逐字**一致：`Unrecognized token 'not': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]`，HTTP 500，信封键序 `message/code/timestamp` 也一致。
+
+**全量差分（本轮修完后跑了两次）**：末次 185 路由 = 一致 177 / 状态码不同 2 / 内容差异 6 / 信封不同 0 / 错误 0；写往返 `81/0`；query 语义 `312/0`；819 契约 `REAL_MISMATCH=0`；暴露面 `14/14`。差异项均为既存或环境漂移，**无本轮引入项**：
+
+- `BackupController.exportSnapshot`（3，改名 ＋ 活数据）、`DiagnosticsController.getDiagnostics`（6，活数据 ＋ 主机名）、`LoginController.getSyncFailedTodoStatus`（1，假集群同步失败计数）、`UserController.listUser`（18）/ `updateUser`（7）—— **ISSUE-121 已登记项 ＋ 活数据**。
+- `ClusterController.restartFullSync`（200 vs 500）与 `LoginController.updateUserProfile`（403 vs 400）—— **ISSUE-121 已登记项**（scope 分派 / 校验分组）。
+- `ClusterCacheController.selectCluster`（2）—— `healthStatusLastCheckTime`/`healthStatusReason` 健康检查时间戳漂移（两个实例的健康检查不同步），**活数据差**。
+- OIDC 的 `OidcLoginController.logout` 差异**已消失**（第二十三轮修的），本轮两次运行均未见。
+- 首次运行的 176/2/7 里多出的 `PodDebugContainerController.injectDebugContainer`（原版 500 `Cannot invoke "Object.hashCode()" because "key" is null` vs 复刻 200）在末次运行里**自行消失** ⇒ 假 apiserver 的 ephemeral 夹具瞬态，非稳定差异；方向也与本轮改动相反（本轮只新增 500 分支）。
+
+**F.5 浏览器实测（chromium，19090）**
+
+| 场景 | 结果 |
+|---|---|
+| Pod 详情 `/k8s/kubf001aaaa/api/v1/namespaces/default/pods/demo-pod` | 面板渲染 1 个；来源标签 `metrics-server`；两张 canvas；纵轴 `CPU（核）` / `内存（Mi）`；无「暂无数据」 |
+| 30s 轮询累积 | 静置 35s 后 `metrics-server/pods` 请求 1 → 2（间隔符合 3e4），样本环累积生效 |
+| 提示条 | 四条中文齐备（`想要 30 分钟历史曲线？` / 长提示 / `一键安装 Prometheus 套件` / `安装 metrics-scraper`），且仅在 `flavor==='metrics-server'` 时渲染 |
+| Node 详情 `nodes/node-1` | 面板渲染；纵轴 `CPU（核）` / `内存（Gi）`（自适应单位随量级切换，与 Pod 页的 Mi 形成对照）；请求序列 `dashboard ×2 → nodes`，印证「Prometheus → metrics-scraper → metrics-server」回落顺序 |
+| 非 Pod/Node 资源（Service 详情） | 页面正常渲染、面板 0 个、无 metrics 请求 |
+| 错误分支（坏 JSON 集群 `kubf003aaaa`） | 面板不崩：两个页签 + 「Prometheus · 未安装」（`--none`）+「metrics-scraper · 错误」（`--err`），状态点类名正确 |
+| 「一键安装 metrics-scraper」 | 桩掉 `window.open` 后点击，实际打开 `/cluster/clusters/kubf003aaaa?tab=addons`（`_blank`） |
+| 空数据分支 | 夹具补齐前的首屏就是该分支：来源标签 `metrics-server` ＋ 两处「暂无数据」（`msStatus='empty'` 仍算命中） |
+
+**F.6 偏差与未验证**
+
+1. **安装器偏差**：「安装 metrics-scraper」原版是弹内嵌 YAML 清单直装（`MetricsScraperInstall-BgX_rM9n.js`），复刻端无该安装器 ⇒ 改为打开集群 addons 页。已在组件注释与实测中记明。
+2. **挂载面收敛**：上游 `MetricsPanel` 有 10 处挂载（Pod/Pods 列表/ReplicaSet/Node 等），本轮只落 Pod 详情与 Node 详情；列表级与 ReplicaSet 挂载不铺。
+3. **未端到端验证**：本环境无真实 Prometheus 与 metrics-scraper ⇒ 三级回落里「Prometheus 命中」「metrics-scraper 命中」两条**真实数据**路径无法端到端跑通（只验证了二者的命中判定代码与 404/空数据分支）；「metrics-server 未安装（MS_NOT_FOUND ⇒ 未安装）」分支只在 lead 上验到 `dashboard 404` 那一层。
+4. **错误消息偏差**：原版 SDK 助手带 `{ignoreError:!0}` ⇒ HTTP 500 不抛异常、走 `errorCode` 兜底文案；复刻端 `requestClient` 对 HTTP 500 抛 `KubuddyHttpError` ⇒ `msStatus` 同为 `error`，但 `msError` 文案来自 HTTP 层而非 `MS_QUERY_ERROR`。状态一致、文案不同。
+5. **别名域差异**：`/api/cluster.kubuddy.cn/v4/cluster` 在原版是 404（无该域），复刻端是别名映射（canonical `kuboard.cn`）⇒ 不良 JSON 夹具集群在册时复刻端该列表 500。属改名既有面，非本轮引入。
+
+**G. 部署到 43 环境时暴露并修掉的 Prometheus 链路缺陷（承 F 组，2026-12-02）**
+
+F 组的 5 条端点此前只在「无 Prometheus」的夹具下验过。**部署到 43 才发现 43 有真 Prometheus**
+（`monitoring/prometheus-operated`，带 `operated-prometheus=true` 标签且有就绪端点）⇒ 面板会走 Prometheus 分支，
+于是拿 43 的 Prometheus 3.5.0 对同一份真实响应做原版⇄复刻差分，**抓出 5 处缺陷**（都不是靠阅读发现的，是靠真实数据打出来的）：
+
+| 缺陷 | 后果 | 修法 |
+|---|---|---|
+| 归一化形态错：复刻端输出 `{metric, points:[{ts,value}]}`，上游 `PrometheusResponseNormalizer.buildEntry` 是**每点摊平成一条** `{metric, ts_ms, value}` | 前端 `MetricsSample` 读 `ts_ms/value` ⇒ 曲线取不到值 | 重写为摊平结构，逐字对齐 `buildEntry`（新增 `prometheus_normalize.go`） |
+| 采样值只认 `float64`：Prometheus 的 `values` 里数值是 **JSON 字符串**（`[1796190678.858,"3.6447…"]`） | 每个点都取成 0 ⇒ 曲线是一条 0 线 | 对齐上游 `parseValue`：Number ⇒ 值、String ⇒ `parseDouble`、否则 `"NaN"` |
+| 查询参数**裸拼接**未编码 | PromQL 含 `{} ~ " 空格`，代理侧易误解析 | 对齐 `buildQueryParams`，逐值 URL 编码（`promBuildQueryParams`） |
+| 错误分类缺失：只会产 `PROM_QUERY_ERROR`，`PROM_UNREACHABLE` 永不出现；`status != success` / 8MiB 上限 / HTTP ≥ 400 三条分支都没有 | 连接失败被报成查询错误 | 新增 `prometheus_http.go`，按上游 `doGet` 的异常归类与四条分支实现 |
+| `prometheus/location` 的 `port` 是字符串 `"9090"` | 上游 `ServiceLocation.port` 是 int，序列化成 JSON 数字 `9090` | 结构体字段改 `int`，拼 `proxyPath` 时 `strconv.Itoa` |
+
+钉测 `prometheus_normalize_test.go` 的载荷**取自 43 真实响应**（不是手造），覆盖 matrix 摊平＋字符串取值、vector、坏载荷返回空、不可解析值 ⇒ `"NaN"`、参数编码、UNREACHABLE/QUERY_ERROR 分界 6 例。
+
+**差分证明（最强的一条）**：把真实 matrix 载荷装进假 apiserver，让原版（Java）与复刻端（Go）对**同一份数据**归一化 ⇒
+`prometheus/location` 与 `prometheus/query-range` 两条**逐字节一致**（`port` 修完后），输出形如 `series:[{metric:{}, ts_ms:1796190678858, value:3.644701754385185}, …]`。
+另在 43 上直接对真实 Prometheus 跑移植的 PromQL：node cpu 3.60 核、node mem 17.65 GB、pod cpu 0.024 核、pod mem 18.6 MiB，全部有值。
+
+**43 环境部署记录**
+
+| 项 | 值 |
+|---|---|
+| 命名空间 / 工作负载 | `kuboard` / `deploy/kuboard-go`（`alpine:3.20` 直接跑 PVC 上的二进制） |
+| 载体 | PVC `kuboard-app`（1Gi，local-path）挂 `/app`：二进制 `/app/bin/kuboard-go`、前端 `/app/public` |
+| 入口 | NodePort `http://10.60.226.43:30893`（流式 `:30894`）；节点 `ubuntu-2404-k3s-master01` = **arm64** |
+| 构建 | `GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -tags timetzdata -ldflags '-s -w'` ⇒ 74,842,272 B |
+| 换装方式 | `scale --replicas=0` ⇒ 起 `kb-seed` 播种 Pod（同节点挂同一 PVC）⇒ `kubectl cp` ⇒ 二进制先落 `.new-kuboard-go` 再 `mv` **原子替换**（运行中进程持旧 inode，避免 ETXTBSY）⇒ 前端目录 `mv public public.old` 后换入 ⇒ 删 seed ⇒ `scale --replicas=1` |
+| 终态 | 入口 `jse/index-index-mB6_SmPg.js`；`public/js` 含 4 个 metrics chunk；Pod 0 重启、日志 0 条 ERROR；首页与 `login-config` 均 200 |
+
+**踩坑（值得记）**：首次静态构建**没带** `timetzdata` ⇒ 容器起来就 `unknown time zone Asia/Shanghai` ⇒ 崩溃循环（alpine:3.20 不含 tzdata，而 `TZ=Asia/Shanghai` + mysql `loc=Asia/Shanghai` 都要它）。
+加 `-tags timetzdata` 让时区数据内嵌后自愈 —— 后续按 PVC 换装的部署都该带这个 tag。
+
+**上线前数据预检**：43 库只有一个集群 `k3s43`，其 `cache_k8s_version` 是**合法 JSON** ⇒ F.1 新增的「坏值 ⇒ 500」分支不会在 43 误伤集群列表。
+43 的监控现状：metrics-server 已装（`v1beta1.metrics.k8s.io` True）；Prometheus 在 `monitoring`（`prometheus-operated` + `prometheus-k8s`）⇒ 面板在 43 走 **Prometheus** 分支。
+
+**未做**：43 的 UI 层登录实测（本机没有该环境账号）⇒ 面板在 43 的渲染只到「资源就位 + 路由已注册 + PromQL 有数据」这一层，未截图验证。
+
+**另一条差分假差异（已定性，非缺陷）**：query 语义探针报 `resource-name-to-kind :: empty_req` 原版 200 / 复刻 400。
+用同一组空参数手工 A/B，两侧返回**逐字相同**的 400（`不能找到对应的 apiGroup 和 resource /`）⇒ 原版该映射表是**无 TTL 静态缓存**，探针前序用例会把空 key 预热成 200，属「原版状态相关」类，与 819 契约门的既有豁免同类。

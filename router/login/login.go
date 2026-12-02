@@ -53,6 +53,15 @@ func Register(r *server.Hertz) {
 					}
 				}
 				{
+					_login_sync_degraded := _v4.Group("/login-sync-degraded", _login_sync_degradedMw()...)
+					_login_sync_degraded.POST("/mute", append(_logincontrollermutesyncdegradedtodoMw(), login.LoginControllerMuteSyncDegradedTodo)...)
+				}
+				{
+					_login_sync_failed := _v4.Group("/login-sync-failed", _login_sync_failedMw()...)
+					_login_sync_failed.POST("/mute", append(_logincontrollermutesyncfailedtodoMw(), login.LoginControllerMuteSyncFailedTodo)...)
+					_login_sync_failed.GET("/status", append(_logincontrollergetsyncfailedtodostatusMw(), login.LoginControllerGetSyncFailedTodoStatus)...)
+				}
+				{
 					_user_key_secret := _v4.Group("/user-key-secret", _user_key_secretMw()...)
 					_user_key_secret.GET("/:uid", append(_userkeysecretcontrollergetuserkeysecretbyuidMw(), login.UserKeySecretControllerGetUserKeySecretByUid)...)
 					_user_key_secret.PUT("/:uid", append(_userkeysecretcontrollerupdateuserkeysecretMw(), login.UserKeySecretControllerUpdateUserKeySecret)...)

@@ -34,6 +34,28 @@ func ChangePlanControllerListPlans(ctx context.Context, c *app.RequestContext) {
 	service.Invoke(ctx, c, "ChangePlanController.listPlans", &req)
 }
 
+// ChangePlanControllerTaskSummary .
+// @router /api/mcp.kuboard.cn/v4/change-plans/task-summary [GET]
+func ChangePlanControllerTaskSummary(ctx context.Context, c *app.RequestContext) {
+	var err error
+	var req mcp.ChangePlanControllerTaskSummaryReq
+	err = service.BindLoose(c, &req)
+	if err != nil {
+		// query 参数类型转换失败 ⇒ 原版 MethodArgumentTypeMismatchException
+		// ⇒ 400 ProblemDetail detail=Failed to convert 'x' with value: 'y'
+		//（ISSUE-082 实测）
+		if qe, ok := problem.AsQueryConvertError(err); ok {
+			problem.BadRequest(c, qe.Detail)
+			return
+		}
+		// body 形态/类型不可绑定 ⇒ 原版 HttpMessageNotReadableException ⇒
+		// 400 ProblemDetail detail=Failed to read request（ISSUE-053 实测）
+		problem.BadRequest(c, "Failed to read request")
+		return
+	}
+	service.Invoke(ctx, c, "ChangePlanController.taskSummary", &req)
+}
+
 // ChangePlanControllerGetPlan .
 // @router /api/mcp.kuboard.cn/v4/change-plans/:planId [GET]
 func ChangePlanControllerGetPlan(ctx context.Context, c *app.RequestContext) {

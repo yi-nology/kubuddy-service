@@ -29,6 +29,7 @@ func Register(r *server.Hertz) {
 					_diagnostics := _v4.Group("/diagnostics", _diagnosticsMw()...)
 					_diagnostics.POST("/actions", append(_diagnosticscontrollerexecuteactionMw(), diagnostics.DiagnosticsControllerExecuteAction)...)
 					_diagnostics.POST("/proxy-probe", append(_diagnosticscontrollerreportproxyprobeMw(), diagnostics.DiagnosticsControllerReportProxyProbe)...)
+					_diagnostics.POST("/request-size-probe", append(_diagnosticscontrollerreportrequestsizeprobeMw(), diagnostics.DiagnosticsControllerReportRequestSizeProbe)...)
 				}
 			}
 		}
@@ -36,5 +37,6 @@ func Register(r *server.Hertz) {
 	{
 		_k8s_ws := root.Group("/k8s-ws", _k8s_wsMw()...)
 		_k8s_ws.GET("/reachability", append(_proxyprobecontrollerprobereachabilityMw(), diagnostics.ProxyProbeControllerProbeReachability)...)
+		_k8s_ws.GET("/request-size", append(_proxyprobecontrollerproberequestsizeMw(), diagnostics.ProxyProbeControllerProbeRequestSize)...)
 	}
 }

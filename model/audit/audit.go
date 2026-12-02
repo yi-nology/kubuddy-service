@@ -491,6 +491,8 @@ type AuditEventControllerListAuditEventReq struct {
 	Status         int32    `thrift:"status,18" json:"status" query:"status"`
 	StartTime      string   `thrift:"startTime,19" json:"startTime" query:"startTime"`
 	EndTime        string   `thrift:"endTime,20" json:"endTime" query:"endTime"`
+	SortBy         string   `thrift:"sortBy,21" json:"sortBy" query:"sortBy"`
+	SortOrder      string   `thrift:"sortOrder,22" json:"sortOrder" query:"sortOrder"`
 }
 
 func NewAuditEventControllerListAuditEventReq() *AuditEventControllerListAuditEventReq {
@@ -578,6 +580,14 @@ func (p *AuditEventControllerListAuditEventReq) GetStartTime() (v string) {
 
 func (p *AuditEventControllerListAuditEventReq) GetEndTime() (v string) {
 	return p.EndTime
+}
+
+func (p *AuditEventControllerListAuditEventReq) GetSortBy() (v string) {
+	return p.SortBy
+}
+
+func (p *AuditEventControllerListAuditEventReq) GetSortOrder() (v string) {
+	return p.SortOrder
 }
 
 func (p *AuditEventControllerListAuditEventReq) String() string {

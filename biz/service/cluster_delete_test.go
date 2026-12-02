@@ -13,12 +13,26 @@ package service
 //  1. 删除后 kb_cluster 行**物理消失**（Unscoped 也查不到，不是 deleted=1）；
 //  2. 同名再落库（导入的 Create 步骤）成功 —— 唯一键被释放；
 //  3. 既有依赖清理语义不变（同步日志 / 同步任务 / 缓存数据 / 集群作用域角色绑定）；
-//  4. 集群不存在 ⇒ 500 白标 NPE 文案（原版 clusterEntity.getName() NPE）。
+//  4. 集群不存在 ⇒ **200 + data=0**（原版 v4.3.7.1 有 null 守卫，见下）。
+
+// ⚠️ 2026-12-02 订正第 4 条：此前钉的是「集群不存在 ⇒ 500 白标 NPE」。
+// 上游 v4.3.7.1 的 deleteClusterById（cn/kuboard/cluster/ClusterService.java:482-506）
+// 在 evict 名字缓存前有 null 守卫：
+//
+//	ClusterEntity clusterEntity = (ClusterEntity)this.clusterMapper.selectById(uid);
+//	if (clusterEntity != null) {
+//	    this.clusterNameCache.evictClusterName2IdCache(clusterEntity.getName());
+//	}
+//	this.clusterNameCache.evictClusterId2NameCache(uid);
+//	Integer deleted = this.clusterMapper.deleteById(uid);
+//
+// ⇒ 集群不存在 ⇒ 跳过驱逐 ⇒ deleteById 影响 0 行 ⇒ **200，信封 data=0**
+// （实测原版 DELETE ?uid=nonexistent-uid → HTTP 200 / data=0）。
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
-	"strings"
 	"sync/atomic"
 	"testing"
 
@@ -162,19 +176,29 @@ func TestDeleteClusterPhysicallyRemovesRow(t *testing.T) {
 	}
 }
 
-// TestDeleteClusterMissingRowKeepsWhiteLabel500 钉住既有语义：
-// 集群不存在 ⇒ 原版 clusterEntity.getName() NPE ⇒ 500 白标。
-func TestDeleteClusterMissingRowKeepsWhiteLabel500(t *testing.T) {
+// TestDeleteClusterMissingRowReturns200WithZero 钉住 v4.3.7.1 的语义：
+// 集群不存在 ⇒ 原版 null 守卫（ClusterService.java:500-503）⇒ 不报错 ⇒
+// 200 + 信封 data=0（deleteById 影响 0 行）。
+func TestDeleteClusterMissingRowReturns200WithZero(t *testing.T) {
 	s := newClusterDeleteServices(t)
 
 	c := newClusterDeleteCtx()
 	s.deleteClusterById(context.Background(), c, &cluster.ClusterControllerDeleteClusterByIdReq{UID: "no-such-cluster"})
 
-	if got := c.Response.StatusCode(); got != 500 {
-		t.Fatalf("状态码 = %d, want 500 (body=%s)", got, c.Response.Body())
+	if got := c.Response.StatusCode(); got != 200 {
+		t.Fatalf("状态码 = %d, want 200 (body=%s)", got, c.Response.Body())
 	}
-	if body := string(c.Response.Body()); !strings.Contains(body, "clusterEntity") ||
-		!strings.Contains(body, "is null") {
-		t.Fatalf("500 必须是原版 NPE 白标文案, got: %s", body)
+	var env struct {
+		Code int `json:"code"`
+		Data int `json:"data"`
+	}
+	if err := json.Unmarshal(c.Response.Body(), &env); err != nil {
+		t.Fatalf("解析信封失败: %v (body=%s)", err, c.Response.Body())
+	}
+	if env.Code != 200 {
+		t.Fatalf("信封 code = %d, want 200", env.Code)
+	}
+	if env.Data != 0 {
+		t.Fatalf("信封 data = %d, want 0（集群不存在 ⇒ 删除影响 0 行）", env.Data)
 	}
 }

@@ -305,9 +305,11 @@ func (p *KubuddyPageKubuddyLicense) String() string {
 
 // cn/kuboard/license/LicenseController.java :: LicenseController.listLicenses
 type LicenseControllerListLicensesReq struct {
-	PageNum  int32    `thrift:"pageNum,1" json:"pageNum" query:"pageNum"`
-	PageSize int32    `thrift:"pageSize,2" json:"pageSize" query:"pageSize"`
-	Statuses []string `thrift:"statuses,3,default,list<string>" json:"statuses" query:"statuses"`
+	PageNum   int32    `thrift:"pageNum,1" json:"pageNum" query:"pageNum"`
+	PageSize  int32    `thrift:"pageSize,2" json:"pageSize" query:"pageSize"`
+	Statuses  []string `thrift:"statuses,3,default,list<string>" json:"statuses" query:"statuses"`
+	SortBy    string   `thrift:"sortBy,4" json:"sortBy" query:"sortBy"`
+	SortOrder string   `thrift:"sortOrder,5" json:"sortOrder" query:"sortOrder"`
 }
 
 func NewLicenseControllerListLicensesReq() *LicenseControllerListLicensesReq {
@@ -327,6 +329,14 @@ func (p *LicenseControllerListLicensesReq) GetPageSize() (v int32) {
 
 func (p *LicenseControllerListLicensesReq) GetStatuses() (v []string) {
 	return p.Statuses
+}
+
+func (p *LicenseControllerListLicensesReq) GetSortBy() (v string) {
+	return p.SortBy
+}
+
+func (p *LicenseControllerListLicensesReq) GetSortOrder() (v string) {
+	return p.SortOrder
 }
 
 func (p *LicenseControllerListLicensesReq) String() string {

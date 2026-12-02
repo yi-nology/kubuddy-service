@@ -99,7 +99,7 @@ func (s *Services) handleLogStream(w http.ResponseWriter, r *http.Request) {
 	//
 	// cluster 取 clusterId.split(".")[0]（原版 K8sLogWebSocket.java:162
 	// 同形）：clusterId 可能带域名后缀，授权模型里存的是第一段。
-	authority, err := authz.LoadAuthority(s.DB, claims.Subject)
+	authority, err := auth.GetAuthority(s.DB, claims.Source, claims.Subject)
 	if err != nil {
 		http.Error(w, "计算权限失败", http.StatusInternalServerError)
 		return

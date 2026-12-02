@@ -290,11 +290,16 @@ func (s *Services) importLicense(ctx context.Context, c *app.RequestContext) {
 	content := body.Spec.Content
 	signData := body.Spec.SignData
 	if content == "" || signData == "" {
-		// 原版 NPE：首参为 null 的方法内调 String.getBytes(Charset)，JVM 类文件里
-		// 该方法没有参数名信息 ⇒ 文案占位是 "<parameter1>"（2026-11-23 对原版
-		// kb-orig 活体实测，逐字如上）；复刻此前写成 "src" 是仿真细节偏差（ISSUE-058）。
+		// 原版 NPE：LicenseService.checkSignature(content, signData) 里
+		//   Base64.getDecoder().decode(content)  ← content 为 null
+		// ⇒ JDK 内部 `Base64.Decoder.decode(String src)` 的 src.getBytes(UTF_8) 抛 NPE，
+		// helpful-NPE 文案里的参数名就是 **src**（JDK 内部局部变量名，逐字稳定）。
+		// ⇒ 上游 v4.3.7.1 活体实测：
+		//   Cannot invoke "String.getBytes(java.nio.charset.Charset)" because "src" is null
+		// （ISSUE-058 早前据 2026-11-23 的旧原版实测记成 "<parameter1>"，本轮按
+		//   上游 v4.3.7.1 的真实调用链订正为 "src"）。
 		response.Fail(c, http.StatusInternalServerError,
-			`Cannot invoke "String.getBytes(java.nio.charset.Charset)" because "<parameter1>" is null`)
+			`Cannot invoke "String.getBytes(java.nio.charset.Charset)" because "src" is null`)
 		return
 	}
 

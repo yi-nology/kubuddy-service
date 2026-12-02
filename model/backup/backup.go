@@ -494,11 +494,12 @@ func (p *KubuddyConfigSnapshotHelmRepo) String() string {
 type KubuddyConfigSnapshotKeySecret struct {
 	ID          string `thrift:"id,1" form:"id" json:"id" query:"id"`
 	Username    string `thrift:"username,2" form:"username" json:"username" query:"username"`
-	Source      string `thrift:"source,3" form:"source" json:"source" query:"source"`
-	Secret      string `thrift:"secret,4" form:"secret" json:"secret" query:"secret"`
-	Description string `thrift:"description,5" form:"description" json:"description" query:"description"`
-	Status      string `thrift:"status,6" form:"status" json:"status" query:"status"`
-	ExpiryDate  string `thrift:"expiryDate,7" form:"expiryDate" json:"expiryDate" query:"expiryDate"`
+	Email       string `thrift:"email,3" form:"email" json:"email" query:"email"`
+	Source      string `thrift:"source,4" form:"source" json:"source" query:"source"`
+	Secret      string `thrift:"secret,5" form:"secret" json:"secret" query:"secret"`
+	Description string `thrift:"description,6" form:"description" json:"description" query:"description"`
+	Status      string `thrift:"status,7" form:"status" json:"status" query:"status"`
+	ExpiryDate  string `thrift:"expiryDate,8" form:"expiryDate" json:"expiryDate" query:"expiryDate"`
 }
 
 func NewKubuddyConfigSnapshotKeySecret() *KubuddyConfigSnapshotKeySecret {
@@ -514,6 +515,10 @@ func (p *KubuddyConfigSnapshotKeySecret) GetID() (v string) {
 
 func (p *KubuddyConfigSnapshotKeySecret) GetUsername() (v string) {
 	return p.Username
+}
+
+func (p *KubuddyConfigSnapshotKeySecret) GetEmail() (v string) {
+	return p.Email
 }
 
 func (p *KubuddyConfigSnapshotKeySecret) GetSource() (v string) {
@@ -880,8 +885,9 @@ func (p *KubuddyConfigSnapshotUser) String() string {
 type KubuddyConfigSnapshotUserGroup struct {
 	Source    string `thrift:"source,1" form:"source" json:"source" query:"source"`
 	Username  string `thrift:"username,2" form:"username" json:"username" query:"username"`
-	GroupName string `thrift:"groupName,3" form:"groupName" json:"groupName" query:"groupName"`
-	Status    string `thrift:"status,4" form:"status" json:"status" query:"status"`
+	Email     string `thrift:"email,3" form:"email" json:"email" query:"email"`
+	GroupName string `thrift:"groupName,4" form:"groupName" json:"groupName" query:"groupName"`
+	Status    string `thrift:"status,5" form:"status" json:"status" query:"status"`
 }
 
 func NewKubuddyConfigSnapshotUserGroup() *KubuddyConfigSnapshotUserGroup {
@@ -897,6 +903,10 @@ func (p *KubuddyConfigSnapshotUserGroup) GetSource() (v string) {
 
 func (p *KubuddyConfigSnapshotUserGroup) GetUsername() (v string) {
 	return p.Username
+}
+
+func (p *KubuddyConfigSnapshotUserGroup) GetEmail() (v string) {
+	return p.Email
 }
 
 func (p *KubuddyConfigSnapshotUserGroup) GetGroupName() (v string) {

@@ -3,7 +3,6 @@ package service
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -486,10 +485,18 @@ func (s *Services) getClusterByUid(ctx context.Context, c *app.RequestContext, r
 		return
 	}
 
-	var tasks []db.TableClusterSyncTask
+	// ⚠️ 上游 getClusterByUid 的 synchronizeStatus **恒输出**（无任务 ⇒ []，不是缺字段）
+	// ⇒ 这里必须是**非 nil 的空切片**，而不是 Find 无行时的 nil。
+	tasks := []db.TableClusterSyncTask{}
 	_ = s.DB.Where("cluster_id = ?", row.ID).Order("create_time ASC").Find(&tasks).Error
 
-	response.OK(c, s.kubuddyClusterPayload(&row, tasks))
+	payload, err := s.kubuddyClusterPayload(&row, tasks, s.newSyncStatusContext(row.ID, tasks))
+	if err != nil {
+		// 上游 populateKuboardCluster 不吞异常 ⇒ KuboardException(500, Jackson 文案)。
+		response.Fail(c, http.StatusInternalServerError, err.Error())
+		return
+	}
+	response.OK(c, payload)
 }
 
 // ---------------------------------------------------------------------------
@@ -500,10 +507,16 @@ func (s *Services) getClusterByUid(ctx context.Context, c *app.RequestContext, r
 //
 // 原版顺序（重要）：
 //  1. 删同步日志 → 删同步任务 → 删缓存数据 → 删集群作用域的角色绑定
-//  2. 再查集群并 evict 缓存 —— 集群不存在时这里抛 NPE
-//     （"Cannot invoke ...ClusterEntity.getName() because \"clusterEntity\" is null"），
-//     由全局异常处理器转成 500 KuboardResponse。
-//  3. 最后 deleteById 返回删除行数。
+//  2. 再查集群并 evict 缓存 —— **集群不存在时原版有 null 守卫**
+//     （ClusterService.java:500-503：
+//     `if (clusterEntity != null) { this.clusterNameCache.evictClusterName2IdCache(clusterEntity.getName()); }`）
+//     ⇒ 集群不存在 ⇒ 跳过驱逐 ⇒ **不抛异常**
+//  3. 最后 deleteById 返回删除行数（集群不存在 ⇒ 影响 0 行 ⇒ 200 + data=0）。
+//
+// ⚠️ 2026-12-02 订正：此前复刻按「原版此处 clusterEntity.getName() ⇒ NPE ⇒ 500」
+// 实现（那是 v4.3.7.1 之前旧版原版的行为）。上游 v4.3.7.1 的 deleteClusterById
+// （cn/kuboard/cluster/ClusterService.java:482-506）**有 null 守卫** ⇒
+// 集群不存在时返回 200，信封 data=0（实测原版 DELETE ?uid=nonexistent-uid → 200 / data=0）。
 func (s *Services) deleteClusterById(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*cluster.ClusterControllerDeleteClusterByIdReq)
 	if !ok {
@@ -550,11 +563,13 @@ func (s *Services) deleteClusterById(ctx context.Context, c *app.RequestContext,
 			return err
 		}
 
-		// 5) 原版此处 clusterEntity.getName() —— 集群不存在 ⇒ NPE ⇒ 500
+		// 5) 查集群（原版 ClusterService.java:500-503）：
+		//    · 存在 ⇒ evictClusterName2IdCache(clusterEntity.getName())
+		//      （复刻端没有集群名字缓存 ⇒ 无对应驱逐动作）；
+		//    · **不存在 ⇒ 跳过**（原版的 null 守卫）⇒ 不报错，继续走物理删除。
 		var row db.TableCluster
-		if err := tx.Where("id = ?", uid).First(&row).Error; err != nil {
-			return errClusterNotFound
-		}
+		// 查不到不是错误：原版有 null 守卫（ClusterService.java:501）。
+		_ = tx.Where("id = ?", uid).First(&row).Error
 
 		// 物理删除（对齐原版 clusterMapper.deleteById，MyBatis-Plus 无 @TableLogic）：
 		// TableCluster.Deleted 带 gorm softDelete，普通 Delete 会被 GORM 改写成
@@ -568,11 +583,6 @@ func (s *Services) deleteClusterById(ctx context.Context, c *app.RequestContext,
 		return nil
 	})
 	if err != nil {
-		if errors.Is(err, errClusterNotFound) {
-			response.Fail(c, http.StatusInternalServerError,
-				"Cannot invoke \"cn.kuboard.cluster.entity.ClusterEntity.getName()\" because \"clusterEntity\" is null")
-			return
-		}
 		response.Fail(c, http.StatusInternalServerError, err.Error())
 		return
 	}
@@ -878,8 +888,18 @@ func (t *testClusterClient) do(req *http.Request) (string, error) {
 // kubuddyClusterPayload 构造 KuboardCluster 的 JSON 载荷。
 //
 // 字段顺序与 null 语义对齐原版 Jackson（NON_NULL）：
-// metadata → spec → status → apiVersion → kind。
-func (s *Services) kubuddyClusterPayload(row *db.TableCluster, tasks []db.TableClusterSyncTask) *orderedmap.Map {
+// metadata → spec → status → kind → apiVersion。
+//
+// ⚠️ 末两键的次序是实测钉死的：原版 Jackson 把 **kind 排在 apiVersion 前**
+//
+//	（实测 2026-12-02：集群载荷 "kind":"Cluster","apiVersion":"cluster.kuboard.cn/v4"；
+//	用户载荷同形 "kind":"User","apiVersion":"auth.kuboard.cn/v4" ⇒ 全局约定，
+//	复刻端 auth 侧一直是这个序，只有集群载荷曾写反）。
+//
+// ⚠️ 返回 error 对齐上游 populateKuboardCluster **不吞异常**的语义：
+// cache_k8s_version 是坏数据时上游抛 KuboardException(500) ⇒ 整个请求 500
+// （实测 2026-12-02：not-json / 数字 / 字符串 / 布尔 / 空串 ⇒ 500 + Jackson 文案）。
+func (s *Services) kubuddyClusterPayload(row *db.TableCluster, tasks []db.TableClusterSyncTask, syncCtx *syncStatusContext) (*orderedmap.Map, error) {
 	meta := orderedmap.New().
 		Put("name", row.Name).
 		Put("uid", row.ID).
@@ -894,16 +914,20 @@ func (s *Services) kubuddyClusterPayload(row *db.TableCluster, tasks []db.TableC
 	// api_server_skip_verify_hostname（以及 import_secret_info/api_server_reverse_port/
 	// resource_version）⇒ ClusterEntity 该 primitive boolean 未被赋值恒 false；
 	// 而 getClusterByUid 走 selectById 全列 ⇒ 返回真实列值。
-	// tasks == nil 即 listClusters 场景（见上方 synchronizeStatus 注释），此时恒 false。
+	// syncCtx == nil 即 listClusters 场景（见下方 synchronizeStatus 注释），此时恒 false。
 	skipVerify := row.APIServerSkipVerifyHostname
-	if tasks == nil {
+	if syncCtx == nil {
 		skipVerify = false
 	}
-	spec := orderedmap.New().
-		Put("importType", row.ImportType).
+	// ⚠️ 键序 = 上游 KuboardClusterSpec 的**声明序**（Jackson 序列化序）：
+	//   description / importType / importSecretInfo / apiServerUrl /
+	//   apiServerSkipVerifyHostname / proxyUrl / timeZone / serviceNodePortRange
+	//   （importSecretInfo 不出现在响应里；可空列 nil ⇒ 字段不出现）
+	spec := orderedmap.New()
+	putStr(spec, "description", row.Description)
+	spec.Put("importType", row.ImportType).
 		Put("apiServerUrl", row.APIServerURL).
 		Put("apiServerSkipVerifyHostname", skipVerify)
-	putStr(spec, "description", row.Description)
 	putStr(spec, "proxyUrl", row.ProxyURL)
 	// 原版：entity.getTimeZone() == null ? defaultTimeZone : entity.getTimeZone()
 	if row.TimeZone == nil {
@@ -911,53 +935,47 @@ func (s *Services) kubuddyClusterPayload(row *db.TableCluster, tasks []db.TableC
 	} else {
 		spec.Put("timeZone", *row.TimeZone)
 	}
+	putStr(spec, "serviceNodePortRange", row.ServiceNodePortRange)
 
 	status := orderedmap.New()
 	putStr(status, "status", row.CacheHealthStatus)
 	putStr(status, "importStatus", row.ImportStatus)
-	putAny(status, "k8sVersion", k8sVersionPayload(row.CacheK8sVersion))
+	// ⚠️ 上游 populateKuboardCluster 对 cache_k8s_version **不吞异常** ⇒ 坏值 ⇒ 500。
+	k8sVersion, err := clusterK8sVersionPayload(row.CacheK8sVersion)
+	if err != nil {
+		return nil, err
+	}
+	putAny(status, "k8sVersion", k8sVersion)
 	putAny(status, "cacheLastUpdateTime", clusterTimePtr(row.CacheLastUpdateTime))
 	// 原版：populateKuboardCluster 不带 synchronizeStatus；仅 getClusterByUid 在
 	// populate 之后 setSynchronizeStatus（空列表也输出 []）。
-	// ⇒ tasks == nil 表示 listClusters 场景（字段不出现）。
-	if tasks != nil {
-		status.Put("synchronizeStatus", syncStatusPayload(tasks))
+	// ⇒ syncCtx == nil 表示 listClusters 场景（字段不出现）。
+	if syncCtx != nil {
+		status.Put("synchronizeStatus", syncStatusPayload(tasks, syncCtx))
 	}
 	putStr(status, "healthStatusReason", row.CacheHealthStatusReason)
 	putAny(status, "healthStatusLastCheckTime", clusterTimePtr(row.CacheHealthStatusLastCheckTime))
+	// ⚠️ cachedRowsTotal(long) / staleThresholdMinutes(int) 在上游是 **primitive**
+	//   ⇒ Jackson 的 NON_NULL 策略也**恒输出**。
+	//   list 路径：上游 populateKuboardCluster **不设** ⇒ 恒 0 / 0；
+	//   detail 路径：上游 getClusterByUid 显式 set（ClusterService.java:410-415）。
+	if syncCtx == nil {
+		status.Put("cachedRowsTotal", int64(0)).
+			Put("staleThresholdMinutes", int32(0))
+	} else {
+		status.Put("failingResourceCount", syncCtx.failingResourceCount).
+			Put("pendingRetryCount", syncCtx.pendingRetryCount).
+			Put("cachedRowsTotal", syncCtx.cachedRowsTotal(tasks))
+		putAny(status, "cachedRowsUpdatedAt", clusterTimePtr(syncCtx.cachedRowsUpdatedAt))
+		status.Put("staleThresholdMinutes", syncCtx.staleThresholdMinutes)
+	}
 
 	return orderedmap.New().
 		Put("metadata", meta).
 		Put("spec", spec).
 		Put("status", status).
-		Put("apiVersion", "cluster.kuboard.cn/v4").
-		Put("kind", "Cluster")
-}
-
-// k8sVersionPayload 解析 cache_k8s_version（对应 KuboardClusterCacheK8sVersion）。
-//
-// ⚠️ 原版把 JSON 反序列化成 POJO 再按 Jackson NON_NULL 回写：只有 JSON 里
-// **实际存在且非 null** 的字段才出现（实测 p3/p4/p5 的 cache_k8s_version 只有
-// {"gitVersion":"v1.29.3"} ⇒ 输出只含该 key），未知键被 FAIL_ON_UNKNOWN_PROPERTIES=false
-// 丢弃，输出键序为 POJO 声明序。字面 "null" ⇒ setK8sVersion(null) ⇒ 字段不出现。
-func k8sVersionPayload(raw *string) any {
-	if raw == nil || *raw == "" {
-		return nil
-	}
-	var parsed map[string]any
-	if err := json.Unmarshal([]byte(*raw), &parsed); err != nil {
-		return nil
-	}
-	if parsed == nil {
-		return nil
-	}
-	out := orderedmap.New()
-	for _, key := range k8sVersionFieldOrder {
-		if v, ok := parsed[key]; ok && v != nil {
-			out.Put(key, v)
-		}
-	}
-	return out
+		Put("kind", "Cluster").
+		Put("apiVersion", "cluster.kuboard.cn/v4"), nil
 }
 
 // k8sVersionFieldOrder 是 KuboardClusterCacheK8sVersion 的字段声明序（Jackson 序列化序）。
@@ -967,7 +985,19 @@ var k8sVersionFieldOrder = []string{
 }
 
 // syncStatusPayload 构造 status.synchronizeStatus 列表。
-func syncStatusPayload(tasks []db.TableClusterSyncTask) []*orderedmap.Map {
+//
+// ⚠️ 上游声明序（KuboardClusterStatusSync.java:9-34）：
+//
+//	id / clusterId / k8sApiGroup / k8sApiVersion / k8sKind / k8sResourceName /
+//	k8sResourceVersion / objectCount / fullSyncStatus / fullSyncStartTime /
+//	fullSyncEndTime / incrementalSyncStatus / incrementalSyncStartTime /
+//	incrementalSyncEndTime / incrementalSyncCycleCount / createTime /
+//	resourceVersion / degradedInfo / failureInfo / cachedRows /
+//	lastSuccessEndTime / lastDataUpdateTime / stale / progressObjectCount /
+//	progressPageCount / progressUpdatedAt
+//
+// ⚠️ degradedInfo / failureInfo / progress* 本仓未移植（见 docs/ISSUES.md ISSUE-123）。
+func syncStatusPayload(tasks []db.TableClusterSyncTask, ctx *syncStatusContext) []*orderedmap.Map {
 	out := make([]*orderedmap.Map, 0, len(tasks))
 	for i := range tasks {
 		t := &tasks[i]
@@ -991,6 +1021,13 @@ func syncStatusPayload(tasks []db.TableClusterSyncTask) []*orderedmap.Map {
 		item.Put("incrementalSyncCycleCount", t.IncrementalSyncCycleCount).
 			Put("createTime", clusterFormatTime(t.CreateTime)).
 			Put("resourceVersion", t.ResourceVer)
+		// ⚠️ cachedRows(long) / stale(boolean) 在上游是 **primitive** ⇒ 恒输出。
+		//   cachedRows ← SyncRowCountService（缓存行数）；stale ← SyncFreshness.isStale。
+		item.Put("cachedRows", ctx.cachedRowsByTask[t.ID])
+		ldu := syncLastDataUpdateTime(t, ctx.now)
+		putAny(item, "lastSuccessEndTime", clusterTimePtr(syncLastSuccessEndTime(t)))
+		putAny(item, "lastDataUpdateTime", clusterTimePtr(ldu))
+		item.Put("stale", syncIsStale(ldu, ctx.staleThresholdMinutes, ctx.now))
 		out = append(out, item)
 	}
 	return out

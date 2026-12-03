@@ -152,8 +152,21 @@ func DefaultTerminalTheme() *TerminalTheme {
 }
 
 // ConfigBranding 对应原实现的 ConfigBranding。
+//
+// 字段顺序 = 原版 Jackson 的输出键序（按字段声明序）：
+//
+//	cn/kuboard/systemconfig/config/ConfigBranding.java:10-34
+//	  title / paletteId / productName / foot / favicon / terminalTheme / gaEnabled
+//
+// ⇒ Go 结构体必须按同一顺序声明（encoding/json 按声明序输出）。
+//
+// paletteId：原版 SPA **零使用**（bundle 里 grep 不到消费点），但匿名接口
+// 会把整个对象序列化出去（AnonymousController.java:43-49）⇒ 为了响应体键集合
+// 与上游一致，这里照实体字段搬回来，默认值取上游实测值（原版 19080 的
+// GET /api/anonymous.kuboard.cn/v4/branding 返回 "paletteId":"kuboard"）。
 type ConfigBranding struct {
 	Title         string         `json:"title"`
+	PaletteID     string         `json:"paletteId"`
 	ProductName   string         `json:"productName"`
 	Foot          string         `json:"foot"`
 	Favicon       string         `json:"favicon"`
@@ -162,9 +175,16 @@ type ConfigBranding struct {
 }
 
 // DefaultBranding 返回原实现的默认品牌配置。
+//
+// Title 取 KuBuddy（本项目改名口径）；ProductName / Foot / PaletteID 与上游默认一致
+// ⇒ 侧栏与页脚渲染结果不变（foot 不等于字面量 "kuboard.cn" ⇒ 原版 SPA 渲染纯文本，
+// 见 app-extracted/public/assets/js/index-B2288723.js @25637）。
+// Favicon 保持空串：原版由安装器把 data URI 写进 DB，复刻端不预置图片
+// ⇒ 前端在 favicon 为空时回落本地静态 logo（store/branding.ts 注释）。
 func DefaultBranding() *ConfigBranding {
 	return &ConfigBranding{
 		Title:         "KuBuddy",
+		PaletteID:     "kuboard",
 		ProductName:   "Kubernetes 多集群管理",
 		Foot:          "https://kuboard.cn",
 		TerminalTheme: DefaultTerminalTheme(),

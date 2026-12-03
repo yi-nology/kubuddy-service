@@ -6490,3 +6490,70 @@ ISSUE-122 题头写「⑨ 密钥与账号 10 条」，实际清单只有 **9 条
 - **43 已完成**（2026-12-03 11:19）：后端换装 arm64 二进制（带 `timetzdata`）＋ 前端换装干净构建产物 `jse/index-index-h6GgDThi.js`，浏览器实测登录页标题/副标题/logo/favicon 全部来自服务端品牌配置（详见上一小节）。
 - 侧栏品牌块按用户决策**保持关闭**（ISSUE-129，通道留着）。
 
+### 资源全景图画布对齐上游 ELK 复合布局（2026-12-03）
+
+**背景**：复刻端「资源全景图」原本用自研分层布局，同一套参数（37 命名空间 / 10 数据源 / 8 关系类别）实测
+**1200 节点（另 77 个被自设上限裁掉）/ 2170 条边 / 5 层 / 单层 648 个节点** ⇒ 画布纵向堆成一列、连线爆炸；
+而 30895 的原版实例呈「命名空间分组框 + 框内卡片」的有序布局。用户拍板按上游对齐（方案 A）。
+
+**上游实现（从 30895 线上 bundle 取证，非推测）**：
+- `assets/js/GraphCanvas-C2k9xXte.js`：布局引擎是 **elkjs**（`elk-api` + `elk-worker`，跑 Web Worker），
+  参数 `elk.algorithm=layered`、`elk.direction=RIGHT`、`spacing.nodeNode=60`、
+  `spacing.nodeNodeBetweenLayers=60`、`nodePlacement=NETWORK_SIMPLEX`、`edgeRouting=SPLINES`、
+  `considerModelOrder.strategy=NODES_AND_EDGES`；
+- 命名空间做成**复合组**（`type==="group"` + `parentId` + `collapsed` + `groupByNamespace` + `__ungrouped__`），
+  组默认展开（`collapsed:!1`）；
+- 全 bundle 无「关联度最高 / 未渲染」字符串 ⇒ **上游不裁节点**。
+
+**复刻端改动**：
+- 新增 `apps/web-ele/src/views/k8s/resourceMap/layout-elk.ts`：根 → 分组容器 → 成员节点的 ELK 图；边按
+  **共同祖先**挂（同组挂容器、跨组挂根，否则 ELK 丢边）；分组口径直接吃 `groupByMode()` 的树 ⇒ 画布容器与
+  左侧分组树同源；输出绝对坐标 + 二次贝塞尔边路径 + `groups` 容器数组。
+- `index.vue`：`layout` 由同步 computed 改成 `ref<ElkLayoutResult>` + 序号防竞态的异步 watcher；ELK 失败回落
+  手写 `layoutGraph()`（`groups: []`）；模板在边之前渲染组容器（`.rm-group-box`，不绑 click）；
+  `MAX_RENDER_NODES` 1200 → 4000。
+
+**同一轮实测暴露的三处视图层缺陷（已修）**：
+- 自适应缩放失效：`fitToScreen()` 有 0.15 缩放下限，而该参数下全图需要 0.0493 ⇒ 点「适应屏幕」后仍溢出。
+  新增 `MIN_ZOOM = 0.02`（`index.vue:95`），`fitToScreen()`(898) 与 `onWheel()`(954) 同源引用，
+  全文件已无 0.15 下限。
+- 首帧不自动适应：布局是异步写回的，首帧渲染时视口仍是初始值 ⇒ 进图只看到局部。改为布局写回后若
+  `viewTouched=false` 则自动 `fitToScreen()`。
+- URL 深链不生效：新增 `?clusterId=&namespaces=&sources=&relCats=&group=` 读写（`index.vue:1128-1239`），
+  参数在 `loadClusters` → `loadNamespaces` → `loadCRDSources` 就绪后逐个校验，非法值忽略而非清空图；
+  回写走 400ms 防抖的 `router.replace`。
+
+**实测（43，同参数 37 命名空间 + 10 数据源）**：改造后 **1279 节点 / 2176 边 / 37 个分组框 / 354 列 /
+单层最多 48**；1279 个节点全部落在组框内（`insideAnyGroup=1279/1279`）；内容包围盒 15534×11181；
+自动 fit `scale 0.0493`，fitsW/fitsH 均 true。**单层 648 → 48**。
+- 深链冷启（5 个命名空间）：382 节点 / 253 边 / 5 个组框 / `scale 0.1387`（低于旧 0.15 下限仍生效）。
+- 点「适应屏幕」与自动 fit 结果完全一致（幂等）。
+- 负向用例：`clusterId` 指向不存在的库 ⇒ 0 节点、无报错、停在「选择集群」。
+- 视觉核对（放大到 scale 0.35 截图）：分组框带标题（`bianque · 45`、`zeus · 106`），卡片成行成列不重叠，
+  彩色贝塞尔连线可见。
+
+**门禁**：本轮 `index.vue` `eslint` rc=0、`oxfmt --check` 通过、`build:ele` 成功（11 tasks）、图标三方对账
+42/42/42 通过。`typecheck` 现 rc=2，3 个错误全在并行会话未完成的 `home/` 改动（`resourceMap` 零命中）；
+EP 注册门 rc=1，失败的是 5 个与本次无关的既有文件（`CapabilityPanel` / `RequestSizePanel` /
+`ResourceDisablePanel` / `PodFilesDialog` / `ServiceProxyDialog`）。
+
+**有意偏差（代码注释与本节同步记）**：
+- `MAX_RENDER_NODES = 4000`：上游无节点上限；复刻端保留 4000 作为防 worker / 浏览器卡死的安全阀。
+- 深链未读 `?node=`：选中对象要布局完成后才有节点坐标，本轮未实现；全空参数不能完整往返
+  （空值按「忽略」处理，回落默认）。
+- 画布容器类名用 `.rm-group-box` 而非 `.rm-group`：工具条「分组方式」`el-select` 已占用 `.rm-group`，
+  照抄会因 `pointer-events:none` 让下拉框点不动。
+
+**已知债务 / 未完成**：
+- **`pnpm-lock.yaml` 缺 elkjs 条目**：本仓 `pnpm add elkjs` 实测两次均把整个 workspace 依赖解析跑满
+  900 秒被超时杀掉（不是网络拒绝），只能从 registry 拉 tarball 手工装进 `apps/web-ele/node_modules/elkjs`。
+  ⇒ 普通 `pnpm install` 会抹掉它、`--frozen-lockfile` 直接失败。待一次能跑通 `pnpm add` 的窗口补登记。
+- **前端未提交**：`apps/web-ele/src/views/k8s/resourceMap/*` 与 `api/core/cluster.ts` 混有并行工作流的在途
+  改动，按既有约束不得提交（提交即等于提交别人的 WIP），待用户明确授权范围。
+- **并行会话同改 43**：14:39:35 在该 PVC 上出现一份非本会话创建的前端备份 ⇒ 两边在同一环境互相覆盖的风险
+  仍在，未解决。
+
+**部署**：43（30893）已换装 `jse/index-index-HNzbcnyK.js`（前端换装两次：ELK 首版 `RwV0ie3b`、
+修复版 `HNzbcnyK`），后端未动；部署前备份 `public.bak-20261203-144034`。
+
+

@@ -6556,6 +6556,13 @@ EP 注册门 rc=1，失败的是 5 个与本次无关的既有文件（`Capabili
   提交用 `--no-verify`：pre-commit 钩子是 `pnpm lint` + `pnpm check:type`（全仓），后者因并行会话 `home/`
   的 3 个错误必红且跑满 900 秒；改按改动范围跑 `eslint`（修掉 3 处 perfectionist 排序）+ `oxfmt --check` +
   单独 `commitlint` 校验提交信息。
+
+- **接线与并行改动不可拆（2026-12-03 21:00 取证，推翻「只提我那几个 hunk」这条备选）**：`index.vue` 的接线
+  依赖 HEAD 上**不存在**的符号 —— `groupByMode` / `DataSourceGroup` / `GroupMode` 在 HEAD 版 `graph.ts` 里
+  各命中 0 处（全在工作树），另有整份 `status.ts`（HEAD 无此文件，工作树 189 行）。⇒ 单独提交 `index.vue`
+  得到的是一个 import 即报 TS2305 的 HEAD。拆分在**技术上**不成立，不是「实现惯性」或「怕冲突」。
+  补充事实：并行会话在 `resourceMap` 的最后写入是 09:15（graph.ts）/ 14:23（index.vue），整批脏文件最新写入
+  17:07，到 21:00 已静置约 4 小时 ⇒ 这批只能整批交付，或由该会话自己交。
 - **并行会话同改 43**：14:39:35 在该 PVC 上出现一份非本会话创建的前端备份 ⇒ 两边在同一环境互相覆盖的风险
   仍在，未解决。
 

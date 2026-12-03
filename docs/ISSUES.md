@@ -6567,7 +6567,13 @@ EP 注册门 rc=1，失败的是 5 个与本次无关的既有文件（`Capabili
 按产物取证：资源全景图是懒加载分包 `js/resourceMap-BmyU8sqT.js`，其中 `elk.direction`、`NETWORK_SIMPLEX`、
 `spacing.nodeNode`、`aspectRatio`、`NODES_AND_EDGES`、`rm-group-box`、`relCats`、`clusterId` 各命中 1 处
 （`namespaces` 2 处），同批 CSS `css/resourceMap-lgL6WpPk.css` 带组框样式 ⇒ A 方案与深链代码仍在新包内。
-**未做**：换装后没有用浏览器复测节点数与缩放（chrome-devtools 的 profile 被另一会话占用，无法 attach）；
-数值结论仍来自 14:40 那次实测 —— 源码 `index.vue` 的 mtime 是 14:23，早于 17:09 的构建，属同一份源码。
+**换装后复测（2026-12-03 19:15，会话内置浏览器；chrome-devtools 的 profile 被另一会话占用无法 attach）**：
+路由是 `/k8s/resource-map`，浏览器已有登录态，未触碰任何凭据。
+- 全量（`?clusterId=a1nexfdjki68`）：**1293 节点 / 2198 条边 / 38 个组框 / 自动 fit `scale 0.0410`**，
+  内容包围盒 15392×11143，单桶最密 56/50/47 —— 与白天 1279/2176/37/`0.0493` 同量级，差异来自集群对象增长。
+  `scale 0.0410` **低于旧 0.15 下限仍然生效** ⇒ `MIN_ZOOM` 修复在线上有效。
+- 深链（5 个命名空间）：5 个组框、244 节点，且 **244 = 组框计数之和 50+12+31+31+120** ⇒ 参数确实生效；
+  `router.replace` 把 `sources/relCats/group` 一并回写进 URL。组框标题形如 `monitoring · 120`。
+- ★ 连线元素是 `path.edge-path`（`rm-edge <cat>` 是它父 `<g>` 的类名）；按 `.rm-edge` 数字符会得 0，别踩。
 
 

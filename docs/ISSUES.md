@@ -6562,4 +6562,12 @@ EP 注册门 rc=1，失败的是 5 个与本次无关的既有文件（`Capabili
 **部署**：43（30893）已换装 `jse/index-index-HNzbcnyK.js`（前端换装两次：ELK 首版 `RwV0ie3b`、
 修复版 `HNzbcnyK`），后端未动；部署前备份 `public.bak-20261203-144034`。
 
+**线上被并行会话换装后的复核（2026-12-03 19:10）**：43 入口现为 `jse/index-index-CbN_92S4.js`，PVC 上另有
+`public.bak-20261203-165650/170640/170810/170928` 四份备份（均非本会话创建）⇒ 白天部署的 `HNzbcnyK` 已被覆盖。
+按产物取证：资源全景图是懒加载分包 `js/resourceMap-BmyU8sqT.js`，其中 `elk.direction`、`NETWORK_SIMPLEX`、
+`spacing.nodeNode`、`aspectRatio`、`NODES_AND_EDGES`、`rm-group-box`、`relCats`、`clusterId` 各命中 1 处
+（`namespaces` 2 处），同批 CSS `css/resourceMap-lgL6WpPk.css` 带组框样式 ⇒ A 方案与深链代码仍在新包内。
+**未做**：换装后没有用浏览器复测节点数与缩放（chrome-devtools 的 profile 被另一会话占用，无法 attach）；
+数值结论仍来自 14:40 那次实测 —— 源码 `index.vue` 的 mtime 是 14:23，早于 17:09 的构建，属同一份源码。
+
 

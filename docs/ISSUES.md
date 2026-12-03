@@ -6583,4 +6583,25 @@ EP 注册门 rc=1，失败的是 5 个与本次无关的既有文件（`Capabili
   `router.replace` 把 `sources/relCats/group` 一并回写进 URL。组框标题形如 `monitoring · 120`。
 - ★ 连线元素是 `path.edge-path`（`rm-edge <cat>` 是它父 `<g>` 的类名）；按 `.rm-edge` 数字符会得 0，别踩。
 
+### 资源全景图：点选中会整页重建的根因与修复（2026-12-03 23:20）
+
+**现象**：点画布上任意节点 ⇒ 画布空白约 5 秒，选中丢失、详情抽屉不开（`DXYfbN95`、`DnaMTP_m` 两版均复现）。
+
+**取证（不是推测）**：
+- 点击后 `performance` 里 `cluster-cache` 请求数 **18 → 35** ⇒ 触发了全量重新取数；
+- 阻断 `History.prototype.replaceState/pushState` 后**仍然**重取 18 → 35，地址栏也没变 ⇒ 与地址栏无关，是 `vue-router` 内部换路由；
+- DOM 里 `svg` 元素同一、`g.rm-node` 归零；控制台无 JS 报错、网络无 4xx/5xx（只有 ElementPlus 弃用告警）；
+- 点击后 1s/2s/3s/4s 都是 n=0，**5s** 恢复到 1308 节点 ⇒ 是一次「重建 + 重新取数」而不是渲染抖动。
+
+**根因**：URL 回写走 `router.replace({query})` ⇒ 路由 `fullPath` 变化 ⇒ vben 的视图缓存按 fullPath 判「这是另一个页面」⇒ 整页重建 ⇒ `onMounted` 重跑 `loadClusters` ⇒ `watch(clusterId)` 与 `watch(selectedSources)` 各触发一次 `load()`，于是画布空白、选中与抽屉一起丢失。
+
+**修复**（`index.vue`）：
+1. 回写改 `history.replaceState(router.resolve({query}).fullPath)`：只改地址栏、不触发路由 ⇒ 不重建。链接仍可分享/回填（冷启仍从 `route.query` 读）。
+2. 布局改由**内容签名**驱动（节点 id 的 FNV 哈希 + 边数 + 分组树），并把布局**串行化**（`layoutQueue`）：选中只影响高亮，不再触发 ELK 重排。
+3. 补上原版口径的选中深链：读 `selectedNodeId`（兼容本端旧 `node`）/ `groupBy`（兼容旧 `group`），布局就位后校验节点存在才应用。
+
+**复测（43，`jse/index-index-Bpzh_C-q.js`）**：点击后 700ms~4200ms 全程 **1308 节点 / sel=1**，抽屉宽 600px 正常打开，`cluster-cache` 只 +2（事件请求）；深链 `?selectedNodeId=` 冷启 1308/38/**1**；`groupBy=node` 1061/3、点击后仍 1061/3 且 sel=1；`groupBy=instance&namespaces=argus,monitoring` 182/22。
+
+**原版参数名的更正**：线上 bundle 里原版写的是 `clusterId / namespaces / sources / groupBy / selectedNodeId`，**没有** `relCats`；原版的关系类别筛选是 GraphCanvas 的 `relationCategories` prop，不进 URL ⇒ `relCats` 是本复刻端扩展，已在代码注释里注明。
+
 

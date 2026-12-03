@@ -1,0 +1,50 @@
+# KuBuddy/Kuboard 平台接入身份 —— 目标集群 10.44.56.106
+#
+# 背景：43 平台（http://10.60.226.43:30893）纳管 10.44.56.106 时，最初直接用了
+#       kubectl 的 kubernetes-admin 客户端证书（有效期至 2862 年、无法单独吊销）。
+#       2026-12-03 改为以下专用 SA + 长期 token（无 exp 声明），可随时吊销。
+#
+# 平台侧登记：cluster uid a2n424b05zpc / 名称 10.44.56.106
+#   凭据形态 importSecretInfo = {"certificateAuthorityData":"<CA b64>","token":"<SA token>"}
+#
+# 应用：KUBECONFIG=<目标集群 kubeconfig> kubectl apply -f <本文件>
+#
+# 吊销（立即生效，平台下次连接即 401）：
+#   kubectl -n kube-system delete secret kuboard-admin-token
+#   kubectl -n kube-system delete sa kuboard-admin
+#   kubectl delete clusterrolebinding kuboard-admin
+#
+# 轮换：删除 Secret 后重放本文件（token controller 自动填新值），
+#       再 PUT /api/cluster.kuboard.cn/v4/cluster/a2n424b05zpc 写入新 token
+#       ——平台不会自动重读，不更新则集群一直不健康。
+#
+# 本文件不含任何密钥值：token 由集群内 token controller 生成后写入 Secret
+#   kubectl -n kube-system get secret kuboard-admin-token -o jsonpath='{.data.token}' | base64 -d
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kuboard-admin
+  namespace: kube-system
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: kuboard-admin-token
+  namespace: kube-system
+  annotations:
+    kubernetes.io/service-account.name: kuboard-admin
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kuboard-admin
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+- kind: ServiceAccount
+  name: kuboard-admin
+  namespace: kube-system

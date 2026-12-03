@@ -6470,7 +6470,10 @@ ISSUE-122 题头写「⑨ 密钥与账号 10 条」，实际清单只有 **9 条
 - **前端**：构建时发现工作树 `dist/` 已被并行会话 10:03 重构建（混入 resourceMap 进行中改动）⇒ 改用**干净工作树**（`git worktree add --detach /tmp/kb-fe-clean 51910a3`，`node_modules` 走软链）构建**已提交版本**，产物指纹 `jse/index-index-h6GgDThi.js`（含品牌 store `js/store-*.js`、不含已撤回的 `applyDocumentTitle`）；同样经 PVC 换 `public/`（旧件留 `public.wip-20261203-111004`）。临时工作树用 `git worktree remove --force` 收掉，未触碰并行会话的工作树。
 - **实测（内置浏览器）**：清空该源的本地存储后，`http://10.60.226.43:30893/login` 上 `document.title=KuBuddy`、`h1=KuBuddy`、副标题「Kubernetes 多集群管理」、`logo` 与 `favicon` 均为库里那份 **45062 字符 data URI**（`naturalWidth=360`）。后端 `/branding` 键序与上游一致并带 `paletteId=kuboard`。
 - **顺带抓到的一个真现象（非本轮缺陷，记档）**：浏览器里残留**无效 token** 时，`GET /branding` 返回 **401**（后端解析 JWT 失败即拒，尽管该路径 permitAll）⇒ 品牌加载静默失败、登录页回落默认品牌（首测就是这样被误导的）。上游同源路径同样会带 token，行为同类 ⇒ **不改实现**，只记录「品牌是匿名接口但对坏 token 不免疫」，实测前必须先清本地会话。
-- 遗留未清理（合计 ~28MB，均在 PVC）：`public.old/`、`public.bak-1796202244807/`（更早轮次留下）、`public.old-20261203-110726/`、`public.wip-20261203-111004/`。
+- **备份残留已清理（2026-12-03 12:20）**：删除 `public.old/`(7.2M)、`public.old-20261203-110726/`(7.3M)、`public.bak-1796202244807/`(6.9M)、`public.wip-20261203-111004/`(7.3M) 与 `bin/kuboard-go.bak-20261203-110726`(72M) ⇒ PVC 占用 **178M → 78M**（省 100.7M）。
+  - 删前校验：Pod `kubuddy-7874fbb484-j76vd` `Ready` 且 0 重启；线上 `public/` 含 `jse/index-index-h6GgDThi.js`；线上二进制 74,907,808 B 可执行；五个目标均为**真实目录/文件**（非符号链接、`/proc/self/mountinfo` 无挂载引用）。
+  - 删后复查：首页 200、`/jse/index-index-h6GgDThi.js` 200、`/api/anonymous.kuboard.cn/v4/branding` 200 且仍带 `paletteId=kuboard`；Pod 未重启。
+  - ⚠️ 43 上**已无回滚备份**（前端目录与二进制备份都删了）⇒ 后续换装前要保证手上有可重建的已提交版本，不能再指望就地回退。
 
 ### 有意偏差与不移植
 

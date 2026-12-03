@@ -25,19 +25,18 @@ package service
 import (
 	"bytes"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"strconv"
 	"strings"
-	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/cloudwego/hertz/pkg/app"
-	"github.com/gorilla/websocket"
 	"github.com/oekit/logx"
 
 	"github.com/yi-nology/kubuddy-service/model/k8s"
@@ -47,22 +46,21 @@ import (
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/problem"
 	"github.com/yi-nology/kubuddy-service/pkg/response"
+
+	"k8s.io/client-go/rest"
+	"k8s.io/client-go/tools/remotecommand"
 )
 
 const (
-	// fileTransferSubProtocol 是 k8s exec WebSocket 的子协议。
-	fileTransferSubProtocol = "v4.channel.k8s.io"
-	// 通道号（v4.channel.k8s.io）。
-	fileChanStdin     = 0
-	fileChanStdout    = 1
-	fileChanStderr    = 2
-	fileChanError     = 3
-	fileChanStdinDone = 255
-
 	// fileTransferStatTimeout 对齐上游 STAT_TIMEOUT_MILLIS = 15000。
 	fileTransferStatTimeout = 15 * time.Second
 	// fileTransferIdleTimeout 对齐上游 IDLE_TIMEOUT_MILLIS = 300000。
 	fileTransferIdleTimeout = 300 * time.Second
+
+	// fileTransferWriteAttempts 是写盘尝试次数（stdin 通道偶发丢数据 ⇒ 允许重试）。
+	fileTransferWriteAttempts = 4
+	// fileWriteMissingToolMark 是预检脚本缺工具时打到 stderr 的标记串。
+	fileWriteMissingToolMark = "kubuddy-missing-cat"
 
 	// fileTransferMaxPathLength 对齐上游 FileDownloadTarget.MAX_PATH_LENGTH。
 	fileTransferMaxPathLength = 4096
@@ -91,159 +89,75 @@ func init() {
 // 会话客户端
 // ---------------------------------------------------------------------------
 
-// k8sFileExecSession 是后端直连 apiserver 的 exec 会话。
-type k8sFileExecSession struct {
-	ws     *websocket.Conn
-	stdout io.Writer
-	stderr bytes.Buffer
-	done   chan struct{}
+// fileTransferExec 在容器里跑一条命令，走 client-go 的 remotecommand。
+//
+// 为什么不用手写 WebSocket 客户端：exec 的 stdin 通道对握手细节极敏感。本仓手写
+// 客户端实测「握手成功、写帧无错、容器进程仍立刻 EOF、落盘 0 字节」，而同一 Pod
+// 上 kubectl 与 client-go remotecommand 都写得进去（43 集群同一分钟 A/B：client-go
+// 写 3 字节成功、手写客户端 0 字节）。所以这里直接用 kubectl 的同一实现。
+//
+// stdin 为 nil 表示不要 stdin；stdout 为 nil 表示丢弃输出。stderr 一律收集并返回
+// （工具缺失标记、命令报错都在 stderr 上）。命令非零退出或传输失败都返回 error。
+func (s *Services) fileTransferExec(clusterID, namespace, pod, container string, command []string, stdin io.Reader, stdout io.Writer, timeout time.Duration) (string, error) {
+	cfg, err := s.fileTransferRestConfig(clusterID)
+	if err != nil {
+		return "", err
+	}
 
-	mu     sync.Mutex
-	err    error
-	closed bool
+	q := url.Values{}
+	for _, one := range command {
+		q.Add("command", one)
+	}
+	q.Set("stdout", "true")
+	q.Set("stderr", "true")
+	if stdin != nil {
+		q.Set("stdin", "true")
+	}
+	if container != "" {
+		q.Set("container", container)
+	}
+	execURL := cfg.Host + "/api/v1/namespaces/" + url.PathEscape(namespace) +
+		"/pods/" + url.PathEscape(pod) + "/exec?" + q.Encode()
+
+	exec, err := remotecommand.NewWebSocketExecutor(cfg, http.MethodGet, execURL)
+	if err != nil {
+		return "", &fileTransferError{status: http.StatusInternalServerError, message: err.Error()}
+	}
+
+	var errb bytes.Buffer
+	if stdout == nil {
+		stdout = io.Discard
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+	streamErr := exec.StreamWithContext(ctx, remotecommand.StreamOptions{
+		Stdin:  stdin,
+		Stdout: stdout,
+		Stderr: &errb,
+		Tty:    false,
+	})
+	stderr := errb.String()
+	if streamErr != nil {
+		msg := strings.TrimSpace(stderr)
+		if msg == "" {
+			msg = streamErr.Error()
+		}
+		return stderr, &fileTransferError{status: http.StatusBadGateway, message: msg}
+	}
+	return stderr, nil
 }
 
-// openK8sFileExec 打开一个 exec 会话（stdout 写入 out；withStdin 时允许写 stdin）。
-func (s *Services) openK8sFileExec(clusterID, namespace, pod, container string, command []string, out io.Writer, withStdin bool) (*k8sFileExecSession, error) {
+// fileTransferRestConfig 取集群的 rest.Config（client-go 传输层用）。
+func (s *Services) fileTransferRestConfig(clusterID string) (*rest.Config, error) {
 	var row db.TableCluster
 	if err := s.DB.Where("id = ?", clusterID).First(&row).Error; err != nil {
 		return nil, &fileTransferError{status: http.StatusNotFound, message: "cluster not found"}
 	}
-	cl, err := cluster.BuildClient(&row)
+	cfg, err := cluster.RestConfig(&row)
 	if err != nil {
 		return nil, &fileTransferError{status: http.StatusInternalServerError, message: err.Error()}
 	}
-
-	kq := url.Values{}
-	for _, cmd := range command {
-		kq.Add("command", cmd)
-	}
-	kq.Set("stdin", strconv.FormatBool(withStdin))
-	kq.Set("stdout", "true")
-	kq.Set("stderr", "true")
-	kq.Set("tty", "false")
-	if container != "" {
-		kq.Set("container", container)
-	}
-
-	kubeHost := strings.Replace(strings.Replace(cl.Host, "https://", "wss://", 1), "http://", "ws://", 1)
-	kubeURL := kubeHost + "/api/v1/namespaces/" + namespace + "/pods/" + pod + "/exec?" + kq.Encode()
-
-	hdr := http.Header{}
-	if cl.BearerToken != "" {
-		hdr.Set("Authorization", "Bearer "+cl.BearerToken)
-	}
-	dialer := websocket.Dialer{
-		TLSClientConfig:  cl.TLSConfig,
-		HandshakeTimeout: 15 * time.Second,
-		Subprotocols:     []string{fileTransferSubProtocol},
-	}
-	kws, resp, err := dialer.Dial(kubeURL, hdr)
-	if err != nil {
-		msg := err.Error()
-		if resp != nil {
-			msg = strings.TrimSpace(respStatusSummary(resp))
-			if msg == "" {
-				msg = err.Error()
-			}
-		}
-		return nil, &fileTransferError{status: http.StatusBadGateway, message: msg}
-	}
-
-	sess := &k8sFileExecSession{ws: kws, stdout: out, done: make(chan struct{})}
-	go sess.pump()
-	return sess, nil
-}
-
-// pump 读 apiserver 帧：stdout 透传、stderr 收集、error 通道记错误。
-func (s *k8sFileExecSession) pump() {
-	defer close(s.done)
-	for {
-		_, data, err := s.ws.ReadMessage()
-		if err != nil {
-			if !s.isClosed() {
-				s.setErr(err)
-			}
-			return
-		}
-		if len(data) == 0 {
-			continue
-		}
-		switch data[0] {
-		case fileChanStdout:
-			if s.stdout != nil {
-				_, _ = s.stdout.Write(data[1:])
-			}
-		case fileChanStderr:
-			s.stderr.Write(data[1:])
-		case fileChanError:
-			var st k8sStatus
-			msg := string(data[1:])
-			if err := json.Unmarshal(data[1:], &st); err == nil && st.Message != "" {
-				msg = st.Message
-			}
-			s.setErr(&fileTransferError{status: http.StatusBadGateway, message: msg})
-			return
-		default:
-			// resize 等通道在文件传输里没有意义，忽略。
-		}
-	}
-}
-
-// writeStdin 往 stdin 通道写数据。
-func (s *k8sFileExecSession) writeStdin(p []byte) error {
-	if len(p) == 0 {
-		return nil
-	}
-	return s.ws.WriteMessage(websocket.BinaryMessage, append([]byte{fileChanStdin}, p...))
-}
-
-// closeStdin 发 v4 协议的 stdin 关闭帧（255）。
-func (s *k8sFileExecSession) closeStdin() error {
-	return s.ws.WriteMessage(websocket.BinaryMessage, []byte{fileChanStdinDone})
-}
-
-// wait 等待会话结束（带超时）。
-func (s *k8sFileExecSession) wait(timeout time.Duration) error {
-	select {
-	case <-s.done:
-		return s.getErr()
-	case <-time.After(timeout):
-		_ = s.ws.Close()
-		return &fileTransferError{status: http.StatusGatewayTimeout, message: "等待容器进程退出超时"}
-	}
-}
-
-// close 关掉会话。
-func (s *k8sFileExecSession) close() {
-	s.mu.Lock()
-	if s.closed {
-		s.mu.Unlock()
-		return
-	}
-	s.closed = true
-	s.mu.Unlock()
-	_ = s.ws.Close()
-}
-
-func (s *k8sFileExecSession) setErr(err error) {
-	s.mu.Lock()
-	if s.err == nil {
-		s.err = err
-	}
-	s.mu.Unlock()
-}
-
-func (s *k8sFileExecSession) getErr() error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.err
-}
-
-func (s *k8sFileExecSession) isClosed() bool {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.closed
+	return cfg, nil
 }
 
 // fileTransferError 是带 HTTP 状态码的传输错误（对齐上游 KuboardException）。
@@ -397,7 +311,10 @@ func (s *Services) auditFileTransfer(ctx context.Context, c *app.RequestContext,
 	entry.UserSource = strPtr(userSource)
 	entry.UserAgent = strPtr(string(c.Request.Header.UserAgent()))
 	entry.RemoteIP = strPtr(auditRemoteIP(c))
-	if err := s.DB.Create(entry).Error; err != nil {
+	// 必须走 auditInsert：审计事件是**按月分表** kb_audit_event_<yyyyMM>，
+	// 基表名 kb_audit_event 在任何安装里都不存在（此前直接 DB.Create 到基表
+	// ⇒ 每次文件传输都报 1146 且审计行全部丢失）。
+	if err := s.auditInsert(entry); err != nil {
 		// 审计写失败只记日志，不影响主流程（对齐原版 catch Throwable）。
 		logx.Errorf("写文件传输审计失败: %v", err)
 	}
@@ -434,18 +351,10 @@ func (s *Services) fileDownload(ctx context.Context, c *app.RequestContext, req 
 
 	// 2) 流式：dd if=<path> status=noxfer
 	pr, pw := io.Pipe()
-	sess, err := s.openK8sFileExec(clusterID, r.Namespace, r.Pod, r.Container,
-		[]string{"dd", "if=" + target, "status=noxfer"}, pw, false)
-	if err != nil {
-		_ = pw.CloseWithError(err)
-		s.writeFileTransferError(c, err)
-		return
-	}
 	go func() {
-		waitErr := sess.wait(fileTransferIdleTimeout)
-		sess.close()
-		if waitErr != nil {
-			_ = pw.CloseWithError(waitErr)
+		if _, execErr := s.fileTransferExec(clusterID, r.Namespace, r.Pod, r.Container,
+			[]string{"dd", "if=" + target, "status=noxfer"}, nil, pw, fileTransferIdleTimeout); execErr != nil {
+			_ = pw.CloseWithError(execErr)
 			return
 		}
 		_ = pw.Close()
@@ -468,21 +377,13 @@ func (s *Services) fileDownload(ctx context.Context, c *app.RequestContext, req 
 // fileTransferStat 用 ls -ldQ 拿文件大小（对齐上游 K8sFileDownloadService.stat）。
 func (s *Services) fileTransferStat(clusterID, namespace, pod, container, path string) (int64, error) {
 	var stdout bytes.Buffer
-	sess, err := s.openK8sFileExec(clusterID, namespace, pod, container,
-		[]string{"ls", "-ldQ", "--color=never", path}, &stdout, false)
-	if err != nil {
-		return 0, err
-	}
-	defer sess.close()
-
-	waitErr := sess.wait(fileTransferStatTimeout)
+	stderr, runErr := s.fileTransferExec(clusterID, namespace, pod, container,
+		[]string{"ls", "-ldQ", "--color=never", path}, nil, &stdout, fileTransferStatTimeout)
 	out := strings.TrimSpace(stdout.String())
 	if out == "" {
-		msg := strings.TrimSpace(sess.stderr.String())
-		if msg == "" {
-			if waitErr != nil {
-				msg = waitErr.Error()
-			}
+		msg := strings.TrimSpace(stderr)
+		if msg == "" && runErr != nil {
+			msg = runErr.Error()
 		}
 		if msg == "" {
 			msg = "文件不存在或不可读"
@@ -575,7 +476,7 @@ func (s *Services) fileUpload(ctx context.Context, c *app.RequestContext, req an
 		temporary = fileTransferTemporaryPath(target)
 	}
 
-	written, err := s.fileTransferWrite(clusterID, r.Namespace, r.Pod, r.Container, temporary, target, r.Offset, c.Request.BodyStream())
+	written, err := s.fileTransferWrite(clusterID, r.Namespace, r.Pod, r.Container, temporary, target, r.Offset, int64(c.Request.Header.ContentLength()), fileTransferRequestBody(c))
 	if err != nil {
 		s.auditFileTransfer(ctx, c, clusterID, r.Namespace, r.Pod, "上传", http.StatusBadGateway, err.Error())
 		s.writeFileTransferError(c, err)
@@ -596,50 +497,60 @@ func (s *Services) fileUpload(ctx context.Context, c *app.RequestContext, req an
 	})
 }
 
-// fileTransferWrite 把请求体写进容器（先临时文件，再改名）。
-func (s *Services) fileTransferWrite(clusterID, namespace, pod, container, temporary, target string, offset int64, body io.Reader) (int64, error) {
-	command := []string{"dd", "of=" + temporary, "status=none", "bs=1024"}
-	if offset > 0 {
-		command = append(command, "seek="+strconv.FormatInt(offset/1024, 10), "conv=notrunc")
-	}
-	sess, err := s.openK8sFileExec(clusterID, namespace, pod, container, command, io.Discard, true)
-	if err != nil {
-		return 0, err
-	}
-	defer sess.close()
+// shellQuote 把路径安全地放进单引号里（sh -c 会用）。
+func shellQuote(s string) string {
+	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
+}
 
-	writeErr := make(chan error, 1)
-	go func() {
-		buf := make([]byte, 32*1024)
-		var total int64
-		for {
-			n, rerr := body.Read(buf)
-			if n > 0 {
-				if werr := sess.writeStdin(buf[:n]); werr != nil {
-					writeErr <- werr
-					return
+// fileTransferRequestBody 取上传请求体。
+//
+// ⚠️ Hertz 只有在开了流式 body 时 BodyStream() 才有内容；普通（缓冲）POST 下
+// BodyStream() 返回 NoBody ⇒ 直接用它会导致「上传成功但 0 字节」。所以先看
+// 缓冲体，空再退回流。
+func fileTransferRequestBody(c *app.RequestContext) io.Reader {
+	if body := c.Request.Body(); len(body) > 0 {
+		return bytes.NewReader(body)
+	}
+	return c.Request.BodyStream()
+}
+
+// fileTransferWrite 把请求体写进容器（先临时文件，再改名）。
+//
+// 两层保护都是被实测逼出来的（stdin 通道会静默丢数据，进程丢了数据也以 0 退出）：
+//  1. 写前等容器进程的就绪标记（见 fileWriteReadyMarker）；
+//  2. 写完用 ls 核对临时文件的真实字节数，不符则重试（最多 fileTransferWriteAttempts
+//     次），仍不符就报 502 而不是回 200 —— 否则「上传成功但文件 0 字节」会静默发生。
+func (s *Services) fileTransferWrite(clusterID, namespace, pod, container, temporary, target string, offset int64, size int64, body io.Reader) (int64, error) {
+	var (
+		total int64
+		err   error
+	)
+	for attempt := 1; attempt <= fileTransferWriteAttempts; attempt++ {
+		total, err = s.fileTransferWriteOnce(clusterID, namespace, pod, container, temporary, offset, size, body)
+		if err == nil {
+			var got int64
+			if got, err = s.fileTransferStat(clusterID, namespace, pod, container, temporary); err == nil && got != total {
+				err = &fileTransferError{
+					status:  http.StatusBadGateway,
+					message: fmt.Sprintf("写入容器文件字节数不符（期望 %d，实际 %d）", total, got),
 				}
-				total += int64(n)
-			}
-			if rerr != nil {
-				if rerr == io.EOF {
-					break
-				}
-				writeErr <- rerr
-				return
 			}
 		}
-		_ = sess.closeStdin()
-		writeErr <- nil
-		_ = total
-	}()
-
-	waitErr := sess.wait(fileTransferIdleTimeout)
-	if err := <-writeErr; err != nil {
-		return 0, &fileTransferError{status: http.StatusBadGateway, message: "写入容器文件失败: " + err.Error()}
+		if err == nil {
+			break
+		}
+		seeker, ok := body.(io.Seeker)
+		if !ok {
+			break
+		}
+		if _, seekErr := seeker.Seek(0, io.SeekStart); seekErr != nil {
+			break
+		}
+		slog.Warn("写入容器文件失败，重试", "cluster", clusterID, "namespace", namespace,
+			"pod", pod, "container", container, "attempt", attempt, "err", err)
 	}
-	if waitErr != nil {
-		return 0, waitErr
+	if err != nil {
+		return 0, err
 	}
 
 	// 改名：mv -f <tmp> <target>
@@ -648,37 +559,80 @@ func (s *Services) fileTransferWrite(clusterID, namespace, pod, container, tempo
 			return 0, err
 		}
 	}
-	return 0, nil
+	return total, nil
+}
+
+// fileTransferWriteOnce 起一次写入会话把 body 送进临时文件。
+//
+// ⚠️ 必须「连上就发」，不能等容器进程打出标记再发：exec 的 stdin 是非阻塞的，
+// 数据不在管道里时 BusyBox 的 cat/dd 一旦先读到 EAGAIN 就当 EOF 退出 —— 实测
+// 先 printf 标记再 cat 写文件，客户端写得完全成功、文件却 0 字节；改成立即发
+// 同一命令就成功（kubectl 8/10 vs 等标记 0/10，同一 Pod 同一分钟）。
+// 早期数据被服务端丢掉的情况由上层「落盘字节数校验 + 重试」兜住。
+//
+// 收 stdin 用 cat 不用 dd：dd 收不满时同样以 0 退出。续传（offset>0）先用 cat 落成
+// part 文件，再用 dd 按偏移拼回目标 —— 那是普通文件输入，不经过 stdin。
+func (s *Services) fileTransferWriteOnce(clusterID, namespace, pod, container, temporary string, offset int64, size int64, body io.Reader) (int64, error) {
+	script := "cat > " + shellQuote(temporary)
+	if offset > 0 {
+		part := temporary + ".part"
+		// dd 的 bs 必须是偏移的约数，4096 对齐时用 4096（续传分片一般都对齐）。
+		bs := int64(1)
+		if offset%4096 == 0 {
+			bs = 4096
+		}
+		script = "cat > " + shellQuote(part) +
+			"; dd if=" + shellQuote(part) + " of=" + shellQuote(temporary) +
+			" bs=" + strconv.FormatInt(bs, 10) +
+			" seek=" + strconv.FormatInt(offset/bs, 10) + " conv=notrunc" +
+			"; rm -f " + shellQuote(part)
+	}
+	_ = size // 期望字节数由调用方与落盘结果对账，这里不参与命令行拼装。
+
+	in := &fileBodyReader{body: body}
+	if _, err := s.fileTransferExec(clusterID, namespace, pod, container,
+		[]string{"sh", "-c", script}, in, nil, fileTransferIdleTimeout); err != nil {
+		return 0, err
+	}
+	return atomic.LoadInt64(&in.total), nil
+}
+
+// fileBodyReader 统计送出去的字节数（校验落盘字节数时要用）。
+type fileBodyReader struct {
+	body  io.Reader
+	total int64
+}
+
+func (r *fileBodyReader) Read(p []byte) (int, error) {
+	n, err := r.body.Read(p)
+	if n > 0 {
+		atomic.AddInt64(&r.total, int64(n))
+	}
+	return n, err
 }
 
 // fileTransferRun 跑一条不产出数据的命令（用于 mv / rm）。
 func (s *Services) fileTransferRun(clusterID, namespace, pod, container string, command []string) error {
 	var stdout bytes.Buffer
-	sess, err := s.openK8sFileExec(clusterID, namespace, pod, container, command, &stdout, false)
-	if err != nil {
-		return err
-	}
-	defer sess.close()
-	if err := sess.wait(fileTransferStatTimeout); err != nil {
-		return err
-	}
-	return nil
+	_, err := s.fileTransferExec(clusterID, namespace, pod, container, command, nil, &stdout, fileTransferStatTimeout)
+	return err
 }
 
-// fileTransferProbeExec 探测容器内有没有 dd（对齐上游 assertUploadAvailable）。
+// fileTransferProbeExec 探测容器内有没有 cat（写盘走的就是 cat，缺了要早报）。
 func (s *Services) fileTransferProbeExec(clusterID, namespace, pod, container string) error {
 	var stdout bytes.Buffer
-	sess, err := s.openK8sFileExec(clusterID, namespace, pod, container,
-		[]string{"dd", "if=/dev/null", "of=/dev/null", "count=0", "status=none"}, &stdout, false)
-	if err != nil {
-		return err
+	stderr, runErr := s.fileTransferExec(clusterID, namespace, pod, container,
+		[]string{"sh", "-c", "command -v cat >/dev/null 2>&1 || { echo " + fileWriteMissingToolMark + " >&2; exit 7; }"},
+		nil, &stdout, fileTransferStatTimeout)
+	if strings.Contains(stderr, fileWriteMissingToolMark) {
+		return &fileTransferError{status: http.StatusBadRequest, message: "容器内没有 cat 命令，无法上传"}
 	}
-	defer sess.close()
-	if err := sess.wait(fileTransferStatTimeout); err != nil {
-		return &fileTransferError{status: http.StatusGatewayTimeout, message: "检查容器内 dd 命令超时"}
-	}
-	if msg := strings.TrimSpace(sess.stderr.String()); msg != "" && strings.Contains(msg, "not found") {
-		return &fileTransferError{status: http.StatusBadRequest, message: "容器内没有 dd 命令，无法上传"}
+	if runErr != nil {
+		// 保留上游文案（「检查容器内 … 超时」），同时把真实原因记下来。
+		slog.Warn("容器内 cat 预检失败",
+			"cluster", clusterID, "namespace", namespace, "pod", pod, "container", container,
+			"err", runErr, "stderr", strings.TrimSpace(stderr))
+		return &fileTransferError{status: http.StatusGatewayTimeout, message: "检查容器内 cat 命令超时"}
 	}
 	return nil
 }

@@ -6173,7 +6173,8 @@ F 组的 5 条端点此前只在「无 Prometheus」的夹具下验过。**部�
 | 构建 | `GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -tags timetzdata -ldflags '-s -w'` ⇒ 74,842,272 B |
 | 换装方式 | `scale --replicas=0` ⇒ 起 `kb-seed` 播种 Pod（同节点挂同一 PVC）⇒ `kubectl cp` ⇒ 二进制先落 `.new-kuboard-go` 再 `mv` **原子替换**（运行中进程持旧 inode，避免 ETXTBSY）⇒ 前端目录 `mv public public.old` 后换入 ⇒ 删 seed ⇒ `scale --replicas=1` |
 | 终态 | 入口 `jse/index-index-mB6_SmPg.js`；`public/js` 含 4 个 metrics chunk；Pod 0 重启、日志 0 条 ERROR；首页与 `login-config` 均 200 |
-| 登录口令 | `admin` / **自定义口令**（2026-12-02 按口令策略改为含大写字母的形式；DDL 默认的 `Kuboard123` 已失效）。忘记可 `POST /api/auth.kuboard.cn/v4/users/{uid}/reset-password` 重置回默认 |
+| 登录口令 | `admin` / **DDL 默认值**（2026-12-03 12:39 按用户指示重置；明文不记入仓）。2026-12-02 那版自定义口令作废 |
+| 口令重置手法 | `reset-password` 接口需 admin token，锁定后不可达（死循环）⇒ 只能直写库：换 `$2a$10$` bcrypt 哈希 + `password_try_count=0` / `password_lock_count=0` / `password_try_time=NULL`；登录每读库、**无需重启**。改前该号因 12:24 那轮重部署的 5 次失败被锁（`lock_time=12:24:31`，窗口 60 分钟）。另：手工调 `POST /api/login.kuboard.cn/v4/login` 时 `password` 必须 **base64**、且带 `userSource:"dao"`，否则先被「密码格式不正确」拒（加载用户前就返回，不计失败次数） |
 
 **踩坑（值得记）**：首次静态构建**没带** `timetzdata` ⇒ 容器起来就 `unknown time zone Asia/Shanghai` ⇒ 崩溃循环（alpine:3.20 不含 tzdata，而 `TZ=Asia/Shanghai` + mysql `loc=Asia/Shanghai` 都要它）。
 加 `-tags timetzdata` 让时区数据内嵌后自愈 —— 后续按 PVC 换装的部署都该带这个 tag。

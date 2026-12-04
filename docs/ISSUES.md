@@ -5391,6 +5391,63 @@ in("d.cluster_id_and_k8s_namespace", queryScopes)
 ⇒ **真正的缺口只有「那条配置行」**：`ConfigNodePools` 配置行不存在 ⇒ `loadNodePoolsConfig` 读不到 ⇒ 整条节点池链路**恒定失效**（管理员既看不到配置项、配了也不生效）⇒ 本轮补上该行（默认 `{"groups":[]}`）后功能即刻可用，且与上游默认态一致（空池 ⇒ 节点不带 pool 字段，Jackson NON_NULL 省略 ⇒ **API 响应形状零变化**）。
 
 ⚠ 仍需留意的一处口径差：上游的 `ConfigNodePools.NodePoolRule` 只有 `{name, selector}`，复刻端的 Go 结构多了一个 `id` 字段（`json:"id"`）——读多不读少，不影响行为，仅记档。
+#### ISSUE-121 第 2/3 条收口：#2 restart-full-sync、#3 login-update-profile 的修复与**同输入实测**（2026-12-04）
+
+上一轮把 5 条路由差异归因为「#2 restart-full-sync scope 分派」「#3 login-update-profile 校验分组」两条真缺陷待修。本轮修复两条并做实测，**#4（users PUT）留待下一轮**（同源缺陷，见文末）。
+
+| # | 缺陷 | 上游真相源 | 复刻端改动 | 实测 |
+|---|---|---|---|---|
+| #2 | `restart-full-sync` 只有 `scope=all` 一套语义 ⇒ 默认请求撞 `setImportStatus` 的 NPE ⇒ 500 | `ClusterController.java:186-204`（scope/taskIds 都是 `@RequestParam`，`defaultValue="retryFailed"`）、`KuboardClusterRestartScopeEnum.java:12-21`（parse 规范化）、`ClusterService.java:661-693`（restartFailed）/:696-751（restartSelected）/:754-793（restartAll）/:853-877（rebuildTasks）、`task/SyncTaskRetrySelector.java:15-70`、`task/ClusterSyncTaskFactory.java:14-38` | `biz/service/cluster_extra.go`：`restartFullSync` 重写为 scope 分派（`clusterRestartScopeParse` / `clusterRestartAllBlank` / `clusterRestartTaskIDQuery`），新增 `clusterRestartFailed` / `clusterRestartSelected` / `clusterRestartAll` / `listClusterSyncTasks` / `listResourceSyncTasks` / `rebuildSyncTasks`，结果按 Jackson **声明序**输出（`clusterRestartResult.write`）；三条 400 文案与两条 NPE 500 文案逐字复刻 | 见下「同输入实测」：**8/8 条状态码 + 响应体逐字节一致** |
+| #3 | `login-update-profile` 把 `KuboardUserSpec` 的 4 条 `@NotNull` 也算进校验 ⇒ 缺 spec 的体在绑定层被 400，进不到 403 | `LoginController.java:129`（`@Valid @RequestBody`，**不带 groups**）、`KuboardUserSpec.java:11-46`（4 条 `@NotNull` 全在 `OnCreate` 组）、`KuboardObject.java:9-15`（metadata/spec/status 三条 `@NotNull` 属 Default 组）；对照 `UserController.java:74` 的 `@Validated({Default.class, OnCreate.class})` | `biz/service/auth.go`：`authCheckUserBody` 拆成 `authCheckUserBodyGroups(body, specOnCreate)`，新增 `authCheckUserBodyDefault`（仅 Default 组）；`login_extra.go` 的 `loginExtraCheckUserBody` 改走 Default 组（createUser 仍走两组，行为不变） | 见下：**10/10 条状态码 + ProblemDetail 逐字节一致** |
+
+**根因复核（两处都先证伪了原假设）**：
+
+- #2：上一轮记的是「只有 all 语义 ⇒ 不存在的集群 500」。实测发现 `scope=all` 那 500 两侧**本来就一致**（文案都是 `Cannot invoke "…ClusterEntity.setImportStatus(…)" because "cluster" is null`）；真正的差异是**默认请求根本不该碰 cluster 实体**。另外复刻端**确实**建了 `apiSyncTaskManger` 伪任务行（`cluster_extra.go:440-460`），所以 `scope=all` 在真实集群上不缺血，缺的只是分派。
+- #3：上一轮记的修法是「把归属 403 提到 Bean 校验之前」——**方向是错的**。Spring 的参数解析（Jackson → Bean 校验）在方法体之前执行，Bean 违规**必然**先于 403；差异的真正来源是**分组**：`@Valid`（无 groups）只用 Default 组，而 spec 那 4 条约束在 `OnCreate` 组。⇒ 修分组，不动顺序。
+
+**同输入实测（2026-12-04，两侧真实 HTTP）**：
+
+被测对象：上游 `kb-orig`（10.10.10.20:30896，Java v4.3.7.1）vs **本仓打补丁后的二进制**（同机 MySQL 上以**库副本**起的临时实例，`19093`）。用库副本是为了**不动共用库/不影响并行会话**；副本与 `kuboard` 同构（25 表全量复制）。
+
+`login-update-profile`（10 条，全部 SAME；对比时只剔除时间戳）：
+
+| 请求体 | 上游 | 复刻（补丁） |
+|---|---|---|
+| `{}` / `{"__probe__":true}` / `{"metadata":{}}` / `{"spec":{}}` / `{"metadata":{"uid":"nope-nope"}}` | 403「只能修改当前登录用户自己的个人信息」 | 同 |
+| `{"metadata":null}` / `{"spec":null}` / `{"status":null}` | 400 ProblemDetail `Invalid request content.` | 同 |
+| `null` / `[]` | 400 ProblemDetail `Failed to read request` | 同 |
+
+`restart-full-sync`（8 条）：默认（真实集群 uid）/ `scope=retryFailed` / 默认（不存在 uid）/ `scope=selected` 无 taskIds / `taskIds=abc,def` / `taskIds=`（空白）/ `scope=bogus` / `scope=all`（不存在 uid）⇒ **状态码 8/8 一致**，其中 7 条响应体逐字节一致。
+
+唯一一处需要说明的是「默认 scope + 真实集群」：两次实例比出来 `skippedResources` 不同，根因是**输入数据不同**而非行为不同 —— 两侧库里该集群的任务行数不同：
+
+```
+kuboard      : 33 行（全 success）      kuboard_orig : 0 行
+```
+
+按 `restartFailed` 的算法，success 行全部进 `skippedResources` ⇒ 复刻端列 33 项、原版列 0 项，两边 `nothingToDo` 都是 true。把副本里那 33 行删掉（**让输入与上游完全一致**）后复测：
+
+```
+default            orig=200 mine=200 SAME
+selected-abc,def   orig=200 mine=200 SAME
+  → {"scope":"retryFailed","requestedCount":0,"retriedResources":[],"skippedResources":[],
+     "retriedCount":0,"skippedCount":0,"skippedReasons":{},"nothingToDo":true}
+```
+
+⇒ 结论：**两条差异在「同输入」下均与上游逐字节一致**（含 JSON 键序，因结果按 Jackson 声明序输出）。
+
+**单元用例**（`CGO_ENABLED=0 go test ./biz/service/` 全绿，新增 2 个文件）：
+
+- `biz/service/cluster_restart_full_sync_test.go`：scope 规范化 12 组、默认口径的**键序 + 空集合渲染**（`[]`/`{}`）、`retryFailed` 只重建待重试行且重建列逐列核对、`selected` 的 `notFound`/`apiDiscovery` 两类跳过（含资源名回落 taskId）、三条 400 文案逐字、`scope=all` 缺集群的 500 NPE 文案、`scope=all` 正常路径（资源名取删除前、集群回 importing、伪任务被重置）；
+- `biz/service/login_update_profile_group_fix_test.go`：Default 组下 4 种「不违规 ⇒ 403」、3 种「显式 null ⇒ 400」、3 种「Jackson 层不可读 ⇒ Failed to read request」。
+
+**等价而非逐字移植的两处（记档）**：
+
+1. `detachTargets`：上游要 `incrementalSyncWatchRegistry.cancelWatchForTask` + `fullSyncRunRegistry.cancel` + `degradeRecovery.release`/`clearDegraded`。本仓没有 watch 注册表、没有在途全量轮次表，受限同步标记只活在行内（`sync_degraded` 系列列）⇒ 「按 cluster+id 删除再按工厂重建」在效果上已包含 detach 的全部可观测后果（重建行天然无降级标记），故不单独实现。
+2. `syncRowCountService.evict` / `evictDegradeFlagsForCluster`：本仓无对应的行数缓存与降级注册表，无操作。
+
+**#4（`users/{uid}` PUT）仍未修，但已确认是同一根因的一行改动**：`UserController.java:116` 也是 `@Valid`（不带 groups）+ `KbAssert.MetadataUid(uid, user, BAD_REQUEST)`，而复刻端 `biz/service/auth.go` 的 updateUser 走的是 `authCheckUserBody`（两组口径）⇒ 缺 spec 的体会在绑定层变 400 ProblemDetail，上游是进方法体后 400 `KuboardResponse` 信封。修法 = 该调用点改用本轮新增的 `authCheckUserBodyDefault`（连同其单测期望一起改）。留待下一轮是为了**不与并行会话的在途改动抢同一批文件**，不是因为修不了。
+
 ### ISSUE-119 上游把用户的**权限对象整体缓存**（`@Cacheable("KuboardUserAuthority")`）且集群删除**从不驱逐**它 ⇒ 复刻端「规则每次重算」与之不等价 —— ✅ 已收口（2026-12-02 第十九轮）
 
 **现象**：query 语义对拍 312 例中 **168 例不匹配**，形态完全一致 —— 复刻端一律 403「用户[admin]没有权限对接口分组[X]中的资源[Y]执行[Z]操作」，原版走真实业务响应（200/400/500）。
@@ -6604,7 +6661,518 @@ EP 注册门 rc=1，失败的是 5 个与本次无关的既有文件（`Capabili
 
 **原版参数名的更正**：线上 bundle 里原版写的是 `clusterId / namespaces / sources / groupBy / selectedNodeId`，**没有** `relCats`；原版的关系类别筛选是 GraphCanvas 的 `relationCategories` prop，不进 URL ⇒ `relCats` 是本复刻端扩展，已在代码注释里注明。
 
+### ISSUE-130 66 页 DOM 对拍：先修三处系统性假差异，再给逐页结论 —— 🟡 复盘记录（2026-12-04）
 
+**目标**：以原版（Java，10.10.10.20:30896）为基准，逐页对比复刻端 vben 前端（10.10.10.20:30893）的**正文**渲染 DOM。
+
+#### 一、66 页的边界
+
+- 清单来源 `kuboard-web/src/router/routes.gen.ts`：恰 66 条、路径全唯一（由 `tools/gen_router.py` 从上游 `menu.yaml` 生成）。
+- 66 = **40 个叶子页 + 26 个分组节点**（分组节点没有 `component`）。原版不为分组路径注册路由：软导航后正文仍是 33 字符的「404 抱歉，您访问的页面不存在」；复刻把分组路径**重定向**到默认子页（实测 `/ops-observability`→`/k8s/resource-map`、`/auth`→`/auth/users`、`/config`→`/config/systemconfigs`、`/system-management`→`/auth/users`）。
+- ⇒ **26 页判「不可比」，成因是原版 404，不是复刻缺口。**
+
+#### 二、三处采集口径缺陷（旧口径 38% 主要由它们造成）
+
+1. **硬加载 → 软导航**：原版路由是登录后按菜单动态注册的，深链接 `page.goto` 一律 404。
+2. **全 body → 正文容器**：原版 `main.el-main`、复刻 `main#__vben_main_content`；不限定容器时侧栏/顶栏/菜单 tooltip 混入，复刻侧菜单文案会刷满每页。
+3. **顺序连跑 → 每页硬复位根路径**：复刻端一旦经历「列表页 → 详情页」的一次软导航，router-view 就渲染成空壳（`main` 仅 **335 字节**、无文本、无 console 报错），此后再怎么软导航都是空的 ⇒ 顺序跑 66 页会把后面所有页采成「复刻 0 段」。硬加载 `/`（等价 SPA 冷启动，登录态在本地存储）即可复位。
+   - 该现象只在 `pushState + PopStateEvent` 派发的跳转下复现；尝试用真实点击复现**未成功** ⇒ 只记为口径要求，**不记为复刻缺陷**。
+4. **参数代入要按两侧各自的真实实体值**：集群 uid 两侧不同 —— 原版库 `kuboard_orig` = **`a2os0vi1dzwg`**，复刻库 `kuboard` = **`a1epkbpw0buo`**（同集群、两套库各自导入）。用同一 uid 会让原版整页变成错误页（实测原版正文就是 `请求 URL /api/cluster.kuboard.cn/v4/cluster/a1epkbpw0buo` ／ `响应状态 404`）。auth 侧 uid 两侧恰好相同（user/group/role 均 `00000000001`）。
+
+#### 三、结果
+
+**66 页 → 可比 40 / 不可比 26（全部原版 404）。** 可比页平均相似度 **38%**（元件级文本集合）、结构 **36%**、逐字拼接 **29%**。
+
+> ⚠️ 这三个数是**筛查指标**，不是「复刻整体保真度」：分母里仍含第五节那批对拍不适用/原版未就绪的页，且两个算法各有已知失效模式（见第六节）。结论以逐页判定为准。
+
+| 页面 | 原版段 | 复刻段 | 集合相似 |
+|---|---|---|---|
+| /agent-change-plans | 30 | 14 | 0% |
+| /cluster/clusters/:clusterId/addon/:namespace/:name | 4 | 10 | 0% |
+| /helm/marketplace/view | 0 | 24 | 0% |
+| /config/systemconfigs | 19 | 62 | 0% |
+| /config/backup | 45 | 15 | 0% |
+| /k8s/resource-map | 13 | 3903 | 1% |
+| /audit/policy | 162 | 2 | 2% |
+| /k8s/:clusterId/…/pods/:name/log | 51 | 14 | 3% |
+| /cluster/clusters/:uid | 50 | 108 | 8% |
+| /cluster/clusters/:uid/edit | 22 | 4 | 8% |
+| /helm/releases/…/view | 3 | 66 | 9% |
+| /cluster/clusters/create | 26 | 7 | 12% |
+| /helm/releases/…/upgrade | 131 | 22 | 12% |
+| /helm/releases/…/rollback | 8 | 55 | 16% |
+| /k8s/:clusterId/…/pods/:name/exec | 21 | 17 | 26% |
+| /k8s/api/namespaces | 27 | 167 | 28% |
+| /profile 、/profile/mfa | 28 | 9 | 30% |
+| /helm/marketplace/list | 10 | 14 | 33% |
+| /cluster/export | 6 | 9 | 33% |
+| /config/health | 341 | 71 | 33% |
+| /auth/users/:uid | 50 | 77 | 35% |
+| /helm/releases/install | 44 | 19 | 41% |
+| /k8s/api/nodes | 122 | 116 | 43% |
+| /auth/groups/:uid | 48 | 101 | 47% |
+| /helm/events/… | 12 | 21 | 48% |
+| /k8s/api/events | 348 | 191 | 49% |
+| /cluster/modify-version | 17 | 15 | 50% |
+| /auth/roles/:uid | 343 | 107 | 61% |
+| /helm/releases/list | 18 | 27 | 62% |
+| /auth/users | 35 | 58 | 65% |
+| /config/license | 28 | 20 | 65% |
+| /auth/groups | 29 | 38 | 73% |
+| /cluster/clusters | 28 | 26 | 74% |
+| /auth/roles | 76 | 96 | 76% |
+| /cluster/import | 41 | 38 | 77% |
+| /audit/event | 338 | 352 | 78% |
+| /home/index | 109 | 109 | 90% |
+| /helm/marketplace/repos | 0 | 12 | 100%（原版侧空） |
+| /profile/mfa/unbind | 0 | 4 | 100%（原版侧空） |
+
+#### 四、本轮逐页文本核对确认的差异（**不是**完整的 UI 缺口清单；`innerText` 采不到 `input.value`，结论限于「正文可见文本层」）
+
+**① 整块功能缺失**
+- `/config/systemconfigs`：原版是 **11 个系统设置分组**的表单页（JWT Token / 集群缓存设置 / 日志参数设置 / 用户登录设置 / 审计策略设置 / 界面设置 / 节点 Shell / MCP Server / 配置备份 / 节点分池 / 菜单项设置）；复刻正文只有「禁用 K8s 资源」表 + OIDC 设置（段数 19 vs 62，但内容集几乎不相交）。
+- `/config/backup`：原版是**配置快照导出/导入**（导出格式 JSON/YAML、包含内容清单、敏感信息清单、差异预检）；复刻只有「备份提醒 / 静音提醒」（45 vs 15 段）。
+- `/config/health`：原版有**综合评分卡**（综合/可用性/同步/代理/安全 各 100 + 评分口径说明）＋平台运行时指标（JVM 堆、线程数、连接池、SSE/WS 连接、审计写入、快照时间）；复刻只有「平台信息」表（版本/启动时间/集群数/诊断项，341 vs 71 段）。
+- `/audit/policy`：原版是规则表单（逐条「记录/不记录」+ 校验顺序说明）；复刻是裸 JSON（唯一文本段 `pre|{ "namespaceRules": …`，162 vs 2 段）。
+
+**② 表单/字段不全**
+- `/cluster/clusters/create`：复刻缺 集群名称 / NodePort 端口范围 / **导入方式（kubeconfig 文件 vs Secret Token）** / kubeconfig 编辑器与 `cat /etc/kubernetes/admin.conf` 指引 / proxyUrl（26 vs 7 段）。
+- `/cluster/clusters/:uid/edit`：复刻只有 描述 / 时区 / 保存（22 vs 4 段），缺 集群名称 / NodePort 范围 / 导入方式 / 获取 Token 脚本。
+- `/profile`：复刻只有 用户名/姓名/邮箱（28 vs 9 段），缺 来源 / 编号 / 状态 / 失效日期 / 最近登录 / 创建·更新时间。
+- `/auth/users/:uid`：复刻缺 失效日期 / 密码失效日期 / 密码尝试时间 / 尝试次数 / 访问状态 / 创建时间（多出 Email、账号已锁定）。
+- `/helm/releases/…/upgrade`：复刻缺 Chart 来源切换（来自仓库 / 上传 .tgz）与 Values 编辑器主题·复制（131 vs 22 段）。
+
+**③ 版式/交互不同**
+- `/agent-change-plans`：原版工作台卡片（工作台/全部记录/实时同步/待审批/执行中/需要关注）；复刻是表格（Plan ID/状态/危险度/步骤数/创建时间）。
+- `/cluster/clusters/:uid`：原版分区（基本信息/同步状态/证书/Kuboard 套件/扩展）；复刻单页平铺并多出「集群能力」表。
+- pods `log`／`exec`：复刻工具条缺 字符编码 / 查找 / 修改主题 / 切换到 / 批量执行。
+
+#### 五、对拍不适用的页（DOM 不可比 ≠ 缺口）
+
+- `/helm/marketplace/view`、`/helm/marketplace/repos`、`/profile/mfa/unbind`：原版这三页采集时 `main.el-main` 的**可见文本为 0 段**（body 全文仅 279/279/211 字符）。DOM 里能看到的只有 `<div id="subapp-viewport" class="card content-box" style="display: none;">` 加一个 overlay 容器（第二个子节点），**内容由子应用或按需打开的抽屉承载**——这是推测，本轮没有进一步验证；可确认的只有「原版侧取不到可比正文」。
+- `/k8s/resource-map`：原版该路由**不存在 `main.el-main`**（全屏页），首屏还是加载态（正文 84 字符）；复刻把同一页渲染成 37299 字符的 DOM。两者尺度不同（`--content-only` 在原版落到 `body`）。
+- `/k8s/api/namespaces`：原版显示「当前范围内没有 namespaces ／ 已加载 0 条」——原版用的集群是 01:53 新建的，缓存未同步完 ⇒ 27 vs 167 段不可当缺口。
+- `/helm/releases/…/view`：原版正文只有 3 段（Release 详情/升级/卸载）⇒ 原版侧未就绪。
+
+#### 六、度量局限（不要只看单一数字）
+
+- 元件级文本集合对「同一句文案被拆成多个元素」敏感（原版 `home`+`-k8s` vs 复刻 `home-k8s`）；逐字拼接又对**排序**敏感（`/audit/event` 集合 78% vs 逐字 7%）。两个数只能当排序信号，结论必须落到逐页文本比对。
+- 表单值在 `input.value` 里，`innerText` 采不到 ⇒ 「复刻段数少」有一类是采集盲区。
+- 终端类页面：原版逐行 `span`、复刻整段一个文本节点 ⇒ 段数差。
+
+#### 七、可复现
+
+```
+cd kuboard-web
+node tools/page_diff_spa.mjs --orig http://10.10.10.20:30896 --mine http://10.10.10.20:30893 \
+  --routes src/router/routes.gen.ts --content-only --params /tmp/pd_params2.json \
+  --out /tmp/pd_main_66_v3.json
+```
+
+- `tools/page_diff_spa.mjs` 为本轮改造版：新增「正文为空不判稳定」（`--emptywait`）、「每页硬复位」（`resetToRoot`）、「参数两侧各自取值」（`--params` 支持 `{"<路由>":{"orig":…,"mine":…}}`）、「只跑指定页」（`--paths`）。
+- `tools/page_diff.mjs`（旧硬加载版）结论作废。
+#### 八、修复迭代第一轮（2026-12-04，已复测）
+
+**先纠正一处定位**：30893 上部署的是 **`kuboard-web-vben`（apps/web-ele）**，产物布局 `jse/` 入口 + `js/` + `css/`（由 `internal/vite-config/src/config/application.ts:64-66` 决定）；`kuboard-web` 是**另一套旧复刻端**，其 `config/*` 页面不参与线上渲染。判断缺口只能读 vben 源码。
+**线上是不是旧构建？** 不是 —— 本机构建入口 hash 与线上完全一致（`jse/index-index-nqgFdHHN.js`），且线上 `systemconfigs-*.js` chunk 里只有「禁用 K8s 资源」、没有「JWT Token」，与 vben 源码一致 ⇒ 线上就是当前源码，第四节那些「整块缺失」的判定成立。
+
+**验证回路（不动共享部署）**：`apps/web-ele pnpm build`（约 2.4s）→ 本地静态服务 + API 反代到 10.10.10.20:30893（`/tmp/kb_serve.mjs`，`127.0.0.1:18080`）→ 对拍台 `--mine http://127.0.0.1:18080`。只验证本地，不换别人正在用的 `/app/public`。
+
+**已修并复测两页**：
+
+| 页面 | 修复前 | 修复后 | 证据 |
+|---|---|---|---|
+| `/audit/policy` | 2%（162 vs 2 段，裸 `<pre>` JSON） | **100%**（162 vs 161 段，差异 **0**，结构 100%） | `/tmp/pd_policy_new3.json` |
+| `/config/backup` | 0%（45 vs 15 段，只有备份提醒） | **98%**（45 vs 45 段，结构 **100%**） | `/tmp/pd_backup_new.json`，唯一差异是「上次导出」时间戳（原版 05:19 vs 复刻库 02:59，属数据） |
+
+- `/audit/policy`：按原版重做成「说明块 → 三个作用域标题（各带 HTTP / MCP）→ 排序说明 → 规则卡片（No. / 删除 / apiGroup / resource / verbs / 请求）→ 添加 → 保存」。数据口径 `ConfigAudit`（uid `00000000600`）：`kuboardRules/clusterRules/namespaceRules` + `enableDatabaseLogger/enableFileLogger/monthsToReserve`，**读整份 → 改字段 → 整份写回**（PUT 无字段级 merge）。细节：原版排序按钮是纯图标（不产文本段），本仓无 `@element-plus/icons-vue` ⇒ 用内联 SVG；原版文案里「动作（ 、 ）」的空格是 DOM 里真实存在的，要用显式插值补。
+- `/config/backup`：接 `GET/POST /api/config.kuboard.cn/v4/backup`（导出带 `sections` + `includeMfa/includeClusterSecret/includeHelmPassword`；导入体 `{snapshot,mode,dryRun,overwrite}`，**差异预检 = dryRun:true**）。`sections` 的第 10 项「用户 AK-SK」传 `userKeySecrets`（实测后端接受，落 `spec.keySecrets`，但不会回显进 `metadata.sections`）。本仓无 `js-yaml` ⇒ 新增 `src/utils/yaml-lite.ts`（只覆盖快照用到的 map/array/标量）。
+- **行为迁移**：原版把「静音备份提醒」放在铃铛通知里，认证无重做前景下本页不再渲染提醒卡片（否则每页多出 6 段假差异）；`muteBackupReminderApi` 的入口待挂到 `KubuddyNotice`。
+
+**剩余队列（按相似度升序，未动）**：`/config/systemconfigs`（0%，要把 11 个设置分区做出来）→ `/agent-change-plans`（0%，工作台卡片版式）→ `/cluster/clusters/:uid/edit`（8%）与 `create`（12%）（补 集群名称 / NodePort 端口范围 / 导入方式 / 取 Token 脚本）→ `/cluster/clusters/:uid`（8%，同步状态/证书/Kuboard 套件分区）→ `/helm/releases/…/upgrade`（12%，Chart 来源切换 + Values 编辑器）→ `/k8s/…/pods/:name/log`（3%）与 `exec`（26%）（字符编码 / 查找 / 修改主题 / 切换到 / 批量执行）→ `/profile`（30%，补来源/编号/状态/失效日期/最近登录/创建·更新）→ `/config/health`（33%，综合评分卡 + 平台运行时指标）→ `/auth/users/:uid`（35%，补失效日期/密码失效日期/尝试次数/访问状态/创建时间）→ `/auth/roles/:uid`（61%，权限树对齐）。
+
+**回归抽查**：改完 bundle 后 `/home/index` 99%、`/auth/roles` 69%（同页代码未改，波动来自数据与时间戳），无连带破坏。
+#### 九、修复迭代第二轮（2026-12-04 06:2x，本地验证）
+
+沿用第八节的本地验证回路（build 2.4s → 127.0.0.1:18080 静态服务 + API 反代 30893 → 对拍台 --mine），**未换任何线上目录**。
+
+| 页面 | 修复前 | 修复后 | 剩余差异性质 |
+|---|---|---|---|
+| /config/systemconfigs | 0%（19 vs 62 段，只有一张配置表） | **100%**（19 vs 19 段，差异 **0**） | 无 |
+| /profile、/profile/mfa | 30%（28 vs 9 段，编辑表单） | **89%，结构 100%**（28 vs 28 段） | 仅 3 个时间戳（两侧库数据不同） |
+| /auth/users/:uid | 35%（50 vs 77 段） | **52%**（50 vs 85 段） | 列名（用户组名称/状态 vs 用户组/用户组状态/用户用户组绑定状态）、缺「已有用户用户组绑定如下表所示：」说明句、缺分页器、时间戳 |
+| /config/backup | 0% | **98%**（45 vs 45 段，结构 100%） | 仅「上次导出」时间戳 |
+
+**实现要点**（kuboard-web-vben/apps/web-ele）：
+
+- config/systemconfigs/index.vue 重写为原版的 **11 个折叠分区**（JWT Token / 集群缓存设置 / 日志参数设置 / 用户登录设置 / 审计策略设置 / 界面设置 / 节点 Shell / MCP Server / 配置备份 / 节点分池 / 菜单项设置），默认只展开 JWT。分区 → 配置项 uid 的映射：JWT=00000000100、集群缓存=00000000400 + 00000000200、日志=00000000300、登录=00000000500、审计=00000000600、界面=00000000700、节点 Shell=00000000800、MCP=00000001000、备份=00000001200、节点分池=00000001400、菜单项=00000000900（ConfigOidc 00000001100 无对应分区，不展示）。
+- 新增 config/systemconfigs/components/ConfigFieldEditor.vue：按 spec.data 字段类型生成控件（bool→开关 / number→数字框 / string→输入框 / array·object→JSON 文本），**读整份 → 改字段 → 整份回写**，字段名直接用后端字段名、不臆造中文。逐节展开实测字段数 19/24/60/66/71/80/83/84/85，无 console 报错。
+- 「重新生成」：**上游没有专用端点**（Java 侧只有 ConfigAuthToken 数据类；Go 侧 grep regenerate router/ biz/handler/ 为空）⇒ 按「整份 PUT 回新值」的语义实现：WebCrypto 生成 RSA-2048（PKCS#8 / SPKI PEM）+ 32 字节随机 salt 写回。执行后所有用户需重新登录（与原版提示一致）。
+- profile/index.vue：基本信息分区从「可编辑表单」改为原版的**只读描述 + 编辑入口**（来源/编号/用户名/姓名/Email → 编辑 → 状态信息/失效日期/最近登录时间/创建时间/更新时间），tab 文案改为「所属分组」「权限信息」，编辑收进对话框；补页面标题「个人信息」。
+- auth/users/UserPage.vue：补 失效日期 / 密码失效日期 / 密码尝试时间 / 尝试次数 / 访问状态 / 创建时间，用户状态改中文（已启用），时间按原版 YYYY-MM-DD HH:mm:ss+08:00 渲染。
+
+**新证据（下一步要用的）**：
+
+- /config/health 的「综合评分 + 可用性/同步/代理/安全」**后端没有**：原版 GET /api/health.kuboard.cn/v4/diagnostics 的 data 只有 timestamp/platform/clusters/cacheResources/license/proxy/webSocket/proxyProbe/maxRequestHeaderBytes/requestSizeFormula/requestSizeProbe/findings，**没有任何评分字段**；Go 后端 biz 下也 grep 不到 scores ⇒ 这一页要**前后端一起改**，纯前端补不出来。
+- 系统设置页的分区体只在展开时渲染：原版折叠态不出文本，若把 10 个分区体都渲染出来会每页多出上百段假差异。
+
+**仍未做**：投递到 30893（线上仍是 jse/index-index-nqgFdHHN.js，本轮产物入口已变，需整目录替换 /app/public，与剩余队列一起做）；/profile 与 /auth/users/:uid 的数据差异（两库用户创建时间不同）本身不可消除。
+
+### 第十节：第三轮（agent-change-plans 工作台 + 集群导入表单两页）
+
+| 页面 | 修复前 | 修复后 |
+|---|---|---|
+| /agent-change-plans | 0%（2 vs 30 段，复刻是表格） | **98%**（30 vs 30 段，结构 100%；唯一差异 = 空态 `pre` 里 MCP url 用各自 origin） |
+| /cluster/clusters/create | 12%（29 处差异） | **98%**（26 vs 25 段，结构 97%；唯一差异 = CodeMirror 空行里的零宽字符） |
+| /cluster/clusters/:uid/edit | 8%（24 处差异） | **Token 模式 22/22 段零差异**（自动对拍 69%，见下「数据差异」） |
+
+**/agent-change-plans**（views/agent-change-plans/index.vue）
+
+- 按原版重做成**工作台版式**：标题（图标 + Agent 变更审批）→ 工作台 / 全部记录 段选 + 实时同步 chip → 四个计数按钮（待审批 / 执行中 / 需要关注 / 全部，数字是 `button` 里的 `span`）→ 集群 / 命名空间下拉 + 搜索框 → 引导空态（`尚未有计划` 标题 + 说明句 + 01/02/03 三步 + `mcpServers` 的 `pre` + 复制 MCP 配置 / 去创建访问密钥 / 阅读 kuboard mcp 使用文档）。「全部记录」仍是原来的任务分组条 + 表格。
+- 集群 / 命名空间下拉**接的是真数据**：集群走 `listClusters`，命名空间走 `/k8s-api/{clusterId}/api/v1/namespaces`；两者作为 `listChangePlans` 的 `clusterId` / `namespace` 参数下推，切集群会清空命名空间并重取。
+- 段文本保真要注意两点：① 计数按钮必须是 `<button>待审批<span>0</span></button>`（文字在 button 自身、数字在 span），否则段标签对不上；② `pre` 用 `JSON.stringify(..., null, 2)` 多行输出即可，对拍按 `\s+` 归一后与原版单行一致。
+- **顺手修掉一个历史缺陷**：`listChangePlans` 一直传 `pageSize: 200`，后端 `listPlans.pageSize: must be less than or equal to 100` 直接 400 ⇒ 这一页的列表**从来是空的**（空态掩盖了它）。改 100 后接口 200。
+
+**/cluster/clusters/create + :uid/edit**（新组件 components/ClusterImportForm.vue）
+
+- 字段口径按上游 `KuboardClusterSpec`：description / importType / importSecretInfo / apiServerUrl / apiServerSkipVerifyHostname / proxyUrl / timeZone / serviceNodePortRange。**importSecretInfo 的口径分两种**：kubeconfig 导入是 `{certificateAuthorityData, clientCertificateData, clientKeyData}` 的 JSON 字符串，token 导入就是 token 原文。
+- 版面按原版：`el-form` 180px 右标签 → 集群名称（必填）/ 集群描述（单行 textarea）/ 所在时区（下拉 + 右侧生效值 `div`）/ NodePort 端口范围（输入框 + 右侧生效值，留空取 30000-32767）/ 导入方式（kubeconfig 文件导入 | Secret Token 导入 radio-button）→ kubeconfig 模式：编辑器（工具栏「跟随界面主题」开关 + 「编辑器主题」下拉）+ context 下拉（未粘贴时给原版提示句）+ 只读 apiServer → token 模式：`获取 Token` 说明块（含 `复制` 与整段 shell 脚本）+ token textarea + apiServer → 跳过主机名校验开关 + 提示图标 → proxyUrl → 右下 取消 / `导入集群|修改集群导入信息`。
+- 下拉选项**是从原版下拉里实测枚举的**，不是编的：时区 37 项（UTC+08:00 上海 = Asia/Shanghai … UTC+11:00 努美阿 = Pacific/Noumea）；编辑器主题 6 项（（深色）material-palenight / nord / yonce，（浅色）neo / base16-light / paraiso-light）。
+- **编辑态保护**：不重填凭据时**不带 importSecretInfo 字段**（否则会把已有凭据覆盖成空串）。集群名称 / 时区 / NodePort / 跳过校验 / proxyUrl 都从 `getCluster` 回填。
+- 本仓**没有 CodeMirror**（package.json 无该依赖）⇒ 编辑器用「行号槽 + textarea + 空内容时的 `pre` placeholder」自建，唯一对不上的段就是 CodeMirror 空行里的零宽字符 `\\u200b`。原版有的控件不删、原版没有的自造控件（我一开始加的「选择 kubeconfig 文件」按钮、文字版「?」提示）已删除。
+
+**数据差异（不可消除，别当缺口）**：编辑页自动对拍只有 69%，原因是**两库同一个集群的导入方式不同**——原版库 `a2os0vi1dzwg` 是 token 导入，复刻库 `a1epkbpw0buo` 是 kubeconfig 导入（`spec.importType`），所以默认展开的凭据区不同。把复刻侧切到 Secret Token 后逐段比对：**22/22 段、零差异**。
+
+**仍未做**：投递 30893（同前，需整目录替换 /app/public）；CodeMirror 依赖（若要 100%，装 codemirror@5 再包一层）；全量 66 页基线本轮在后台重跑过，但重跑期间 dist 被新构建替换，取到的部分页面与最终产物不一致 ⇒ 以单页复测结果为准。
+
+### 第十一节：第四轮（用户详情收尾 + pods log/exec + 集群详情）
+
+| 页面 | 修复前 | 修复后 |
+|---|---|---|
+| /auth/users/:uid | 52%（50 vs 85 段） | **88%**（50 vs 50 段，结构 100%；剩余 12 条全是时间戳/日期，两库用户记录本身不同） |
+| pods log | 3% | **工具条 8 段逐字对齐**（日志正文是动态内容，不计） |
+| pods exec | 26% | **工具条 15 段逐字对齐** + 错误块 + 断开浮层 |
+| /cluster/clusters/:uid | 8%（50 vs 108 段） | **87%**（50 vs 50 段；剩余全是数据：描述为空 / 导入方式不同 / 时间戳 / 复刻库缓存版本旧） |
+
+**/auth/users/:uid（auth/users/UserPage.vue）**
+
+- 原来两个 el-card 平铺 ⇒ 改回原版的 **el-tabs（card 型）**：关联用户组（默认）/ 拥有权限（lazy），所以「拥有权限」的授权行不再混进默认视图。
+- 绑定表列改成原版口径：用户组 / 用户组状态 / 用户用户组绑定状态 / 失效日期 / 创建时间 / 操作（操作只有「删除」，原版没有「编辑」）；补说明句「已有用户用户组绑定如下表所示：」，补分页器（共 N 条 / 20条/页 / 前往 页）。字段映射：groupName / groupStatus / status / expiryDate / createTime。
+- 「自动刷新」下拉占位符改成原版的「自动刷新」，并**真接上定时刷新**（把选项里的「每 N 秒」解析成间隔）；「批量删除」改成按勾选行（原版未选中时按钮禁用）。
+
+**pods log（K8sTerminalLogs.vue）——顺手修掉一个真缺陷**
+
+- 工具条按原版重排：标题用**集群名**（原来显示集群 uid）· 已连接 · 字符编码（UTF-8/GBK）· 查 找 · 字体大小（14 下拉）· 修改主题（深色/浅色）；底部 清空日志 · 暂停滚动。复制 / 下载 / 重新加载 保留为**纯图标按钮**（不产生文本段）。
+- 日志区从「整块 pre」改成**一行一个 span**，与原版结构一致。
+- ★ 缺陷：statusText 先判 connecting，而 connecting 只在流结束时才复位（长流永不结束）⇒ 状态**永远停在「正在连接」**，从没显示过「已连接」。修法：响应头到达即 connected=true、connecting=false，并把 connected 放在判定最前。
+
+**pods exec（K8sTerminal.vue）**
+
+- 工具条 15 段对齐原版：清空屏幕 · 切换到（shell 下拉）· 复制 · 命令历史 · 批量执行 · 查 找 · 立即重连 · 已断开 · 测速中…（rtt 占位）· 字符编码 · 字体大小 · 修改主题；报错块「错误 + 具体原因」；断开浮层「连接已断开 / 终端连接已中断，是否重新连接？ / 不再自动重连 / 重新连接」（**错误与浮层同时出现**，原版就是这个样子；只显示其中一个会对不上）。
+- 新增**批量执行**弹窗：选同命名空间下的多个 Pod + 一条命令 ⇒ 逐个连 exec WS 串行执行、收集输出。帧协议复用 execstream.ts 的 encodeStdinFrame / parseExecFrame。
+- 「不再自动重连」真正关掉自动重试（scheduleReconnect 前置 autoReconnect 判据）。
+
+**/cluster/clusters/:uid（cluster/clusters/view/index.vue）**
+
+- 版式：标题「Kubernetes 集群详情」+ 集群名 + 编辑 / 自动刷新（5 秒重拉）；五个 tab：基本信息 / 同步状态 / 证书 / Kuboard 套件 / 扩展（集群级别）。
+- 基本信息：编号 / 集群名称 / 描述 / 所在时区 / apiServer / 代理 / 导入方式 / **NodePort 端口范围（原地编辑，留空显示「默认（30000-32767）」+ 原版那句说明）** / 集群版本 / 导入时间；紧随其后是同步状态卡（同步状态 / 连通状态 / 最近检查 / 集群版本 buildDate·gitCommit·gitVersion·goVersion·platform）。
+- 远程相对时间按原版口径「N 分钟前 / N 小时前 / N 天前」；buildDate 从 RFC3339 格式化成 YYYY-MM-DD HH:mm:ss+08:00。
+
+**本地流式通道（验证环境，不是产品代码）**
+
+- 页面在 127.0.0.1:18080 ⇒ streamBaseUrl() 推导到 127.0.0.1:19095，而 19095 被另一个本地实例占着，返回 401「未认证」⇒ log/exec 两页在本地看起来像坏掉，其实是**环境打岔**（30893 部署侧的 30894 用同一 JWT 直接 curl 是 200）。
+- 解决办法：起 `/tmp/kb_stream.mjs`（127.0.0.1:18081 → 10.10.10.20:30894，HTTP + WebSocket 升级），并用 `VITE_KB_STREAM_BASE=http://127.0.0.1:18081 pnpm build` 构建本地验证产物。
+- ★★ **投递前必须去掉该环境变量重新构建**，否则线上产物会把流式请求打到 127.0.0.1:18081。
+
+**数据陈旧（不是 UI 缺口，别当差异修）**：复刻库该集群的 status.k8sVersion 还是 v1.37.0+k3s1、最近检查 7 天前，而集群实际已升到 v1.37.2+k3s1；描述为空、导入方式是 kubeconfig（原版库那个是 token）。这些都会表现为 diff。
+
+**仍未做**：helm release upgrade（Chart 来源切换 + Values 编辑器）；/config/health（**后端没有评分字段**，要前后端一起改）；投递 30893。
+
+
+
+## 第三十二轮（2026-12-04）：helm release upgrade —— 版式 + 自写 YAML 高亮器（131 → 128 段，99%）
+
+**结论先行**：`/helm/releases/:clusterId/:namespace/:name/upgrade` 从「22 段（12%）」提到 **128 段（原版 131，相似度 99%、结构 100%）**，两条差异分支（来自仓库 / 上传 .tgz 包）都按原版结构重做；**残差只有 2 段，根因在后端 values 文本少一行段头**（见下「后端契约差异 ①」）。
+
+**版式（对照 /tmp/segs_helm.json 131 段 + /tmp/helm_upload_form.html）**
+
+- 标题行「升级 Release: <名字>」＋ 按钮组（升级 primary / 取消）＋ 圆形返回；表单 label-right、label 宽 140px（实测原版 formLabels 全为 140px）。
+- Chart 来源 radio-button：来自仓库 / 上传 .tgz 包。★ **原版这页没有仓库/Chart 选择器**（本仓旧实现是自己加的）⇒ 已删，chart 引用改为按 release 的 chartName 静默反查（`/charts?keyword=`）。
+- Chart 版本：必填、宽 300px、placeholder `例如: 16.0.0`，**不预填**（原版实测 value 为空）。
+- 上传分支：拖拽区两行 div 文案（`点击或拖拽 .tgz / .tar.gz 文件到此处（最大 50MB）`、`上传的 Chart 包存储在服务器临时目录，升级完成后会自动清理`），并且 **Chart 版本项整体消失**（v-if/v-else，原版 132 段 = 131 -1 +2）。
+- 选项：`等待就绪`（默认勾选）/ `Dry-Run 预览`。★ 这一项的 label 在原版是 **div** 不是 label —— 因为原版用的是 form-item 的 label 插槽（element-plus 只在有 label prop 时才渲染 `<label>`），所以这里必须写 `<template #label><div>选项</div></template>`，否则抽出的是 `label|选项`，对不上。
+- 超时 (秒)：**独立表单项**（不是塞在「选项」里），min=30 max=3600 step=30 value=300（原版 input 属性实测）。
+- Values (YAML)：工具条（跟随界面主题 switch / 编辑器主题 disabled select 显示 `（浅色）base16-light` / 复制按钮）+ 高亮编辑器。
+
+**自写 YAML 高亮器（新增 `apps/web-ele/src/utils/yaml-highlight.ts`）**
+
+本仓没有 CodeMirror 依赖，原版 Values 区是 CodeMirror yaml 模式，token 逐个 span。按原版 DOM 反推的分段口径：
+
+| 片段 | 原版类名 | 样本 |
+|---|---|---|
+| key（**含缩进**） | `cm-atom` | `<span class="cm-atom">  pullPolicy</span>` |
+| 冒号及冒号后空白 | `cm-meta`（正文色，不着色） | `<span class="cm-meta">: </span>` |
+| true/false/yes/no/null | `cm-keyword` | `false` |
+| 数字 | `cm-number` | `30780` |
+| 引号串 / 块标量 | `cm-string` | `"true"` |
+| 列表标记 `- ` | `cm-meta` | `<span class="cm-meta">- </span>` |
+| 裸标量 | 父 span 的文本节点 | `docker.io` / `IfNotPresent` |
+| 行尾注释 | `cm-comment` | — |
+
+- **不变式**：一行内所有 token 的 text 直接拼接 == 原始行（缩进/行尾空白/引号全保留），分词只决定着色、绝不改写内容。实测 31/31 行零差异。
+- **6 套主题配色不是凭记忆填的**：`/tmp/helm_themes.json` 从原版页面 computed style 实测（逐主题切下拉读 atom/meta/keyword/number/string/gutter/bg/fg），注释色从原版 CSS 产物 `/assets/css/index-BE1sUuAM.css` 取（如 yonce `#696d70` italic、nord `#4c566a`、neo `#75787b`、paraiso-light `#e96ba8`；material-palenight `#676e95`、base16-light `#8f5536`）。
+- 编辑器实现：高亮层（`<div class="cm-line">` 每行 + token span）＋ **透明文字 textarea 叠加**（`color: transparent; caret-color`），滚动同步用 transform。行号是 `div`（与原版 gutter 一致，产生 `div|1..N` 段）。
+
+**编辑器验证（tools/probe_helm_mine.mjs，全部为实测值）**
+
+- 分词还原：31 行，逐行比 textarea 值，**0 处不一致**。
+- 文字起点对齐：textarea 与高亮层 (x,y) = (284.66, 413.34)，**deltaX=0 / deltaY=0**；行高同 19.5px；字体族/字号/字重/letter-spacing/tab-size 全等；scrollHeight 613 vs 高亮层 612.5（0.5px 亚像素）。
+- 行号：31 个 `div`（= 行数）；token 分布 atom31 / meta32 / keyword4 / number2 / string1 / 裸标量11 —— 与 YAML 内容逐项对得上（30780、30743 是 number；true/false 4 个 keyword）。
+- 编辑：追加 `extra: 1` 后高亮层新行同步出现、行号变 32、最后行号 32。
+- 滚动：textarea scrollTop=4 ⇒ 高亮 `translate(0px,-4px)`、行号条 `translateY(-4px)`。
+- 主题：跟随界面主题 = base16-light（bg 245/245/245、atom 170/117/159、keyword 172/65/66、string 244/191/117）；关掉后切 yonce（bg 28/28/28、atom 243/155/53、keyword 0/167/170）、nord（bg 46/52/64、atom 180/142/173、keyword 129/161/193）、base16-light —— **与原版实测配色逐个相等**。
+- 控制台 0 错误。
+
+**后端契约差异（三处，证据都是原版产物/接口实测，不是推测）**
+
+① **values 段头**：原版 `GET .../revisions/7/values` 的 data 首行是 `USER-SUPPLIED VALUES:`（132 段里的 `span|USER-SUPPLIED VALUES` + 行号 `div|32` 就来自它）；复刻后端 `helmGetValues` 用 `yaml.Marshal(values)` 重渲染，**没有这一行** ⇒ 本页残差 2 段（131 vs 128）。
+② **原版 PUT 请求体里没有 `chart`**（用请求拦截抓到，PUT 一律 abort，未落到原版后端）：
+   `{"name":"traefik","version":"42.4.1","values":"USER-SUPPLIED VALUES:\n…","createNamespace":false,"wait":true,"timeout":300,"dryRun":false}`
+   ⇒ 原版后端**自己从存量 release 推导 chart**；复刻后端必须收到 `chart`（`helmResolveChartReference` → `helmLocateChart`），空值直接 LocateChart 失败。而两侧 chart 仓库列表都是空数组 ⇒ **复刻的「来自仓库」升级在本环境实际走不通**（原版不受影响）。`createNamespace:false` 已在前端补上以对齐契约。
+③ **段头在提交时怎么处理**：原版提交的 values **带着段头**，但该 release 的第 7 版 values 里**没有** `USER-SUPPLIED VALUES` 这个键 ⇒ 原版后端在应用前把段头剥掉了。复刻前端因此在提交前做同样的剥离（`stripValuesHeader`，幂等）。
+
+**未做 / 未验证**
+
+- 上传分支（`POST .../releases/chart-upload`）的后端实测：复刻后端 10.10.10.20:30893 在本轮后段整体不可达（curl 返回 000，代理侧 502），只能验到「切到上传分支后文本段与原版 97 段集合除段头外完全一致」。
+- 真升级不执行（两侧都是共用实例，且原版 PUT 会被我拦下 abort）⇒ 提交链路的端到端成功路径**未验证**，只验证到请求体形状与拒绝路径。
+- 后端 values 段头（差异 ①）与 chart 推导（差异 ②）**没有改后端代码** —— 需要与 /config/health 的评分字段一起做，且要在能跑起后端的环境里验。
+
+## 第三十三轮（2026-12-04）：helm 后端两处（段头 / chart 推导）＋ /config/health 评分（落前端）
+
+**背景**：上一轮 uplgrade 页残差 2 段（`span|USER-SUPPLIED VALUES`、`div|32`）根因在后端；升级请求体形状也与原版不同。本轮先补后端，再按用户当天决策把评分放前端。
+
+### 一、helm 后端（`biz/service/helm.go`）
+
+1. **getValues 补回段头**：原版 `GET .../revisions/{rev}/values` 的 data 首行是 `USER-SUPPLIED VALUES:`（实测 30896），复刻用 `yaml.Marshal` 只有正文 ⇒ 新增 `helmValuesTextWithHeader(hasUserValues, body)`，非空 values 才补；空 values 不补（原版该情形未取证，不臆造）。
+2. **提交前剥段头**：`helmValuesSectionHeader` + `helmStripValuesSectionHeader(raw)`，在 `helmParseValues` 入口统一调用 ⇒ install / upgrade / dry-run 三条路径都覆盖。只剥「首个非空行逐字等于段头」的情形（正文中间同名键不动，容忍 CRLF 与前导空行）。依据：原版升级请求体的 values **带**段头（抓包为证），但该 release 第 7 版 values 里**没有**这个键 ⇒ 原版后端应用前剥掉了，复刻对齐同一行为。
+3. **从 release 推导 chart**：原版升级请求体**没有 chart 字段**（抓包：name / version / values / createNamespace / wait / timeout / dryRun）⇒ 新增 `helmChartRefFromRelease(rel)` / `helmDeriveChartRef(cfg, releaseName)` / `(*Services).helmUpgradeChartRef(...)`：显式给了 chart 或上传包就照旧解析，两者都空才从 release 的 chart 元数据推导。helmRunUpgrade 改走 `helmUpgradeChartRef`。
+4. **dry-run 加 `deriveFromRelease` 开关**：安装传 false（release 还不存在）、升级传 true；并且**只有推导支**才提前建 `action.Configuration`，保住既有语义「解析错误先于查库错误」（`TestHelmDryRunChartUploadErrors` 就是 `&Services{}` 无 DB 跑的）。原来的顺序化改法会直接 panic 在这个用例上。
+
+**验证（离线可跑，全部实测）**：新增 `biz/service/helm_values_chart_derive_fix_test.go`（5 个用例：段头补/剥表 8 个子用例、解析不掉键、chart 推导 4 种形状、显式 chart 不碰 DB）；`go test ./biz/service -run Helm -count=1` **全绿**（含既有 7 个 Helm 用例）；`go build ./...` 通过。
+
+**未验证**：断网期间起不了后端 ⇒ 真实 HTTP 响应没抓过；release view 的「配置」弹窗现在会多出段头那一行（同接口同文本，逻辑上与原版一致，但原版基线抓包里那个弹窗没打开过，无对照）。
+
+### 二、/config/health 评分（落前端，2026-12-04 用户决策）
+
+**决定性证据**：原版 diagnostics 响应里**没有任何评分字段**（字段清单见 ISSUE-130 第九节），而原版页面写着 `p|评分口径：严重 −40 / 警告 −10 / 提示 −2（单维度下限 0）；平台指标不可用每个维度 −15。未登记的问题类型不计分，仅在下方明细展示。`（/tmp 基线 page_diff_66.json 的 /config/health 段）⇒ **原版是拿 findings 在前端算的**。所以复刻也放前端：后端 payload 一个字段都不加，API 契约与原版严格一致。
+
+- 新增 `apps/web-ele/src/utils/diagnostics-score.ts`：`computeDiagScores(findings, {platformMetricsAvailable})` 纯函数；四维从 100 起、按 severity 扣（40/10/2）、单维下限 0、未登记 id 不扣分只进 `unscored`、平台指标不可用每维 −15。
+- 页面补：标题行（平台健康诊断 + 真实定时器的自动刷新 5s）＋ 评分卡（`div|综合评分` / 大数字 / `span|综合评分` / 可用性·同步·代理·安全 各 label+value / `p|评分口径…`）。
+- **两处推定，已集中在一处待复核**：①「综合评分」取四维**均值**（四舍五入）—— 历史抓包四维恒 100，均值/最小值分不出来；② finding id → 维度 的映射表（18 条，按 finding 名字与其归属区块推定）。取到原版前端 chunk 或造出带 finding 的环境即可校。
+- **验证**：纯函数 10 个用例全过（无 finding=100；critical 落所属维度 60 且综合 90；warning/info；同维累计到 0；未登记类型/未登记严重级不扣分；平台不可用每维 85；叠加 45→综合 75；平台可用性判据；口径文案 6 个关键片段）。`DIAG_SCORE_FORMULA` 与原版 `p|…` 段**逐字相等**（脚本比对，含 U+2212 减号）。模板静态文案齐、`pnpm typecheck` 通过、`pnpm build` 通过。
+- **未验证**：页面实际渲染与分段对拍 —— 断网（10.10.10.0/24 整段不可达，本机在 172.20.10.x 热点）⇒ 登不了、取不到数，渲染没法看。
+
+### 三、断网状态
+
+30896 / 30893 / 30894 全部 000，网关 541ms（蜂窝）；网络恢复后待办：① helm upgrade 复拍（残差 2 段应消失）；② 上传分支后端实测；③ /config/health 渲染与分段对拍；④ 后端改动起后端验证。
+
+## 2026-12-04 第三十四轮（网络仍断；改用本机原版产物逐字对齐 /config/health）
+
+### 〇、断网状态（未变）
+
+10.10.10.20 的 30896 / 30893 / 30894 仍全部不可达（`nc` 全 CLOSED、`curl` 000），本机在 172.20.10.5（热点）。⇒ 原版与复刻实例都登不了，**任何真机复测本轮都没做**。
+
+### 一、关键发现：本机有原版 v4.3.7.1 的前端产物
+
+`/Users/zhangyi/kuboard/kuboard-v4.3.7.1-source/frontend/dist/assets/js/` —— 正是被复刻那个版本的构建产物。健康页的每个区块都能读到**原始实现**，不必再靠分段反推：
+
+| 文件 | 内容 |
+| --- | --- |
+| `index-vWrkBSnN.js` | 页面主干（9 个 section 的顺序与入参） |
+| `HealthScorePanel-zc9vY-53.js` | 评分算法（四维 / 扣分表 / 平台扣分 / 综合取均值） |
+| `zh-B69aLih8.js` | 全量中文文案（`findingTitle` 28 条、`findingDetail` 28 条 + `backup-stale-never`、各区块标签） |
+| `ClusterTable-DbPX_DHg.js` / `CacheResourceTable-DJad3tZE.js` / `ProxyProbePanel-_KmS0K4g.js` / `RequestSizePanel-D0Dl24gv.js` / `ContainerTransferPanel-DkYWugJz.js` / `FindingList-BOJui_n3.js` | 六个子组件 |
+| `diagnostics-CAdRJkuf.js` | 共用判定：严重级排序/标签色、healthStatus·syncStatus 映射、字节格式化、运行时长、请求长度候选档与阈值（4/8/16/32/64/128 KiB，≥8KiB 为充足）、可承载名称空间公式（−134 基础 query、−1024 头开销、每 scope 31 字节） |
+
+### 二、上一轮「评分两处推定」已被原码推翻，按真码改正
+
+上轮记的是「18 条 id→维度映射」＋「平台指标不可用每维 −15」。原码 `HealthScorePanel` 的实际口径：
+
+1. 映射表是 **27 条**（多出 `sync-incremental-stalled` / `sync-degraded` / `request-size-*` 3 条 / `oidc-*` 4 条）。
+2. 平台扣分**是条件式的**，不是「不可用就四维各 −15」：
+   - `platform` 整体缺失 ⇒ 四维各 −15；
+   - 否则 `platform.database.max` 缺失 ⇒ 仅**可用性** −15；
+   - `cacheProvider` 为空 或 `schedulerLeader` 为 null ⇒ 仅**同步** −15。
+3. 综合 = `Math.round(四维之和 / 4)`（上轮推定的「均值四舍五入」**成立**，是唯一没被推翻的那条）。
+4. severity 不在扣分表（含 `ok`）⇒ 不扣分；未登记 id 且 severity≠ok ⇒ 只计 `unscoredFindingCount`。
+5. 页面计数口径：`共 N 项问题` 的 N 是**过滤 severity==='ok' 并按严重级稳定排序后**的长度。
+
+`utils/diagnostics-score.ts` 已按此重写；`utils/diagnostics-format.ts`（新）与 `utils/diagnostics-finding.ts`（新，文案表由脚本从原版 i18n 原样抽取）承接其余口径。
+
+### 三、页面按原版骨架重做（8 个区块，顺序一致）
+
+综合评分（SVG 环 + 四维进度条 + 口径 + 未登记提示）→ 问题检测（`findingTitle`/`findingDetail` 逐字 + 动作按钮文案随 target/path 变化）→ 平台自身（12 行 el-descriptions）→ 反向代理（状态行 + 最近探测时间 + 修复提示 + 两张表 + 说明）→ 请求长度预算（原版候选档爬坡 + 二分，读 `maxRequestHeaderBytes`/`requestSizeFormula`/`requestSizeProbe`）→ 集群（9 列：集群名+uid / K8s 版本 / 缓存健康+reason / 导入状态 / 同步异常 / 缓存对象 / 最近全量同步=相对时间 / apiserver / 操作）→ 缓存资源（左三列 + 每集群一列，`cacheResources` × `clusters[].syncTasks` 对齐）→ 常见问题（5 条，el-collapse）。
+
+顺带修掉的既有错位：`集群同步状态` → `集群`；`ready`/`success` 原文直出 → 正常/导入成功；绝对时间 → 相对时间；缺 `同步异常` 列。
+
+### 四、唯一没做的一块：容器文件传输自检（后端缺动作，不是前端缺口）
+
+原版 `ContainerTransferPanel` 调 `POST /api/health.kuboard.cn/v4/diagnostics/actions`，body = `{action:'container-transfer-probe', clusterId, namespace, pod, container?, dir?, sizeBytes}`，按 `verdict`（OK / STREAM_UNSTABLE / DD_MISSING / NOT_WRITABLE / DISK_FULL / TARGET_NOT_FOUND）回显。
+
+`grep -rn 'container-transfer-probe' kuboard-go` **零命中** ⇒ 复刻后端 `executeAction` 只认 cache-evict / cluster-sync-restart / cluster-ping。**本轮不做这块 UI**：做了就是必然失败的按钮。要落地需先在 `biz/service/diagnostics.go` 补该动作（可复用 `k8s_file_transfer.go` 的 exec 通道与 dd 探测），而这条链路没集群可测（断网），故留作后端任务。
+
+### 五、验证（离线可跑，本轮实测）
+
+新增可复现的渲染基座（不需要原版实例）：
+
+```bash
+node kuboard-web/tools/health_stub.mjs 18085        # 静态 dist + 用 /tmp/diag.json 回诊断接口（STUB_DIAG 可换桩数据）
+cd kuboard-web && node tools/segs_dump.mjs --base http://127.0.0.1:18085 --route /config/health --out /tmp/segs.json --wait 7000
+```
+
+- **分段对拍**：原版内容区 343 段 vs 复刻 326 段，**逐段相同 310 段（90.4%）**。剩余 33 段差异逐条归类：快照数据值 14 段（运行时长/堆/线程/连接池/SSE/WS/审计/快照时间/缓存对象数/相对时间/若干计数，两侧取的是不同时刻的快照）、容器文件传输自检整块 15 段（见第四节）、品牌 2 段（KuBuddy vs Kuboard，属改名既定口径）、footer 1 段（`https://kuboard.cn`）、头像首字 1 段（布局非正文）。
+- **有问题时的分支实测**（桩数据塞 3 条 finding：warning + info + 未登记 critical）：综合 97、可用性 90、同步 100、代理 100、安全 98 —— 与手算的原版口径逐值一致；`另有 1 项未登记类型的问题未计入评分（仅展示）。`；三条明细的 `findingDetail` 插值分别渲染成「集群 home-k8s 的缓存健康状态为 error（timeout）…」「本平台从未导出过配置快照（提醒周期 7 天，严重阈值 14 天）…」；未登记 id 的标题回落成 id（与原版 `findingTitle(id)` 回落一致）。
+- 纯函数单测（`node --experimental-strip-types`）：评分 8 组 + 格式化/枚举/请求长度阈值/可见 findings 排序/文案插值共 40 余条断言全过；`pnpm typecheck` + `pnpm build` 通过。
+
+**仍未验证**：这些都在桩数据上跑的。真实实例上的分段对拍（原版 30896 ↔ 复刻 30893）仍要等网络；helm 两处后端改动与上传分支的真机验证同样待网络。
+
+### 六、评审后修的缺陷（同轮补记，含我自己引入的一个编译错）
+
+1. **编译错（我上一批引入）**：`RequestSizePanel.vue` 的 `runProbe` 里变量已改名为 `report`，但提示分支还写着 `result.status` ⇒ `TS2304: Cannot find name 'result'`。修正为 `report.status`；顺带把 catch 的 `String(error?.message ?? error)` 改回原版的 `String(e)`（Error 会渲染成 `Error: ...`）。提示文案 `requestSizeProbeOk/NotOk` 已与 zh 语言包逐字核对一致。
+
+2. **手算相对时间阈值跑偏（重要）**：原实现自算 dayjs `fromNow` 的分段，用本机 dayjs 1.11.20 + zh-cn 实测后发现三处错：
+   - 90s：dayjs ⇒ `2 分钟前`（我按 `<90` 判成「1 分钟前」）；
+   - 22h：dayjs ⇒ `1 天前`（我判成「N 小时前」，真实边界是 round(hour) ≤ 21）；
+   - 45d 以上：dayjs 会转「1 个月前 / N 个月前 / 1 年前」，我原来一律「N 天前」。
+   结论：不再手抄阈值。`formatRelativeTime` 直接 `dayjs(input).locale('zh-cn').fromNow()`，`formatDateTime` 改成 `dayjs(input).format('YYYY-MM-DD HH:mm:ssZ')`，与原版同一条代码路径；插件与语言包按 `import 'dayjs/locale/zh-cn'` + `dayjs.extend(relativeTime)` 引入，计算时按实例强制 zh-cn（原版无论 UI 语言都硬编码 zh-cn）。
+
+3. **原版语义逐字核对（推翻我上一批的推定）**：
+   ```js
+   function gg(e,t){if(e=="--")return"--";if(e){if(Lt(e).isBefore(Lt("2000-01-01")))return"--";...}return""}
+   function Qf(e){return e=="--"?"--":e?Lt(e).isBefore(Lt("2000-01-01"))?"--":Lt(e).fromNow():""}
+   ```
+   - 空值 ⇒ **空串**（不是 `-`，由调用处各自补）；
+   - `2000-01-01` 边界按**本地时区**（原版是 `Lt("2000-01-01")`），不是 UTC；
+   - 无效时间 `gg` 不判 isValid ⇒ 输出 dayjs 的 `Invalid Date`。
+   三处调用口径已逐一核对一致：`RequestSizePanel` 探测时间空值 ⇒ `-`；`ProxyProbePanel` 探测时间空值 ⇒ 空串、最近发生时间空值 ⇒ `-`（且只看 `webSocket.upgradeLostLastTime`）；`ClusterTable` 最近全量同步在调用处补 `-`。
+
+4. **基线切片多带 1 段**：`/tmp/health_orig_segs.txt` 的 36..379 窗口把页头「系统」被拆出的 `span|系` 带进了内容区 ⇒ 真实内容段是 **342**（不是 343）。按 342 口径：**311/342 = 90.9%**。
+
+5. **复测（本轮真跑）**：`pnpm typecheck` 0 错、`pnpm build` 通过（dayjs 子路径在 Vite 下可解析）；纯函数单测 50 余条全过；桩对拍 **311/342（90.9%）**，46 行差异 = 快照数据值 26 行（13 个字段）+ 容器文件传输自检 15 行 + 品牌 4 行 + footer 1 行；findings 分支仍 97 / 90 / 100 / 100 / 98，含「另有 1 项未登记类型的问题未计入评分（仅展示）。」与「共 3 项问题」。端到端核对：桩里 `lastFullSyncEndTime=2026-12-04T06:19:03+08:00` ⇒ 页面 `3 小时前`；`timestamp` ⇒ 页面 `2026-12-04 06:20:13+08:00`。
+
+### 七、按复核意见补做的验证（同轮）
+
+1. **「检测请求长度」按钮链路实测**（此前只跑静态渲染，按钮分支没被驱动）：
+   - 桩改造：`health_stub.mjs` 现在把上报体落库回 `requestSizeProbe`。**这一点很关键**：不落库时父页 `probed` 刷新会把本地结论覆盖回旧的「只有 timestamp」的 probe，页面回落成「未检测」——那是桩的假象，不是实现缺陷。同时把探针请求行长度与上报体记到 `/tmp/stub_post.log`；面板根节点补上原版的 `data-testid="health-request-size-panel"`。
+   - 新增 `kuboard-web/tools/probe_reqsize.mjs` 驱动按钮并抓状态/提示/面板全文。
+   - **充足分支**（默认桩，Node 头闸 16KB）：爬坡 4096 → 8192 → 16384（16384 被 Node 直接 431 拒，走不到 handler）；二分 12288 → 14336 → 15360（`high-low` 落到 1024 停）；面板「未检测 → 充足」，实测上限 ≈ 15.0 KiB、可承载 458、探测带凭据「是」；提示「请求长度预算充足」。
+   - **偏紧分支**（`node --max-http-header-size=8192 tools/health_stub.mjs 18086`）：4096 通过、8192 拒、二分 6144 → 7168；面板「偏紧」并出现「如何放宽」告警块两段原文，实测上限 ≈ 7.0 KiB、可承载 193；提示「请求长度预算偏紧，多选名称空间可能失败」。
+   - **上报体**两次均为 `{"acceptedBytes":…,"authIncluded":true,"browserHost":…,"path":"/k8s-ws/request-size","rejectedBytes":…,"status":…}` —— **无 timestamp**、`authIncluded` 取本次是否带令牌，与原版 `ie()` 逐字段一致。
+   - console 只有 Node 431（被拒探针的预期响应），无其他报错。
+
+2. **「最近 24 小时评分时间线」确认不需要做**：原版 `HealthScorePanel` 确有该块，但父页 `index-vWrkBSnN.js` 只传 `findings` / `platform`，**从不传 `timeline`**（prop 默认 `[]`）⇒ 原版该块永不渲染，是死代码。故 8 区块不缺，区块数 9 = 8 + 容器传输。
+
+3. **评分口径文案与原码的既存不一致（保留原文）**：`scoreRule` 逐字是「…平台指标不可用每个维度 −15。…」，而实现是条件式扣分（见第二节）。这是**原版自身的文案简化**，按逐字对齐原则保留原文、不改字。
+
+## 2026-12-04 第三十五轮：把最新版本部署到 43 环境（k3s43）
+
+### 一、线上现状与"最新版本"的口径
+
+- 线上应用是 `deploy/kubuddy`（alpine:3.20 + PVC `kuboard-app`，容器内 `/app/bin/kuboard-go`）；`deploy/kb-orig` 是原版 Kuboard 对照实例（NodePort **30895**），`mysql` 独立。
+- 部署前：二进制 `sha256 650589d7…`（Dec 3 15:38）、`/app/public` Dec 3 15:53。
+- "最新版本" = 当前工作树：后端 `kuboard-go` HEAD `24d9d60` + 未提交的 `biz/service/*.go`（helm 段头剥除 / chart 从 release 推导 / cluster_extra / auth / login_extra）＋ 本轮刚构建的前端 dist。
+
+### 二、deploy.sh 上修掉的两个真缺陷（不改就发不出去 / 会发错）
+
+1. **清单路径指向外层旧清单**：`kubuddy/deploy/k3s43/deploy.sh` 里 `k apply -f "$WORKSPACE/deploy/k3s43/*.yaml"`，而 `WORKSPACE` 解析出来是 `/Users/zhangyi/kuboard`（**外层**）。外层那份清单还叫 `kuboard-go` / Service `kuboard`（改名前的），照它 apply 会**新建 `kuboard-go` 并抢 NodePort 30893**，与线上的 `kubuddy` 冲突。已改为 `SCRIPT_DIR` 取本目录清单。
+2. **`$FE` 未定义**：`bundle()` 的 echo 里残留 `$FE`，`set -u` 下直接 `unbound variable` 退出（首次执行就挂在这里）。已去掉。
+
+### 三、执行与验证（逐层）
+
+```bash
+# 编译（工作树，arm64 静态）
+cd kuboard-go && GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -tags timetzdata -ldflags='-s -w' -o /tmp/kubuddy-linux-arm64 .
+# 部署（组包 24M → 投递 PVC → 重启 → 双端自检）
+cd kubuddy && bash deploy/k3s43/deploy.sh apply
+```
+
+门禁：`go build ./...` / `go vet ./biz/service/` 通过；`go test ./biz/service -run 'Helm|ClusterRestart|Login|Cluster'` → ok（12.2s）。
+
+| 核对项 | 结果 |
+| --- | --- |
+| 包内二进制 sha256 | `dee66235…cdf48` ＝ 本地编译产物（逐字节一致） |
+| 容器内 `/app/bin/kuboard-go` | 同一 sha（rollout restart 后确认新 inode 生效） |
+| 前端产物 | `/app/public/index.html` Dec 4 02:33(UTC)；chunk 清单与本地 dist **逐一对齐** |
+| 前端是否本次构建 | `RequestSizePanel-Co-RVxTS.js` 含 `health-request-size-panel`；`diagnostics-format-3swm50r0.js` 含 `fromNow` |
+| 启动日志 | `KuBuddy 服务启动 version=v0.1.2`、`hertz ready probe passed`、无 error/panic |
+| 节点侧自检 | `/ping` → pong（第 2 次探测） |
+| 外部自检 | `http://10.60.226.43:30893/ping` → 200；首页 → 200；三个静态资源 → 200 |
+| 对象清单 | 仅 `kb-orig` / `kubuddy` / `mysql`，**未生成 `kuboard-go` 残留对象**；Service `kubuddy` 独占 30893/30894 |
+
+### 四、没做的一步（需口令）
+
+`/config/health` 的**已登录渲染**没验：43 的 `admin` 口令按本环境策略改成自定义值、且不在仓内（`kubuddy/deploy/k3s43/README.md` 已写明），我不用猜测口令去登。所以本轮验证停在「产物/进程/HTTP/日志」四层，页面观感仍需人工或提供会话后复验。
+
+### 五、顺带发现（可复用）
+
+43 集群内有原版实例 `kb-orig`（`kuboard/kuboard:v4`）暴露在 **30895**。此前 `/config/health` 的真机分段对拍一直卡在 10.10.10.20 不可达；**如果 kb-orig 就是 4.3.7.1，这条路可以替代原版跑真机对拍**（待确认版本并解决它的登录口令）。
+
+### 六、复核后补的证据
+
+1. **`kb-orig` 身份坐实**：`HealthScorePanel-zc9vY-53.js`、`zh-B69aLih8.js`、`index-BKoGh5c-.js`（2.6 MB 主包）三个文件的 sha256 与 `kuboard-v4.3.7.1-source/frontend/dist/assets/js/` **逐字节相同**
+   （`ab2268b9…` / `567faa66…` / `46123c25…`）⇒ 端口 30895 那台就是被复刻的那一版，真机对拍可走它，不必等 10.10.10.20。
+2. **无口令也能验启动**（新增 `kuboard-web/tools/probe_boot.mjs`）：访问 `/config/health` → 路由回落 `/login?redirect=%2Fconfig%2Fhealth`，`document.title=KuBuddy`、页脚版本 `0.1.2`、登录表单渲染正常，**0 条 console 错误、0 个 ≥400 响应** ⇒ 新前端包在真机正常引导，不是白屏。
+3. **后端全量单测**：`go test ./biz/service -count=1` → `ok 45.0s`（不止前面筛选的子集）。
+
+## 2026-12-04 第三十六轮：/config/health 真机对拍（43 集群内原版 30895 ↔ 复刻 30893）
+
+### 一、通道打通
+
+先前一直卡在 10.10.10.20 不可达。本轮改用 43 集群内自带的原版实例 `kb-orig`（`kuboard/kuboard:v4`，NodePort **30895**）：其 `HealthScorePanel-zc9vY-53.js` / `zh-B69aLih8.js` / `index-BKoGh5c-.js`（2.6 MB 主包）与本机 `kuboard-v4.3.7.1-source/frontend/dist/` 的 sha256 **逐字节相同** ⇒ 就是被复刻的那一版。
+
+两侧同脚本同参数采段（`tools/segs_dump.mjs --wait 7000`，`admin / Kuboard123`）。
+
+### 二、分段对拍结果
+
+原版 **335** 段 / 复刻 **605** 段（复刻侧已导入 4 个集群，集群表 + 缓存资源表行数远多于原版），**逐段相同 294 段**（以原版为分母 **87.8%**）。
+
+原版独有的 **41 行**，逐条归类完毕：
+
+| 类别 | 行数 | 说明 |
+| --- | --- | --- |
+| 容器文件传输自检整块 | **15** | 唯一真实 UI 缺口，后端缺 `container-transfer-probe` 动作 |
+| 品牌 | **2** | 两段「说明」里的 Kuboard → KuBuddy，属改名既定口径 |
+| 数据 | **24** | 维度分（两侧 findings 不同）、后端版本 v4.3.7.1/v0.1.2、运行时长、堆、线程、连接池、SSE、WS 计数与 sample path、快照时间、探测入口端口、缓存资源行 |
+
+复刻独有的 **311 行**：含中文的仅 **121 行/11 种**，全部是数据（集群单元格「正常」×3 /「导入成功」×3、「成功」×77、「处理中」×24、相对时间「1 分钟前」×4、动作按钮「重启全量同步」×3/「检测连通性」×3、一条 `license-count-insufficient` 的标题与明细）加两行品牌。**八个小标题在两侧各出现 1 次**（`综合评分/问题检测/平台自身/反向代理/请求长度预算/集群/缓存资源/常见问题`）⇒ 无重复渲染、无结构多余。
+
+### 三、评分算法在真机数据上闭环
+
+用同一算法对两侧 `GET /api/health.*.cn/v4/diagnostics` 的 findings 复算（27 条映射 + 条件式平台扣分 + 均值四舍五入）：
+
+| 侧 | findings（id\|severity） | 复算四维 | 综合 | 页面实际渲染 |
+| --- | --- | --- | --- | --- |
+| 原版 30895 | `proxy-websocket-handshake-rejected\|warning`, `backup-stale\|warning` | 100 / 100 / **90** / **90** | 95 | **100 / 100 / 90 / 90 → 95** |
+| 复刻 30893 | `license-count-insufficient\|warning`, `backup-stale\|warning` | 100 / 100 / **100** / **80** | 95 | **100 / 100 / 100 / 80 → 95** |
+
+两侧都**逐值命中**，且原版页面自身也命中同一复算 ⇒ 证明读到的算法口径是真的，不只是自洽。
+
+附带两项：
+
+- **27 条 id→维度映射逐键对拍**（原版 chunk 的对象字面量 vs `utils/diagnostics-score.ts`）：条目数 27=27，键集合完全相同，维度无一处不一致。
+- `backup-stale`（对应「配置长时间未备份」，`backup-stale-never` 只是「从未备份」的文案变体键）在表内归 security ⇒ 两侧安全分各 −10 的来源一致；两侧「共 2 项问题」、均**无**未登记提示。
+- 第二条问题的明细（「本平台从未导出过配置快照（提醒周期 7 天，严重阈值 30 天）…建议立即导出一次并妥善保存。」+「去备份」）两侧**逐字相同**（其中天数是插值，桩数据里曾出现 14 天，属数据差异）。
+
+### 四、结论
+
+`/config/health` 在真机上与原版的差异只剩：**容器文件传输自检整块 15 段**（后端动作缺失）+ **品牌 2 段**（既定口径）。其余全部数据差异。评分、映射、文案、区块顺序与计数口径在真机数据上一致。
+
+### 五、口径说明（避免误读）
+
+1. **87.8% 不是「UI 完成度」**：两侧数据库不同（复刻侧已导入 4 个集群、原版 1 个），段数 605 vs 335 本身就不等，LCS 对齐还带轻微偏移。准确说法是：**原版 335 段里 294 段逐段命中，其余 41 段按上表归类**；复刻侧多出的 311 段同法归类为数据。两侧段数不等**不能**换算成完成度百分比。
+2. **复刻侧 311 行的完整归类**（不止含中文那 121 行）：按区块 = 缓存资源 **255** / 集群 **39** / 平台自身 **8** / 反向代理 **4**（其中 2 行是 KuBuddy 品牌）/ 请求长度 **1**（品牌）/ 综合评分 **2**（100、80 两个维度分）/ 问题检测 **2**（`license-count-insufficient` 的标题与明细）。非中文 190 行去重 70 种，全部是 `-` 占位（`span|-` 53、`div|-` 18）、`0`、计数、`v1.28.2`、集群 IP / uid / apiserver、`ok`。**没有任何结构性行**。
+3. **表格单元格的同数据对比来自桩渲染那轮**（`/tmp/diag.json` 采自原版实例，用它渲染复刻页再与原版基线对拍），不是本轮：本轮两台实例的数据本就不同，只能比结构与标签。
+4. **这些是活数据快照**：时间戳、相对时间、计数会变。若拿本轮文件当回归基线，必须用同一命令重新采两侧，不要把这些值当稳定期望。
 ## 2026-12-04 第三十七轮：资源全景图「分组可折叠」（对齐上游 collapsed 语义）
 
 ### 一、上游语义（取证，非推测）
@@ -6645,4 +7213,141 @@ EP 注册门 rc=1，失败的是 5 个与本次无关的既有文件（`Capabili
 
 折叠功能**尚未上线实测**：43 环境的内置 Browser 会话过期，打开资源全景图被跳 `/login`，按规矩不代填认证输入。代码侧判据（单测 / lint / 类型检查）已全部通过，构建与部署在同轮完成，交互实测待登录后补。
 
+
+
+## 2026-12-04 第三十八轮：容器文件传输自检（后端 `container-transfer-probe` + 前端面板）
+
+上一轮真机对拍里，原版 335 段有 41 段复刻没有，其中 **15 段就是这一块**（整块缺失）。本轮把它补齐，并在真机上对拍到位。
+
+### 一、上游取证（本机原版产物，非推测）
+
+| 取证对象 | 拿到的口径 |
+| --- | --- |
+| `frontend/dist/assets/js/ContainerTransferPanel-DkYWugJz.js`（9630 B，全文读写） | URL 预填 `transferCluster/transferNamespace/transferPod/transferContainer`；默认 `{dir:'/tmp', sizeBytes:262144}`；尺寸档 64KB/256KB/1MB；级联 `selectNamespace({clusterId})` → `listK8sObjectInCache({apiGroup:'',resource:'pods',namespaced:true,pageNum:1,pageSize:200,clusterIdNamespaces:[cid/ns],orderBy:'creationTimestamp'})`；容器名取 `containers/initContainers/ephemeralContainers` 去重；结论 `{...res.data.data, message: res.message || data.message || ''}` |
+| `server/src/cn/kuboard/k8s/upload/ContainerTransferProbeService.java`（240 行） | `MAX_ATTEMPTS=5`、`DEFAULT=262144`、`MIN=16384`、`MAX=8388608`、文件前缀 `.kuboard-transfer-probe-`、`firstAttemptBytes` 初始 `-1`、`isResumable()` 只认 `EXEC_STREAM_CLOSED_EARLY` |
+| `diagnostics/DiagnosticsService.java` | `doContainerTransferProbe` 的 `data` 键序 `clusterId/namespace/pod/[container]/dir` + `report.toMap()`；`success = verdict != "UNKNOWN"`；`probeMessage` 七条模板 |
+| `k8s/upload/K8sUploadFailureReason.java` | `classifyText` 全文（DD_MISSING / DISK_FULL / NOT_WRITABLE / 可续传类 / UNKNOWN） |
+| `zh-B69aLih8.js` | 该块全部中文逐字（含 `TargetRequired` 是「请选择名称**空间**与容器组」，不是「命名空间」） |
+
+### 二、后端（`kuboard-go`）
+
+| 落点 | 做法 |
+| --- | --- |
+| 新增 `biz/service/container_transfer_probe.go` | `ctProbe*` 常量、`ctProbeReport`、`ctClampSize`、`ctClassifyText`（+复刻特有标记）、`ctReasonResumable`、`ctIsTargetNotFound`、`ctErrorChainDetail`、`ctVerdictOfReason`、`ctStatQuiet`、`ctCleanup`、`ctProbeDDAvailable`、`ctProbePath`、`containerTransferProbe`（预检 → ≤5 次 exec + stat 对账续传 → 三分支收尾）、`ctResumeFrom`、`ctProbeMessage`（七条逐字） |
+| `biz/service/diagnostics.go` | `executeAction` 新增 `case "container-transfer-probe"`：必填校验 → `ctParseSizeParam` → `assertFileTransferExec`（pods/exec create）→ 调用 → `newOrderedMap` 按原版键序组装 |
+| `biz/service/k8s_file_transfer.go` | `fileTransferError` 增 `cause error` + `Unwrap()`；预检失败时把底层错误挂上（**对外状态码与文案不变**） |
+| 新增 `container_transfer_probe_test.go` | 8 组表驱动：`ClampSize / ClassifyText / ReasonResumable / VerdictOfReason / ResumeFrom / IsTargetNotFound / ProbeMessageGolden / ParseSizeParam`（金标准里记了真机响应） |
+
+门禁：`go build ./...` rc=0、`go vet ./biz/service/` rc=0、`go test ./biz/service -run TestCT` **8/8 PASS**。
+
+### 三、前端（`kuboard-web-vben/apps/web-ele`）
+
+- 新增 `src/views/config/health/components/ContainerTransferPanel.vue`（逐字移植原版面板块：intro alert / inline 表单 6 项 / 结论标签 / 六项明细 / 提示条 / 同一组 `data-testid`）；
+- `views/config/health/index.vue` 接入为 ⑥ 区块（原 ⑥⑦⑧ 顺延为 ⑦⑧⑨），顶部区块顺序注释与「该块不做」的旧说明一并改掉；
+- `api/core/diagnostics.ts` 的动作清单注释从「三种 action」更正为四种。
+
+两处形态差异（有意，已写进代码注释）：
+1. 原版面板从全局 store 读 `clusterNames`，这里由父页把诊断响应的 `clusters` 当 prop 传下去（字段 `uid/name`），不为一块面板引入新 store；
+2. 单范围参数用**逗号串** `clusterIdNamespaces=cid/ns`（本仓 axios 会把数组序列化成 `k[]=`，hertz 不认；见 `views/k8s/resource/scope.ts` 的实测定论）。
+
+门禁：`vue-tsc --noEmit` rc=0、`pnpm -F @kubuddy/web-ele run build` rc=0。
+
+### 四、真机对拍（43：复刻 30893 ↔ 原版 30895）
+
+部署：二进制 `sha256=7678d350…8e5e34`，pod 内 `sha256sum /app/bin/kuboard-go` 同值；双端自检 `/ping` 200。
+
+接口级（同一目标 Pod `kuboard/kubuddy-67cc9569f7-xv2ns`，各用自己的集群 uid）：
+
+| 用例 | 复刻 | 原版 | 判定 |
+| --- | --- | --- | --- |
+| 64 KiB | OK / success:true / written 65536 / attempts 1 / firstAttempt **-1** / reason none / dd true / detail「一次 exec 会话即写完探测文件」 | 同左，逐字段相同 | ✅ 全同（仅 clusterId、elapsedMs 不同） |
+| 不存在的 Pod | success:**true** / TARGET_NOT_FOUND / attempts 0 / firstAttempt 0 / written 0 / dd false | 同左 | ✅ 契约字段全同；`detail` 各自客户端措辞（见下） |
+| `dir=/proc/1` | UNKNOWN / success:false / attempts 1 / written 0 / reason UNKNOWN | 同左 | ✅ 契约字段全同；`detail` 措辞不同（见下） |
+| 省略 sizeBytes | bytesRequested 262144 | 262144 | ✅ |
+| 256 KiB 续传 | STREAM_UNSTABLE / reason EXEC_STREAM_CLOSED_EARLY / written=requested | 同左 | ✅ 结论文案模板逐字相同 |
+
+**首次尝试字节数与尝试次数是环境量、不是契约量**：同一 Pod 连跑多轮，复刻侧 `firstAttemptBytes` 出现 131072 / 65536 / 196608，原版侧出现 32768 / 98304，`attempts` 2~3 浮动 —— 两侧都表现为「单次 exec 会话写不全、靠续传补齐」。这条不能当回归基线。
+
+#### 本轮修掉的一个真实缺陷（对拍抓出来的）
+
+不存在的 Pod 上，复刻起初给 `success:false / verdict:UNKNOWN / detail`「检查容器内 cat 命令超时」，而原版是 `success:true / TARGET_NOT_FOUND`。
+
+根因：预检 `fileTransferProbeExec` 把**任何**失败都折叠成 504「检查容器内 cat 命令超时」，真实原因（`unable to upgrade streaming request: pods "x" not found`）被丢掉 ⇒ `ctIsTargetNotFound` 看不到 404。修法是保住原因链：`fileTransferError` 增 `cause/Unwrap`，判定沿链查 404 / not found，`detail` 取链尾最真实的一句。回归断言 2 条（折叠后的 404 必须认回；没有 cause 的真超时不许误判），并已复部署复测为 `TARGET_NOT_FOUND`。
+
+#### 两处仍未对齐的 `detail` / `message` 后缀（如实记录）
+
+| 场景 | 复刻 | 原版 | 原因 |
+| --- | --- | --- | --- |
+| 不存在的 Pod | `unable to upgrade streaming request: pods "no-such-pod-xyz" not found` | `K8s API server responded with HTTP 404 on exec: null` | 各自 exec 客户端的原生措辞；同一次 404，只是话术不同 |
+| 目录不可写 | `sh: can't create /proc/1/.kuboard-transfer-probe-<uid>: nonexistent directory` | `写入容器文件失败: command terminated with non-zero exit code: command terminated with exit code 1` | 原版上传走 `dd`，异常只剩通用退出码；复刻走 `cat`，sh 的真实报错保留下来 |
+
+这两处**只在用户真去点一个会失败的目录时出现**，静态页面段落里不含它们。取舍是：不为了让文案一致而把真实报错替换成通用话术。
+
+### 五、DOM 分段对拍（335 vs 620）
+
+`node tools/segs_dump.mjs` 两侧重采 + LCS 逐段 diff：
+
+- 原版 335 段 / 复刻 620 段，**逐段相同 309**，ONLY-ORIG **26**；
+- 该块 15 段（区块标题、副标题、intro、6 个 label、4 个 placeholder、`256 KB`、`开始自检`）**两侧各出现 1 次、逐段命中 15/15**，ONLY-ORIG 里不含任何该块段落（脚本按关键词逐条核过 = 0 命中）。
+
+上一轮 ONLY-ORIG 41 条里那 15 条已归零；剩余 26 条逐条看过，全是数据与品牌：两个维度分（90/90）、原版独有的 `WebSocket 握手被拒绝 1189 次` 与复刻独有的 `可用集群额度不足`（两侧库不同）、版本 / 运行时长 / 堆 / 线程 / 连接池 / SSE / 审计 / 快照时间 / Host、集群 uid 与缓存计数、缓存资源行，以及 2 条 `说明：…Kuboard…` vs `…KuBuddy…` 的品牌文面。**没有结构性缺口。**
+
+### 六、浏览器交互实测（新增 `kuboard-web/tools/ct_panel_probe.mjs`）
+
+同一脚本跑两侧：登录 → `/config/health` → 级联选 `k3s43` / `kuboard` / 目标 Pod → 打开容器下拉 → 点「开始自检」。
+
+| 观测点 | 复刻 30893 | 原版 30895 |
+| --- | --- | --- |
+| 级联选中 | 集群 k3s43、命名空间 kuboard、容器组 pod 名 | 同 |
+| 容器下拉选项 | `["kubuddy"]` | `["kubuddy"]` |
+| 结论标签 | 集群 exec 通道不稳定 | 同 |
+| 明细六项 | 首次尝试写入 192.0 KiB / 最终写入 256.0 KiB / 256.0 KiB / 尝试次数 2 / 耗时 831 ms / 原因码 EXEC_STREAM_CLOSED_EARLY / 容器内有 dd 有 | 同结构同标签（数值随环境浮动，如 96.0 KiB / 3 次） |
+| 提示条 | 「现象与文件大小无关…Kuboard 会自动续传，但速度会变慢。」 | 逐字相同 |
+
+`formatBytes(-1)` 输出 `-1 B`（与原版 `F` 同口径），首次即写满时 `firstAttemptBytes` 保持 `-1` 并原样显示，也与原版一致。
+
+### 七、未验证 / 未做
+
+- 「首次写满即 OK」与「乱序中断」以外的续传深度分支未逐个构造（真机 exec 通道不可控，不可造数）；
+- 未对齐的只有上文那两处失败详情话术（`detail`/`message` 后缀），其余字段已逐字段对平；
+- 本轮未提交、未推送（按约定等指示）。
+
+
+### 八、视觉度量差异（测得的具体数字，根因在**全站基座**不在本块）
+
+用 `tools/ct_geom.mjs` / `ct_geom2.mjs` 量两侧同一状态下的盒子与计算样式：
+
+| 指标 | 复刻 30893 | 原版 30895 | 后果 |
+| --- | --- | --- | --- |
+| 面板高 | 361px | 397px | 差 36px |
+| `.el-form-item` `margin-bottom` | **0px** | 16px | 表单两行行距 40 vs 56（−32px） |
+| `.el-form-item__label` `padding-right` | **0** | 12px | 标签列宽 32 vs 40 |
+| `.el-form-item__label` `font-size` / `line-height` | **16px / 18.4px** | 14px / 32px | 同上 |
+| `.el-alert` 内容 `line-height` | **18.4px** | normal | 单条告警高 40 vs 42（−4px）；两行告警差更大（另有区块 63 vs 78） |
+| `.el-descriptions` 行高 | 40px | 40px | ✅ 一致 |
+
+根因取证（不是猜）：
+- `internal/tailwind-config/src/theme.css:300-315` 的 `@layer base` 给 `html` 设了 `font-size: var(--font-size-base, 16px)` 与 `line-height: 1.15` ⇒ 复刻侧凡是没被 Element Plus 显式设定字号的元素都按 16px / 18.4px 继承（label、alert 内容都是这样）；
+- 同一基座还把 `.el-form-item` 的 18px 默认底边距与 label 的 12px 右内边距清掉了（枚举 21 张样式表 / 12102 条规则时没有命中 EP 的 `.el-form-item` 规则 ⇒ 该规则在复刻里不生效）。
+
+这两条**全站生效**（不止健康页，全仓 31 个文件 332 处 `el-form-item`），本块的组件里没有写任何会改动它们的样式 —— 我的 scoped 样式只有 flex / gap / 字号继承，与原版那份 CSS 同形。**所以这不是本块引入的差异，改它等于改全站表单与告警的视觉，需单独决策与整轮回归**；本轮只如实记录，未擅自全局改。
+
+同一轮里另有两处与本块无关的既存差异可作旁证：反向代理区块那条两行告警，复刻 63px、原版 78px —— 该区块在本轮之前就已存在。
+
+
+### 九、补测（顾问复核后追加）
+
+1. **目标不存在判定的收紧**：原先只要错误链里出现 `not found` 就算目标不存在，会把「缺 cat / dd」误吞成 `TARGET_NOT_FOUND`。改为：显式排除 `executable file not found` / `command not found` / `no such file or directory`；裸 `not found` 只在文案里同时出现 `pod` / `container` 时才认；`http 404` 与 `notfound` 仍然直接认。回归断言 +7 条（4 条「不许误判」、3 条「必须认出」），复部署后四组用例的契约字段与原版仍逐字段相同（`ok-64k / missing-pod / bad-dir`：success、verdict、attempts、bytesWritten、firstAttemptBytes、ddAvailable、reason 全同）。
+
+2. **URL 预填与直连兜底**（新增 `kuboard-web/tools/ct_prefill_probe.mjs`，跑在复刻 30893）：
+
+| 场景 | 集群 | 命名空间 | 容器组 | 容器 | 容器选项 | 控制台错误 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `?transfer…&transferContainer=kubuddy` | k3s43 | kuboard | 目标 pod | `kubuddy` | `["kubuddy"]` | 无 |
+| `?transfer…`（容器留空） | k3s43 | kuboard | 目标 pod | 留空取默认容器 | `["kubuddy"]` | 无 |
+| `?transferPod=no-such-pod-xyz` | k3s43 | kuboard | no-such-pod-xyz | 留空取默认容器 | `[]`（直连 404 后优雅为空） | 无 |
+
+未覆盖的分支：「容器组确实存在但落在缓存前 200 条之外」这一档在本集群构造不出来（`kuboard` 名称空间 Pod 很少），只验到了直连兜底的 404 分支。
+
+3. **视觉验证的边界（如实）**：本轮模型无法读取图片，截图虽然拍了两侧（`/tmp/ct_mine.png` / `/tmp/ct_orig.png`），我**没有**用眼睛看过；所有版式结论来自 DOM 文本段与 `getBoundingClientRect` / `getComputedStyle` 的实测数字。需要人眼确认的部分（配色、对齐观感）本轮未做。
 

@@ -7372,6 +7372,12 @@ EP 覆盖，EP 2.14 无等价声明；落点 `packages/styles/src/ele/index.css`
 `kuboard-web/tools/_base_css_diff2.mjs` + `_base_css_diff3.mjs`（原版全局 vs EP 2.14 逐选择器
 对账，79 条语义差异，其余为数字格式/EP 版本漂移噪声）。
 
+**尺寸三档行距实测**（`kuboard-web/tools/_size_probe.mjs`，对同一路由注入合成元素，不依赖
+是否存在真实的 small/large 表单）：复刻 `default 16px / small 14px / large 18px`；原版真实 DOM
+默认档 16px、合成 small 14px、large 18px —— 三档一致。small/large 依据 EP 2.14 源码
+`ns.m(_size.value)`（form-item 会输出 `el-form-item--small/--large`，但**默认尺寸不输出**
+任何尺寸类，所以原版那条 `--default` 规则在复刻里必须改写落点）。
+
 **回归验证**：健康页分段对拍 `ONLY-ORIG` 只剩环境数据（对端 WebSocket 401 告警、版本号、
 Pod 名、计数）与「Kuboard→KuBuddy」改名；`/config/health`、`/cluster/clusters`、`/k8s/resource`
 三条路由控制台零 error、零未解析的 `<EL-*>` 自定义元素。

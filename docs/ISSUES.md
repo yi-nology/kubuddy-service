@@ -7366,12 +7366,32 @@ EP 覆盖，EP 2.14 无等价声明；落点 `packages/styles/src/ele/index.css`
 - `.el-button.is-text{border-width:1px}` —— EP 2.14 把 text 按钮改成 `border:0 solid transparent`，
   原版所在版本只改 `border-color` ⇒ 每个 text 按钮窄 2px。
 
-**仍未移植（同类，影响面更大，需单独一轮）**：原版还有一整套 `--kb-*` 设计令牌驱动的基线 ——
-`.el-main{padding:16px 20px}`、`.el-input--small/large .el-input__wrapper{min-height:28px/36px}`、
-`.el-select--small/large`、`.el-table--small .el-table__header th{height:36px;font-size:12px}`、
-`.el-empty{padding:32px 0}`、`.el-message-box{width:calc(100% - 32px)}`。审计脚本：
-`kuboard-web/tools/_base_css_diff2.mjs` + `_base_css_diff3.mjs`（原版全局 vs EP 2.14 逐选择器
-对账，79 条语义差异，其余为数字格式/EP 版本漂移噪声）。
+**`--kb-*` 基线：度量部分已移植，配色与布局部分不移植**
+原版全局 chunk 里有 **48 条**直接以 `.el-` 开头、引用 `--kb-*` 的规则（另有 140 条带父级
+作用域）。★ 关键陷阱：早先按逗号拆选择器只留 `.el-` 片段，会把 `.kb-xxx .el-dialog` 这类
+**带作用域**的规则误当成全局规则 —— 必须按完整选择器判断。重抽后只移植**两侧实测有差**的度量：
+
+| 规则 | 复刻（改前） | 原版 | 改后 |
+| --- | --- | --- | --- |
+| `.el-table--small` 表头高 / 行高 | 25px / 26px | 36px / 36px | **36 / 36** |
+| `.el-table--small` 行字号 | 12px | 13px | **13px** |
+| `.el-table--large` 表头高 | 44px | 48px | **48px** |
+| `.el-input/select--small` 最小高 | auto / 24px | 28px | **28px** |
+| `.el-input/select--large` 最小高 | auto / 40px | 36px | **36px** |
+| `.el-empty` 内边距 / 总高 | 40px / 122px | 32px / 106px | **32 / 106** |
+
+（合成结构测量脚本 `kuboard-web/tools/_kb_geom.mjs`，两侧同法；此外还补了 `.el-table--dense` 32px 档。）
+
+**明确不移植**：
+- **配色/主题**（`--kb-color-*`、`html.dark` 调色板、表头底色 `--kb-color-bg-subtle`、tag 前景色）——
+  复刻有自己的调色板并经 `useElementPlusDesignTokens` 映射进 EP 变量，移植会覆盖它；
+- `.el-main{height:100%;overflow:hidden;padding:16px 20px}` —— 复刻的滚动容器是 vben 布局自己的
+  `main`，不是 `.el-main`；照搬会改掉整站滚动结构；
+- `.el-message-box{width:calc(100% - 32px)!important}`、`.el-dialog{width:100%!important}` 等
+  `!important` 尺寸劫持 —— 原版这些规则的实际作用域需逐条确认，宁可不移植也不盲抄。
+
+审计脚本：`kuboard-web/tools/_base_css_diff2.mjs` + `_base_css_diff3.mjs`（原版全局 vs EP 2.14
+逐选择器对账，79 条语义差异，其余为数字格式/EP 版本漂移噪声）。
 
 **尺寸三档行距实测**（`kuboard-web/tools/_size_probe.mjs`，对同一路由注入合成元素，不依赖
 是否存在真实的 small/large 表单）：复刻 `default 16px / small 14px / large 18px`；原版真实 DOM

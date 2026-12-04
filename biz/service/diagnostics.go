@@ -1523,6 +1523,63 @@ func (s *Services) executeAction(ctx context.Context, c *app.RequestContext) {
 				Put("clusterId", clusterID).
 				Put("pingResult", newOrderedMap().Put("reachable", false)))
 		response.OK(c, out)
+	case "container-transfer-probe":
+		// 对应上游 DiagnosticsService.doContainerTransferProbe +
+		// ContainerTransferProbeService.probe：判断「容器文件上传失败」落在哪一层
+		// （镜像缺工具 / 目录不可写 / 磁盘满 / exec 通道不稳 / 目标不存在）。
+		clusterID := ctParamString(params, "clusterId")
+		namespace := ctParamString(params, "namespace")
+		pod := ctParamString(params, "pod")
+		if clusterID == "" {
+			response.Fail(c, http.StatusBadRequest, "缺少参数：clusterId")
+			return
+		}
+		if namespace == "" || pod == "" {
+			response.Fail(c, http.StatusBadRequest, "缺少参数：namespace / pod")
+			return
+		}
+		container := ctParamString(params, "container")
+		sizeBytes, sizeErr := ctParseSizeParam(params)
+		if sizeErr != nil {
+			response.Fail(c, http.StatusBadRequest, sizeErr.Error())
+			return
+		}
+		// 权限口径与文件上传一致（namespace 作用域 pods/exec create）。
+		if err := s.assertFileTransferExec(ctx, c, clusterID, namespace, pod, "container-transfer-probe"); err != nil {
+			s.writeFileTransferError(c, err)
+			return
+		}
+		dir := ctParamString(params, "dir")
+		report := s.containerTransferProbe(clusterID, namespace, pod, container, dir, sizeBytes)
+		baseDir := dir
+		if baseDir == "" {
+			baseDir = "/tmp"
+		}
+		data := newOrderedMap().
+			Put("clusterId", clusterID).
+			Put("namespace", namespace).
+			Put("pod", pod)
+		if container != "" {
+			data = data.Put("container", container)
+		}
+		data = data.
+			Put("dir", baseDir).
+			Put("verdict", report.Verdict).
+			Put("ddAvailable", report.DDAvailable).
+			Put("bytesRequested", report.BytesRequested).
+			Put("bytesWritten", report.BytesWritten).
+			Put("attempts", report.Attempts).
+			Put("firstAttemptBytes", report.FirstAttemptBytes).
+			Put("elapsedMs", report.ElapsedMs).
+			Put("reason", report.Reason).
+			Put("detail", report.Detail)
+		// success 口径对齐上游：只有 UNKNOWN 算失败（目标不存在也算「自检有结论」）。
+		out := newOrderedMap().
+			Put("action", "container-transfer-probe").
+			Put("success", report.Verdict != ctVerdictUnknown).
+			Put("message", ctProbeMessage(report)).
+			Put("data", data)
+		response.OK(c, out)
 	default:
 		out := newOrderedMap().
 			Put("action", action).

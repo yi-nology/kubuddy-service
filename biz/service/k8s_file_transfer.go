@@ -161,12 +161,18 @@ func (s *Services) fileTransferRestConfig(clusterID string) (*rest.Config, error
 }
 
 // fileTransferError 是带 HTTP 状态码的传输错误（对齐上游 KuboardException）。
+//
+// cause 保留被折叠掉的底层错误：预检等「对外只暴露一句通用文案」的环节会把它挂上，
+// 上层（如容器传输自检）据此仍能分辨 404 目标不存在与真超时，而不必改对外文案。
 type fileTransferError struct {
 	status  int
 	message string
+	cause   error
 }
 
 func (e *fileTransferError) Error() string { return e.message }
+
+func (e *fileTransferError) Unwrap() error { return e.cause }
 
 // ---------------------------------------------------------------------------
 // 目标路径解析（对齐上游 FileDownloadTarget）
@@ -632,7 +638,11 @@ func (s *Services) fileTransferProbeExec(clusterID, namespace, pod, container st
 		slog.Warn("容器内 cat 预检失败",
 			"cluster", clusterID, "namespace", namespace, "pod", pod, "container", container,
 			"err", runErr, "stderr", strings.TrimSpace(stderr))
-		return &fileTransferError{status: http.StatusGatewayTimeout, message: "检查容器内 cat 命令超时"}
+		return &fileTransferError{
+			status:  http.StatusGatewayTimeout,
+			message: "检查容器内 cat 命令超时",
+			cause:   runErr,
+		}
 	}
 	return nil
 }

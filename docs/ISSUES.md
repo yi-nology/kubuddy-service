@@ -7334,7 +7334,8 @@ cd kubuddy && bash deploy/k3s43/deploy.sh apply
    collapse / collapse-item / dropdown / dropdown-item / dropdown-menu），并登记
    `ElCollapse(Item)` / `ElDropdown(Item/Menu)` / `ElButtonGroup`；
 2. `tools/kb_ep_registry_check.mjs` 加判据：**每个已登记组件必须有对应 `<dir>/style/css` 引入**、
-   扫 **PascalCase 标签**（`<ElCollapse>` 这类此前完全漏检）、根入口 import 的匹配从单行正则
+   扫 **PascalCase 标签**（`<ElCollapse>` 这类此前完全漏检；只扫 SFC 的 `<template>` 块 ——
+   整个文件扫会把 `<script setup>` 里的字符串当成标签，误报）、根入口 import 的匹配从单行正则
    改成能命中**多行 import**（`import type` 仍放行）；并接进 `apps/web-ele` 的 `build`
    （门禁不过 = 构建红）。变异测试 4 组验判据有牙齿：删样式行 rc=1 / 未登记 PascalCase 标签
    rc=1 / 多行根入口值 import rc=1 / 多行 `import type` rc=0；

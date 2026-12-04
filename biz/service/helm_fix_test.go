@@ -800,14 +800,14 @@ func TestHelmDryRunUsesClusterKubeVersion(t *testing.T) {
 		ClusterId: "c-dry", Ns: "default", Namespace: "default",
 		Name: "demo", Chart: chartDir, Timeout: 30,
 	}
-	if err := s.helmDryRun("c-dry", "default", req, "jwt", "alice"); err != nil {
+	if err := s.helmDryRun("c-dry", "default", req, "jwt", "alice", false); err != nil {
 		t.Fatalf("带 gitVersion 的 dry-run 应通过，实际: %v", err)
 	}
 
 	// 集群版本缺失 ⇒ 用 helm 默认能力（v1.20.0）⇒ kubeVersion 约束不满足。
 	reqNoVer := *req
 	reqNoVer.ClusterId = "c-dry-nover"
-	err := s.helmDryRun("c-dry-nover", "default", &reqNoVer, "jwt", "alice")
+	err := s.helmDryRun("c-dry-nover", "default", &reqNoVer, "jwt", "alice", false)
 	if err == nil || !strings.Contains(err.Error(), "incompatible with the cluster") ||
 		!strings.Contains(err.Error(), "kubeVersion") {
 		t.Fatalf("无 gitVersion 时应因 kubeVersion 约束失败，实际: %v", err)
@@ -821,7 +821,7 @@ func TestHelmDryRunChartUploadErrors(t *testing.T) {
 	// 双提供 ⇒ 400。
 	err := s.helmDryRun("c", "ns", &helm.HelmControllerInstallReq{
 		Chart: "bitnami/redis", ChartUploadId: "upl-x",
-	}, "jwt", "alice")
+	}, "jwt", "alice", false)
 	var he *helmHTTPError
 	if !errors.As(err, &he) || he.status != 400 {
 		t.Fatalf("双提供应返回 400 错误，实际: %#v", err)
@@ -830,7 +830,7 @@ func TestHelmDryRunChartUploadErrors(t *testing.T) {
 	// 未知 uploadId ⇒ 404。
 	err = s.helmDryRun("c", "ns", &helm.HelmControllerInstallReq{
 		ChartUploadId: "upl-gone",
-	}, "jwt", "alice")
+	}, "jwt", "alice", false)
 	if !errors.As(err, &he) || he.status != 404 {
 		t.Fatalf("未知 uploadId 应返回 404 错误，实际: %#v", err)
 	}

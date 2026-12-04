@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -688,7 +689,18 @@ func auditFilterCrash(c *app.RequestContext) {
 
 // restartFullSync 实现 POST /api/cluster.kuboard.cn/v4/cluster/{uid}/restart-full-sync。
 //
-// 对应原 ClusterService.restartSync。
+// 对应原 ClusterController.restartFullSync（ClusterController.java:186-204）：按 **query
+// 参数** scope 分派三条路径（两侧实测：scope / taskIds 是 query 参数，不是请求体字段）：
+//
+//	scope 缺省或空白 ⇒ retryFailed（默认）：只删除并重建**需要重试**的资源任务行，
+//	                  全程不触碰 cluster 实体 ⇒ 集群不存在时也是 200 + nothingToDo；
+//	scope=selected  ⇒ 必须给 taskIds，只重建显式指定的资源行（未知 id / API 发现伪
+//	                  任务进 skippedReasons）；
+//	scope=all       ⇒ 旧语义：删掉全部资源任务行并把集群置回「导入中」。
+//
+// scope 的规范化在 KuboardClusterRestartScopeEnum.parse 里：trim + 去掉 "-"/"_" +
+// 小写后逐项比对（retry-failed / RETRY_FAILED / all 都认）；空白串走默认值，**非法值
+// 的报错文案里带客户端原值**（不 trim）。
 func (s *Services) restartFullSync(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*cluster.ClusterControllerRestartFullSyncReq)
 	if !ok {
@@ -701,30 +713,377 @@ func (s *Services) restartFullSync(ctx context.Context, c *app.RequestContext, r
 		return
 	}
 
+	scopeRaw := clusterRestartScopeQuery(c, r)
+	scope := clusterRestartScopeParse(scopeRaw)
+	if scope == "" {
+		response.Fail(c, http.StatusBadRequest,
+			"不支持的 scope："+scopeRaw+"（可选 retryFailed / selected / all）")
+		return
+	}
+	switch scope {
+	case "all":
+		s.clusterRestartAll(c, r.UID)
+	case "selected":
+		if clusterRestartAllBlank(clusterRestartTaskIDQuery(c, r)) {
+			response.Fail(c, http.StatusBadRequest, "scope=selected 时必须提供 taskIds")
+			return
+		}
+		s.clusterRestartSelected(c, r.UID, clusterRestartTaskIDQuery(c, r))
+	default:
+		s.clusterRestartFailed(c, r.UID)
+	}
+}
+
+// ---------------------------------------------------------------------------
+// restart-full-sync：scope 分派与三条路径
+//
+// 上游真相源：ClusterService.restartFailed / restartSelected / restartAll，
+// task/SyncTaskRetrySelector.resolve，task/ClusterSyncTaskFactory.rebuild。
+// ---------------------------------------------------------------------------
+
+// clusterRestartNPEImportStatus / clusterRestartNPEFullSyncStatus 是上游 scope=all
+// 在集群行或 apiSyncTaskManger 任务行缺失时抛出的 helpful-NPE 文案（JDK 逐字）。
+const (
+	clusterRestartNPEImportStatus   = "Cannot invoke \"cn.kuboard.cluster.entity.ClusterEntity.setImportStatus(cn.kuboard.cluster.model.KuboardClusterImportStatusEnum)\" because \"cluster\" is null"
+	clusterRestartNPEFullSyncStatus = "Cannot invoke \"cn.kuboard.cluster.entity.ClusterSyncTaskEntity.setFullSyncStatus(cn.kuboard.cluster.model.KuboardClusterSyncTaskStatusEnum)\" because \"task\" is null"
+)
+
+// clusterRestartResult 是上游 KuboardClusterRestartResult 的输出投影。
+//
+// 初值取上游字段默认值（requestedCount=0、空列表、空 Map、nothingToDo=false）：
+// Jackson 里这三个集合是**非 null** 的 ArrayList / LinkedHashMap ⇒ 空集合渲染成
+// [] / {} 而不是 null，Go 侧必须显式初始化。
+type clusterRestartResult struct {
+	scope            string
+	requestedCount   int
+	retriedResources []string
+	skippedResources []string
+	retriedCount     int
+	skippedCount     int
+	skippedReasons   map[string]string
+	nothingToDo      bool
+}
+
+func newClusterRestartResult(scope string) *clusterRestartResult {
+	return &clusterRestartResult{
+		scope:            scope,
+		retriedResources: []string{},
+		skippedResources: []string{},
+		skippedReasons:   map[string]string{},
+	}
+}
+
+// write 按上游字段**声明序**落响应，保证键序与 Jackson 逐字一致：
+// scope, requestedCount, retriedResources, skippedResources, retriedCount,
+// skippedCount, skippedReasons, nothingToDo。
+func (r *clusterRestartResult) write(c *app.RequestContext) {
+	response.OK(c, orderedmap.New().
+		Put("scope", r.scope).
+		Put("requestedCount", r.requestedCount).
+		Put("retriedResources", r.retriedResources).
+		Put("skippedResources", r.skippedResources).
+		Put("retriedCount", r.retriedCount).
+		Put("skippedCount", r.skippedCount).
+		Put("skippedReasons", r.skippedReasons).
+		Put("nothingToDo", r.nothingToDo))
+}
+
+// clusterRestartScopeQuery 取 scope；上游是 @RequestParam(value="scope",
+// defaultValue="retryFailed") ⇒ 只认 query，不读请求体。
+func clusterRestartScopeQuery(c *app.RequestContext, r *cluster.ClusterControllerRestartFullSyncReq) string {
+	if v, ok := clusterRestartQueryValue(c, "scope"); ok {
+		return v
+	}
+	return r.Scope
+}
+
+// clusterRestartTaskIDQuery 取 taskIds。
+//
+// 两种传法都要认（上游实测同效）：重复传参 ?taskIds=a&taskIds=b、逗号分隔 ?taskIds=a,b。
+// Spring 对 List<String> 的单值按逗号拆，所以这里先按逗号拆再交给 normalize。
+func clusterRestartTaskIDQuery(c *app.RequestContext, r *cluster.ClusterControllerRestartFullSyncReq) []string {
+	if args := c.QueryArgs(); args != nil {
+		if multi := args.PeekAll("taskIds"); len(multi) > 0 {
+			vals := make([]string, 0, len(multi))
+			for _, v := range multi {
+				vals = append(vals, string(v))
+			}
+			return clusterRestartSplitTaskIDs(vals)
+		}
+	}
+	if len(r.TaskIds) > 0 {
+		return clusterRestartSplitTaskIDs(r.TaskIds)
+	}
+	return nil
+}
+
+// clusterRestartQueryValue 取 query 参数原文，并区分「没传」与「传了空串」。
+func clusterRestartQueryValue(c *app.RequestContext, key string) (string, bool) {
+	args := c.QueryArgs()
+	if args == nil {
+		return "", false
+	}
+	return args.PeekExists(key)
+}
+
+// clusterRestartSplitTaskIDs 复刻 Spring 对 List<String> 单值参数的逗号拆。
+func clusterRestartSplitTaskIDs(vals []string) []string {
+	out := make([]string, 0, len(vals))
+	for _, v := range vals {
+		out = append(out, strings.Split(v, ",")...)
+	}
+	return out
+}
+
+// clusterRestartAllBlank 对齐上游 `taskIds.stream().allMatch(id -> id == null || id.isBlank())`
+// （空集合的 allMatch 为 true ⇒ 与「没传」同路：400）。
+func clusterRestartAllBlank(ids []string) bool {
+	for _, v := range ids {
+		if strings.TrimSpace(v) != "" {
+			return false
+		}
+	}
+	return true
+}
+
+// clusterRestartScopeParse 对齐上游 KuboardClusterRestartScopeEnum.parse：空白 ⇒
+// 默认 retryFailed；否则 trim + 去 "-"/"_" + 小写后比对；非法返回空串（由调用方报 400）。
+func clusterRestartScopeParse(v string) string {
+	if strings.TrimSpace(v) == "" {
+		return "retryFailed"
+	}
+	normalized := strings.ToLower(strings.NewReplacer("-", "", "_", "").Replace(strings.TrimSpace(v)))
+	switch normalized {
+	case "retryfailed":
+		return "retryFailed"
+	case "selected":
+		return "selected"
+	case "all":
+		return "all"
+	}
+	return ""
+}
+
+// clusterRestartNormalizeTaskIDs 对齐上游 normalizeTaskIds：trim、丢掉空值、
+// 按首次出现去重（保留客户端给的顺序）。
+func clusterRestartNormalizeTaskIDs(ids []string) []string {
+	out := make([]string, 0, len(ids))
+	seen := make(map[string]struct{}, len(ids))
+	for _, id := range ids {
+		t := strings.TrimSpace(id)
+		if t == "" {
+			continue
+		}
+		if _, dup := seen[t]; dup {
+			continue
+		}
+		seen[t] = struct{}{}
+		out = append(out, t)
+	}
+	return out
+}
+
+// clusterRestartFailed 对齐上游 ClusterService.restartFailed（scope=retryFailed）。
+//
+// 只读同步任务表、不碰 cluster 实体 ⇒ 集群不存在时自然得到 200 + nothingToDo。
+func (s *Services) clusterRestartFailed(c *app.RequestContext, uid string) {
+	now := time.Now()
+	result := newClusterRestartResult("retryFailed")
+	tasks, err := s.listResourceSyncTasks(uid)
+	if err != nil {
+		response.Fail(c, http.StatusInternalServerError, "查询同步任务失败")
+		return
+	}
+	notFinished := s.clusterSyncNotFinishedMinutes()
+	targets := make([]db.TableClusterSyncTask, 0, len(tasks))
+	for i := range tasks {
+		if syncTaskPendingRetry(&tasks[i], notFinished, now) {
+			targets = append(targets, tasks[i])
+		} else {
+			result.skippedResources = append(result.skippedResources, tasks[i].K8sResourceName)
+		}
+	}
+	result.skippedCount = len(result.skippedResources)
+	if len(targets) == 0 {
+		result.nothingToDo = true
+		result.write(c)
+		return
+	}
+	if err := s.rebuildSyncTasks(uid, targets, now, result); err != nil {
+		response.Fail(c, http.StatusInternalServerError, "重启同步失败")
+		return
+	}
+	result.write(c)
+}
+
+// clusterRestartSelected 对齐上游 ClusterService.restartSelected（scope=selected）。
+//
+// 未命中的 taskId 记 notFound；命中但是 API 发现伪任务记 apiDiscovery（skippedResources
+// 里放资源名，资源名为空时回落到 taskId）。
+func (s *Services) clusterRestartSelected(c *app.RequestContext, uid string, raw []string) {
+	now := time.Now()
+	requested := clusterRestartNormalizeTaskIDs(raw)
+	if len(requested) > 500 {
+		response.Fail(c, http.StatusBadRequest,
+			"一次最多按资源重启 500 个任务（收到 "+strconv.Itoa(len(requested))+" 个 taskId）")
+		return
+	}
+	result := newClusterRestartResult("selected")
+	result.requestedCount = len(requested)
+	if len(requested) == 0 {
+		result.nothingToDo = true
+		result.write(c)
+		return
+	}
+
+	all, err := s.listClusterSyncTasks(uid)
+	if err != nil {
+		response.Fail(c, http.StatusInternalServerError, "查询同步任务失败")
+		return
+	}
+	byID := make(map[string]db.TableClusterSyncTask, len(all))
+	for i := range all {
+		byID[all[i].ID] = all[i]
+	}
+	targets := make([]db.TableClusterSyncTask, 0, len(requested))
+	for _, id := range requested {
+		task, ok := byID[id]
+		switch {
+		case !ok:
+			result.skippedReasons[id] = "notFound"
+			result.skippedResources = append(result.skippedResources, id)
+		case syncIsAPIDiscoveryTask(&task):
+			result.skippedReasons[id] = "apiDiscovery"
+			name := task.K8sResourceName
+			if strings.TrimSpace(name) == "" {
+				name = id
+			}
+			result.skippedResources = append(result.skippedResources, name)
+		default:
+			targets = append(targets, task)
+		}
+	}
+	result.skippedCount = len(result.skippedResources)
+	if len(targets) == 0 {
+		result.nothingToDo = true
+		result.write(c)
+		return
+	}
+	if err := s.rebuildSyncTasks(uid, targets, now, result); err != nil {
+		response.Fail(c, http.StatusInternalServerError, "重启同步失败")
+		return
+	}
+	result.write(c)
+}
+
+// clusterRestartAll 对齐上游 ClusterService.restartAll（scope=all，旧语义）。
+//
+// 顺序与上游一致：**先**取资源名列表（响应的 retriedResources），再删任务行，
+// 之后才碰 cluster 实体（缺失 ⇒ 上游 NPE ⇒ 500，文案逐字复刻）与
+// apiSyncTaskManger 伪任务（同样 NPE ⇒ 500）。
+//
+// 上游在删行前后还有三类内存态副作用（cancelWatchesForCluster /
+// fullSyncRunRegistry.cancelCluster / degradeRecovery.releaseByCluster +
+// syncRowCountService.evict）：本仓没有 watch 注册表、没有在途全量轮次表，
+// 降级标记随任务行一起被删除 ⇒ 无需单独清理。
+func (s *Services) clusterRestartAll(c *app.RequestContext, uid string) {
+	resources := []string{}
+	if tasks, err := s.listResourceSyncTasks(uid); err == nil {
+		for i := range tasks {
+			resources = append(resources, tasks[i].K8sResourceName)
+		}
+	}
+
 	// 1) 删除该集群下非 apiSyncTaskManger 的同步任务
-	_ = s.DB.Where("cluster_id = ? AND k8s_api_version <> ?", r.UID, "apiSyncTaskManger").
+	_ = s.DB.Where("cluster_id = ? AND k8s_api_version <> ?", uid, "apiSyncTaskManger").
 		Delete(&db.TableClusterSyncTask{}).Error
 
 	// 2) 原版 cluster.setImportStatus(...) —— 集群不存在 ⇒ NPE ⇒ 500
 	var row db.TableCluster
-	if err := s.DB.Where("id = ?", r.UID).First(&row).Error; err != nil {
-		response.Fail(c, http.StatusInternalServerError,
-			"Cannot invoke \"cn.kuboard.cluster.entity.ClusterEntity.setImportStatus(cn.kuboard.cluster.model.KuboardClusterImportStatusEnum)\" because \"cluster\" is null")
+	if err := s.DB.Where("id = ?", uid).First(&row).Error; err != nil {
+		response.Fail(c, http.StatusInternalServerError, clusterRestartNPEImportStatus)
 		return
 	}
-	_ = s.DB.Model(&db.TableCluster{}).Where("id = ?", r.UID).
+	_ = s.DB.Model(&db.TableCluster{}).Where("id = ?", uid).
 		Update("import_status", "importing").Error
 
 	// 3) 重置 apiSyncTaskManger 任务（原版 selectById(uid) ⇒ 找不到时 NPE）
 	var task db.TableClusterSyncTask
-	if err := s.DB.Where("id = ?", r.UID).First(&task).Error; err != nil {
-		response.Fail(c, http.StatusInternalServerError,
-			"Cannot invoke \"cn.kuboard.cluster.entity.ClusterSyncTaskEntity.setFullSyncStatus(cn.kuboard.cluster.model.KuboardClusterSyncTaskStatusEnum)\" because \"task\" is null")
+	if err := s.DB.Where("id = ?", uid).First(&task).Error; err != nil {
+		response.Fail(c, http.StatusInternalServerError, clusterRestartNPEFullSyncStatus)
 		return
 	}
-	s.resetFullSyncTask(r.UID)
+	s.resetFullSyncTask(uid)
 
-	response.OK(c, "success")
+	result := newClusterRestartResult("all")
+	result.retriedResources = resources
+	result.retriedCount = len(resources)
+	result.write(c)
+}
+
+// listClusterSyncTasks 对齐上游 listClusterTasks：该集群的**全部**任务行
+// （含 apiSyncTaskManger 伪任务）。上游 selectList 无 ORDER BY ⇒ 这里也不排序。
+func (s *Services) listClusterSyncTasks(uid string) ([]db.TableClusterSyncTask, error) {
+	var rows []db.TableClusterSyncTask
+	if err := s.DB.Where("cluster_id = ?", uid).Find(&rows).Error; err != nil {
+		return nil, err
+	}
+	return rows, nil
+}
+
+// listResourceSyncTasks 对齐上游 listResourceTasks：在全部任务行上滤掉 API 发现伪任务。
+func (s *Services) listResourceSyncTasks(uid string) ([]db.TableClusterSyncTask, error) {
+	rows, err := s.listClusterSyncTasks(uid)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]db.TableClusterSyncTask, 0, len(rows))
+	for i := range rows {
+		if !syncIsAPIDiscoveryTask(&rows[i]) {
+			out = append(out, rows[i])
+		}
+	}
+	return out, nil
+}
+
+// rebuildSyncTasks 对齐上游 rebuildTasks：按 cluster+id 删掉目标行，再按
+// ClusterSyncTaskFactory.rebuild 的口径重新插入（id = clusterId_apiVersion_resourceName、
+// objectCount=0、fullSyncStatus=created、fullSyncStartTime=now，其余列置空）。
+//
+// 这条「删除重建」就是上游 detachTargets 在本仓的等价形态：上游 detach 取消 watch /
+// 在途全量轮次并清降级标记，本仓这些状态都只活在行内（sync_degraded 系列列）⇒ 行被
+// 重建即自然复位。
+func (s *Services) rebuildSyncTasks(uid string, targets []db.TableClusterSyncTask,
+	now time.Time, result *clusterRestartResult) error {
+	ids := make([]string, 0, len(targets))
+	for i := range targets {
+		ids = append(ids, targets[i].ID)
+	}
+	if err := s.DB.Where("cluster_id = ? AND id IN ?", uid, ids).
+		Delete(&db.TableClusterSyncTask{}).Error; err != nil {
+		return err
+	}
+	for i := range targets {
+		t := targets[i]
+		row := db.TableClusterSyncTask{
+			ID:                t.ClusterID + "_" + t.K8sAPIVersion + "_" + t.K8sResourceName,
+			ClusterID:         t.ClusterID,
+			K8sAPIGroup:       t.K8sAPIGroup,
+			K8sAPIVersion:     t.K8sAPIVersion,
+			K8sKind:           t.K8sKind,
+			K8sResourceName:   t.K8sResourceName,
+			ObjectCount:       0,
+			FullSyncStatus:    "created",
+			FullSyncStartTime: &now,
+			CreateTime:        now,
+		}
+		if err := s.DB.Create(&row).Error; err != nil {
+			return err
+		}
+		result.retriedResources = append(result.retriedResources, t.K8sResourceName)
+	}
+	result.retriedCount = len(result.retriedResources)
+	return nil
 }
 
 // restartSync 是 restartFullSync 的内部复用入口（原版 updateCluster 会调用它）。

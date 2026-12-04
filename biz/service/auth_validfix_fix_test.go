@@ -619,12 +619,11 @@ func TestValidFixUpdateUserProfileMetadataNull(t *testing.T) {
 	fixJSONBody(c, `{"metadata":null}`)
 	s.updateUserProfile(context.Background(), c, &login.LoginControllerUpdateUserProfileReq{})
 
+	// Default 组只有 KuboardObject 的三条 @NotNull 参与（ISSUE-121 第 3 条订正）：
+	// metadata:null ⇒ 1 条违规；spec 缺键保留构造默认实例、其 4 条 @NotNull 属
+	// OnCreate 组（updateUserProfile 只标 @Valid ⇒ Default 组 ⇒ 不生效）。
 	want := vfMsg(gnUpdateProfile, 0,
 		vfErr("NotNull", "kuboardUser", "metadata", jtMeta, "null", "must not be null"),
-		vfErr("NotNull", "kuboardUser", "spec.fullName", jtStr, "null", "fullName 不能为空"),
-		vfErr("NotNull", "kuboardUser", "spec.email", jtStr, "null", "email 不能为空"),
-		vfErr("NotNull", "kuboardUser", "spec.source", jtSourceEnum, "null", "source 不能为空"),
-		vfErr("NotNull", "kuboardUser", "spec.userExpiryDate", jtDate, "null", "userExpiryDate 不能为空"),
 	)
 	validFixAssertEnvelope(t, c, want)
 }

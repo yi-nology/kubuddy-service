@@ -602,19 +602,47 @@ const (
 		" cn.kuboard.cluster.ClusterController.pingApiServer(java.lang.String,cn.kuboard.cluster.model.KuboardCluster)"
 )
 
-// authCheckUserBody 校验 KuboardUser 请求体，返回 (结局, Bean 校验违规字段)。
+// authCheckUserBody 校验 KuboardUser 请求体（Default + OnCreate 两组），
+// 返回 (结局, Bean 校验违规字段)。
 //
 // 对齐原版参数绑定的两段式顺序：**先 Jackson 解析**（形状/枚举/日期非法 ⇒
 // authBodyUnreadable ⇒ ProblemDetail "Failed to read request"，形态不动），
 // **再 Bean 校验**（收集全部违规 ⇒ authBodyInvalid ⇒ 400 信封）。
 //
-// Bean 约束（KuboardObject + KuboardUserSpec，按声明序）：
-//   - metadata / spec / status：@NotNull（KuboardObject:9-15）
-//   - spec 缺失时 Java 侧保留构造默认实例 ⇒ 级联出 spec 的 4 条 @NotNull
-//     （fullName/email/source/userExpiryDate，且都带自定义 message）
+// 本函数是 **Default + OnCreate 两组** 的口径，对应上游
+// `UserController.createUser(@Validated({Default.class, OnCreate.class}) ...)`：
+//   - metadata / spec / status：@NotNull（KuboardObject:9-15，Default 组）
+//   - spec 缺失时 Java 侧保留构造默认实例 ⇒ OnCreate 组级联出 spec 的 4 条 @NotNull
+//     （fullName/email/source/userExpiryDate，都带自定义 message）
 //   - spec 显式 null ⇒ 只有 spec @NotNull 一条
 //   - metadata/status 缺失用默认实例 ⇒ 不违规；显式 null 才违规
+//
+// ⚠️ 只标 `@Valid`（不带 groups）的端点**不能**用本函数 —— 见 authCheckUserBodyDefault。
 func authCheckUserBody(body any) (authBodyCheck, []authValidField) {
+	return authCheckUserBodyGroups(body, true)
+}
+
+// authCheckUserBodyDefault 只按 **Default 组** 校验 KuboardUser 请求体。
+//
+// 用于上游只标 `@Valid @RequestBody KuboardUser`（不带 groups）的端点 —— 典型是
+// LoginController.updateUserProfile（LoginController.java:129）。关键事实：
+// KuboardUserSpec 的 4 条 @NotNull 全在 KuboardUserValidationGroups.OnCreate 组
+// （KuboardUserSpec.java:11-46），Default 组**不生效** ⇒ 缺 spec、`spec:{}` 都不算违规；
+// 而 KuboardObject 的 metadata/spec/status 三条 @NotNull 属 Default 组 ⇒ 只有显式 null 违规。
+//
+// 实测背书（上游 30896 / 复刻 30893 同批探针）：`{}`、`{"__probe__":true}`、`{"spec":{}}`、
+// `{"metadata":{}}` 一律 403「只能修改当前登录用户自己的个人信息」；`{"metadata":null}`、
+// `{"spec":null}`、`{"status":null}` 才是 400「Invalid request content.」。
+func authCheckUserBodyDefault(body any) (authBodyCheck, []authValidField) {
+	return authCheckUserBodyGroups(body, false)
+}
+
+// authCheckUserBodyGroups 是两组的共同实现。
+//
+// specOnCreate 决定 KuboardUserSpec 的 4 条 @NotNull 是否参与校验：
+// true = Default + OnCreate（createUser），false = 仅 Default（updateUserProfile）。
+// Jackson 层与组的划分无关，两条路径共用。
+func authCheckUserBodyGroups(body any, specOnCreate bool) (authBodyCheck, []authValidField) {
 	if !authJSONObject(body) {
 		// 空体 / 非法 JSON / 字面量 null / 非对象 ⇒ 原版 HttpMessageNotReadableException
 		return authBodyUnreadable, nil
@@ -644,16 +672,21 @@ func authCheckUserBody(body any) (authBodyCheck, []authValidField) {
 		})
 	}
 	switch {
-	case authFieldMissing(body, "spec"):
-		// spec 键缺失 ⇒ 默认 KuboardUserSpec 实例的 4 个受约束字段全为 null（实测 4 条违规）
-		errs = append(errs, authUserSpecNotNullFields()...)
 	case authFieldNull(body, "spec"):
 		errs = append(errs, authValidField{
 			obj: "kuboardUser", field: "spec", kind: authValidNotNull,
 			javaType: "cn.kuboard.auth.model.KuboardUserSpec", rejected: "null",
 		})
+	case authFieldMissing(body, "spec"):
+		// 缺键 ⇒ Jackson 保留构造默认实例 ⇒ Default 组只看 @NotNull（通过）；
+		// 只有 OnCreate 组才级联出那 4 条 @NotNull
+		if specOnCreate {
+			errs = append(errs, authUserSpecNotNullFields()...)
+		}
 	default:
-		errs = append(errs, authUserSpecViolations(body)...)
+		if specOnCreate {
+			errs = append(errs, authUserSpecViolations(body)...)
+		}
 	}
 	if authFieldNull(body, "status") {
 		errs = append(errs, authValidField{

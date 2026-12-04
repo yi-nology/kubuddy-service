@@ -1158,7 +1158,8 @@ func (s *Services) helmGetValues(ctx context.Context, c *app.RequestContext, req
 		response.OK(c, helmReleaseReadError(err))
 		return
 	}
-	response.OK(c, strings.TrimRight(string(text), "\n"))
+	body := helmValuesTextWithHeader(len(values) > 0, strings.TrimRight(string(text), "\n"))
+	response.OK(c, body)
 }
 
 // helmGetManifest 实现 GET .../revisions/{revision}/manifest。
@@ -1392,7 +1393,7 @@ func (s *Services) helmInstall(ctx context.Context, c *app.RequestContext, req a
 
 	if r.DryRun {
 		// 原版 dryRun 只是做一次 helm template 校验，不建会话。
-		if err := s.helmDryRun(r.ClusterId, r.Ns, r, jwt, userID); err != nil {
+		if err := s.helmDryRun(r.ClusterId, r.Ns, r, jwt, userID, false); err != nil {
 			helmDryRunFail(c, err)
 			return
 		}
@@ -1428,7 +1429,7 @@ func (s *Services) helmUpgrade(ctx context.Context, c *app.RequestContext, req a
 		if err := s.helmDryRun(r.ClusterId, r.Ns, &helm.HelmControllerInstallReq{
 			ClusterId: r.ClusterId, Namespace: r.Ns, Name: r.Name, Chart: r.Chart,
 			Version: r.Version, Values: r.Values, Timeout: r.Timeout, ChartUploadId: r.ChartUploadId,
-		}, jwt, userID); err != nil {
+		}, jwt, userID, true); err != nil {
 			helmDryRunFail(c, err)
 			return
 		}
@@ -2024,7 +2025,8 @@ func (s *Services) helmRunUpgrade(session *helmSession, r *helm.HelmControllerUp
 		s.helmFailAction(session, actionName, err)
 	}
 
-	chartRef, _, err := helmResolveChartReference(r.Chart, r.ChartUploadId, session.userID)
+	// 原版升级请求体不带 chart ⇒ chart 为空时从存量 release 推导（见 helmUpgradeChartRef）。
+	chartRef, err := s.helmUpgradeChartRef(r.ClusterId, r.Ns, r, jwt, session.userID)
 	if err != nil {
 		fail(err)
 		return
@@ -2174,9 +2176,49 @@ func (s *Services) helmFailAction(session *helmSession, actionName string, err e
 }
 
 // helmParseValues 解析 values YAML。
+// helmValuesSectionHeader 是 helm 展示 values 时的段落头。
+//
+// 原版 getValues 返回的文本首行就是它（见 helmGetValues），前端编辑器会把这一行
+// 当作正文第 1 行显示、并**原样提交回来**（实测原版升级请求体的 values 就带段头）。
+// 它作为 YAML 会被解析成一个顶层键 `USER-SUPPLIED VALUES` ⇒ 交给 helm 之前必须剥掉，
+// 否则每升级一次就往 release values 里塞一个垃圾键（原版链路的产物里没有这个键，
+// 说明原版后端同样剥掉了）。
+const helmValuesSectionHeader = "USER-SUPPLIED VALUES:"
+
+// helmValuesTextWithHeader 给 values 正文补上段头。
+//
+// 原版这一项返回 helm CLI 的 user-supplied 段落文本，**首行就是段头**——实测
+// 10.10.10.20:30896 的 revisions/7/values，data 首行即该段头（前端 CodeMirror 把它
+// 当第 1 行渲染、并以第 1 行的身份提交回来）。SDK 的 yaml.Marshal 只有正文 ⇒ 这里
+// 补回段头，保证对外文本逐字一致。
+//
+// 没有任何用户覆盖（values 为空）时原版行为未取证 ⇒ 不补，维持纯正文。
+func helmValuesTextWithHeader(hasUserValues bool, body string) string {
+	if !hasUserValues {
+		return body
+	}
+	return helmValuesSectionHeader + "\n" + body
+}
+
+// helmStripValuesSectionHeader 剥掉 values 文本开头的段落头。
+//
+// 只剥「首个非空行恰好是段头」这一种情形，正文其它位置不动（正文里可能真有一个
+// 同名键，不该被误删）；容忍 CRLF 与前导空行。
+func helmStripValuesSectionHeader(raw string) string {
+	lines := strings.Split(raw, "\n")
+	idx := 0
+	for idx < len(lines) && strings.TrimSpace(lines[idx]) == "" {
+		idx++
+	}
+	if idx < len(lines) && strings.TrimSpace(lines[idx]) == helmValuesSectionHeader {
+		return strings.Join(lines[idx+1:], "\n")
+	}
+	return raw
+}
+
 func helmParseValues(raw string) (map[string]any, error) {
 	var out map[string]any
-	if err := yaml.Unmarshal([]byte(raw), &out); err != nil {
+	if err := yaml.Unmarshal([]byte(helmStripValuesSectionHeader(raw)), &out); err != nil {
 		return nil, err
 	}
 	if out == nil {
@@ -2234,15 +2276,40 @@ func helmDryRunRetryWithoutKubeVersion(err error, gitVersion string) bool {
 //     它只在 client-only 模式生效 ⇒ DryRun 走 ClientOnly，与 helm template 一致）
 //   - helm 不支持 --kube-version 时回退重试（原版 :1068-1081）
 //   - 120s 硬超时（原版 executeAndGetOutput(cmd, 120s)，:1157）
-func (s *Services) helmDryRun(clusterID, namespace string, r *helm.HelmControllerInstallReq, jwt, userID string) error {
-	// 对齐原版：resolveChartReference 在最前（:1045），解析错误直接以原状态码上抛。
-	chartRef, _, err := helmResolveChartReference(r.Chart, r.ChartUploadId, userID)
-	if err != nil {
-		return err
+func (s *Services) helmDryRun(clusterID, namespace string, r *helm.HelmControllerInstallReq, jwt, userID string, deriveFromRelease bool) error {
+	// 对齐原版：resolveChartReference 在最前（:1045），解析错误直接以原状态码上抛 ——
+	// 「解析错误先于查库错误」是既有语义（TestHelmDryRunChartUploadErrors 钉着它），
+	// 所以只有「按 release 推导」这一支才需要提前拿集群配置。
+	// 升级的 dry-run 传 deriveFromRelease=true：chart 为空时按存量 release 推导（原版
+	// 升级请求体不带 chart）；安装不能推导（release 还不存在）。
+	var (
+		cfg      *action.Configuration
+		chartRef string
+	)
+	if deriveFromRelease && strings.TrimSpace(r.Chart) == "" && strings.TrimSpace(r.ChartUploadId) == "" {
+		c, cerr := s.helmActionConfig(clusterID, jwt, namespace)
+		if cerr != nil {
+			return errors.New("Chart dry-run failed: " + cerr.Error())
+		}
+		cfg = c
+		ref, derr := helmDeriveChartRef(cfg, r.Name)
+		if derr != nil {
+			return derr
+		}
+		chartRef = ref
+	} else {
+		ref, _, rerr := helmResolveChartReference(r.Chart, r.ChartUploadId, userID)
+		if rerr != nil {
+			return rerr
+		}
+		chartRef = ref
 	}
-	cfg, err := s.helmActionConfig(clusterID, jwt, namespace)
-	if err != nil {
-		return errors.New("Chart " + chartRef + " dry-run failed: " + err.Error())
+	if cfg == nil {
+		c, cerr := s.helmActionConfig(clusterID, jwt, namespace)
+		if cerr != nil {
+			return errors.New("Chart " + chartRef + " dry-run failed: " + cerr.Error())
+		}
+		cfg = c
 	}
 	chrt, err := helmLocateChart(chartRef, r.Version)
 	if err != nil {
@@ -2408,6 +2475,49 @@ func (e *helmHTTPError) Error() string { return e.message }
 //   - chartUploadId 属于其它用户 ⇒ 403（归属校验，不能用他人 uploadId）
 //
 // 返回 (chart 引用, 被使用的 uploadId, 错误)。
+// helmChartRefFromRelease 从存量 release 推导 chart 引用。
+//
+// 原版升级请求体里**没有 chart 字段**（实测抓包：name / version / values /
+// createNamespace / wait / timeout / dryRun）⇒ 原版后端按 release 自己的 chart
+// 元数据推导出 helm 的 chart 引用。这里对齐同一行为。
+func helmChartRefFromRelease(rel *release.Release) (string, error) {
+	if rel == nil || rel.Chart == nil || rel.Chart.Metadata == nil ||
+		strings.TrimSpace(rel.Chart.Metadata.Name) == "" {
+		return "", &helmHTTPError{status: http.StatusNotFound,
+			message: "release 缺少 chart 元数据，无法推导 Chart 引用"}
+	}
+	return rel.Chart.Metadata.Name, nil
+}
+
+// helmDeriveChartRef 取 release 的最近一版，并从它的 chart 元数据推导 chart 引用。
+func helmDeriveChartRef(cfg *action.Configuration, releaseName string) (string, error) {
+	if cfg == nil || cfg.Releases == nil {
+		return "", &helmHTTPError{status: http.StatusInternalServerError,
+			message: "helm 配置不可用，无法推导 Chart 引用"}
+	}
+	rel, err := cfg.Releases.Last(releaseName)
+	if err != nil {
+		return "", &helmHTTPError{status: http.StatusNotFound,
+			message: "release " + releaseName + " 不存在: " + err.Error()}
+	}
+	return helmChartRefFromRelease(rel)
+}
+
+// helmUpgradeChartRef 解析升级要用的 chart 引用。
+//
+// 显式给了 chart / 上传包 ⇒ 照旧解析；两者都为空 ⇒ 从存量 release 推导（原版形状）。
+func (s *Services) helmUpgradeChartRef(clusterID, namespace string, r *helm.HelmControllerUpgradeReq, jwt, userID string) (string, error) {
+	if strings.TrimSpace(r.Chart) != "" || strings.TrimSpace(r.ChartUploadId) != "" {
+		ref, _, err := helmResolveChartReference(r.Chart, r.ChartUploadId, userID)
+		return ref, err
+	}
+	cfg, err := s.helmActionConfig(clusterID, jwt, namespace)
+	if err != nil {
+		return "", err
+	}
+	return helmDeriveChartRef(cfg, r.Name)
+}
+
 func helmResolveChartReference(chartRef, uploadID, userID string) (string, string, error) {
 	hasUpload := uploadID != ""
 	hasChart := chartRef != ""

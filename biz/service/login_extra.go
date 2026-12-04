@@ -216,9 +216,15 @@ func loginExtraUTF16Len(s string) int {
 
 // loginExtraCheckUserBody 校验 KuboardUser 请求体（返回结局 + Bean 违规字段）。
 //
-// 对齐原版 `@Valid @RequestBody KuboardUser`，并保证**顺序**与原版一致：
+// 对齐原版 `@Valid @RequestBody KuboardUser`（LoginController.java:129，**不带 groups**），
+// 并保证**顺序**与原版一致：
 // 先 Jackson 解析（日期/枚举非法 ⇒ "Failed to read request" ProblemDetail，形态不动），
-// 再 Bean 校验（⇒ 400 KuboardResponse 信封 + Spring 校验 message）。
+// 再 **Default 组** Bean 校验（⇒ 400 ProblemDetail "Invalid request content."）。
+//
+// ⚠️ 这里必须用 authCheckUserBodyDefault 而不是 authCheckUserBody：
+// KuboardUserSpec 的 4 条 @NotNull 全在 OnCreate 组，Default 组不生效 ⇒ 缺 spec /
+// `{"__probe__":true}` 这类体**不违规**，要进方法体再撞 uid 归属校验（403）。
+// 复用 OnCreate 口径会让它们全部退回 400（ISSUE-121 第 3 条的真缺陷）。
 func loginExtraCheckUserBody(body any) (authBodyCheck, []authValidField) {
 	if body == nil {
 		// 空体/非法 JSON/字面量 null ⇒ 原版 HttpMessageNotReadableException
@@ -240,8 +246,8 @@ func loginExtraCheckUserBody(body any) (authBodyCheck, []authValidField) {
 			return authBodyUnreadable, nil
 		}
 	}
-	// ---- Bean 校验层 ----
-	return authCheckUserBody(body)
+	// ---- Bean 校验层（Default 组）----
+	return authCheckUserBodyDefault(body)
 }
 
 // loginExtraDateField 取日期字段；不存在/为 null 返回 (nil,false,true)，格式不对返回 (nil,false,false)。
@@ -453,6 +459,7 @@ func sysconfDefaultPasswordPolicy() *sysconf.ConfigLoginPasswordPolicy {
 // updateUserProfile 实现 POST /api/login.kuboard.cn/v4/login-update-profile。
 //
 // 对齐原版 LoginController.updateUserProfile + LoginServiceUserInfo.updateUserProfile：
+//  0. 参数绑定：Jackson 解析 → Default 组 Bean 校验（顺序见 loginExtraCheckUserBody）
 //  1. 只能改自己的资料（metadata.uid 必须等于当前登录用户）⇒ 否则 403
 //  2. metadata.resourceVersion 缺失 ⇒ 原版 NPE ⇒ 500
 //  3. 只更新 spec.fullName / spec.email / spec.terminalTheme（可为 null ⇒ 不更新）

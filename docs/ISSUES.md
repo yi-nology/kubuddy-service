@@ -7313,24 +7313,69 @@ cd kubuddy && bash deploy/k3s43/deploy.sh apply
 - 本轮未提交、未推送（按约定等指示）。
 
 
-### 八、视觉度量差异（测得的具体数字，根因在**全站基座**不在本块）
+### 八、视觉度量差异：根因是 **EP 按需样式缺 `form-item/style/css`**（2026-12-04 取证并修复）
 
-用 `tools/ct_geom.mjs` / `ct_geom2.mjs` 量两侧同一状态下的盒子与计算样式：
+> **更正**：此前记的「根因在 `theme.css` 的 `@layer base`（改字号/行高）」是**次因**，不是主因。
+> 主因是**样式模块没引入**，下面给出模块侧的铁证。
 
-| 指标 | 复刻 30893 | 原版 30895 | 后果 |
+**真根因**：`apps/web-ele/src/adapter/element-plus.ts` 登记了 `ElFormItem`，样式清单却只引了
+`element-plus/es/components/form/style/css`。EP 的样式按**组件目录**拆分：
+`form/style/css.mjs` 的全部内容就是 `import "element-plus/theme-chalk/el-form.css";`，
+`el-form-item.css` 在**另一个模块** `form-item/style/css.mjs` 里 ⇒ 整份 `el-form-item.css`
+从未加载。EP 自己的规则是 `.el-form-item{--font-size:14px;margin-bottom:18px;display:flex}`、
+`.el-form-item__label{...;height:32px;padding:0 12px 0 0;line-height:32px;display:inline-flex}` ⇒
+缺它 = 行距 0、label 无 padding/行高、字号退回继承的 18.4px。构建产物侧证：修前
+`dist/css/element-plus-*.css` 里没有 `margin-bottom:18px`，只有 `login-*.css` 有 ⇒ 是「按页面
+按需加载的样式集合不同」，不是被谁覆盖。
+
+**已落地的修法**
+1. adapter 样式清单补齐 15 个**子组件**样式（form-item / checkbox-group / descriptions-item /
+   option / radio-button / radio-group / step / tab-pane / table-column / button-group /
+   collapse / collapse-item / dropdown / dropdown-item / dropdown-menu），并登记
+   `ElCollapse(Item)` / `ElDropdown(Item/Menu)` / `ElButtonGroup`；
+2. `tools/kb_ep_registry_check.mjs` 加判据：**每个已登记组件必须有对应 `<dir>/style/css` 引入**、
+   扫 **PascalCase 标签**（`<ElCollapse>` 这类此前完全漏检）、根入口 import 的匹配从单行正则
+   改成能命中**多行 import**（`import type` 仍放行）；并接进 `apps/web-ele` 的 `build`
+   （门禁不过 = 构建红）。变异测试 4 组验判据有牙齿：删样式行 rc=1 / 未登记 PascalCase 标签
+   rc=1 / 多行根入口值 import rc=1 / 多行 `import type` rc=0；
+3. 全仓根入口 import 清零（CapabilityPanel、ResourceDisablePanel、ServiceProxyDialog、
+   PodFilesDialog、`views/config/health/index.vue`）。
+
+**修后实测**（`kuboard-web/tools/_alert_tree.mjs`、`_btn_box2.mjs`，同一路由同一状态两侧对量）
+
+| 指标 | 修前 | 修后 | 原版 |
 | --- | --- | --- | --- |
-| 面板高 | 361px | 397px | 差 36px |
-| `.el-form-item` `margin-bottom` | **0px** | 16px | 表单两行行距 40 vs 56（−32px） |
-| `.el-form-item__label` `padding-right` | **0** | 12px | 标签列宽 32 vs 40 |
-| `.el-form-item__label` `font-size` / `line-height` | **16px / 18.4px** | 14px / 32px | 同上 |
-| `.el-alert` 内容 `line-height` | **18.4px** | normal | 单条告警高 40 vs 42（−4px）；两行告警差更大（另有区块 63 vs 78） |
-| `.el-descriptions` 行高 | 40px | 40px | ✅ 一致 |
+| 该面板高 | 164px | **162px** | 162px |
+| 表单区高 | 108px | **104px** | 104px |
+| `.el-form-item` `margin-bottom` | 18px | **16px** | 16px |
+| `.el-form-item__label` padding/字号/行高 | 补样式后即 `0 12px 0 0` / 14px / 32px | 同 | 同 |
+| `.el-alert` 高 | 40px | **42px** | 42px |
+| 「开始自检」按钮宽 | 86px | **108px** | 108px |
 
-根因取证（不是猜）：
-- `internal/tailwind-config/src/theme.css:300-315` 的 `@layer base` 给 `html` 设了 `font-size: var(--font-size-base, 16px)` 与 `line-height: 1.15` ⇒ 复刻侧凡是没被 Element Plus 显式设定字号的元素都按 16px / 18.4px 继承（label、alert 内容都是这样）；
-- 同一基座还把 `.el-form-item` 的 18px 默认底边距与 label 的 12px 右内边距清掉了（枚举 21 张样式表 / 12102 条规则时没有命中 EP 的 `.el-form-item` 规则 ⇒ 该规则在复刻里不生效）。
+**次因若干，一并对齐**（依据：原版全局 chunk `assets/css/index-BE1sUuAM.css` 里 Kuboard 自己的
+EP 覆盖，EP 2.14 无等价声明；落点 `packages/styles/src/ele/index.css`）
+- `.el-alert{border:1px solid}` —— 原版全局有，EP 本体没有 ⇒ 告警 42px 而非 40px（2px 的真来源）；
+- `.el-form-item{margin-bottom:16px!important}`（small 14 / large 18）—— ★ 原版选择器是
+  `.el-form-item--default`，那是**老 EP 会输出尺寸类**；我们的 EP 2.14 **不输出**（DOM 里只有
+  `el-form-item asterisk-left el-form-item--label-right`）⇒ 照抄原选择器一行都命中不了，
+  必须落到 `.el-form-item`；
+- `.el-tab-pane{overflow:hidden}`（原版全局有）；
+- `html{line-height:normal}` —— 原版 html/body 计算值就是 `normal`，我们 `theme.css` 的
+  `@layer base` 写死 `1.15` ⇒ 未显式设行高的文本行盒偏矮（如 `.el-alert__content` 18.4px）；
+- `.el-button.is-text{border-width:1px}` —— EP 2.14 把 text 按钮改成 `border:0 solid transparent`，
+  原版所在版本只改 `border-color` ⇒ 每个 text 按钮窄 2px。
 
-这两条**全站生效**（不止健康页，全仓 31 个文件 332 处 `el-form-item`），本块的组件里没有写任何会改动它们的样式 —— 我的 scoped 样式只有 flex / gap / 字号继承，与原版那份 CSS 同形。**所以这不是本块引入的差异，改它等于改全站表单与告警的视觉，需单独决策与整轮回归**；本轮只如实记录，未擅自全局改。
+**仍未移植（同类，影响面更大，需单独一轮）**：原版还有一整套 `--kb-*` 设计令牌驱动的基线 ——
+`.el-main{padding:16px 20px}`、`.el-input--small/large .el-input__wrapper{min-height:28px/36px}`、
+`.el-select--small/large`、`.el-table--small .el-table__header th{height:36px;font-size:12px}`、
+`.el-empty{padding:32px 0}`、`.el-message-box{width:calc(100% - 32px)}`。审计脚本：
+`kuboard-web/tools/_base_css_diff2.mjs` + `_base_css_diff3.mjs`（原版全局 vs EP 2.14 逐选择器
+对账，79 条语义差异，其余为数字格式/EP 版本漂移噪声）。
+
+**回归验证**：健康页分段对拍 `ONLY-ORIG` 只剩环境数据（对端 WebSocket 401 告警、版本号、
+Pod 名、计数）与「Kuboard→KuBuddy」改名；`/config/health`、`/cluster/clusters`、`/k8s/resource`
+三条路由控制台零 error、零未解析的 `<EL-*>` 自定义元素。
+。
 
 同一轮里另有两处与本块无关的既存差异可作旁证：反向代理区块那条两行告警，复刻 63px、原版 78px —— 该区块在本轮之前就已存在。
 

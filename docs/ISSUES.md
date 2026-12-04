@@ -6605,3 +6605,44 @@ EP 注册门 rc=1，失败的是 5 个与本次无关的既有文件（`Capabili
 **原版参数名的更正**：线上 bundle 里原版写的是 `clusterId / namespaces / sources / groupBy / selectedNodeId`，**没有** `relCats`；原版的关系类别筛选是 GraphCanvas 的 `relationCategories` prop，不进 URL ⇒ `relCats` 是本复刻端扩展，已在代码注释里注明。
 
 
+## 2026-12-04 第三十七轮：资源全景图「分组可折叠」（对齐上游 collapsed 语义）
+
+### 一、上游语义（取证，非推测）
+
+`assets/js/GraphCanvas-*.js` 里 group 节点带 `collapsed` 标记（该分包内 `collapsed` 命中 10 处），可见性遍历遇到折叠组**不再下钻子节点** ⇒ 组框（标题 + 成员数）留着，成员既不画、也不参与布局。这是一条纯视图态语义，不改分组口径。
+
+### 二、实现（前端 `kuboard-web-vben`，本组 3 文件）
+
+| 落点 | 做法 | 理由 |
+| --- | --- | --- |
+| `layout-elk.ts` | 折叠组给 ELK **空容器**（`children: []`）+ `elk.nodeSize.constraints=MINIMUM_SIZE` + `elk.nodeSize.minimum=(240, 70)` | 本机实验（/tmp 下用 `elk.bundled`）实测：空容器默认 0×0，加约束后得 240×70 |
+| `layout-elk.ts` | `hiddenLeaves` 集合守边界：折叠组的叶子不许落成顶层散节点、端点落在其中的边整体丢弃 | 否则 ELK 收到悬空边（调用方漏过滤时也自洽） |
+| `index.vue` | 折叠成员先剔除再进 `selectRenderSubset` | 折叠掉的对象不占 `MAX_RENDER_NODES` 预算，也不影响大图保护口径 |
+| `index.vue` | `layoutSignature` 纳入折叠态 | 折叠只改容器尺寸与成员集合，不进签名就不会重排 |
+| `index.vue` | 选中对象被折叠掉时清空选中 | 抽屉不指向画布上已不存在的对象；URL 的 `selectedNodeId` 随之清空 |
+| `index.vue` | 热区只给**标题条**（24px），caret `▾/▸`，折叠态边框更淡 | 整框可点会在拖拽画布时误折叠 |
+| `index.vue` | 切分组方式清空折叠态 | 旧组 id 在新口径下不存在，否则切回来会莫名折叠 |
+
+### 三、判据
+
+新增 `__tests__/layout-elk.test.ts`（3 用例，用 `vi.mock('elkjs/lib/elk-api.js')` 注入假 ELK，只验我们这一侧的契约）：
+
+1. 折叠组交给 ELK 的是空容器 + 最小尺寸约束，成员不进根图；
+2. 摊平后折叠组带回 `collapsed: true / count: 2 / w: 240 / h: 70`，成员不出现在 `nodes` 里；
+3. 未折叠时两个组成员都在，跨组边挂根、组内边挂容器（不重复）。
+
+结果：`vitest run src/views/k8s/resourceMap` **4 文件 / 24 用例全绿**（原 3 文件 / 21 用例 + 3 条新判据）；`eslint` rc=0；`oxfmt --check` 全绿；`vue-tsc --noEmit` rc=0。
+
+「ELK 是否真按最小尺寸撑开容器」**不在单测范围**（假 ELK 只回放约束），已由本机 `elk.bundled` 独立实验取证。
+
+### 四、与上游的剩余差距（记录用）
+
+- `connectedSubgraph`（`resourceMap.connectedSubgraph`，把无连线节点聚成组）——未做，与折叠共用分组树逻辑；
+- `miniMap`——我们已有 150×100 的 `rm-minimap`；
+- `centerOnResults`——`index.vue` 已有。
+
+### 五、未验证的部分（如实）
+
+折叠功能**尚未上线实测**：43 环境的内置 Browser 会话过期，打开资源全景图被跳 `/login`，按规矩不代填认证输入。代码侧判据（单测 / lint / 类型检查）已全部通过，构建与部署在同轮完成，交互实测待登录后补。
+
+

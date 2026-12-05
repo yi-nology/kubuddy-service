@@ -495,7 +495,7 @@ GET /cluster-cache/direct?clusterId=a2os0vi1dzwg&apiVersion=v1&resource=namespac
 | C 空列表分页 | **已修** | 总数 0 时也渲染分页器（原版显示 `Total 0`） |
 | D 缓存状态面板 | **已修**（原判断作废，见 §5.16） | 上一轮当成「表格 body 末尾的汇总行」是误读：那 4 个 `td` 属于 `.kb-cache`（父级 `el-popper`，默认 `height:0`），是工具栏 `Cached` 按钮的 **popover 缓存状态面板**；直连族按钮是 `Direct Query` 且没有面板 |
 | E `podschedulingreadiness` 的 `namespaced` | **已修**（原判断作废，见 §5.16） | 差异不在后端、也不在菜单：原版 login-menu 该节点同样 `scopeType: namespace`，却发 `namespaced=false` ⇒ 原版按**集群 kind 真相**取值、缺失落 `false`；已改前端判据优先级 |
-| F `resource-map` URL 回填 | 未修 | 原版把默认参数写进 URL；本仓不写，仅影响分享链接可复现性 |
+| F `resource-map` URL 回填 | **已修**（原判断方向反了，见 §5.17） | 实测是**本仓多写了 `groupBy=namespace`**（原版默认态不写），其余四个键与原版逐字一致；已改为「非默认分组才写」 |
 
 ### 5.16 差异 D / E 的根因复采与修复（2026-12-05 晚，两处旧结论作废）
 
@@ -587,6 +587,68 @@ auth={apiGroup: resource.k8s.io, resource: podschedulingreadiness, scopeType: na
 
 残留（未继续追）：表格区高 99 vs 原版 103（表头 36 vs 40，4px），面板容器自身 padding 差约 20px；
 其余列宽（294/190/130/120）已按原版设置。
+
+### 5.17 深度测试第二轮（2026-12-05 夜）：交互面 / 详情页 / 资源图 URL
+
+**一、交互面（列表页翻页 / 排序 / 搜索）——两端一致**
+
+同一探针在 pods 页跑：装 XHR/fetch 钩子 → 点下一页 → 点「Name/名称」表头 → 展开筛选、填 `bianque`、点查询。
+
+| 动作 | 原版请求 | 复刻请求 | 判定 |
+| --- | --- | --- | --- |
+| 翻页 | `pageNum=2&pageSize=20&…&orderBy=name&abnormalWorkloadFirst=true` | `pageNum=2&pageSize=10&…`（pageSize 差异见 §5.14 B，有意保留） | 一致 |
+| 点表头排序 | **不发请求**（`hasCaret=false`，表头没有排序箭头） | 同样不发 | 一致（本仓 vxe 列没开 `sortable`，与原版行为相同） |
+| 名称搜索 | `pageNum=1&pageSize=20&…&name=bianque&…`，Total 2 | `pageNum=1&pageSize=10&…&name=bianque&…`，共 2 条 | 一致（含「搜索回第 1 页」） |
+
+> 探针自身踩的两个坑，已排除（记下来免得下次误判）：① 范围树的过滤框 placeholder 是「输入关键字进行过滤」，往它里面输入**不会**触发列表请求；② 页面的名称搜索框在折叠的筛选面板里（`filterOpen`，默认收起，与原版 `.table-search{display:none}` 同），placeholder 已是「名称（模糊匹配）」（原版 i18n `searchNameFuzzy`）。
+
+**二、对象详情页——新维度，之前完全没测过，差异最大**
+
+原版 `/k8s/<cid>/api/v1/namespaces/bianque/pods/<name>`：
+
+```
+面包屑：Pods / Pods Details
+头部：Cluster Name home-k8s / Namespace bianque
+三态：Detail | YAML | Related   ← 点 YAML 后 URL 变 ?kb-tab-name=yaml（页面内切视图，不是弹窗）
+归属：View owning deployments bianque-bianque
+右侧：Official Docs / API Reference / Delete / More details
+页签：K8S Events(4) / Todos (1)
+Delete 弹窗字段：Api Version / Resource / Cluster Id / Cluster Name / Namespace /
+                Object Name / Please input name / GracePeriod / Propagation Policy
+```
+
+复刻 `views/k8s/resource/detail.vue`（283 行）：`el-descriptions` 平铺基础字段（名称/命名空间/类型/API 版本/创建时间/标签/注解）+ Pod/Node 的 metrics 曲线 + 运维弹窗（变更历史 / 注入调试容器 / 容器文件 / 端口代理）。
+
+| 原版有 | 复刻 | 影响 |
+| --- | --- | --- |
+| Detail / YAML / Related 三态 | 无（只有字段表） | 详情页看不到 YAML、看不到关联对象 |
+| Official Docs / API Reference | 无 | — |
+| Delete（含 GracePeriod / Propagation Policy） | 无（要回列表删） | 详情页没有删除入口 |
+| View owning deployments 归属链接 | 无 | — |
+| 结构化区块（容器 / 条件 / 卷 / 事件）与页签 | 无（只有基础字段） | 信息量差距最大的一条 |
+
+**未修**，理由：这不是「补两个按钮」的量级 —— 三态视图、Related 关系视图、结构化区块与事件/待办页签需要按原版逐个取证再重写整页，属独立一轮的工作量。本轮已把差异点与取证结论固定在此，避免下一轮重新摸。
+
+**三、资源图 URL（差异 F 的实测更正与修复）**
+
+默认态 URL 实测（同一集群、同一时刻）：
+
+```
+原版：/k8s/resource-map?clusterId=…&namespaces=…&sources=pods,…,secrets&relCats=owner,selector,reference,rbac,gateway,storage,config
+本仓（修复前）：…同上… + &groupBy=namespace
+```
+
+⇒ 方向与上一轮记的相反：我们不是「不写默认参数」，而是**多写了一个 `groupBy`**。
+
+修复（`views/k8s/resourceMap/index.vue` 的 `linkQuery`）：默认分组「按命名空间」不再写进 URL，非默认分组（按实例 / 按节点）仍然写，否则深链还原不出用户选过的分组。
+
+线上验证：修复后默认态 URL 与原版**逐字同形**（键序同为 clusterId → namespaces → sources → relCats）：
+
+```
+/k8s/resource-map?clusterId=a1epkbpw0buo&namespaces=alert-platform,…,zeus&sources=pods,…,secrets&relCats=owner,selector,reference,rbac,gateway,storage,config
+```
+
+未取证：原版在用户切到「按实例 / 按节点」后是否写同名 `groupBy` 参数（需在原版上点一次分组下拉，受隧道影响本轮没跑）。
 
 ## 6. 复现
 

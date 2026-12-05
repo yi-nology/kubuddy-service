@@ -440,6 +440,63 @@ GET /cluster-cache/direct?clusterId=a2os0vi1dzwg&apiVersion=v1&resource=namespac
 `clusterId` 传成 `{clusterId}/*`（多带 `/*`）而返回 0 行，只有点选树节点才是干净 `clusterId`，
 无法用 URL 做对等批量。
 
+#### 5.15 分支合并、发版部署与 Java 路由面对账（2026-12-05）
+
+**分支合并（结论先行）**
+
+| 仓 | 分支 | 结论 | 证据 |
+| --- | --- | --- | --- |
+| kuboard-web-vben | 6 个 dependabot 分支 | 此前已并入 main | `git branch -r --merged main` |
+| kuboard-web-vben | `non-breaking-changes-a487d32afb`（89 个依赖） | **不并**：合并即断构建 | 干净 worktree 里 `git merge-tree` 无冲突，但 `pnpm install --frozen-lockfile` 的 postinstall 阶段 `internal/vite-config` 打包失败（162 个 `MISSING_EXPORT`：vite 8.4.0 的类型导入 `ProcessOptions/Processor/KnownQueryTypeMap` 无法被 rolldown-plugin-dts 解析；对照 main 的 vite 8.0.13 + tsdown 0.22.0 可正常构建） |
+| kuboard-go | `feat/rename-kubuddy` | **不并**：会把改名倒退 | 该分支把 `biz/handler/k8s/kubuddy_proxy_controller.go` 改回 `kuboard_proxy_controller.go`，与 main 的改名方向相反；`git merge-tree` 报 57 个冲突，其中 3 处是 rename/rename 反向。分支的「IDL 按域拆分」在 main 已由 af64dd5 落地（CHANGELOG v0.1.2） |
+| kubuddy | — | 无未并入分支 | `git branch -r --no-merged main` 为空 |
+
+**发版**
+
+- `kuboard-go`：`v0.2.0`（a8097da）、`v0.2.1`（12610df）两个 tag 已推；`scripts/gen-changelog.sh` 生成 CHANGELOG；
+  `scripts/check-version-consistency.sh` 判绿（DefaultVersion = CHANGELOG = 最新 tag）。
+- 前端包版本同步到 0.2.1（根 + `apps/web-ele`），产物里 `_app.config.js?v=0.2.1-7ab6efb6`。
+- 后端二进制口径：`CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -tags timetzdata -ldflags '-s -w -X …version=v0.2.1 …'` ⇒ 75,038,880 B。
+
+**部署（含一次事故）**
+
+- 首次部署漏了 `-tags timetzdata` ⇒ 新 Pod `CrashLoopBackOff`，日志 `unknown time zone Asia/Shanghai`（alpine:3.20 无 zoneinfo，而 `TZ` 与 mysql `loc` 都要它）。台账记过两次，本轮仍复发一次 —— **换 PVC 前必须先确认该 tag**。
+- 补 tag 重建后连续两次部署成功。终态：`deployment/kuboard-go` revision 53，Pod `kuboard-go-d7f8d7fdc-wwsfb` 1/1 Running 0 重启；
+  线上 `/app/public/index.html` = `92a785c51ebfd080d21b757a1dc1db7dd782a3491080b7b665ddeeec0109c823`（与本地 dist 逐字节相同）。
+
+**Java ↔ Go 路由面深度对账**
+
+解析 `kuboard-v4.3.7.1-source/server/src` 下 43 个 `*Controller*.java`（类级 `@RequestMapping` + 方法级 `@Get/Post/Put/Delete/PatchMapping`，含 `LoginControllerMfa` 这类 `*Controller*` 命名），
+与 `kuboard-go/router/routes.golden.txt` 逐条比对（`{var}`→`:var`、`/**`→`*path`、`{*path}`→`*path` 归一后）：
+
+- **Java 176 条 / Go 185 条**；
+- **Java 侧路由在 Go 侧 0 缺失**（`javaOnly = []`）—— 上游对外路由面已全覆盖；
+- Go 侧多出 9 条：
+  - 1 条 API：`GET /api/mcp.kuboard.cn/v4/change-plans`（Java 只有按 planId 的 DELETE）；
+  - 8 条非契约：SPA 兜底 `GET /*path`、`/k8s/*path`、`/auth/*path`、`/helm/*path`、`GET /audit/event`（Java 由静态资源承载），以及 `/k8s-ws/reachability`、`/k8s-ws/request-size`、`/mcp-subscriptions/:subscriptionId`。
+
+
+**部署后回归（152 页重采，同口径）**
+
+| 指标 | 结果 |
+| --- | --- |
+| 页面分类 | 152 = 31 缓存族 + 91 直连族 + 30 非列表页（与修复前一致，无回归） |
+| 直连族 | 91 页**全部** 0 行、双端都不发列表请求 |
+| 缓存族总数一致 | 29/31（`pods` 178 vs 177、`events` 181 vs 116 均为两次采样间对象漂移，非缺陷） |
+| 差异 A（请求参数） | **已在线验证**：30 页全部发 `abnormalWorkloadFirst=true`，`aliveType` 残留 0 页 |
+| 差异 C（空列表分页） | **已在线验证**：4 个 `resource.k8s.io/*` 空页均渲染分页并显示 `共 0 条` |
+
+**§5.14 差异的处置（合理性修复）**
+
+| 差异 | 处置 | 说明 |
+| --- | --- | --- |
+| A 缓存族请求参数 | **已修** | 默认态改发 `abnormalWorkloadFirst=true`，不再发 `aliveType=alive`；`aliveType=dead` 仅在「已删除」筛选时发（与原版同） |
+| B 每页 10 vs 20 | 有意保留 | 单页载荷实测：Secrets 一页 10 条约 1.7 MB，20 条会翻倍到这条链路（VPN 隧道）曾中断的量级（§5.11 记录 5.98 MB 超时） |
+| C 空列表分页 | **已修** | 总数 0 时也渲染分页器（原版显示 `Total 0`） |
+| D 表格汇总行 | 未修 | 原版 body 末尾有一行「集群 / 对象数 / 同步时间 / 健康度」汇总；新增该行属 UI 结构改动，需先定样式与列宽 |
+| E `podschedulingreadiness` 的 `namespaced` | 未修 | 本仓发 `true`、原版发 `false`；该值来自后端 discovery 的 `resource-name-to-kind`，属后端口径，非前端可改 |
+| F `resource-map` URL 回填 | 未修 | 原版把默认参数写进 URL；本仓不写，仅影响分享链接可复现性 |
+
 ## 6. 复现
 
 ```bash

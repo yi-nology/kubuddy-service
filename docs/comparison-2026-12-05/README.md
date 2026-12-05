@@ -993,6 +993,70 @@ function column(list) {                            // 一列（或网格栏）�
   线上可比对象的圆心与 ServiceAccount 坐标**逐点相同**，其余同列项只差列内顺序。
 - 剩余差异集中在**关系规则与取数口径**（19 vs 7 个节点），不是布局能解决的，属另一条线。
 
+### 5.22 关系图取数与深度语义复刻：同一 Pod 从 19 收敛到 7（2026-12-06 凌晨）
+
+§5.21 记的「节点集合 19 vs 7」本轮查清并修掉。差异不在布局、也不在规则表（规则表早已是原版的
+逐条移植），而在**取数口径**：我们按命名空间把 16 类对象整列拉下来，原版是「以锚点为根按引用窄化」。
+
+#### 一、原版三件套（bundle 取证）
+
+| 机制 | 原版实现 | 说明 |
+| --- | --- | --- |
+| 初始 source 集 | `gt(kind)` 的 switch | **每种锚点 kind 只取固定的一批 source**，不是全命名空间。Pod 的是：`pods, replicasets, deployments, statefulsets, daemonsets, services, endpointslices, ingresses, networkpolicies, serviceaccounts, configmaps, secrets, persistentvolumeclaims` |
+| 窄化 | `xe(resource, 对象)` → `w.narrow` | ConfigMap/Secret/PVC/SA 这类按名字引用，只取被引用的对象（`kt()` 从 volumes / projected / env / envFrom / imagePullSecrets 抽名字） |
+| 深度 | `Jt(nodes, edges, anchors, depth)` | 无向 BFS `depth` 轮，**只保留层差为 1 的边**（`Math.abs(...) === 1`），同层边丢弃 |
+| 按需展开 | `Se()/expandForDepth` | 深度调大时再补取，不是一次拉全 |
+
+我们此前跳过了前两条，于是 `Service → 所有 Pod`、`Deployment → 所有 RS` 这类边把无关对象也
+拽进图里 —— 同一 Pod 深度 2 得到 19 个节点。
+
+#### 二、实现（`views/k8s/resource/relationFetch.ts`）
+
+- `RESOURCE_API_VERSION`：资源名 → apiVersion（规则表的 fromSource/toSource 用的就是资源名）；
+- `SOURCE_ORDER_BY_KIND`：**逐字复制 `gt()` 的每个分支**。它同时决定「取哪些 source」和
+  「列内行序」（节点按 source 顺序拼接，所以 Pod 锚点固定是 RS → Service → SA → PVC 的次序）；
+- `collectRelationPool(anchor, depth, fetchDirect)`：
+  1. 锚点按名字取；
+  2. 逐跳展开 **ownerReferences（按名字）** + **ConfigMap/Secret/PVC/SA 的名字引用**；
+  3. 工作负载按 `ownerUid` 下钻子对象（Deployment→ReplicaSet→Pod、STS/DS/Job→Pod、CronJob→Job）；
+  4. Service / NetworkPolicy 按 selector 列举 Pod 并过滤（**命中的才进池**）；
+  5. 反向候补只列举 `services` / `endpointslices`（原版实测没有 Endpoints、没有 RoleBinding）；
+- `relationGraph.ts` 新增 `subgraphAroundAnchors`：多锚点 BFS + 丢同层边，对应原版 `Jt`；
+- 组件改用「候选池 → 建边 → 深度裁剪 → 按 source 顺序布局」。
+
+单测：`relationFetch.test.ts` 8 条（窄化取数、只允许反向/selector 两类列举、ownerUid 下钻、
+失败如实回报、引用抽取、source 排序）；`relationGraph.test.ts` 加 5 条深度语义断言。
+
+#### 三、线上验收（同一 Pod，深度 2，2026-12-06 03:1x）
+
+| 对象 | 原版 (x, y) | 复刻 (x, y) | 判定 |
+| --- | --- | --- | --- |
+| Pod（圆心） | (0, 156) | (0, 156) | **一致** |
+| ReplicaSet `kuboard-go-6f84d8fd46` | (300, 0) | (300, 0) | **一致** |
+| Service `kuboard` | (300, 104) | (300, 104) | **一致** |
+| ServiceAccount `default` | (300, 208) | (300, 208) | **一致** |
+| PersistentVolumeClaim `kuboard-app` | (300, 312) | (300, 312) | **一致** |
+| Deployment `kuboard-go` | (600, 104) | (600, 104) | **一致** |
+| EndpointSlice `kuboard-v4m7p` | (600, 208) | (600, 208) | **一致** |
+
+节点集合 7 = 7，坐标**逐点相同**（此前是 19 个节点）。诊断行：`候选 14 个对象 · 12 条关系 ·
+圆心已命中 · 当前显示 7 个（布局：跳数网格）`。
+
+边：原版 9 条 / 复刻 8 条。差异只有一条 —— 规则表里 `pods→persistentvolumeclaims` 写了两条
+完全相同的谓词，原版不去重（同一 id 画两次），本仓按 id 去重。
+
+补齐的 kind：**EndpointSlice**（`discovery.k8s.io/v1`）现已取到并成图；`endpoints` 刻意不取
+（原版 `gt()` 里没有，实测图上也没有）。指标：`vue-tsc` rc=0、`vitest` 18 files / **189 passed**、
+`oxfmt --check` 干净；线上 index.html sha256 `8b707a30…c3f93f`。
+
+#### 四、仍然存在的差异
+
+| 差异 | 说明 |
+| --- | --- |
+| Service / Deployment 锚点的默认深度 | 原版面板对这两类提示「该类型对象默认展开到第 4 层」，实测 Service 锚点 15 个节点；本仓默认深度仍是 2（该锚点 6 个节点）。默认深度是产品口径，未在这轮改动 |
+| 边去重 | 见上：原版会把重复规则产生的同 id 边画两次 |
+| 视觉 | 仍未人眼验证（本会话读不了图），全部按 DOM / 坐标核验 |
+
 ## 6. 复现
 
 ```bash

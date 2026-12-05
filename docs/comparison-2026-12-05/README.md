@@ -795,7 +795,8 @@ clusterId / namespaces / sources / group(仅 !== 'namespace') / node / status / 
 最初多包了一层 `{data: item}` ⇒ `data` 指向包装对象 ⇒ `metadata` / `kind` 全空 ⇒ 节点数组全是 null、图上空无一物。
 改法：**直接传包装对象**，别再包。
 
-**② ELK 在本构建里返回空坐标。** `layoutWithElk` 不抛错，但 `nodes` 为空（elkjs 的 worker 在本打包产物里不可用）。
+**② ELK 返回空坐标。**（⚠️ 本条根因判错了，见 §5.20 的更正与实测。）
+`layoutWithElk` 不抛错，但 `nodes` 为空（当时归因于 elkjs 的 worker 在本打包产物里不可用）。
 只加 `catch` 兜底救不了「不抛错但画不出来」这条路径 ⇒ 判据改为「`elk.nodes.length === 0` 也算失败」，
 退回 `layoutGraph` 手写分层，并在 UI 上如实写 `（布局：fallback）`。
 
@@ -803,7 +804,7 @@ clusterId / namespaces / sources / group(仅 !== 'namespace') / node / status / 
 
 | 项 | 实测 |
 | --- | --- |
-| 关系图诊断行 | `取到 30 个对象 · 46 条关系 · 圆心已命中 · 当前显示 19 个（布局：fallback）` |
+| 关系图诊断行 | `取到 30 个对象 · 46 条关系 · 圆心已命中 · 当前显示 19 个（布局：fallback）`；**修复后为 `（布局：elk）`，见 §5.20** |
 | SVG / 节点 | `svg:1`、`nodes:19`、无 alert |
 | 深度切到 1 | 5 节点 / 6 边 |
 | 点非圆心节点（Service `kuboard`） | 跳到 `/k8s/a1epkbpw0buo/api/v1/namespaces/kuboard/services/kuboard`，详情页 `head__name = kuboard` |
@@ -827,11 +828,86 @@ clusterId / namespaces / sources / group(仅 !== 'namespace') / node / status / 
 
 | 残留 | 理由 |
 | --- | --- |
-| ELK 布局不可用，关系图走手写分层 | 本打包产物里 elkjs worker 拿不到坐标；资源全景图同一问题（既有，本轮未深挖）。UI 已如实标注 `fallback`，不谎报 |
+| ~~ELK 布局不可用，关系图走手写分层~~ | **已在 §5.20 修复**：ELK 从来可用，丢节点的是 `flatten()`（顶层散节点被静默丢弃）。现在是 `（布局：elk）` |
 | 集群级对象（无命名空间）不出关系图 | 关系图按命名空间取数；对象无 namespace 时显式提示「集群级对象暂不支持关系图」，不画空图 |
 | 跨命名空间只保留 ownerReferences 链 | 取数是单命名空间；其余类别（selector / reference / config …）本身也是命名空间内关系，与原版面板的取数范围需另取证 |
 | 边类别是否与原版 relations 接口完全同构**未取证** | 本仓 8 类规则取自资源全景图既有实现，语义对齐但未逐类比对原版接口输出 |
 | 视觉对齐**未人眼验证** | 本会话读不了图，只做了 DOM / 计算样式 / 节点与边计数核验 |
+
+### 5.20 更正：ELK 布局一直可用，丢节点的是 `flatten()`（2026-12-06 凌晨）
+
+§5.19 把「关系图空画布」归因于「elkjs worker 在本打包产物里不可用」——**判错了**。
+本轮重查，根因在摊平层，与 worker 无关。
+
+#### 一、复现（真实 ELK，不用假实现）
+
+新增 `resourceMap/__tests__/layout-elk-loose.test.ts`，用**空分组树**调用 `layoutWithElk`
+（正是关系图的调用方式），走真实 ELK（node 下 `elk-api` 构造 worker 失败 → 自动退到
+`elk.bundled` 主线程版）。修复前两条断言的结果本身就是证据：
+
+| 断言 | 修复前 | 含义 |
+| --- | --- | --- |
+| `result.nodes` 含 3 个节点 | **`[]`（失败）** | 一个节点都没摊平出来 |
+| `result.edges[*].d` 非空 | **通过** | 边拿到了真实路径坐标 ⇒ ELK **确实算过**并返回了 section |
+
+「有边无点」这个组合直接排除了「ELK 不可用」：ELK 若没跑，边不可能有 `sections`。
+
+#### 二、根因
+
+`layout-elk.ts` 的 `flatten()` 只从**组容器**的 `children` 收成员：
+
+```ts
+for (const child of graph.children ?? []) {
+  const info = meta.groupMeta.get(child.id);
+  if (info) { groups.push(…) }
+  for (const leaf of child.children ?? []) { positioned.push(…) }   // ← 只有容器的成员
+}
+```
+
+不分组时 `buildElkGraph` 把全部节点放进根图 `children` 当**顶层散节点**（无 `children`、
+也不在 `groupMeta`），这一层循环对它们什么都不做 ⇒ `nodes: []`。
+边挂在根上，由循环之后的 `pushEdges(graph, 0, 0)` 处理 ⇒ 照样产出 ⇒ 「有边无点」。
+而 `RelationGraph.vue` 调的正是 `layoutWithElk(nodes, edges, [])`（没有分组树）⇒ **必中**。
+
+影响面不止关系图：资源全景图只要出现「不属于任何组的对象」（例如按命名空间分组时的
+集群级对象），那些对象同样会被丢掉，只因它通常传了分组树才没暴露。
+
+既有单测没抓到，是因为它们全部用 `groupByNamespace()` 的树，**每个节点都在某个组里**——
+散节点这条路径从未被测过。
+
+#### 三、修复
+
+`flatten()` 补上散节点分支：`groupMeta` 命中按容器处理（原逻辑不动），否则按 `nodeById`
+取节点、以 `child.x/y` 直接定位。
+
+`RelationGraph.vue` 的守卫从「输出为空」升级为**数量不变量**：交给 ELK 的每个节点都必须
+带着坐标回来，少一个即判不完整、退回手写分层并如实标注 `fallback`。同类摊平漏失不会再以
+「画布空白」的形式静默通过。
+
+#### 四、线上复测（Pod `kuboard-go-857ffbb5c9-twgqm`，index.html sha256 `6a3d9ed2…63da0e`）
+
+同一 Pod 的关系图（`kb-tab-name=relation`）：
+
+| 项 | 修复前 | 修复后 |
+| --- | --- | --- |
+| 诊断行 | `…当前显示 19 个（布局：fallback）` | `…当前显示 19 个（布局：elk）` |
+| 节点 / 边（深度 2） | 19 / （未统计） | `nodes:19`、`paths:31`、`overlaps:0` |
+| 坐标分布（深度 2） | — | `viewBox 0 0 890 1252`、3 个不同 x（3 层）、19 个不同 y、`uniqXY=19` |
+| 深度 1 | 5 节点 / 6 边 | 5 节点 / 6 边（`uniqX=4`、`uniqY=4`） |
+| 点 Service 节点 | 跳转正常 | 仍跳 `/k8s/…/services/kuboard`，`head__name = kuboard` |
+
+回归资源全景图（走分组路径，确认没带坏它）：
+`/k8s/resource-map?clusterId=…&namespaces=kuboard&sources=…` ⇒ `nodes:27`、`groups:1`、
+`uniqXY:27`、无空态。
+
+门禁：`vue-tsc --noEmit` rc=0；`vitest run` **16 files / 167 passed**（新增 2 条散节点断言）；
+`oxfmt --check` 干净。
+
+#### 五、教训
+
+「ELK 不可用」当时是从**现象**（空画布）直接跳到**原因**（worker），中间缺了「ELK 到底有没有
+返回坐标」这一层观测——而边上的 `sections` 本来就在手边。现在把它固定成判据：散节点有单测、
+数量不变量在运行时有守卫、诊断行照实显示 `elk` / `fallback`。
 
 ## 6. 复现
 

@@ -343,6 +343,32 @@ GET /cluster-cache/direct?clusterId=a2os0vi1dzwg&apiVersion=v1&resource=namespac
 
 **待决策**：是否按原版把 `kbCachedList` 族改为「空范围查全部」，并把集群级页改走 `direct`。
 
+#### 5.13 取数族对齐（2026-12-05 落地，已部署实测）
+
+**依据**：用 `kb-orig` 逐页实测 152 个路由，判据 = 页面加载后是否发出列表请求（排除 `resource=events` 轮询）：
+
+- **缓存族 `kbCachedList`（31 页）**：空范围照常取数（`/cluster-cache?pageNum=…`）——pods 21 行、nodes 8 行、configmaps 21 行…
+- **直连族 `k8sList`（92 页，含全部 `/k8s/cr/*`）**：空范围**不发请求**（`0 items loaded`），选中集群后走
+  `/cluster-cache/direct?clusterId=…&limit=100`（游标累加）。
+
+清单落在 `apps/web-ele/src/views/k8s/resource/listFamily.ts`（31 页白名单 + 「其余按直连族」）。
+
+**改动**：`listFamily.ts`（新增）、`index.vue`（分族取数：直连走 `listK8sObjectDirectly`，页脚换「已加载 N 条 / 加载更多」）、`styles/list.css`。
+
+**实测（prod-home，部署后）**
+
+| 页面 | 族 | 空范围 | 选中范围后 |
+| --- | --- | --- | --- |
+| `/k8s/api/pods` | 缓存 | `共 177 条`，请求 `?aliveType=alive&…&pageNum=1&pageSize=10&resource=pods`（**不带** `clusterIdNamespaces`） | 同左 + 范围参数 |
+| `/k8s/api/nodes` | 缓存 | `共 7 条`（集群实际 7 个节点） | 同左 + 范围参数 |
+| `/k8s/api/namespaces` | 直连 | 0 行、**无列表请求**（只有 events 轮询） | `/cluster-cache/direct?apiVersion=v1&clusterId=a1epkbpw0buo&limit=100&resource=namespaces` → `已加载 20 条` |
+| `/k8s/cr/argoproj.io/applications` | 直连 | 0 行、无列表请求 | `direct?apiVersion=argoproj.io%2Fv1alpha1&clusterId=…&limit=100` → `已加载 1 条` |
+
+两族都保留「单范围没选集群 ⇒ 整块换 `请先选择一个集群` 空态，不取数」。
+
+**仍存的次要差异**（不在本次对齐范围）：原版缓存族每页 20 条，本仓默认 10 条；
+原版 namespaces 页 DOM 里 `.el-table__body tr` 数到 8 行而本仓 7 行——集群实际 7 个节点，原版多出的那行可能是非数据行，未追。
+
 ## 6. 复现
 
 ```bash

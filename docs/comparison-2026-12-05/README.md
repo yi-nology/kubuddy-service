@@ -496,6 +496,8 @@ GET /cluster-cache/direct?clusterId=a2os0vi1dzwg&apiVersion=v1&resource=namespac
 | D 缓存状态面板 | **已修**（原判断作废，见 §5.16） | 上一轮当成「表格 body 末尾的汇总行」是误读：那 4 个 `td` 属于 `.kb-cache`（父级 `el-popper`，默认 `height:0`），是工具栏 `Cached` 按钮的 **popover 缓存状态面板**；直连族按钮是 `Direct Query` 且没有面板 |
 | E `podschedulingreadiness` 的 `namespaced` | **已修**（原判断作废，见 §5.16） | 差异不在后端、也不在菜单：原版 login-menu 该节点同样 `scopeType: namespace`，却发 `namespaced=false` ⇒ 原版按**集群 kind 真相**取值、缺失落 `false`；已改前端判据优先级 |
 | F `resource-map` URL 回填 | **已修**（原判断方向反了，见 §5.17） | 实测是**本仓多写了 `groupBy=namespace`**（原版默认态不写），其余四个键与原版逐字一致；已改为「非默认分组才写」 |
+| G `resource-map` 分组/选中/状态键名 | **已修**（见 §5.18 五） | 原版键名是 `group` / `node` / `status`，本仓写的 `groupBy` / `selectedNodeId` 且从不写 `status`；已改写侧、读侧保留旧键兼容 |
+| H 对象详情页 | **已修**（见 §5.18） | 三态视图（按钮组 + `kb-tab-name`）、身份块字段、容器组专属块、归属链、关联事件四列、YAML 只读、删除弹窗全部按原版落地；YAML 编辑器外壳与关联资源关系图仍是差异（后端无 relations 接口） |
 
 ### 5.16 差异 D / E 的根因复采与修复（2026-12-05 晚，两处旧结论作废）
 
@@ -649,6 +651,102 @@ Delete 弹窗字段：Api Version / Resource / Cluster Id / Cluster Name / Names
 ```
 
 未取证：原版在用户切到「按实例 / 按节点」后是否写同名 `groupBy` 参数（需在原版上点一次分组下拉，受隧道影响本轮没跑）。
+
+### 5.18 详情页重构 / 三态视图 / 删除入口 / 资源图 URL 键名（2026-12-05 夜）
+
+本轮把 §5.17 留下的三处「未取证 / 未做」全部落地，并**更正 §5.17 的一处误判**。
+
+#### 一、更正：`K8S Events(N) / Todos (N)` 不是详情页页签
+
+§5.17 的表里写了「原版详情页页签 = K8S Events(4) / Todos (1)」。本轮把 DOM 追到祖先才发现：
+这两个页签属于**全局通知浮层**（原版 `notifications:消息通知` 那一档：`events:'K8S事件 ({count})'`、
+`todos:'待办 ({count})'`、`remaining/gotoEventListPage/modifyPassword/bindMfa/close` 同一份 i18n 块），
+和对象详情无关 —— 证据是它们与「待办里出现 modifyPassword/bindMfa 就自动展开」的行为绑定，
+而本仓早已有对应组件（`components/KubuddyNotice.vue`，文案就是 `K8S事件 (N)` / `待办 (M)`）。
+
+原版**对象详情页自身的关联事件**在**头部身份块下方**，四列表头依次是「原因 / 时间 / 次数 / 信息」，
+无事件时文案是「没有与 <对象名> 关联的事件」（Pod 页同样有，不受 kind 影响）。
+
+#### 二、原版详情页结构（prod-home 实测 + bundle 逐字对齐）
+
+真相源：`K8sPageFormView-CPmXjxrf.js`（页签集合与 URL 参数）+ `index-BKoGh5c-.js`（语言包）
++ prod-home 实测 DOM（Pod `kuboard-go-5c6b989dcb-hc9fv`，2026-12-05 23:5x）：
+
+| 部位 | 原版实测 | 依据 |
+| --- | --- | --- |
+| 面包屑 | `.el-breadcrumb` 内两个 `span.breadcrumb-title`：「容器组」/「容器组详情」 | DOM |
+| 三态切换 | **按钮组**，不是 el-tabs：激活 `el-button--primary el-button--small`、未激活 `el-button--default is-plain`；文案 `layout.objectViewTabs = {detail:'详情', network:'网络', yaml:'YAML', relation:'关联资源'}` | DOM + bundle 语言包 |
+| 状态落点 | URL 参数 `kb-tab-name`，取值 `detail` / `yaml` / `relation`（网络类资源另有 `network`） | `const o=["detail","yaml","relation"]; ea(apiGroup,resource)&&o.push("network")` |
+| 身份块 | `集群 home-k8s · 名称空间 kuboard · 名称 <name> · 创建时间 8 分钟前 · 类型 Pod / pods` | DOM（`el-descriptions__table` 文本） |
+| 容器组专属块 | `所在节点 rpi5-022 (10.10.10.22) · 容器组IP · 状态 Running · 重启策略 Always` | DOM |
+| 头部归属 | 「查看归属的 **deployments** kuboard-go」—— 显示的是**最顶层**归属（不是直接 owner replicasets），kind 位传的是复数 resource | DOM + `viewOwner:"查看归属的 {kind} {name}"` |
+| 关联事件 | 四列「原因 / 时间 / 次数 / 信息」；空态「没有与 <name> 关联的事件」 | DOM |
+| YAML 视图 | `CodeEditor language="yaml" readonly height="calc(100vh - 360px)"`，内容是 `js-yaml.dump(obj,{indent:2})`；实测 `editor:true` | bundle 渲染函数 |
+| 关联资源 | `KbResourceRelationPanel` 关系图（深度 1–5、owner/selector/PVC/SA 等边），依赖后端 relations 接口 | DOM 文本 + bundle |
+| 删除 | `HandleDeleteDialog`：字段 Api Version / Resource / 所属集群ID / 所属集群名称 / 所属名称空间 / 对象名称 / 请输入对象名称 / GracePeriod / 波及策略 | bundle i18n（zh 逐字） |
+
+删除的几个易漏细节（都已在实现里照抄）：
+`title:'删除 K8S 对象'`、`confirmDeleteK8sObject:'请确认是否删除这个 Kubernetes 对象'`、
+`pleaseInputName:'请输入要删除对象的名称'`、`nameMustBe:'输入内容必须为 '`、`deleteSuccess:'删除对象成功'`、
+`propagationPolicy:'波及策略'`、`propagationPolicyPlaceholder:'请选择波及策略，如不设置，则由 metadata.finalizer 确定'`；
+**`GracePeriod` 这个 label 在 bundle 里是硬编码英文**（不走 i18n），宽度 0 时显示 `N/A`、>0 时后缀「秒」，步进 30。
+
+删除参数走 **query 不是请求体**：`HandleDeleteDialog` 的 ok() 是
+`params = {...request.params, propagationPolicy, gracePeriodSeconds}`；
+本仓代理 `/k8s-api/:clusterId/*path` 的转发面就是「原始路径 + query」，所以前端照发即可。
+
+#### 三、本仓实现与线上验证（同一对象双端对照）
+
+改动：`apps/web-ele/src/views/k8s/resource/{detail.vue, detailHelpers.ts, components/DeleteK8sObjectDialog.vue}`、
+`api/core/k8s.ts`（新增 `k8sDeleteObjectPath`）、`adapter/element-plus.ts`（登记 `ElBreadcrumb`/`ElBreadcrumbItem`）。
+
+同一 Pod（`kuboard-go-5c6b989dcb-hc9fv`）双端实测：
+
+| 项 | 原版 | 复刻（修复后） | 判定 |
+| --- | --- | --- | --- |
+| 面包屑 | 容器组 / 容器组详情 | 容器组 / 容器组详情 | 一致 |
+| 三态按钮 | 详情(primary) / YAML / 关联资源(default is-plain) | 同（class 逐字相同） | 一致 |
+| `kb-tab-name` | `?kb-tab-name=yaml` / `=relation` | `?kb-tab-name=yaml` / `=relation` | 一致 |
+| 身份块 | 集群 / 名称空间 / 名称 / 创建时间(相对) / 类型 Pod pods | 同（创建时间已改相对时间） | 一致 |
+| 容器组块 | 所在节点 / 容器组IP / 状态 / 重启策略 | 同 | 一致 |
+| 头部归属 | 查看归属的 deployments kuboard-go | 查看归属的 deployments kuboard-go | 一致（归属链逐层上溯） |
+| 关联事件 | 原因 / 时间 / 次数 / 信息（该 Pod 4 条） | 原因 / 时间 / 次数 / 信息，4 行 | 一致（条数与 `kubectl get events` 吻合） |
+| YAML 视图 | 编辑器（`editor:true`） | `<pre>` 只读文本（10589 字符，内容等价） | **差异：不是编辑器** |
+| 关联资源 | 关系图（深度选择 + 边类别） | 归属链 + 选择器命中的容器组 + 所在节点列表 | **差异：不是图** |
+| 删除弹窗 | 9 个字段（见上表） | 9 个字段 + 二次确认 + 波及策略可清空 | 一致 |
+
+线上核验（2026-12-05 23:2x–23:5x，deployment `kuboard-go` 换装三版）：
+`/app/public/index.html` sha256 `e110ba51…bb0d338`（与本地 `dist/index.html` 逐字节相同），
+探针始终在同一对象上读取 DOM，未出现 5xx / 空白页。
+
+#### 四、残留差异与理由（不做，写清楚免得下轮重摸）
+
+| 残留 | 理由 |
+| --- | --- |
+| YAML 视图用 `<pre>` 而非 Monaco/CodeMirror | 本仓没有通用代码编辑器组件（`ResourceHistory.vue` 里 codemirror merge view 只用于 diff，未抽出）；引入 Monaco 是独立体量（worker/分包/主题）。内容与只读语义已对齐，差的只是编辑器外壳 |
+| 关联资源是列表不是关系图 | 原版关系图依赖后端 relations 接口（`relations-*.js` + `KbResourceRelationPanel`）；本仓后端没有该接口（`router/` 下无 relation 路由），前端只能自己拼 ownerReferences/selector，做不出 owner/selector/PVC/SA 多类边与深度控制 |
+| 「待办」不再是详情页元素 | 见本节的更正：它属于全局通知浮层，本仓 `KubuddyNotice.vue` 已有 |
+
+#### 五、资源图 URL 键名（差异 G）
+
+§5.17 只验证了「默认态不写分组」，本轮把原版的 URL 契约逐键抓了出来
+（`index-BaWU9BgG.js` 的 `l()`）：
+
+```
+clusterId / namespaces / sources / group(仅 !== 'namespace') / node / status / relCats    // 空值一律不写
+```
+
+本仓此前写的是 `groupBy` 与 `selectedNodeId`，且**从不写 `status`** ⇒ 三处不合（键名两个 + 缺一个）。
+已改为写 `group` / `node` / `status`，读侧仍兼容旧链接的 `groupBy` / `selectedNodeId`。
+
+线上实测：
+
+| 状态 | URL 键 |
+| --- | --- |
+| 默认（按命名空间） | `clusterId, namespaces, sources, relCats`（4 个，与原版同） |
+| 切到「实例」 | `…&group=instance`（`groupBy` 为 null） |
+
+**② 的答案**（§5.17 留的「原版切换分组后是否写 groupBy 参数」）：原版写，但键名是 **`group`**，且只在非默认分组时写。
 
 ## 6. 复现
 

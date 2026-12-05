@@ -1196,6 +1196,59 @@ Pod 锚点坐标（同一 Pod `kuboard-go-5fb98ff966-5c7r8`）：Pod(0,156) / RS
 线上 `/app/public/index.html` sha256 `2226684d…a0882`（与本地 dist 一致）。
 视觉仍未人眼验证（本会话读不了图），全部结论来自 DOM / 坐标 / 文本核验。
 
+### 5.25 列内次序对齐 + 原版关系图本身的不确定性（2026-12-06 04:5x）
+
+#### 一、列内次序（Deployment 锚点）
+
+原版 Deployment 锚点第 1 列是 **PVC 在上、ReplicaSet 在下**（两次探针坐标一致：
+PVC(300,0) / RS(300,104)），而 Pod 锚点第 1 列是 RS → Service → SA → PVC。同一张
+source 表解释不了这两种次序，因此新增 `COLUMN_ORDER_OVERRIDE`（只影响列内排序，
+不影响取数），当前只对 `Deployment` 生效 —— StatefulSet / DaemonSet / ReplicaSet
+锚点未实测，仍用 source 顺序。
+
+线上复测（同 Pod `kuboard-go-649d47d456-w6kbq`，两侧同一轮）：
+
+| 节点 | 原版 (x,y) | 复刻 (x,y) |
+| --- | --- | --- |
+| Deployment `kuboard-go` | (0, 52) | (0, 52) |
+| PersistentVolumeClaim `kuboard-app` | (300, 0) | (300, 0) |
+| ReplicaSet `kuboard-go-649d47d456` | (300, 104) | (300, 104) |
+| Pod | (600, 52) | (600, 52) |
+| Service `kuboard` | (900, 0) | (900, 0) |
+| ServiceAccount `default` | (900, 104) | (900, 104) |
+| EndpointSlice `kuboard-v4m7p` | (1200, 52) | (1200, 52) |
+
+7 = 7，**逐点相同**。
+
+#### 二、原版关系图的不确定性（多次实测统计）
+
+同一对象、同一深度、每次先清 localStorage 深度键：
+
+| 锚点 | 各次节点数 | 说明 |
+| --- | --- | --- |
+| Pod（深度 3） | 7 / 7 / 7 / **8** | 8 那次多一个 `Endpoints`，且 Deployment、EndpointSlice 的 y 因此整体位移 |
+| Deployment（深度 4） | **8** / 7 / 7 | 8 那次同样多 `Endpoints` |
+| Service（深度 4） | **15** / **18** / 15 / 18 | 18 那次多 SA + PVC + Endpoints |
+
+结论：**`Endpoints` 是间歇出现的**，`Service` 锚点的 SA / PVC 也时有时无。⇒
+这个面板没有单一确定输出，比对只能按「众数」进行，单次观测不能当判据（本轮已因此
+撤回一条错误结论，见 §5.24 第四节）。
+
+复刻侧的选择：`Endpoints` 一律不取（原版多数情况没有，且面板 `gt()` 任何分支都不含
+endpoints）；SA / PVC 一律跟随引用取（原版多数情况有）。所以：
+
+| 锚点 | 原版众数 | 复刻 |
+| --- | --- | --- |
+| Pod | 7 | 7（逐点相同） |
+| Deployment | 7 | 7（逐点相同） |
+| Service | 15 或 18（各半） | 17（= 18 减 Endpoints） |
+
+#### 三、门禁与产物
+
+`vue-tsc --noEmit` rc=0、`vitest` 19 files / **207 passed**、`oxfmt --check` 干净；
+线上 `/app/public/index.html` sha256 `bb4bb4bd…89cee5`（与本地 dist 一致）。
+视觉仍未人眼验证（本会话读不了图），全部结论来自 DOM / 坐标 / 文本核验。
+
 ## 6. 复现
 
 ```bash

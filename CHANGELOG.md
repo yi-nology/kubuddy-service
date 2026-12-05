@@ -3,6 +3,12 @@
 > 本文件由 `scripts/gen-changelog.sh` 从 git tag + 提交信息自动生成，请勿手工编辑。
 > 发布流程：`git tag vX.Y.Z && git push origin vX.Y.Z && ./scripts/gen-changelog.sh`。
 
+## [v0.2.1] - 2026-12-05
+
+### 文档
+
+- 生成 v0.2.0 段 (a13bfb3)
+
 ## [v0.2.0] - 2026-12-05
 
 ### 新增

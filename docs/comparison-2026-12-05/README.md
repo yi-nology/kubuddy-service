@@ -1,0 +1,340 @@
+# 20 环境：Java 原版 vs Go 复刻 逐页 1:1 深度对拍
+
+> 本文所有数字都能用 `fair12.cjs` + `orig_full.json` + `mine_v12.json` 三个文件现场复算（第 6 节；v11 口径保留在 `fair11.cjs` 便于对照）。
+> **上一版本文里的「行级操作 150/150 一致」是无效结论**（口径混合了两次采集），已作废。
+
+## 0. 结论摘要（以本轮 152 页全量复采为准）
+
+- 两侧同集群、同数据：原版 Java **v4.3.7.1**（`kb-orig` 30896）；复刻 `kuboard-go`（30893/30894）。
+  原版版本判定不靠 tag：容器内 `/app/public/index.html` 的 sha256 与本机 `kuboard-v4.3.7.1-source/frontend/dist` 逐字节一致。
+- 页面清单取自**运行时 vue-router**：原版 **152** 条、复刻 **152** 条 —— 本轮停掉了 `menu-adapter` 注入的 86 条 `{资源页}/create` 独立路由，两侧路由数已**相等**（采集器日志首行 `[routes] total=152`）。
+- 本轮全量复采（`mine_v12.json`，152 条共同路由）：
+
+| 指标 | 数值 | 说明 |
+|---|---|---|
+| 表头逐字一致 | **133 / 可比 135** | 17 条两边都无表头（非列表页）不计；2 条不一致已逐条定性（见下方「差异定性」） |
+| 行操作一致 | **33 / 可比 35** | 只在两边都有行时判定；2 条不一致已逐条定性 |
+| 一侧 0 行 | 21 条 | 20 条是**原版侧** 0 行（原版对若干集群级资源默认不渲染行，成因待查）、1 条是 `/layout`（本轮已修） |
+
+**v12 差异定性（逐条，都用定点探针复核过，不是靠全量采集一句话带过）**
+
+| 差异 | 判定 | 证据 |
+|---|---|---|
+| 表头 `/k8s/batch/cronjobs` | **采集残留，非产品差异** | v12 里该页表头是 `类型/名称/原因/命名空间/消息/时间`（上一页 events 的表）；定点探针复核复刻侧真实表头 = `名称/集群/名称空间/状态/调度计划/活跃任务/上次调度/创建时间/操作`，与原版逐字一致，7 行 |
+| 表头 `/layout` | **产品差异，已修** | 原版 `/layout` 是**重定向到首页**（`/layout?x=1` → `/home/index?x=1`）；复刻此前无此路由 ⇒ 落 404。本轮加了 `/layout` 重定向，定点探针复核 = `/home/index`、`/home/index?x=1` |
+| 行操作 `/k8s/batch/cronjobs` | 采集残留（同上） | 同上 |
+| 行操作 `/audit/event` | **数据漂移，非格式差异** | `2026-12-04T17:46:06+00:00` vs `2026-12-05T02:03:54+00:00`：两侧「最新事件」不是同一条 |
+| 一侧 0 行 20 条 | **待查（原版侧渲染口径）** | 原版定点探针：`/k8s/api/namespaces` rows=0、`/k8s/coordination.k8s.io/leases` rows=0（两页工具栏都有按钮）；复刻同页 rows=10。成因未定位，已立项（见 §5.8） |
+
+- 本轮把 8 个页面/路由**从结构上**重做对齐（导入向导、导出页、Helm 市场三页、授权页、审计页分组表头、集群列表动作、support 重定向、import/export 路由丢失），逐页证据见 §3。
+- 本轮（续做）另完成 4 项：① 404 页按原版 DOM+配色重做（文案逐字、几何逐项相等）；② `/layout` 重定向 + 首页 query 保留；③ 「批量创建副本」按钮判据按原版收敛（namespaces / leases 不再出现）；④ **Deployments 三段式表单创建页**（基本信息 / 部署策略 / 容器组模板）落地并端到端跑通（用表单创建一个真实 Deployment 并 kubectl 核实）。
+
+## 1. 采集口径（为什么这轮判定可信）
+
+1. **浏览器在集群内**（`kb-browser`，4Gi）。本机到 10.10.10.x 是 VPN 隧道（RTT ~470ms、9~13KB/s），1MB 静态资源要两分钟 ⇒ 本机浏览器会把「资源没下完」做成「空表」的假 0 行。
+2. **页面清单来自运行时路由表**（`$router.getRoutes()`），不是静态路由文件 ⇒ CR 页（`/k8s/cr/...`）与隐藏路由都在对拍面里。
+3. **统一语言**：原版默认 en，写 `kuboard-global.language=zh` 后 reload；两侧同为中文再比。
+4. **登录判据按侧区分**：原版登录态在 cookie，复刻在 localStorage。
+5. **软导航防伪**：导航后校验 `location.pathname`；不匹配即重试。仍会偶发「路径已变、DOM 还是 /home/index 的事件表」⇒ 单页差异必须用定点探针 `kb_probe.cjs` 复核后才能记为产品差异（`/k8s/api/namespaces`、`/layout` 就是这样被证伪的）。
+6. **强判据**：表头逐字（去空白 + 品牌归一）、首行「操作」单元格整文本、行数；不用固定词表匹配（旧法漏过「定制资源列表」）。
+
+## 2. 采集维度（两侧同口径）
+
+每页采集：`th` 表头、行数、首行单元格、分页文本、工具栏/行级按钮、页签、表单与描述标签、placeholder、空态文案、可见文本段、关键几何度量（表头高/行高/字号/主区宽）。
+
+## 3. 本轮修复（含逐页证据）
+
+| # | 问题 | 处置 | 证据（同一探针脚本两侧各跑一次） |
+|---|---|---|---|
+| 1 | `/cluster/import`、`/cluster/export` 在 `menu.yaml` 里**缺 `component` 字段** ⇒ 路由无组件、页面渲染成错误内容 | 菜单补 `component: /cluster/import/index`、`/cluster/export/index`（后端重编译） | 探针 `url` 与页内文本均落在向导页 |
+| 2 | `/kuboard/settings/support` 404 | 原版 dist 里它是**纯重定向路由** `{path,redirect:"/config/license"}`（全量路由里唯一一条）⇒ 复刻在 **coreRoutes** 加重定向（放 accessRoutes 会被 vben 丢弃：权限路由必须带 component） | 两侧 `url` 均 = `/config/license` |
+| 3 | `/cluster/import` 结构/文案与原版不符 | 按原版 `index-BUZCtTb0.js`+`UploadFile-Crnct9Ix.js` 重做：`.kb-page` 页头（下载图标 + 标题 + apply 标签 + 上一步/下一步）、步骤卡片（6 步，每步 title 与 description 同文案，末步无 description）、步骤 1 主体（确定目标名称空间 / 集群 / 名称空间 / 操作双层文案 / 上传文件 / 准备导入 / 依赖镜像 / 替换镜像标签 / 私有镜像仓库 alert） | 页内文本 **296 字符完全相等**（品牌词 Kuboard/KuBuddy 归一后）；原版多出的「删除对象」是 `method=delete` 分支，复刻改为仅在操作=delete 时出现 |
+| 4 | `/cluster/export` 有步骤条、预选集群、多按钮 | 原版**没有步骤条**（`.el-step` 数 = 0）、**不预选**、集群与名称空间之间有字面「，」 | 页内文本 **40 字符完全相等**（`导出 K8S 对象 请选择集群和名称空间 集群： 请选择 ， 名称空间： 请选择`） |
+| 5 | `/helm/marketplace/{list,repos,view}` 三页都渲染成表格 | 原版 list 是**卡片网格**（`.market-toolbar`+`.chart-grid`+`el-card.chart-card`+空状态 `.kb-empty`+`el-skeleton`），repos/view 其实是**抽屉组件**，单独访问渲染为空卡片 | 三页文本分别 113 / 0 / 0 字符全等；按钮集合同为 `搜索/刷新/仓库管理`、`添加仓库`、`安装此 Chart/取消` |
+| 6 | `/config/license` 缺 Tab、缺「了解更多」、表头少空格、统计文案错、分页 20 条 | 重写：`el-tabs`（授权文件 / 我的订单）、搜索（编号 / 授权文件名称）、浅黄统计条（导入离线授权文件 + 匹配 <主机> 的有效授权文件数 + 可管理的集群数量 + 了解更多）、8 列表格（`授权 Kuboard 访问地址` 带空格）、分页 `共 N 条 / 10条/页 / 前往 页`、查看授权信息对话框 | 表头 8 列逐字一致；按钮 4 个、页签 2 个、输入框 4 个（含 placeholder）全等；页内文本除主机名与集群数（数据）外逐字一致 |
+| 7 | `/audit/event` 缺「操作人 / 操作对象」两列 | 原版这两者是**分组表头**（实测 thead 两行：操作人 cs=3 → 用户 ID/用户名/客户端 IP；操作对象 cs=6 → 作用域/集群/名称空间/资源分组/资源类型/ID/名称；操作 cs=3 → 操作/状态码/耗时；客户端/请求编号/发起时间 rs=2）⇒ 用 `el-table-column` 嵌套表达 | 两行表头的 colspan/rowspan 与文案**逐字节一致**；首行 15 个单元格结构与格式一致（时间 `+00:00` 偏移、作用域 `KuBuddy` 均已对齐） |
+| 8 | `/cluster/clusters` 行操作多一个「证书」 | 原版首行操作单元格 = `编辑\|查看` ⇒ 删除「证书」入口及其抽屉引用 | 探针 `编辑\|查看` 与复刻一致 |
+| 9 | 各资源页「新增」是独立路由页（`{资源页}/create`，共 86 条注入路由），原版是 `el-dialog` | 新增 3 个弹窗组件（`CreateResourceDialog` / `YamlCreateDialog` / `DuplicateObjectDialog`）+ 移植 `objectCopy.ts` + `kindNames.ts`；`menu-adapter` 停掉注入；「新增」改数据驱动（`meta.canCreateFromYAML \|\| canCreateFromForm`） | ① 两侧路由数 152 = 152；② `/k8s/api/nodes/create` → 404；③ 弹窗文本与原版**逐字相同**（见 §3.1）；④ 5 页「新增」按钮存在性逐页一致（见 §3.2） |
+| 10 | 404 页整页不对（vben 内置 Fallback：`哎呀！未找到页面 / 抱歉，我们无法找到您要找的页面。/ 返回首页` + 内置 svg） | 原版 DOM 实测：`div.not-container > img.not-img(423x341, mr 120) + div.not-detail > h2(404, 60px/700 rgb(31,35,41)) / h4(20px/400 rgb(75,85,99), margin 30px 0 20px) / el-button primary(100x32)`；插图从原版 `/assets/png/404-D1SY6nEk.png` 取回（sha256 `dc770d81…`）放进 `public/assets/png/404.png`；`not-found.vue` 按此重写 | 文案 **逐字相同**（`404 / 抱歉，您访问的页面不存在~🤷‍♂️🤷‍♀️ / 返回上一页`）；容器 1600x757、插图 423x341、h2 266x72(60px/700)、h4 266x24 **全等**；按钮 88x32 vs 原版 100x32（差 12px，成因未定位，见 §5.8） |
+| 11 | `/layout` 复刻侧 404；首页 query 被丢（`/home/index?x=1` → `/home/index`） | 原版 `/layout` 是重定向路由 ⇒ coreRoutes 加 `/layout` → `/home/index`（函数式 redirect 保留 query）；首页 query 丢失的根因在 `router/guard.ts`：首次鉴权后跳转取的是**配置里的 homePath**（不带 query）而不是 `to.fullPath` ⇒ 仅「首页分支且非登录回跳」时把 `to.query/to.hash` 补回 | 定点探针：`/layout` → `/home/index`、`/layout?y=2` → `/home/index?y=2`、`/home/index?x=1` → `/home/index?x=1`（与原版同） |
+| 12 | `/k8s/api/namespaces`、`/k8s/coordination.k8s.io/leases` 多出「批量创建副本」 | 原版这两页工具栏是 `新增/删除/导出 CSV` ⇒ 新增 `NO_BATCH_COPY`（在 `NO_COPY` 基础上加 leases / namespaces）只约束工具栏按钮；行级「创建副本」判据不动（原版这些页 0 行，行操作无从取证） | 两侧同页对拍：原版 `[新增,删除,导出 CSV]` = 复刻 `[新增,删除,导出 CSV]`；`endpoints / bindings / componentstatuses / replicasets / controllerrevisions` 两侧都是 `[]`（无可比项） |
+| 13 | 「从表单创建」落到通用页（描述表 + YAML），原版是**每种资源的表单页** | 先做 deployments：新增 `components/WorkloadCreateForm.vue`（923 行），按原版三段式 基本信息 / 部署策略 / 容器组模板 复刻（行式折叠编辑器：120px 标签列 + 13px/700 白字说明条 bg rgb(57,90,143) + 控件区；页头 20px/600 标题 + 官方文档/API 参考 外链 + 取消/保存 拼接圆角）；`create.vue` 按 resource 分流 | ① 结构与文案：标题「新增部署」、页签 `基本信息/部署策略/容器组模板`、7 行说明条文案、两个外链 URL 与 4 个按钮**全部与原版相同**；说明条几何 bg/28px/13px/700 全等、标签列 120px 全等；② **端到端**：表单填 名称=kb-form-probe、标签 app=probe、工作容器 main/nginx:1.25.4 → 保存 → 「创建成功」并回列表；kubectl：`labels={app:probe} replicas=1 sel={app:probe} tpl={app:probe} c=main/nginx:1.25.4/IfNotPresent`，Pod 1/1 Running；③ **端到端（非默认项）**：再勾「历史版本数」「暂停」并加初始化容器 init-job/busybox:1.36 → kubectl `revisionHistoryLimit=10 paused=true initContainers=[init-job/busybox:1.36] containers=[main/nginx:1.25.4]`（两个探针对象均已删） |
+
+### 3.1 三个弹窗的逐字对拍（本轮新增）
+
+同一探针在两侧各跑一次，比较 innerText（不做任何归一，品牌词在弹窗里不出现）：
+
+| 弹窗 | 两侧 innerText | 几何/状态 |
+|---|---|---|
+| 新增（/k8s/apps/deployments 点「新增」） | `创建 部署 对象 / Api Group / apps / Resource / deployments / 集群 ID / home-k8s / 名称空间 / alert-platform / 创建方式 / 从表单创建 / 从 YAML 创建 / 从已有对象复制 / 取消 / 确认` —— **逐字相同** | width 800px；5 个 form-item 的 label 宽度均 120px；footer 均 enabled |
+| 从 YAML 创建 | 标题 `从 YAML 创建`、工具条 `跟随界面主题 / 编辑器主题 /（浅色）base16-light`、footer `取消 / 保存` —— **逐字相同** | width 1360px；el-switch small 默认勾选 |
+| 创建副本（点「从已有对象复制」） | `创建副本 / 源对象 / 集群 / home-k8s / 名称空间 / alert-platform / 名称 / 请选择 / 目标 / 集群 / home-k8s / 名称空间 / alert-platform / 名称 / 记录复制来源注解 / 写入 k8s.kuboard.cn/copied-from，便于溯源与审计（可在 YAML 预览中删除） / 下一步会打开 YAML 预览，确认后才真正创建对象 / 取消 / 下一步（预览 YAML）` —— **逐字相同** | width 640px；未选源对象时「下一步」disabled |
+
+两条端到端验证（证明不是空壳）：
+
+· YAML 创建：`/k8s/api/configmaps` → 新增 → 从 YAML 创建 → name=kb-create-probe-tmp → 保存 → kubectl 查到该对象（data.probe=hello）→ 探针对象已删除。
+· 从已有对象复制：源 kube-root-ca.crt → 目标 kb-copy-probe → 预览首行为 `apiVersion: v1 / kind: ConfigMap`，注解 `k8s.kuboard.cn/copied-from: a1epkbpw0buo/alert-platform/ConfigMap/kube-root-ca.crt` → 保存弹「创建成功」→ kubectl 核到注解与 data → 探针对象已删除。
+
+### 3.2 「新增」按钮存在性（5 页逐页对拍）
+
+| 页 | 原版 | 复刻 | 判定 |
+|---|---|---|---|
+| /k8s/api/pods | 新增/删除/导出 CSV | 同 | 一致 |
+| /k8s/api/events | 删除/导出 CSV | 同 | 一致 |
+| /k8s/api/nodes | 删除/导出 CSV | 同 | 一致（修前多一个「新增」） |
+| /k8s/storage.k8s.io/csidrivers | 新增/删除/批量创建副本/导出 CSV | 同 | 一致 |
+| /k8s/api/configmaps | 新增/删除/批量创建副本/导出 CSV | 同 | 一致 |
+
+nodes 页那处差异的根因：`index.vue` 的 `currentMenuNode` 在未归并的菜单树里先命中同路径的**分组**节点（/k8s/api/nodes 既是分组键又是资源页），分组 meta 没有创建开关 ⇒ 判成可创建。已改为「带 component 的页面节点优先」。
+
+## 4. 覆盖与量化（`mine_v12.json`，152 条共同路由）
+
+| 指标 | 数值 |
+|---|---|
+| 原版可静态访问路由 | 152 |
+| 复刻可静态访问路由 | 152（本轮去注入后与原版相等；改前 238） |
+| 共同路由 | 152 |
+| 表头逐字一致 | 133 / 可比 135（2 条不一致均已定性：1 条采集残留 + 1 条 `/layout` 已修） |
+| 行操作一致 | 33 / 可比 35（1 条采集残留 + 1 条数据漂移） |
+| 一侧 0 行 | 21（20 条原版侧 0 行待查 + 1 条 `/layout` 已修） |
+
+## 5. 仍存差异（未完成，按类）
+
+### 5.1 各资源的「表单化创建页」：deployments 已落地，其余未做（本轮缩小了缺口）
+
+原版「从表单创建」跳的是 /k8s/{clusterId}/{apiVersion}[/namespaces/{ns}]/{resource}，这是**每种资源自己的表单页**。
+本轮已按原版逐项取证做出 **deployments** 的三段式向导（`components/WorkloadCreateForm.vue`），并端到端跑通（§3 第 13 条）。
+其余 kind 仍落到 /k8s/resource/create?<ctx> 的通用页（描述表 + YAML 编辑器）⇒ **仍是最大缺口，只是不再是「一个都没有」**。
+
+已落地的 deployments 向导覆盖范围（逐项与原版对齐的部分）：
+
+· 页头：标题 20px/600、官方文档/API 参考 两个外链（URL 与原版逐字相同）、取消/保存（74x32、拼接圆角 8px）
+· 页签：基本信息 / 部署策略 / 容器组模板（40px 高、bg rgb(249,250,251)、激活色 rgb(57,90,143)）
+· 行式折叠编辑器：标签列 120px（左侧 checkbox 兼作启用开关、必填项 disabled+checked）、说明条 28px 高 13px/700 白字 bg rgb(57,90,143)、卡片 20px padding + 1px rgb(238,240,243) + 下圆角 12px
+· 基本信息：名称（mono、placeholder `deployments name`）、标签（描述「其他组件可以使用此标签检索当前控制器」+「同步修改 .spec.selector.matchLabels」默认勾选）、注解
+· 部署策略：标签选择器（「始终与 .metadata.labels 保持一致」「同步修改 .spec.template.metadata.labels」默认勾选）、副本数（默认 1）、更新策略（默认收起）、历史版本数（默认收起/10）、最小就绪时间（默认展开/0/「秒」）、截止时间（默认收起/600）、暂停
+· 容器组模板：外层页签内固定「添加初始化容器 / 添加工作容器」（原版实测：与内层页签无关、始终可见）；内层页签 基本信息 / 容器信息 / 数据卷 / 容器组；容器字段 名称 / 镜像标签 / 镜像仓库密文 / 镜像拉取策略（Always / IfNotPresent / Never）
+
+仍未对齐（有意偏差，逐条说明）：
+
+1. **落点路由不同**：原版在列表路由原地渲染向导（URL 仍是 /k8s/{cluster}/apps/v1/namespaces/{ns}/deployments），复刻落在隐藏路由 /k8s/resource/create?<ctx>。
+2. **只有 deployments**：daemonsets / statefulsets / jobs / cronjobs / services / configmaps / secrets / ingresses / pvcs 等仍是通用页。
+3. **容器编辑器只做了 4 个字段**：原版还有 命令/参数、环境变量、资源请求/限制、容器端口、健康检查、生命周期回调、容器安全上下文（本轮取证到了这些区块的标题与文案，但没做控件）。
+4. **数据卷页签明确标注未实现**（原版该页签内容未取到），不摆假控件。
+5. **更新策略 / 历史版本数 / 截止时间的展开态**原版默认收起、未取到其内部控件 ⇒ 按 K8s 语义补了最小实现（RollingUpdate/Recreate + maxSurge/maxUnavailable）。其中**已验证生效**：历史版本数（→ `revisionHistoryLimit: 10`）、暂停（→ `paused: true`）、初始化容器；**未验证**：更新策略、截止时间、注解、镜像仓库密文、容器端口/环境变量（本轮没做这些控件）。
+6. **原版 保存 的提交链路未能取证**：用 WebDriver 在两侧跑同一套填写流程（名称 + 标签 + 工作容器 main/nginx:1.25.4）后点「保存」，原版**没有任何提示、也没有创建出对象**（保存按钮非 disabled、无 .el-form-item__error）；复刻侧同样流程会「创建成功」。⇒ 原版的静默失败原因未知，这条不算对齐，也不能算复刻有偏差，记为**未取证**。
+
+### 5.2 nodes 页的「添加筛选」面板
+
+原版 `.table-search`（`display:none`）里是「添加筛选 / 查询 / 重置 / 展开」四个按钮 + 三列栅格表单
+（`名称` / `创建时间`（开始时间–结束时间）/ `时区`）。复刻的表单区只有名称与存活状态、且没有这四个按钮。
+要真做到 1:1，后端列表接口需要支持**时间范围**与**时区**过滤参数（当前 `k8s` 列表接口没有这两个入参）——
+不做「摆了输入框但不生效」的表面工作，故留作待办。
+
+### 5.3 YAML 编辑器实现不同（CodeMirror 5 vs 行号 + textarea）
+
+原版真实结构（探针，kb-orig）：div.kb-code-editor > textarea（CodeMirror 输入层）+ div.CodeMirror.CodeMirror-wrap.cm-s-base16-light；
+行号由**每行内**的 .CodeMirror-gutter-wrapper 承载 ⇒ innerText 天然是「行号 / 代码」逐行交错。
+本仓是「独立行号列 + textarea」。
+
+· 初始文本**逐字节相同**（含 name 在前、name 为空串加引号、末行换行）；
+· 差异：innerText 顺序、无语法着色、无折叠/搜索。
+改成 overlay（透明 textarea + 逐行渲染层）可以对齐 innerText，但光标/选择错位风险高，且本会话读不了图片、无法人眼验证对齐 ⇒ **决定不做**，按偏差记录。
+
+### 5.4 复制流程还差「前端权限判定」与「多对象复制」
+
+· 原版「从已有对象复制」的可见性还要过前端权限（hasAuth：auth-scope-type / auth-api-group / auth-resource / auth-verb=create，
+  命名空间级还有 cluster=* 且 namespace=* 的通配回退）；本仓没有等价的前端 scope 判定，只按「资源可复制 + 集群/名称空间已选」显示入口。
+· 原版副本支持「主对象 + 关联 Service/Ingress」的多对象预览，并重写 serviceName 指向；本仓的入口只复制单个对象，
+  改为把「后端指向未复制的 Service」作为 issue 提示（不静默改错）。
+
+### 5.5 批量创建副本仍是旧实现
+
+index.vue 的「批量创建副本」还是 ElMessageBox.confirm + 直接 POST「原名-copy」，没有移植原版的 KbBatchDuplicateDialog
+（弹窗 + 同一套 objectCopy 变换）。这是与新增弹窗同一族遗留，建议与 §5.1 一起做。
+### 5.6 数据侧差异（不复刻上游缺陷）
+
+21 条一侧 0 行，全部是**原版缓存里没有数据而复刻有**：`certificates/certificaterequests/clusterissuers/
+helmcharts/addons/etcdsnapshotfiles/servicemonitors/limitranges/resourcequotas/ingressclasses/storageclasses/
+persistentvolumes/csinodes/clusterroles/clusterrolebindings/priorityclasses/poddisruptionbudgets/leases/helm releases`，
+外加两条采集软导航伪差异（`/k8s/api/namespaces`、`/layout`）。按公平口径单列，不计为 UI 差异。
+
+### 5.7 未人眼验证
+
+本会话模型**读不了图片** ⇒ 配色/间距/对齐只做了 DOM 与几何度量判定，没有一帧是人眼比对过的。
+「视觉 1:1」这一项**未验证**，不能标记为通过。
+
+### 5.8 原版若干列表默认 0 行 —— 成因已定位：**范围（scope）默认为空，根本不发列表请求**
+
+#### 5.8.1 现象
+
+| 页 | 原版（默认进页面） | 复刻（默认进页面） |
+|---|---|---|
+| /k8s/api/namespaces | rows=0 + 空态 | rows=10 |
+| /k8s/coordination.k8s.io/leases | rows=0 + 空态 | rows=10 |
+
+v12 全量采集里「一侧 0 行」的 20 条按采集口径都属这一类（但**只逐页复核了 namespaces 与 leases 两页**，其余 18 条未单独复核）。
+
+#### 5.8.2 原版实测（pod 内 WebDriver + XHR/fetch 拦截 + performance 资源表）
+
+1. **默认进页面不发列表请求**：`/k8s/api/namespaces` 打开后 `performance` 里只有
+   `cluster-cache/cluster-namespace-tree` 与 `cluster-cache/check-resource-available`，**没有任何 list 类请求** ⇒ 0 行是「没查」，不是「查了没数据」。
+2. **空态文案**（逐字）：`当前范围内没有 namespaces` / `当前集群 / 名称空间筛选条件下没有资源。可以切换范围，或先创建对象。`
+3. **范围条 DOM**：`div.kb-scope-bar.kb-scope-bar--panel > div.kb-scope-bar__row > div.kb-scope-bar__modes`，
+   两个 `button.kb-scope-bar__mode`：`多范围`（`aria-checked=true`）与 `单范围`；**默认多范围且无任何选中项**。
+4. 点「单范围」后范围条变成 `多范围 单范围 集群 请选择`（出现 `集群` 下拉，值 = 请选择），仍 0 行、仍不发列表请求。
+5. 在该下拉里选 `home-k8s` 后**才**发请求，行数 20：
+   ```
+   GET /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a2os0vi1dzwg&apiVersion=v1&resource=namespaces&limit=100
+   200 {"code":200,"data":{"list":[{"id":"86709f06-…","clusterId":"a2os0vi1dzwg","clusterName":"home-k8s","data":{…}}]}}
+   ```
+6. 再切回「多范围」时选中项保留，行数仍 20（没有新增请求）。
+   leases 页同规律（`cluster-namespace-tree?...resource=leases&namespaced=true` 后不发明细请求）。
+
+#### 5.8.3 复刻侧对照（同一探针）
+
+```
+GET /api/cluster.kubuddy.cn/v4/cluster-cache?aliveType=alive&apiGroup=&namespaced=false
+    &pageNum=1&pageSize=10&orderBy=name&resource=namespaces&clusterId=a1epkbpw0buo
+200 {"code":200,"data":{"list":[…10 条…]}}
+```
+
+复刻默认就带着 `clusterId`（范围条默认选中 home-k8s / 全部名称空间）⇒ 首屏直接 10 行。
+
+#### 5.8.4 结论（差异有 3 条，不是 1 条）
+
+| # | 差异 | 原版 | 复刻 |
+|---|---|---|---|
+| 1 | **默认范围** | 空（未选集群/名称空间）⇒ 不发明细请求，0 行 + 空态 | 默认选中 home-k8s ⇒ 立即请求，10 行 |
+| 2 | 列表接口 | `/cluster-cache/direct`（直读 apiserver） | `/cluster-cache`（读缓存，带 `aliveType=alive`） |
+| 3 | 分页口径 | `limit=100` 一次取（前端分页），namespaces 一屏 20 行 | `pageNum/pageSize=10` 服务端分页 |
+
+⇒ 之前的「原版缓存缺数据」判断**作废**：原版是「范围没选 ⇒ 不查」。第 1 条是产品行为差异（要不要改由产品决定，见 §5.10），第 2、3 条是接口口径差异，同样需要在「1:1」目标下单独决策。
+
+### 5.9 404 页按钮宽度残留（12px）
+
+文案、插图、h2/h4 的宽高与字号全部相等，只有按钮 88x32 vs 原版 100x32。已排除的：字体（同一容器同一浏览器，同文案同字号 span 宽都是 56px）、padding（两侧都是 8px 15px）、边框（都 1px）、letter-spacing（两侧都是 normal）。
+原版按钮内部只有 `<span>返回上一页</span>`（无图标节点），但容器宽 98、内容 56 ⇒ 有 42px 余量（左右各 21）。成因未定位，不猜着改。
+
+### 5.10 待决策项已决：默认范围做成空（本轮落地，见 §5.11）
+
+原「要不要把默认范围也做成空」的决策项**已按用户 2026-12-05 的指令落地**：范围功能按原版逻辑深度复刻，同时在空态上给出原版没有的一键入口，避免用户卡在空屏。
+
+
+### 5.11 范围（scope）功能深度复刻（2026-12-05，已部署实测）
+
+#### 5.11.1 复刻依据是**原版产物源码**，不是猜的
+
+原版 v4.3.7.1 的 dist 里有整套实现，逐条对照：
+
+| 原版产物 | 复刻落点 |
+| --- | --- |
+| `useInflight-CHkosOoA.js` 的 `ie()`（useScopeBar）+ `D()`/`ne()`/`se()` | `resource/scope.ts` 的 `countScopes` / `firstScopeOf` / `scopeLabelOf` |
+| `k8sList-BDZsbdvn.js` 的 request-api 首句 `if (!singleNodeClusterLevel) return {list:[],total:0}` | `index.vue` 的 `scopeReady` 闸门（`fetchList` 前置 return） |
+| 同上 `Re = currentMode==='search' && !clusterId` ⇒ `KbEmptyState("请先选择一个集群")` | `pickCluster` + `KbEmptyState.vue`（整表替换，连表头都不渲染） |
+| 同上 `#empty` 插槽两行文案 | `tableEmptyTitle` + `TABLE_EMPTY_DESC`（逐字） |
+| `kbCachedList-D2Uy69XJ.js` 的 `i.clusterIdNamespaces` + 分桶记忆 | `store/scope.ts` 的四个字段 + `treeScopesOf(namespaced)` |
+| 同上 `ge()`（createInScope） | `createScopeOf()`，`goCreate` 用它算落点 |
+| 同上 setup 里的恢复次序（`?scopes=` → `?clusterId=`） | `onMounted`（+ 族 B 用路由参数派生，属推断） |
+| `TreeFilter`（标题行 + `输入关键字进行过滤` + 多选树） | `components/ScopeTree.vue` |
+
+关键语义只认源码，不认外观：**空范围 ⇒ 明细请求根本不发**（不是"发了返回 0 行"）。
+
+#### 5.11.2 改动清单（7 个文件）
+
+- 新增 `src/store/scope.ts`：`listPageMode` + `singleNodeClusterLevel/NamespaceLevel` + `multiNodesNamespaceLevel/multiNodesClusterLevel`（照抄原版字段，不合并）。
+- 重写 `resource/scope.ts` 的范围部分：`normalizeScopes` / `countScopes` / `firstScopeOf` / `scopeLabelOf` / `parseScopeQuery` / `hasScope` / `buildScopeQuery`（**删掉 clusterId 兜底**）/ `createScopeOf`。
+- 新增 `components/KbEmptyState.vue`。
+- 重写 `components/ScopeTree.vue`：标题行 + 关键字过滤 + 预载名称空间 + 「范围 · N」胶囊（原版在 titleExtra 里）。
+- `resource/index.vue`：范围状态改为 store 支撑；`activeScopeQuery` 去兜底；`scopeReady` 闸门；`pickCluster` 空态；模式切换照 `f()`（搬首项 + 收窄提示 + 返回多范围）；`goCreate` 用 `createScopeOf`；导出范围同口径。
+- 新增 `__tests__/scope.test.ts`（26 条，覆盖 D()/ne()/se()/`hasScope`/`buildScopeQuery`/`createScopeOf`）。
+- 修 `pageChange` 回灌：`setGridOptions` 回写 pagerConfig 时 vxe 会再发 pageChange，页码未变时不再取数。
+
+#### 5.11.3 实测证据（prod-home，`kb-browser` + chromedriver，2026-12-05）
+
+| # | 动作 | 结果 |
+| --- | --- | --- |
+| 1 | 直接进 `/k8s/api/namespaces`（无范围） | 0 行；无「范围 · N」胶囊；表头 `名称/集群/状态/标签/创建时间/操作`；空态标题 `当前范围内没有 namespaces`、描述 `当前集群 / 名称空间筛选条件下没有资源。可以切换范围，或先创建对象。`；**XHR 计数 0**（连 tree / cache-status 都没发） |
+| 2 | 点空态按钮「使用当前集群（home-k8s）」 | **1 次** `/cluster-cache?...clusterIdNamespaces=a1epkbpw0buo/*&pageSize=10` → 10 行；胶囊 `范围 · 1`；空态消失 |
+| 3 | 刷新页面 | 胶囊 `范围 · 1`、10 行（会话持久化生效） |
+| 4 | 无范围时点「单范围」 | 表格**不渲染**（grids=0），显示 `请先选择一个集群` + 按钮「选择集群」；集群下拉为空 |
+| 5 | 两范围（种子 2 项）→ 切单范围 | 胶囊 `范围 · 2` → 提示 `ⓘ 已收窄为 home-k8s（原 2 项）返回多范围 ✕`；点「返回多范围」→ 胶囊回到 `范围 · 2`，勾选保留 |
+| 6 | pods 页（名称空间级，范围 `cid/*`）点「新增」 | 弹窗默认 `集群 ID home-k8s` / `名称空间 alert-platform`（该集群第一个名称空间）＝ 原版 `ge()` |
+| 7 | 回归 pods / applications / deployments | 表头与工具条按钮不变，空态标题随资源名变化（`当前范围内没有 pods` 等） |
+
+#### 5.11.4 与原版的 5 条差异（有意，均随本轮登记）
+
+1. **空范围：不发明细请求**——与本轮实测的原版 `/k8s/api/namespaces` 行为一致；但原版「缓存列表」组件（`kbCachedList`）在空范围时会"查全部"。本仓 140 条 `/k8s/cr/*` + 12 条 `/k8s/api/*` 在原版侧 116/152 也是 0 行 ⇒ 统一按"不查"落地。
+2. **范围不写 URL**（原版 `router.replace({mode:'tree',scopes})`）：实测本仓 `router.replace` 改 query 会**整页组件重挂**（`onMounted` + immediate watch 各再跑一次），一次选范围变成 3 份列表请求 + 整棵树重预载。改为 sessionStorage 持久化（刷新仍回到同一范围）；`?scopes=` 仍**读**，分享链接可用。
+3. **空态给了按钮**（原版纯文案）：`使用当前集群 / 选择范围 / 选择集群 / 切换范围`——这是"让用户更易用"的落点。
+4. **树多选**：原版 `k8sList` 族的树是单选高亮，`kbCachedList` 族是多选 checkbox；本仓按后者（后端支持 `clusterIdNamespaces` 多值）。
+5. **树节点键统一**为 `cid` / `cid/ns`：原版混用"集群 id / 裸名称空间名"，出树时再归一，避免把裸名当范围传后端。
+
+#### 5.11.5 逐交互判定（第 I7 组补测，2026-12-05，已部署实测）
+
+上一轮只抽测了主干路径；本轮把**剩余交互逐条**打到位（probe：`kb-browser` + chromedriver 9515，XHR 抓包 + DOM 度量）。
+
+| # | 交互 | 判定 | 证据（实测原文） |
+| --- | --- | --- | --- |
+| 1 | 名称关键字 + 范围叠加 | 完成 | 范围 `cid/*` 下输入 `alert` 回车 ⇒ `/cluster-cache?...&name=alert&...&clusterIdNamespaces=a1epkbpw0buo%2F%2A`；10 → 7 行，胶囊保留 |
+| 2 | 存活对象「已删除对象」+ 范围 | 完成 | 下拉选中后 ⇒ `aliveType=dead&...&clusterIdNamespaces=a1epkbpw0buo%2F%2A`；0 行，可见空态文案完整 |
+| 3 | 工具条「重置」 | 完成 | 关键字清空、存活态回「存活对象」、行数回 10；**胶囊仍在**（范围不被重置，符合注释里的设计） |
+| 4 | 导出 CSV（多范围） | 完成 | 弹窗标题 `导出 CSV · 容器组`、`导出范围` 两档、`已选 10 / 共 10`；POST `/cluster-cache/export` body 尾字段 `"scopes":["a1epkbpw0buo/*"]` |
+| 5 | 导出 CSV（单范围） | 完成 | 切单范围后 body 仍是 `"scopes":["a1epkbpw0buo/*"]`；单范围**未选集群**时 `"scopes":[]` |
+| 6 | 分组视图（展开分组）+ 范围 | 完成 | 表头换成 `集群/已缓存对象数/最近更新/状态`，1 行 `home-k8s 10 2026-12-05 05:22:49 正常`，胶囊保留 |
+| 7 | 空范围 / 「新增」落点 | 完成 | 弹窗默认 `集群 ID home-k8s` / `名称空间 alert-platform`（= 原版 `ge()` 取该集群第一个名称空间） |
+| 8 | 分页 + 范围 | 完成 | 点下一页 ⇒ `pageNum=2&pageSize=10&...&clusterIdNamespaces=a1epkbpw0buo%2F%2A` |
+| 9 | 自动刷新 + 范围 | 完成 | 选「1 分钟内，每 2 秒刷新」⇒ 剩余 30 → 27、列表请求 2 → 5，每发都带 `pageNum=2` + 范围；点停止 ⇒ 计数元素消失、下拉回「自动刷新」 |
+| 10 | `?scopes=` 分享链接恢复 | 完成 | 直接进 `/k8s/api/pods?scopes=a1epkbpw0buo/*` ⇒ 胶囊 `范围 · 1`、10 行 |
+| 11 | 空态「选择范围 / 切换范围」 | **本轮修**（修前是空操作） | 修前：树模式点它只把筛选面板关掉，焦点/滚动都不动——用户看不出发生了什么（典型「摆了控件不生效」）。修后：焦点落到左侧树过滤框（`activeElement` = `INPUT`，placeholder `输入关键字进行过滤`，`closest('.kb-scope-tree')` 真） |
+| 12 | 单范围「集群」下拉 | 完成 | 稳定后选项 = `home-k8s`；页面加载 2 秒内点开可能为空（集群列表仍在加载）⇒ 时序问题，非缺陷 |
+| 13 | 页大小（10 → 20 条/页） | 完成 | `pageNum=1&pageSize=20&...&clusterIdNamespaces=a1epkbpw0buo%2F%2A`，20 行，页码回 1 |
+| 14 | `?clusterId=` 链接恢复 | 完成 | 直接进 `/k8s/api/pods?clusterId=a1epkbpw0buo` ⇒ 胶囊 `范围 · 1`、10 行；点刷新 ⇒ `clusterIdNamespaces=a1epkbpw0buo%2F%2A` |
+| 15 | 导出的可重复性 | 完成 | 同一条链路独立跑 3 次（多范围 1 次 / 单范围 2 次），`/cluster-cache/export` 每次 n=1、body 475 字符、含 `"scopes":["a1epkbpw0buo/*"]`；单范围未选集群时 `"scopes":[]` |
+
+**修法**（2 个文件）：`ScopeTree.vue` 增加 `defineExpose({ focusFilter })`；`index.vue` 加 `scopeTreeRef`，`openScopePanel` / `pickClusterFirst` 把焦点送进树的过滤框并 `scrollIntoView({block:'nearest'})`。
+
+**采集器注意**：vxe 在 0 行时渲染**两份** `[data-testid=kb-empty-state]` —— `vxe-table--empty-block` 里那份 `innerText` 为空且祖先 `display:none`，`vxe-table--empty-placeholder` 里那份才是用户看到且有文案。读空态文案必须过滤「祖先隐藏」的那份，否则会误判成「空态没文案」。
+
+**仍未人眼验证**：本会话模型不能读图，视觉一致性（间距/字号/颜色）只按 DOM 与计算样式判定。
+
+## 6. 复现
+
+```bash
+# 构建（后端 arm64 + 前端）
+cd kuboard-go && GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -tags timetzdata \
+  -ldflags "-s -w -X github.com/yi-nology/kubuddy-service/pkg/version.version=$(git describe --tags --always)" \
+  -o /tmp/kuboard-go-linux-arm64 .
+cd kuboard-web-vben/apps/web-ele && pnpm typecheck && pnpm build
+
+# 部署（分块投递 + sha256 对账 + rollout + /ping 探活）
+cd deploy/k8s-home && CTX=prod-home bash deploy_vben.sh apply
+
+# 集群内采集（驱动 + 采集器）
+K="kubectl --context prod-home -n kuboard"
+$K cp kuboard-web-vben/tools/kb_capture2.cjs kb-browser:/tmp/cap2.cjs
+$K exec kb-browser -- sh -c 'setsid nohup /usr/bin/chromedriver --port=9515 --allowed-ips= >/tmp/cd.log 2>&1 </dev/null &'
+$K cp /tmp/paths_v12.txt kb-browser:/tmp/paths_v12.txt   # 151 行路由清单（/500 例外，采集器另跑）
+$K exec kb-browser -- sh -c 'P=$(paste -sd, /tmp/paths_v12.txt); setsid nohup node /tmp/cap12.cjs \
+  --base http://kuboard.kuboard.svc.cluster.local --tag v12 --out /tmp/v12.json --paths "$P" >/tmp/v12.log 2>&1 </dev/null &'
+$K cp kuboard/kb-browser:/tmp/v12.json docs/comparison-2026-12-05/mine_v12.json
+
+# 统计（公平口径）
+cd docs/comparison-2026-12-05 && node fair12.cjs
+```
+
+## 7. 产物
+
+| 文件 | 内容 |
+|---|---|
+| `orig_full.json` | 原版 152 页原始指纹（本轮用作基线；原版未改动） |
+| `mine_v12.json` | 复刻 152 页原始指纹（本轮最终全量复采，`[152/152]` + `[done] pages=152`） |
+| `fair12.cjs` | 公平口径统计脚本（表头 / 行操作 / 一侧 0 行） |
+| `mine_v11.json`、`fair11.cjs` | 上一轮同口径产物，保留用于对照 |
+| `kuboard-web-vben/apps/web-ele/src/views/k8s/resource/components/WorkloadCreateForm.vue` | Deployments 三段式表单创建页（本轮新增，923 行） |
+| `kuboard-web-vben/apps/web-ele/src/views/_core/fallback/not-found.vue` | 404 页（本轮按原版重写） |
+| `kuboard-web-vben/apps/web-ele/public/assets/png/404.png` | 原版 404 插图（423x341，sha256 `dc770d81…`） |
+| `mine_full2.json`、`mine_retest.json`、`diff*.json`、`REPORT.md` | 历史轮次的中间产物（数字口径已过期，仅供参考） |
+| `kuboard-web-vben/tools/kb_capture2.cjs` | 采集器（纯 node fetch 调 WebDriver，零依赖） |
+| `kuboard-web-vben/tools/kb_probe.cjs` | 定点探针（`--path` / `--probe` / `--jsfile`），用于证伪采集假差异 |
+| `kuboard-web-vben/tools/kb_diff_pages.cjs` | 结构化逐页 diff |

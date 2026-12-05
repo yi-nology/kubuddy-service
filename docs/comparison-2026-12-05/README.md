@@ -298,6 +298,51 @@ GET /api/cluster.kubuddy.cn/v4/cluster-cache?aliveType=alive&apiGroup=&namespace
 
 **仍未人眼验证**：本会话模型不能读图，视觉一致性（间距/字号/颜色）只按 DOM 与计算样式判定。
 
+#### 5.12 原版「集群级资源默认 0 行」的成因（2026-12-05 抓包定位，已查清）
+
+**结论：不是数据缺失、不是权限、也不是接口返回空，而是取数组件的闸门。**
+
+原版 `k8sList-BDZsbdvn.js` 的取数函数首句：
+
+```js
+const {singleNodeClusterLevel:s, singleNodeNamespaceLevel:i} = p.treeActiveNodes;
+if (!s) return {data:{list:[],pageNum:1,pageSize:0,total:0}};   // 未选集群 ⇒ 空表，且不发请求
+...
+n = await O.listK8sObjectDirectly(e,{ignoreError:true})         // 选了集群 ⇒ 走 /cluster-cache/direct
+```
+
+请求侧 `gt()` 拼 `direct` 参数 `{clusterId, namespace, apiGroup, resource, continueToken, searchParams}`，
+`e.limit = a.chunkSize`（默认 **100**）。
+
+实测（`kb-orig`，chromedriver + `performance.getEntriesByType('resource')`，未选任何范围）：
+
+| 页面 | 类型 | 默认请求 | 行数 | 页脚 |
+| --- | --- | --- | --- | --- |
+| `/k8s/api/namespaces` | 集群级 | 只有 `cluster-namespace-tree` + `check-resource-available`，**无列表请求** | 0 | `0 items loaded` |
+| `/k8s/api/persistentvolumes` | 集群级 | 同上，无列表请求 | 0 | `0 items loaded` |
+| `/k8s/rbac.authorization.k8s.io/clusterroles` | 集群级 | 同上，无列表请求 | 0 | `0 items loaded` |
+| `/k8s/api/nodes` | 集群级 | **有** `/cluster-cache?pageNum=1&pageSize=20&apiGroup=&resource=nodes&namespaced=false&orderBy=name&abnormalWorkloadFirst=true` | 8 | — |
+| `/k8s/api/pods` | 名称空间级 | **有** `/cluster-cache?pageNum=1&pageSize=20&apiGroup=&resource=pods&namespaced=true&orderBy=name&abnormalWorkloadFirst=true`（不带 clusterId） | 21 | — |
+
+在 `namespaces` 页点树上集群 `home -k8s` 后立即出现：
+
+```
+GET /cluster-cache/resource-name-to-kind?clusterId=a2os0vi1dzwg&apiGroup=&resource=namespaces
+GET /cluster-cache/direct?clusterId=a2os0vi1dzwg&apiVersion=v1&resource=namespaces&limit=100
+```
+
+⇒ 0 行就是 `!singleNodeClusterLevel` 命中后直接返回空列表；**集群级 ≠ 0 行**（`nodes` 同属集群级却有 8 行），
+真正的分界是**这一页用哪个列表组件**：`k8sList`（直连、集群级单范围驱动）会 0 行，`kbCachedList`（缓存分页）默认查全部。
+
+**由此得到的两条口径差异（本仓现状）**
+
+1. 本仓对所有资源在空范围都**不发明细请求**（§5.11.4 第 1 条）——与原版 `k8sList` 族一致，
+   但对 `kbCachedList` 族（pods 21 行、nodes 8 行）**不一致**：原版查全部，本仓 0 行。
+2. 本仓集群级页选中范围后走 `/cluster-cache?clusterIdNamespaces=…`（缓存分页），
+   原版走 `/cluster-cache/direct?clusterId=…&limit=100`（直连游标）——端点不同（后端两者都已实现）。
+
+**待决策**：是否按原版把 `kbCachedList` 族改为「空范围查全部」，并把集群级页改走 `direct`。
+
 ## 6. 复现
 
 ```bash

@@ -727,6 +727,8 @@ Delete 弹窗字段：Api Version / Resource / Cluster Id / Cluster Name / Names
 | 关联资源是列表不是关系图 | 原版关系图依赖后端 relations 接口（`relations-*.js` + `KbResourceRelationPanel`）；本仓后端没有该接口（`router/` 下无 relation 路由），前端只能自己拼 ownerReferences/selector，做不出 owner/selector/PVC/SA 多类边与深度控制 |
 | 「待办」不再是详情页元素 | 见本节的更正：它属于全局通知浮层，本仓 `KubuddyNotice.vue` 已有 |
 
+> 上表前两条已在 §5.19 闭合：YAML 视图换成 CodeMirror 6 只读编辑器、关联资源换成关系图（前端自算）。
+
 #### 五、资源图 URL 键名（差异 G）
 
 §5.17 只验证了「默认态不写分组」，本轮把原版的 URL 契约逐键抓了出来
@@ -747,6 +749,89 @@ clusterId / namespaces / sources / group(仅 !== 'namespace') / node / status / 
 | 切到「实例」 | `…&group=instance`（`groupBy` 为 null） |
 
 **② 的答案**（§5.17 留的「原版切换分组后是否写 groupBy 参数」）：原版写，但键名是 **`group`**，且只在非默认分组时写。
+
+### 5.19 关联资源关系图 + YAML 编辑器（2026-12-06 凌晨）
+
+闭合 §5.18 的两条残留。两处都照原版口径实现，但关系图的**数据来源与原版不同**：
+原版靠后端 relations 接口（`relations-*.js` + `KbResourceRelationPanel`），本仓后端没有该接口，
+改为**前端自算**——复用资源全景图已有的关系规则，不新增后端契约。
+
+#### 一、YAML 编辑器
+
+原版口径（`K8sPageFormView-CPmXjxrf.js` 渲染函数）：
+`CodeEditor language="yaml" readonly height="calc(100vh - 360px)"`，内容 `js-yaml.dump(obj,{indent:2})`。
+
+选型 **CodeMirror 6**（`codemirror` + `@codemirror/lang-yaml` + `@codemirror/state` + `@codemirror/view`），
+不用 Monaco：只读渲染 + YAML 高亮 + 行号已足以表达原版语义，Monaco 的 worker / 分包 / 主题是独立体量。
+
+⚠️ 依赖口径：pnpm 严格 node_modules 下**传递依赖不可解析** ⇒ 四个包必须写成
+`apps/web-ele/package.json` 的直接依赖（只声明 `codemirror` 会在 `@codemirror/lang-yaml` 处解析失败）。
+
+实现 `components/YamlViewer.vue`（props `value` / `height`）：
+`basicSetup` + `yaml()` + `EditorState.readOnly.of(true)` + `EditorView.editable.of(false)`，
+默认高度 `calc(100vh - 360px)`（与原版同值）；文本变更走 `dispatch` 就地替换以保留滚动位置。
+
+线上实测（Pod 详情 → YAML 页签）：`.cm-editor` 存在、36 行、gutter 37 个行号、
+内容首三行 `kind: Pod` / `apiVersion: v1` / `metadata:`。
+
+#### 二、关系图
+
+| 阶段 | 实现 | 依据 |
+| --- | --- | --- |
+| 取数 | `cluster-cache/direct` 直连 apiserver，按命名空间取 16 类 kind，`Promise.allSettled` | 缓存列表可能缺新对象；失败的类别记进 `failedKinds` 并显示警告条，不静默 |
+| 建节点 / 边 | 复用 `resourceMap/graph.ts` 的 `toNode` / `dedupeNodes` / `buildEdges` + `relations.ts` 的 8 类规则（owner / selector / reference / rbac / gateway / storage / config / webhook） | 与资源全景图同一套关系语义，避免两处漂移 |
+| 裁剪 | `relationGraph.ts` 的 `filterByCategories` + `subgraphAround`（无向 BFS，depth 1–5）+ `hopDistances` | 边按**无向**处理：owner 边方向是父→子，从 Pod 出发必须能走到它所属的 Deployment |
+| 布局 | `layoutWithElk`；ELK 输出为空即判失败，退回 `layoutGraph` 手写分层 | 见下文根因 ② |
+| 交互 | 深度按钮组 1–5（激活 `primary`）、8 个关系类别复选框、点节点跳 `/k8s/<cluster>/<group>/<ver>[/namespaces/<ns>]/<resource>/<name>` | 与原版面板同形 |
+
+诊断信息**保留为正式 UI**（不是临时调试代码）：
+`取到 N 个对象 · M 条关系 · 圆心已命中/未命中 · 当前显示 K 个（布局：elk|fallback）`
+外加一行 `kindCounts`（`Pod 12 · Service 3 · …`）。空态分两种文案（圆心不在取数范围 / 一个对象都没取到），不静默。
+
+#### 三、两处根因（本轮踩到并修掉的）
+
+**① 直连接口返回的是包装对象。** `listK8sObjectDirectly` 的 `out=Put("list", …)` 里每项是
+`{id, clusterId, clusterName, data: <k8s 对象>, healthValue}`，而 `toNode` 正是按 `item.data ?? item` 取对象。
+最初多包了一层 `{data: item}` ⇒ `data` 指向包装对象 ⇒ `metadata` / `kind` 全空 ⇒ 节点数组全是 null、图上空无一物。
+改法：**直接传包装对象**，别再包。
+
+**② ELK 在本构建里返回空坐标。** `layoutWithElk` 不抛错，但 `nodes` 为空（elkjs 的 worker 在本打包产物里不可用）。
+只加 `catch` 兜底救不了「不抛错但画不出来」这条路径 ⇒ 判据改为「`elk.nodes.length === 0` 也算失败」，
+退回 `layoutGraph` 手写分层，并在 UI 上如实写 `（布局：fallback）`。
+
+#### 四、线上验证（prod-home，Pod `kuboard-go-9f4b99467-2qmfm`）
+
+| 项 | 实测 |
+| --- | --- |
+| 关系图诊断行 | `取到 30 个对象 · 46 条关系 · 圆心已命中 · 当前显示 19 个（布局：fallback）` |
+| SVG / 节点 | `svg:1`、`nodes:19`、无 alert |
+| 深度切到 1 | 5 节点 / 6 边 |
+| 点非圆心节点（Service `kuboard`） | 跳到 `/k8s/a1epkbpw0buo/api/v1/namespaces/kuboard/services/kuboard`，详情页 `head__name = kuboard` |
+| YAML 页签 | `.cm-editor` 存在、36 行、37 个行号 |
+
+产物一致性（本地 `dist` 与容器内 `/app/public` 逐字节相同）：
+
+| 文件 | sha256 |
+| --- | --- |
+| `index.html` | `a234575b20364af3c2858da26a4a59957a1baf9eb6352ec3028c942bac8a86b4` |
+| `js/RelationGraph-CMeEaIe1.js` | `8b76f5555feab2f45f8252c2c0dc2749435939d81521e99c838585526d5d377d` |
+| `js/YamlViewer-BgGqkjkJ.js` | `a93b19be0c918d990793639d1625b7a1fe7b21f6d9d0c6cc904e68d06384469d` |
+
+线上 `/app/public/js` 共 245 个分包，与本次构建一致。
+
+门禁：`vue-tsc --noEmit` rc=0；`vitest run` 15 files / **165 passed**（本轮新增
+`__tests__/relationGraph.test.ts` 12 条：深度严格性、无向性、圆心缺失、幽灵边、跳数）；
+`oxfmt --check` 5 个改动文件干净。
+
+#### 五、残留与未验证
+
+| 残留 | 理由 |
+| --- | --- |
+| ELK 布局不可用，关系图走手写分层 | 本打包产物里 elkjs worker 拿不到坐标；资源全景图同一问题（既有，本轮未深挖）。UI 已如实标注 `fallback`，不谎报 |
+| 集群级对象（无命名空间）不出关系图 | 关系图按命名空间取数；对象无 namespace 时显式提示「集群级对象暂不支持关系图」，不画空图 |
+| 跨命名空间只保留 ownerReferences 链 | 取数是单命名空间；其余类别（selector / reference / config …）本身也是命名空间内关系，与原版面板的取数范围需另取证 |
+| 边类别是否与原版 relations 接口完全同构**未取证** | 本仓 8 类规则取自资源全景图既有实现，语义对齐但未逐类比对原版接口输出 |
+| 视觉对齐**未人眼验证** | 本会话读不了图，只做了 DOM / 计算样式 / 节点与边计数核验 |
 
 ## 6. 复现
 
@@ -782,6 +867,9 @@ cd docs/comparison-2026-12-05 && node fair12.cjs
 | `fair12.cjs` | 公平口径统计脚本（表头 / 行操作 / 一侧 0 行） |
 | `mine_v11.json`、`fair11.cjs` | 上一轮同口径产物，保留用于对照 |
 | `kuboard-web-vben/apps/web-ele/src/views/k8s/resource/components/WorkloadCreateForm.vue` | Deployments 三段式表单创建页（本轮新增，923 行） |
+| `kuboard-web-vben/apps/web-ele/src/views/k8s/resource/components/RelationGraph.vue` | 关联资源关系图（§5.19，直连取数 + 前端自算边 + 深度/类别控制） |
+| `kuboard-web-vben/apps/web-ele/src/views/k8s/resource/components/YamlViewer.vue` | YAML 只读编辑器（§5.19，CodeMirror 6） |
+| `kuboard-web-vben/apps/web-ele/src/views/k8s/resource/relationGraph.ts` | 子图纯函数（无向 BFS 深度裁剪 / 类别过滤 / 跳数），配 12 条单测 |
 | `kuboard-web-vben/apps/web-ele/src/views/_core/fallback/not-found.vue` | 404 页（本轮按原版重写） |
 | `kuboard-web-vben/apps/web-ele/public/assets/png/404.png` | 原版 404 插图（423x341，sha256 `dc770d81…`） |
 | `mine_full2.json`、`mine_retest.json`、`diff*.json`、`REPORT.md` | 历史轮次的中间产物（数字口径已过期，仅供参考） |

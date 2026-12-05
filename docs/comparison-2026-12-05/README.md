@@ -369,6 +369,77 @@ GET /cluster-cache/direct?clusterId=a2os0vi1dzwg&apiVersion=v1&resource=namespac
 **仍存的次要差异**（不在本次对齐范围）：原版缓存族每页 20 条，本仓默认 10 条；
 原版 namespaces 页 DOM 里 `.el-table__body tr` 数到 8 行而本仓 7 行——集群实际 7 个节点，原版多出的那行可能是非数据行，未追。
 
+#### 5.14 全量 152 页双端重采（2026-12-05，默认范围口径）
+
+**方法**：同一份探针（`kb-browser` 里的 `/tmp/kbo2.cjs`）对 `kuboard-go` 与 `kb-orig` 各跑一遍 152 条路由，
+每页硬导航后读 `performance.getEntriesByType('resource')`、表格行、分页/加载文案；两轮各约 13–18 分钟，中途无错误、无掉登录。
+判据口径两处必须分开，否则会误判：
+
+- **列表请求**只认 `/cluster-cache?` 与 `/cluster-cache/direct`——不能按 `/cluster-cache` 子串，
+  否则 `resource-name-to-kind`、`cache-status`、`crd-printer-columns`、`select-cluster` 和 JS 分包 `cluster-cache-ext-*.js` 都会算进来；
+- **表格行**选择器两端不同：原版是 Element Plus `.el-table__body tr`，本仓是 vxe-table `.vxe-table--body tr`。
+
+**总账**：152 页 = **122 个资源列表页**（31 缓存族 / 91 直连族）+ 30 个非列表页。
+默认范围下双端**对 91 个直连族页完全一致**：0 行、**都不发列表请求**（页脚 `0 items loaded` / 空态「当前范围内没有 X」）。
+
+缓存族 31 页（行数差是每页 10 条 vs 20 条，看**总数**）：
+
+| 页面 | 本仓行/总数 | 原版行/总数 |
+| --- | --- | --- |
+| `/k8s/api/nodes` | 7 / 7 | 8 / 7 |
+| `/k8s/api/serviceaccounts` | 10 / 84 | 21 / 84 |
+| `/k8s/api/pods` | 10 / 178 | 21 / 177 |
+| `/k8s/api/services` | 10 / 111 | 21 / 111 |
+| `/k8s/api/configmaps` | 10 / 108 | 21 / 108 |
+| `/k8s/api/secrets` | 10 / 74 | 21 / 74 |
+| `/k8s/api/persistentvolumeclaims` | 10 / 47 | 21 / 47 |
+| `/k8s/api/events` | 10 / 116 | 21 / 116 |
+| `/k8s/apps/deployments` | 10 / 94 | 21 / 94 |
+| `/k8s/apps/statefulsets` | 10 / 10 | 11 / 10 |
+| `/k8s/apps/daemonsets` | 3 / 3 | 4 / 3 |
+| `/k8s/batch/jobs` | 10 / 24 | 21 / 24 |
+| `/k8s/batch/cronjobs` | 7 / 7 | 8 / 7 |
+| `/k8s/autoscaling/horizontalpodautoscalers` | 4 / 4 | 5 / 4 |
+| `/k8s/networking.k8s.io/ingresses` | 3 / 3 | 4 / 3 |
+| `/k8s/networking.k8s.io/networkpolicies` | 10 / 19 | 20 / 19 |
+| `/k8s/discovery.k8s.io/endpointslices` | 10 / 111 | 21 / 111 |
+| `/k8s/rbac.authorization.k8s.io/roles` | 10 / 24 | 21 / 24 |
+| `/k8s/rbac.authorization.k8s.io/rolebindings` | 10 / 26 | 21 / 26 |
+| `/k8s/node.k8s.io/runtimeclasses` | 10 / 10 | 11 / 10 |
+| `/k8s/apiextensions.k8s.io/customresourcedefinitions` | 10 / 66 | 21 / 66 |
+| `/k8s/admissionregistration.k8s.io/mutatingwebhookconfigurations` | 1 / 1 | 2 / 1 |
+| `/k8s/admissionregistration.k8s.io/validatingwebhookconfigurations` | 1 / 1 | 2 / 1 |
+| `/k8s/admissionregistration.k8s.io/validatingadmissionpolicies` | 1 / 1 | 2 / 1 |
+| `/k8s/admissionregistration.k8s.io/validatingadmissionpolicybindings` | 1 / 1 | 2 / 1 |
+| `/k8s/flowcontrol.apiserver.k8s.io/flowschemas` | 10 / 11 | 12 / 11 |
+| `/k8s/flowcontrol.apiserver.k8s.io/prioritylevelconfigurations` | 8 / 8 | 9 / 8 |
+| `/k8s/resource.k8s.io/resourceclaims` | 0 / 无分页 | 1 / 0 |
+| `/k8s/resource.k8s.io/resourceclaimtemplates` | 0 / 无分页 | 1 / 0 |
+| `/k8s/resource.k8s.io/resourceslices` | 0 / 无分页 | 1 / 0 |
+| `/k8s/resource.k8s.io/podschedulingreadiness` | 0 / 无分页 | 0 / 0 |
+
+总数 26 页相同；差异只有三类：`pods` 差 1（两次采样互换 177/178，Pod 在漂移）、
+4 个 `resource.k8s.io` 空页原版仍渲染分页显示 `Total 0` 而本仓不渲染分页器。
+
+**差异清单（按族）**
+
+| # | 族 | 差异 | 范围 | 实测影响 |
+| --- | --- | --- | --- | --- |
+| A | 缓存 | 请求参数：本仓发 `aliveType=alive`，原版发 `abnormalWorkloadFirst=true` | 30 页（events 除外） | 条数一致；`pods`/`configmaps` 首 10 行顺序逐项相同 |
+| B | 缓存 | 每页条数 10 vs 20 | 30 页 | 只影响首屏行数，总数相同 |
+| C | 缓存 | 空列表时原版渲染分页 `Total 0`，本仓不渲染分页器 | 4 页（`resource.k8s.io/*`） | 仅文案/控件可见性 |
+| D | 缓存 | 原版表格 body 末尾多一行集群汇总（`home-k8s / 177 / a few seconds ago / Healthy`），本仓无 | 31 页 | 这就是此前「DOM 数到多一行」的真身，不是脏数据行 |
+| E | 缓存 | `podschedulingreadiness` 的 `namespaced`：本仓 `true`，原版 `false` | 1 页 | 该资源是集群级 |
+| F | 非列表 | `/k8s/resource-map` 原版把默认参数写进 URL（`clusterId/namespaces/sources/relCats`），本仓不写 | 1 页 | 分享链接可复现性 |
+
+**已排除的非差异**：`pods` ±1（Pod 漂移，两次采样方向互换）；空态文案中英差异（本仓中文、原版英文实例）；
+首页/工作台 4 条路由（`/home/index`、`/`、`/layout`、`/k8s/resource-map`）的 `deployments?onlyAbnormal=true` 请求双端一致。
+
+**未覆盖**：本轮只采默认范围（空范围）。「选中范围后」的直连族条数只抽样验证过 4 页
+（namespaces 20 条、applications 1 条等），未做 91 页全量——原因是原版走 URL `?scopes=` 恢复时会把
+`clusterId` 传成 `{clusterId}/*`（多带 `/*`）而返回 0 行，只有点选树节点才是干净 `clusterId`，
+无法用 URL 做对等批量。
+
 ## 6. 复现
 
 ```bash

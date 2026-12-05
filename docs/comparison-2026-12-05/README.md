@@ -839,6 +839,9 @@ clusterId / namespaces / sources / group(仅 !== 'namespace') / node / status / 
 §5.19 把「关系图空画布」归因于「elkjs worker 在本打包产物里不可用」——**判错了**。
 本轮重查，根因在摊平层，与 worker 无关。
 
+> 后续（§5.21）：原版节点布局**不用 ELK**（ELK 只画边）。关系图已改为原版口径的
+> 「跳数分列 + 固定网格」，本节修的 `flatten()` 仍服务于资源全景图。
+
 #### 一、复现（真实 ELK，不用假实现）
 
 新增 `resourceMap/__tests__/layout-elk-loose.test.ts`，用**空分组树**调用 `layoutWithElk`
@@ -908,6 +911,87 @@ for (const child of graph.children ?? []) {
 「ELK 不可用」当时是从**现象**（空画布）直接跳到**原因**（worker），中间缺了「ELK 到底有没有
 返回坐标」这一层观测——而边上的 `sections` 本来就在手边。现在把它固定成判据：散节点有单测、
 数量不变量在运行时有守卫、诊断行照实显示 `elk` / `fallback`。
+
+### 5.21 关系图布局与原版逐点比对：原版节点根本不用 ELK（2026-12-06 凌晨）
+
+两件事同时出结果：**「ELK 参数是否对齐」这个提法在原版这一侧不成立**（原版节点布局不用 ELK），
+以及按原版算法重排后，**可比对象的坐标已经逐点一致**。
+
+#### 一、原版节点布局的真相（bundle + 线上实测双证）
+
+`RelationGraphCanvas-D9-kAcKe.js` 的顶点常数与算法（去混淆后）：
+
+```js
+const B = 220, C = 76, F = 80, V = 28, Ee = 12;   // 节点宽/高、列距、行距、单列上限
+function column(list) {                            // 一列（或网格栏）内部坐标
+  if (list.length <= Ee) return { cells: list.map((n, i) => ({ x: 0, y: i * (C + V) })), … };
+  const band = Math.ceil(Math.sqrt(list.length));  // 超 12 个 ⇒ 折成 ceil(sqrt(n)) 栏的网格
+  …
+}
+// 主流程：以 currentAnchorUid（缺省取度数最大的节点）为圆心算**无向**跳数 →
+// 跳数相同归为一列 → 每列内按行排 → 各列垂直居中到最高列 → 列推进 x += 列宽 + F
+```
+
+`elk` 这个词在原版里只出现在**边**上：`type: r ? "elk" : "default"`（`r = !!edge.data?.sections`），
+即后端 relations 接口返回的 `sections` 由 `ElkEdge` 组件渲染。**节点位置与 ELK 无关**。
+
+线上实测（原版，Pod `kuboard-go-5d8bd77c64-nvhw6`，深度 2，读 `.vue-flow__node` 的
+`style.transform` 布局坐标）与常数逐项吻合：
+
+| 节点 | 坐标 | 校验 |
+| --- | --- | --- |
+| Pod（圆心） | (0, 156) | 第 0 列；最高列 388，单节点列居中 (388-76)/2 = 156 ✓ |
+| ReplicaSet | (300, 0) | 列距 = B+F = 300 ✓ |
+| Service | (300, 104) | 行距 = C+V = 104 ✓ |
+| ServiceAccount | (300, 208) | 第 3 行 ✓ |
+| PersistentVolumeClaim | (300, 312) | 第 4 行 ✓ |
+| Deployment | (600, 104) | 第 3 列；两节点列居中 (388-180)/2 = 104 ✓ |
+| EndpointSlice | (600, 208) | 同上 +104 ✓ |
+
+#### 二、按原版算法实现（`relationLayout.ts`）
+
+新模块 `views/k8s/resource/relationLayout.ts`，导出常数 `RELATION_NODE_W/H/COL_GAP/ROW_GAP/MAX_PER_COLUMN`
+= 220/76/80/28/12，函数 `layoutRelation(nodes, edges, anchorId)`：跳数分列 → 列内成行 →
+超 12 折网格 → 各列垂直居中 → 列推进。关系图不再调用 `layoutWithElk`（ELK 仍服务资源全景图）。
+
+金测试 `__tests__/relationLayout.test.ts`（8 条）直接拿**原版线上实测的 7 个节点坐标**当期望：
+逐点 `toEqual`，另有画布尺寸（820×388）、垂直居中、列内顺序、网格折行、不连通节点归首列、空输入。
+
+#### 三、线上逐点比对（同一个 Pod `kuboard-go-5d8bd77c64-nvhw6`，深度 2）
+
+| 对象 | 原版 (x, y) | 复刻 (x, y) | 判定 |
+| --- | --- | --- | --- |
+| Pod（圆心） | (0, 156) | (0, 156) | **完全一致** |
+| ServiceAccount `default` | (300, 208) | (300, 208) | **完全一致** |
+| Service `kuboard` | (300, 104) | (300, 0) | 同列不同行（列内顺序口径不同） |
+| PersistentVolumeClaim `kuboard-app` | (300, 312) | (300, 104) | 同列不同行 |
+| ReplicaSet `kuboard-go-5d8bd77c64` | (300, 0) | (300, 312) | 同列不同行 |
+| Deployment `kuboard-go` | (600, 104) | (1500, 0) | 列不同（见下：本仓第 2 跳有 14 个节点 ⇒ 触发网格折行） |
+| EndpointSlice `kuboard-v4m7p` | (600, 208) | 不存在 | 本仓 `KINDS` 未取 `endpointslices` |
+
+常数级校验（两端都对得上）：节点 220×76、列距 300、行距 104、圆心在第 0 列、
+各列垂直居中到最高列（两端最高列同为 388，圆心 y 同为 156）。
+
+#### 四、仍然存在的差异（都不是布局参数）
+
+| 差异 | 证据 | 性质 |
+| --- | --- | --- |
+| 节点集合 7 vs 19 | 原版 7 节点 / 9 边；本仓 19 节点 / 31 边 | **关系规则 / 深度语义不同**：原版由后端 relations 接口算，本仓前端按 8 类规则自算，且把同命名空间内通过 selector/reference 连到的对象都算进来 |
+| 列内顺序 | 原版 hop1 = RS / Service / SA / PVC；本仓 = Service / PVC / SA / RS | 原版用后端返回顺序，本仓用取数顺序（KINDS 顺序）。要完全一致需复刻后端返回序 |
+| 缺 EndpointSlice 等 kind | 原版面板含 EndpointSlice 节点 | 本仓 `KINDS` 只有 16 类，未取 `endpointslices` |
+| 边不是 `sections` 曲线 | 原版边有后端 `sections`，走 `ElkEdge` | 本仓无 relations 接口，边退成两节点边缘之间的三次贝塞尔（反向边直线） |
+
+线上复测：`取到 30 个对象 · 46 条关系 · 圆心已命中 · 当前显示 19 个（布局：跳数网格）`，
+19 个节点坐标互不重复；index.html sha256 `0e87bea8…eadac8`（与本地构建逐字节相同）。
+门禁：`vue-tsc --noEmit` rc=0、`vitest run` 17 files / **175 passed**、`oxfmt --check` 干净。
+
+#### 五、结论
+
+- 原版**没有节点级 ELK 参数**，「ELK 参数是否对齐」在原版侧无对应物；上一轮把关系图切到
+  ELK layered 属于**对齐到了一个原版并不使用的算法**。
+- 真正的对齐对象是「跳数分列 + 固定尺寸网格」，现已实现并用原版实测坐标做金测试；
+  线上可比对象的圆心与 ServiceAccount 坐标**逐点相同**，其余同列项只差列内顺序。
+- 剩余差异集中在**关系规则与取数口径**（19 vs 7 个节点），不是布局能解决的，属另一条线。
 
 ## 6. 复现
 

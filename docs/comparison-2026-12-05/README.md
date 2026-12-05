@@ -493,9 +493,100 @@ GET /cluster-cache/direct?clusterId=a2os0vi1dzwg&apiVersion=v1&resource=namespac
 | A 缓存族请求参数 | **已修** | 默认态改发 `abnormalWorkloadFirst=true`，不再发 `aliveType=alive`；`aliveType=dead` 仅在「已删除」筛选时发（与原版同） |
 | B 每页 10 vs 20 | 有意保留 | 单页载荷实测：Secrets 一页 10 条约 1.7 MB，20 条会翻倍到这条链路（VPN 隧道）曾中断的量级（§5.11 记录 5.98 MB 超时） |
 | C 空列表分页 | **已修** | 总数 0 时也渲染分页器（原版显示 `Total 0`） |
-| D 表格汇总行 | 未修 | 原版 body 末尾有一行「集群 / 对象数 / 同步时间 / 健康度」汇总；新增该行属 UI 结构改动，需先定样式与列宽 |
-| E `podschedulingreadiness` 的 `namespaced` | 未修 | 本仓发 `true`、原版发 `false`；该值来自后端 discovery 的 `resource-name-to-kind`，属后端口径，非前端可改 |
+| D 缓存状态面板 | **已修**（原判断作废，见 §5.16） | 上一轮当成「表格 body 末尾的汇总行」是误读：那 4 个 `td` 属于 `.kb-cache`（父级 `el-popper`，默认 `height:0`），是工具栏 `Cached` 按钮的 **popover 缓存状态面板**；直连族按钮是 `Direct Query` 且没有面板 |
+| E `podschedulingreadiness` 的 `namespaced` | **已修**（原判断作废，见 §5.16） | 差异不在后端、也不在菜单：原版 login-menu 该节点同样 `scopeType: namespace`，却发 `namespaced=false` ⇒ 原版按**集群 kind 真相**取值、缺失落 `false`；已改前端判据优先级 |
 | F `resource-map` URL 回填 | 未修 | 原版把默认参数写进 URL；本仓不写，仅影响分享链接可复现性 |
+
+### 5.16 差异 D / E 的根因复采与修复（2026-12-05 晚，两处旧结论作废）
+
+上一轮把这两条都记成「未修」，且理由都不成立。重新取证后结论如下。
+
+**D 不是表格汇总行，是工具栏的「缓存生效」popover 面板**
+
+取证（原版 `/k8s/api/pods`，WebDriver 探针逐步量 DOM/几何）：
+
+| 观测 | 值 |
+| --- | --- |
+| `.el-table__body tr` 条数 | 21（20 数据行 + 1 条 4 个 `td` 的行：`home-k8s` / `179` / `a few seconds ago` / `Healthy`） |
+| 该行祖先链 | `tr.el-table__row` → … → `div.kb-cache`（`height:0`） |
+| `.kb-cache` 的父级 | `el-popper is-light el-tooltip el-popover` |
+| `.el-table__append-wrapper` | 存在但 `innerHTML` 为空、`height:0`（故「append 插槽」也不是它的来源） |
+| 点工具栏 `Cached` 按钮后 | `.kb-cache` 高度 0 ⇒ **224**，表头 `Cluster / Cached Objects / Last Updated / Status`，1 行 `home-k8s / 179 / a few seconds ago / Healthy`，面板 734×224 |
+| 面板里集群名 | `<a class="el-link">`，点击后跳到 `/cluster/clusters/<uid>?tab=sync` |
+| 直连族页（`/k8s/cr/acme.cert-manager.io/challenges`） | 按钮文案 **`Direct Query`**（`el-button--primary is-plain`），页面里**没有** `.kb-cache` |
+| 语言包 | `useCache:"缓存生效"` / `noCache:"直接查询"` / `triggerTip:"本列表的数据来自 Kuboard 本地缓存"` / `emptyClusters:"暂无集群缓存该资源类型"` |
+
+⇒ 正确形态是：**缓存族**一个 `el-button--success` 按钮 + `el-popover` 缓存状态表；**直连族**一个 `el-button--primary` 按钮 + tooltip「直接查询」，无面板。
+本仓此前只有一个静态 `<button class="kb-cache-pill">缓存生效</button>`（直连族也显示它），既无面板、文案也与直连族不符。
+
+修复（`apps/web-ele/src/views/k8s/resource/index.vue` + `styles/list.css`）：
+
+- 新增 `cacheStatusRows`（每集群一行，计数取 `cache-status` 的 `objectCount`，最近同步取「增量优先、回落全量」）、`statusTagType`、`openClusterSync`；
+- 页头改为 `el-popover` + `el-table`（列：集群 / 已缓存对象 / 最近同步 / 状态；集群名跳 `/cluster/clusters/<uid>?tab=sync`），空态「暂无集群缓存该资源类型」；
+- 直连族改为 `el-button--primary` + 「直接查询」tooltip；
+- `.kb-cache-pill` 样式删除，换成面板样式（popover teleport 到 body ⇒ 规则不加 `.kb-list` 前缀）。
+
+**E 的差异不在后端、也不在菜单数据，而在前端「拿谁当真相」**
+
+原版运行时菜单（登录后取 `/api/login.kuboard.cn/v4/login-menu`，172 KB 全量）：
+
+```
+path=/k8s/resource.k8s.io/podschedulingreadiness
+auth={apiGroup: resource.k8s.io, resource: podschedulingreadiness, scopeType: namespace, verb: list}
+```
+
+而同一个页面原版发出的列表请求是：
+
+```
+/cluster-cache?pageNum=1&pageSize=20&apiGroup=resource.k8s.io&resource=podschedulingreadiness&namespaced=false&orderBy=name&abnormalWorkloadFirst=true
+```
+
+本仓 `pkg/resources/menu/menu-k8s.yaml:571-572` 与 Java `server/src/menu-k8s.yaml:571-572` 逐字相同（都写 `namespaced: true`）——所以菜单数据从来不是问题。
+
+四个 `resource.k8s.io` 页面对照（同一集群同一时刻）：
+
+| 资源 | 集群里存在 | 原版请求 `namespaced` | 本仓（修复前） |
+| --- | --- | --- | --- |
+| `pods` | 是（ns 级） | true | true |
+| `resourceclaims` | 是（ns 级） | true | true |
+| `resourceslices` | 是（集群级） | false | false |
+| `podschedulingreadiness` | **否** | **false** | **true** |
+
+只有「按集群里的 kind 真相取值，缺失时落 false」能同时解释这四行。原判据把菜单 `auth.scopeType` 放在第一位，于是只有最后一行分叉。
+
+修复（`helpers.ts` 新增纯函数 `resolveNamespaced`，`index.vue` 的 computed 委托给它）：
+
+```
+① CR 路由且有 CRD spec.scope ⇒ 以 CRD 为准
+② resource-name-to-kind 的 namespaced（集群真相）⇒ 直接采信
+③ 问过且集群里没有该资源 ⇒ 集群级
+④ 还没问过 ⇒ 菜单 auth.scopeType 当乐观初值（首屏列集不闪）
+⑤ 都没有 ⇒ 看路由里有没有 namespace
+```
+
+配套：`fetchList` 每次取数前重置 `resolvedKind`/`kindSettled`，避免上一次的 kind 残留传染下一屏。
+
+单测：`__tests__/namespaced.test.ts` 把上面四行连同「冲突时 kind 压过菜单」「CRD 最优先」钉成 9 条用例。
+
+**线上验证（20 环境，部署后实测）**
+
+部署口径：本轮**只换前端**（后端 Go 源码未改，二进制保持 v0.2.1 那份带 `-tags timetzdata` 的产物）——
+把 `dist` 打成 2.5 MB 包投到播种 Pod、`mv public public.legacy.bak-<ts>` 后解包、`rollout restart`。
+（整包部署脚本本轮在抖动的隧道上 4 分钟只过 1 个 3 MB 分块，且包里是更早的构建 ⇒ 停掉改走前端包。）
+
+终态：`deployment/kuboard-go` revision **55**，Pod 1/1 Ready、**0 重启**；
+线上 `/app/public/index.html` sha256 = `eb3e9d71b5042b46d2e86d97455c115609ac54c4f19bd77f81a07ae954f1aa13`（与本地 dist 逐字节相同）。
+
+| 验证项 | 实测 |
+| --- | --- |
+| E：`/k8s/resource.k8s.io/podschedulingreadiness` 请求 | `…&namespaced=false&…`（修复前为 `true`） |
+| E：`/k8s/api/pods` 请求（回归） | `…&namespaced=true&…`，10 行、共 178 条，与原版同 |
+| 直连族 `/k8s/cr/acme.cert-manager.io/challenges` | 仍不发明细请求（0 行），按钮 `el-button--primary is-plain`「直接查询」、**无** `.kb-cache` |
+| D：pods 页按钮 | `el-button--success is-plain el-tooltip__trigger`「缓存生效」，title「本列表的数据来自 Kuboard 本地缓存」 |
+| D：面板（点开） | 宽 **734px**（与原版同）；head「Pod core / pods」22px、meta「更新方式 实时 列表数据来自…」24px、summary「1 个集群 全部正常 已缓存 178 个对象 最近首次全量同步 刚刚」34px、表格 4 列 1 行、footer「点击集群名称可查看该集群的完整同步状态」17px —— 各段高度与原版实测逐段一致 |
+
+残留（未继续追）：表格区高 99 vs 原版 103（表头 36 vs 40，4px），面板容器自身 padding 差约 20px；
+其余列宽（294/190/130/120）已按原版设置。
 
 ## 6. 复现
 

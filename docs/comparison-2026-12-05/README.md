@@ -1113,7 +1113,7 @@ tn(stored,kind) = en(stored) ? Number(stored) : Zt(kind);              // 初始
 | 问题 | 证据 | 修正 |
 | --- | --- | --- |
 | 按 `ownerUid` 向下枚举子对象（Deployment→全部 RS、RS→全部 Pod…） | 原版 Deployment 锚点（默认深度 4）只有 **1 个 ReplicaSet + 1 个 Pod**；本仓同样的锚点会把该 Deployment 的 10 个历史 ReplicaSet 全拉进图 | 删除 `CHILD_RESOURCES` 与 `fetchByOwner`；向下**只走 selector**（`podSelectorOf`） |
-| source 表只当取数表，没当「允许出现的 kind」白名单 | 原版 Service 锚点 15 个节点里**没有** ServiceAccount / PVC —— 因为 `gt('Service')` 就不含这两类；本仓照旧把它们画了 | `allowed = sourceOrderFor(锚点 kind)`，池内与各取数分支都按它过滤 |
+| ~~source 表兼作「允许出现的 kind」白名单~~ | **这条结论已撤销**：当时依据的是 Service 锚点一次 15 个节点的观测（没有 SA / PVC），随后复测同一对象得到 18 个节点（含 SA / PVC / Endpoints），证明那次是瞬态。详见 §5.24 | 曾实现 `allowed = sourceOrderFor(锚点 kind)` 过滤，已回滚 |
 
 `podSelectorOf` 的口径：Service 取 `spec.selector`；NetworkPolicy 取
 `spec.podSelector.matchLabels`；工作负载取 `spec.selector.matchLabels`
@@ -1147,11 +1147,54 @@ tn(stored,kind) = en(stored) ? Number(stored) : Zt(kind);              // 初始
 | 差异 | 说明 |
 | --- | --- |
 | `Endpoints` | 原版工作负载锚点多画一个 `Endpoints`（Pod 锚点没有，且 `gt()` 任何分支都不含 `endpoints`）—— 来路未查清，本仓规则表没有该条，未补 |
-| 历史 ReplicaSet | 原版 Service 锚点把命名空间里全部 11 个 RS（含历史版本）整列画出来；本仓只留引用链上的那 1 个。★ 原版自身也不自洽：同一命名空间下 Deployment 锚点只画 1 个 RS，因此本仓选择「按引用窄化」并保留这条差异，而不是复制噪音 |
+| 历史 ReplicaSet | 原版 Service 锚点会把同一 Deployment 的历史 RS 整列画出来；本仓当时只留引用链上的 1 个。**已由 §5.24 按原版补齐** |
 | 视觉 | 仍未人眼验证（本会话读不了图），全部按 DOM / 坐标核验 |
 
 指标：`vue-tsc --noEmit` rc=0、`vitest` 19 files / **205 passed**、`oxfmt --check` 6 文件干净；
 线上 `/app/public/index.html` sha256 `4175a181…b6c9f6`（与本地 dist 一致）。
+
+### 5.24 Service 锚点整列历史 ReplicaSet；撤回一条基于瞬态观察的结论（2026-12-06 04:2x）
+
+#### 一、这一轮改了什么
+
+| 改动 | 说明 |
+| --- | --- |
+| **Service 锚点整列历史 ReplicaSet** | 新增 `WHOLESALE_BY_KIND = { Service: ['replicasets'] }`：按引用窄化取完之后，再按 **ownerReference 归属** 把「池内已有对象的子对象」整列补进来 —— 原版 Service 锚点就是这样把同一 Deployment 的历史 RS 全画出来的 |
+| **不取 `endpoints`** | 原版三次 Pod 锚点、两次 Deployment 锚点实测都没有 Endpoints；只有 Service 锚点出现过一次。面板 `gt()` 任何分支也不含 endpoints ⇒ 判为瞬态，不取 |
+| **回滚「kind 白名单」** | 见第四节 |
+
+★ 整列补齐**必须**按归属过滤：不过滤会把命名空间里别的 Deployment（`mysql`、`kb-orig`）的历史 RS 也拉进来，再经它们的选择器/owner 边二次扩散，图从 17 个节点涨到 **25** 个（本轮实测踩过，然后再加的过滤）。
+
+#### 二、原版 Service 锚点自己就不稳定（同一对象连续两次）
+
+| 次数 | 节点数 | 边数 | 组成 |
+| --- | --- | --- | --- |
+| 第 1 次 | 15 | 14 | Service + EndpointSlice + Pod + 11 个 RS + Deployment（**无** SA / PVC / Endpoints） |
+| 第 2 次 | 18 | 21 | 上面这 15 个 **+ ServiceAccount + PVC + Endpoints** |
+
+两次之间只隔一次探针（对象、深度、localStorage 都一样）。⇒ 这个锚点上「逐点 1:1」没有稳定基准，任何一次单独观测都不能当判据。
+
+#### 三、复刻现状（三个锚点，稳定可复现）
+
+| 锚点 | 原版 | 复刻 | 判定 |
+| --- | --- | --- | --- |
+| Pod（深度 3） | 7 个节点、9 条边、无提示条 | 7 个节点、8 条边、无提示条 | **坐标逐点相同**（边差 1 条是去重） |
+| Deployment（深度 4） | 7 个节点、9 条边、有提示条 | 7 个节点、有提示条 | 集合相同；仅**同一列内上下顺序**不同（原版 PVC 在 RS 之上，本仓按 source 顺序把 RS 放上） |
+| Service（深度 4） | 15 ↔ 18（不稳定） | **17 个节点** | 等于原版 18 个减去 Endpoints；RS 已按原版整列补齐 |
+
+Pod 锚点坐标（同一 Pod `kuboard-go-5fb98ff966-5c7r8`）：Pod(0,156) / RS(300,0) / Service(300,104) / SA(300,208) / PVC(300,312) / Deployment(600,104) / EndpointSlice(600,208)，两侧逐点相同。
+
+#### 四、撤回一条结论（记账）
+
+§5.23 里写的「source 表兼作『允许出现的 kind』白名单」，依据是 Service 锚点那一次 15 个节点的观测
+（没有 SA / PVC）。紧接着复测同一对象得到 18 个节点且**带** SA / PVC，说明那次是瞬态；
+该白名单过滤已回滚 —— 取数回到「按引用走」，不再按 kind 裁剪。表格里的那一行已标注撤销。
+
+#### 五、门禁与产物
+
+`vue-tsc --noEmit` rc=0、`vitest` 19 files / **206 passed**、`oxfmt --check` 干净；
+线上 `/app/public/index.html` sha256 `2226684d…a0882`（与本地 dist 一致）。
+视觉仍未人眼验证（本会话读不了图），全部结论来自 DOM / 坐标 / 文本核验。
 
 ## 6. 复现
 

@@ -1053,9 +1053,105 @@ function column(list) {                            // 一列（或网格栏）�
 
 | 差异 | 说明 |
 | --- | --- |
-| Service / Deployment 锚点的默认深度 | 原版面板对这两类提示「该类型对象默认展开到第 4 层」，实测 Service 锚点 15 个节点；本仓默认深度仍是 2（该锚点 6 个节点）。默认深度是产品口径，未在这轮改动 |
+| Service / Deployment 锚点的默认深度 | 原版面板对这两类提示「该类型对象默认展开到第 4 层」，实测 Service 锚点 15 个节点；本仓当时默认深度仍是 2。**已由 §5.23 补齐**（默认 3 / 这五类 4） |
 | 边去重 | 见上：原版会把重复规则产生的同 id 边画两次 |
 | 视觉 | 仍未人眼验证（本会话读不了图），全部按 DOM / 坐标核验 |
+
+### 5.23 默认深度口径复刻：3 / 4、范围 1–5、localStorage 记忆 + 提示条（2026-12-06 凌晨）
+
+§5.22 表里「默认深度未改」这条本轮拆掉。它其实是一组规则，逐条取证自 bundle
+（`KbResourceRelationPanel-CoGeMd9h.js`）。
+
+#### 一、原版口径（逐字）
+
+```js
+const Xt=1, qt=5, Fe=3,
+      Qt=new Set(["deployment","deployments","statefulset","statefulsets",
+                  "daemonset","daemonsets","service","services",
+                  "ingress","ingresses"]);
+Zt(kind)        = Qt.has(String(kind).trim().toLowerCase()) ? 4 : Fe;  // 默认深度
+en(v)           = Number.isInteger(Number(v)) && v >= Xt && v <= qt;   // 是否合法
+tn(stored,kind) = en(stored) ? Number(stored) : Zt(kind);              // 初始深度
+```
+
+- 也就是说：**默认 3；Deployment / StatefulSet / DaemonSet / Service / Ingress 默认 4**；
+- 深度记忆键 `kuboard-relation-depth`（`watch(depth)` 里写回）；提示条键
+  `kuboard-relation-depth-tip-seen`；
+- 提示条触发（`Ze()`，onMounted）：`depth >= 4 && !tipSeen` ⇒ 显示
+  「该类型对象默认展开到第 {depth} 层，可直接看到 Ingress；可拖动「深度」继续调整」，
+  点「知道了」写入 seen。
+
+#### 二、实现
+
+新增 `apps/web-ele/src/views/k8s/resource/relationDepth.ts`（单一真相源）：
+
+| 导出 | 对应原版 |
+| --- | --- |
+| `RELATION_DEPTH_MIN/MAX`（1/5）、`RELATION_DEPTHS` | `Xt` / `qt` |
+| `RELATION_DEFAULT_DEPTH`（3）、`RELATION_DEEP_DEFAULT_DEPTH`（4） | `Fe` |
+| `RELATION_DEEP_DEFAULT_KINDS` | `Qt`（单复数都收） |
+| `defaultDepthForKind` / `isValidRelationDepth` / `resolveRelationDepth` | `Zt` / `en` / `tn` |
+| `readStoredRelationDepth` / `writeStoredRelationDepth` | `kuboard-relation-depth` |
+| `readDepthTipSeen` / `markDepthTipSeen` | `kuboard-relation-depth-tip-seen` |
+
+两处实现取舍：
+
+- **存储可注入**（`RelationDepthStorage`）：默认取 `globalThis.localStorage`，取不到返回 `null`。
+  存储不可用时读深度得 `null`、提示条按「已看过」处理 —— 与原版 `we()` 的
+  `catch { return true }` 一致（存储被禁的环境里不会每次进面板都弹一次关不掉的提示）。
+  副作用是单测能在 node 环境跑（本仓 vitest 没有 jsdom）。
+- **提示文案一处改写**：「可拖动「深度」」→「可点选「深度」」—— 本仓深度是按钮组，没有滑块，
+  照抄会指向不存在的控件。
+
+`RelationGraph.vue`：`depth` 初值 = `resolveRelationDepth(读到的值, props.kind)`；
+`watch(depth)` 先写回再重取；`onMounted` 按 `depth >= 4 && !seen` 显示提示条。
+
+#### 三、顺带纠正的两处取数口径（深度调到 3 才暴露）
+
+默认深度从 2 变 3 后，同一 Pod 立刻从 7 个节点涨到 17 个 —— 暴露出两条越界的取数：
+
+| 问题 | 证据 | 修正 |
+| --- | --- | --- |
+| 按 `ownerUid` 向下枚举子对象（Deployment→全部 RS、RS→全部 Pod…） | 原版 Deployment 锚点（默认深度 4）只有 **1 个 ReplicaSet + 1 个 Pod**；本仓同样的锚点会把该 Deployment 的 10 个历史 ReplicaSet 全拉进图 | 删除 `CHILD_RESOURCES` 与 `fetchByOwner`；向下**只走 selector**（`podSelectorOf`） |
+| source 表只当取数表，没当「允许出现的 kind」白名单 | 原版 Service 锚点 15 个节点里**没有** ServiceAccount / PVC —— 因为 `gt('Service')` 就不含这两类；本仓照旧把它们画了 | `allowed = sourceOrderFor(锚点 kind)`，池内与各取数分支都按它过滤 |
+
+`podSelectorOf` 的口径：Service 取 `spec.selector`；NetworkPolicy 取
+`spec.podSelector.matchLabels`；工作负载取 `spec.selector.matchLabels`
+（`matchExpressions` 需要集合运算，直接放弃而不是猜）。
+
+#### 四、线上复测（2026-12-06 04:0x，两侧都先清 localStorage 深度键，用各自默认深度）
+
+同一 Pod `kuboard-go-6659869889-dm2w9`（同集群同数据）：
+
+| 节点 | 原版 (x, y) | 复刻 (x, y) | 判定 |
+| --- | --- | --- | --- |
+| Pod | (0, 156) | (0, 156) | **一致** |
+| ReplicaSet `kuboard-go-6659869889` | (300, 0) | (300, 0) | **一致** |
+| Service `kuboard` | (300, 104) | (300, 104) | **一致** |
+| ServiceAccount `default` | (300, 208) | (300, 208) | **一致** |
+| PersistentVolumeClaim `kuboard-app` | (300, 312) | (300, 312) | **一致** |
+| Deployment `kuboard-go` | (600, 104) | (600, 104) | **一致** |
+| EndpointSlice `kuboard-v4m7p` | (600, 208) | (600, 208) | **一致** |
+
+7 = 7，坐标逐点相同；两侧默认深度都落在 **3**（复刻深度按钮高亮 3），两侧都**不**显示提示条。
+
+另外两个锚点（都默认 4，两侧都显示提示条）：
+
+| 锚点 | 原版 | 复刻 | 差异 |
+| --- | --- | --- | --- |
+| Deployment `kuboard-go` | 8 个节点 | 7 个节点 | 原版多一个 `Endpoints` |
+| Service `kuboard` | 15 个节点 | 5 个节点 | 原版多 10 个**历史** ReplicaSet |
+
+#### 五、仍然存在的差异
+
+| 差异 | 说明 |
+| --- | --- |
+| `Endpoints` | 原版工作负载锚点多画一个 `Endpoints`（Pod 锚点没有，且 `gt()` 任何分支都不含 `endpoints`）—— 来路未查清，本仓规则表没有该条，未补 |
+| 历史 ReplicaSet | 原版 Service 锚点把命名空间里全部 11 个 RS（含历史版本）整列画出来；本仓只留引用链上的那 1 个。★ 原版自身也不自洽：同一命名空间下 Deployment 锚点只画 1 个 RS，因此本仓选择「按引用窄化」并保留这条差异，而不是复制噪音 |
+| 视觉 | 仍未人眼验证（本会话读不了图），全部按 DOM / 坐标核验 |
+
+指标：`vue-tsc --noEmit` rc=0、`vitest` 19 files / **205 passed**、`oxfmt --check` 6 文件干净；
+线上 `/app/public/index.html` sha256 `4175a181…b6c9f6`（与本地 dist 一致）。
 
 ## 6. 复现
 

@@ -22,6 +22,11 @@ import (
 // clusterIdCache / clusterClientBuilderPerUser）在复刻端没有同形 Caffeine 缓存
 // （进程内 map 或直查），只建模不接线。
 //
+// ⚠️ KindToResourceName / ResourceNameToKind 两个缓存名也**故意不接**：CaffeineConfig
+// 给它们注册的正是 kuboardUserAuthority 参数，但那是 Spring @Cacheable 的外层，内层
+// 静态 map 无 TTL、外层过期不产生任何 apiserver 调用 ⇒ 接过来只会改变回源节奏而
+// 不改变可观测行为。判据全文见 biz/service/cluster_cache2.go 的 kindMap 注释。
+//
 // 非正参数由 Configure* 回退默认：oekit LocalCache 的 TTL=0/MaxSize=0 表示
 // 「不限制」，与 Caffeine 的 0（立即过期/不缓存）语义相反。
 func (s *Services) applyRuntimeCacheConfig() {

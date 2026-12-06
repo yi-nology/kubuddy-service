@@ -781,6 +781,20 @@ func kindInfoPayload(info *kindInfo) *orderedmap.Map {
 //     直接回 400 不打 apiserver（NOT_FOUND_EXPIRE_MS=300000）；
 //   - mapResourceNameToKindByApiVersion 的 400 不缓存（@Cacheable 不缓存
 //     异常、静态 map 也不写哨兵）⇒ 逐次重放。
+//
+// ⚠️ 不接 ConfigCache 的 500 条 / 30 分钟（CaffeineConfig 给 KindToResourceName /
+// ResourceNameToKind 注册的是 kuboardUserAuthority 参数）：那是 Spring @Cacheable
+// 的**外层**，key 含 clusterId（方法参数 SimpleKey），而方法体内先查上面两张静态
+// map（ClusterCacheService.java:1168 / 1283）——外层过期只会重新进方法并命中静态
+// map，不产生 apiserver 调用 ⇒ 对调用方不可观测（既不缩短陈旧窗口，也不增加负载）。
+// 真正决定陈旧窗口的是静态 map 的「无 TTL + 超 2000 只清 NOT_FOUND 哨兵」
+// （ClusterCacheService.java:1355-1361）。把 500 套到合并后的单张 map 上反而会：
+//   - 给真映射加容量上限（Java 真实上限是 2000 且只清哨兵）⇒ CRD 多的大集群会
+//     逐请求回源；
+//   - 30 分钟 TTL 引入 Java 没有的周期性 apiserver 重拉（apiserver 抖动时把
+//     「稳定返回」变成 400/502）。
+// diagnostics 的 cache-evict=all 清这两个名字时，Java 清的是外层 Caffeine
+// （DiagnosticsService.java:1003-1010），静态 map 不动 ⇒ 复刻端不清 kindMap 等价。
 
 const notFoundExpire = 300 * time.Second
 const maxKindMapEntries = 2000

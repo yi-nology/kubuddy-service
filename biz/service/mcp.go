@@ -12,7 +12,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/cloudwego/hertz/pkg/protocol/consts"
-	"github.com/google/uuid"
+	"github.com/oekit/authx/uidgen"
 	"github.com/oekit/logx"
 
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
@@ -227,7 +227,7 @@ func (s *Services) handleMCP(c *app.RequestContext) {
 
 	switch req.Method {
 	case "initialize":
-		sessionID = uuid.NewString()
+		sessionID = uidgen.UUIDWithHyphen()
 		// 记录 params.clientInfo（对齐原 McpAuthenticationFilter:190-208 的
 		// register + recordLastClientInfo）：plan.client_name 与审计的
 		// client_name/client_version/user_agent 都取它。
@@ -296,8 +296,8 @@ func (s *Services) handleMCP(c *app.RequestContext) {
 			writeSSE(c, sessionID, req.ID, jsonRPCError(req.ID, -32603, "URI is required for resources/subscribe"))
 			return
 		}
-		sessionIDSub := uuid.NewString()
-		subID := uuid.NewString()
+		sessionIDSub := uidgen.UUIDWithHyphen()
+		subID := uidgen.UUIDWithHyphen()
 		if !mcpRegisterSubscription(subID, user.ID, uri) {
 			// 原版配额超限 ⇒ JSON-RPC error -32005
 			writeSSE(c, sessionID, req.ID, jsonRPCError(req.ID, -32005, "subscription quota exceeded"))

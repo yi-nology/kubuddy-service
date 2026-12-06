@@ -30,11 +30,14 @@ package auth
 // 缓存盾，与原版一致。
 
 import (
+	"context"
 	"errors"
-	"sync"
 	"time"
 
 	"gorm.io/gorm"
+
+	"github.com/oekit/concurrency/singleflight"
+	"github.com/oekit/pkg/cache"
 
 	"github.com/yi-nology/kubuddy-service/pkg/authz"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
@@ -63,19 +66,47 @@ func (e *UserRowMissingError) Error() string {
 
 // authorityCache 对应 @Cacheable("KuboardUserAuthority")：键 = (userSource, userId)。
 //
-// 原版是 Caffeine（config/cache/CacheUtil.java:19-25）：
-// expireAfterWrite + maximumSize 两道都有 ⇒ Go 补齐同款三件套。
-// 此前是裸 map 永不过期：权限判定被永久缓存盾挡住，用户状态/删除要等进程重启。
+// 原版是 Caffeine（config/cache/CacheUtil.java:19-25）：expireAfterWrite +
+// maximumSize 两道都有。此处不再手写这两道，直接落 oekit/pkg/cache.LocalCache
+// ——它与 Caffeine 的两道语义逐项同形：
+//
+//	ttl / TTL              ≡ expireAfterWrite（写后过期；读命中不刷新）
+//	max / MaxSize+FIFO     ≡ maximumSize（按最早写入淘汰，与原实现同序）
+//	NoBackgroundSweep      ≡ 读路径惰性删除（不新增常驻清扫协程）
+//
+// 回源（LoadAuthority）用 oekit/concurrency/singleflight 合并同键并发：
+// 缓存刚过期时，一个页面的十几次并发请求只打一次库，而不是十几次（防击穿）。
 type authorityCache struct {
-	mu sync.Mutex
-	// m 记录每条键的缓存条目（写入时刻 + 权限内容）。
-	m map[string]authorityEntry
+	cache *cache.LocalCache[authorityEntry]
 	// ttl 是 expireAfterWrite 时长。
 	ttl time.Duration
-	// max 是容量上限（超过先清过期、再按最早写入淘汰）。
+	// max 是容量上限（按最早写入淘汰）。
 	max int
-	// now 是时间接缝（单测注入假时钟，避免真的睡 5 分钟）。
+	// now 是时间接缝（单测注入假时钟，避免真的睡 30 分钟）。
 	now func() time.Time
+	// flight 合并同键并发回源（防缓存击穿）。
+	flight *singleflight.Flight[*authz.Authority]
+}
+
+// newAuthorityCache 构造权威缓存；now 为 nil 时用 time.Now（单测注入假时钟）。
+func newAuthorityCache(ttl time.Duration, max int, now func() time.Time) *authorityCache {
+	if now == nil {
+		now = time.Now
+	}
+	c := &authorityCache{
+		ttl:    ttl,
+		max:    max,
+		now:    now,
+		flight: singleflight.New[*authz.Authority](),
+	}
+	c.cache = cache.NewLocalCache(cache.LocalConfig[authorityEntry]{
+		TTL:               ttl,
+		MaxSize:           max,
+		Now:               now,
+		NoBackgroundSweep: true,
+		EvictPolicy:       cache.EvictFIFO,
+	})
+	return c
 }
 
 // authorityEntry 是 @Cacheable("KuboardUserAuthority") 的缓存条目：
@@ -109,70 +140,42 @@ const authorityCacheTTL = 30 * time.Minute
 // 上限触发时按最早写入淘汰（淘汰是正确但昂贵的判定重建）。
 const authorityCacheMaxEntries = 500
 
-var defaultAuthorityCache = &authorityCache{
-	m:   map[string]authorityEntry{},
-	ttl: authorityCacheTTL,
-	max: authorityCacheMaxEntries,
-	now: time.Now,
-}
+var defaultAuthorityCache = newAuthorityCache(authorityCacheTTL, authorityCacheMaxEntries, time.Now)
 
 func authKey(source, userID string) string { return source + "\x00" + userID }
 
 // lookup 取缓存条目：条目存在且**未到 expireAfterWrite** 才算命中；
-// 已过期 ⇒ 就地删除并视为未命中（下次走判定后 put 重新写入时刻）。
+// 已过期 ⇒ 读路径惰性删除并视为未命中（下次走判定后 put 重新写入时刻）。
 func (c *authorityCache) lookup(source, userID string) (authorityEntry, bool) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	key := authKey(source, userID)
-	entry, ok := c.m[key]
-	if !ok {
+	entry, err := c.cache.Get(context.Background(), authKey(source, userID))
+	if err != nil || entry == nil {
 		return authorityEntry{}, false
 	}
-	if c.now().Sub(entry.written) >= c.ttl {
-		delete(c.m, key)
-		return authorityEntry{}, false
-	}
-	return entry, true
+	return *entry, true
 }
 
-// put 写入缓存条目：先保证容量（清过期 → 仍超限则按最早写入淘汰），再刷新写入时刻。
+// put 写入缓存条目（刷新写入时刻；容量满时按最早写入淘汰，见 newAuthorityCache）。
 func (c *authorityCache) put(source, userID string, authority *authz.Authority) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if c.max > 0 && len(c.m) >= c.max {
-		c.evictLocked()
-	}
-	c.m[authKey(source, userID)] = authorityEntry{written: c.now(), authority: authority}
+	_ = c.cache.Set(context.Background(), authKey(source, userID),
+		&authorityEntry{written: c.now(), authority: authority})
 }
 
-// evictLocked 容量淘汰（锁内调用）：先清全部过期条目，仍 >= max 则反复删除
-// 写入时刻最早的条目，直到腾出位置。
-func (c *authorityCache) evictLocked() {
-	now := c.now()
-	for k, entry := range c.m {
-		if now.Sub(entry.written) >= c.ttl {
-			delete(c.m, k)
-		}
-	}
-	for c.max > 0 && len(c.m) >= c.max {
-		var oldestKey string
-		var oldest time.Time
-		first := true
-		for k, entry := range c.m {
-			// 平票（同写入时刻）按键字典序兜底：t.Before 是严格小于，时间戳
-			// 相同时「最早」会退化成 map 随机遍历序 ⇒ 淘汰结果不确定
-			//（冻结时钟的单测必现；生产低分辨率时钟窗口内也可能同刻）。
-			if first || entry.written.Before(oldest) ||
-				(entry.written.Equal(oldest) && k < oldestKey) {
-				oldestKey, oldest, first = k, entry.written, false
-			}
-		}
-		if first {
-			return
-		}
-		delete(c.m, oldestKey)
-	}
+// load 合并同键并发回源（oekit singleflight）：同一时刻只有一个 goroutine
+// 真的查库，其余等待并共享同一结果（含错误），过期瞬间不会把库打穿。
+func (c *authorityCache) load(source, userID string, fn func() (*authz.Authority, error)) (*authz.Authority, error) {
+	key := authKey(source, userID)
+	return c.flight.Do(context.Background(), key, func(context.Context) (*authz.Authority, error) {
+		return fn()
+	})
 }
+
+// evict 驱逐单个键（对应上游 @CacheEvict）。
+func (c *authorityCache) evict(source, userID string) {
+	_ = c.cache.Del(context.Background(), authKey(source, userID))
+}
+
+// clear 清空全部条目（diagnostics cache-evict）。
+func (c *authorityCache) clear() { c.cache.Clear() }
 
 // GetAuthority 取该用户的权限内容（对齐上游
 // KuboardUserAuthorityCacheSupport.getCachedKuboardUserAuthority 的缓存语义）。
@@ -190,11 +193,15 @@ func GetAuthority(d *gorm.DB, source, userID string) (*authz.Authority, error) {
 	if entry, ok := defaultAuthorityCache.lookup(source, userID); ok && entry.authority != nil {
 		return entry.authority, nil
 	}
-	a, err := authz.LoadAuthority(d, userID)
+	a, err := defaultAuthorityCache.load(source, userID, func() (*authz.Authority, error) {
+		return authz.LoadAuthority(d, userID)
+	})
 	if err != nil {
 		return nil, err
 	}
-	defaultAuthorityCache.put(source, userID, a)
+	if a != nil {
+		defaultAuthorityCache.put(source, userID, a)
+	}
 	return a, nil
 }
 
@@ -204,8 +211,10 @@ func GetAuthority(d *gorm.DB, source, userID string) (*authz.Authority, error) {
 // 缓存未命中 ⇒ 跑判定 + 装配规则 ⇒ 一起写缓存。这里把两者的错误面拆开：
 // 装配失败 ⇒ 条目里不带内容但仍放行；GetAuthority 随后会自己再装配一次，
 // 仍失败则由调用点渲染 500（与上游「装配抛异常 ⇒ 500」同结局）。
-func loadAuthorityQuiet(d *gorm.DB, userID string) *authz.Authority {
-	a, err := authz.LoadAuthority(d, userID)
+func (c *authorityCache) loadQuiet(source, userID string, d *gorm.DB) *authz.Authority {
+	a, err := c.load(source, userID, func() (*authz.Authority, error) {
+		return authz.LoadAuthority(d, userID)
+	})
 	if err != nil {
 		return nil
 	}
@@ -257,16 +266,12 @@ func EvictAuthorities(users []AuthorityUserRef) {
 
 // EvictAuthority 驱逐单个用户的权威缓存（对应 evictCachedKuboardUserAuthority）。
 func EvictAuthority(source, userID string) {
-	defaultAuthorityCache.mu.Lock()
-	defer defaultAuthorityCache.mu.Unlock()
-	delete(defaultAuthorityCache.m, authKey(source, userID))
+	defaultAuthorityCache.evict(source, userID)
 }
 
 // EvictAllAuthority 清空权威缓存（diagnostics cache-evict）。
 func EvictAllAuthority() {
-	defaultAuthorityCache.mu.Lock()
-	defer defaultAuthorityCache.mu.Unlock()
-	defaultAuthorityCache.m = map[string]authorityEntry{}
+	defaultAuthorityCache.clear()
 }
 
 // AllowMultipleLoginsProvider 返回"是否允许多端登录"。
@@ -301,7 +306,7 @@ func CheckAuthority(d *gorm.DB, u *User) error {
 		return nil
 	}
 	if u.Source != SourceDAO {
-		defaultAuthorityCache.put(u.Source, u.ID, loadAuthorityQuiet(d, u.ID))
+		defaultAuthorityCache.put(u.Source, u.ID, defaultAuthorityCache.loadQuiet(u.Source, u.ID, d))
 		return nil
 	}
 	if _, ok := defaultAuthorityCache.lookup(u.Source, u.ID); ok {
@@ -325,7 +330,7 @@ func CheckAuthority(d *gorm.DB, u *User) error {
 		// staleLogin / accountExpired 判定（那两段在 dao 行的 else 分支里）
 		// ⇒ 这里同样放行并写缓存（缓存键仍是原 (dao, userId) —— @Cacheable
 		// 的键在方法执行前就按入参算好了）。
-		defaultAuthorityCache.put(u.Source, u.ID, loadAuthorityQuiet(d, u.ID))
+		defaultAuthorityCache.put(u.Source, u.ID, defaultAuthorityCache.loadQuiet(u.Source, u.ID, d))
 		return nil
 	}
 	// StaleLogin：getTokenId() != null && !getTokenId().equals(last_login_token_id)
@@ -343,6 +348,6 @@ func CheckAuthority(d *gorm.DB, u *User) error {
 	if row.UserExpiryDate != nil && row.UserExpiryDate.Before(time.Now()) {
 		return ErrAccountExpired
 	}
-	defaultAuthorityCache.put(u.Source, u.ID, loadAuthorityQuiet(d, u.ID))
+	defaultAuthorityCache.put(u.Source, u.ID, defaultAuthorityCache.loadQuiet(u.Source, u.ID, d))
 	return nil
 }

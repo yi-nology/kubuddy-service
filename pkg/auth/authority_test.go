@@ -8,6 +8,7 @@ package auth
 import (
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -101,7 +102,11 @@ func TestCheckAuthorityFallsBackToWebhookRow(t *testing.T) {
 // 命中 ⇒ 行被删也不再判定；expireAfterWrite 到期 ⇒ 视为未命中并重跑判定（401）。
 func TestCheckAuthorityCacheShieldAndExpiry(t *testing.T) {
 	d := newAuthorityTestDB(t)
-	t.Cleanup(EvictAllAuthority)
+	// 单测注入假时钟：过期判定走 newAuthorityCache 的 Now 接缝，不真的睡 30 分钟。
+	oldCache := defaultAuthorityCache
+	now := time.Now()
+	defaultAuthorityCache = newAuthorityCache(authorityCacheTTL, authorityCacheMaxEntries, func() time.Time { return now })
+	t.Cleanup(func() { defaultAuthorityCache = oldCache })
 
 	token := "tok-1"
 	if err := d.Create(&db.TableUser{
@@ -123,11 +128,8 @@ func TestCheckAuthorityCacheShieldAndExpiry(t *testing.T) {
 		t.Fatalf("缓存盾内应放行, got %v", err)
 	}
 
-	// 把写入时刻拨到 TTL 之前 ⇒ 命中过期条目必须视为未命中并重跑判定。
-	defaultAuthorityCache.mu.Lock()
-	defaultAuthorityCache.m[authKey(u.Source, u.ID)] =
-		authorityEntry{written: time.Now().Add(-authorityCacheTTL - time.Second)}
-	defaultAuthorityCache.mu.Unlock()
+	// 把注入时钟拨过 expireAfterWrite ⇒ 过期条目必须视为未命中并重跑判定。
+	now = now.Add(authorityCacheTTL + time.Second)
 	err := CheckAuthority(d, u)
 	if err == nil {
 		t.Fatal("过期条目必须重跑判定 ⇒ 行已删 ⇒ 报错")
@@ -141,12 +143,7 @@ func TestCheckAuthorityCacheShieldAndExpiry(t *testing.T) {
 // TTL 内命中 / 过期即失联（并就地删除）/ 容量打满按最早写入淘汰。
 func TestAuthorityCacheTTLAndCapacity(t *testing.T) {
 	now := time.Now()
-	c := &authorityCache{
-		m:   map[string]authorityEntry{},
-		ttl: 5 * time.Minute,
-		max: 3,
-		now: func() time.Time { return now },
-	}
+	c := newAuthorityCache(5*time.Minute, 3, func() time.Time { return now })
 
 	c.put("dao", "a", nil)
 	if _, ok := c.lookup("dao", "a"); !ok {
@@ -157,8 +154,8 @@ func TestAuthorityCacheTTLAndCapacity(t *testing.T) {
 	if _, ok := c.lookup("dao", "a"); ok {
 		t.Fatal("过期条目必须视为未命中")
 	}
-	if _, ok := c.m[authKey("dao", "a")]; ok {
-		t.Fatal("过期条目应被就地删除（视为未命中）")
+	if got := c.cache.Size(); got != 0 {
+		t.Fatalf("过期条目应被链路惰性删除，Size=%d", got)
 	}
 
 	// 容量：max=3，写满 3 条后再写第 4 条 ⇒ 最早写入的被淘汰。
@@ -175,7 +172,7 @@ func TestAuthorityCacheTTLAndCapacity(t *testing.T) {
 			t.Fatalf("%s 应仍在缓存中", k)
 		}
 	}
-	if got := len(c.m); got > c.max {
+	if got := c.cache.Size(); got > c.max {
 		t.Fatalf("容量 = %d, want <= %d", got, c.max)
 	}
 }
@@ -249,5 +246,35 @@ func TestGetAuthorityServesCachedRules(t *testing.T) {
 	}
 	if granted(a3) {
 		t.Fatal("驱逐后重算 ⇒ 规则应已消失")
+	}
+}
+
+// TestAuthorityCacheLoadCoalesces 钉住回源单飞：同键并发装配只查一次库
+// （缓存刚过期时的并发请求不再各自打库）。
+func TestAuthorityCacheLoadCoalesces(t *testing.T) {
+	c := newAuthorityCache(time.Minute, 10, nil)
+	var calls atomic.Int32
+	release := make(chan struct{})
+	fn := func() (*authz.Authority, error) {
+		calls.Add(1)
+		<-release
+		return &authz.Authority{}, nil
+	}
+	const n = 16
+	var wg sync.WaitGroup
+	for i := 0; i < n; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if _, err := c.load("dao", "u1", fn); err != nil {
+				t.Errorf("load: %v", err)
+			}
+		}()
+	}
+	time.Sleep(50 * time.Millisecond)
+	close(release)
+	wg.Wait()
+	if got := calls.Load(); got != 1 {
+		t.Fatalf("并发回源执行了 %d 次, want 1", got)
 	}
 }

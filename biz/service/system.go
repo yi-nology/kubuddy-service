@@ -13,7 +13,7 @@ import (
 
 	"github.com/oekit/logx"
 
-	"github.com/oekit/kitx/uidgen"
+	"github.com/oekit/authx/uidgen"
 	"github.com/oekit/pkg/stringx"
 
 	"github.com/cloudwego/hertz/pkg/app"

@@ -38,7 +38,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/oekit/kitx/uidgen"
+	"github.com/oekit/authx/uidgen"
 	"github.com/oekit/logx"
 
 	"gorm.io/gorm"

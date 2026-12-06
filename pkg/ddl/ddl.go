@@ -12,9 +12,12 @@
 //
 // 执行器实现已上移至 oekit/gormx/migrate（matrix 决策 U3，gormx v0.11.0 起）：
 // 切分/幂等白名单/多列 ALTER 拆分语义逐字同源；本包保留清单装载与 embed FS 装配。
+// gormx v0.16.0 起入口由 Run 改为 RunContext（ctx 贯穿到每条 Exec 与咨询锁
+// 拿锁，DDL 卡住可被取消）；本包启动期调用无请求 ctx，按 Background 透传。
 package ddl
 
 import (
+	"context"
 	"embed"
 	"fmt"
 	"io/fs"
@@ -53,7 +56,7 @@ func Run(d *gorm.DB, sqlMode string) error {
 	if err := migrateRoleRulesColumn(d, sqlMode); err != nil {
 		return err
 	}
-	return migrate.Run(d, migrate.Options{
+	return migrate.RunContext(context.Background(), d, migrate.Options{
 		Target:  sqlMode,
 		Install: list.Install,
 		Upgrade: list.Upgrade,

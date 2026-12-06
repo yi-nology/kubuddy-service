@@ -2,7 +2,7 @@
 //
 // 原实现：cn.kuboard.login.LoginService + cn.kuboard.security.encoder.DelegateJwtEncoder
 //
-// 签发表面委托 oekit/kitx/jwt（kitx v0.4.2，matrix 决策 U2）：GenerateKeyPair /
+// 签发表面委托 oekit/authx/jwt（原 kitx/jwt；matrix 决策 U2）：GenerateKeyPair /
 // ParsePrivateKey / ParsePublicKey / Issue 四处委托，PEM 错误文案与 kitx 逐字一致，
 // Issue 经 WithIssuedAt 透传签发时刻（#64）、iat/exp 同钟源，等价性由
 // jwt_test.go 固化（claims 全链路 / omitempty 条件 / header 只含 alg / TTL 边界）。
@@ -36,7 +36,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 
-	kitxjwt "github.com/oekit/kitx/jwt"
+	authxjwt "github.com/oekit/authx/jwt"
 )
 
 // Claims 是 Kuboard 的 JWT 载荷。
@@ -65,49 +65,49 @@ type KeyPair struct {
 	Public  *rsa.PublicKey
 }
 
-// ParsePrivateKey 解析 PEM 私钥（PKCS#1 / PKCS#8；委托 kitx/jwt，错误文案逐字一致）。
+// ParsePrivateKey 解析 PEM 私钥（PKCS#1 / PKCS#8；委托 authx/jwt，错误文案逐字一致）。
 func ParsePrivateKey(pemText string) (*rsa.PrivateKey, error) {
-	return kitxjwt.ParsePrivateKey([]byte(pemText))
+	return authxjwt.ParsePrivateKey([]byte(pemText))
 }
 
-// ParsePublicKey 解析 PEM 公钥（PKIX / PKCS#1），也接受证书（委托 kitx/jwt）。
+// ParsePublicKey 解析 PEM 公钥（PKIX / PKCS#1），也接受证书（委托 authx/jwt）。
 func ParsePublicKey(pemText string) (*rsa.PublicKey, error) {
-	return kitxjwt.ParsePublicKey([]byte(pemText))
+	return authxjwt.ParsePublicKey([]byte(pemText))
 }
 
-// GenerateKeyPair 生成一对新的 RSA 密钥（首次部署时自举用；委托 kitx/jwt，
+// GenerateKeyPair 生成一对新的 RSA 密钥（首次部署时自举用；委托 authx/jwt，
 // PEM 形态 PKCS#1 私钥 + PKIX 公钥与原实现一致，bits<2048 按 2048 处理）。
 func GenerateKeyPair(bits int) (privatePEM, publicPEM string, err error) {
-	kp, err := kitxjwt.GenerateKeyPair(bits)
+	kp, err := authxjwt.GenerateKeyPair(bits)
 	if err != nil {
 		return "", "", err
 	}
-	return kitxjwt.MarshalKeyPairPEM(kp)
+	return authxjwt.MarshalKeyPairPEM(kp)
 }
 
-// Issue 签发令牌（委托 kitx/jwt 的 RS256 Sign——header 只含 {"alg":"RS256"} 不带 typ，
+// Issue 签发令牌（委托 authx/jwt 的 RS256 Sign——header 只含 {"alg":"RS256"} 不带 typ，
 // 与原 Nimbus 形态一致；业务声明条件式平铺，等价于原 struct omitempty）。
 //
 // tokenID 即响应里的 tokenId（原实现 KbUid.generateShortUid 12 位短 uid）；
 // now 经 WithIssuedAt 显式注入（iat/exp 同钟源）；exp = iat + sessionTimeout + 缓冲。
 func (kp *KeyPair) Issue(userID, username, source, tokenID string, mfaVerified bool, sessionTimeout time.Duration, now time.Time) (string, error) {
-	opts := []kitxjwt.SignOption{
-		kitxjwt.WithIssuer(Issuer),
-		kitxjwt.WithSubject(userID),
-		kitxjwt.WithJTI(tokenID),
-		kitxjwt.WithIssuedAt(now),
-		kitxjwt.WithTTL(sessionTimeout + TokenTTLBuffer),
+	opts := []authxjwt.SignOption{
+		authxjwt.WithIssuer(Issuer),
+		authxjwt.WithSubject(userID),
+		authxjwt.WithJTI(tokenID),
+		authxjwt.WithIssuedAt(now),
+		authxjwt.WithTTL(sessionTimeout + TokenTTLBuffer),
 	}
 	if username != "" {
-		opts = append(opts, kitxjwt.WithClaim("un", username))
+		opts = append(opts, authxjwt.WithClaim("un", username))
 	}
 	if source != "" {
-		opts = append(opts, kitxjwt.WithClaim("source", source))
+		opts = append(opts, authxjwt.WithClaim("source", source))
 	}
 	if mfaVerified {
-		opts = append(opts, kitxjwt.WithClaim("mfaVerified", true))
+		opts = append(opts, authxjwt.WithClaim("mfaVerified", true))
 	}
-	return kitxjwt.Sign(&kitxjwt.KeyPair{Private: kp.Private, Public: kp.Public}, opts...)
+	return authxjwt.Sign(&authxjwt.KeyPair{Private: kp.Private, Public: kp.Public}, opts...)
 }
 
 // Parse 解析并校验令牌（签名 + 有效期 + issuer）。

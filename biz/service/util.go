@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/oekit/kitx/hash"
-	"github.com/oekit/kitx/uidgen"
+	"github.com/oekit/authx/hash"
+	"github.com/oekit/authx/uidgen"
 	"github.com/oekit/pkg/encoding"
 	"github.com/oekit/pkg/ptrx"
 

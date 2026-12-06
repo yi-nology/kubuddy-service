@@ -13,6 +13,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
+	"github.com/oekit/concurrency/singleflight"
 	"github.com/oekit/pkg/mathx"
 	"github.com/oekit/pkg/pathx"
 
@@ -784,19 +785,18 @@ func kindInfoPayload(info *kindInfo) *orderedmap.Map {
 const notFoundExpire = 300 * time.Second
 const maxKindMapEntries = 2000
 
-type kindMapEntry struct {
-	mu     sync.Mutex
-	info   *kindInfo
-	loaded bool
-}
-
-var kindMapCache sync.Map      // key -> *kindMapEntry
+var kindMapCache sync.Map      // key -> *kindInfo（正命中；NOT_FOUND 哨兵也是 kindInfo）
 var kindMapNotFoundAt sync.Map // key -> time.Time（NOT_FOUND 哨兵时间戳）
 
-// kindMapStore 直接写入一条映射（兄弟灌入 / 哨兵）。整体替换条目、不取锁，
+// kindMapFlight 合并同键并发回源（oekit singleflight）：apiserver 报错时
+// 同批等待者共享同一个错误，而不是各自拿锁后逐个重打——修掉原实现
+// 「N 个并发请求 ⇒ N 次串行 apiserver 调用」的错误风暴。
+var kindMapFlight = singleflight.New[*kindInfo]()
+
+// kindMapStore 直接写入一条映射（兄弟灌入 / 哨兵）。整体替换、不取锁，
 // 避免并发灌入的锁序死锁（原版就是无锁 ConcurrentHashMap.put）。
 func kindMapStore(key string, info *kindInfo) {
-	kindMapCache.Store(key, &kindMapEntry{info: info, loaded: true})
+	kindMapCache.Store(key, info)
 	purgeKindMapIfNeeded()
 }
 
@@ -817,20 +817,31 @@ func purgeKindMapIfNeeded() {
 
 // kindMapCached 以 singleflight 方式取映射：并发同 key 只打一次 apiserver。
 func kindMapCached(key string, fn func() (*kindInfo, error)) (*kindInfo, error) {
-	v, _ := kindMapCache.LoadOrStore(key, &kindMapEntry{})
-	e := v.(*kindMapEntry)
-	e.mu.Lock()
-	defer e.mu.Unlock()
-	if e.loaded {
-		return e.info, nil
+	if info, ok := loadKindInfo(key); ok {
+		return info, nil
 	}
-	info, err := fn()
-	if err != nil {
-		return nil, err
+	return kindMapFlight.Do(context.Background(), key, func(context.Context) (*kindInfo, error) {
+		// 双检：等锁期间兄弟可能已经灌入同一 key（apiservers 全量灌入）。
+		if info, ok := loadKindInfo(key); ok {
+			return info, nil
+		}
+		info, err := fn()
+		if err != nil {
+			return nil, err
+		}
+		kindMapStore(key, info)
+		return info, nil
+	})
+}
+
+// loadKindInfo 读正命中条目（未命中返回 false）。
+func loadKindInfo(key string) (*kindInfo, bool) {
+	v, ok := kindMapCache.Load(key)
+	if !ok {
+		return nil, false
 	}
-	e.info = info
-	e.loaded = true
-	return info, nil
+	info, ok := v.(*kindInfo)
+	return info, ok && info != nil
 }
 
 // mapKindToResourceName 按 kind 反查 resource（原 ClusterCacheService.mapKindToResourceName）。
@@ -915,21 +926,15 @@ func (s *Services) mapResourceNameToKindByApiGroup(clusterID, apiGroup, resource
 		kindMapNotFoundAt.Store(key, time.Now())
 		return fail()
 	}
-	if v, ok := kindMapCache.Load(key); ok {
-		e := v.(*kindMapEntry)
-		e.mu.Lock()
-		info, loaded := e.info, e.loaded
-		e.mu.Unlock()
-		if loaded && info != nil {
-			if info.Resource != "NOT_FOUND" {
-				return info, nil
-			}
-			if ts, ok2 := kindMapNotFoundAt.Load(key); ok2 && time.Since(ts.(time.Time)) < notFoundExpire {
-				return nil, fail()
-			}
-			kindMapCache.Delete(key)
-			kindMapNotFoundAt.Delete(key)
+	if info, ok := loadKindInfo(key); ok {
+		if info.Resource != "NOT_FOUND" {
+			return info, nil
 		}
+		if ts, ok2 := kindMapNotFoundAt.Load(key); ok2 && time.Since(ts.(time.Time)) < notFoundExpire {
+			return nil, fail()
+		}
+		kindMapCache.Delete(key)
+		kindMapNotFoundAt.Delete(key)
 	}
 
 	var apiVersions []string

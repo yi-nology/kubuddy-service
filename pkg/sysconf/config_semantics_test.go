@@ -286,3 +286,52 @@ func TestStoreLoadPath(t *testing.T) {
 		t.Fatalf("备份默认值不对: %+v", b)
 	}
 }
+
+// TestGetRawCacheSemantics 钉住 Store 读缓存的三条纪律（改由 oekit cache 承接后不变）：
+// 行缺失不缓存、命中不再查库、Invalidate 之后重新查库。
+func TestGetRawCacheSemantics(t *testing.T) {
+	d := newSysconfTestDB(t)
+	s := New(d)
+
+	var queries atomic.Int32
+	if err := d.Callback().Query().After("gorm:query").Register("sysconf:count", func(tx *gorm.DB) {
+		if strings.Contains(tx.Statement.SQL.String(), "kb_system_config") {
+			queries.Add(1)
+		}
+	}); err != nil {
+		t.Fatalf("注册查询计数回调: %v", err)
+	}
+
+	// 1) 行缺失 ⇒ 不缓存：每次读都查库（GetOrCreate 的插入判定依赖它）。
+	if _, ok, err := s.GetRaw("ConfigLogin"); err != nil || ok {
+		t.Fatalf("缺行应返回 (false, nil), got ok=%v err=%v", ok, err)
+	}
+	_, _, _ = s.GetRaw("ConfigLogin")
+	if got := queries.Load(); got != 2 {
+		t.Fatalf("缺行应每次查库: queries=%d, want 2", got)
+	}
+
+	// 2) 行存在 ⇒ 第二次命中缓存。
+	if err := s.Set("ConfigLogin", "t", "t", map[string]any{"sessionTimeoutInMinutes": 45}); err != nil {
+		t.Fatalf("Set: %v", err)
+	}
+	queries.Store(0)
+	r1, ok1, err1 := s.GetRaw("ConfigLogin")
+	r2, ok2, err2 := s.GetRaw("ConfigLogin")
+	if err1 != nil || err2 != nil || !ok1 || !ok2 || string(r1) != string(r2) {
+		t.Fatalf("读结果不一致: ok=%v/%v err=%v/%v r1=%s r2=%s", ok1, ok2, err1, err2, r1, r2)
+	}
+	if got := queries.Load(); got != 1 {
+		t.Fatalf("第二次应命中缓存: queries=%d, want 1", got)
+	}
+
+	// 3) Invalidate ⇒ 重新查库。
+	s.Invalidate("ConfigLogin")
+	queries.Store(0)
+	if _, ok, err := s.GetRaw("ConfigLogin"); err != nil || !ok {
+		t.Fatalf("Invalidate 后仍应读到: ok=%v err=%v", ok, err)
+	}
+	if got := queries.Load(); got != 1 {
+		t.Fatalf("Invalidate 后应重新查库: queries=%d, want 1", got)
+	}
+}

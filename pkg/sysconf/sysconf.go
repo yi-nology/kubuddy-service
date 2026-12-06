@@ -15,14 +15,15 @@
 package sysconf
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"sync"
 	"sync/atomic"
 	"time"
 
 	"github.com/oekit/logx"
+	"github.com/oekit/pkg/cache"
 
 	"gorm.io/gorm"
 
@@ -35,17 +36,51 @@ type Store struct {
 	// raw 按 name 缓存当前生效配置的 JSON 原文：读路径（每请求的审计配置、
 	// 菜单、令牌签发等）免一次 SELECT + 解析。命中后 Unmarshal 的 bytes 就是
 	// 上次查库的 row.Value——与现查现解析同源，结果与错误串逐字节一致。
-	// 失效纪律：全部 kb_system_config 写方在写库成功后调用 Invalidate。
-	raw sync.Map
-	// gen 与 Invalidate 配对：回填前 gen 变过 ⇒ 放弃回填，堵
-	// 「SELECT 读到旧值 → 失效之后才回填」的读-写竞态。
-	gen atomic.Uint64
+	//
+	// 用 oekit/pkg/cache（LocalCache + singleflight）而不是手写 map：
+	//   - 写后失效「世代闸」是它的内建语义（Del/Set 推进 per-key 世代，
+	//     回源返回后复查世代、期间被失效就放弃回填）——就是此前手写 gen 的同一
+	//     机制，删掉后不再需要自己维护；
+	//   - 同键并发冷读合并成一次 SELECT（启动期多请求同时读配置时不再各查一次）。
+	// 失效纪律不变：全部 kb_system_config 写方在写库成功后调用 Invalidate。
+	raw *cache.SingleFlightCache[[]byte]
 	// oidcCipher 懒加载的 OIDC 字段加密器（密钥缓存随配置变更失效）。
 	oidcCipher atomic.Pointer[OidcProviderConfigCipher]
 }
 
 // New 创建 Store。
-func New(d *gorm.DB) *Store { return &Store{db: d} }
+func New(d *gorm.DB) *Store {
+	s := &Store{db: d}
+	inner := cache.NewLocalCache[[]byte](cache.LocalConfig[[]byte]{
+		// TTL=0：不过期。失效只走 Invalidate（对齐原版 SystemConfig 的显式
+		// 驱逐，而不是到期重载）。
+		NullTTL:           -1, // 行缺失/空值**不缓存**：GetOrCreate 的插入判定依赖每次确认缺失
+		NoBackgroundSweep: true,
+		Source: func(_ context.Context, name string) (*[]byte, error) {
+			return s.loadRaw(name)
+		},
+	})
+	s.raw = cache.NewSingleFlightCache[[]byte](inner)
+	return s
+}
+
+// loadRaw 是读缓存回源：读当前生效行。行缺失 / value 为空返回 (nil, nil)，
+// 配合 NullTTL=-1 ⇒ 不写 null 标记、下次仍查库。
+func (s *Store) loadRaw(name string) (*[]byte, error) {
+	var row db.TableSystemConfig
+	err := s.db.Where("name = ?", name).Order("is_current DESC, update_time DESC").First(&row).Error
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("读取系统配置 %s: %w", name, err)
+	}
+	if row.Value == "" {
+		return nil, nil
+	}
+	raw := []byte(row.Value)
+	return &raw, nil
+}
 
 // DB 暴露底层连接（KeyManager 弱密钥自愈的行级锁事务用）。
 func (s *Store) DB() *gorm.DB { return s.db }
@@ -59,26 +94,14 @@ func (s *Store) DB() *gorm.DB { return s.db }
 // 拆出 GetRaw 是配置装载管线（load.go）的入口：装载要先把原始字节交给
 // oekit/core/config 的默认值填充，再按 JSON 覆盖，不能先解码成结构体。
 func (s *Store) GetRaw(name string) ([]byte, bool, error) {
-	if v, ok := s.raw.Load(name); ok {
-		return v.([]byte), true, nil
-	}
-	gen := s.gen.Load()
-	var row db.TableSystemConfig
-	err := s.db.Where("name = ?", name).Order("is_current DESC, update_time DESC").First(&row).Error
+	v, err := s.raw.GetOrLoad(context.Background(), name)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, false, nil
-		}
-		return nil, false, fmt.Errorf("读取系统配置 %s: %w", name, err)
+		return nil, false, err
 	}
-	if row.Value == "" {
+	if v == nil {
 		return nil, false, nil
 	}
-	// 回填前校验 gen：期间发生过 Invalidate ⇒ 本次读数可能已过期，放弃回填
-	if s.gen.Load() == gen {
-		s.raw.Store(name, []byte(row.Value))
-	}
-	return []byte(row.Value), true, nil
+	return *v, true, nil
 }
 
 // Get 读取配置项并反序列化到 out。配置不存在返回 (false, nil)。
@@ -124,8 +147,7 @@ func (s *Store) InvalidateOidcCipherKeys() {
 // EnsureSystemConfigs、system 更新 API（system.go）、backup 恢复
 // （backup.go）、KeyManager 轮换（keys.go，事务提交后）。
 func (s *Store) Invalidate(name string) {
-	s.raw.Delete(name)
-	s.gen.Add(1)
+	_ = s.raw.Del(context.Background(), name)
 }
 
 // Set 写入（存在则更新，不存在则插入）配置项。

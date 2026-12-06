@@ -1,6 +1,7 @@
 package sysconf
 
 import (
+	"context"
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/rand"
@@ -16,9 +17,18 @@ func newTestStore(t *testing.T, cipherKey, jwtPrivateKey string) *Store {
 	st := New(nil)
 	// 始终写入（哪怕值为空）：命中读缓存 ⇒ 测试不落库。
 	// 空值用于覆盖「配置项缺失」的 fail-closed 分支。
-	st.raw.Store("ConfigOidc", []byte(`{"cipherKey":"`+cipherKey+`"}`))
-	st.raw.Store("ConfigAuthToken", []byte(`{"jwtTokenPrivateKey":"`+jwtPrivateKey+`"}`))
+	setRawForTest(t, st, "ConfigOidc", `{"cipherKey":"`+cipherKey+`"}`)
+	setRawForTest(t, st, "ConfigAuthToken", `{"jwtTokenPrivateKey":"`+jwtPrivateKey+`"}`)
 	return st
+}
+
+// setRawForTest 直接写读缓存（测试不落库；Store.raw 的 Set 是 oekit cache 接口）。
+func setRawForTest(t *testing.T, st *Store, name, value string) {
+	t.Helper()
+	raw := []byte(value)
+	if err := st.raw.Set(context.Background(), name, &raw); err != nil {
+		t.Fatalf("写入测试配置 %s: %v", name, err)
+	}
 }
 
 // randomKey 生成 32 字节 Base64 密钥（对齐 ConfigOidc.cipherKey 的形态）。
@@ -164,7 +174,7 @@ func TestOidcFieldCipherKeyRotationInvalidatesCache(t *testing.T) {
 		t.Fatalf("Encrypt: %v", err)
 	}
 	// 换密钥 + 失效缓存 ⇒ 旧密文解不开（fail-closed，不静默返回垃圾）
-	st.raw.Store("ConfigOidc", []byte(`{"cipherKey":"`+key2+`"}`))
+	setRawForTest(t, st, "ConfigOidc", `{"cipherKey":"`+key2+`"}`)
 	c.InvalidateCachedKeys()
 	if _, err := c.Decrypt(ct); err == nil {
 		t.Fatal("密钥轮换后旧密文必须解密失败")

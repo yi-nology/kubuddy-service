@@ -32,6 +32,7 @@ package auth
 import (
 	"context"
 	"errors"
+	"sync/atomic"
 	"time"
 
 	"gorm.io/gorm"
@@ -122,25 +123,56 @@ type authorityEntry struct {
 	authority *authz.Authority
 }
 
-// authorityCacheTTL 对齐原版**实际生效**的 expireAfterWrite。
+// authorityCacheTTL / authorityCacheMaxEntries 是**兜底默认**（= 首次启动写库的
+// canonical ConfigCache 值：kuboardUserAuthority 30 分钟 / 500 条）。
 //
-// 上游 ConfigCacheItem 字段默认 5 分钟（systemconfig/config/ConfigCache.java:209；
-// CacheUtil 按 TimeUnit.MINUTES 生效），但运行态取的是**系统配置值**：
-// kb_system_config 的 ConfigCache 行里 kuboardUserAuthority.expireAfterWrite = 30
-// （实测原版库与复刻端库同值；maximumSize 同为 500）⇒ 取 30 分钟，与原版一致。
+// 运行态参数来自 kb_system_config 的 ConfigCache 行（sysconf.LoadConfigCache），
+// 由启动路径调用 ConfigureAuthorityCache 覆盖（对齐上游 CaffeineConfig：
+// registerCustomCache 用系统配置值建实例）；行缺失/参数非正时才落这两个默认。
 //
-// ⚠️ Go 侧没有 ConfigCache 加载器（sysconf 只有 login/audit/oidc/menu 四个
-// LoadConfig*）⇒ 取常量并在此记档；等配置面接上 LoadConfigCache 后改为读配置值。
-const authorityCacheTTL = 30 * time.Minute
+// ConfigCacheItem 的字段初始值是 5 分钟 / 200（ConfigCache.java:207-209），
+// 与「写库默认值」30 分钟 / 500 不是一回事——这里取后者。
+const (
+	authorityCacheTTL        = 30 * time.Minute
+	authorityCacheMaxEntries = 500
+)
 
-// authorityCacheMaxEntries 容量上限（防无界增长）。
-//
-// 对齐上游**实际生效**的 maximumSize = 500（kb_system_config 的 ConfigCache 行；
-// 字段默认 200，见 systemconfig/config/ConfigCache.java:208）。
-// 上限触发时按最早写入淘汰（淘汰是正确但昂贵的判定重建）。
-const authorityCacheMaxEntries = 500
+// defaultAuthorityCache 是当前生效的缓存实例。用 atomic 换新而不是原地改参数：
+// oekit LocalCache 的 TTL / 容量在构造时固定，而上游 CaffeineConfig 在启动与
+// ContextRefreshedEvent 时 registerCustomCache 建的是**新实例**（旧条目全丢），
+// 换实例与上游语义一致。
+var defaultAuthorityCache atomic.Pointer[authorityCache]
 
-var defaultAuthorityCache = newAuthorityCache(authorityCacheTTL, authorityCacheMaxEntries, time.Now)
+func init() {
+	defaultAuthorityCache.Store(newAuthorityCache(authorityCacheTTL, authorityCacheMaxEntries, time.Now))
+}
+
+// currentAuthorityCache 取当前生效实例（ConfigureAuthorityCache 可能已换过）。
+func currentAuthorityCache() *authorityCache { return defaultAuthorityCache.Load() }
+
+// ConfigureAuthorityCache 用 ConfigCache.kuboardUserAuthority 重建权威缓存，
+// 对齐上游 CaffeineConfig.initCacheManager 的 registerCustomCache（每次重建都是
+// 新实例，旧条目全丢）。复刻端没有 Nacos 刷新事件，由启动路径调用一次。
+//
+// 非正参数回退默认：oekit LocalCache 的 TTL=0 / MaxSize=0 表示「不限制」，与
+// Caffeine 的 0（立即过期 / 不缓存）语义相反 ⇒ sysconf.ConfigCacheItem 把非正值
+// 转成 0，在这里兜底成默认值。
+
+// AuthorityCacheParams 返回当前权威缓存的 (ttl, max)（诊断与接线测试用）。
+func AuthorityCacheParams() (time.Duration, int) {
+	c := currentAuthorityCache()
+	return c.ttl, c.max
+}
+
+func ConfigureAuthorityCache(ttl time.Duration, maxEntries int) {
+	if ttl <= 0 {
+		ttl = authorityCacheTTL
+	}
+	if maxEntries <= 0 {
+		maxEntries = authorityCacheMaxEntries
+	}
+	defaultAuthorityCache.Store(newAuthorityCache(ttl, maxEntries, time.Now))
+}
 
 func authKey(source, userID string) string { return source + "\x00" + userID }
 
@@ -190,17 +222,17 @@ func (c *authorityCache) clear() { c.cache.Clear() }
 // （典型：cluster 删除直接删 kb_u_group_role 行）在缓存过期 / 被驱逐前不生效
 // ⇒ 与上游一致（上游同样不驱逐）。
 func GetAuthority(d *gorm.DB, source, userID string) (*authz.Authority, error) {
-	if entry, ok := defaultAuthorityCache.lookup(source, userID); ok && entry.authority != nil {
+	if entry, ok := currentAuthorityCache().lookup(source, userID); ok && entry.authority != nil {
 		return entry.authority, nil
 	}
-	a, err := defaultAuthorityCache.load(source, userID, func() (*authz.Authority, error) {
+	a, err := currentAuthorityCache().load(source, userID, func() (*authz.Authority, error) {
 		return authz.LoadAuthority(d, userID)
 	})
 	if err != nil {
 		return nil, err
 	}
 	if a != nil {
-		defaultAuthorityCache.put(source, userID, a)
+		currentAuthorityCache().put(source, userID, a)
 	}
 	return a, nil
 }
@@ -266,12 +298,12 @@ func EvictAuthorities(users []AuthorityUserRef) {
 
 // EvictAuthority 驱逐单个用户的权威缓存（对应 evictCachedKuboardUserAuthority）。
 func EvictAuthority(source, userID string) {
-	defaultAuthorityCache.evict(source, userID)
+	currentAuthorityCache().evict(source, userID)
 }
 
 // EvictAllAuthority 清空权威缓存（diagnostics cache-evict）。
 func EvictAllAuthority() {
-	defaultAuthorityCache.clear()
+	currentAuthorityCache().clear()
 }
 
 // AllowMultipleLoginsProvider 返回"是否允许多端登录"。
@@ -306,10 +338,10 @@ func CheckAuthority(d *gorm.DB, u *User) error {
 		return nil
 	}
 	if u.Source != SourceDAO {
-		defaultAuthorityCache.put(u.Source, u.ID, defaultAuthorityCache.loadQuiet(u.Source, u.ID, d))
+		currentAuthorityCache().put(u.Source, u.ID, currentAuthorityCache().loadQuiet(u.Source, u.ID, d))
 		return nil
 	}
-	if _, ok := defaultAuthorityCache.lookup(u.Source, u.ID); ok {
+	if _, ok := currentAuthorityCache().lookup(u.Source, u.ID); ok {
 		return nil
 	}
 	var row db.TableUser
@@ -330,7 +362,7 @@ func CheckAuthority(d *gorm.DB, u *User) error {
 		// staleLogin / accountExpired 判定（那两段在 dao 行的 else 分支里）
 		// ⇒ 这里同样放行并写缓存（缓存键仍是原 (dao, userId) —— @Cacheable
 		// 的键在方法执行前就按入参算好了）。
-		defaultAuthorityCache.put(u.Source, u.ID, defaultAuthorityCache.loadQuiet(u.Source, u.ID, d))
+		currentAuthorityCache().put(u.Source, u.ID, currentAuthorityCache().loadQuiet(u.Source, u.ID, d))
 		return nil
 	}
 	// StaleLogin：getTokenId() != null && !getTokenId().equals(last_login_token_id)
@@ -348,6 +380,6 @@ func CheckAuthority(d *gorm.DB, u *User) error {
 	if row.UserExpiryDate != nil && row.UserExpiryDate.Before(time.Now()) {
 		return ErrAccountExpired
 	}
-	defaultAuthorityCache.put(u.Source, u.ID, defaultAuthorityCache.loadQuiet(u.Source, u.ID, d))
+	currentAuthorityCache().put(u.Source, u.ID, currentAuthorityCache().loadQuiet(u.Source, u.ID, d))
 	return nil
 }

@@ -103,10 +103,10 @@ func TestCheckAuthorityFallsBackToWebhookRow(t *testing.T) {
 func TestCheckAuthorityCacheShieldAndExpiry(t *testing.T) {
 	d := newAuthorityTestDB(t)
 	// 单测注入假时钟：过期判定走 newAuthorityCache 的 Now 接缝，不真的睡 30 分钟。
-	oldCache := defaultAuthorityCache
+	oldCache := defaultAuthorityCache.Load()
 	now := time.Now()
-	defaultAuthorityCache = newAuthorityCache(authorityCacheTTL, authorityCacheMaxEntries, func() time.Time { return now })
-	t.Cleanup(func() { defaultAuthorityCache = oldCache })
+	defaultAuthorityCache.Store(newAuthorityCache(authorityCacheTTL, authorityCacheMaxEntries, func() time.Time { return now }))
+	t.Cleanup(func() { defaultAuthorityCache.Store(oldCache) })
 
 	token := "tok-1"
 	if err := d.Create(&db.TableUser{
@@ -274,5 +274,30 @@ func TestAuthorityCacheLoadCoalesces(t *testing.T) {
 	wg.Wait()
 	if got := calls.Load(); got != 1 {
 		t.Fatalf("并发回源执行了 %d 次, want 1", got)
+	}
+}
+
+// TestConfigureAuthorityCache 钉住 ConfigCache.kuboardUserAuthority 的接入口：
+// 正参数生效、非正值回退默认、换实例即丢旧条目（对齐上游 registerCustomCache）。
+func TestConfigureAuthorityCache(t *testing.T) {
+	old := defaultAuthorityCache.Load()
+	t.Cleanup(func() { defaultAuthorityCache.Store(old) })
+
+	ConfigureAuthorityCache(5*time.Minute, 3)
+	c := currentAuthorityCache()
+	if c.ttl != 5*time.Minute || c.max != 3 {
+		t.Fatalf("ttl=%v max=%d, want 5m/3", c.ttl, c.max)
+	}
+	c.put("dao", "u1", &authz.Authority{})
+	if _, ok := c.lookup("dao", "u1"); !ok {
+		t.Fatal("写入后应命中")
+	}
+
+	ConfigureAuthorityCache(0, 0)
+	if got := currentAuthorityCache(); got.ttl != authorityCacheTTL || got.max != authorityCacheMaxEntries {
+		t.Fatalf("非正参数应回退默认: ttl=%v max=%d", got.ttl, got.max)
+	}
+	if _, ok := currentAuthorityCache().lookup("dao", "u1"); ok {
+		t.Fatal("换实例后旧条目应丢失（对齐 Caffeine 重建）")
 	}
 }

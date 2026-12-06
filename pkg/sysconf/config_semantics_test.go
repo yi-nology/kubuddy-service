@@ -56,6 +56,7 @@ func TestDefaultsMatchCanonicalJSON(t *testing.T) {
 		{"ConfigAudit", defaultConfigAudit, func() any { return DefaultConfigAudit() }, nil},
 		{"ConfigMenu", defaultConfigMenu, func() any { return DefaultConfigMenu() }, nil},
 		{"ConfigBackup", defaultConfigBackup, func() any { return DefaultBackup() }, nil},
+		{"ConfigCache", defaultConfigCache, func() any { return DefaultConfigCache() }, nil},
 		{"ConfigBranding", defaultConfigBrandingValue(), func() any { return DefaultBranding() }, map[string]string{
 			"favicon":   "上游由安装器写入 data URI，复刻端不预置图片（空串）",
 			"paletteId": "写库默认值是项目品牌 kubuddy；运行期默认值按上游实测取 kuboard（见 DefaultBranding 注释）",

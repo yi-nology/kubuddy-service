@@ -9,10 +9,11 @@ import (
 	"net/http"
 	"sort"
 	"strings"
-	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/oekit/logx"
+	"github.com/oekit/pkg/cache"
 
 	"github.com/cloudwego/hertz/pkg/app"
 	"gorm.io/gorm"
@@ -166,40 +167,68 @@ func (s *Services) getAuthorizedMenuList(ctx context.Context, c *app.RequestCont
 
 // buildMenuTree 解析 menu.yaml，展开 K8s 资源节点并补齐 meta。
 // ---- 菜单缓存（对齐原 LoginServiceMenuLoader @Cacheable("KuboardMenu")）----
-// 原版语义：菜单整树缓存，仅当 CRDs 全量同步成功（SyncTaskFullSyncResource:224-231
-// evict("0000001")）或菜单配置变更时失效。集群健康相位翻转**不**失效 ⇒
+// 原版语义：菜单整树缓存，仅在 CRDs 全量同步成功（SyncTaskFullSyncResource:224-231
+// evict("0000001")）或菜单配置变更时失效；另有 Caffeine expireAfterWrite 兜底
+// （ConfigCache.kuboardMenu，默认 30 分钟）。集群健康相位翻转**不**失效 ⇒
 // 菜单 CRD 分组可能滞后于实际 CRD 缓存（原版行为，复刻对齐）。
-var (
-	menuCacheMu   sync.Mutex
-	menuCacheTree []*menuNodeOut
-	menuCacheOK   bool
+const (
+	// menuCacheKey 是上游 @Cacheable("KuboardMenu") 的 cache key（菜单 id）。
+	menuCacheKey = "0000001"
+	// 默认参数 = ConfigCache.kuboardMenu（30 分钟 / 10 条）；启动时由
+	// applyRuntimeCacheConfig 按库里的 ConfigCache 覆盖（上游同款 registerCustomCache）。
+	menuCacheDefaultTTL = 30 * time.Minute
+	menuCacheDefaultMax = 10
 )
+
+// menuCacheValue 是缓存值：oekit LocalCache 以 *T 存取，菜单树打包一层。
+type menuCacheValue struct{ Trees []*menuNodeOut }
+
+func newMenuTreeCache(ttl time.Duration, max int) *cache.LocalCache[menuCacheValue] {
+	return cache.NewLocalCache(cache.LocalConfig[menuCacheValue]{
+		TTL:               ttl,
+		MaxSize:           max,
+		NoBackgroundSweep: true,
+		EvictPolicy:       cache.EvictFIFO,
+	})
+}
+
+// menuCachePtr 指向当前生效的菜单缓存；ConfigureMenuCache 换新实例
+// （对齐上游 CaffeineConfig 在启动/上下文刷新时 registerCustomCache）。
+var menuCachePtr = func() *atomic.Pointer[cache.LocalCache[menuCacheValue]] {
+	p := new(atomic.Pointer[cache.LocalCache[menuCacheValue]])
+	p.Store(newMenuTreeCache(menuCacheDefaultTTL, menuCacheDefaultMax))
+	return p
+}()
+
+func currentMenuCache() *cache.LocalCache[menuCacheValue] { return menuCachePtr.Load() }
+
+// ConfigureMenuCache 按 ConfigCache.kuboardMenu 重建菜单缓存；非正参数回退默认
+// （oekit LocalCache 的 TTL=0/MaxSize=0 表示不限制，与 Caffeine 的 0 语义相反）。
+func ConfigureMenuCache(ttl time.Duration, max int) {
+	if ttl <= 0 {
+		ttl = menuCacheDefaultTTL
+	}
+	if max <= 0 {
+		max = menuCacheDefaultMax
+	}
+	menuCachePtr.Store(newMenuTreeCache(ttl, max))
+}
 
 // evictKubuddyMenuCache 清空菜单缓存（对齐原 cache.evict("0000001")）。
 func evictKubuddyMenuCache() {
-	menuCacheMu.Lock()
-	menuCacheTree = nil
-	menuCacheOK = false
-	menuCacheMu.Unlock()
+	_ = currentMenuCache().Del(context.Background(), menuCacheKey)
 }
 
-// cachedMenuTree 返回缓存菜单树；无缓存则现算并写入。
+// cachedMenuTree 返回缓存菜单树；无缓存/已过期则现算并写入。
 func (s *Services) cachedMenuTree() ([]*menuNodeOut, error) {
-	menuCacheMu.Lock()
-	if menuCacheOK {
-		defer menuCacheMu.Unlock()
-		return menuCacheTree, nil
+	if v, err := currentMenuCache().Get(context.Background(), menuCacheKey); err == nil && v != nil {
+		return v.Trees, nil
 	}
-	menuCacheMu.Unlock()
-
 	menus, err := s.buildMenuTree()
 	if err != nil {
 		return nil, err
 	}
-	menuCacheMu.Lock()
-	menuCacheTree = menus
-	menuCacheOK = true
-	menuCacheMu.Unlock()
+	_ = currentMenuCache().Set(context.Background(), menuCacheKey, &menuCacheValue{Trees: menus})
 	return menus, nil
 }
 

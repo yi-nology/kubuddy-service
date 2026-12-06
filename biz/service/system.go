@@ -95,6 +95,9 @@ func (s *Services) ensureSystemConfigs() {
 //     等价错误（调用方应终止启动——原版 @PostConstruct 抛异常即启动失败）
 func (s *Services) HealSecurityConfig() error {
 	s.ensureSystemConfigs()
+	// ConfigCache → 运行期缓存实例（对齐上游 CaffeineConfig 的启动注册）。
+	// 必须排在 EnsureSystemConfigs 之后：首次启动由它写入 ConfigCache 行。
+	s.applyRuntimeCacheConfig()
 
 	if _, err := s.Keys.Keys(); err != nil {
 		logx.Error("SECURITY: JWT key pair is not configured; authentication will fail. " +

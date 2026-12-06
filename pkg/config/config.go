@@ -2,20 +2,24 @@
 //
 // 取值优先级（与原 Spring 的 ${ENV:default} 语义一致）：
 //
-//	环境变量 > 配置文件（conf/config.yaml） > 内置默认值
+//	环境变量 > 配置文件（conf/config.yaml） > 字段默认值
 //
-// 环境变量名沿用原 application.yaml 的命名，便于容器化部署时直接复用。
+// 装载管线（oekit/core/config）：FillDefaults（default tag = 字段初始化器）→
+// LoadFile（文件覆盖，仅本服务读取的键）→ ApplyEnvOverlay（env tag 命中即覆盖，
+// 含显式 false/0）。环境变量名沿用原 application.yaml 的命名（env tag），便于
+// 容器化部署时直接复用。
 package config
 
 import (
 	"fmt"
+	"math"
 	"net"
 	"net/url"
-	"os"
 	"strconv"
 	"strings"
 	"time"
 
+	coreconfig "github.com/oekit/core/config"
 	"gopkg.in/yaml.v3"
 )
 
@@ -33,178 +37,175 @@ const (
 )
 
 // Config 是全部运行期配置。
+//
+// 默认值 = default tag（原字面量默认值），环境变量名 = env tag（沿用原
+// application.yaml 的命名）。装载顺序见 Load。
 type Config struct {
 	// Server
-	Port        int
-	StaticDir   string
-	SwaggerOn   bool
-	RequestIdle time.Duration
+	Port        int           `default:"9090" env:"SERVER_PORT"`
+	StaticDir   string        `default:"./public" env:"STATIC_LOCATIONS"`
+	SwaggerOn   bool          `env:"KUBOARD_SWAGGER_ENABLED"`
+	RequestIdle time.Duration `default:"30m"`
 
 	// Database
 	SQLMode    SQLMode
-	DBDriver   string
-	DBURL      string
-	DBUser     string
-	DBPassword string
-	DBMaxOpen  int
-	DBMaxIdle  int
-	DBMaxLife  time.Duration
+	DBDriver   string        `default:"mysql" env:"DB_DRIVER"`
+	DBURL      string        `default:"jdbc:mysql://localhost:3306/kuboard?serverTimezone=GMT%2B8&characterEncoding=UTF-8" env:"DB_URL"`
+	DBUser     string        `default:"kuboard" env:"DB_USERNAME"`
+	DBPassword string        `default:"Kuboard123" env:"DB_PASSWORD"`
+	DBMaxOpen  int           `default:"50" env:"DB_MAX_OPEN_CONNS"`
+	DBMaxIdle  int           `default:"10" env:"DB_MAX_IDLE_CONNS"`
+	DBMaxLife  time.Duration `default:"1h"`
 
 	// Cache
-	CacheProvider string
-	RedisMode     string
-	RedisNodes    []string
-	RedisMaster   string
-	RedisPassword string
-	RedisDB       int
+	CacheProvider string   `default:"caffeine" env:"KUBOARD_CACHE_PROVIDER"`
+	RedisMode     string   `default:"standalone" env:"KUBOARD_CACHE_REDIS_MODE"`
+	RedisNodes    []string `default:"localhost:6379" env:"KUBOARD_CACHE_REDIS_NODES"`
+	RedisMaster   string   `default:"master" env:"KUBOARD_CACHE_REDIS_SENTINEL_MASTER"`
+	RedisPassword string   `env:"KUBOARD_CACHE_REDIS_PASSWORD"`
+	RedisDB       int      `env:"KUBOARD_CACHE_REDIS_DATABASE"`
 
 	// MCP
-	MCPEnabled bool
-	MCPPort    int
+	MCPEnabled bool `default:"true" env:"KUBOARD_MCP_ENABLED"`
+	MCPPort    int  `default:"9090" env:"KUBOARD_MCP_PORT"`
 
 	// MaxHTTPRequestHeaderSize 对应上游 application.yaml:90 的
 	// server.max-http-request-header-size（默认 32KB）——
 	// 上游 DiagnosticsService.parseMaxHttpRequestHeaderSize 用它算出诊断快照里的
 	// maxRequestHeaderBytes（DataSize.parse → 字节数）。
-	MaxHTTPRequestHeaderSize string
+	MaxHTTPRequestHeaderSize string `default:"32KB" env:"KUBOARD_MAX_HTTP_REQUEST_HEADER_SIZE"`
 	// Sync 对应原 application.yaml 的 kuboard.sync.* 段（不在 kb_system_config 里）。
 	// SyncDeletedDataTTLDays 即原 @Value("${kuboard.sync.deleted-data-ttl-days:30}")，
 	// 决定 kb_cluster_sync_data_deleted 的保留天数。
-	SyncDeletedDataTTLDays int
+	SyncDeletedDataTTLDays int `default:"30" env:"KUBOARD_SYNC_DELETED_DATA_TTL_DAYS"`
 }
 
-// Load 装载配置。
+// Load 装载配置：字段默认值（default tag）→ 配置文件（conf/config.yaml，仅本服务
+// 读取的键）→ 环境变量（env tag，命中即覆盖，含显式 false/0）。
+//
+// 三级优先级与原 Spring 的 ${ENV:default} 语义一致：环境变量 > 配置文件 > 默认值。
+//
+// 两个历史行为由 core/config 的对应能力承接（此前 Batch A 曾因此阻断采纳，
+// 现版本已补齐：core#50 的环境 overlay + WithLenientEnv）：
+//
+//   - KUBOARD_MCP_ENABLED=false 必须压过默认 true —— ApplyEnvOverlay「env 命中
+//     即覆盖（含显式零值）」；ApplyEnv 的「只填零值」语义做不到这一点。
+//   - SERVER_PORT=abc 不得阻断启动 —— WithLenientEnv：非法 env 值 WARN 后跳过，
+//     保留文件/默认值（对齐 Spring ${ENV:default} 的宽松回退）。
 func Load(configFile string) (*Config, error) {
-	c := &Config{
-		Port:          9090,
-		StaticDir:     "./public",
-		RequestIdle:   30 * time.Minute,
-		SQLMode:       SQLModeMySQL,
-		DBDriver:      "mysql",
-		DBURL:         "jdbc:mysql://localhost:3306/kuboard?serverTimezone=GMT%2B8&characterEncoding=UTF-8",
-		DBUser:        "kuboard",
-		DBPassword:    "Kuboard123",
-		DBMaxOpen:     50,
-		DBMaxIdle:     10,
-		DBMaxLife:     time.Hour,
-		CacheProvider: "caffeine",
-		RedisMode:     "standalone",
-		RedisNodes:    []string{"localhost:6379"},
-		RedisMaster:   "master",
-		MCPEnabled:    true,
-		MCPPort:       9090,
-
-		SyncDeletedDataTTLDays: 30,
-
-		MaxHTTPRequestHeaderSize: "32KB",
+	c := &Config{}
+	if err := coreconfig.FillDefaults(c); err != nil {
+		return nil, fmt.Errorf("填充配置默认值: %w", err)
 	}
-
 	if configFile != "" {
-		if err := c.loadFile(configFile); err != nil {
+		var fc fileConfig
+		if err := coreconfig.LoadFile(configFile, &fc); err != nil {
 			return nil, err
 		}
+		fc.applyTo(c)
 	}
-	c.applyEnv()
+	if err := coreconfig.ApplyEnvOverlay(c, coreconfig.WithLenientEnv()); err != nil {
+		return nil, fmt.Errorf("应用环境变量: %w", err)
+	}
 	c.normalize()
 	return c, nil
 }
 
-// loadFile 从 YAML 文件读取配置（字段名与原 application.yaml 语义对应）。
-func (c *Config) loadFile(path string) error {
-	buf, err := os.ReadFile(path)
-	if err != nil {
-		return fmt.Errorf("读取配置文件 %s: %w", path, err)
-	}
-	var raw map[string]any
-	if err := yaml.Unmarshal(buf, &raw); err != nil {
-		return fmt.Errorf("解析配置文件 %s: %w", path, err)
-	}
-	sec := func(key string) map[string]any {
-		if v, ok := raw[key].(map[string]any); ok {
-			return v
-		}
-		return map[string]any{}
-	}
-	pick := func(m map[string]any, key string) (string, bool) {
-		if v, ok := m[key]; ok {
-			return fmt.Sprintf("%v", v), true
-		}
-		return "", false
-	}
+// fileConfig 镜像 conf/config.yaml 中本服务读取的键（其余键忽略，与旧实现一致）。
+//
+// 字段用指针区分「键缺失」与「显式零值」：键缺失 ⇒ 保留字段默认值；显式写 0/false
+// ⇒ 按文件值覆盖（旧实现同样如此）。
+//
+// 标量用宽松类型而不是 int/bool —— Spring 的松散绑定接受 `port: "8080"` 这类带
+// 引号的标量（旧实现经 fmt.Sprintf + Atoi 同样接受）；yaml.v3 严格解码会直接报
+// 「cannot unmarshal !!str into int」把启动打挂。解析不了的真错值（如 port: abc）
+// 仍 fail-closed，与 Spring 绑定失败一致（旧实现是静默忽略）。
+type fileConfig struct {
+	Server  *fileServer  `yaml:"server"`
+	Kuboard *fileKuboard `yaml:"kuboard"`
+}
 
-	if m := sec("server"); len(m) > 0 {
-		if v, ok := pick(m, "port"); ok {
-			if n, err := strconv.Atoi(v); err == nil {
-				c.Port = n
-			}
-		}
-		if v, ok := pick(m, "max-http-request-header-size"); ok {
-			c.MaxHTTPRequestHeaderSize = v
-		}
+type fileServer struct {
+	Port                     *lenientInt    `yaml:"port"`
+	MaxHTTPRequestHeaderSize *lenientString `yaml:"max-http-request-header-size"`
+}
+
+type fileKuboard struct {
+	Docs *fileDocs `yaml:"docs"`
+	Sync *fileSync `yaml:"sync"`
+}
+
+type fileDocs struct {
+	EnableSwagger *lenientBool `yaml:"enable-swagger"`
+}
+
+type fileSync struct {
+	DeletedDataTTLDays *lenientInt `yaml:"deleted-data-ttl-days"`
+}
+
+// lenientInt 接受 YAML 整数、整值浮点（8080.0）与带引号整数（"8080"）。
+// 非整值/非数字 fail-closed（Spring 绑定同样失败；旧实现的静默忽略是偏离）。
+type lenientInt int
+
+func (v *lenientInt) UnmarshalYAML(node *yaml.Node) error {
+	if node.Kind != yaml.ScalarNode {
+		return fmt.Errorf("第 %d 行：期望标量，实际是 %s", node.Line, node.ShortTag())
 	}
-	if m := sec("kuboard"); len(m) > 0 {
-		if docs, ok := m["docs"].(map[string]any); ok {
-			if v, ok := pick(docs, "enable-swagger"); ok {
-				c.SwaggerOn = v == "true"
-			}
-		}
-		if sync, ok := m["sync"].(map[string]any); ok {
-			if v, ok := pick(sync, "deleted-data-ttl-days"); ok {
-				if n, err := strconv.Atoi(v); err == nil {
-					c.SyncDeletedDataTTLDays = n
-				}
-			}
-		}
+	s := strings.TrimSpace(node.Value)
+	if n, err := strconv.Atoi(s); err == nil {
+		*v = lenientInt(n)
+		return nil
 	}
+	if f, err := strconv.ParseFloat(s, 64); err == nil && f == math.Trunc(f) {
+		*v = lenientInt(f)
+		return nil
+	}
+	return fmt.Errorf("第 %d 行：%q 不是整数", node.Line, node.Value)
+}
+
+// lenientBool 接受 YAML 布尔、带引号的 "true"/"false" 与 1/0（strconv.ParseBool 文法）。
+type lenientBool bool
+
+func (v *lenientBool) UnmarshalYAML(node *yaml.Node) error {
+	if node.Kind != yaml.ScalarNode {
+		return fmt.Errorf("第 %d 行：期望标量，实际是 %s", node.Line, node.ShortTag())
+	}
+	b, err := strconv.ParseBool(strings.TrimSpace(node.Value))
+	if err != nil {
+		return fmt.Errorf("第 %d 行：%q 不是布尔值", node.Line, node.Value)
+	}
+	*v = lenientBool(b)
 	return nil
 }
 
-// applyEnv 用环境变量覆盖配置。
-func (c *Config) applyEnv() {
-	setInt(&c.Port, "SERVER_PORT")
-	setInt(&c.DBMaxOpen, "DB_MAX_OPEN_CONNS")
-	setInt(&c.DBMaxIdle, "DB_MAX_IDLE_CONNS")
-	setInt(&c.MCPPort, "KUBOARD_MCP_PORT")
-	setBool(&c.SwaggerOn, "KUBOARD_SWAGGER_ENABLED")
-	setBool(&c.MCPEnabled, "KUBOARD_MCP_ENABLED")
+// lenientString 把任意标量按字面值取字符串（旧实现走 fmt.Sprintf("%v")，同样接受数字）。
+type lenientString string
 
-	if v := os.Getenv("STATIC_LOCATIONS"); v != "" {
-		c.StaticDir = v
+func (v *lenientString) UnmarshalYAML(node *yaml.Node) error {
+	if node.Kind != yaml.ScalarNode {
+		return fmt.Errorf("第 %d 行：期望标量，实际是 %s", node.Line, node.ShortTag())
 	}
-	if v := os.Getenv("DB_DRIVER"); v != "" {
-		c.DBDriver = v
+	*v = lenientString(node.Value)
+	return nil
+}
+
+// applyTo 把文件里**显式出现**的键覆盖到已填默认值的 Config 上（env 在之后覆盖）。
+func (fc *fileConfig) applyTo(c *Config) {
+	if s := fc.Server; s != nil {
+		if s.Port != nil {
+			c.Port = int(*s.Port)
+		}
+		if s.MaxHTTPRequestHeaderSize != nil {
+			c.MaxHTTPRequestHeaderSize = string(*s.MaxHTTPRequestHeaderSize)
+		}
 	}
-	if v := os.Getenv("DB_URL"); v != "" {
-		c.DBURL = v
-	}
-	if v := os.Getenv("DB_USERNAME"); v != "" {
-		c.DBUser = v
-	}
-	if v := os.Getenv("DB_PASSWORD"); v != "" {
-		c.DBPassword = v
-	}
-	if v := os.Getenv("KUBOARD_CACHE_PROVIDER"); v != "" {
-		c.CacheProvider = v
-	}
-	if v := os.Getenv("KUBOARD_CACHE_REDIS_MODE"); v != "" {
-		c.RedisMode = v
-	}
-	if v := os.Getenv("KUBOARD_CACHE_REDIS_NODES"); v != "" {
-		c.RedisNodes = splitAndTrim(v)
-	}
-	if v := os.Getenv("KUBOARD_CACHE_REDIS_SENTINEL_MASTER"); v != "" {
-		c.RedisMaster = v
-	}
-	if v := os.Getenv("KUBOARD_CACHE_REDIS_PASSWORD"); v != "" {
-		c.RedisPassword = v
-	}
-	setInt(&c.RedisDB, "KUBOARD_CACHE_REDIS_DATABASE")
-	// Spring 松散绑定 kuboard.sync.deleted-data-ttl-days ⇒ KUBOARD_SYNC_DELETED_DATA_TTL_DAYS
-	setInt(&c.SyncDeletedDataTTLDays, "KUBOARD_SYNC_DELETED_DATA_TTL_DAYS")
-	// 上游 application.yaml:90 的 server.max-http-request-header-size
-	// （默认 32KB ⇒ 诊断快照里 maxRequestHeaderBytes = 32768）。
-	if v := os.Getenv("KUBOARD_MAX_HTTP_REQUEST_HEADER_SIZE"); v != "" {
-		c.MaxHTTPRequestHeaderSize = v
+	if k := fc.Kuboard; k != nil {
+		if k.Docs != nil && k.Docs.EnableSwagger != nil {
+			c.SwaggerOn = bool(*k.Docs.EnableSwagger)
+		}
+		if k.Sync != nil && k.Sync.DeletedDataTTLDays != nil {
+			c.SyncDeletedDataTTLDays = int(*k.Sync.DeletedDataTTLDays)
+		}
 	}
 }
 
@@ -404,31 +405,4 @@ func (c *Config) pgDSN(raw string) string {
 // Redact 返回脱敏后的 DSN，用于日志。
 func (c *Config) Redact() string {
 	return fmt.Sprintf("driver=%s url=%s user=%s", c.DBDriver, c.GormDSN(), c.DBUser)
-}
-
-func setInt(dst *int, key string) {
-	if v := os.Getenv(key); v != "" {
-		if n, err := strconv.Atoi(v); err == nil {
-			*dst = n
-		}
-	}
-}
-
-func setBool(dst *bool, key string) {
-	if v := os.Getenv(key); v != "" {
-		if b, err := strconv.ParseBool(v); err == nil {
-			*dst = b
-		}
-	}
-}
-
-func splitAndTrim(s string) []string {
-	parts := strings.Split(s, ",")
-	out := make([]string, 0, len(parts))
-	for _, p := range parts {
-		if p = strings.TrimSpace(p); p != "" {
-			out = append(out, p)
-		}
-	}
-	return out
 }

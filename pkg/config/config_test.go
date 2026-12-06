@@ -58,8 +58,10 @@ func TestEnvOverridesFile(t *testing.T) {
 }
 
 func TestEnvBoolFalseOverridesDefaultTrue(t *testing.T) {
-	// 现网部署靠 KUBOARD_MCP_ENABLED=false 关 MCP——core/config 做不到的
-	// 语义（Batch A 采纳阻断项之一），此处钉死本仓 loader 必须做到。
+	// 现网部署靠 KUBOARD_MCP_ENABLED=false 关 MCP。历史 Batch A 曾判定 core/config
+	// 做不到（ApplyEnv 只填零值 ⇒ false 压不过 default true）；core#50 的
+	// ApplyEnvOverlay 改为「env 命中即覆盖（含显式零值）」后该阻断项解除，
+	// 本用例钉死迁移后仍保持这条语义。
 	t.Setenv("KUBOARD_MCP_ENABLED", "false")
 	c, err := Load("")
 	if err != nil {
@@ -71,7 +73,8 @@ func TestEnvBoolFalseOverridesDefaultTrue(t *testing.T) {
 }
 
 func TestUnparseableEnvFallsBackSilently(t *testing.T) {
-	// 第二条采纳阻断项：SERVER_PORT=abc 不得阻断启动（对齐 Spring ${ENV:default}）。
+	// 第二条历史阻断项：SERVER_PORT=abc 不得阻断启动（对齐 Spring ${ENV:default}）。
+	// 迁移后由 core/config 的 WithLenientEnv 承接：非法值 WARN 后跳过、保留默认。
 	t.Setenv("SERVER_PORT", "abc")
 	c, err := Load("")
 	if err != nil {
@@ -167,5 +170,88 @@ func TestGormDSNPostgreKeepsKVForm(t *testing.T) {
 	c := &Config{SQLMode: SQLModePostgre, DBURL: "host=h port=15432 dbname=x sslmode=disable"}
 	if got := c.GormDSN(); got != c.DBURL {
 		t.Fatalf("kv form must pass through, got %q", got)
+	}
+}
+
+// TestFileScalarCoercion 钉住文件标量按 Spring 松散绑定解析（宽松标量层）：
+// 带引号的整数/布尔照常生效；真错值 fail-closed（Spring 绑定失败同结局）。
+func TestFileScalarCoercion(t *testing.T) {
+	t.Run("带引号的标量", func(t *testing.T) {
+		p := writeConf(t, "server:\n  port: \"18081\"\nkuboard:\n  docs:\n    enable-swagger: \"true\"\n")
+		c, err := Load(p)
+		if err != nil {
+			t.Fatalf("带引号标量不应报错: %v", err)
+		}
+		if c.Port != 18081 || !c.SwaggerOn {
+			t.Fatalf("port=%d swagger=%v, want 18081/true", c.Port, c.SwaggerOn)
+		}
+	})
+	t.Run("整值浮点", func(t *testing.T) {
+		p := writeConf(t, "server:\n  port: 18080.0\n")
+		c, err := Load(p)
+		if err != nil || c.Port != 18080 {
+			t.Fatalf("port=%d err=%v, want 18080", c.Port, err)
+		}
+	})
+	t.Run("非法值 fail-closed", func(t *testing.T) {
+		p := writeConf(t, "server:\n  port: abc\n")
+		if _, err := Load(p); err == nil {
+			t.Fatal("port: abc 应绑定失败（Spring 同结局），实际静默通过")
+		}
+	})
+	t.Run("未知键忽略", func(t *testing.T) {
+		p := writeConf(t, "server:\n  port: 18082\n  unknown-key: 1\n")
+		c, err := Load(p)
+		if err != nil || c.Port != 18082 {
+			t.Fatalf("port=%d err=%v, want 18082", c.Port, err)
+		}
+	})
+}
+
+// TestFileExplicitZeroPreserved 钉住「键缺失 ≠ 显式零值」：文件显式写 0 必须压过
+// default tag（30），与旧实现的指针/存在性判定一致。
+func TestFileExplicitZeroPreserved(t *testing.T) {
+	p := writeConf(t, "kuboard:\n  sync:\n    deleted-data-ttl-days: 0\n")
+	c, err := Load(p)
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if c.SyncDeletedDataTTLDays != 0 {
+		t.Fatalf("显式 0 被默认值覆盖: %d", c.SyncDeletedDataTTLDays)
+	}
+}
+
+// TestEnvEmptyDoesNotOverride 钉住「空串环境变量视同未设置」（旧 setInt/setBool +
+// Getenv!= "" 判定；core/config 同口径）。
+func TestEnvEmptyDoesNotOverride(t *testing.T) {
+	p := writeConf(t, "server:\n  port: 18083\n")
+	t.Setenv("SERVER_PORT", "")
+	t.Setenv("KUBOARD_MCP_ENABLED", "")
+	c, err := Load(p)
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if c.Port != 18083 || !c.MCPEnabled {
+		t.Fatalf("port=%d mcp=%v, want 18083/true", c.Port, c.MCPEnabled)
+	}
+}
+
+// TestRedisNodesEnvAndDefault 钉住 []string 的两种来源：default tag 单元素；
+// env 逗号切分 + 去空白 + 丢空项（与旧 splitAndTrim 逐条等价）。
+func TestRedisNodesEnvAndDefault(t *testing.T) {
+	c, err := Load("")
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if len(c.RedisNodes) != 1 || c.RedisNodes[0] != "localhost:6379" {
+		t.Fatalf("默认 RedisNodes = %v", c.RedisNodes)
+	}
+	t.Setenv("KUBOARD_CACHE_REDIS_NODES", " a:1 , ,b:2 ")
+	c, err = Load("")
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if len(c.RedisNodes) != 2 || c.RedisNodes[0] != "a:1" || c.RedisNodes[1] != "b:2" {
+		t.Fatalf("env RedisNodes = %v, want [a:1 b:2]", c.RedisNodes)
 	}
 }

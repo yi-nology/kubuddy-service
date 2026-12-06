@@ -222,6 +222,12 @@ cd ../kubuddy-frontend && pnpm dev:ele     # :5173，已配 /api 等代理
 
 默认管理员：`admin` / `Kuboard123`（来自原始 `2-init-data.sql` 的 BCrypt 口令）。
 
+> ⚠️ **这只是本地/首启默认值，部署到任何可被他人访问的环境后必须立刻轮换**：
+> 登录后走 `POST /api/login.kuboard.cn/v4/login-update-password`（口令要是 Base64），
+> 或直接用 `tools/rotate_admin_password.py`。轮换后口令只放本机凭据文件
+> （`~/kuboard/.credentials/kubuddy-admin-prod-home`，0600），**不要写回仓内**，也不要写进探针脚本 ——
+> `tools/_probe_keys.py` 现在从 `KUBUDDY_ADMIN_PASSWORD` 或该凭据文件读。
+
 > **哪些该叫 kubuddy、哪些保持 kuboard**
 >
 > **对外品牌面**（产品名、仓名、路径、二进制、文档、内部标识符）一律 KuBuddy：

@@ -1,11 +1,32 @@
 #!/usr/bin/env python3
 """Print RAW JSON keys (unnormalized) both sides: listClusters item, menu extraData,
 diagnostics item[0]+findings[0], backup keys; and keys the failing tests read."""
-import base64, hashlib, json, sys, urllib.request
+import base64, hashlib, json, os, sys, urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-DEFAULT_PASSWORD = "Kuboard123"
+
+
+def _admin_password() -> str:
+    """管理员口令来源：环境变量优先，其次本机凭据文件（0600）。
+
+    不写字面量：prod 的 admin 已按安全要求轮换掉 DDL 内置口令（2026-12-06 实测
+    旧口令 401 / 新口令 200），残留字面量只会让探针以「登录失败」的形式把排障方向带偏。
+    """
+    env = os.environ.get("KUBUDDY_ADMIN_PASSWORD")
+    if env:
+        return env
+    cred = Path(os.environ.get(
+        "KUBUDDY_ADMIN_CREDENTIALS",
+        Path.home() / "kuboard" / ".credentials" / "kubuddy-admin-prod-home"))
+    if cred.is_file():
+        for line in cred.read_text().splitlines():
+            if line.startswith("KUBUDDY_ADMIN_PASSWORD="):
+                return line.split("=", 1)[1].strip()
+    raise SystemExit("缺少 admin 口令：设 KUBUDDY_ADMIN_PASSWORD，或写凭据到 %s" % cred)
+
+
+ADMIN_PASSWORD = _admin_password()
 
 DB_PASSWORD = ""
 for line in Path("/Users/zhangyi/kuboard/kubuddy-service/conf/config.yaml").read_text().splitlines():
@@ -21,7 +42,7 @@ ORIG_HEADERS = {
     "X-Client-Version": "v4.3.3.0",
     "X-Client-Instance": "0000001",
 }
-_PASSWORD_B64 = base64.b64encode(DEFAULT_PASSWORD.encode()).decode()
+_PASSWORD_B64 = base64.b64encode(ADMIN_PASSWORD.encode()).decode()
 
 
 def login(base_port):

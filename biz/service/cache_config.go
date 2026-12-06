@@ -17,8 +17,9 @@ import (
 //
 //	KuboardUserAuthority → pkg/auth 权威缓存（@Cacheable("KuboardUserAuthority")）
 //	KuboardMenu          → 菜单整树缓存（@Cacheable("KuboardMenu")）
+//	SystemConfig         → sysconf.Store 读缓存（@Cacheable("SystemConfig")）
 //
-// 其余 item（systemConfig / clusterNameCache / clusterClientBuilder / groupsForUser /
+// 其余 item（clusterNameCache / clusterClientBuilder / groupsForUser /
 // clusterIdCache / clusterClientBuilderPerUser）在复刻端没有同形 Caffeine 缓存
 // （进程内 map 或直查），只建模不接线。
 //
@@ -33,11 +34,14 @@ func (s *Services) applyRuntimeCacheConfig() {
 	cc := s.Conf.LoadConfigCache()
 	authTTL, authMax := cc.KuboardUserAuthority.TTL(), cc.KuboardUserAuthority.MaxEntries()
 	menuTTL, menuMax := cc.KuboardMenu.TTL(), cc.KuboardMenu.MaxEntries()
+	sysTTL, sysMax := cc.SystemConfig.TTL(), cc.SystemConfig.MaxEntries()
 	auth.ConfigureAuthorityCache(authTTL, authMax)
 	ConfigureMenuCache(menuTTL, menuMax)
+	s.Conf.ConfigureReadCache(sysTTL, sysMax)
 	// 对齐上游 CaffeineConfig 的 log.info("initCacheManager")：启动留痕，
 	// 0 表示行值缺失/非正、已回退默认。
 	logx.Info("ConfigCache 已应用",
 		"authorityTTL", authTTL, "authorityMaxEntries", authMax,
-		"menuTTL", menuTTL, "menuMaxEntries", menuMax)
+		"menuTTL", menuTTL, "menuMaxEntries", menuMax,
+		"systemConfigTTL", sysTTL, "systemConfigMaxEntries", sysMax)
 }

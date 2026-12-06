@@ -61,6 +61,7 @@ func TestApplyRuntimeCacheConfig(t *testing.T) {
 	if err := s.Conf.Set("ConfigCache", "cn.kuboard.systemconfig.config.ConfigCache", "kuboard-server", map[string]any{
 		"kuboardUserAuthority": map[string]any{"initialCapacity": 50, "maximumSize": 7, "expireAfterWrite": 2},
 		"kuboardMenu":          map[string]any{"initialCapacity": 1, "maximumSize": 3, "expireAfterWrite": 1},
+		"systemConfig":         map[string]any{"initialCapacity": 1, "maximumSize": 9, "expireAfterWrite": 4},
 	}); err != nil {
 		t.Fatalf("写入 ConfigCache: %v", err)
 	}
@@ -71,5 +72,8 @@ func TestApplyRuntimeCacheConfig(t *testing.T) {
 	}
 	if currentMenuCache() == before {
 		t.Fatal("菜单缓存应换新实例（对齐 registerCustomCache）")
+	}
+	if ttl, max := s.Conf.ReadCacheParams(); ttl != 4*time.Minute || max != 9 {
+		t.Fatalf("SystemConfig 读缓存参数未生效: ttl=%v max=%d", ttl, max)
 	}
 }

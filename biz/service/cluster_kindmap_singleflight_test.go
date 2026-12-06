@@ -34,22 +34,18 @@ func TestKindMapCachedCoalescesConcurrentLoads(t *testing.T) {
 	errs := make(chan error, n)
 
 	// leader 先进入 fn 并挂起。
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
+	wg.Go(func() {
 		_, err := kindMapCached(key, fn)
 		errs <- err
-	}()
+	})
 	<-started
 
 	// 其余并发调用方全部落到同一次在飞调用上。
-	for i := 0; i < n-1; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+	for range n - 1 {
+		wg.Go(func() {
 			_, err := kindMapCached(key, fn)
 			errs <- err
-		}()
+		})
 	}
 
 	// 等等待者登记为同一次在飞调用的 waiter。

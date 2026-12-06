@@ -262,14 +262,12 @@ func TestAuthorityCacheLoadCoalesces(t *testing.T) {
 	}
 	const n = 16
 	var wg sync.WaitGroup
-	for i := 0; i < n; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+	for range n {
+		wg.Go(func() {
 			if _, err := c.load("dao", "u1", fn); err != nil {
 				t.Errorf("load: %v", err)
 			}
-		}()
+		})
 	}
 	time.Sleep(50 * time.Millisecond)
 	close(release)

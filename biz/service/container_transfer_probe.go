@@ -14,16 +14,19 @@ import (
 // 容器文件传输自检（container-transfer-probe）。
 //
 // 逐条移植上游 `ContainerTransferProbeService.java`（kuboard v4.3.7.1）：
-//   · 结论码集合、字段名、max attempts=5、尺寸 clamp(16KiB..8MiB，默认 256KiB) 全部一致；
-//   · 「一次写完 ⇒ OK」「多次续传写完 ⇒ STREAM_UNSTABLE」「写不完 ⇒ STREAM_UNSTABLE(部分)」
-//     三条收尾分支与文案逐字一致；
-//   · firstAttemptBytes 在「首次尝试就没失败」时保持 -1（上游也是 -1，前端原样显示）。
+//
+//	· 结论码集合、字段名、max attempts=5、尺寸 clamp(16KiB..8MiB，默认 256KiB) 全部一致；
+//	· 「一次写完 ⇒ OK」「多次续传写完 ⇒ STREAM_UNSTABLE」「写不完 ⇒ STREAM_UNSTABLE(部分)」
+//	  三条收尾分支与文案逐字一致；
+//	· firstAttemptBytes 在「首次尝试就没失败」时保持 -1（上游也是 -1，前端原样显示）。
 //
 // ⚠️ 一处**有意偏离**：上游的上传靠 dd，所以它的预检查的是 dd；复刻的上传通道靠 cat
 // （stdin 写入用 cat，续传拼偏移才用 dd，见 k8s_file_transfer.go 的实测注释）。因此：
-//   · 「能否上传」由我们真正需要的工具决定 —— 复用 fileTransferProbeExec（检查 cat）；
-//   · `ddAvailable` 字段按「容器内是否真有 dd」**如实上报**（单独探一次），
-//     避免 UI 一边显示「有 dd」一边报「缺 dd」。
+//
+//	· 「能否上传」由我们真正需要的工具决定 —— 复用 fileTransferProbeExec（检查 cat）；
+//	· `ddAvailable` 字段按「容器内是否真有 dd」**如实上报**（单独探一次），
+//	  避免 UI 一边显示「有 dd」一边报「缺 dd」。
+//
 // 缺 dd 时只能在 offset=0 上传，续传会失败并归类为 DD_MISSING —— 由 classify 兜住。
 const (
 	ctProbeMaxAttempts = 5
@@ -279,7 +282,7 @@ func (s *Services) containerTransferProbe(clusterID, namespace, pod, container, 
 		attempts          int
 		firstAttemptBytes = int64(-1)
 		lastReason        = ctReasonNone
-		lastDetail        = ""
+		lastDetail        string
 	)
 
 	// ② 分段写入：每次会话写剩下的字节，失败就按 1KiB 对齐续写（对齐上游 while 循环）
@@ -327,11 +330,13 @@ func (s *Services) containerTransferProbe(clusterID, namespace, pod, container, 
 		// 写入会话本身没报错：以落盘字节数为准（上游 doUpload 也是写完再核）
 		written := s.ctStatQuiet(clusterID, namespace, pod, container, path)
 		if written >= requested {
-			offset = requested
+			// 写完了：offset 在循环外不再被读（③ 收尾对账会重新 stat），
+			// 故不回写 offset —— 回写属于无效赋值（ineffassign）。
 			break
 		}
 		lastReason = ctReasonExecStreamClosedEarly
-		lastDetail = fmt.Sprintf("单次 exec 会话只写入 %d / %d 字节", maxInt64(0, written), requested)
+		// 注：单次会话只写入部分字节的明细不再另存 lastDetail —— ③ 收尾对账的
+		// Detail 已用 firstAttemptBytes / written 表述同一事实，存下来属无效赋值。
 		if firstAttemptBytes < 0 {
 			firstAttemptBytes = maxInt64(0, written)
 		}
@@ -415,7 +420,7 @@ func ctParseSizeParam(params map[string]any) (*int64, error) {
 	}
 	value, err := strconv.ParseInt(text, 10, 64)
 	if err != nil {
-		return nil, fmt.Errorf("参数 sizeBytes 必须是整数")
+		return nil, errors.New("参数 sizeBytes 必须是整数")
 	}
 	return &value, nil
 }

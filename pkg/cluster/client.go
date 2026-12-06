@@ -119,27 +119,28 @@ func RestConfig(row *db.TableCluster) (*rest.Config, error) {
 	}
 	cfg := &rest.Config{
 		Host: host,
-		TLSClientConfig: rest.TLSClientConfig{
-			Insecure: row.APIServerSkipVerifyHostname,
-		},
 	}
+	// TLSClientConfig 是 rest.Config 的匿名嵌入字段 ⇒ 直接写提升后的字段名。
+	// （字面量里不能写成 TLSClientConfig: {...} 省略类型：嵌入字段的类型带包限定时
+	//  go vet 判 missing type in composite literal。）
+	cfg.Insecure = row.APIServerSkipVerifyHostname
 
 	switch strings.ToLower(row.ImportType) {
 	case ImportTypeToken:
 		cfg.BearerToken = strings.TrimSpace(row.ImportSecretInfo)
 		// 与 BuildClient 的 token 分支同一个口径：信任任意证书 + 跳过主机名校验。
-		cfg.TLSClientConfig.Insecure = true //nolint:gosec // 与原版 unsafe trust + unsafe hostname verifier 语义一致
+		cfg.Insecure = true //nolint:gosec // 与原版 unsafe trust + unsafe hostname verifier 语义一致
 	default:
 		var kc KubeConfig
 		if err := json.Unmarshal([]byte(row.ImportSecretInfo), &kc); err != nil {
 			return nil, fmt.Errorf("解析集群 %s 的 kubeconfig 失败: %w", row.Name, err)
 		}
 		if kc.CertificateAuthorityData != "" {
-			cfg.TLSClientConfig.CAData = decodeBase64(kc.CertificateAuthorityData)
+			cfg.CAData = decodeBase64(kc.CertificateAuthorityData)
 		}
 		if kc.ClientCertificateData != "" && kc.ClientKeyData != "" {
-			cfg.TLSClientConfig.CertData = decodeBase64(kc.ClientCertificateData)
-			cfg.TLSClientConfig.KeyData = decodeBase64(kc.ClientKeyData)
+			cfg.CertData = decodeBase64(kc.ClientCertificateData)
+			cfg.KeyData = decodeBase64(kc.ClientKeyData)
 		}
 		if kc.Token != "" {
 			cfg.BearerToken = kc.Token

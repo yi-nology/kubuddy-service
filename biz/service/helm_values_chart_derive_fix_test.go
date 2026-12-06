@@ -9,6 +9,7 @@ package service
 //   · 原版升级请求体**没有 chart 字段** ⇒ 后端按 release 的 chart 元数据推导。
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
@@ -91,10 +92,10 @@ func TestHelmChartRefFromRelease(t *testing.T) {
 	}
 
 	for name, r := range map[string]*release.Release{
-		"nil release":      nil,
-		"无 chart":          {},
-		"无 metadata":       {Chart: &chart.Chart{}},
-		"metadata 名称为空":  {Chart: &chart.Chart{Metadata: &chart.Metadata{Name: "  "}}},
+		"nil release":   nil,
+		"无 chart":       {},
+		"无 metadata":    {Chart: &chart.Chart{}},
+		"metadata 名称为空": {Chart: &chart.Chart{Metadata: &chart.Metadata{Name: "  "}}},
 	} {
 		_, err := helmChartRefFromRelease(r)
 		var he *helmHTTPError
@@ -105,18 +106,8 @@ func TestHelmChartRefFromRelease(t *testing.T) {
 }
 
 func asHTTPError(err error, target **helmHTTPError) bool {
-	for err != nil {
-		if he, ok := err.(*helmHTTPError); ok {
-			*target = he
-			return true
-		}
-		u, ok := err.(interface{ Unwrap() error })
-		if !ok {
-			return false
-		}
-		err = u.Unwrap()
-	}
-	return false
+	// 用 errors.As 而非类型断言：断言遇包装错误就断链（errorlint）。
+	return errors.As(err, target)
 }
 
 // TestHelmUpgradeChartRefSkipsDBWhenExplicit 钉住「显式 chart 时不查库、先报解析错」。

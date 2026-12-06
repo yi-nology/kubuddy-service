@@ -14,16 +14,19 @@ import (
 // 容器文件传输自检（container-transfer-probe）。
 //
 // 逐条移植上游 `ContainerTransferProbeService.java`（kuboard v4.3.7.1）：
-//   · 结论码集合、字段名、max attempts=5、尺寸 clamp(16KiB..8MiB，默认 256KiB) 全部一致；
-//   · 「一次写完 ⇒ OK」「多次续传写完 ⇒ STREAM_UNSTABLE」「写不完 ⇒ STREAM_UNSTABLE(部分)」
-//     三条收尾分支与文案逐字一致；
-//   · firstAttemptBytes 在「首次尝试就没失败」时保持 -1（上游也是 -1，前端原样显示）。
+//
+//	· 结论码集合、字段名、max attempts=5、尺寸 clamp(16KiB..8MiB，默认 256KiB) 全部一致；
+//	· 「一次写完 ⇒ OK」「多次续传写完 ⇒ STREAM_UNSTABLE」「写不完 ⇒ STREAM_UNSTABLE(部分)」
+//	  三条收尾分支与文案逐字一致；
+//	· firstAttemptBytes 在「首次尝试就没失败」时保持 -1（上游也是 -1，前端原样显示）。
 //
 // ⚠️ 一处**有意偏离**：上游的上传靠 dd，所以它的预检查的是 dd；复刻的上传通道靠 cat
 // （stdin 写入用 cat，续传拼偏移才用 dd，见 k8s_file_transfer.go 的实测注释）。因此：
-//   · 「能否上传」由我们真正需要的工具决定 —— 复用 fileTransferProbeExec（检查 cat）；
-//   · `ddAvailable` 字段按「容器内是否真有 dd」**如实上报**（单独探一次），
-//     避免 UI 一边显示「有 dd」一边报「缺 dd」。
+//
+//	· 「能否上传」由我们真正需要的工具决定 —— 复用 fileTransferProbeExec（检查 cat）；
+//	· `ddAvailable` 字段按「容器内是否真有 dd」**如实上报**（单独探一次），
+//	  避免 UI 一边显示「有 dd」一边报「缺 dd」。
+//
 // 缺 dd 时只能在 offset=0 上传，续传会失败并归类为 DD_MISSING —— 由 classify 兜住。
 const (
 	ctProbeMaxAttempts = 5

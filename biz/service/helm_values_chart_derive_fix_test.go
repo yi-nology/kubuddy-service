@@ -91,10 +91,10 @@ func TestHelmChartRefFromRelease(t *testing.T) {
 	}
 
 	for name, r := range map[string]*release.Release{
-		"nil release":      nil,
-		"无 chart":          {},
-		"无 metadata":       {Chart: &chart.Chart{}},
-		"metadata 名称为空":  {Chart: &chart.Chart{Metadata: &chart.Metadata{Name: "  "}}},
+		"nil release":   nil,
+		"无 chart":       {},
+		"无 metadata":    {Chart: &chart.Chart{}},
+		"metadata 名称为空": {Chart: &chart.Chart{Metadata: &chart.Metadata{Name: "  "}}},
 	} {
 		_, err := helmChartRefFromRelease(r)
 		var he *helmHTTPError

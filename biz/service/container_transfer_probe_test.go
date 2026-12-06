@@ -81,10 +81,10 @@ func TestCTReasonResumable(t *testing.T) {
 
 func TestCTVerdictOfReason(t *testing.T) {
 	cases := map[string]string{
-		ctReasonNotWritable:      ctVerdictNotWritable,
-		ctReasonDiskFull:         ctVerdictDiskFull,
-		ctReasonDDMissing:        ctVerdictDDMissing,
-		ctReasonUnknown:          ctVerdictUnknown,
+		ctReasonNotWritable:           ctVerdictNotWritable,
+		ctReasonDiskFull:              ctVerdictDiskFull,
+		ctReasonDDMissing:             ctVerdictDDMissing,
+		ctReasonUnknown:               ctVerdictUnknown,
 		ctReasonExecStreamClosedEarly: ctVerdictUnknown, // 可续传原因不作为终态结论
 	}
 	for reason, want := range cases {

@@ -235,8 +235,9 @@ cd ../kubuddy-frontend && pnpm dev:ele     # :5173，已配 /api 等代理
 > `scopeType` 的取值 `kuboard`、Spring 校验对象名（`kuboardUser` 等）。
 >
 > **运行态与部署事实**保持原样 —— 改了会打断在跑的部署或对打数据：
-> K8s namespace `kuboard`、容器内 `/app/bin/kuboard-go`、**数据库名与库账号 `kuboard`**
-> （Deployment/Service/容器名已于 2026-12-02 就地改为 `kubuddy`，见部署清单）
+> K8s namespace `kuboard`、容器内 `/app/bin/kubuddy-service`、**数据库名与库账号 `kuboard`**
+> （Deployment 名与镜像内二进制名 2026-12-06 改为 `kubuddy-service`；Service 名仍为 `kuboard`、
+> NodePort 30893/30894 与 PVC `kuboard-app` 不动 —— 见部署清单）
 > （与 `deploy/*/00-mysql.yaml` 的 `MYSQL_DATABASE`/`MYSQL_USER` 一致）、
 > 对打契约里的 `*.kuboard.cn` 路径与 `kb_` 表前缀。
 >

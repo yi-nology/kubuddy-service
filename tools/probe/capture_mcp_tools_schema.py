@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """从**原版运行实例**抓 MCP tools/list，产出 analysis/mcp-tools-schema.json。
 
-用法（必须在 kuboard-go/ 目录下跑）：
+用法（必须在 kubuddy-service/ 目录下跑）：
     python3 tools/probe/capture_mcp_tools_schema.py --base http://127.0.0.1:19080 \
         --ak akprobe001 --sk <secret> [--out analysis/mcp-tools-schema.json]
 

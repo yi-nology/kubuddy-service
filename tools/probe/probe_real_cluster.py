@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""真实集群深度对比：原版 Kuboard(19080) vs 复刻 kuboard-go(19090)，同一 k3s 集群。
+"""真实集群深度对比：原版 Kuboard(19080) vs 复刻 kubuddy-service(19090)，同一 k3s 集群。
 
 比对面：
   1. 集群列表 / 集群详情（导入结果、版本、状态）
@@ -8,7 +8,7 @@
   4. cluster-cache 资源树（缓存同步结果）
   5. 集群健康状态与缓存健康原因
 
-用法（必须在 kuboard-go/ 目录跑）：
+用法（必须在 kubuddy-service/ 目录跑）：
     python3 tools/probe/probe_real_cluster.py --orig http://127.0.0.1:19080 --mine http://127.0.0.1:19090
 """
 import argparse

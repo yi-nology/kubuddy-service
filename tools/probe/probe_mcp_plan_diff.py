@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """MCP plan 流程对打：原版 vs 复刻，逐场景比对。
 
-用法（必须在 kuboard-go/ 目录跑）：
+用法（必须在 kubuddy-service/ 目录跑）：
     MCP_SK=skprobe001 python3 tools/probe/probe_mcp_plan_diff.py
 
 场景：create_plan → append_step_to_plan → finalize_plan → get_plan_approve_status → apply_plan

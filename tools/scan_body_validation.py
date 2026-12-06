@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 
 SRC = Path("/Users/zhangyi/kuboard/kuboard-v4-source/server/src/main/java")
-META = Path("/Users/zhangyi/kuboard/kuboard-go/idl/routes.meta.json")
+META = Path("/Users/zhangyi/kuboard/kubuddy-service/idl/routes.meta.json")
 
 # 控制器文件 → 路由 spring_path
 meta = json.loads(META.read_text(encoding="utf-8"))

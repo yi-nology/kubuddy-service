@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """原版 /mcp plan 工具实测探针：create_plan → append → finalize → status。
 
-用法（必须在 kuboard-go/ 目录跑）：
+用法（必须在 kubuddy-service/ 目录跑）：
     MCP_SK=skprobe001 python3 tools/probe/probe_mcp_plan.py --base http://127.0.0.1:19080
 """
 import json

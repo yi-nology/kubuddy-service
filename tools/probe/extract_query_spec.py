@@ -15,7 +15,7 @@ import re, json
 from pathlib import Path
 
 ROOT = Path("/Users/zhangyi/kuboard/kuboard-v4-source/server/src/main/java/cn/kuboard")
-OUT = Path("/Users/zhangyi/kuboard/kuboard-go/tools/probe/golden/query_spec.json")
+OUT = Path("/Users/zhangyi/kuboard/kubuddy-service/tools/probe/golden/query_spec.json")
 MAPPINGS = {"GetMapping": "GET", "PostMapping": "POST", "PutMapping": "PUT",
             "DeleteMapping": "DELETE", "PatchMapping": "PATCH"}
 

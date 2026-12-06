@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """MCP 契约探针：对打原版 /mcp 与复刻 /mcp。
 
-用法（必须在 kuboard-go/ 目录下跑）：
+用法（必须在 kubuddy-service/ 目录下跑）：
     python3 tools/probe/probe_mcp_contract.py --orig http://127.0.0.1:19080 --mine http://127.0.0.1:19090
 
 覆盖：

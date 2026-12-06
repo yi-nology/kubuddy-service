@@ -38,6 +38,7 @@ dumped_hertz_remote_config.json
 # ---- kubuddy 复刻版：本地构建产物与历史备份（不入库）----
 # 顶层旧二进制（本地 go build 产物，>100MB）
 /kuboard-go
+/kubuddy-service
 /kubuddy
 # 前端静态目录的历史备份（public.bak-<stamp>，每个 ~17MB × 117 个 ≈ 2GB）
 /public.bak-*

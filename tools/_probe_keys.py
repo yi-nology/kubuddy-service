@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 DEFAULT_PASSWORD = "Kuboard123"
 
 DB_PASSWORD = ""
-for line in Path("/Users/zhangyi/kuboard/kuboard-go/conf/config.yaml").read_text().splitlines():
+for line in Path("/Users/zhangyi/kuboard/kubuddy-service/conf/config.yaml").read_text().splitlines():
     if "password" in line and DB_PASSWORD == "":
         DB_PASSWORD = line.split(":", 1)[1].strip().strip('"')
 

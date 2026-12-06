@@ -26,7 +26,7 @@ r"""路由清单静态对账（2026-11-30 新增，变更 #16）。
 用法：
     python3 tools/probe/probe_route_inventory.py \
         --java-root /path/to/kuboard-v4-source/server/src/main/java/cn/kuboard \
-        --go-root /path/to/kuboard-go [--out /tmp/kb_route_inventory.json]
+        --go-root /path/to/kubuddy-service [--out /tmp/kb_route_inventory.json]
 
 退出码：0 = 两侧集合一致；1 = 有差集。
 """

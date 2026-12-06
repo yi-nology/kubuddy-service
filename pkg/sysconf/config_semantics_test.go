@@ -14,6 +14,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"gorm.io/gorm"
 
@@ -289,10 +290,9 @@ func TestStoreLoadPath(t *testing.T) {
 
 // TestGetRawCacheSemantics 钉住 Store 读缓存的三条纪律（改由 oekit cache 承接后不变）：
 // 行缺失不缓存、命中不再查库、Invalidate 之后重新查库。
-func TestGetRawCacheSemantics(t *testing.T) {
-	d := newSysconfTestDB(t)
-	s := New(d)
-
+// countSystemConfigQueries 统计对 kb_system_config 的 SELECT 次数（缓存命中不计）。
+func countSystemConfigQueries(t *testing.T, d *gorm.DB) *atomic.Int32 {
+	t.Helper()
 	var queries atomic.Int32
 	if err := d.Callback().Query().After("gorm:query").Register("sysconf:count", func(tx *gorm.DB) {
 		if strings.Contains(tx.Statement.SQL.String(), "kb_system_config") {
@@ -301,6 +301,13 @@ func TestGetRawCacheSemantics(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("注册查询计数回调: %v", err)
 	}
+	return &queries
+}
+
+func TestGetRawCacheSemantics(t *testing.T) {
+	d := newSysconfTestDB(t)
+	s := New(d)
+	queries := countSystemConfigQueries(t, d)
 
 	// 1) 行缺失 ⇒ 不缓存：每次读都查库（GetOrCreate 的插入判定依赖它）。
 	if _, ok, err := s.GetRaw("ConfigLogin"); err != nil || ok {
@@ -333,5 +340,46 @@ func TestGetRawCacheSemantics(t *testing.T) {
 	}
 	if got := queries.Load(); got != 1 {
 		t.Fatalf("Invalidate 后应重新查库: queries=%d, want 1", got)
+	}
+}
+
+// TestReadCacheTTLAndRebuild 钉住读缓存的 SystemConfig 语义：
+//   - expireAfterWrite 到期后重新查库（多副本改配置的跨实例兜底）；
+//   - ConfigureReadCache 换新实例（对齐上游 registerCustomCache，旧条目全丢）；
+//   - 非正参数回退默认（5 分钟 / 50）。
+func TestReadCacheTTLAndRebuild(t *testing.T) {
+	d := newSysconfTestDB(t)
+	s := New(d)
+	if err := s.Set("ConfigLogin", "t", "t", map[string]any{"sessionTimeoutInMinutes": 45}); err != nil {
+		t.Fatalf("Set: %v", err)
+	}
+	queries := countSystemConfigQueries(t, d)
+
+	s.ConfigureReadCache(20*time.Millisecond, 50)
+	queries.Store(0)
+	_, _, _ = s.GetRaw("ConfigLogin")
+	_, _, _ = s.GetRaw("ConfigLogin")
+	if got := queries.Load(); got != 1 {
+		t.Fatalf("TTL 内应命中: queries=%d, want 1", got)
+	}
+	time.Sleep(80 * time.Millisecond)
+	_, _, _ = s.GetRaw("ConfigLogin")
+	if got := queries.Load(); got != 2 {
+		t.Fatalf("TTL 到期应重新查库: queries=%d, want 2", got)
+	}
+
+	s.ConfigureReadCache(time.Minute, 7)
+	if ttl, max := s.ReadCacheParams(); ttl != time.Minute || max != 7 {
+		t.Fatalf("参数未生效: ttl=%v max=%d", ttl, max)
+	}
+	queries.Store(0)
+	_, _, _ = s.GetRaw("ConfigLogin")
+	if got := queries.Load(); got != 1 {
+		t.Fatalf("换实例后旧条目应丢失: queries=%d, want 1", got)
+	}
+
+	s.ConfigureReadCache(0, 0)
+	if ttl, max := s.ReadCacheParams(); ttl != 5*time.Minute || max != 50 {
+		t.Fatalf("非正参数应回退默认: ttl=%v max=%d", ttl, max)
 	}
 }

@@ -26,7 +26,7 @@ func newTestStore(t *testing.T, cipherKey, jwtPrivateKey string) *Store {
 func setRawForTest(t *testing.T, st *Store, name, value string) {
 	t.Helper()
 	raw := []byte(value)
-	if err := st.raw.Set(context.Background(), name, &raw); err != nil {
+	if err := currentReadCache(st).Set(context.Background(), name, &raw); err != nil {
 		t.Fatalf("写入测试配置 %s: %v", name, err)
 	}
 }

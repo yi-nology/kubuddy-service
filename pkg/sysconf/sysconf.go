@@ -30,6 +30,13 @@ import (
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
 
+// 读缓存默认参数 = ConfigCache.systemConfig（上游 @Cacheable("SystemConfig")
+// 的 Caffeine 参数：1 / 50 / 5 分钟，见 CaffeineConfig.initCacheManager）。
+const (
+	defaultSystemConfigTTL = 5 * time.Minute
+	defaultSystemConfigMax = 50
+)
+
 // Store 读写系统配置。
 type Store struct {
 	db *gorm.DB
@@ -37,31 +44,76 @@ type Store struct {
 	// 菜单、令牌签发等）免一次 SELECT + 解析。命中后 Unmarshal 的 bytes 就是
 	// 上次查库的 row.Value——与现查现解析同源，结果与错误串逐字节一致。
 	//
-	// 用 oekit/pkg/cache（LocalCache + singleflight）而不是手写 map：
-	//   - 写后失效「世代闸」是它的内建语义（Del/Set 推进 per-key 世代，
-	//     回源返回后复查世代、期间被失效就放弃回填）——就是此前手写 gen 的同一
-	//     机制，删掉后不再需要自己维护；
-	//   - 同键并发冷读合并成一次 SELECT（启动期多请求同时读配置时不再各查一次）。
-	// 失效纪律不变：全部 kb_system_config 写方在写库成功后调用 Invalidate。
-	raw *cache.SingleFlightCache[[]byte]
+	// 语义对齐上游 @Cacheable("SystemConfig")：
+	//   - **写后过期**（默认 5 分钟）+ 容量上限（默认 50）。TTL 不是可省略的
+	//     优化：多副本部署时 A 改了配置，B 只靠本进程 Invalidate 永远看不到
+	//     ⇒ 过期重载是跨实例一致性的唯一兜底（与上游同一机制）；
+	//   - 本进程写入仍立即 Invalidate（对齐 @CacheEvict，比等 TTL 更快）。
+	//
+	// 实现用 oekit/pkg/cache（LocalCache + singleflight）：写后失效「世代闸」是
+	// 它的内建语义（Del/Set 推进 per-key 世代，回源返回后复查、期间失效即放弃
+	// 回填），同键并发冷读合并成一次 SELECT。参数由 ConfigureReadCache 按
+	// kb_system_config 的 ConfigCache 行重建（对齐上游启动时 registerCustomCache）。
+	raw atomic.Pointer[cache.SingleFlightCache[[]byte]]
+	// readParams 与 raw 同批更新（诊断/接线测试读参数，不参与数据路径）。
+	readParams atomic.Pointer[readCacheParams]
 	// oidcCipher 懒加载的 OIDC 字段加密器（密钥缓存随配置变更失效）。
 	oidcCipher atomic.Pointer[OidcProviderConfigCipher]
 }
 
-// New 创建 Store。
+// readCacheParams 是一代读缓存的有效参数。
+type readCacheParams struct {
+	ttl time.Duration
+	max int
+}
+
+// New 创建 Store（读缓存先按默认参数就位；启动路径随后用库里的 ConfigCache 覆盖）。
 func New(d *gorm.DB) *Store {
 	s := &Store{db: d}
+	s.raw.Store(newRawCache(s, defaultSystemConfigTTL, defaultSystemConfigMax))
+	s.readParams.Store(&readCacheParams{ttl: defaultSystemConfigTTL, max: defaultSystemConfigMax})
+	return s
+}
+
+// newRawCache 建一代读缓存实例。
+func newRawCache(s *Store, ttl time.Duration, maxEntries int) *cache.SingleFlightCache[[]byte] {
 	inner := cache.NewLocalCache[[]byte](cache.LocalConfig[[]byte]{
-		// TTL=0：不过期。失效只走 Invalidate（对齐原版 SystemConfig 的显式
-		// 驱逐，而不是到期重载）。
-		NullTTL:           -1, // 行缺失/空值**不缓存**：GetOrCreate 的插入判定依赖每次确认缺失
+		TTL:     ttl,
+		MaxSize: maxEntries,
+		// 行缺失/空值**不缓存**：GetOrCreate 的插入判定依赖每次确认缺失。
+		NullTTL:           -1,
 		NoBackgroundSweep: true,
 		Source: func(_ context.Context, name string) (*[]byte, error) {
 			return s.loadRaw(name)
 		},
 	})
-	s.raw = cache.NewSingleFlightCache[[]byte](inner)
-	return s
+	return cache.NewSingleFlightCache[[]byte](inner)
+}
+
+func currentReadCache(s *Store) *cache.SingleFlightCache[[]byte] { return s.raw.Load() }
+
+// ConfigureReadCache 用 ConfigCache.systemConfig 重建读缓存（对齐上游
+// CaffeineConfig 在启动/上下文刷新时 registerCustomCache：重建即新实例、
+// 旧条目全丢）。非正参数回退默认（LocalCache 的 TTL=0/MaxSize=0 表示不限制，
+// 与 Caffeine 的 0 语义相反，不能直传）。
+func (s *Store) ConfigureReadCache(ttl time.Duration, maxEntries int) {
+	if ttl <= 0 {
+		ttl = defaultSystemConfigTTL
+	}
+	if maxEntries <= 0 {
+		maxEntries = defaultSystemConfigMax
+	}
+	s.raw.Store(newRawCache(s, ttl, maxEntries))
+	s.readParams.Store(&readCacheParams{ttl: ttl, max: maxEntries})
+}
+
+// ReadCacheParams 返回当前读缓存的 (ttl, max)（诊断与接线测试用）。
+func (s *Store) ReadCacheParams() (time.Duration, int) {
+	p := s.readParams.Load()
+	if p == nil {
+		return defaultSystemConfigTTL, defaultSystemConfigMax
+	}
+	return p.ttl, p.max
 }
 
 // loadRaw 是读缓存回源：读当前生效行。行缺失 / value 为空返回 (nil, nil)，
@@ -94,7 +146,7 @@ func (s *Store) DB() *gorm.DB { return s.db }
 // 拆出 GetRaw 是配置装载管线（load.go）的入口：装载要先把原始字节交给
 // oekit/core/config 的默认值填充，再按 JSON 覆盖，不能先解码成结构体。
 func (s *Store) GetRaw(name string) ([]byte, bool, error) {
-	v, err := s.raw.GetOrLoad(context.Background(), name)
+	v, err := currentReadCache(s).GetOrLoad(context.Background(), name)
 	if err != nil {
 		return nil, false, err
 	}
@@ -147,7 +199,7 @@ func (s *Store) InvalidateOidcCipherKeys() {
 // EnsureSystemConfigs、system 更新 API（system.go）、backup 恢复
 // （backup.go）、KeyManager 轮换（keys.go，事务提交后）。
 func (s *Store) Invalidate(name string) {
-	_ = s.raw.Del(context.Background(), name)
+	_ = currentReadCache(s).Del(context.Background(), name)
 }
 
 // Set 写入（存在则更新，不存在则插入）配置项。

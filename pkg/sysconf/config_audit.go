@@ -195,16 +195,21 @@ func auditIntField(m map[string]any, key string) (*int, error) {
 
 // LoadConfigAudit 读取审计配置（无配置行时回退默认值，模式同 LoadConfigLogin）。
 func (s *Store) LoadConfigAudit() *ConfigAudit {
-	cfg := DefaultConfigAudit()
-	if ok, err := s.Get("ConfigAudit", cfg); err != nil || !ok {
+	cfg := &ConfigAudit{}
+	if ok, err := loadSystemConfig(s, "ConfigAudit", cfg, auditPreseed, nil); err != nil || !ok {
 		return DefaultConfigAudit()
 	}
 	return cfg
 }
 
+// auditPreseed 用原样 JSON 文本填复合默认值：规则集是 Java HashSet，序列化顺序
+// 由 HashMap 桶序决定 ⇒ 只能用原文，不能用 Go 字面量重建（与 defaultConfigAudit
+// 的注释同一口径）。
+func auditPreseed(c *ConfigAudit) {
+	_ = json.Unmarshal([]byte(defaultConfigAudit), c)
+}
+
 // DefaultConfigAudit 返回默认审计配置（对齐原 defaultConfigAudit JSON）。
 func DefaultConfigAudit() *ConfigAudit {
-	var out ConfigAudit
-	_ = json.Unmarshal([]byte(defaultConfigAudit), &out)
-	return &out
+	return mustDecodeDefaults(&ConfigAudit{}, auditPreseed, nil)
 }

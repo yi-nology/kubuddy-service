@@ -10,6 +10,7 @@ require (
 	github.com/oekit/authx v0.17.1
 	github.com/oekit/bootstrap v0.9.1
 	github.com/oekit/concurrency v0.43.2
+	github.com/oekit/core v0.22.0
 	github.com/oekit/gormx v0.16.2
 	github.com/oekit/hertz v0.19.2
 	github.com/oekit/logx v0.15.0
@@ -115,7 +116,6 @@ require (
 	github.com/monochromegane/go-gitignore v0.0.0-20200626010858-205db1a8cc00 // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
 	github.com/ncruces/go-strftime v1.0.0 // indirect
-	github.com/oekit/core v0.22.0 // indirect
 	github.com/opencontainers/go-digest v1.0.0 // indirect
 	github.com/opencontainers/image-spec v1.1.1 // indirect
 	github.com/peterbourgon/diskv v2.0.1+incompatible // indirect

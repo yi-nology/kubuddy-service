@@ -50,35 +50,47 @@ func New(d *gorm.DB) *Store { return &Store{db: d} }
 // DB 暴露底层连接（KeyManager 弱密钥自愈的行级锁事务用）。
 func (s *Store) DB() *gorm.DB { return s.db }
 
-// Get 读取配置项并反序列化到 out。配置不存在返回 (false, nil)。
+// GetRaw 读取配置项原始 JSON 文本。配置不存在返回 (nil, false, nil)。
 //
-// 命中读缓存时直接反序列化缓存原文（= 上次查库的 row.Value，与现查现解析
-// 同源 ⇒ 结果与错误串逐字节一致）；未命中走原查询。不存在的行不缓存
+// 命中读缓存时直接返回缓存原文（= 上次查库的 row.Value，与现查现解析同源
+// ⇒ 结果与错误串逐字节一致）；未命中走原查询。不存在的行不缓存
 // （保持原「每次查库确认缺失」的行为——GetOrCreate 的插入判定依赖它）。
-func (s *Store) Get(name string, out any) (bool, error) {
+//
+// 拆出 GetRaw 是配置装载管线（load.go）的入口：装载要先把原始字节交给
+// oekit/core/config 的默认值填充，再按 JSON 覆盖，不能先解码成结构体。
+func (s *Store) GetRaw(name string) ([]byte, bool, error) {
 	if v, ok := s.raw.Load(name); ok {
-		if err := json.Unmarshal(v.([]byte), out); err != nil {
-			return false, fmt.Errorf("解析系统配置 %s: %w", name, err)
-		}
-		return true, nil
+		return v.([]byte), true, nil
 	}
 	gen := s.gen.Load()
 	var row db.TableSystemConfig
 	err := s.db.Where("name = ?", name).Order("is_current DESC, update_time DESC").First(&row).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return false, nil
+			return nil, false, nil
 		}
-		return false, fmt.Errorf("读取系统配置 %s: %w", name, err)
+		return nil, false, fmt.Errorf("读取系统配置 %s: %w", name, err)
 	}
 	if row.Value == "" {
-		return false, nil
+		return nil, false, nil
 	}
 	// 回填前校验 gen：期间发生过 Invalidate ⇒ 本次读数可能已过期，放弃回填
 	if s.gen.Load() == gen {
 		s.raw.Store(name, []byte(row.Value))
 	}
-	if err := json.Unmarshal([]byte(row.Value), out); err != nil {
+	return []byte(row.Value), true, nil
+}
+
+// Get 读取配置项并反序列化到 out。配置不存在返回 (false, nil)。
+//
+// 解码保持 encoding/json（逐条对齐 Jackson：显式键覆盖、显式零值保留、
+// 未知键忽略、重复键后者胜）——不换 YAML 解码器，理由见 load.go 的包内注释。
+func (s *Store) Get(name string, out any) (bool, error) {
+	raw, ok, err := s.GetRaw(name)
+	if err != nil || !ok {
+		return ok, err
+	}
+	if err := json.Unmarshal(raw, out); err != nil {
 		return false, fmt.Errorf("解析系统配置 %s: %w", name, err)
 	}
 	return true, nil

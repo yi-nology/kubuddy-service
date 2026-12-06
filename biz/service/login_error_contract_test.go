@@ -226,3 +226,53 @@ func TestLoginWebhookRepositoryDisabledIs401(t *testing.T) {
 		t.Errorf("文案应逐字为「用户名或密码错误」，实际 %q", msg)
 	}
 }
+
+// TestLoginAccessStateFollowsDetailedFailureMessages 钉住 ConfigLogin.
+// detailedLoginFailureMessages 的消费面（上游 CustomSecurityException.accessStateFor：
+// 该开关只影响 accessState，不影响中文文案）：
+//   - 关闭（默认）⇒ 禁用/锁定/到期三类失败**不带** data；
+//   - 打开 ⇒ 带 data.accessState = disabled / locked / expired。
+//
+// 密码过期那一支恒带 passwordExpired，不受开关约束（另有用例钉住）。
+func TestLoginAccessStateFollowsDetailedFailureMessages(t *testing.T) {
+	const passwordB64 = "S3Vib2FyZDEyMw==" // base64("Kuboard123")
+
+	invokeDisabled := func(t *testing.T, detailed bool) (int, string, map[string]any) {
+		t.Helper()
+		s := newLoginTestServices(t, &db.TableUser{})
+		insertLoginTestUser(t, s, "u-disabled", "carol", "Kuboard123")
+		if err := s.DB.Model(&db.TableUser{}).Where("id = ?", "u-disabled").
+			Update("status", "disabled").Error; err != nil {
+			t.Fatalf("置禁用失败: %v", err)
+		}
+		if detailed {
+			setLoginTestConfig(t, s, func(c *sysconf.ConfigLogin) {
+				c.DetailedLoginFailureMessages = true
+			})
+		}
+		c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login")
+		fixJSONBody(c, `{"password":"`+passwordB64+`","username":"carol","userSource":"dao"}`)
+		loginInvokeOK(s, c, "carol", passwordB64, "dao")
+		return loginEnvelopeFull(t, c)
+	}
+
+	t.Run("开关关闭时不带 data", func(t *testing.T) {
+		code, msg, data := invokeDisabled(t, false)
+		if code != http.StatusUnauthorized || msg != "账号已被禁用" {
+			t.Fatalf("code=%d msg=%q, want 401 + 账号已被禁用", code, msg)
+		}
+		if data != nil {
+			t.Fatalf("开关关闭时不应带 data: %v", data)
+		}
+	})
+
+	t.Run("开关打开时带 accessState=disabled", func(t *testing.T) {
+		code, msg, data := invokeDisabled(t, true)
+		if code != http.StatusUnauthorized || msg != "账号已被禁用" {
+			t.Fatalf("code=%d msg=%q, want 401 + 账号已被禁用", code, msg)
+		}
+		if data["accessState"] != "disabled" {
+			t.Fatalf("data.accessState = %v, want disabled (data=%v)", data["accessState"], data)
+		}
+	})
+}

@@ -222,11 +222,11 @@ func (s *Services) login(ctx context.Context, c *app.RequestContext, req any) {
 		// 全部是 AuthenticationException 族 ⇒ 上游 CustomSecurityException 统一渲染成
 		// **HTTP 401** + 中文文案（实测 19080 逐字一致）。
 		if accountLocked {
-			response.Fail(c, http.StatusUnauthorized, msgUserLocked)
+			failAuthState(c, http.StatusUnauthorized, msgUserLocked, loginAccessState(policy, "locked"))
 			return
 		}
 		if accountExpired {
-			response.Fail(c, http.StatusUnauthorized, msgAccountExpired)
+			failAuthState(c, http.StatusUnauthorized, msgAccountExpired, loginAccessState(policy, "expired"))
 			return
 		}
 		if passwordExpired {
@@ -237,7 +237,7 @@ func (s *Services) login(ctx context.Context, c *app.RequestContext, req any) {
 			return
 		}
 		if accountDisabled {
-			response.Fail(c, http.StatusUnauthorized, msgAccountDisabled)
+			failAuthState(c, http.StatusUnauthorized, msgAccountDisabled, loginAccessState(policy, "disabled"))
 			return
 		}
 
@@ -431,4 +431,25 @@ func (s *Services) issueToken(userID, username, source, tokenID string, mfaVerif
 // white500 是 Spring 默认错误页 JSON（NPE/未受控异常的白标 500）。
 func white500(c *app.RequestContext, path string) {
 	response.WhiteLabel(c, 500, "Internal Server Error", path, false, false, response.ModeChunked)
+}
+
+// loginAccessState 对齐上游 CustomSecurityException.accessStateFor：仅在
+// ConfigLogin.detailedLoginFailureMessages 开启时，locked / expired / disabled 三类
+// 登录失败附带 data.accessState（默认关闭 ⇒ 不带 data）。密码过期那一支恒带，
+// 不走这里（上游 accessStateFor 的第一个分支不受开关约束）。
+func loginAccessState(policy *sysconf.ConfigLogin, state string) map[string]string {
+	if policy == nil || !policy.DetailedLoginFailureMessages {
+		return nil
+	}
+	return map[string]string{"accessState": state}
+}
+
+// failAuthState 按是否带 accessState 选择信封形态：上游只有 accessState 非 null
+// 时才 setData（KuboardResponse 的 NON_NULL 序列化 ⇒ 关闭时响应里没有 data 段）。
+func failAuthState(c *app.RequestContext, status int, message string, extra map[string]string) {
+	if extra == nil {
+		response.Fail(c, status, message)
+		return
+	}
+	response.FailData(c, status, message, extra)
 }

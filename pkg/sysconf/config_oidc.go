@@ -19,8 +19,8 @@ func DefaultConfigOidc() *ConfigOidc {
 
 // LoadConfigOidc 读取 OIDC 加密配置；未配置时返回默认值。
 func (s *Store) LoadConfigOidc() *ConfigOidc {
-	cfg := DefaultConfigOidc()
-	ok, err := s.Get("ConfigOidc", cfg)
+	cfg := &ConfigOidc{}
+	ok, err := loadSystemConfig(s, "ConfigOidc", cfg, nil, nil)
 	if err != nil || !ok {
 		return DefaultConfigOidc()
 	}

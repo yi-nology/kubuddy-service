@@ -51,21 +51,32 @@ func DefaultDisabledResources() []string {
 
 // DefaultConfigMenu 返回默认菜单配置。
 func DefaultConfigMenu() *ConfigMenu {
-	return &ConfigMenu{
-		DisabledResources: DefaultDisabledResources(),
-		ResourceList:      []MenuResourceItem{},
+	return mustDecodeDefaults(&ConfigMenu{}, menuPreseed, menuNullGuards)
+}
+
+// menuPreseed 解码前填复合默认值：默认隐藏清单 + new ArrayList<>() 形态的空资源表。
+func menuPreseed(c *ConfigMenu) {
+	if c.DisabledResources == nil {
+		c.DisabledResources = DefaultDisabledResources()
+	}
+	if c.ResourceList == nil {
+		c.ResourceList = []MenuResourceItem{}
+	}
+}
+
+// menuNullGuards 保持原 LoadConfigMenu 的防御：disabledResources 显式 null ⇒ 复原默认。
+func menuNullGuards(c *ConfigMenu) {
+	if c.DisabledResources == nil {
+		c.DisabledResources = DefaultDisabledResources()
 	}
 }
 
 // LoadConfigMenu 读取菜单配置；未配置时返回默认值（并落库）。
 func (s *Store) LoadConfigMenu() *ConfigMenu {
-	cfg := DefaultConfigMenu()
-	ok, err := s.Get("ConfigMenu", cfg)
+	cfg := &ConfigMenu{}
+	ok, err := loadSystemConfig(s, "ConfigMenu", cfg, menuPreseed, menuNullGuards)
 	if err != nil || !ok {
 		return DefaultConfigMenu()
-	}
-	if cfg.DisabledResources == nil {
-		cfg.DisabledResources = DefaultDisabledResources()
 	}
 	return cfg
 }

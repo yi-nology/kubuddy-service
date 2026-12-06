@@ -3,6 +3,30 @@
 > 本文件由 `scripts/gen-changelog.sh` 从 git tag + 提交信息自动生成，请勿手工编辑。
 > 发布流程：`git tag vX.Y.Z && git push origin vX.Y.Z && ./scripts/gen-changelog.sh`。
 
+## [v0.3.1] - 2026-12-06
+
+### 修复
+
+- embedlit 建议在跨包嵌入字段上不合法——改为写提升后的字段名 (e118c9d)
+- 修 golangci-lint 门禁红——11 条（ineffassign / modernize / perfsprint / staticcheck / errorlint） (a0c65a6)
+- 修 gofmt 门禁红——三个文件补新版 gofmt 注释排版 (2b3f7a0)
+
+### 重构
+
+- kuboard-go → kubuddy-service（仓名/二进制路径口径统一） (1360ec4)
+
+### 文档
+
+- 生成 v0.3.0 段 (44879ff)
+
+### 杂项
+
+- admin 口令不再写字面量，新增轮换脚本 (80c77cd)
+
+### 其他
+
+- Merge pull request #4 from yi-nology/fix/kubuddy-service-gofmt (e1c4e07)
+
 ## [v0.3.0] - 2026-12-06
 
 ### 文档

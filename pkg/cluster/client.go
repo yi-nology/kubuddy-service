@@ -119,10 +119,11 @@ func RestConfig(row *db.TableCluster) (*rest.Config, error) {
 	}
 	cfg := &rest.Config{
 		Host: host,
-		TLSClientConfig: {
-			Insecure: row.APIServerSkipVerifyHostname,
-		},
 	}
+	// TLSClientConfig 是 rest.Config 的匿名嵌入字段 ⇒ 直接写提升后的字段名。
+	// （字面量里不能写成 TLSClientConfig: {...} 省略类型：嵌入字段的类型带包限定时
+	//  go vet 判 missing type in composite literal。）
+	cfg.Insecure = row.APIServerSkipVerifyHostname
 
 	switch strings.ToLower(row.ImportType) {
 	case ImportTypeToken:

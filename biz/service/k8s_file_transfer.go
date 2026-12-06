@@ -600,19 +600,19 @@ func (s *Services) fileTransferWriteOnce(clusterID, namespace, pod, container, t
 		[]string{"sh", "-c", script}, in, nil, fileTransferIdleTimeout); err != nil {
 		return 0, err
 	}
-	return atomic.LoadInt64(&in.total), nil
+	return in.total.Load(), nil
 }
 
 // fileBodyReader 统计送出去的字节数（校验落盘字节数时要用）。
 type fileBodyReader struct {
 	body  io.Reader
-	total int64
+	total atomic.Int64
 }
 
 func (r *fileBodyReader) Read(p []byte) (int, error) {
 	n, err := r.body.Read(p)
 	if n > 0 {
-		atomic.AddInt64(&r.total, int64(n))
+		r.total.Add(int64(n))
 	}
 	return n, err
 }

@@ -282,7 +282,7 @@ func (s *Services) containerTransferProbe(clusterID, namespace, pod, container, 
 		attempts          int
 		firstAttemptBytes = int64(-1)
 		lastReason        = ctReasonNone
-		lastDetail        = ""
+		lastDetail        string
 	)
 
 	// ② 分段写入：每次会话写剩下的字节，失败就按 1KiB 对齐续写（对齐上游 while 循环）
@@ -330,11 +330,13 @@ func (s *Services) containerTransferProbe(clusterID, namespace, pod, container, 
 		// 写入会话本身没报错：以落盘字节数为准（上游 doUpload 也是写完再核）
 		written := s.ctStatQuiet(clusterID, namespace, pod, container, path)
 		if written >= requested {
-			offset = requested
+			// 写完了：offset 在循环外不再被读（③ 收尾对账会重新 stat），
+			// 故不回写 offset —— 回写属于无效赋值（ineffassign）。
 			break
 		}
 		lastReason = ctReasonExecStreamClosedEarly
-		lastDetail = fmt.Sprintf("单次 exec 会话只写入 %d / %d 字节", maxInt64(0, written), requested)
+		// 注：单次会话只写入部分字节的明细不再另存 lastDetail —— ③ 收尾对账的
+		// Detail 已用 firstAttemptBytes / written 表述同一事实，存下来属无效赋值。
 		if firstAttemptBytes < 0 {
 			firstAttemptBytes = maxInt64(0, written)
 		}
@@ -418,7 +420,7 @@ func ctParseSizeParam(params map[string]any) (*int64, error) {
 	}
 	value, err := strconv.ParseInt(text, 10, 64)
 	if err != nil {
-		return nil, fmt.Errorf("参数 sizeBytes 必须是整数")
+		return nil, errors.New("参数 sizeBytes 必须是整数")
 	}
 	return &value, nil
 }

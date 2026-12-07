@@ -11,13 +11,19 @@ VueController 前缀、写方法 403/405/404、/api/** 未匹配、MCP 401、白
 每个实例登录自己取 token（两侧 JWT 密钥不同）。
 """
 import json
+import os
 import ssl
 import sys
 import urllib.request
 import urllib.error
 import base64
 
-PASS_B64 = base64.b64encode(b"Kuboard123").decode()
+# 采集用的 admin 口令：默认 Kuboard123（原版默认值），
+# 可用环境变量 KB_PROBE_PASSWORD 覆盖（两侧口令不同时用；例：
+#   KB_PROBE_PASSWORD='<复刻口令>' python3 tools/probe/probe_spa_contract.py http://127.0.0.1:19090 out.json
+# ）
+PASS_B64 = base64.b64encode(
+    os.environ.get("KB_PROBE_PASSWORD", "Kuboard123").encode()).decode()
 
 PATHS = [
     "/",

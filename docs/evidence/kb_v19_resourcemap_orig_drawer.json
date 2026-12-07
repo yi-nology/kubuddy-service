@@ -1,0 +1,27 @@
+{
+ "url": "http://10.60.226.43:30895/k8s/resource-map?clusterId=a2mrz71m66f4&namespaces=argocd,argus,default,kube-system,kuboard&sources=pods,deployments,statefulsets,daemonsets,replicasets,persistentvolumeclaims,services,ingresses,configmaps,secrets&relCats=owner,selector,reference,rbac,gateway,storage,config",
+ "nodes": 23,
+ "drawer": {
+  "tabs": [
+   "元数据",
+   "状态",
+   "YAML"
+  ],
+  "related": "相关 (0)",
+  "actions": [
+   "查看详情",
+   "编辑"
+  ],
+  "rows": [
+   "名称",
+   "类型",
+   "命名空间",
+   "UID",
+   "集群",
+   "创建时间",
+   "Annotations"
+  ],
+  "tail": "read_timeout 300s; # 长查询/QA 回答不被默认 60s 掐断\\n proxy_send_timeout 300s;\\n }\\n\\n # 构建产物带 content-hash，可长缓存\\n location /assets/ {\\n expires 30d;\\n add_header Cache-Control \\\"public, immutable\\\";\\n }\\n\\n # index.html 不缓存（发版即生效）\\n location = /index.html {\\n add_header Cache-Control \\\"no-cache\\\";\\n }\\n}\\n\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{},\"name\":\"argus-frontend-nginx\",\"namespace\":\"argus\"}}"
+ },
+ "menus": {}
+}

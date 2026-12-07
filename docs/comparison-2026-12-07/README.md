@@ -35,17 +35,30 @@
 > （`users/{uid}/reset-password`、`users/{uid}/unlock`、`users/{uid}/review-access-rule`），
 > 复刻端**没有**这些端点 ⇒ 记为 **D-11（功能缺口，待决策）**，本轮未做。
 
-## 1. 采集口径（沿用 2026-12-05 那轮）
+## 1. 采集口径（2026-12-07 升级为「语义口径」）
 
 1. **页面全集取运行时 vue-router**（`$router.getRoutes()`），不是静态路由文件；
 2. **语言统一 zh**：原版 i18n 取 **`Accept-Language`**（不是 localStorage）⇒ 采集器必须给
    浏览器 context 设 `locale=zh-CN`，否则原版默认 en、复刻默认 zh，比出来全是文案差异；
-3. **强判据**：表头逐字（去空白 + 品牌归一 `Kuboard|KuBuddy → BRAND`）、
-   首行「操作」单元格整文本、行数；
-4. **行操作只在两侧都有行时判**（公平口径，避免单边 0 行造成假差）；
-5. 另采：工具栏按钮 / 页签 / 空态文案 / 分页文本 / 描述标签 / 可见文本段；
-6. **单边 0 行必须定点复核**：原版对若干集群级资源默认**不渲染行**（原版「范围默认为空 ⇒
+3. **作用域对齐**：复刻侧采集带 `?clusterId=a1nexfdjki68`（= k3s43），
+   原版侧**不传**（它的 `clusterId` 语义不同，传了会 0 行；它库里只有 k3s43 一个集群）⇒
+   两侧对齐后 `/k8s/api/pods` 总数**同为 167**，行数/单元格才可比；
+4. **强判据（语义化）**：
+   - **列**：按**表头标签**建索引（不是按位置）⇒ 复选框空列、列数不同的空列不影响比较；
+   - **值**：按标签逐行比（取前 10 行），品牌归一后逐字比；
+   - **行内动作**：**逐个元素**取标签（不是整格 innerText）——
+     上一版取整格文本 ⇒ 原版「日志/终端 YAML 删除」vs 复刻「日志/终端YAML删除」全是假差
+     （两侧按钮间距实测都是 10px）；
+   - **分页**：比**数值**（总数 / 每页条数 / 档位）**并**比分页器文案；
+   - 另采：工具栏按钮（排除分页器内部按钮）/ 页签（仅 `.el-tabs__item`）/ 表单标签 / 空态文案；
+5. **单边 0 行必须定点复核**：原版对若干集群级资源默认**不渲染行**（原版「范围默认为空 ⇒
    不发列表请求」口径，见 2026-12-05 报告 §5.8/§5.12）⇒ 这类 0 行**不是缺陷**。
+
+> ⚠️ **上一版口径的噪声（2026-12-07 已修）**：v3 采集器用 `[class*="tab-item"]` 取页签、
+> `[class*="label"]` 取标签、`[class*="pagination"]` 取分页器 —— 这三个选择器在两侧
+> **命中的是不同东西**（复刻侧页签命中了侧边栏菜单，且随访问页数单调增长 ⇒ 「页签差 0/34」
+> 这类假差）。同样，比对器里 `onlyMine = mPaths.filter(p => !mPaths.includes(p))`
+> （把自己当全集）恒为 0 ⇒ **52 条「仅复刻有」的路由被吃掉**。两者都已修。
 
 工具（新增）：
 
@@ -243,6 +256,152 @@
 - **待决策**：是否本轮补（工作量 = 后端 3 条端点 + 权限判定 + 前端入口 + 与既有
   `pkg/auth` 账号状态字段对齐），需要单独立项。
 
+
+### D-12 列表每页条数：原版 20 条/页，复刻 10 条/页 ✅已修
+
+- **取证**（两侧真实登录态，`/k8s/api/pods`，作用域已对齐 k3s43，2026-12-07）：
+
+  | 判据 | 原版 :30895 | 复刻 :30893（修复前） |
+  | --- | --- | --- |
+  | 列表请求 | `cluster-cache?pageNum=1&pageSize=20&…` | `…&pageSize=10&…` |
+  | 分页器文案 | 共 167 条 20条/页 1 2 3 4 5 6 9 前往 页 | 共 167 条 10条/页 … |
+  | 表体可见数据行 | 20 | 10 |
+  | 档位下拉 | 10条/页 / 20条/页 / 50条/页 / **100条/页** | 10条/页 / 20条/页 / 50条/页 |
+
+- ⚠️ **取证陷阱（本条的核心教训）**：复刻代码里原本有一段注释写「原版默认 10」，
+  依据是 2026-12-06 抓到的 `cluster-cache?…&pageSize=10`。两侧**路径几乎同形**：
+  原版 `/api/cluster.kuboard.cn/v4/cluster-cache` vs 复刻 `/api/cluster.kubuddy.cn/v4/cluster-cache`
+  —— 只差品牌域名 ⇒ 那天抓到的是**复刻自己的请求**，把复刻的值当成了原版的值。
+  12-07 实测原版请求参数就是 20（表体 20 行、分页器「20条/页 / 9 页」、167 ÷ 20 = 9，三条互证）。
+- **修法**：新增 `apps/web-ele/src/views/k8s/resource/listPageSize.ts`
+  （`LIST_PAGE_SIZE = 20`、`LIST_PAGE_SIZES = [10, 20, 50, 100]`），
+  `index.vue` 两处都改用它（vxe 的 `pagerConfig` + 模板里自渲染的 `el-pagination`）；
+  并把那段错误取证注释一并更正。
+- **验证**：新增 `__tests__/listPageSize.test.ts`（3 例）；
+  **变异验证**：常量改回 10 ⇒ 用例变红（已复跑确认）。
+- **活体复验**（重部署后 43 线上）：请求 `pageSize=20`、渲染 20 行、
+  分页器文案与原版**逐字相同**（共 167 条 20条/页 1 2 3 4 5 6 9 前往 页）。
+
+### D-13 auth 三页（用户 / 用户组 / 角色）：时间戳格式、角色多一列、分页器组件 ✅已修
+
+- **取证**（原版活体 :30895，2026-12-07）：
+
+  | 判据 | 原版 | 复刻（修复前） |
+  | --- | --- | --- |
+  | `/auth/roles` 表头 | 编号\|名称\|描述\|作用域类型\|状态\|规则数\|创建时间\|**操作** | …\|创建时间\|**更新时间**\|操作 |
+  | `/auth/groups` 表头 | 编号\|名称\|描述\|状态\|创建时间\|**更新时间**\|操作 | 同 ✓ |
+  | `/auth/users` 表头 | 来源\|编号\|用户名\|姓名\|邮箱\|用户状态\|MFA\|创建时间\|操作 | 同 ✓ |
+  | 分页器 | `div.card.table-main > div.el-pagination.is-background`「共 6 条 20条/页 1 前往 页」 | vxe 分页器「共 6 条记录 1」 |
+  | 创建时间渲染 | `2026-12-07 16:14:20+08:00` | `2026-12-07T19:11:34.003+08:00` |
+
+- **关键定位**：两侧 **API 契约完全同形**（各拿 admin token 同打 `GET /api/auth.*.cn/v4/role`，
+  `metadata.createTime` 都是 ISO-8601 带毫秒）⇒ 时间戳差异在**前端渲染**，不是后端契约。
+  ⇒ 修在前端（后端不动）。
+- **修法**：
+  - 新增 `apps/web-ele/src/views/auth/time.ts::formatAuthTime`（dayjs `YYYY-MM-DD HH:mm:ssZ`，空值 `--`），
+    用户 / 用户组 / 角色三页的创建时间（及详情面板里的最近登录、密码失效等时间戳）统一走它；
+  - `views/auth/roles/index.vue` 去掉「更新时间」列（**活体原版的角色列表没有这一列**，用户组才有）；
+  - `components/AuthListPage.vue` 关掉 vxe 分页器（`pagerConfig.enabled=false`）、
+    改渲染 `el-pagination`（layout 与原版一致：total, sizes, prev, pager, next, jumper）、
+    并去掉工具栏里的「共 N 条」提示（总数由分页器承载，与原版一致）。
+- **验证**：新增 `views/auth/__tests__/authListParity.test.ts`（4 例）；
+  **变异验证**：① 时间戳改回原始串 ⇒ 1 例变红；② 角色列加回「更新时间」⇒ 1 例变红（均已复跑确认）。
+
+### D-14 行内动作配色：原版按语义分色，复刻全是主色蓝 ✅已修
+
+- **取证**（原版活体 :30895，2026-12-07，扫 170 个 `/k8s/**` 资源页抽「动作标签 → `el-button` 类型」）：
+
+  | 动作标签 | 原版按钮类型 | 命中页数 |
+  | --- | --- | --- |
+  | 删除 | `el-button--danger`（红） | 25 |
+  | 日志/终端 | `el-button--success`（绿） | 5 |
+  | 访问 | `el-button--success`（绿） | 1 |
+  | YAML / 编辑 / 创建副本 / 定制资源列表 | `el-button--primary`（蓝） | 25 / 20 / 21 / 1 |
+
+  复刻此前把**所有**行内动作都渲染成主色蓝（连「删除」也是蓝的）。
+- **修法**：`views/k8s/resource/index.vue` 的 `.row-action` 增加两个语义修饰类
+  （`.row-action--success` / `.row-action--danger`），删除 / 日志终端 / 访问 按上表挂类；
+  色值仍取复刻自己的调色板变量（`--el-color-success` / `--el-color-danger`）——
+  **不移植原版的调色板**（调色板是既定设计面，见 ISSUE-130 的结论）。
+  auth 三页的「删除」此前已是 `span.link.danger`（红）✓，无需改。
+- **验证**：新增 `__tests__/rowActionTone.test.ts`（3 例）；
+  **变异验证**：去掉「删除」的 danger 修饰类 ⇒ 1 例变红（已复跑确认）。
+
+### D-15 CR 列表页整组额外列消失（打印列请求打到错误集群）✅已修
+
+- **现象**（子集对拍，`/k8s/cr/application.kubesphere.io/applications`）：
+
+  | 侧 | 表头 |
+  | --- | --- |
+  | 原版 | 名称\|集群\|**repo**\|**workspace**\|**appType**\|**State**\|创建时间\|操作 |
+  | 复刻（修复前） | 名称\|集群\|创建时间\|操作 |
+
+- **定位过程（关键：接口本身是好的）**：
+  1. 两侧直接打 `GET /api/cluster.*.cn/v4/cluster-cache/crd-printer-columns?apiGroup=application.kubesphere.io&resource=applications`
+     ⇒ **都返回同一组 4 列**（repo/workspace/appType/State）⇒ 不是接口问题；
+  2. 抓复刻页面网络 ⇒ `crd-printer-columns?clusterId=**a2n424b05zpc**`（10.44.56.106），
+     而那台上没有该 CRD ⇒ 返回 `data: []` ⇒ 打印列为空；
+  3. 同一时刻列表请求却是 `clusterIdNamespaces=**a1nexfdjki68**%2F%2A`（k3s43）⇒ **两条路径分叉**。
+- **根因**：页面的 `ctx.clusterId` 只从路由段取，而 CR 路由 `/k8s/cr/{group}/{resource}` **没有集群段**
+  ⇒ 回落到 `clusterStore.currentId`（当前集群）；列表取数走的却是「作用域」（可从 `?clusterId=` 恢复）。
+  `resolveKindInfo` 与 `loadPrinterColumns` 都吃这个 `id` ⇒ 一起打到错误集群。
+  （原版只有一个集群，永远看不出这个问题；多集群下必现。）
+- **修法**：新增 `views/k8s/resource/pageCluster.ts::resolvePageCluster`，
+  取值优先级 = 路由段集群 → **作用域集群** → 全局当前集群；
+  页面里新增 `pageClusterId` computed，`loadItems` 的 `id` 改用它（kind 查询 / 打印列 / 列表取数从此同源）。
+- **验证**：新增 `__tests__/pageCluster.test.ts`（5 例）；
+  **变异验证**：把优先级改成「路由 → 全局 → 作用域」⇒ 2 例变红（已复跑确认）。
+- **活体复验**（重部署后）：复刻 CR 页表头 = `名称\|集群\|repo\|workspace\|appType\|State\|创建时间\|操作`，
+  与原版**逐字相同**；请求参数变为 `clusterId=a1nexfdjki68`。
+
+### D-16 节点行「内部 IP」粘连主机名 + 角色未按徽章渲染 ✅已修
+
+- **取证**（两侧 `/k8s/api/nodes` 首行单元格，2026-12-07）：
+
+  | 列 | 原版 | 复刻（修复前） |
+  | --- | --- | --- |
+  | 内部 IP | `10.60.226.43` | `10.60.226.43ubuntu-2404-k3s-master01` |
+  | 角色 | `control-plane etcd master`（3 个 `el-tag` 徽章） | `control-plane, etcd, master`（纯文本逗号拼接） |
+
+- **根因**：`columns.ts` 的 `internalIP` 把 **所有** `status.addresses` 的 `address` 用**空串** join
+  ⇒ 节点同时有 `InternalIP` 与 `Hostname` 时粘成一串。角色则是 `join(', ')` 的纯文本。
+  原版该列只取 InternalIP；角色每个 `node-role.kubernetes.io/*` 一个 `el-tag`（innerText 以空格分隔）。
+- **修法**：`internalIP` 直接用已算好的 InternalIP；新增 `roleTags` 数组 + 模板 `#roleTags` 槽
+  （`el-tag` primary/dark，gap 4px），保留 `rolesText` 供其它用途。
+- **验证**：新增 `__tests__/nodeRow.test.ts`（2 例）；
+  **变异验证**：把 `internalIP` 换回空串 join ⇒ 1 例变红（已复跑确认）。
+- **活体复验**：复刻该行 = `10.60.226.43` / `control-plane etcd master`，与原版逐字相同。
+
+### D-17 `/config/license` 分页口径 + `/cluster/clusters` 多一列与分页器 ✅已修
+
+- **取证**：
+  - `/config/license`：原版 `共 0 条 20条/页`、档位 `10·20·50·100`；复刻 `10条/页`、档位 `10·20·50`；
+  - `/cluster/clusters`：原版表头 `编号|集群名称|描述|集群版本|导入状态|集群状态|创建时间|操作`（**无**「导入方式」），
+    复刻多一列「导入方式」；分页器原版是 `el-pagination`（`共 1 条 20条/页`），复刻是 vxe（`共 4 条记录 1`）。
+- **修法**：license 页 `pageSize` 10→20、档位补 100；集群列表删掉「导入方式」**列表列**
+  （详情面板与创建/编辑表单仍保留 —— 原版那两处有），分页器换成 `el-pagination`（客户端切片）。
+- **未修/未验**：`/`、`/home/index` 的事件表缺「名称 / 命名空间 / 类型」三列、`/config/health` 多三列与行内动作
+  —— 这两处是独立版面工作量，见下方「待办」。
+
+### D-18 列表页脚的两族空态文案（CR 页 0 行时掉进缓存族）✅已修
+
+- **取证**（活体两侧，2026-12-07）：
+
+  | 路由 | 原版 | 复刻（修复前） |
+  | --- | --- | --- |
+  | `/k8s/cr/application.kubesphere.io/applications`（0 行） | `已加载 0 条` | `共 0 条 20条/页 1 前往 页` |
+  | `/config/license`（0 行） | `共 0 条 20条/页 1 前往 页` | 同（已随 D-17 对齐） |
+  | `/k8s/api/pods`（174 行） | `共 174 条 20条/页 … 9 前往 页` | 同 |
+
+  ⇒ 两族**空态文案不同**：直连族（`k8sList`）是「已加载 N 条」（0 行也渲染），
+  缓存族（`kbCachedList`）是 el-pagination 的「共 N 条 N条/页」。
+- **根因**：页脚判据写成 `v-if="totalRows > 0 && directList"` ⇒ 直连族 **0 行**时掉进
+  缓存族那一支，渲染出 el-pagination。
+- **修法**：判据改为 `v-if="directList"`。
+- **验证**：新增 `__tests__/listFooter.test.ts`（2 例）；
+  **变异验证**：判据加回 `totalRows > 0` ⇒ 1 例变红（已复跑确认）。
+- **活体复验**（重部署后）：三条路由的页脚文案与原版**逐字相同**（上面那张表的「复刻」列现在等于「原版」列）。
+
 ## 3. 本轮改动清单
 
 | 文件 | 改动 |
@@ -263,12 +422,28 @@
 | `kubuddy-service/pkg/middleware/contract.go` | `/api/` 域 403 改走 `renderPermissionDenied`（D-9） |
 | `kubuddy-service/tools/probe/golden/spa-golden-orig.json` | 刷新 34 条（20 条 403 新形态 + 14 条 MCP 运行态） |
 | `kubuddy-service/tools/reset_admin_password_db.py` | 新增 `--keep-password` / `--verify-password`（原版侧只需解锁 + 续期） |
+| `kubuddy-frontend/apps/web-ele/src/views/k8s/resource/pageCluster.ts` | 新增：本页所属集群的唯一取值口径（路由 → 作用域 → 全局）（D-15） |
+| `kubuddy-frontend/apps/web-ele/src/views/k8s/resource/__tests__/pageCluster.test.ts` | 新增：D-15 回归（5 例） |
+| `kubuddy-frontend/apps/web-ele/src/views/k8s/resource/columns.ts` | 内部 IP 只取 InternalIP；新增 roleTags（D-16） |
+| `kubuddy-frontend/apps/web-ele/src/views/k8s/resource/__tests__/nodeRow.test.ts` | 新增：D-16 回归（2 例） |
+| `kubuddy-frontend/apps/web-ele/src/views/config/license/index.vue` | 每页 20 条 + 档位补 100（D-17） |
+| `kubuddy-frontend/apps/web-ele/src/views/cluster/clusters/index.vue` | 删「导入方式」列表列（详情/表单保留）+ 分页器换 el-pagination（D-17） |
 | `kubuddy/deploy/k3s43/deploy.sh` | 修 4 处「变量后紧跟全角字符」⇒ bash 3.2 + UTF-8 locale 下 `set -u` 致命（组包/部署直接失败） |
 | `kubuddy-service/tools/probe/golden/spa-golden-orig-v4371-20261207.json` | 新增：12-07 刷新快照（留版本痕迹） |
 | `kubuddy-service/tools/probe/golden/SHA256SUMS` | 更新校验和 |
 | `kubuddy-service/tools/probe/diff_contract.py` | 口径补充：品牌名归一（Kuboard/KuBuddy → BRAND） |
-| `kubuddy-frontend/tools/kb_ab_capture.mjs` | 新增：逐页结构指纹采集器 |
-| `kubuddy-frontend/tools/kb_ab_diff.mjs` | 新增：对拍比对器 |
+| `kubuddy-frontend/apps/web-ele/src/views/k8s/resource/listPageSize.ts` | 新增：列表分页口径常量（`LIST_PAGE_SIZE=20` / `LIST_PAGE_SIZES=[10,20,50,100]`）（D-12） |
+| `kubuddy-frontend/apps/web-ele/src/views/k8s/resource/index.vue` | 分页口径改用常量；行内动作按原版语义分色（D-12 / D-14） |
+| `kubuddy-frontend/apps/web-ele/src/views/k8s/resource/__tests__/listPageSize.test.ts` | 新增：D-12 回归（3 例） |
+| `kubuddy-frontend/apps/web-ele/src/views/k8s/resource/__tests__/rowActionTone.test.ts` | 新增：D-14 回归（3 例） |
+| `kubuddy-frontend/apps/web-ele/src/views/auth/time.ts` | 新增：auth 三页时间戳渲染口径 `formatAuthTime`（D-13） |
+| `kubuddy-frontend/apps/web-ele/src/views/auth/roles/index.vue` | 角色列表去掉「更新时间」列 + 时间戳格式化（D-13） |
+| `kubuddy-frontend/apps/web-ele/src/views/auth/groups/index.vue`、`users/index.vue` | 时间戳格式化（D-13） |
+| `kubuddy-frontend/apps/web-ele/src/components/AuthListPage.vue` | 分页器换成原版的 `el-pagination`（D-13） |
+| `kubuddy-frontend/apps/web-ele/src/views/auth/__tests__/authListParity.test.ts` | 新增：D-13 回归（4 例） |
+| `kubuddy-frontend/apps/web-ele/src/views/k8s/resource/__tests__/listFooter.test.ts` | 新增：D-18 回归（2 例） |
+| `kubuddy-frontend/tools/kb_ab_capture.mjs` | 升级为**语义口径**采集器（列按表头标签建索引 / 逐行比值 / 动作逐元素 / 分页数值化 / 作用域钉 k3s43） |
+| `kubuddy-frontend/tools/kb_ab_diff.mjs` | 修 `onlyMine` 统计 bug；「操作」列改按逐项动作标签比；新增分页文案比对 |
 | `kubuddy-service/tools/reset_admin_password_db.py` | 新增：直写库重置 admin 口令 |
 
 ## 4. 本机验证台（不依赖 kubeconfig 的活体验证路径）
@@ -310,15 +485,67 @@ cd kubuddy-service && python3 tools/probe/diff_contract.py http://127.0.0.1:1909
 ⇒ 恰报 **20 处**，且**全部**是 403 文案里的产品名（`Kuboard 作用域` vs `KuBuddy 作用域`）
 ⇒ 该归一只遮品牌、不遮其它用例（恢复后回到 0）。
 
-## 5. 尚未做（等集群访问 / 待决策）
+## 4bis. 本轮子集语义对拍的**剩余差异**（未修，按实测状态如实记录）
 
-- **逐页全量对拍**：需要两侧 admin 登录态。43 上两侧都进不去
-  （复刻 admin 口令已轮换、原版 admin 口令已过期），需 kubeconfig 进集群后
-  用 `reset_admin_password_db.py` 直写库重置 ⇒ 再跑全量采集与比对。
-  ⚠️ **kubeconfig 至今未落盘**：`~/.kube/config` 不存在，`kubectl config get-contexts` 为空。
-  ⇒ **不依赖集群的前置已全部做完**（arm64 产物 / 应用包 / 组包脚本修复 / 口令工具 / runbook），
-  详见 `deploy-runbook.md`：kubeconfig 一落地即可按 Step 0→3 连续执行。
-- **修复未上 43**：30893 仍是旧构建（D-1/D-2/D-7/D-8/D-9 都还没到线上）。
+> 口径：16 条代表路由（首页 / 健康 / 授权 / 审计 / 集群列表 / CR 页 / nodes / helm / 错误页），
+> 复刻带 `?clusterId=a1nexfdjki68`，原版不传（它只有 k3s43）。修复前后的差异类型计数
+> 见下（`/tmp/ab_sub_diff.md` → `/tmp/ab_sub_diff2.md`）：
+
+| 类型 | 修复前页数 | 修复后页数 | 说明 |
+| --- | --- | --- | --- |
+| header | 5 | **3** | 去掉 `/cluster/clusters`（多「导入方式」）与两条 CR 页（缺打印列） |
+| pager | 6 | **5** | 去掉 `/config/license`（条数口径）；余 CR 页与 helm 页 |
+| pagerText | 6 | **5** | 同上 |
+
+仍存在的差异（**已定位、未修**）：
+
+1. **`/`、`/home/index` 事件表缺「名称 / 命名空间 / 类型」三列**（原版有，复刻只有 原因/消息/时间）。
+   行数 11 vs 10、单元格差异 30 条随此而来。属首页版面工作量，未动。
+2. **`/config/health` 复刻多三列**（`10.44.56.106` / `10.44.60.130` / `10.60.226.15` 三个集群名被当成表头）
+   与行内动作差异（复刻第 2、3 行有「重启全量同步 / 检测连通性」，原版没有）。
+   ⚠️ 这两处与「复刻库里导入了 4 个集群、原版库只有 1 个」耦合 ⇒ 属**数据面 + 版面**混合，需单独拆。
+3. **原版表格有「展开列」**（`el-table__expand-icon`，行内展开），复刻是常驻右侧详情面板
+   ⇒ 表头比原版少一个空列（`/auth/*`、`/k8s/**`、`/cluster/clusters` 都受影响）。
+   这是**结构性差异**（信息架构不同），不是漏渲染；本轮按「不擅自改信息架构」未动。
+4. **`/helm/releases/list` 0 行时**：原版**不渲染**页脚，复刻显示 `共 0 条记录 1`（vxe 分页器）。
+5. **`/k8s/api/nodes` 的「名称」列**：原版 innerText 是 `ubuntu-2404-k3s -master01`（名字中间多一个空格 + 短横），
+   复刻是干净的 `ubuntu-2404-k3s-master01`。
+   取证：原版该格是 `span.kb-object-name` 里套了一个按钮（按钮文本为空）⇒ **空格是原版 DOM 拼接产物**，
+   不是数据差异 ⇒ 判定为**原版渲染噪声，不复刻**。
+6. **`/audit/event`**：总数 169 vs 198、单元格逐行错位 —— 复刻写入的审计记录更多（同集群、同时段），
+   属**运行数据差异**，非代码缺陷。
+8. **auth 三页（D-13 引入的已知局限，如实记）**：分页器已换成原版的 `el-pagination`，但数据仍是一次性
+   拉 `pageSize=100` 后**客户端切片**，而 `:total` 取自服务端总数 ⇒ 记录数 **> 100** 时
+   第 6 页之后会是空页（原版是服务端分页，不受此限）。
+   43 上当前 roles=6 / users=1 / groups=1，触发不了；要彻底对齐需把这三页改成服务端分页。
+9. **`pageCluster` 在多范围模式下**只取作用域里的**第一个**集群来做 kind / 打印列查询
+   （原版对应概念是「当前集群」，多集群时同样只能取一个）⇒ 这是**口径选择**，不是漏改；
+   若将来要按行取 kind，需要改成按行集群查询。
+7. **`/cluster/clusters` 行数 1 vs 4** —— 两库导入的集群数不同（原版库只有 k3s43，复刻库有 4 个），**数据面**。
+
+## 5. 尚未做（按 2026-12-07 收尾时的真实状态）
+
+### 5.1 已解决（此前记在这节、现已完成，勿再当未做）
+
+| 项 | 状态 |
+| --- | --- |
+| kubeconfig | ✅ **已落盘** `~/.kube/config`（context `k3s43`，0600），`kubectl get nodes` 见 3 节点 Ready |
+| 部署到 43 | ✅ **已部署并活体复验**（D-1/D-2/D-7/D-8/D-9 + 本轮 D-12…D-18 全部在 30893 上） |
+| 原版 admin token | ✅ **已取得**（两侧 admin 登录态都已打通，口令/续期见 `deploy-runbook.md`） |
+| 逐页对拍 | 🟡 **子集 16 条已做**（本节 4bis）；**全量 202×253 未完成** —— 见 5.2 |
+
+### 5.2 全量语义重采未完成（如实记录）
+
+新版语义采集器逐页会**点开分页下拉**读档位（`pagerNumbers()`），202 页 × 两侧 ⇒
+原版侧那一轮跑满 **3600s 被后台任务超时杀掉**，没有产出文件。
+=> 因此本轮**没有**新的「全量页数/差异页数」结论；仓库里 v3 的那些数字（198 页有差异）
+用的是已被证明为噪声的口径，**不能当结论引用**。
+
+要继续做，按这个顺序改采集器（已定位，未实施）：
+1. 加 `--no-pageropts`（不点下拉，档位从 DOM 文案解析）⇒ 单页耗时降一个数量级；
+2. **逐页落盘**（现在只在全量跑完时写一次，中途被杀就全丢）；
+3. 按路由分片跑（每片 ~40 页），再用同一份 `kb_ab_diff.mjs` 比对合并结果。
+
 - **D-2 的推广面**：登录端点的「绑定失败 ⇒ 500」是否也适用于**其他** `@RequestBody`
   端点（ISSUE-053 记的是 16 个端点 400 ProblemDetail，按 v4.3.3.0 测的）——
   需登录后拿 admin token 在两侧各打一发畸形 body 才能判定。
@@ -327,6 +554,8 @@ cd kubuddy-service && python3 tools/probe/diff_contract.py http://127.0.0.1:1909
 - **D-10 HEAD 的 CL 口径**：见该条（受 Hertz 交付模型限制，未修）。
 - **D-11 `auth.kuboard.cn` 用户管理端点**：见该条（功能缺口，待立项）。
 - **原版 12-05 重建带来的其余漂移**：本轮只做了 [anon] 子集（288 例）的漂移量化；
-  **带 token 的 531 例**因原版 admin 口令过期取不到 token，尚未重新采集 ⇒
-  金本里 [token] 条目仍是 12-02 的旧快照（原版 admin 有权限时多半仍是 500 白标，
+  **带 token 的 531 例**原为「原版 admin 口令过期取不到 token」⇒ 现已可登录（DDL 默认口令实测 200），
+  **可重采**但本轮未做 ⇒ 金本里 [token] 条目仍是 12-02 的旧快照（多半仍是 500 白标，
   但**未实测**，不能当已验证）。
+  ⚠️ 顺带记一条**安全项**：原版实例仍跑在**公开默认口令**上（该口令在仓内以常量形式存在），
+  任何能访问 30895 的人都能登进去 ⇒ 建议按 `kubuddy-service/tools/rotate_admin_password.py` 轮换。

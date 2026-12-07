@@ -543,9 +543,25 @@ eslint apps/web-ele/src/views/auth apps/web-ele/src/components/AuthListPage.vue 
 node tools/kb_ep_registry_check.mjs && vite build --mode production           # rc=0（4.18s）
 ```
 
-⚠️ **未做**：活体 A/B（43 不可达）⇒「原版是服务端分页 / 三页筛选项一致」仍是**既有文档结论**，
-不是本轮实测；链路恢复后应用
-`kb_ab_capture.mjs --paths /auth/users,/auth/groups,/auth/roles` 两侧复核一遍。
+### 2026-12-08 在 home-k8s（10.10.10.20）实测（复刻单侧）
+
+43 仍不可达，改在 home-k8s 部署本轮构建（`deploy/k8s-home/deploy_vben.sh apply`，
+入口 http://10.10.10.22:30893）跑浏览器实测，**13 项全过**：
+
+| 检查 | 实测结果 |
+| --- | --- |
+| 首屏请求 | `/v4/role?pageNum=1&pageSize=20`（不再是 `pageSize=100`） |
+| 服务端分页 | 造 30 条角色 ⇒ 分页器出现第 2 页；点第 2 页发 `pageNum=2`，且行内容与第 1 页不同（不是空页/重复页） |
+| 角色「作用域类型」 | 请求带 `scopeType=cluster` |
+| 角色「创建时间」 | 请求带 `startTime=2026-11-30T16:00:00.000Z&endTime=2026-12-08T15:59:59.000Z` |
+| 用户组「状态」 | 请求带 `status=disabled` |
+| 用户状态筛选 | 页面不再有「未登录」选项；请求带 `status=disabled` |
+| 控制台 | 0 error |
+
+测试数据（24 个 `kb-pg-20261208-*` 角色）已按 `DELETE /role?uid=…` 清理，角色总数回到 6。
+
+⚠️ 仍是**复刻单侧**实测：原版实例（:30896）本轮未采，两侧语义对拍
+（`kb_ab_capture.mjs --paths /auth/users,/auth/groups,/auth/roles`）仍需另择时机。
 
 ## 5. 尚未做（按 2026-12-07 收尾时的真实状态）
 

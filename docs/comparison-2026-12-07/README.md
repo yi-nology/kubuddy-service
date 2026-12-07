@@ -514,14 +514,38 @@ cd kubuddy-service && python3 tools/probe/diff_contract.py http://127.0.0.1:1909
    不是数据差异 ⇒ 判定为**原版渲染噪声，不复刻**。
 6. **`/audit/event`**：总数 169 vs 198、单元格逐行错位 —— 复刻写入的审计记录更多（同集群、同时段），
    属**运行数据差异**，非代码缺陷。
-8. **auth 三页（D-13 引入的已知局限，如实记）**：分页器已换成原版的 `el-pagination`，但数据仍是一次性
-   拉 `pageSize=100` 后**客户端切片**，而 `:total` 取自服务端总数 ⇒ 记录数 **> 100** 时
-   第 6 页之后会是空页（原版是服务端分页，不受此限）。
-   43 上当前 roles=6 / users=1 / groups=1，触发不了；要彻底对齐需把这三页改成服务端分页。
+8. **auth 三页的客户端切片分页** —— ✅ 已修（2026-12-08，见 §4ter）。
 9. **`pageCluster` 在多范围模式下**只取作用域里的**第一个**集群来做 kind / 打印列查询
    （原版对应概念是「当前集群」，多集群时同样只能取一个）⇒ 这是**口径选择**，不是漏改；
    若将来要按行取 kind，需要改成按行集群查询。
 7. **`/cluster/clusters` 行数 1 vs 4** —— 两库导入的集群数不同（原版库只有 k3s43，复刻库有 4 个），**数据面**。
+
+### 4ter. 2026-12-08 追加整改：auth 三页的「假筛选」与服务端分页
+
+> 本轮**没有**做活体对拍：43 集群整机不可达（`kubectl` 与 :30893/:30895 均超时），
+> 口径取自既有文档 + 仓库内原版产物（`kuboard-v4.3.7.1-source`）+ 后端源码，
+> 验证止于本地门禁。下列条目都是**复刻自身实现缺陷**，不依赖原版活体即可判定。
+
+| # | 缺陷 | 取证 | 处置 |
+| --- | --- | --- | --- |
+| 1 | 分页是「拉 `pageSize=100` 再客户端切片」⇒ 记录数 > 100 时第 6 页之后是空页 | `AuthListPage.vue` 的 `pagedRows` 切片，而 `:total` 取服务端总数 | 改服务端分页：页码/条数由页面持有，翻页重新取数；越界用 `clampAuthPage` 收敛 |
+| 2 | 「创建时间」范围三页都只改页面状态、**没进请求参数** | 三页 `load()` 只发 name/uid/source/status；后端 `listUser/listGroup/listRole` 都解析 `startTime/endTime`（`authDateLayout = 2006-01-02T15:04:05.000Z07:00`） | 新增 `views/auth/query.ts` 的 `buildAuthTimeRange`，三页统一发 ISO（毫秒 + Z） |
+| 3 | 用户组「状态」、角色「作用域类型」同样空转 | 同上；后端 `auth.go:2203 / 2511` 认 `status` / `scopeType` | 一并进请求参数 |
+| 4 | 用户状态筛选提供了 `not_login`（未登录） | 后端 `authParseEnumParam` 只允许 `enabled/disabled` ⇒ 选中即 400；原版 bundle 里「未登录」是**渲染标签**（`userNeverLoggedInLabel`），不是筛选枚举 | 去掉该选项 |
+| 5 | 用户页「用户状态」筛选重复渲染两份（同一 `v-model`） | 模板 `#filters` 与 `#filters-extra` 各一段 | 删掉展开区那段 |
+
+门禁（本地，2026-12-08）：
+
+```
+vitest run apps/web-ele/src/views/auth apps/web-ele/src/views/k8s/resourceMap  # 13 files / 75 tests
+vue-tsc --noEmit --skipLibCheck                                               # rc=0
+eslint apps/web-ele/src/views/auth apps/web-ele/src/components/AuthListPage.vue # rc=0
+node tools/kb_ep_registry_check.mjs && vite build --mode production           # rc=0（4.18s）
+```
+
+⚠️ **未做**：活体 A/B（43 不可达）⇒「原版是服务端分页 / 三页筛选项一致」仍是**既有文档结论**，
+不是本轮实测；链路恢复后应用
+`kb_ab_capture.mjs --paths /auth/users,/auth/groups,/auth/roles` 两侧复核一遍。
 
 ## 5. 尚未做（按 2026-12-07 收尾时的真实状态）
 

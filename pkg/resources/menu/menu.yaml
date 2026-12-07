@@ -363,6 +363,7 @@ data:
               disableable: true
           - path: /cluster/import
             name: ImportK8sObjects
+            component: /cluster/import/index
             meta:
               icon: ElIconDownload
               title: 导入 K8S 对象
@@ -370,6 +371,7 @@ data:
               disableable: true
           - path: /cluster/export
             name: ExportK8sObjects
+            component: /cluster/export/index
             meta:
               icon: ElIconUpload
               title: 导出 K8S 对象

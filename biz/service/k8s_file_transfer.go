@@ -28,7 +28,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log/slog"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -37,6 +36,7 @@ import (
 	"time"
 
 	"github.com/cloudwego/hertz/pkg/app"
+	"github.com/oekit/concurrency/async"
 	"github.com/oekit/logx"
 
 	"github.com/yi-nology/kubuddy-service/model/k8s"
@@ -357,14 +357,15 @@ func (s *Services) fileDownload(ctx context.Context, c *app.RequestContext, req 
 
 	// 2) 流式：dd if=<path> status=noxfer
 	pr, pw := io.Pipe()
-	go func() {
+	// 裸 goroutine 里 panic 会按 Go 语义终止整个进程（同仓其它站点用 async.GoSafe）。
+	async.GoSafe(func() {
 		if _, execErr := s.fileTransferExec(clusterID, r.Namespace, r.Pod, r.Container,
 			[]string{"dd", "if=" + target, "status=noxfer"}, nil, pw, fileTransferIdleTimeout); execErr != nil {
 			_ = pw.CloseWithError(execErr)
 			return
 		}
 		_ = pw.Close()
-	}()
+	})
 
 	c.Response.Header.Set("Content-Type", "application/octet-stream")
 	c.Response.Header.Set("Content-Disposition", fileTransferContentDisposition(fileName))
@@ -552,7 +553,7 @@ func (s *Services) fileTransferWrite(clusterID, namespace, pod, container, tempo
 		if _, seekErr := seeker.Seek(0, io.SeekStart); seekErr != nil {
 			break
 		}
-		slog.Warn("写入容器文件失败，重试", "cluster", clusterID, "namespace", namespace,
+		logx.Warn("写入容器文件失败，重试", "cluster", clusterID, "namespace", namespace,
 			"pod", pod, "container", container, "attempt", attempt, "err", err)
 	}
 	if err != nil {
@@ -635,7 +636,7 @@ func (s *Services) fileTransferProbeExec(clusterID, namespace, pod, container st
 	}
 	if runErr != nil {
 		// 保留上游文案（「检查容器内 … 超时」），同时把真实原因记下来。
-		slog.Warn("容器内 cat 预检失败",
+		logx.Warn("容器内 cat 预检失败",
 			"cluster", clusterID, "namespace", namespace, "pod", pod, "container", container,
 			"err", runErr, "stderr", strings.TrimSpace(stderr))
 		return &fileTransferError{

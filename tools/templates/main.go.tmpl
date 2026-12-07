@@ -65,6 +65,10 @@ func main() {
 			logx.Error("执行数据库脚本失败", "err", err)
 			os.Exit(1)
 		}
+	} else {
+		// 显式声明：本次启动不建表、不升级 schema（库里缺表/缺列会在用到时
+		// 报错）。以前这里静默，容易被误认为「脚本已经跑过了」。
+		logx.Warn("已跳过数据库建表/升级（-skip-ddl）：schema 需由外部负责", "sqlMode", cfg.SQLMode)
 	}
 
 	svc := service.New(database, cfg)
@@ -96,6 +100,9 @@ func main() {
 	svc.StartChangePlanRecoveryWorker()
 	// plan 事件日志清理（原 McpPlanEventCleanupTask @Scheduled(fixedDelay=1h, initialDelay=5min)）
 	svc.StartPlanEventCleanupWorker()
+	// Helm 上传临时文件清扫：用户放弃表单后 uploadID 不再被访问 ⇒ 原本的
+	// 「按 ID 访问才判过期」永不触发，/tmp 里的 .tgz 永久堆积。
+	svc.StartHelmUploadSweepWorker()
 	// 独立日志流式端口（ISSUE-004：Hertz(netpoll) 下 chunked/hijack 不工作，标准库实现）
 	svc.StartLogStreamServer()
 
@@ -114,6 +121,12 @@ func main() {
 		hzconfig.Option{F: func(o *hzconfig.Options) { o.NoDefaultServerHeader = true }},
 	)
 	h.Use(middleware.RequestID())
+	// 访问日志：紧跟 RequestID（rid 已写进 KV 可关联）、排在 Recovery 之前
+	//（整条链含 Contract 短路与 panic→500 都在其内，被闸拦掉的请求也有日志）。
+	// 只读中间件 —— 不改状态码/响应头/响应体，与原版对拍零影响；
+	// KUBOARD_ACCESS_LOG=off 可关。
+	// ⚠️ 本段必须与 tools/templates/main.go.tmpl 逐字一致（gen.sh 门禁）。
+	h.Use(middleware.AccessLog())
 	h.Use(middleware.Recovery())
 	// 域名别名层：把品牌域名段（*.kubuddy.cn）改写为契约域名段（*.kuboard.cn），
 	// 使新旧两套域名共用同一棵路由树与同一套框架判定（认证/RBAC/限流/审计）。

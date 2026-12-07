@@ -307,8 +307,17 @@ func mcpCachedCustomResources(clusterID, namespace, apiGroup, resource string) [
 // mcpListEndpoints 实现 list_endpoints（Endpoints 或 EndpointSlice）。
 //
 // L1：**不设执行期 RBAC**——对齐原版 WorkloadExtTools.java:565-628：方法体内
-// 没有 checkAuthority（授权只由 tools/list 的 RBAC 裁剪把关）。早前这里额外
-// 判 ScopeNamespace+"", "endpoints" ⇒ namespace 为空时恒拒，比原版更严且口径不一。
+// 没有 checkAuthority。
+//
+// ⚠️ 注释纠错（2026-12-07）：此前这里写「授权只由 tools/list 的 RBAC 裁剪把关」，
+// **不成立**——Go 的 tools/call 走全量注册表（mcp.Find），**不复用** tools/list
+// 的裁剪；原版同样如此（McpToolsetRefresher.refreshTools() 在 clearContext 后
+// 注册未认证回调，KuboardScopedToolCallbackProvider.getToolCallbacks() 的未认证
+// 分支返回全部工具）⇒ 这是与原版一致的上游弱点，本仓**未加**偏离原版的额外闸
+// （加了会破坏对拍）。
+//
+// 早前这里额外判 ScopeNamespace+"", "endpoints" ⇒ namespace 为空时恒拒，比原版
+// 更严且口径不一。
 func mcpListEndpoints(c *app.RequestContext, user *auth.User, args map[string]any) (*orderedmap.Map, error) {
 	clusterID := mcpArg(args, "clusterId")
 	namespace := mcpArg(args, "namespace")

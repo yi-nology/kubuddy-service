@@ -7,6 +7,8 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/oekit/logx"
+
 	pkgcluster "github.com/yi-nology/kubuddy-service/pkg/cluster"
 )
 
@@ -64,8 +66,18 @@ func (s *Services) promExecuteQueryRange(
 		{"end", end},
 		{"step", step},
 	})
-	body, err := clusterGet(cli, path)
+	// 读取阶段就封顶（见 clusterGetLimited 注释）：超限不再把整包读进内存。
+	body, err := clusterGetLimited(cli, path, promMaxResponseBytes)
 	if err != nil {
+		if _, tooLarge := errors.AsType[*responseTooLargeError](err); tooLarge {
+			logx.Warn("Prometheus 响应超限", "path", path, "limit", promMaxResponseBytes)
+			return "", &promQueryError{msg: fmt.Sprintf(
+				// 文案与原「读完再判」分支逐字同形（MCP 客户端可见面），
+				// 只是字节数取「上限 + 1」——真实长度已不必读出来（读它就是 OOM 风险）。
+				"Prometheus response too large: %d bytes > 8388608 bytes. 请收紧查询范围或减小 maxSeriesPerQuery。url=%s",
+				promMaxResponseBytes+1, path)}
+		}
+		logx.Warn("Prometheus 查询失败", "path", path, "class", "UNREACHABLE", "err", err)
 		return "", promClassifyError(path, err)
 	}
 	if body == "" {

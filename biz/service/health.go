@@ -66,7 +66,7 @@ func (s *Services) StartHealthWorker() {
 			if !s.isLeader() {
 				return
 			}
-			s.runHealthCheckOnce()
+			s.runHealthCheckOnce(ctx)
 		}
 		// 对齐原版 Spring @Scheduled(fixedRate) 无 initialDelay ⇒ **启动立即跑首轮**。
 		// 旧实现 Ticker 首 tick 要等 30s，集群状态在启动后 30s 内一直停留在旧值。
@@ -85,7 +85,17 @@ func (s *Services) StartHealthWorker() {
 }
 
 // runHealthCheckOnce 执行一轮健康检查（对应 Java run()）。
-func (s *Services) runHealthCheckOnce() {
+// healthProbeTimeout 是**单次**集群健康探测的上限（/api 与 /healthz 都是小响应）。
+//
+// 为什么必须有界：pkg/cluster 的 http.Client 刻意没有总超时（对齐原版，
+// 避免大资源列表被打成 failed）。但健康检查探的是小接口，一旦 apiserver
+// 「TCP 连上但不回包」（黑洞 LB / 挂死的 TLS 终结代理），此前会永久阻塞 ⇒
+// runHealthCheckOnce 是**串行**遍历所有集群的 ⇒ 一个挂死集群冻结**全部集群**
+// 的健康刷新，且 worker goroutine 无法被 StopWorkers 取消。
+// 加 ctx（workerCtx）+ 单次上限后，关停能穿透、故障只影响自己那一轮。
+const healthProbeTimeout = 30 * time.Second
+
+func (s *Services) runHealthCheckOnce(ctx context.Context) {
 	defer func() {
 		if r := recover(); r != nil {
 			logx.Error("检查集群健康状态失败", "panic", r)
@@ -102,13 +112,23 @@ func (s *Services) runHealthCheckOnce() {
 	}
 
 	for i := range rows {
+		// 每轮循环前看一次关停信号：一个慢集群不得把整轮拖到 StopWorkers 超时。
+		select {
+		case <-ctx.Done():
+			logx.Info("健康检查轮次被关停中止", "remaining", len(rows)-i)
+			return
+		default:
+		}
 		row := &rows[i]
-		s.checkOneCluster(row)
+		s.checkOneCluster(ctx, row)
 	}
 }
 
 // checkOneCluster 检查单个集群（对应 Java 对单个 clusterEntity 的 try/catch）。
-func (s *Services) checkOneCluster(row *db.TableCluster) {
+func (s *Services) checkOneCluster(ctx context.Context, row *db.TableCluster) {
+	probeCtx, cancel := context.WithTimeout(ctx, healthProbeTimeout)
+	defer cancel()
+
 	cli, err := cluster.BuildClient(row)
 	if err != nil {
 		s.writeClusterHealth(row.ID, "error", err.Error(), time.Now())
@@ -118,17 +138,17 @@ func (s *Services) checkOneCluster(row *db.TableCluster) {
 	base := cli.Host
 
 	// GET /api（失败即走异常分支）
-	if _, err := clusterHTTPGet(cli, base+"/api"); err != nil {
-		s.failHealthCheck(row.ID, base+"/api", err)
+	if _, err := clusterHTTPGet(probeCtx, cli, base+"/api"); err != nil {
+		s.failHealthCheck(row.ID, base+"/api", err, prevHealthStatus(row))
 		return
 	}
 
 	// GET /healthz：仅 body == "ok" 才置 ready；非 ok 且不报错 ⇒ 不写库（Java 同）。
 	// 精确比较（对齐原版 "ok".equals(resp)，不 trim）——带首尾空白的响应
 	// 在 Java 侧不会被判 ready，Go 旧实现 trim 后会误判，这里收紧。
-	body, err := clusterHTTPGet(cli, base+"/healthz")
+	body, err := clusterHTTPGet(probeCtx, cli, base+"/healthz")
 	if err != nil {
-		s.failHealthCheck(row.ID, base+"/healthz", err)
+		s.failHealthCheck(row.ID, base+"/healthz", err, prevHealthStatus(row))
 		return
 	}
 	if body == "ok" {
@@ -148,10 +168,25 @@ func (s *Services) checkOneCluster(row *db.TableCluster) {
 //     "<code> <statusText> on GET request for \"<url>\": \"<body>\""，**不加** I/O 前缀；
 //   - 传输层 I/O（ResourceAccessException）⇒
 //     "I/O error on GET request for \"<url>\": <cause.getMessage()>"。
-func (s *Services) failHealthCheck(clusterID, requestURL string, err error) {
+func (s *Services) failHealthCheck(clusterID, requestURL string, err error, prevStatus string) {
 	reason := javaExceptionMessage(requestURL, err)
 	s.writeClusterHealth(clusterID, "error", reason, time.Now())
+	// 分级：状态**从非 error 转成 error**（或首次失败）⇒ Warn —— 这是运维要
+	// 知道的「集群掉了」事件；持续 error 每 30s 复检只记 Debug，避免刷屏。
+	// 此前一律 Debug ⇒ 生产通常不开 Debug，集群不可达在日志里完全不可见。
+	if prevStatus != "error" {
+		logx.Warn("集群健康检查失败（状态转 error）", "cluster", clusterID, "prev", prevStatus, "reason", reason)
+		return
+	}
 	logx.Debug("检查集群健康状态失败", "cluster", clusterID, "reason", reason)
+}
+
+// prevHealthStatus 取本轮更新前的健康状态（NULL ⇒ "unknown"）。
+func prevHealthStatus(row *db.TableCluster) string {
+	if row == nil || row.CacheHealthStatus == nil || *row.CacheHealthStatus == "" {
+		return "unknown"
+	}
+	return *row.CacheHealthStatus
 }
 
 // httpStatusError 非 2xx 响应（对应 Spring DefaultResponseErrorHandler
@@ -251,8 +286,10 @@ func causeMessage(err error) string {
 
 // clusterHTTPGet 发 GET 并读取响应体；非 2xx 视为错误（Java RestClient
 // retrieve() 对非 2xx 抛 RestClientResponseException）。
-func clusterHTTPGet(cli *cluster.Client, rawURL string) (string, error) {
-	req, err := http.NewRequest(http.MethodGet, rawURL, nil)
+func clusterHTTPGet(ctx context.Context, cli *cluster.Client, rawURL string) (string, error) {
+	// ctx 有界（见 healthProbeTimeout），让挂死 apiserver 只能影响自己这一轮，
+	// 且 StopWorkers 取消 workerCtx 时能立刻穿透。
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
 	if err != nil {
 		return "", err
 	}

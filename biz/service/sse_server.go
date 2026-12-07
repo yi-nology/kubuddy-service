@@ -124,7 +124,16 @@ func (s *Services) handleSSEWS(w http.ResponseWriter, r *http.Request) {
 		ws:       ws,
 	}
 	conn.lastHeartBeat.Store(time.Now().UnixMilli())
-	s.sseManager.RegisterEmitter(clientID, conn)
+	if !s.sseManager.RegisterEmitterIfAbsent(clientID, conn) {
+		// 同一 clientId 已有活跃连接：拒绝新连接，避免顶掉旧订阅 +
+		// 旧连接退出时误摘新连接的订阅（事件静默丢失）。
+		logx.Warn("SSE 连接被拒绝：clientId 已被占用", "clientId", clientID, "userId", conn.userID)
+		_ = conn.ws.WriteControl(websocket.CloseMessage,
+			websocket.FormatCloseMessage(websocket.CloseNormalClosure, "clientId already in use"),
+			time.Now().Add(time.Second))
+		_ = conn.ws.Close()
+		return
+	}
 	logx.Debug("SSE 连接建立", "clientId", clientID, "userId", conn.userID)
 
 	// 心跳看门狗（对齐原版 "sse-wait-…-monitor" 守护线程）。
@@ -189,7 +198,7 @@ func (s *Services) handleSSEWS(w http.ResponseWriter, r *http.Request) {
 
 	close(stopMonitor)
 	conn.closing.Store(true)
-	s.sseManager.RemoveEmitter(clientID, reason)
+	s.sseManager.RemoveEmitterIf(clientID, reason, conn)
 	logx.Debug("SSE 连接断开", "clientId", clientID, "reason", reason)
 }
 

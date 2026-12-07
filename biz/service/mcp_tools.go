@@ -51,7 +51,17 @@ func init() {
 // ---------- 公共辅助 ----------
 
 // mcpAuthority 载入用户授权集。
+//
+// ⚠️ 先跑账号状态闸 auth.CheckAuthority：原版 MCP 工具方法内的
+// provider.checkAuthority(...) 经 KuboardUserAuthorityFactory
+// .getKuboardUserAuthority() 走权威缓存 ⇒ 触发 [AccountExpired] /
+// [AccountDisabled]。本仓 MCP 面用 API Key 认证、不经契约闸的踢出闸 ⇒
+// 被禁用/已过期账号此前仍可全量调用 MCP 工具（含 exec_pod 与 plan 审批执行）。
+// 失败按 error 返回，由既有调用方渲染成工具失败信封；正常账号行为不变。
 func mcpAuthority(user *auth.User) (*authz.Authority, error) {
+	if err := auth.CheckMCPAccountStatus(Current().DB, user); err != nil {
+		return nil, err
+	}
 	return auth.GetAuthority(Current().DB, user.Source, user.ID)
 }
 

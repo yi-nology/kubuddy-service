@@ -38,6 +38,7 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 
 	"github.com/yi-nology/kubuddy-service/model/auth"
+	pkauth "github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
 	"github.com/yi-nology/kubuddy-service/pkg/problem"
@@ -1929,7 +1930,16 @@ func (s *Services) unlockUser(ctx context.Context, c *app.RequestContext, req an
 		response.Fail(c, http.StatusNotFound, " 用户 ID "+r.UID+" 未找到，解锁失败")
 		return
 	}
+	logx.Warn("管理员解锁账号", "target", r.UID, "operator", operatorID(ctx))
 	response.OK(c, "User account is unlocked")
+}
+
+// operatorID 取当前操作者 ID（未认证返回空串）；仅用于安全日志。
+func operatorID(ctx context.Context) string {
+	if u := pkauth.FromContext(ctx); u != nil {
+		return u.ID
+	}
+	return ""
 }
 
 // resetUserPassword 实现 POST /api/auth.kuboard.cn/v4/users/{uid}/reset-password。
@@ -1959,6 +1969,8 @@ func (s *Services) resetUserPassword(ctx context.Context, c *app.RequestContext,
 		response.Fail(c, http.StatusNotFound, " 用户 ID "+r.UID+" 未找到，重置密码失败")
 		return
 	}
+	// 管理员敏感操作：记录操作者与目标（**不打新口令**）。
+	logx.Warn("管理员重置他人密码", "target", r.UID, "operator", operatorID(ctx))
 	response.OK(c, "Password is reset to Kuboard123")
 }
 

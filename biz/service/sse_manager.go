@@ -55,6 +55,44 @@ func (m *SseManager) RegisterEmitter(clientID string, e sseEmitter) {
 	m.emitters[clientID] = e
 }
 
+// RegisterEmitterIfAbsent 仅在 clientID 未被占用时登记连接，返回是否登记成功。
+//
+// 为什么需要：clientID 由客户端自报（前端是 crypto.randomUUID()，正常不撞，
+// 但客户端可任意指定）。此前 RegisterEmitter 直接覆盖 ⇒ 后注册者顶掉先注册者；
+// 先注册者断开时按 clientID 摘除，会把**后注册者**的订阅一起摘掉，事件静默丢失。
+func (m *SseManager) RegisterEmitterIfAbsent(clientID string, e sseEmitter) bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if _, exists := m.emitters[clientID]; exists {
+		return false
+	}
+	m.emitters[clientID] = e
+	return true
+}
+
+// RemoveEmitterIf 仅当注册表里仍是**同一条连接**时才摘除（幂等）。
+//
+// 与 RemoveEmitter 的区别：后者按 clientID 无条件删，会被同 ID 的新连接误伤。
+func (m *SseManager) RemoveEmitterIf(clientID, reason string, want sseEmitter) bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	cur, ok := m.emitters[clientID]
+	if !ok || cur != want {
+		// 已被同 ID 的新连接接管 ⇒ 本连接退出时不得摘别人的订阅。
+		_ = reason
+		return false
+	}
+	delete(m.emitters, clientID)
+	for topic, topicEmitters := range m.byTopics {
+		delete(topicEmitters, clientID)
+		if len(topicEmitters) == 0 {
+			delete(m.byTopics, topic)
+		}
+	}
+	_ = reason
+	return true
+}
+
 // AddEmitter 把连接挂进 topic（对齐 addEmitter：topic 不存在则新建）。
 func (m *SseManager) AddEmitter(clientID, topic string, e sseEmitter) {
 	m.mu.Lock()

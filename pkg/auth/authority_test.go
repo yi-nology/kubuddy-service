@@ -6,6 +6,7 @@ package auth
 // 不是"没报错"。
 
 import (
+	"errors"
 	"strconv"
 	"strings"
 	"sync"
@@ -95,6 +96,79 @@ func TestCheckAuthorityFallsBackToWebhookRow(t *testing.T) {
 	// dao 行不存在，但 webhook 行按 username=userId 能查到 ⇒ 放行。
 	if err := CheckAuthority(d, &User{ID: uname, Source: SourceDAO}); err != nil {
 		t.Fatalf("webhook 兜底命中应放行, got %v", err)
+	}
+}
+
+// TestCheckAuthorityWebhookDisabled 钉住原版独立于 dao 分支的 webhook 禁用判定
+// （KuboardUserAuthorityCacheSupport.java:96-101）：webhook 行 status=disabled
+// ⇒ [AccountDisabled]；status=enabled ⇒ 放行；oidc 不判。
+func TestCheckAuthorityWebhookDisabled(t *testing.T) {
+	d := newAuthorityTestDB(t)
+	t.Cleanup(EvictAllAuthority)
+
+	if err := d.Create(&db.TableUser{
+		ID: "w-disabled", Username: new("wd"), Source: SourceWebhook, Status: "disabled",
+	}).Error; err != nil {
+		t.Fatalf("插入禁用 webhook 行失败: %v", err)
+	}
+	err := CheckAuthority(d, &User{ID: "w-disabled", Source: SourceWebhook})
+	if !errors.Is(err, ErrAccountDisabled) {
+		t.Fatalf("webhook + disabled 应报 ErrAccountDisabled, got %v", err)
+	}
+	if want := "[AccountDisabled] 您的账号已被禁用"; err.Error() != want {
+		t.Fatalf("错误文案 = %q, want %q", err.Error(), want)
+	}
+	// 错误路径不得写缓存：再跑一次仍是同样的错（不被缓存盾洗白）。
+	if err2 := CheckAuthority(d, &User{ID: "w-disabled", Source: SourceWebhook}); !errors.Is(err2, ErrAccountDisabled) {
+		t.Fatalf("第二次 CheckAuthority = %v, want ErrAccountDisabled", err2)
+	}
+}
+
+// TestCheckAuthorityWebhookEnabled 钉住 webhook + enabled ⇒ 放行（正常账号行为不变）。
+func TestCheckAuthorityWebhookEnabled(t *testing.T) {
+	d := newAuthorityTestDB(t)
+	t.Cleanup(EvictAllAuthority)
+
+	if err := d.Create(&db.TableUser{
+		ID: "w-enabled", Username: new("we"), Source: SourceWebhook, Status: "enabled",
+	}).Error; err != nil {
+		t.Fatalf("插入 webhook 行失败: %v", err)
+	}
+	if err := CheckAuthority(d, &User{ID: "w-enabled", Source: SourceWebhook}); err != nil {
+		t.Fatalf("webhook + enabled 应放行, got %v", err)
+	}
+}
+
+// TestCheckAuthorityOIDCNotChecked 钉住 oidc 来源**不判**账号状态（原版同）。
+func TestCheckAuthorityOIDCNotChecked(t *testing.T) {
+	d := newAuthorityTestDB(t)
+	t.Cleanup(EvictAllAuthority)
+
+	if err := d.Create(&db.TableUser{
+		ID: "o-1", Username: new("o1"), Source: SourceOIDC, Status: "disabled",
+	}).Error; err != nil {
+		t.Fatalf("插入 oidc 行失败: %v", err)
+	}
+	if err := CheckAuthority(d, &User{ID: "o-1", Source: SourceOIDC}); err != nil {
+		t.Fatalf("oidc 不判账号状态（原版同）⇒ 应放行, got %v", err)
+	}
+}
+
+// TestCheckAuthorityFallbackWebhookDisabled 钉住 dao→webhook 兜底命中的行同样受
+// 禁用判定（原版把 userSource/userId 切到 webhook 行后跑同一段判定）。
+func TestCheckAuthorityFallbackWebhookDisabled(t *testing.T) {
+	d := newAuthorityTestDB(t)
+	t.Cleanup(EvictAllAuthority)
+
+	uname := "u-fallback-disabled"
+	if err := d.Create(&db.TableUser{
+		ID: "w-fb", Username: &uname, Source: SourceWebhook, Status: "disabled",
+	}).Error; err != nil {
+		t.Fatalf("插入 webhook 行失败: %v", err)
+	}
+	err := CheckAuthority(d, &User{ID: uname, Source: SourceDAO})
+	if !errors.Is(err, ErrAccountDisabled) {
+		t.Fatalf("dao→webhook 兜底 + disabled 应报 ErrAccountDisabled, got %v", err)
 	}
 }
 

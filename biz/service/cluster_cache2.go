@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"strconv"
@@ -1574,6 +1575,16 @@ func (e *apiServerError) Error() string {
 
 // clusterGet 对集群 apiserver 发 GET。
 func clusterGet(cli *pkgcluster.Client, path string) (string, error) {
+	return clusterGetLimited(cli, path, 0)
+}
+
+// clusterGetLimited 同 clusterGet，但响应体上限为 maxBytes（0 = 不设上限）。
+//
+// 为什么要有限版本：Prometheus 的宽查询（小 step / 长区间 / 多 series）可返回
+// 几百 MB；此前是「先 io.ReadAll 全读进内存，再比对上限」⇒ 上限只截断了
+// 返回给调用方的内容，**完全不保护服务端内存**（OOM 风险）。
+// 这里用 LimitReader 在读取阶段就封顶。
+func clusterGetLimited(cli *pkgcluster.Client, path string, maxBytes int64) (string, error) {
 	req, err := http.NewRequest(http.MethodGet, cli.Host+path, nil)
 	if err != nil {
 		return "", err
@@ -1586,14 +1597,29 @@ func clusterGet(cli *pkgcluster.Client, path string) (string, error) {
 		return "", err
 	}
 	defer resp.Body.Close()
-	raw, err := io.ReadAll(resp.Body)
+	var reader io.Reader = resp.Body
+	if maxBytes > 0 {
+		// +1 用于判定「确实超限」还是「刚好等于上限」。
+		reader = io.LimitReader(resp.Body, maxBytes+1)
+	}
+	raw, err := io.ReadAll(reader)
 	if err != nil {
 		return "", err
 	}
 	if resp.StatusCode >= 400 {
 		return "", &apiServerError{status: resp.StatusCode, body: string(raw)}
 	}
+	if maxBytes > 0 && int64(len(raw)) > maxBytes {
+		return "", &responseTooLargeError{limit: maxBytes}
+	}
 	return string(raw), nil
+}
+
+// responseTooLargeError 表示上游响应体超过调用方指定的上限（读取阶段即封顶）。
+type responseTooLargeError struct{ limit int64 }
+
+func (e *responseTooLargeError) Error() string {
+	return fmt.Sprintf("upstream response exceeded %d bytes", e.limit)
 }
 
 // apiserverPreferredGroupVersion 取 apiserver 的 preferredVersion.groupVersion。

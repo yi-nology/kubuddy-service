@@ -79,6 +79,11 @@ func (p *ClusterClientEvictPublisher) loop(ctx context.Context) {
 			return
 		case msg, ok := <-ch:
 			if !ok {
+				// 订阅通道被关闭（go-redis 在重连/Close 路径下会关）⇒ 本实例的
+				// 跨实例客户端缓存驱逐**永久停止**。此前零日志 ⇒ 事后改集群
+				// 配置，其它实例会一直用旧凭据/TLS 直到重启，且无人知道。
+				logx.Error("集群缓存驱逐订阅通道已关闭，本实例不再接收驱逐广播",
+					"channel", clusterEvictChannel, "reason", "channel-closed")
 				return
 			}
 			p.onMessage(msg.Payload)

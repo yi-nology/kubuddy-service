@@ -6,11 +6,12 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"os"
 	"strings"
+	"time"
 
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/cloudwego/hertz/pkg/network"
+	"github.com/oekit/logx"
 
 	"github.com/yi-nology/kubuddy-service/model/k8s"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
@@ -171,7 +172,25 @@ func (s *Services) k8sProxy(ctx context.Context, c *app.RequestContext, req any,
 		// 最多 64MB）；net/http 对两者都设 ContentLength/GetBody，线上字节相同。
 		bodyReader = bytes.NewReader(raw)
 	}
-	req2, err := http.NewRequestWithContext(ctx, method, cl.Host+subPath, bodyReader)
+	// ⚠️ 流式路径必须脱离 handler ctx（P1，2026-12-07 审计）：
+	//
+	//	middleware.Timeout 用 defer cancel()，而 hertz 的响应写出（body stream
+	//	消费 / hijack 回调）**发生在整条链返回之后**（protocol/http1/server.go
+	//	跑完链 → writeResponse → HijackConnHandle）。⇒ 链回卷时 ctx 已取消，
+	//	hijack 回调里的 body.Read 立刻报错，pod 日志活流变成「打开即断」。
+	//
+	// 因此日志活流用 context.WithoutCancel：取消由 hijack 回调里的
+	// conn 写失败 / body.Close() 驱动（回调已有 defer conn.Close()）。
+	// 非流式路径保持原样（handler ctx 有界，正是 Timeout 想要的效果）。
+	pathOnly, _, _ := strings.Cut(subPath, "?")
+	logFollow := method == http.MethodGet &&
+		strings.HasSuffix(strings.ToLower(pathOnly), "/log") &&
+		string(c.QueryArgs().Peek("follow")) == "true"
+	reqCtx := ctx
+	if logFollow {
+		reqCtx = context.WithoutCancel(ctx)
+	}
+	req2, err := http.NewRequestWithContext(reqCtx, method, cl.Host+subPath, bodyReader)
 	if err != nil {
 		response.Fail(c, http.StatusBadGateway, "构造转发请求失败: "+err.Error())
 		return
@@ -204,6 +223,10 @@ func (s *Services) k8sProxy(ctx context.Context, c *app.RequestContext, req any,
 
 	resp, err := cl.HTTP.Do(req2)
 	if err != nil {
+		// 集群不可达是 Kuboard 最高频的真实故障；此前这条路径服务端零日志，
+		// 只有用户侧拿到 502。记结构化一行，便于按 cluster/status 聚合告警。
+		logx.Warn("K8s 代理上游请求失败", "cluster", clusterID, "method", method, "path", subPath,
+			"err", err)
 		// 原版 executeAndCache：scheduleTemporarySyncTask 在 try/catch **之外**，
 		// 连接失败（RestClientException）同样会触发 ⇒ 这里保持一致。
 		s.scheduleTemporarySync(clusterID, resource.Group, resource.Resource)
@@ -254,13 +277,11 @@ func (s *Services) k8sProxy(ctx context.Context, c *app.RequestContext, req any,
 
 	// ---- 日志流式透传（follow=true）----
 	// 对齐原版日志页活流语义：pod log + follow=true 是无限流，
-	// 不能 io.ReadAll（会一直阻塞到流关闭），改为 chunked 边读边写；
-	// 客户端断开（c 断连）⇒ ctx 取消 ⇒ 上游 Do 返回错误 ⇒ 连接收尾。
-	pathOnly, _, _ := strings.Cut(subPath, "?")
-	if method == http.MethodGet && strings.HasSuffix(strings.ToLower(pathOnly), "/log") &&
-		string(c.QueryArgs().Peek("follow")) == "true" && resp.StatusCode == http.StatusOK {
-		// 仅日志流路径留痕（原为每个代理请求无条件打 stderr，纯噪音）
-		fmt.Fprintf(os.Stderr, "[logstream] path=%v follow=%q status=%v", pathOnly, string(c.QueryArgs().Peek("follow")), resp.StatusCode)
+	// 不能 io.ReadAll（会一直阻塞到流关闭），改为 chunked 边读边写。
+	// 取消不在 handler ctx 上（见上面 reqCtx 注释）⇒ 客户端断开由 hijack
+	// 回调里的 conn 写失败感知，随即 body.Close() 中止上游读。
+	if logFollow && resp.StatusCode == http.StatusOK {
+		logx.Debug("K8s 日志活流开始", "cluster", clusterID, "path", pathOnly, "status", resp.StatusCode)
 		// netpoll 下 SetBodyStream 不写出 ⇒ 用 hijack 手写 chunked（完全可控）
 		ct := resp.Header.Get("Content-Type")
 		body := resp.Body
@@ -274,7 +295,12 @@ func (s *Services) k8sProxy(ctx context.Context, c *app.RequestContext, req any,
 			}
 			head += "Kb-Cluster-Name: " + clusterName + "\r\n"
 			head += "Transfer-Encoding: chunked\r\nConnection: close\r\n\r\n"
+			// 写超时：慢客户端（标签页挂后台 / 中间代理缓冲 / TCP 窗口打满）
+			// 不读也不关 ⇒ conn.Write 永久阻塞，钉住 goroutine 与上游 follow 会话。
+			// 与 sse_server.go 既有做法同口径（原版无超时，这里加界）。
+			_ = conn.SetWriteTimeout(10 * time.Second)
 			if _, err := conn.Write([]byte(head)); err != nil {
+				logx.Debug("K8s 日志活流写响应头失败", "cluster", clusterID, "err", err)
 				body.Close()
 				return
 			}
@@ -284,9 +310,11 @@ func (s *Services) k8sProxy(ctx context.Context, c *app.RequestContext, req any,
 				if n > 0 {
 					chunkHead := fmt.Sprintf("%x\r\n", n)
 					if _, werr := conn.Write([]byte(chunkHead)); werr != nil {
+						logx.Debug("K8s 日志活流写客户端失败", "cluster", clusterID, "err", werr)
 						break
 					}
 					if _, werr := conn.Write(buf[:n]); werr != nil {
+						logx.Debug("K8s 日志活流写客户端失败", "cluster", clusterID, "err", werr)
 						break
 					}
 					if _, werr := conn.Write([]byte("\r\n")); werr != nil {
@@ -311,6 +339,8 @@ func (s *Services) k8sProxy(ctx context.Context, c *app.RequestContext, req any,
 
 	data, err := io.ReadAll(resp.Body)
 	if err != nil {
+		logx.Warn("K8s 代理读上游响应失败", "cluster", clusterID, "method", method, "path", subPath,
+			"status", resp.StatusCode, "err", err)
 		response.Fail(c, http.StatusBadGateway, "读取集群响应失败: "+err.Error())
 		return
 	}

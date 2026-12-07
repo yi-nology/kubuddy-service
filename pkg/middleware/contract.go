@@ -25,6 +25,8 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"gorm.io/gorm"
 
+	"github.com/oekit/logx"
+
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/authz"
 	"github.com/yi-nology/kubuddy-service/pkg/response"
@@ -165,6 +167,7 @@ func Contract(keys *auth.KeyManager, staticDir string, d *gorm.DB) app.HandlerFu
 		//     CustomAccessDeniedHandler「[」分支：401 + body code 403（无 at、无 WA）。
 		if authState == authToken && user != nil && gateClass(path) {
 			if err := auth.CheckAuthority(d, user); err != nil {
+				logx.Warn("授权闸拒绝", "user", user.ID, "path", path, "family", authorityErrorFamily(err))
 				renderCheckAuthorityError(c, path, err)
 				c.Abort()
 				return
@@ -915,6 +918,17 @@ func white500(c *app.RequestContext, path string, charsetUTF8, cookie bool) {
 //     @ResponseStatus，容器对未捕获异常强制 500；黄金矩阵分析器 500 白标即此族）。
 //     controller 位（menu/k8s-proxy）不走本函数，走 @ExceptionHandler ⇒ 401+code401。
 func renderCheckAuthorityError(c *app.RequestContext, path string, err error) {
+	if errors.Is(err, auth.ErrAccountDisabled) {
+		// 原版 AccessDeniedException("[AccountDisabled] 您的账号已被禁用")
+		// ⇒ 与 [StaleLogin] / [AccountExpired] 同族：HTTP 401 + body code 403，
+		// 文案逐字取原版字符串。
+		response.Emit(c, response.Shape{
+			Status: 401, CT: ctJSONLower,
+			Body: kubuddyMsg(403, "[AccountDisabled] 您的账号已被禁用"),
+			Mode: response.ModeClose,
+		})
+		return
+	}
 	if _, ok := errors.AsType[*auth.UserRowMissingError](err); ok {
 		white500(c, path, false, false)
 		return

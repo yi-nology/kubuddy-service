@@ -39,6 +39,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/cloudwego/hertz/pkg/protocol/consts"
+	"github.com/oekit/logx"
 
 	"github.com/yi-nology/kubuddy-service/model/k8s"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
@@ -192,8 +193,21 @@ func (s *Services) proxyDiscover(ctx context.Context, c *app.RequestContext, req
 	}
 
 	url := "/api/v1/namespaces/" + r.Namespace + "/" + r.Resource + "/" + r.Name
-	resp, err := cl.HTTP.Get(cl.Host + url)
+	// ⚠️ 必须显式带集群凭据：pkg/cluster 的 http.Client 不带默认头，
+	// token 形态集群匿名访问 apiserver 一律 401 ⇒ proxy-discover 恒失败。
+	// 写法与本文件 kubuddyProxy 的兄弟调用一致。
+	upReq, err := http.NewRequest(http.MethodGet, cl.Host+url, nil)
 	if err != nil {
+		nodeInfoFailUpstream(c, &nodeInfoUpstreamError{status: 0, detail: err.Error()})
+		return
+	}
+	if cl.BearerToken != "" {
+		upReq.Header.Set("Authorization", "Bearer "+cl.BearerToken)
+	}
+	resp, err := cl.HTTP.Do(upReq)
+	if err != nil {
+		logx.Warn("proxy-discover 上游请求失败", "cluster", r.ClusterId, "namespace", r.Namespace,
+			"resource", r.Resource, "name", r.Name, "port", r.Port, "status", 0, "err", err)
 		// 原版 .retrieve() 连接失败 ⇒ ResourceAccessException ⇒ Exception 分支 ⇒
 		// 500；消息口径同 CD 连接失败（nodeInfoFailUpstream status=0 底层错误文本，
 		// 与 Spring I/O 文案的逐字差异未证实——同本轮 CD 偏离 3 记档）。
@@ -203,10 +217,14 @@ func (s *Services) proxyDiscover(ctx context.Context, c *app.RequestContext, req
 	defer resp.Body.Close()
 	raw, err := io.ReadAll(resp.Body)
 	if err != nil {
+		logx.Warn("proxy-discover 上游读响应失败", "cluster", r.ClusterId, "namespace", r.Namespace,
+			"resource", r.Resource, "name", r.Name, "port", r.Port, "status", resp.StatusCode, "err", err)
 		nodeInfoFailUpstream(c, &nodeInfoUpstreamError{status: 0, detail: err.Error()})
 		return
 	}
 	if resp.StatusCode >= 400 {
+		logx.Warn("proxy-discover 上游返回错误", "cluster", r.ClusterId, "namespace", r.Namespace,
+			"resource", r.Resource, "name", r.Name, "port", r.Port, "status", resp.StatusCode)
 		// 原版 proxyDiscover 的 .retrieve() 不 catch ⇒ HttpClientErrorException ⇒
 		// 502 + "<状态行> targetUrl: <请求URI> response: <响应体>"（KuboardExceptionHandler:
 		// 87-89 渲染时注入 targetUrl）；HttpServerErrorException ⇒ Exception handler ⇒
@@ -505,6 +523,8 @@ func (s *Services) kubuddyProxy(ctx context.Context, c *app.RequestContext, req 
 
 	resp, err := cl.HTTP.Do(req2)
 	if err != nil {
+		logx.Warn("Kuboard 代理转发失败", "cluster", clusterID, "method", method, "subPath", url,
+			"status", 0, "err", err)
 		response.Fail(c, http.StatusBadGateway, "Failed to invoke upstream: "+err.Error())
 		return
 	}
@@ -535,6 +555,8 @@ func (s *Services) kubuddyProxy(ctx context.Context, c *app.RequestContext, req 
 
 	data, err := io.ReadAll(resp.Body)
 	if err != nil {
+		logx.Warn("Kuboard 代理读上游响应失败", "cluster", clusterID, "method", method, "subPath", url,
+			"status", resp.StatusCode, "err", err)
 		response.Fail(c, http.StatusInternalServerError, "FailedToWriteResponse")
 		return
 	}

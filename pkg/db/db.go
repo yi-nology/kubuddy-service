@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/oekit/gormx"
-	"github.com/oekit/logx"
 
 	"gorm.io/driver/mysql"
 	"gorm.io/driver/postgres"
@@ -60,25 +59,13 @@ func Ping(ctx context.Context, d *gorm.DB) error {
 	return sqlDB.PingContext(ctx)
 }
 
-// AutoMigrate 用 GORM 依据实体补齐缺失的表/列。
+// 说明（2026-12-07 审计结论）：本包**不**提供 AutoMigrate 兜底。
 //
-// 原实现完全依赖 SQL 脚本（DdlService），此处保留 AutoMigrate 仅作为兜底：
-// 脚本是 SSOT，AutoMigrate 只负责「脚本没覆盖到的列」。
-func AutoMigrate(d *gorm.DB) error {
-	models := []any{
-		&TableSystemConfig{}, &TableUser{}, &TableGroup{}, &TableUserGroup{},
-		&TableRole{}, &TableGroupRole{}, &TableCluster{}, &TableClusterSyncTask{},
-		&TableClusterSyncTaskLog{}, &TableClusterSyncData{}, &TableMCPChangePlan{},
-		&TableMCPChangePlanStep{}, &TableOidcSession{}, &TableInstanceRuntime{},
-		&TableBackupRecord{}, &TableUserKeySecret{}, &TableLicense{},
-		&TableHelmChartRepo{}, &TableJwtBlacklist{},
-	}
-	if err := d.AutoMigrate(models...); err != nil {
-		return fmt.Errorf("AutoMigrate 失败: %w", err)
-	}
-	logx.Info("AutoMigrate 完成", "tables", len(models))
-	return nil
-}
+// 曾经有一个 exported 的 AutoMigrate(d)，注释自称「脚本是 SSOT，AutoMigrate
+// 只负责脚本没覆盖到的列」——但它在全仓（含测试）**零调用**，是一层不存在的
+// 安全网；而且它的模型清单还漏了后来新增的两张 plan-event 表（即使接线也是
+// 残缺兜底）。schema 的唯一真相源是 pkg/ddl 下的原始 SQL 脚本。
+// 用 -skip-ddl 启动时 main.go 会打一条 Warn 说明「本次不做任何建表/升级」。
 
 // MustOpen 是测试用的便捷入口。
 func MustOpen(cfg *config.Config) *gorm.DB {

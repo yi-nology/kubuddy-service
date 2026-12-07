@@ -35,6 +35,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/gorilla/websocket"
+	"github.com/oekit/logx"
 
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/authz"
@@ -647,6 +648,15 @@ func mcpPodExecDo(user *auth.User, toolName, clusterID, namespace, podName, cont
 		timeout, cfg.maxOutputBytes)
 	podExecRelease(userKey)
 
+	// 执行结果留痕：失败（FORBIDDEN / TIMEOUT / NOT_FOUND / 非零退出）此前在服务端
+	// 完全无日志。**绝不打印 stdout/stderr**（容器输出可能含凭据）。
+	if outcome.status != "SUCCESS" {
+		logx.Warn("MCP pod exec 未成功", "tool", toolName, "cluster", clusterID,
+			"namespace", namespace, "pod", podName, "container", resolution.container,
+			"status", outcome.status, "exitCode", outcome.exitCode,
+			"durationMs", outcome.durationMs, "user", user.ID)
+	}
+
 	data := orderedmap.New()
 	data.Put("podName", podName)
 	data.Put("namespace", namespace)
@@ -945,6 +955,11 @@ func podExecRun(clusterID, namespace, podName, container string, argv []string,
 			stderr.Write(data[1:])
 		case k8sChanError:
 			statusText = string(data[1:])
+		}
+		// 累积阶段就封顶：此前是「全量累积完再截断」⇒ 上限只截断返回值，
+		// 不保护内存（话痨命令可把进程吃爆）。超限后停止读取，交给下方截断逻辑。
+		if maxOutputBytes > 0 && stdout.Len()+stderr.Len() > maxOutputBytes*2 {
+			break
 		}
 	}
 

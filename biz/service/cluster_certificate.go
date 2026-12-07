@@ -27,6 +27,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/oekit/concurrency/async"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
 	"github.com/yi-nology/kubuddy-service/model/cluster"
@@ -198,11 +200,12 @@ func (s *Services) triggerCertCollect(row *db.TableCluster) {
 	if _, loaded := certInflight.LoadOrStore(row.ID, struct{}{}); loaded {
 		return
 	}
-	go func() {
+	// async.GoSafe：采集在后台跑，panic 不得带崩整个进程。
+	async.GoSafe(func() {
 		defer certInflight.Delete(row.ID)
 		snap := s.collectClusterCertificates(row)
 		certSnapshots.Store(row.ID, snap)
-	}()
+	})
 }
 
 // certView 把快照渲染成对外视图（对齐上游 view + decorate）。

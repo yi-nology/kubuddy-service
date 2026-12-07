@@ -21,6 +21,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/cloudwego/hertz/pkg/protocol/consts"
+	"github.com/oekit/logx"
 )
 
 // TimeLayout 与 Java 的 SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX") 一致。
@@ -204,6 +205,16 @@ func writeEnvelope(c *app.RequestContext, status int, payload Response, ct strin
 	err := enc.Encode(payload)
 	var body []byte
 	if err != nil {
+		// 序列化失败此前是**完全静默**的：仍按调用方给的成功状态码回一个
+		// marshal error 信封（前端按成功处理但 data 缺失），且一行日志都没有
+		// ⇒ 线上无法定位是哪个端点、哪个字段不可编码。
+		// 这里**只补日志，不改 body**：body 形态属对拍面，是否把 code 改成 500
+		// 需要先与原版活体对拍。
+		logx.Error("响应体序列化失败",
+			"method", string(c.Request.Method()),
+			"path", string(c.Request.URI().Path()),
+			"status", status,
+			"err", err)
 		body = []byte(`{"message":"marshal error","code":` + itoa(status) + `,"timestamp":"` + Now() + `"}`)
 	} else {
 		body = bytes.TrimSuffix(buf.Bytes(), []byte("\n"))

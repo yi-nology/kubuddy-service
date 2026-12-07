@@ -1,12 +1,33 @@
 package middleware
 
 import (
+	"errors"
+
 	"github.com/cloudwego/hertz/pkg/app"
 	"gorm.io/gorm"
+
+	"github.com/oekit/logx"
 
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/authz"
 )
+
+// authorityErrorFamily 把 CheckAuthority 的错误归成一族名（只用于安全日志，
+// 不参与响应渲染）。文案本身不进日志，避免把用户行 ID 之类的细节带出去。
+func authorityErrorFamily(err error) string {
+	switch {
+	case errors.Is(err, auth.ErrStaleLogin):
+		return "StaleLogin"
+	case errors.Is(err, auth.ErrAccountExpired):
+		return "AccountExpired"
+	case errors.Is(err, auth.ErrAccountDisabled):
+		return "AccountDisabled"
+	}
+	if _, ok := errors.AsType[*auth.UserRowMissingError](err); ok {
+		return "UserRowMissing"
+	}
+	return "Other"
+}
 
 // apiRBACGate 对齐原版 KuboardAuthorizationManagerUrl.checkAuthority 在
 // /api/ 前缀下的完整判定链。
@@ -62,6 +83,7 @@ func apiRBACGate(c *app.RequestContext, d *gorm.DB, path, method string, user *a
 	// .getKuboardUserAuthority 内抛 AccessDeniedException("[StaleLogin]…")）
 	// ⇒ 拒绝形态是 401 + body code 403（CustomAccessDeniedHandler 的「[」分支）。
 	if err := auth.CheckAuthority(d, user); err != nil {
+		logx.Warn("授权闸拒绝", "user", user.ID, "path", path, "family", authorityErrorFamily(err))
 		renderCheckAuthorityError(c, path, err)
 		return false
 	}
@@ -84,6 +106,8 @@ func apiRBACGate(c *app.RequestContext, d *gorm.DB, path, method string, user *a
 		return false
 	}
 	if !authority.Evaluate(res) {
+		logx.Warn("RBAC 拒绝", "user", user.ID, "group", res.Group, "resource", res.Resource,
+			"verb", string(res.Verb), "path", path)
 		deniedRender(c, path, method, user.Username)
 		return false
 	}

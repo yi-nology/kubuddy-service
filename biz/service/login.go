@@ -143,6 +143,7 @@ func (s *Services) login(ctx context.Context, c *app.RequestContext, req any) {
 	if userSource == UserSourceWebhook && !policy.EnableUserRepositoryWebhook {
 		// 上游：BadCredentialsException("Webhook user repository is disabled")
 		// ⇒ AuthenticationException 族 ⇒ 401「用户名或密码错误」（实测 19080）。
+		logx.Warn("登录失败", "username", strings.TrimSpace(r.Username), "reason", "webhook-repository-disabled")
 		response.Fail(c, http.StatusUnauthorized, msgBadCredentials)
 		return
 	}
@@ -189,6 +190,7 @@ func (s *Services) login(ctx context.Context, c *app.RequestContext, req any) {
 				// 只作用于 webhook code=2 分支（webhook/KuboardUserDetailsWebhook.java:140-146）。
 				// 此前 Go 按该开关回「用户名 x 不存在」⇒ 可枚举存在的用户名，已对齐恒 Bad credentials。
 				// 状态码：上游 AuthenticationException 族 ⇒ **401**（实测 19080）。
+				logx.Warn("登录失败", "username", username, "reason", "user-not-found")
 				response.Fail(c, http.StatusUnauthorized, msgBadCredentials)
 				return
 			}
@@ -222,31 +224,38 @@ func (s *Services) login(ctx context.Context, c *app.RequestContext, req any) {
 		// 全部是 AuthenticationException 族 ⇒ 上游 CustomSecurityException 统一渲染成
 		// **HTTP 401** + 中文文案（实测 19080 逐字一致）。
 		if accountLocked {
+			logx.Warn("登录失败", "username", username, "reason", "account-locked")
 			failAuthState(c, http.StatusUnauthorized, msgUserLocked, loginAccessState(policy, "locked"))
 			return
 		}
 		if accountExpired {
+			logx.Warn("登录失败", "username", username, "reason", "account-expired")
 			failAuthState(c, http.StatusUnauthorized, msgAccountExpired, loginAccessState(policy, "expired"))
 			return
 		}
 		if passwordExpired {
 			// CredentialsExpiredException 这一支**恒带** data.accessState=passwordExpired
 			//（CustomSecurityException.accessStateFor：不受 detailedLoginFailureMessages 约束）。
+			logx.Warn("登录失败", "username", username, "reason", "password-expired")
 			response.FailData(c, http.StatusUnauthorized, msgPasswordExpiry,
 				map[string]string{"accessState": "passwordExpired"})
 			return
 		}
 		if accountDisabled {
+			logx.Warn("登录失败", "username", username, "reason", "account-disabled")
 			failAuthState(c, http.StatusUnauthorized, msgAccountDisabled, loginAccessState(policy, "disabled"))
 			return
 		}
 
 		// ---- 密码校验 ----
 		if user.Password == nil || *user.Password == "" {
+			logx.Warn("登录失败", "username", username, "reason", "no-password-on-record")
 			response.Fail(c, http.StatusUnauthorized, msgBadCredentials)
 			return
 		}
 		if err := bcrypt.CompareHashAndPassword([]byte(*user.Password), decoded); err != nil {
+			// 只记分类，**不打口令 / base64 口令 / 哈希**。
+			logx.Warn("登录失败", "username", username, "reason", "bad-credentials")
 			response.Fail(c, http.StatusUnauthorized, msgBadCredentials)
 			return
 		}
@@ -260,6 +269,7 @@ func (s *Services) login(ctx context.Context, c *app.RequestContext, req any) {
 			code := r.TotpCode
 			if code == "" {
 				// MfaRequiredException + data={mfaRequired:true} ⇒ 400 错误体带 data
+				logx.Warn("登录失败", "username", username, "reason", "mfa-code-required")
 				response.FailData(c, http.StatusBadRequest, "MFA 校验码必填", map[string]bool{"mfaRequired": true})
 				return
 			}
@@ -287,6 +297,8 @@ func (s *Services) login(ctx context.Context, c *app.RequestContext, req any) {
 			}
 			if !valid {
 				// MfaInvalidCodeException ⇒ 400（LoginService.java:144-145 原样抛出）
+				// 只记分类，**不打 TOTP 码 / 恢复码 / 紧急码**。
+				logx.Warn("登录失败", "username", username, "reason", "mfa-invalid-code")
 				response.Fail(c, http.StatusBadRequest, "MFA 校验码无效")
 				return
 			}
@@ -362,6 +374,8 @@ func (s *Services) login(ctx context.Context, c *app.RequestContext, req any) {
 	if mfaVerified {
 		out.Put("mfaVerified", true)
 	}
+	// 安全日志：**不打 accessToken / tokenId(jti) / 口令**。
+	logx.Info("登录成功", "user", user.ID, "userSource", userSource, "remoteIP", remoteIP, "mfaVerified", mfaVerified)
 	response.OK(c, out)
 }
 

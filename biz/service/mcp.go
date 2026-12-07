@@ -390,6 +390,9 @@ func mcpAuthFailed(c *app.RequestContext) {
 // 对齐原 McpAuthenticationFilter.writeJsonRpcError(:140-142/:289)：
 // missing credentials ⇒ 401 用 required 文案；凭据无效 ⇒ "Authentication failed"。
 func mcpAuthFailedMsg(c *app.RequestContext, message string) {
+	// 安全日志：MCP 认证失败此前无任何服务端留痕。只记 IP 与失败分类，
+	// **绝不打** SK / 完整 AK.SK 凭据 / Authorization 头。
+	logx.Warn("MCP 认证失败", "ip", c.ClientIP(), "reason", message)
 	response.Emit(c, response.Shape{
 		Status: consts.StatusUnauthorized,
 		CT:     "application/json;charset=UTF-8",
@@ -649,8 +652,11 @@ func (s *Services) mcpAuditToolCall(c *app.RequestContext, user *auth.User, name
 		ClientName:    strPtr(client.name),
 		ClientVersion: strPtr(client.version),
 		SessionID:     mcpStrPtrNS(string(c.GetHeader("Mcp-Session-Id"))),
-		ReqBody:       zlibCompress([]byte(mcpTruncateAudit(string(argsJSON), 16384, "reqBody"))),
-		RespBody:      zlibCompress([]byte(mcpTruncateAudit(respBody, 65536, "respBody"))),
+		// 落库前先脱敏（移植原版 AuditRedactionFilter，见 mcp_audit_redact.go）：
+		// 审计表可能被 admin 与「审计读」端点读到，Secret / 凭据不得以明文进入。
+		// 顺序：脱敏 → 截断，避免截断把敏感值切一半而绕过键名匹配。
+		ReqBody:  zlibCompress([]byte(mcpTruncateAudit(mcpAuditRedactJSON(string(argsJSON)), 16384, "reqBody"))),
+		RespBody: zlibCompress([]byte(mcpTruncateAudit(mcpAuditRedactJSON(respBody), 65536, "respBody"))),
 	}
 	s.mcpAuditWrite(entry, "tools/call")
 }

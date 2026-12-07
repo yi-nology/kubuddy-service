@@ -4,11 +4,12 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
-	"log/slog"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/oekit/logx"
 )
 
 // 容器文件传输自检（container-transfer-probe）。
@@ -213,7 +214,7 @@ func (s *Services) ctCleanup(clusterID, namespace, pod, container, path string) 
 		return
 	}
 	if err := s.fileTransferRun(clusterID, namespace, pod, container, []string{"rm", "-f", path}); err != nil {
-		slog.Debug("删除探测文件失败（忽略）", "path", path, "err", err)
+		logx.Debug("删除探测文件失败（忽略）", "path", path, "err", err)
 	}
 }
 

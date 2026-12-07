@@ -36,6 +36,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/oekit/concurrency/async"
+
 	"github.com/oekit/logx"
 
 	"github.com/cloudwego/hertz/pkg/app"
@@ -1316,7 +1318,13 @@ func (s *Services) helmStreamEvents(ctx context.Context, c *app.RequestContext, 
 			return
 		case <-time.After(time.Second):
 		}
-		_ = w.WriteComment("heartbeat")
+		if err := w.WriteComment("heartbeat"); err != nil {
+			// 写失败 = 客户端已断开。此前忽略错误 + ctx 永不取消（hertz handler
+			// ctx 在链返回后才取消）⇒ goroutine 每秒空转（每次还全量拷贝事件
+			// 切片），直到会话终态或 30min 写超时。
+			logx.Warn("Helm SSE 心跳写失败，结束会话", "err", err)
+			return
+		}
 		if helmSessions.lookup(r.SessionId) == nil && cursor >= len(session.history()) {
 			return
 		}
@@ -1703,10 +1711,11 @@ func helmAwaitOp(ctx context.Context, timeout time.Duration, fn func(context.Con
 		err error
 	}
 	done := make(chan helmOpResult, 1)
-	go func() {
+	// async.GoSafe：裸 goroutine 里 panic 会按 Go 语义终止整个进程。
+	async.GoSafe(func() {
 		out, err := fn(ctx)
 		done <- helmOpResult{out: out, err: err}
-	}()
+	})
 	select {
 	case res := <-done:
 		if errors.Is(res.err, context.DeadlineExceeded) {
@@ -1744,7 +1753,7 @@ func (s *Services) helmStartHeartbeat(session *helmSession, actionName string, t
 	// 语义不变：ticker 一旦建成，间隔就固定了，这两次读取的差别只在『建表前那一刻』
 	// 取到的是调用时刻的值还是 goroutine 首次调度的值——后者更不确定。
 	interval := helmHeartbeatInterval
-	go func() {
+	async.GoSafe(func() {
 		t := time.NewTicker(interval)
 		defer t.Stop()
 		for {
@@ -1766,7 +1775,7 @@ func (s *Services) helmStartHeartbeat(session *helmSession, actionName string, t
 				})
 			}
 		}
-	}()
+	})
 	return func() { close(stop) }
 }
 
@@ -1777,7 +1786,7 @@ func (s *Services) helmStartResourceMonitor(session *helmSession, actionName str
 	stop := make(chan struct{})
 	// 同 helmStartHeartbeat：间隔在调用方线程取一次，避免与测试改值构成 data race。
 	interval := helmResourcePollInterval
-	go func() {
+	async.GoSafe(func() {
 		t := time.NewTicker(interval)
 		defer t.Stop()
 		for {
@@ -1788,7 +1797,7 @@ func (s *Services) helmStartResourceMonitor(session *helmSession, actionName str
 				s.helmPushResourceStatus(session, actionName, poll())
 			}
 		}
-	}()
+	})
 	return func() { close(stop) }
 }
 
@@ -2555,6 +2564,55 @@ type helmChartUploadStore struct {
 // helmChartUploads 是全局上传缓存。
 var helmChartUploads = &helmChartUploadStore{items: map[string]*helmUploadedChart{}}
 
+const (
+	// helmUploadTTL 是上传项的存活期（原版 Caffeine 同值）。
+	helmUploadTTL = 60 * time.Minute
+	// helmUploadSweepInterval 是后台清扫周期。
+	helmUploadSweepInterval = 10 * time.Minute
+)
+
+// sweepExpired 删除超过 ttl 的上传项并删掉临时文件，返回清理条数。
+//
+// 为什么必须有后台清扫：Load/Resolve/Consume 都是**按 ID 访问**才触发过期
+// 判定 ⇒ 用户上传 Chart 后放弃表单（不再引用该 uploadID）时，那 60min TTL
+// 永不触发，/tmp 里的 kuboard-helm-upload-*.tgz（单个上限 50MB）会永久堆积。
+func (s *helmChartUploadStore) sweepExpired(ttl time.Duration) int {
+	type victim struct{ id, path string }
+	s.mu.Lock()
+	var vs []victim
+	for id, item := range s.items {
+		if time.Since(item.createdAt) > ttl {
+			vs = append(vs, victim{id: id, path: item.path})
+			delete(s.items, id)
+		}
+	}
+	s.mu.Unlock()
+	for _, v := range vs {
+		if err := helmRemoveFile(v.path); err != nil && !os.IsNotExist(err) {
+			logx.Warn("清理过期上传 Chart 失败", "path", v.path, "err", err)
+		}
+	}
+	return len(vs)
+}
+
+// StartHelmUploadSweepWorker 启动上传临时文件的后台清扫（挂 workerWG，可停）。
+func (s *Services) StartHelmUploadSweepWorker() {
+	s.goWorker(func(ctx context.Context) {
+		ticker := time.NewTicker(helmUploadSweepInterval)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				if n := helmChartUploads.sweepExpired(helmUploadTTL); n > 0 {
+					logx.Info("清理过期上传 Chart", "count", n)
+				}
+			}
+		}
+	})
+}
+
 // Store 保存一个上传项。
 func (s *helmChartUploadStore) Store(id string, item *helmUploadedChart) {
 	s.mu.Lock()
@@ -2574,7 +2632,7 @@ func (s *helmChartUploadStore) Load(id string) *helmUploadedChart {
 	if !ok {
 		return nil
 	}
-	if time.Since(item.createdAt) > 60*time.Minute {
+	if time.Since(item.createdAt) > helmUploadTTL {
 		delete(s.items, id)
 		if err := helmRemoveFile(item.path); err != nil && !os.IsNotExist(err) {
 			logx.Warn("清理过期上传 Chart 失败", "path", item.path, "err", err)
@@ -2651,6 +2709,9 @@ func helmStoreUploadedChart(uploadID string, src io.Reader) (string, error) {
 	}
 	defer func() { _ = out.Close() }()
 	if _, err := io.Copy(out, src); err != nil {
+		// 失败必须删掉半截文件：否则 /tmp 里留下不完整的 .tgz（最大 50MB/个），
+		// 且它不在 helmChartUploads 表里 ⇒ 后台清理扫不到。
+		_ = os.Remove(path)
 		return "", err
 	}
 	return path, nil

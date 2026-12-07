@@ -50,6 +50,10 @@ var ErrStaleLogin = errors.New("[StaleLogin] 您已经在其他窗口登录，�
 // ErrAccountExpired 对齐原 AccessDeniedException("[AccountExpired] …")。
 var ErrAccountExpired = errors.New("[AccountExpired] 您的账号已过期")
 
+// ErrAccountDisabled 对齐原 AccessDeniedException("[AccountDisabled] …")
+// （KuboardUserAuthorityCacheSupport.java:96-101 的 webhook 分支）。
+var ErrAccountDisabled = errors.New("[AccountDisabled] 您的账号已被禁用")
+
 // UserRowMissingError 对齐原 KbAssert.NotNull(…, UNAUTHORIZED,
 // "不能根据用户 ID … 查找到用户信息") ⇒ KuboardException（**不是**
 // AccessDeniedException）——渲染点据此分族：
@@ -324,20 +328,35 @@ var AllowMultipleLoginsProvider func() bool
 // SetAllowMultipleLoginsProvider 注入"是否允许多端登录"的配置读取器。
 func SetAllowMultipleLoginsProvider(fn func() bool) { AllowMultipleLoginsProvider = fn }
 
-// CheckAuthority 跑踢出/过期判定（缓存命中时直接放行）。
+// CheckAuthority 跑踢出/过期/禁用判定（缓存命中时直接放行）。
 //
-// 对应 getCachedKuboardUserAuthority 的 dao 分支；非 dao（oidc/webhook）不检查。
+// 对应 getCachedKuboardUserAuthority（KuboardUserAuthorityCacheSupport.java:66-102）：
 //
-// 查不到 dao 行时对齐原版（KuboardUserAuthorityCacheSupport.java:76-86）：
-// 先按 username=userId 兜底查 webhook 行，仍查不到 ⇒ KbAssert 401
-// 「不能根据用户 ID … 查找到用户信息」——**不放行**。本仓删除是软删
-// （deleted=1 的行查不到）⇒ 这条分支正是「已删除用户」的常态，
-// 此前直接 return nil 等于给被删用户发了永久绿灯。
+//   - dao 分支：selectById 查不到 ⇒ 按 username 兜底查 webhook 行；仍查不到 ⇒
+//     KbAssert 401「不能根据用户 ID … 查找到用户信息」——**不放行**。本仓删除是
+//     软删（deleted=1 的行查不到）⇒ 这条分支正是「已删除用户」的常态。
+//   - **独立于 dao 分支的 webhook 禁用判定**（原版 :96-101）：userSource == webhook
+//     ⇒ selectById(userId)，行存在且 status == disabled ⇒
+//     AccessDeniedException("[AccountDisabled] 您的账号已被禁用")。
+//     dao→webhook 兜底命中时原版把 userSource/userId 切到 webhook 行 ⇒ 同一段
+//     判定落在兜底命中的那行上。oidc 不判（原版同）。
+//   - 缓存命中 ⇒ 放行（@Cacheable 的缓存盾：判定只在缓存重建时跑；键 = 入参
+//     (userSource, userId)，方法执行前算好 ⇒ 兜底分支仍写原 dao 键）。
 func CheckAuthority(d *gorm.DB, u *User) error {
 	if u == nil {
 		return nil
 	}
 	if u.Source != SourceDAO {
+		// 非 dao 分支：与 dao 分支同款缓存盾（命中即放行）。
+		if _, ok := currentAuthorityCache().lookup(u.Source, u.ID); ok {
+			return nil
+		}
+		// 仅 webhook 判账号状态（对齐原版 :96-101 的独立判定段）；oidc 不判。
+		if u.Source == SourceWebhook {
+			if err := checkWebhookAccountDisabled(d, u.ID); err != nil {
+				return err
+			}
+		}
 		currentAuthorityCache().put(u.Source, u.ID, currentAuthorityCache().loadQuiet(u.Source, u.ID, d))
 		return nil
 	}
@@ -358,9 +377,13 @@ func CheckAuthority(d *gorm.DB, u *User) error {
 			First(&webhookRow).Error; err != nil {
 			return &UserRowMissingError{UserID: u.ID}
 		}
-		// 兜底命中：原版此后切到 webhook 身份评估规则，**不再跑**
-		// staleLogin / accountExpired 判定（那两段在 dao 行的 else 分支里）
-		// ⇒ 这里同样放行并写缓存（缓存键仍是原 (dao, userId) —— @Cacheable
+		// 兜底命中：原版把 userSource/userId 切到 webhook 行 ⇒ 随后的独立 webhook
+		// 判定段（:96-101）落在**这行**上：status == disabled ⇒ 账号禁用。
+		// staleLogin / accountExpired 仍不跑（那两段在 dao 行的 else 分支里）。
+		if webhookRow.Status == "disabled" {
+			return ErrAccountDisabled
+		}
+		// 放行并写缓存（缓存键仍是原 (dao, userId) —— @Cacheable
 		// 的键在方法执行前就按入参算好了）。
 		currentAuthorityCache().put(u.Source, u.ID, currentAuthorityCache().loadQuiet(u.Source, u.ID, d))
 		return nil
@@ -381,5 +404,59 @@ func CheckAuthority(d *gorm.DB, u *User) error {
 		return ErrAccountExpired
 	}
 	currentAuthorityCache().put(u.Source, u.ID, currentAuthorityCache().loadQuiet(u.Source, u.ID, d))
+	return nil
+}
+
+// CheckMCPAccountStatus 判定 MCP 面（API Key 认证）的账号可用性。
+//
+// 为什么不能直接复用 CheckAuthority：那条路径是给 HTTP/JWT 用的，包含
+// StaleLogin（按 last_login_token_id 踢人）与「用户行缺失即 401」——MCP 没有
+// token id 语义，且 API Key 认证阶段（authenticateByAccessKey）已经用
+// kb_u_user 行解析出用户 ⇒ 行必然存在；把「缺行」当拒绝反而只会在单测夹具
+// 上误伤。
+//
+// 原版语义：工具方法内的 provider.checkAuthority 走权威缓存 ⇒ dao 分支的
+// accountExpired()（status != enabled 或 user_expiry_date 已过）与 webhook
+// 分支的 [AccountDisabled] 都会生效。这里只做这两项，不碰缓存（避免把
+// 「加载失败」写进缓存）。
+func CheckMCPAccountStatus(d *gorm.DB, u *User) error {
+	if u == nil || d == nil {
+		return nil
+	}
+	var row db.TableUser
+	if err := d.Where("id = ?", u.ID).First(&row).Error; err != nil {
+		// 行不存在 / DB 错误：API Key 认证阶段已保证行存在；这里保守放行，
+		// 与 CheckAuthority 对 DB 错误的既有口径一致。
+		return nil
+	}
+	if row.Status == "disabled" {
+		return ErrAccountDisabled
+	}
+	if row.Status != "enabled" {
+		return ErrAccountExpired
+	}
+	if row.UserExpiryDate != nil && row.UserExpiryDate.Before(time.Now()) {
+		return ErrAccountExpired
+	}
+	return nil
+}
+
+// checkWebhookAccountDisabled 对齐原版**独立于 dao 分支**的 webhook 禁用判定
+// （KuboardUserAuthorityCacheSupport.java:96-101）：
+//
+//	UserEntity webhookEntity = userMapper.selectById(userId);
+//	if (webhookEntity != null && KuboardUserStatusEnum.disabled.equals(webhookEntity.getStatus()))
+//	    throw new AccessDeniedException("[AccountDisabled] 您的账号已被禁用");
+//
+// 行不存在（webhookEntity == null）或其它 DB 错误 ⇒ 原版不抛 ⇒ 保守放行。
+func checkWebhookAccountDisabled(d *gorm.DB, userID string) error {
+	var row db.TableUser
+	if err := d.Where("id = ?", userID).First(&row).Error; err != nil {
+		// 行不存在 / DB 错误：原版 webhookEntity == null 时不抛 ⇒ 放行。
+		return nil
+	}
+	if row.Status == "disabled" {
+		return ErrAccountDisabled
+	}
 	return nil
 }

@@ -35,6 +35,7 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
+	"github.com/oekit/logx"
 	"golang.org/x/text/encoding/simplifiedchinese"
 	"golang.org/x/text/transform"
 
@@ -206,13 +207,18 @@ func (s *Services) handleExecWS(w http.ResponseWriter, r *http.Request) {
 		for {
 			mt, data, err := kws.ReadMessage()
 			if err != nil {
-				println("[execws] kube read end:", err.Error())
+				logx.Debug("exec 会话上游读结束", "cluster", clusterID, "namespace", namespace, "pod", podName, "err", err)
 				return
 			}
 			if len(data) == 0 {
 				continue
 			}
-			println("[execws] kube frame mt=", mt, "len=", len(data), "head=", hexHead(data))
+			// ⚠️ 绝不打印帧内容：data[1:] 是容器输出（含终端回显的用户输入，
+			// 可能含口令 / env / 配置文件片段）。此前这里逐帧打 hex 头部 ⇒
+			// 凭据以 hex 形式落 stdout，且逐帧无上限撑爆日志。
+			// 只记通道号与长度。
+			logx.Debug("exec 会话上游帧", "cluster", clusterID, "namespace", namespace,
+				"pod", podName, "mt", mt, "len", len(data), "channel", data[0])
 			switch data[0] {
 			case k8sChanStdout, k8sChanStderr:
 				// apiserver 建立通道后先发 len=1 的空通道确认帧——不算真实输出，
@@ -236,7 +242,8 @@ func (s *Services) handleExecWS(w http.ResponseWriter, r *http.Request) {
 			case k8sChanResize:
 				// apiserver 不会下发 resize，忽略。
 			default:
-				println("[execws] kube frame unknown channel:", data[0])
+				logx.Debug("exec 会话上游未知通道", "cluster", clusterID, "namespace", namespace,
+					"pod", podName, "channel", data[0])
 			}
 		}
 	}()
@@ -287,6 +294,11 @@ type browserConn struct {
 func (b *browserConn) sendText(s string) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
+	// 写超时：慢客户端（标签页挂后台 / 代理缓冲 / TCP 窗口打满）不读也不关
+	// ⇒ WriteMessage 永久阻塞，钉住 goroutine 与上游 exec 会话；
+	// closeBrowser 还要抢同一把 mu，无法从另一侧解开。
+	// 与 sse_server.go 既有做法同口径（原版无超时，这里加界）。
+	_ = b.ws.SetWriteDeadline(time.Now().Add(10 * time.Second))
 	_ = b.ws.WriteMessage(websocket.TextMessage, []byte(s))
 }
 
@@ -363,17 +375,4 @@ func charsetToPod(charset string, b []byte) []byte {
 	default:
 		return b
 	}
-}
-
-// hexHead 诊断辅助：帧头 hex（最多 16 字节）。
-func hexHead(b []byte) string {
-	n := min(len(b), 16)
-	var sb strings.Builder
-	for i := range n {
-		const hexdigits = "0123456789abcdef"
-		sb.WriteByte(hexdigits[b[i]>>4])
-		sb.WriteByte(hexdigits[b[i]&0x0f])
-		sb.WriteByte(' ')
-	}
-	return sb.String()
 }

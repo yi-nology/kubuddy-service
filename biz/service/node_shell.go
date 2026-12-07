@@ -40,6 +40,7 @@ import (
 	"time"
 
 	"github.com/cloudwego/hertz/pkg/app"
+	"github.com/oekit/logx"
 
 	"github.com/yi-nology/kubuddy-service/model/k8s"
 	"github.com/yi-nology/kubuddy-service/pkg/cluster"
@@ -271,19 +272,41 @@ func (s *Services) nodeShellStart(ctx context.Context, c *app.RequestContext, re
 func (s *Services) nodeShellNodeReady(clusterID, nodeName string) bool {
 	cl, err := s.nodeShellClusterClient(clusterID)
 	if err != nil {
+		logx.Warn("节点 Shell 判定节点状态失败", "cluster", clusterID, "node", nodeName, "phase", "client", "err", err)
 		return false
 	}
-	resp, err := cl.HTTP.Get(cl.Host + "/api/v1/nodes/" + nodeName)
+	// ⚠️ 必须显式带集群凭据：pkg/cluster 的 http.Client 不带默认头，
+	// token 形态集群匿名访问 apiserver 一律 401 ⇒ 节点永远判 NotReady。
+	// 写法与本文件其余兄弟调用（nodeShellDeletePod / podDebugPut）一致。
+	req, err := http.NewRequest(http.MethodGet, cl.Host+"/api/v1/nodes/"+nodeName, nil)
 	if err != nil {
+		logx.Warn("节点 Shell 判定节点状态失败", "cluster", clusterID, "node", nodeName, "phase", "request", "err", err)
+		return false
+	}
+	if cl.BearerToken != "" {
+		req.Header.Set("Authorization", "Bearer "+cl.BearerToken)
+	}
+	resp, err := cl.HTTP.Do(req)
+	if err != nil {
+		logx.Warn("节点 Shell 判定节点状态失败", "cluster", clusterID, "node", nodeName, "phase", "request", "err", err)
 		return false
 	}
 	defer resp.Body.Close()
 	raw, err := io.ReadAll(resp.Body)
-	if err != nil || resp.StatusCode >= 400 {
+	if err != nil {
+		logx.Warn("节点 Shell 判定节点状态失败", "cluster", clusterID, "node", nodeName, "phase", "read", "err", err)
+		return false
+	}
+	if resp.StatusCode >= 400 {
+		// 401（凭据不对）/ 404（节点不存在）与「节点真 NotReady」是三种不同故障，
+		// 此前一律静默返回 false，运维只能看到「节点状态 NotReady」。
+		logx.Warn("节点 Shell 判定节点状态失败", "cluster", clusterID, "node", nodeName,
+			"phase", "upstream", "status", resp.StatusCode)
 		return false
 	}
 	var node map[string]any
 	if err := json.Unmarshal(raw, &node); err != nil {
+		logx.Warn("节点 Shell 判定节点状态失败", "cluster", clusterID, "node", nodeName, "phase", "parse", "err", err)
 		return false
 	}
 	status, ok := node["status"].(map[string]any)
@@ -303,6 +326,8 @@ func (s *Services) nodeShellNodeReady(clusterID, nodeName string) bool {
 			return true
 		}
 	}
+	// 节点确实存在且可读，只是 Ready 条件不为 True ⇒ 正常业务态（Debug，不告警）。
+	logx.Debug("节点 Shell 判定节点未就绪", "cluster", clusterID, "node", nodeName)
 	return false
 }
 
@@ -310,15 +335,21 @@ func (s *Services) nodeShellNodeReady(clusterID, nodeName string) bool {
 func (s *Services) nodeShellProvision(clusterID, namespace, containerName, image, nodeName, podName string) {
 	cl, err := s.nodeShellClusterClient(clusterID)
 	if err != nil {
+		logx.Error("节点 Shell Pod 创建失败", "cluster", clusterID, "namespace", namespace,
+			"pod", podName, "node", nodeName, "phase", "client", "err", err)
 		return
 	}
 	podSpec := nodeShellPodSpec(podName, namespace, containerName, image, nodeName)
 	body, err := json.Marshal(podSpec)
 	if err != nil {
+		logx.Error("节点 Shell Pod 创建失败", "cluster", clusterID, "namespace", namespace,
+			"pod", podName, "node", nodeName, "phase", "marshal", "err", err)
 		return
 	}
 	req, err := http.NewRequest(http.MethodPost, cl.Host+"/api/v1/namespaces/"+namespace+"/pods", bytes.NewReader(body))
 	if err != nil {
+		logx.Error("节点 Shell Pod 创建失败", "cluster", clusterID, "namespace", namespace,
+			"pod", podName, "node", nodeName, "phase", "request", "err", err)
 		return
 	}
 	req.Header.Set("Content-Type", "application/json")
@@ -327,6 +358,8 @@ func (s *Services) nodeShellProvision(clusterID, namespace, containerName, image
 	}
 	resp, err := cl.HTTP.Do(req)
 	if err != nil {
+		logx.Error("节点 Shell Pod 创建失败", "cluster", clusterID, "namespace", namespace,
+			"pod", podName, "node", nodeName, "phase", "upstream", "err", err)
 		return
 	}
 	defer resp.Body.Close()
@@ -351,6 +384,8 @@ func (s *Services) nodeShellProvision(clusterID, namespace, containerName, image
 				}
 				reason, _ := cm["reason"].(string)
 				if reason == "ImagePullBackOff" || reason == "ErrImagePull" {
+					logx.Error("节点 Shell Pod 镜像拉取失败", "cluster", clusterID, "namespace", namespace,
+						"pod", podName, "node", nodeName, "image", image, "reason", reason)
 					return
 				}
 			}
@@ -362,16 +397,28 @@ func (s *Services) nodeShellProvision(clusterID, namespace, containerName, image
 					continue
 				}
 				if ready, _ := cm["ready"].(bool); ready && status["phase"] == "Running" {
+					logx.Info("节点 Shell Pod 已就绪", "cluster", clusterID, "namespace", namespace,
+						"pod", podName, "node", nodeName, "container", containerName)
 					return
 				}
 			}
 		}
 	}
+	logx.Warn("节点 Shell Pod 轮询超时未就绪", "cluster", clusterID, "namespace", namespace,
+		"pod", podName, "node", nodeName, "timeout", nodeShellPollTimeout.String())
 }
 
 // nodeShellFetchPod 读 Pod 状态（不存在时返回 nil）。
 func (s *Services) nodeShellFetchPod(cl *cluster.Client, namespace, podName string) (map[string]any, error) {
-	resp, err := cl.HTTP.Get(cl.Host + "/api/v1/namespaces/" + namespace + "/pods/" + podName)
+	// ⚠️ 显式带集群凭据（token 形态集群匿名访问一律 401 ⇒ 轮询永远拿不到 Pod）。
+	req, err := http.NewRequest(http.MethodGet, cl.Host+"/api/v1/namespaces/"+namespace+"/pods/"+podName, nil)
+	if err != nil {
+		return nil, err
+	}
+	if cl.BearerToken != "" {
+		req.Header.Set("Authorization", "Bearer "+cl.BearerToken)
+	}
+	resp, err := cl.HTTP.Do(req)
 	if err != nil {
 		return nil, err
 	}
@@ -509,16 +556,27 @@ func (s *Services) nodeShellFetchActive(clusterID, node string) ([]any, error) {
 	if node != "" {
 		url += "&fieldSelector=spec.nodeName%3D" + node
 	}
-	resp, err := cl.HTTP.Get(url)
+	// ⚠️ 显式带集群凭据（token 形态集群匿名访问一律 401 ⇒ 列表恒空）。
+	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
+		return nil, err
+	}
+	if cl.BearerToken != "" {
+		req.Header.Set("Authorization", "Bearer "+cl.BearerToken)
+	}
+	resp, err := cl.HTTP.Do(req)
+	if err != nil {
+		logx.Warn("节点 Shell 会话列表上游请求失败", "cluster", clusterID, "node", node, "err", err)
 		return nil, err
 	}
 	defer resp.Body.Close()
 	raw, err := io.ReadAll(resp.Body)
 	if err != nil {
+		logx.Warn("节点 Shell 会话列表上游读响应失败", "cluster", clusterID, "node", node, "err", err)
 		return nil, err
 	}
 	if resp.StatusCode >= 400 {
+		logx.Warn("节点 Shell 会话列表上游返回错误", "cluster", clusterID, "node", node, "status", resp.StatusCode)
 		return nil, fmt.Errorf("%d %s", resp.StatusCode, http.StatusText(resp.StatusCode))
 	}
 	var body map[string]any
@@ -821,13 +879,23 @@ func (s *Services) podDebugCheckPodActive(cl *cluster.Client, namespace, podName
 
 // podDebugReadPod 读 Pod；不存在时返回 (nil, nil)。
 func (s *Services) podDebugReadPod(cl *cluster.Client, namespace, podName string) (map[string]any, error) {
-	resp, err := cl.HTTP.Get(cl.Host + "/api/v1/namespaces/" + namespace + "/pods/" + podName)
+	// ⚠️ 显式带集群凭据（token 形态集群匿名访问一律 401 ⇒ 注入链路全断）。
+	req, err := http.NewRequest(http.MethodGet, cl.Host+"/api/v1/namespaces/"+namespace+"/pods/"+podName, nil)
 	if err != nil {
+		return nil, err
+	}
+	if cl.BearerToken != "" {
+		req.Header.Set("Authorization", "Bearer "+cl.BearerToken)
+	}
+	resp, err := cl.HTTP.Do(req)
+	if err != nil {
+		logx.Warn("调试容器读 Pod 上游请求失败", "namespace", namespace, "pod", podName, "err", err)
 		return nil, err
 	}
 	defer resp.Body.Close()
 	raw, err := io.ReadAll(resp.Body)
 	if err != nil {
+		logx.Warn("调试容器读 Pod 上游读响应失败", "namespace", namespace, "pod", podName, "err", err)
 		return nil, err
 	}
 	if resp.StatusCode == http.StatusNotFound {

@@ -45,7 +45,7 @@ type Config struct {
 	Port        int           `default:"9090" env:"SERVER_PORT"`
 	StaticDir   string        `default:"./public" env:"STATIC_LOCATIONS"`
 	SwaggerOn   bool          `env:"KUBOARD_SWAGGER_ENABLED"`
-	RequestIdle time.Duration `default:"30m"`
+	RequestIdle time.Duration `default:"30m" env:"KUBOARD_REQUEST_IDLE"`
 
 	// Database
 	SQLMode    SQLMode
@@ -55,7 +55,7 @@ type Config struct {
 	DBPassword string        `default:"Kuboard123" env:"DB_PASSWORD"`
 	DBMaxOpen  int           `default:"50" env:"DB_MAX_OPEN_CONNS"`
 	DBMaxIdle  int           `default:"10" env:"DB_MAX_IDLE_CONNS"`
-	DBMaxLife  time.Duration `default:"1h"`
+	DBMaxLife  time.Duration `default:"1h" env:"DB_MAX_LIFETIME"`
 
 	// Cache
 	CacheProvider string   `default:"caffeine" env:"KUBOARD_CACHE_PROVIDER"`
@@ -402,7 +402,60 @@ func (c *Config) pgDSN(raw string) string {
 	return strings.Join(parts, " ")
 }
 
-// Redact 返回脱敏后的 DSN，用于日志。
+// Redact 返回**脱敏后**的 DSN，用于日志与错误信息。
+//
+// 背景（P0，2026-12-07 审计）：此前本函数直接返回 GormDSN()，而两种 DSN 形态
+// 都内嵌口令（MySQL `user:pass@tcp(...)`、PG `password=...`）⇒ main.go 的启动
+// 日志与 db.New 的连接失败错误都会把 DB 口令**明文**写进 stdout / 容器日志采集。
+// 函数名与注释说的是「脱敏」，实现却相反，且全仓无任何断言钉住它。
+//
+// 现在：口令一律掩码，保留 driver / host / port / db / user 便于排障。
+// 只影响日志面 —— 全仓仅 main.go 与 pkg/db/db.go 两处消费，都不进响应体，
+// 与原版对拍零影响。
 func (c *Config) Redact() string {
-	return fmt.Sprintf("driver=%s url=%s user=%s", c.DBDriver, c.GormDSN(), c.DBUser)
+	dsn := c.GormDSN()
+	if pw := c.DBPassword; pw != "" {
+		switch {
+		case strings.Contains(dsn, "password="):
+			dsn = maskPGPassword(dsn)
+		case strings.Contains(dsn, "@tcp("):
+			dsn = maskMySQLPassword(dsn)
+		}
+		// 兜底：任何形态（含原生 DSN 直通、带空格/分隔符的口令）下口令仍出现
+		// ⇒ 全文掩码。宁可日志难读，不可泄漏。
+		if strings.Contains(dsn, pw) {
+			dsn = strings.ReplaceAll(dsn, pw, "***")
+		}
+	}
+	return fmt.Sprintf("driver=%s url=%s user=%s", c.DBDriver, dsn, c.DBUser)
+}
+
+// maskMySQLPassword 掩码 `user:pass@tcp(...)` 里的 pass 段（只动 @tcp( 之前的部分，
+// 因此 host / db / query 不受影响）。
+func maskMySQLPassword(dsn string) string {
+	at := strings.Index(dsn, "@tcp(")
+	if at <= 0 {
+		return dsn
+	}
+	head := dsn[:at]
+	colon := strings.Index(head, ":")
+	if colon < 0 {
+		return dsn
+	}
+	return head[:colon+1] + "***" + dsn[at:]
+}
+
+// maskPGPassword 掩码 `password=...` 的值（到下一个空格或串尾为止）。
+func maskPGPassword(dsn string) string {
+	const key = "password="
+	i := strings.Index(dsn, key)
+	if i < 0 {
+		return dsn
+	}
+	start := i + len(key)
+	end := len(dsn)
+	if sp := strings.IndexByte(dsn[start:], ' '); sp >= 0 {
+		end = start + sp
+	}
+	return dsn[:start] + "***" + dsn[end:]
 }

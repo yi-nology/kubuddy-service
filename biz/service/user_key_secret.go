@@ -39,6 +39,8 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"gorm.io/gorm"
 
+	"github.com/oekit/logx"
+
 	"github.com/yi-nology/kubuddy-service/model/login"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
@@ -405,6 +407,8 @@ func (s *Services) createUserKeySecret(ctx context.Context, c *app.RequestContex
 		response.Fail(c, http.StatusInternalServerError, err.Error())
 		return
 	}
+	// 安全日志：只记 user / key id / status / expiry，**不打 secret**。
+	logx.Info("签发访问密钥", "user", u.ID, "key", entity.ID, "status", entity.Status, "expiry", expiry)
 	response.OK(c, entity.ID)
 }
 
@@ -560,10 +564,15 @@ func (s *Services) updateUserKeySecret(ctx context.Context, c *app.RequestContex
 	// spec.key 缺失/为空时不回退：匹配不到行 ⇒ 0 行 ⇒ 冲突文案。
 	// updateById 会把实体的全部非空列写出去（实体从 metadata.uid 行读出后仅改
 	// description/expiryDate/updateTime/resourceVersion），跨行指向时是整行覆盖。
+	//
+	// ⚠️ P1 越权修复（2026-12-07）：归属校验走的是 metadata.uid（bodyUID）那行，
+	// UPDATE 却按 spec.key（targetID）定位 ⇒ 用自己的行过校验、把 spec.key 填成
+	// 他人的 key id 即可整行覆盖他人那行。WHERE 追加 kb_user_id = 当前用户：
+	// 跨行指向 ⇒ 0 行 ⇒ 报错（不报告成功）。改自己的行行为不变。
 	targetID, _ := uksecStringField(body, "spec", "key")
 
 	res := s.DB.Model(&db.TableUserKeySecret{}).
-		Where("id = ? AND resource_version = ?", targetID, rv).
+		Where("id = ? AND resource_version = ? AND kb_user_id = ?", targetID, rv, u.ID).
 		Updates(map[string]any{
 			"kb_user_id":       entity.KBUserID,
 			"user_source":      entity.UserSource,
@@ -580,6 +589,8 @@ func (s *Services) updateUserKeySecret(ctx context.Context, c *app.RequestContex
 		return
 	}
 	if res.RowsAffected == 0 {
+		// 0 行 = 版本冲突 **或** spec.key 指向的不是本人那行（越权尝试）⇒ 不报告成功。
+		logx.Warn("访问密钥更新未命中本人行", "user", u.ID, "key", targetID, "resourceVersion", rv)
 		response.Fail(c, http.StatusInternalServerError, authMsgUpdateConflict)
 		return
 	}
@@ -655,6 +666,12 @@ func (s *Services) updateUserKeySecretStatus(ctx context.Context, c *app.Request
 		response.Fail(c, http.StatusInternalServerError, authMsgUpdateConflict)
 		return
 	}
+	// 安全日志：只记 user / key id / status / expiry，**不打 secret**。
+	expiryStr := ""
+	if entity.ExpiryDate != nil {
+		expiryStr = entity.ExpiryDate.Format(time.RFC3339)
+	}
+	logx.Info("变更访问密钥状态", "user", u.ID, "key", entity.ID, "status", status, "expiry", expiryStr)
 	response.OK(c, "success")
 }
 
@@ -697,5 +714,7 @@ func (s *Services) deleteUserKeySecretByUid(ctx context.Context, c *app.RequestC
 		}
 		count = int(res.RowsAffected)
 	}
+	// 安全日志：只记 user / key id / 行数，**不打 secret**。
+	logx.Info("删除访问密钥", "user", u.ID, "keys", r.UID, "count", count)
 	response.OK(c, count)
 }

@@ -13,9 +13,11 @@ import (
 	"time"
 
 	"github.com/cloudwego/hertz/pkg/app"
+	"github.com/oekit/logx"
 
 	"slices"
 
+	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
 	"github.com/yi-nology/kubuddy-service/pkg/response"
@@ -341,6 +343,11 @@ func (s *Services) exportSnapshot(ctx context.Context, c *app.RequestContext) {
 	includeClusterSecret := c.Query("includeClusterSecret") == "true"
 	includeHelmPassword := c.Query("includeHelmPassword") == "true"
 
+	// 关键阶段留痕：运维据此确认备份链路真的跑过（不含任何快照内容）。
+	logx.Info("备份导出开始", "operator", backupOperator(ctx), "sections", len(sections),
+		"includeMfa", includeMfa, "includeClusterSecret", includeClusterSecret,
+		"includeHelmPassword", includeHelmPassword)
+
 	snapshot := &snapshotOut{
 		ApiVersion: "kuboard.cn/v1",
 		Kind:       "KuboardConfigSnapshot",
@@ -382,23 +389,44 @@ func (s *Services) exportSnapshot(ctx context.Context, c *app.RequestContext) {
 	roleByID := map[string]db.TableRole{}
 	groupByID := map[string]db.TableGroup{}
 	userByID := map[string]db.TableUser{}
+	// ⚠️ 读库失败必须让**整个导出失败**：曾用 `_ = ...Error` 吞掉错误，
+	// 读不到行也照样回 200 + 一份缺角色/缺用户组/缺用户的快照，运维恢复时
+	// 会静默丢数据（原版 MyBatis 抛异常即 500）。
 	if containsString(sections, backupSectionRoles) {
-		s.exportSnapshotRoles(snapshot.Spec)
-		for _, row := range s.rolesOfSnapshot() {
+		rows, err := s.rolesOfSnapshot()
+		if err != nil {
+			logx.Error("备份导出读取角色失败", "section", backupSectionRoles, "err", err)
+			response.Fail(c, http.StatusInternalServerError, "导出备份失败：读取角色失败")
+			return
+		}
+		for _, row := range rows {
 			roleByID[row.ID] = row
 		}
+		s.exportSnapshotRoles(snapshot.Spec, rows)
 	}
 	if containsString(sections, backupSectionGroups) {
-		s.exportSnapshotGroups(snapshot.Spec)
-		for _, row := range s.groupsOfSnapshot() {
+		rows, err := s.groupsOfSnapshot()
+		if err != nil {
+			logx.Error("备份导出读取用户组失败", "section", backupSectionGroups, "err", err)
+			response.Fail(c, http.StatusInternalServerError, "导出备份失败：读取用户组失败")
+			return
+		}
+		for _, row := range rows {
 			groupByID[row.ID] = row
 		}
+		s.exportSnapshotGroups(snapshot.Spec, rows)
 	}
 	if containsString(sections, backupSectionUsers) {
-		s.exportSnapshotUsers(snapshot.Spec, includeMfa)
-		for _, row := range s.usersOfSnapshot() {
+		rows, err := s.usersOfSnapshot()
+		if err != nil {
+			logx.Error("备份导出读取用户失败", "section", backupSectionUsers, "err", err)
+			response.Fail(c, http.StatusInternalServerError, "导出备份失败：读取用户失败")
+			return
+		}
+		for _, row := range rows {
 			userByID[row.ID] = row
 		}
+		s.exportSnapshotUsers(snapshot.Spec, rows, includeMfa)
 	}
 	if containsString(sections, backupSectionGroupRoles) {
 		s.exportSnapshotGroupRoles(snapshot.Spec, roleByID, groupByID)
@@ -429,29 +457,41 @@ func (s *Services) exportSnapshot(ctx context.Context, c *app.RequestContext) {
 }
 
 // rolesOfSnapshot 读取角色（deleted = 0，按 name 升序）。
-func (s *Services) rolesOfSnapshot() []db.TableRole {
+//
+// 读失败必须上抛：调用方据此让整次导出失败，不产出残缺快照。
+func (s *Services) rolesOfSnapshot() ([]db.TableRole, error) {
 	var rows []db.TableRole
-	_ = s.DB.Where("deleted = ?", 0).Order("name asc").Find(&rows).Error
-	return rows
+	if err := s.DB.Where("deleted = ?", 0).Order("name asc").Find(&rows).Error; err != nil {
+		return nil, err
+	}
+	return rows, nil
 }
 
 // groupsOfSnapshot 读取用户组（deleted = 0，按 name 升序）。
-func (s *Services) groupsOfSnapshot() []db.TableGroup {
+//
+// 读失败必须上抛（同 rolesOfSnapshot）。
+func (s *Services) groupsOfSnapshot() ([]db.TableGroup, error) {
 	var rows []db.TableGroup
-	_ = s.DB.Where("deleted = ?", 0).Order("name asc").Find(&rows).Error
-	return rows
+	if err := s.DB.Where("deleted = ?", 0).Order("name asc").Find(&rows).Error; err != nil {
+		return nil, err
+	}
+	return rows, nil
 }
 
 // usersOfSnapshot 读取用户（deleted = 0，按 username 升序）。
-func (s *Services) usersOfSnapshot() []db.TableUser {
+//
+// 读失败必须上抛（同 rolesOfSnapshot）。
+func (s *Services) usersOfSnapshot() ([]db.TableUser, error) {
 	var rows []db.TableUser
-	_ = s.DB.Where("deleted = ?", 0).Order("username asc").Find(&rows).Error
-	return rows
+	if err := s.DB.Where("deleted = ?", 0).Order("username asc").Find(&rows).Error; err != nil {
+		return nil, err
+	}
+	return rows, nil
 }
 
-// exportSnapshotRoles 导出角色。
-func (s *Services) exportSnapshotRoles(spec *snapshotSpecOut) {
-	for _, row := range s.rolesOfSnapshot() {
+// exportSnapshotRoles 导出角色（行由调用方读好后传入，避免二次查库）。
+func (s *Services) exportSnapshotRoles(spec *snapshotSpecOut, rows []db.TableRole) {
+	for _, row := range rows {
 		item := &snapshotRoleOut{
 			Name:            row.Name,
 			ResourceVersion: row.ResourceVer,
@@ -480,9 +520,9 @@ func (s *Services) exportSnapshotRoles(spec *snapshotSpecOut) {
 	}
 }
 
-// exportSnapshotGroups 导出用户组。
-func (s *Services) exportSnapshotGroups(spec *snapshotSpecOut) {
-	for _, row := range s.groupsOfSnapshot() {
+// exportSnapshotGroups 导出用户组（行由调用方读好后传入）。
+func (s *Services) exportSnapshotGroups(spec *snapshotSpecOut, rows []db.TableGroup) {
+	for _, row := range rows {
 		item := &snapshotGroupOut{
 			Name:            row.Name,
 			ResourceVersion: row.ResourceVer,
@@ -497,9 +537,9 @@ func (s *Services) exportSnapshotGroups(spec *snapshotSpecOut) {
 	}
 }
 
-// exportSnapshotUsers 导出用户。
-func (s *Services) exportSnapshotUsers(spec *snapshotSpecOut, includeMfa bool) {
-	for _, row := range s.usersOfSnapshot() {
+// exportSnapshotUsers 导出用户（行由调用方读好后传入）。
+func (s *Services) exportSnapshotUsers(spec *snapshotSpecOut, rows []db.TableUser, includeMfa bool) {
+	for _, row := range rows {
 		item := &snapshotUserOut{
 			Source:          row.Source,
 			ResourceVersion: row.ResourceVer,
@@ -794,7 +834,19 @@ func (s *Services) recordBackupExport(sections []string, includeSensitive bool) 
 		CreateTime:       now,
 		UpdateTime:       now,
 	}
-	_ = s.DB.Create(&row).Error
+	if err := s.DB.Create(&row).Error; err != nil {
+		// 记录导出只是留痕，写失败不影响快照本身（对齐原版：record 异常不阻断导出）。
+		logx.Error("记录备份导出失败", "sections", sections, "includeSensitive", includeSensitive, "err", err)
+	}
+}
+
+// backupOperator 取当前操作者标识（仅用于日志，不参与响应与落库）。
+func backupOperator(ctx context.Context) string {
+	u := auth.FromContext(ctx)
+	if u == nil || u.Username == "" {
+		return "anonymous"
+	}
+	return u.Username
 }
 
 // currentDbDriver 返回数据库类型标识（对应原 currentDbDriver）。
@@ -887,6 +939,11 @@ func (s *Services) importSnapshot(ctx context.Context, c *app.RequestContext) {
 		return
 	}
 
+	// 关键阶段留痕：只记操作者 / 段数 / dryRun，不记快照内容（可能含口令与密钥）。
+	logx.Info("备份导入开始", "operator", backupOperator(ctx),
+		"sections", len(backupSnapshotSections(request.Snapshot.Metadata)),
+		"mode", mode, "dryRun", request.DryRun, "overwrite", request.Overwrite)
+
 	result, err := s.applySnapshot(request.Snapshot, mode, request.DryRun, request.Overwrite)
 	if err != nil {
 		// 整批拒绝（系统配置内容越界）⇒ 与原版一致回 400，且不落任何数据。
@@ -961,7 +1018,8 @@ func (s *Services) applySnapshot(snapshot *snapshotOut, mode string, dryRun, ove
 					backupAppendItem(result, backupSectionRoles, item.Name, backupActionUnchanged, "本地内容与快照一致")
 					continue
 				}
-				backupAppendItem(result, backupSectionRoles, item.Name, backupActionUpdate, "将用快照内容覆盖本地角色规则")
+				// ⚠️ 先写库、再按结果记账：曾把「将覆盖 / 将新建」在写库**之前**
+				// 写进差异清单并吞掉写错误 ⇒ 响应报「已新建 N 项」而实际没落库。
 				if !dryRun {
 					rules, _ := json.Marshal(map[string]any{"rules": item.Rules})
 					upd := map[string]any{
@@ -973,15 +1031,21 @@ func (s *Services) applySnapshot(snapshot *snapshotOut, mode string, dryRun, ove
 					if item.Description != nil {
 						upd["description"] = *item.Description
 					}
-					_ = s.DB.Model(&db.TableRole{}).Where("id = ?", row.ID).Updates(upd).Error
+					if err := s.DB.Model(&db.TableRole{}).Where("id = ?", row.ID).Updates(upd).Error; err != nil {
+						logx.Error("备份导入写角色失败", "section", backupSectionRoles, "name", item.Name,
+							"action", backupActionUpdate, "err", err)
+						backupAppendItem(result, backupSectionRoles, item.Name, backupActionSkipped,
+							"写入失败，本次未落库："+err.Error())
+						continue
+					}
 				}
+				backupAppendItem(result, backupSectionRoles, item.Name, backupActionUpdate, "将用快照内容覆盖本地角色规则")
 				continue
 			}
-			backupAppendItem(result, backupSectionRoles, item.Name, backupActionCreate, "本地不存在，将新建")
 			if !dryRun {
 				rules, _ := json.Marshal(map[string]any{"rules": item.Rules})
 				now := time.Now()
-				_ = s.DB.Create(&db.TableRole{
+				if err := s.DB.Create(&db.TableRole{
 					ID:          newShortUID(),
 					Name:        item.Name,
 					Description: derefStr(item.Description),
@@ -990,8 +1054,15 @@ func (s *Services) applySnapshot(snapshot *snapshotOut, mode string, dryRun, ove
 					CreateTime:  now,
 					UpdateTime:  now,
 					ResourceVer: item.ResourceVersion,
-				}).Error
+				}).Error; err != nil {
+					logx.Error("备份导入建角色失败", "section", backupSectionRoles, "name", item.Name,
+						"action", backupActionCreate, "err", err)
+					backupAppendItem(result, backupSectionRoles, item.Name, backupActionSkipped,
+						"写入失败，本次未落库："+err.Error())
+					continue
+				}
 			}
+			backupAppendItem(result, backupSectionRoles, item.Name, backupActionCreate, "本地不存在，将新建")
 		}
 	}
 
@@ -1010,7 +1081,7 @@ func (s *Services) applySnapshot(snapshot *snapshotOut, mode string, dryRun, ove
 					backupAppendItem(result, backupSectionGroups, item.Name, backupActionUnchanged, "本地内容与快照一致")
 					continue
 				}
-				backupAppendItem(result, backupSectionGroups, item.Name, backupActionUpdate, "将用快照内容覆盖本地用户组")
+				// ⚠️ 先写库、再按结果记账（同角色段）。
 				if !dryRun {
 					upd := map[string]any{}
 					// 快照没带的字段 ⇒ 保留本地值（对齐原 MyBatis-Plus 的
@@ -1021,22 +1092,35 @@ func (s *Services) applySnapshot(snapshot *snapshotOut, mode string, dryRun, ove
 					if item.Status != nil {
 						upd["status"] = *item.Status
 					}
-					_ = s.DB.Model(&db.TableGroup{}).Where("id = ?", row.ID).Updates(upd).Error
+					if err := s.DB.Model(&db.TableGroup{}).Where("id = ?", row.ID).Updates(upd).Error; err != nil {
+						logx.Error("备份导入写用户组失败", "section", backupSectionGroups, "name", item.Name,
+							"action", backupActionUpdate, "err", err)
+						backupAppendItem(result, backupSectionGroups, item.Name, backupActionSkipped,
+							"写入失败，本次未落库："+err.Error())
+						continue
+					}
 				}
+				backupAppendItem(result, backupSectionGroups, item.Name, backupActionUpdate, "将用快照内容覆盖本地用户组")
 				continue
 			}
-			backupAppendItem(result, backupSectionGroups, item.Name, backupActionCreate, "本地不存在，将新建")
 			if !dryRun {
 				now := time.Now()
-				_ = s.DB.Create(&db.TableGroup{
+				if err := s.DB.Create(&db.TableGroup{
 					ID:          newShortUID(),
 					Name:        item.Name,
 					Description: derefStr(item.Description),
 					Status:      derefStr(item.Status),
 					CreateTime:  now,
 					UpdateTime:  now,
-				}).Error
+				}).Error; err != nil {
+					logx.Error("备份导入建用户组失败", "section", backupSectionGroups, "name", item.Name,
+						"action", backupActionCreate, "err", err)
+					backupAppendItem(result, backupSectionGroups, item.Name, backupActionSkipped,
+						"写入失败，本次未落库："+err.Error())
+					continue
+				}
 			}
+			backupAppendItem(result, backupSectionGroups, item.Name, backupActionCreate, "本地不存在，将新建")
 		}
 	}
 

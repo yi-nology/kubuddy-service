@@ -416,15 +416,34 @@ func planEventLockUserCursor(tx *gorm.DB, userID string) error {
 // planEventNextPlanSeq 取该 plan 的下一个事件序号
 // （上游 PlanEventLogListener.estimatePlanSeq：latestSeq + 1）。
 func planEventNextPlanSeq(tx *gorm.DB, planID string) (int64, error) {
-	var row struct {
-		MaxSeq int64 `gorm:"column:max_seq"`
+	// ⚠️ 必须是**当前读**（P2，2026-12-07 审计）：
+	//
+	//	MySQL 默认 REPEATABLE READ 下，事务内的普通 SELECT 读的是事务开始时的
+	//	一致性快照；而 planEventLockUserCursor 先 COUNT 再 UPDATE 拿锁——UPDATE
+	//	取的只是行锁，**不推进 read view**。于是「先 COUNT 后取 MAX(plan_seq)」
+	//	在并发追加时会让两个事务算出同一个 seq，而 DDL 没有
+	//	(plan_id, plan_seq) 唯一约束 ⇒ 静默落库 ⇒ 重连按 plan_seq > since 回放
+	//	会永久跳过同 seq 的那条事件。
+	//
+	// 加 FOR UPDATE 让这条 SELECT 变成当前读（看到最新已提交行），
+	// 同时锁住取到的那一行。SQLite（离线测试库）不支持 FOR UPDATE，按方言跳过。
+	//
+	// 彻底修法仍是给 (plan_id, plan_seq) 加唯一约束并让冲突走 append 重试；
+	// 那属 DDL 面变更（需与上游对拍），留待专项。
+	q := "SELECT plan_seq FROM " + db.TableMCPPlanEvent{}.TableName() +
+		" WHERE plan_id = ? ORDER BY plan_seq DESC LIMIT 1"
+	switch tx.Name() {
+	case "mysql", "postgres":
+		q += " FOR UPDATE"
 	}
-	sql := "SELECT COALESCE(MAX(plan_seq), 0) AS max_seq FROM " +
-		db.TableMCPPlanEvent{}.TableName() + " WHERE plan_id = ?"
-	if err := tx.Raw(sql, planID).Scan(&row).Error; err != nil {
+	var seqs []int64
+	if err := tx.Raw(q, planID).Scan(&seqs).Error; err != nil {
 		return 0, err
 	}
-	return row.MaxSeq + 1, nil
+	if len(seqs) == 0 {
+		return 1, nil
+	}
+	return seqs[0] + 1, nil
 }
 
 // planEventBuildPayload 构造落库 payload

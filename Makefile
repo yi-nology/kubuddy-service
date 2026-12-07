@@ -1,4 +1,4 @@
-.PHONY: help check build test vet fmt lint print-golangci-version version version-check changelog docker clean run diff-gate
+.PHONY: help check build test test-db vet fmt lint print-golangci-version version version-check changelog docker clean run diff-gate gates
 
 # ── 版本号单一真相源 ─────────────────────────────────────────────────────
 #
@@ -25,7 +25,9 @@ LDFLAGS := -s -w \
 help:
 	@echo "make build         构建二进制（注入版本号）"
 	@echo "make test          单元测试"
-	@echo "make check         全量门禁（vet + test + fmt + lint + version-check + diff-gate）"
+	@echo "make test-db       真库 e2e（DDL↔实体对账；未配库自动跳过）"
+	@echo "make check         全量门禁（vet + test + fmt + lint + version-check + diff-gate + gates）"
+	@echo "make gates         生成物一致性门禁（main/router 模板 ⇄ 提交态、routes.meta 内嵌副本）"
 	@echo "make lint          golangci-lint（判定面 = .golangci.yml，与 CI 同一套）"
 	@echo "make version       打印当前版本"
 	@echo "make version-check 版本一致性门禁（tag vs 兜底常量）"
@@ -49,6 +51,14 @@ vet:
 # ./router/... 是路由表 golden 门禁（拆分 IDL 后对外路由面必须逐条不变）
 test:
 	go test ./pkg/... ./biz/... ./router/... -count=1 -timeout 300s
+
+# 真库 e2e：唯一在真实 MySQL/PostgreSQL 上跑 ddl.Run 并用 db.AllTables() 对账
+# 「DDL 脚本 ⇄ 实体」一致性的用例。默认**不进** make test（CI 无数据库），
+# 单独一个目标便于本地与带库的流水线显式跑。
+# 未设 KB_TEST_DSN / KB_TEST_MYSQL_* 时用例自己 t.Skip，不会假红。
+test-db:
+	@echo "tip: 需要真实库；未配置时用例会自行跳过"
+	go test ./test/... -count=1 -timeout 600s
 
 fmt:
 	@out=$$(git ls-files '*.go' | grep -v '^vendor/' | xargs gofmt -l 2>/dev/null); \
@@ -85,7 +95,32 @@ version-check:
 diff-gate:
 	@PYTHONDONTWRITEBYTECODE=1 python3 tools/test_diff_probe.py
 
-check: vet test fmt lint version-check diff-gate
+# ── 生成物一致性门禁 ────────────────────────────────────────────────────
+#
+# 这三对「副本 ⇄ 真相源」此前**没有任何门禁**（2026-12-07 审计）：
+#
+#   · main.go ⇄ tools/templates/main.go.tmpl
+#     main.go 里写着「必须与模板逐字一致（gen.sh 门禁）」，但 gen.sh 只有
+#     `cp 模板 main.go`（单向覆盖），全仓无任何比较 ⇒ 直接改 main.go 会在
+#     `make check`/CI 全绿的情况下被下次 gen.sh **静默回退**。
+#     （main.go 不在 gen.sh 的 goimports 路径里 ⇒ 严格逐字节比较成立。）
+#
+#   · router.go ⇄ tools/templates/router.go.tmpl
+#     同上；模板已按 goimports -local 的分组形态对齐（gen.sh 在 cp 之后还会跑
+#     goimports -local ⇒ 模板若不留空行，严格 cmp 会恒假红）。
+#
+#   · idl/routes.meta.json ⇄ pkg/routemeta/routes.meta.json
+#     后者是 go:embed 的运行时副本（契约闸 routemeta.Match 的依据）。漂移 ⇒
+#     契约闸认不出路由 ⇒ 真路由落 SPA/静态兜底 ⇒ **返 404**
+#     （gen.sh 注释记着实测：副本 168 条 vs 真相源 185 条 ⇒ 15 条真路由全 404）。
+#     此前唯一做这个 cmp 的 tools/gates_static.sh 既不在 make check 也不在 CI。
+gates:
+	@cmp -s main.go tools/templates/main.go.tmpl || { 		echo "main.go 与 tools/templates/main.go.tmpl 不一致（gen.sh 会用模板覆盖 main.go）"; 		echo "修法：把改动同步进模板，或从模板重生成 main.go"; exit 1; }
+	@cmp -s router.go tools/templates/router.go.tmpl || { 		echo "router.go 与 tools/templates/router.go.tmpl 不一致（gen.sh 会用模板覆盖 router.go）"; 		echo "修法：把改动同步进模板，或从模板重生成 router.go"; exit 1; }
+	@cmp -s idl/routes.meta.json pkg/routemeta/routes.meta.json || { 		echo "idl/routes.meta.json 与 pkg/routemeta/routes.meta.json 不一致"; 		echo "后果：契约闸 routemeta.Match 认不出路由 ⇒ 真路由落 SPA 兜底返 404"; 		echo "修法：cp idl/routes.meta.json pkg/routemeta/routes.meta.json（或跑 ./tools/gen.sh）"; exit 1; }
+	@echo "gates: 生成物一致性 OK"
+
+check: vet test fmt lint version-check diff-gate gates
 
 changelog:
 	@./scripts/gen-changelog.sh

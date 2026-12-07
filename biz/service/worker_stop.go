@@ -99,6 +99,13 @@ func (s *Services) StopWorkers(ctx context.Context) error {
 		logx.Warn("后台 worker 排空超时，放弃等待", "timeout", workerDrainTimeout.String())
 	}
 
+	// 19095 独立端口收尾：worker 已停 ⇒ 不再有新事件发布；此刻关它可让在飞的
+	// exec 终端 / 日志流 / plan SSE 收到正常关闭（而不是进程退出硬切成 1006）。
+	// 预算取 worker 排空预算的一半以内，避免与后续 closeAll 抢总预算。
+	shutdownCtx, cancelShutdown := context.WithTimeout(ctx, 5*time.Second)
+	_ = s.StopLogStreamServer(shutdownCtx)
+	cancelShutdown()
+
 	// Redis 通道收尾：worker 已停（不再有新事件发布），此刻断开订阅不会
 	// 丢在飞事件；再晚就要等 closeAll 关 HTTP，窗口反而更长。
 	if s.redisClose != nil {

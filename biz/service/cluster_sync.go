@@ -149,9 +149,9 @@ type mcpDiscoveredResource struct {
 //
 // ⇒ 产出顺序 = 原版建任务顺序 ⇒ 任务行的 create_time 顺序一致，
 // 诊断接口里 syncTasks 数组的顺序也就一致。
-func mcpDiscoverCacheableResources(cli *pkgcluster.Client, cfg map[string]string) []mcpDiscoveredResource {
+func mcpDiscoverCacheableResources(ctx context.Context, cli *pkgcluster.Client, cfg map[string]string) []mcpDiscoveredResource {
 	out := make([]mcpDiscoveredResource, 0, len(cfg))
-	raw, err := mcpClusterGet(cli, "/apis")
+	raw, err := mcpClusterGet(ctx, cli, "/apis")
 	if err != nil {
 		return out
 	}
@@ -186,7 +186,7 @@ func mcpDiscoverCacheableResources(cli *pkgcluster.Client, cfg map[string]string
 		if g.name == "" {
 			url = "/api/v1"
 		}
-		body, err := mcpClusterGet(cli, url)
+		body, err := mcpClusterGet(ctx, cli, url)
 		if err != nil {
 			continue
 		}
@@ -227,13 +227,15 @@ func (s *Services) cachedResourceMap() map[string]string {
 
 // fullSyncCluster 对单个集群做全量同步：按 apiserver 发现顺序建任务 → 逐种落库。
 func (s *Services) fullSyncCluster(row *db.TableCluster) error {
+	// worker ctx：关停时能中止在飞的分页拉取（mcpClusterGet 的重试也用它）。
+	ctx := s.workerContext()
 	cli, err := pkgcluster.BuildClient(row)
 	if err != nil {
 		return err
 	}
 
 	cfg := s.cachedResourceMap()
-	discovered := mcpDiscoverCacheableResources(cli, cfg)
+	discovered := mcpDiscoverCacheableResources(ctx, cli, cfg)
 	if len(discovered) == 0 {
 		return errors.New("发现集群可缓存资源失败")
 	}
@@ -289,7 +291,7 @@ func (s *Services) fullSyncCluster(row *db.TableCluster) error {
 			Resource: d.Resource,
 			SyncType: cfg[key],
 		}
-		count, resourceVersion, err := s.syncResourceItems(cli, row, task.ID, cr, d.APIVersion, d.Kind)
+		count, resourceVersion, err := s.syncResourceItems(ctx, cli, row, task.ID, cr, d.APIVersion, d.Kind)
 		if err != nil {
 			// 对齐原 SyncTaskFullSyncBase.run 失败收尾：status=failed、end_time=now
 			//（object_count 在锁任务时已归 0 ⇒ 失败行的计数是 0）。
@@ -411,7 +413,7 @@ func (s *Services) refreshSyncTaskManager(row *db.TableCluster) error {
 // syncResourceItems 拉取一种资源的所有对象并写入 kb_cluster_sync_data。
 //
 // 返回写入条数与 apiserver 的 resourceVersion。
-func (s *Services) syncResourceItems(cli *pkgcluster.Client, row *db.TableCluster, taskID string, cr *cluster.CachedResourceConfig, apiVersion, kind string) (int64, string, error) {
+func (s *Services) syncResourceItems(ctx context.Context, cli *pkgcluster.Client, row *db.TableCluster, taskID string, cr *cluster.CachedResourceConfig, apiVersion, kind string) (int64, string, error) {
 	resource := cr.Resource
 	// ⚠️ 不要「先删后插」：全量同步要跑好几秒（分页拉 apiserver），
 	// 先删会让 kb_cluster_sync_data 在这个窗口里**整段为空** ⇒
@@ -428,7 +430,7 @@ func (s *Services) syncResourceItems(cli *pkgcluster.Client, row *db.TableCluste
 		if cont != "" {
 			q += "&continue=" + cont
 		}
-		raw, err := mcpClusterGet(cli, path+q)
+		raw, err := mcpClusterGet(ctx, cli, path+q)
 		if err != nil {
 			return total, lastResourceVersion, err
 		}
@@ -702,9 +704,17 @@ func (s *Services) startIncrementalSync(clusterID, taskID string, cr *cluster.Ca
 	runningIncremental.keys[key] = true
 	runningIncremental.Unlock()
 
-	// async.GoSafe：常驻增量 goroutine 内 panic 不带崩进程（原为裸 go func）。
-	// 集群被删除时 goroutine 自行退出并摘除 key（修复：原为 keys 只增不删的空转泄漏）。
-	async.GoSafe(func() {
+	// 登记到 workerWG/workerCtx（goWorker）而不是裸 async.GoSafe：
+	//
+	//   · 关停：此前这条常驻循环不在 workerWG 里 ⇒ StopWorkers 返回后它仍在
+	//     list/upsert/删除 kb_cluster_sync_data，与「先停 worker → 释放租约 →
+	//     关 HTTP」的次序声明不符；
+	//   · 多实例：此前**没有 leader 门控**（其余 5 个 worker 都有）⇒ 失主实例
+	//     继续每 15s 对同一 (cluster, resource) 做「list → upsert → 删除消失项」，
+	//     与新 leader 并发双写，一方刚写的对象可能被另一方当消失项删掉。
+	//
+	// 集群被删除时 goroutine 自行退出并摘除 key（原为 keys 只增不删的空转泄漏）。
+	started := s.goWorker(func(ctx context.Context) {
 		ticker := time.NewTicker(incrementalSyncInterval)
 		defer func() {
 			ticker.Stop()
@@ -712,7 +722,16 @@ func (s *Services) startIncrementalSync(clusterID, taskID string, cr *cluster.Ca
 			delete(runningIncremental.keys, key)
 			runningIncremental.Unlock()
 		}()
-		for range ticker.C {
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+			}
+			// 只有调度 leader 才推进增量（健康检查 / 全量同步 / 清理等其它 worker 同款）。
+			if !s.isLeader() {
+				continue
+			}
 			var exists int64
 			if err := s.DB.Model(&db.TableCluster{}).Where("id = ?", clusterID).Count(&exists).Error; err != nil || exists == 0 {
 				// 集群行不存在 ⇒ 集群已删除 ⇒ 退出本轮（defer 摘除 key）
@@ -721,10 +740,20 @@ func (s *Services) startIncrementalSync(clusterID, taskID string, cr *cluster.Ca
 			s.incrementalSyncOnce(clusterID, taskID, cr)
 		}
 	})
+	if !started {
+		// 关停中：goWorker 拒绝登记 ⇒ 必须撤回上面的 key，否则该集群的增量
+		// 同步在本进程内永久被判定为「已在跑」。
+		runningIncremental.Lock()
+		delete(runningIncremental.keys, key)
+		runningIncremental.Unlock()
+	}
 }
 
 // incrementalSyncOnce 跑一轮增量同步：list → upsert 变化项 → 删除消失项 → 计数 +1。
 func (s *Services) incrementalSyncOnce(clusterID, taskID string, cr *cluster.CachedResourceConfig) {
+	// worker ctx：关停时能中止在飞的分页拉取，避免 incremental_sync_status
+	// 永久停在 processing。
+	ctx := s.workerContext()
 	var row db.TableCluster
 	if err := s.DB.Where("id = ?", clusterID).First(&row).Error; err != nil {
 		return
@@ -772,7 +801,7 @@ func (s *Services) incrementalSyncOnce(clusterID, taskID string, cr *cluster.Cac
 		if cont != "" {
 			q += "&continue=" + cont
 		}
-		raw, err := mcpClusterGet(cli, path+q)
+		raw, err := mcpClusterGet(ctx, cli, path+q)
 		if err != nil {
 			if !gotPage {
 				return
@@ -883,16 +912,23 @@ func (s *Services) incrementalSyncOnce(clusterID, taskID string, cr *cluster.Cac
 // 韧性（对齐原版重试语义）：传输层失败重试 2 次（指数退避 2s/4s）——
 // 隧道瞬断时单页仍能完成，避免整轮作废；HTTP >=400 不重试（RV 过期类
 // 在复刻架构下不存在——增量本身就是周期全量重列）。
-func mcpClusterGet(cli *pkgcluster.Client, path string) ([]byte, error) {
+func mcpClusterGet(ctx context.Context, cli *pkgcluster.Client, path string) ([]byte, error) {
 	// 退避节奏与原手写循环逐拍一致：3 次尝试、第 1/2 次失败后各退 2s/4s
 	//（Exponential: Delay*2^(i-1)）、第 3 次失败不退避直接返回最后一次错误。
-	return retry.DoValue(context.Background(), retry.Config{
+	//
+	// ⚠️ 必须用调用方 ctx（P1，2026-12-07 审计）：此前硬编码
+	// context.Background() ⇒ 关停时 workerCancel 穿不透，卡住的集群让该轮
+	// 永久挂住、incremental_sync_status 永久停在 processing。
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	body, err := retry.DoValue(ctx, retry.Config{
 		Attempts:    3,
 		Delay:       2 * time.Second,
 		Exponential: true,
 		Retryable:   func(err error) bool { var nr noRetryError; return !errors.As(err, &nr) },
 	}, func(_ int) ([]byte, error) {
-		req, err := http.NewRequest(http.MethodGet, cli.Host+path, nil)
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, cli.Host+path, nil)
 		if err != nil {
 			return nil, noRetryError{err}
 		}
@@ -919,6 +955,12 @@ func mcpClusterGet(cli *pkgcluster.Client, path string) ([]byte, error) {
 		}
 		return body, nil
 	})
+	if err != nil {
+		// 重试已耗尽（或不可重试的 4xx）⇒ 记一条，便于定位「某个集群同步卡住/失败」。
+		// 调用方各有自己的状态机，此前这些失败在服务端日志里完全不可见。
+		logx.Warn("集群同步拉取失败", "host", cli.Host, "path", path, "err", err)
+	}
+	return body, err
 }
 
 // apiserverStatusError 表示 **apiserver 返回了错误状态码（>=400）**。

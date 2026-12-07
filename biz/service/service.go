@@ -9,6 +9,7 @@ package service
 
 import (
 	"context"
+	"net/http"
 	"sync"
 
 	"github.com/oekit/logx"
@@ -43,6 +44,12 @@ type Services struct {
 	// @Autowired(required=false) 的 clusterClientEvictPublisher（bean 只在
 	// provider=redis 时存在，调用点一律判 null）。
 	clusterEvict *ClusterClientEvictPublisher
+
+	// logStreamSrv 是 19095 独立端口（exec 终端 / 日志流 / plan SSE / probe）的
+	// http.Server。此前它是 StartLogStreamServer 的局部变量 ⇒ 无人 Shutdown、
+	// 关停时在飞长连接被硬切。由 StopLogStreamServer 有界关闭。
+	logStreamSrvMu sync.Mutex
+	logStreamSrv   *http.Server
 
 	// redisClose 释放 Redis 订阅连接（nil ⇒ 未启用 Redis）。
 	// 挂在 StopWorkers 末尾：pre-close 钩子①先停 worker（不再有新事件发布），

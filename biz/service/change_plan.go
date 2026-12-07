@@ -229,6 +229,9 @@ func (s *Services) approvePlan(ctx context.Context, c *app.RequestContext, req a
 		return
 	}
 
+	// 安全日志：审批是危险动作，记录操作者与目标计划（**不打 approvalToken**）。
+	logx.Info("审批变更计划", "plan", plan.ID, "approver", u.ID, "steps", len(r.StepIds))
+
 	steps, err := s.mcpPlanStepsRows(plan.ID)
 	if err != nil {
 		response.Fail(c, http.StatusInternalServerError, "查询变更计划步骤失败")

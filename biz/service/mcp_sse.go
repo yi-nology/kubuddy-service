@@ -156,6 +156,16 @@ func (s *Services) mcpSubscribeSse(ctx context.Context, c *app.RequestContext, r
 	h.Set("X-Accel-Buffering", "no")
 	c.Response.SetBodyStream(pr, -1)
 
+	// ⚠️ 必须脱离 handler ctx（P1，2026-12-07 审计）：
+	//
+	//	middleware.Timeout 用 defer cancel()，而 hertz 的响应写出（body stream
+	//	消费）发生在整条链返回之后。handler 设好流、起 goroutine 后立即返回
+	//	⇒ 链回卷即 cancel ⇒ 下面的 select 立刻命中 ctx.Done() ⇒ 客户端只拿到
+	//	一条 connected 事件就 EOF，resources/updated 永不送达。
+	//
+	// 因此这里用 context.WithoutCancel：生命周期由 pw 写失败（客户端断连）
+	// 与 mcpSseTimeout 计时器承担（两者都不受 ctx 影响）。
+	sseCtx := context.WithoutCancel(ctx)
 	async.GoSafe(func() {
 		defer func() {
 			_ = pw.Close()
@@ -172,7 +182,8 @@ func (s *Services) mcpSubscribeSse(ctx context.Context, c *app.RequestContext, r
 		defer timeout.Stop()
 		for {
 			select {
-			case <-ctx.Done():
+			case <-sseCtx.Done():
+				// WithoutCancel 下永不触发；保留是为了将来若改回可取消 ctx 时行为明确。
 				return
 			case <-timeout.C:
 				return

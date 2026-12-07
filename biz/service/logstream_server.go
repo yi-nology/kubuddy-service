@@ -18,10 +18,15 @@ package service
 //	⇒ 任何持合法 JWT 的用户都能读任意命名空间的 Pod 日志（越权）。
 
 import (
+	"context"
+	"errors"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 	"time"
+
+	"github.com/oekit/logx"
 
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/authz"
@@ -42,16 +47,107 @@ func (s *Services) StartLogStreamServer() {
 	// 反向代理探测 WS（原版 /k8s-ws/probe，permitAll；同端口同标准库 upgrade）。
 	s.registerProbeRoute(mux)
 
+	// 健康探针：部署清单此前**完全没有** liveness/readinessProbe。
+	// ⚠️ 不能挂主端口：/actuator/health 必须保持 404、/healthz 必须返回
+	// index.html（都是已验证的对拍契约，见 biz/service/routes.go 注释）。
+	// 19095 不在对拍矩阵内，原版无对应物 ⇒ 这里是唯一安全的落点。
+	// 无需认证、不含任何敏感信息。
+	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"status":"ok"}`))
+	})
+
+	// 指标端点：Prometheus text 格式，**只暴露进程内既有计数**，不引入新依赖。
+	// ⚠️ 同样不能挂主端口（任何新路径都会落进契约闸的 precheck/spaKind 判定，
+	// 单段无点路径会被判成 spaAny 返回 index.html ⇒ 新增一个与原版不一致的 URL）。
+	mux.HandleFunc("/metrics", s.handleMetrics)
+
 	addr := ":" + logStreamPortDefault
 	if v := os.Getenv("LOGSTREAM_PORT"); v != "" {
 		addr = ":" + v
 	}
-	srv := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 10 * time.Second}
+	srv := &http.Server{
+		Addr:              addr,
+		Handler:           mux,
+		ReadHeaderTimeout: 10 * time.Second,
+		// 慢客户端不得长期占住 handler goroutine（logstream 泵只在写失败时退出）。
+		IdleTimeout: 120 * time.Second,
+	}
+	s.logStreamSrvMu.Lock()
+	s.logStreamSrv = srv
+	s.logStreamSrvMu.Unlock()
 	go func() {
-		if err := srv.ListenAndServe(); err != nil && !strings.Contains(err.Error(), "Server closed") {
-			println("[logstream] server error:", err.Error())
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			// 该端口承载 exec 终端 / 日志流 / plan SSE / probe 四条能力，
+			// 启动失败 ⇒ 四条能力同时静默消失，必须进统一日志管道（此前是裸 println）。
+			logx.Error("日志流服务启动失败", "addr", addr, "err", err)
 		}
 	}()
+	logx.Info("日志流服务已启动", "addr", addr)
+}
+
+// StopLogStreamServer 有界关闭 19095 独立端口。
+//
+// 此前该 *http.Server 是 StartLogStreamServer 的**局部变量**，无人持有引用、
+// 无人 Shutdown ⇒ 关停时在飞的 exec 终端 / 日志流 / plan SSE 被进程退出硬切
+// （客户端看到 1006），与「有界等待」的关停意图相反。
+//
+// 幂等；超时只告警、不改退出码（与被关闭的长连接本身就不该拖住关停）。
+func (s *Services) StopLogStreamServer(ctx context.Context) error {
+	s.logStreamSrvMu.Lock()
+	srv := s.logStreamSrv
+	s.logStreamSrv = nil
+	s.logStreamSrvMu.Unlock()
+	if srv == nil {
+		return nil
+	}
+	if err := srv.Shutdown(ctx); err != nil {
+		logx.Warn("日志流服务关停未在预算内完成", "err", err)
+		return err
+	}
+	logx.Info("日志流服务已关停")
+	return nil
+}
+
+// handleMetrics 输出 Prometheus 文本格式的少量进程内指标。
+//
+// 覆盖面刻意保守：只报**已经存在、零额外开销**的量（SSE 连接/订阅数、
+// 增量同步循环数、本实例是否调度 leader、worker 是否正在关停）。
+// 请求级指标由访问日志承担（日志可聚合），这里不重复造计数器。
+func (s *Services) handleMetrics(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		w.WriteHeader(http.StatusMethodNotAllowed)
+		return
+	}
+	var b strings.Builder
+	writeGauge := func(name, help string, v float64) {
+		b.WriteString("# HELP " + name + " " + help + "\n")
+		b.WriteString("# TYPE " + name + " gauge\n")
+		b.WriteString(name + " " + strconv.FormatFloat(v, 'f', -1, 64) + "\n")
+	}
+	writeGauge("kubuddy_sse_active_connections", "当前 SSE 连接数", float64(s.sseManager.ActiveConnectionCount()))
+	writeGauge("kubuddy_sse_active_subscriptions", "当前 SSE topic 订阅数", float64(s.sseManager.ActiveSubscriptionCount()))
+	writeGauge("kubuddy_incremental_sync_loops", "当前增量同步循环数", float64(runningIncrementalCount()))
+	if s.isLeader() {
+		writeGauge("kubuddy_scheduler_leader", "本实例是否为调度 leader（1=是）", 1)
+	} else {
+		writeGauge("kubuddy_scheduler_leader", "本实例是否为调度 leader（1=是）", 0)
+	}
+	s.workerMu.Lock()
+	stopping := s.workerStopping
+	s.workerMu.Unlock()
+	if stopping {
+		writeGauge("kubuddy_workers_stopping", "后台 worker 是否正在关停（1=是）", 1)
+	} else {
+		writeGauge("kubuddy_workers_stopping", "后台 worker 是否正在关停（1=是）", 0)
+	}
+
+	w.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
+	_, _ = w.Write([]byte(b.String()))
 }
 
 // handleLogStream 是日志流 handler。

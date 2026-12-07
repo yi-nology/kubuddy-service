@@ -22,3 +22,43 @@ func BenchmarkLoadMcp(b *testing.B) {
 		}
 	}
 }
+
+// BenchmarkLoadConfigAudit 量审计配置的每请求装载成本：审计写入路径（audit_write.go）
+// 每个事件都调一次 LoadConfigAudit；对象缓存命中时应为 0 分配。
+func BenchmarkLoadConfigAudit(b *testing.B) {
+	d := newSysconfTestDB(b)
+	s := New(d)
+	if err := s.Set("ConfigAudit", "t", "t", map[string]any{"monthsToReserve": 6}); err != nil {
+		b.Fatalf("Set: %v", err)
+	}
+	if got := s.LoadConfigAudit(); got == nil || got.MonthsToReserve != 6 {
+		b.Fatalf("warmup: %+v", got)
+	}
+	b.ReportAllocs()
+	b.ResetTimer()
+	for range b.N {
+		if s.LoadConfigAudit() == nil {
+			b.Fatal("nil")
+		}
+	}
+}
+
+// BenchmarkLoadConfigLogin 量登录配置的每请求装载成本：限流中间件（ratelimit.go）
+// 每个 login/OIDC 请求都调一次 LoadConfigLogin；对象缓存命中时应为 0 分配。
+func BenchmarkLoadConfigLogin(b *testing.B) {
+	d := newSysconfTestDB(b)
+	s := New(d)
+	if err := s.Set("ConfigLogin", "t", "t", map[string]any{"sessionTimeoutInMinutes": 30}); err != nil {
+		b.Fatalf("Set: %v", err)
+	}
+	if got := s.LoadConfigLogin(); got == nil || got.SessionTimeoutInMinutes != 30 {
+		b.Fatalf("warmup: %+v", got)
+	}
+	b.ReportAllocs()
+	b.ResetTimer()
+	for range b.N {
+		if s.LoadConfigLogin() == nil {
+			b.Fatal("nil")
+		}
+	}
+}

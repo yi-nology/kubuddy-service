@@ -25,7 +25,7 @@ import (
 
 var sysconfTestDBSeq atomic.Uint64
 
-func newSysconfTestDB(t *testing.T) *gorm.DB {
+func newSysconfTestDB(t testing.TB) *gorm.DB {
 	t.Helper()
 	name := "file:sysconf_" + strings.NewReplacer("/", "_", " ", "_").Replace(t.Name()) +
 		"_" + strconv.FormatUint(sysconfTestDBSeq.Add(1), 10) +
@@ -381,5 +381,48 @@ func TestReadCacheTTLAndRebuild(t *testing.T) {
 	s.ConfigureReadCache(0, 0)
 	if ttl, max := s.ReadCacheParams(); ttl != 5*time.Minute || max != 50 {
 		t.Fatalf("非正参数应回退默认: ttl=%v max=%d", ttl, max)
+	}
+}
+
+// TestLoadObjectCacheSemantics 钉住对象级缓存（对齐上游 @Cacheable 缓存对象）：
+// 命中返回同一指针；Invalidate 与 TTL 到期都会重建（读到新值）。
+func TestLoadObjectCacheSemantics(t *testing.T) {
+	d := newSysconfTestDB(t)
+	s := New(d)
+	if err := s.Set("ConfigMcp", "t", "t", map[string]any{"rateLimitPerUser": 42}); err != nil {
+		t.Fatalf("Set: %v", err)
+	}
+
+	first := s.LoadMcp()
+	if first.RateLimitPerUser != 42 {
+		t.Fatalf("rateLimitPerUser=%d, want 42", first.RateLimitPerUser)
+	}
+	if again := s.LoadMcp(); again != first {
+		t.Fatal("命中对象缓存应返回同一指针（不再重解码）")
+	}
+
+	// 写入即 Invalidate ⇒ 重建并读到新值。
+	if err := s.Set("ConfigMcp", "t", "t", map[string]any{"rateLimitPerUser": 43}); err != nil {
+		t.Fatalf("Set: %v", err)
+	}
+	second := s.LoadMcp()
+	if second == first || second.RateLimitPerUser != 43 {
+		t.Fatalf("Invalidate 后应重建: same=%v value=%d", second == first, second.RateLimitPerUser)
+	}
+
+	// ConfigureReadCache 重建（对齐 registerCustomCache），旧对象全丢。
+	s.ConfigureReadCache(20*time.Millisecond, 50)
+	third := s.LoadMcp()
+	if third == second {
+		t.Fatal("换实例后对象缓存应重建")
+	}
+	// TTL 到期 ⇒ 重新装载。
+	time.Sleep(80 * time.Millisecond)
+	fourth := s.LoadMcp()
+	if fourth == third {
+		t.Fatal("TTL 到期后应重新装载对象")
+	}
+	if fourth.RateLimitPerUser != 43 {
+		t.Fatalf("重载后值不对: %d", fourth.RateLimitPerUser)
 	}
 }

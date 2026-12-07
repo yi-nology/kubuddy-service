@@ -1,6 +1,9 @@
 package sysconf
 
-import "slices"
+import (
+	"context"
+	"slices"
+)
 
 // ConfigMenu 对应原实现的 cn.kuboard.systemconfig.config.ConfigMenu。
 //
@@ -73,12 +76,23 @@ func menuNullGuards(c *ConfigMenu) {
 
 // LoadConfigMenu 读取菜单配置；未配置时返回默认值（并落库）。
 func (s *Store) LoadConfigMenu() *ConfigMenu {
-	cfg := &ConfigMenu{}
-	ok, err := loadSystemConfig(s, "ConfigMenu", cfg, menuPreseed, menuNullGuards)
-	if err != nil || !ok {
+	v, err := s.menuObj.Load().load(context.Background(), "ConfigMenu")
+	if err != nil || v == nil {
 		return DefaultConfigMenu()
 	}
-	return cfg
+	return v
+}
+
+func (s *Store) loadConfigMenu(context.Context) (*ConfigMenu, error) {
+	cfg := &ConfigMenu{}
+	ok, err := loadSystemConfig(s, "ConfigMenu", cfg, menuPreseed, menuNullGuards)
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		return nil, nil
+	}
+	return cfg, nil
 }
 
 // IsResourceDisabled 判断某个资源键是否在隐藏清单里。

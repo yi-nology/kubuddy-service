@@ -57,6 +57,14 @@ type Store struct {
 	raw atomic.Pointer[cache.SingleFlightCache[[]byte]]
 	// readParams 与 raw 同批更新（诊断/接线测试读参数，不参与数据路径）。
 	readParams atomic.Pointer[readCacheParams]
+	// 对象级缓存：每类配置一条（key = 配置名），与原文缓存同 TTL、同失效。
+	loginObj    atomic.Pointer[objectCache[ConfigLogin]]
+	brandingObj atomic.Pointer[objectCache[ConfigBranding]]
+	backupObj   atomic.Pointer[objectCache[ConfigBackup]]
+	auditObj    atomic.Pointer[objectCache[ConfigAudit]]
+	menuObj     atomic.Pointer[objectCache[ConfigMenu]]
+	mcpObj      atomic.Pointer[objectCache[ConfigMcp]]
+	oidcObj     atomic.Pointer[objectCache[ConfigOidc]]
 	// oidcCipher 懒加载的 OIDC 字段加密器（密钥缓存随配置变更失效）。
 	oidcCipher atomic.Pointer[OidcProviderConfigCipher]
 }
@@ -72,6 +80,7 @@ func New(d *gorm.DB) *Store {
 	s := &Store{db: d}
 	s.raw.Store(newRawCache(s, defaultSystemConfigTTL, defaultSystemConfigMax))
 	s.readParams.Store(&readCacheParams{ttl: defaultSystemConfigTTL, max: defaultSystemConfigMax})
+	s.newObjectCaches(defaultSystemConfigTTL)
 	return s
 }
 
@@ -105,6 +114,7 @@ func (s *Store) ConfigureReadCache(ttl time.Duration, maxEntries int) {
 	}
 	s.raw.Store(newRawCache(s, ttl, maxEntries))
 	s.readParams.Store(&readCacheParams{ttl: ttl, max: maxEntries})
+	s.newObjectCaches(ttl)
 }
 
 // ReadCacheParams 返回当前读缓存的 (ttl, max)（诊断与接线测试用）。
@@ -199,7 +209,9 @@ func (s *Store) InvalidateOidcCipherKeys() {
 // EnsureSystemConfigs、system 更新 API（system.go）、backup 恢复
 // （backup.go）、KeyManager 轮换（keys.go，事务提交后）。
 func (s *Store) Invalidate(name string) {
-	_ = currentReadCache(s).Del(context.Background(), name)
+	ctx := context.Background()
+	_ = currentReadCache(s).Del(ctx, name)
+	s.evictObject(ctx, name)
 }
 
 // Set 写入（存在则更新，不存在则插入）配置项。

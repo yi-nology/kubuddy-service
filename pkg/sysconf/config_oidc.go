@@ -1,5 +1,7 @@
 package sysconf
 
+import "context"
+
 // OIDC 字段加密配置（ConfigOidc）。
 //
 // 对应原实现的 cn.kuboard.systemconfig.config.ConfigOidc。
@@ -19,12 +21,23 @@ func DefaultConfigOidc() *ConfigOidc {
 
 // LoadConfigOidc 读取 OIDC 加密配置；未配置时返回默认值。
 func (s *Store) LoadConfigOidc() *ConfigOidc {
-	cfg := &ConfigOidc{}
-	ok, err := loadSystemConfig(s, "ConfigOidc", cfg, nil, nil)
-	if err != nil || !ok {
+	v, err := s.oidcObj.Load().load(context.Background(), "ConfigOidc")
+	if err != nil || v == nil {
 		return DefaultConfigOidc()
 	}
-	return cfg
+	return v
+}
+
+func (s *Store) loadConfigOidc(context.Context) (*ConfigOidc, error) {
+	cfg := &ConfigOidc{}
+	ok, err := loadSystemConfig(s, "ConfigOidc", cfg, nil, nil)
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		return nil, nil
+	}
+	return cfg, nil
 }
 
 // GenerateConfigOidc 生成 ConfigOidc 的默认 JSON 文本。

@@ -1,6 +1,7 @@
 package sysconf
 
 import (
+	"context"
 	"time"
 )
 
@@ -106,16 +107,29 @@ func loginNullGuards(c *ConfigLogin) {
 
 // LoadConfigLogin 读取登录配置；未配置时返回默认值。
 func (s *Store) LoadConfigLogin() *ConfigLogin {
+	v, err := s.loginObj.Load().load(context.Background(), "ConfigLogin")
+	if err != nil || v == nil {
+		return DefaultConfigLogin()
+	}
+	return v
+}
+
+// loadConfigLogin 是无缓存装载（对象缓存 Source）；行缺失/读失败走默认值，
+// 与原 Load 的兜底口径一致。
+func (s *Store) loadConfigLogin(context.Context) (*ConfigLogin, error) {
 	cfg := &ConfigLogin{}
 	ok, err := loadSystemConfig(s, "ConfigLogin", cfg, loginPreseed, loginNullGuards)
-	if err != nil || !ok {
-		return DefaultConfigLogin()
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		return nil, nil
 	}
 	// 运行期兜底（非 Jackson 语义，原实现即有）：超时 <= 0 视为未配置。
 	if cfg.SessionTimeoutInMinutes <= 0 {
 		cfg.SessionTimeoutInMinutes = 30
 	}
-	return cfg
+	return cfg, nil
 }
 
 // TerminalTheme 对应原实现的 TerminalTheme。
@@ -187,12 +201,23 @@ func brandingNullGuards(c *ConfigBranding) {
 
 // LoadBranding 读取品牌配置；未配置时返回默认值。
 func (s *Store) LoadBranding() *ConfigBranding {
-	cfg := &ConfigBranding{}
-	ok, err := loadSystemConfig(s, "ConfigBranding", cfg, brandingPreseed, brandingNullGuards)
-	if err != nil || !ok {
+	v, err := s.brandingObj.Load().load(context.Background(), "ConfigBranding")
+	if err != nil || v == nil {
 		return DefaultBranding()
 	}
-	return cfg
+	return v
+}
+
+func (s *Store) loadConfigBranding(context.Context) (*ConfigBranding, error) {
+	cfg := &ConfigBranding{}
+	ok, err := loadSystemConfig(s, "ConfigBranding", cfg, brandingPreseed, brandingNullGuards)
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		return nil, nil
+	}
+	return cfg, nil
 }
 
 // LockWindow 返回账号锁定窗口。
@@ -227,10 +252,21 @@ func DefaultBackup() *ConfigBackup {
 
 // LoadBackup 读取备份提醒配置。
 func (s *Store) LoadBackup() *ConfigBackup {
-	cfg := &ConfigBackup{}
-	ok, err := loadSystemConfig(s, "ConfigBackup", cfg, nil, nil)
-	if err != nil || !ok {
+	v, err := s.backupObj.Load().load(context.Background(), "ConfigBackup")
+	if err != nil || v == nil {
 		return DefaultBackup()
 	}
-	return cfg
+	return v
+}
+
+func (s *Store) loadConfigBackup(context.Context) (*ConfigBackup, error) {
+	cfg := &ConfigBackup{}
+	ok, err := loadSystemConfig(s, "ConfigBackup", cfg, nil, nil)
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		return nil, nil
+	}
+	return cfg, nil
 }

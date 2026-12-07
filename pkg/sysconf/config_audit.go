@@ -1,6 +1,7 @@
 package sysconf
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 )
@@ -195,11 +196,23 @@ func auditIntField(m map[string]any, key string) (*int, error) {
 
 // LoadConfigAudit 读取审计配置（无配置行时回退默认值，模式同 LoadConfigLogin）。
 func (s *Store) LoadConfigAudit() *ConfigAudit {
-	cfg := &ConfigAudit{}
-	if ok, err := loadSystemConfig(s, "ConfigAudit", cfg, auditPreseed, nil); err != nil || !ok {
+	v, err := s.auditObj.Load().load(context.Background(), "ConfigAudit")
+	if err != nil || v == nil {
 		return DefaultConfigAudit()
 	}
-	return cfg
+	return v
+}
+
+func (s *Store) loadConfigAudit(context.Context) (*ConfigAudit, error) {
+	cfg := &ConfigAudit{}
+	ok, err := loadSystemConfig(s, "ConfigAudit", cfg, auditPreseed, nil)
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		return nil, nil
+	}
+	return cfg, nil
 }
 
 // auditPreseed 用原样 JSON 文本填复合默认值：规则集是 Java HashSet，序列化顺序

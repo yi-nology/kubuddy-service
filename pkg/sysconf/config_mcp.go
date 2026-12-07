@@ -1,5 +1,7 @@
 package sysconf
 
+import "context"
+
 // ConfigMcp 对应原实现的 cn.kuboard.systemconfig.config.ConfigMcp。
 //
 // 字段顺序与上游保持一致（ConfigMcp.java:16-101）。
@@ -173,10 +175,21 @@ func podExecPreseed(c *ConfigMcpPodExec) {
 
 // LoadMcp 读取 MCP 配置；未配置时返回默认值。
 func (s *Store) LoadMcp() *ConfigMcp {
-	cfg := &ConfigMcp{}
-	ok, err := loadSystemConfig(s, "ConfigMcp", cfg, mcpPreseed, mcpNullGuards)
-	if err != nil || !ok {
+	v, err := s.mcpObj.Load().load(context.Background(), "ConfigMcp")
+	if err != nil || v == nil {
 		return DefaultMcp()
 	}
-	return cfg
+	return v
+}
+
+func (s *Store) loadConfigMcp(context.Context) (*ConfigMcp, error) {
+	cfg := &ConfigMcp{}
+	ok, err := loadSystemConfig(s, "ConfigMcp", cfg, mcpPreseed, mcpNullGuards)
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		return nil, nil
+	}
+	return cfg, nil
 }

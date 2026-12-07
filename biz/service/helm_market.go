@@ -787,14 +787,31 @@ func helmChartUnprocessable(c *app.RequestContext, message string) {
 // Helm SDK：仓库与 Chart
 // ---------------------------------------------------------------------------
 
-// helmReposFile 是仓库清单文件（原版固定为 /tmp/kuboard-helm-repos.yaml）。
-const helmReposFile = "/tmp/kuboard-helm-repos.yaml"
+// helmStateDir 是 Helm 仓库清单与索引缓存的根目录。
+//
+// ⚠️ 默认值与原版一致（os.TempDir()），但**容器里 /tmp 不在 PVC 上** ⇒ 每次 Pod
+// 重启都会丢仓库清单与索引，线上表现为「Helm 市场：暂无 Chart」，且刷新报
+//
+//	couldn't load repositories file (/tmp/kuboard-helm-repos.yaml): no such file or directory
+//
+// 部署时用 HELM_STATE_DIR 指到 PVC 目录即可持久化（43 环境：/app/helm-state）。
+func helmStateDir() string {
+	if dir := os.Getenv("HELM_STATE_DIR"); dir != "" {
+		return dir
+	}
+	return os.TempDir()
+}
+
+// helmReposFilePath 是仓库清单文件（原版固定为 /tmp/kuboard-helm-repos.yaml）。
+func helmReposFilePath() string {
+	return filepath.Join(helmStateDir(), "kuboard-helm-repos.yaml")
+}
 
 // helmSettings 返回 Helm SDK 的运行环境配置。
 func helmSettings() *cli.EnvSettings {
 	settings := cli.New()
-	settings.RepositoryConfig = helmReposFile
-	settings.RepositoryCache = filepath.Join(os.TempDir(), "kuboard-helm-cache", "repository")
+	settings.RepositoryConfig = helmReposFilePath()
+	settings.RepositoryCache = filepath.Join(helmStateDir(), "kuboard-helm-cache", "repository")
 	return settings
 }
 
@@ -820,11 +837,11 @@ func (s *Services) helmMarketWriteReposYaml(rows []db.TableHelmChartRepo) {
 			sb.WriteString("    pass_credentials_all: true\n")
 		}
 	}
-	if err := os.MkdirAll(filepath.Dir(helmReposFile), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(helmReposFilePath()), 0o755); err != nil {
 		logx.Warn("创建 helm 仓库目录失败", "err", err)
 		return
 	}
-	if err := os.WriteFile(helmReposFile, []byte(sb.String()), 0o644); err != nil {
+	if err := os.WriteFile(helmReposFilePath(), []byte(sb.String()), 0o644); err != nil {
 		logx.Warn("写 helm 仓库清单失败", "err", err)
 	}
 }
@@ -865,7 +882,7 @@ func (s *Services) helmMarketAddRepo(name, url string, username, password *strin
 
 // helmMarketUpdateRepo 执行 helm repo update（对应原 HelmMarketRunner.updateRepo）。
 func (s *Services) helmMarketUpdateRepoIndex(name string) error {
-	file, err := repo.LoadFile(helmReposFile)
+	file, err := repo.LoadFile(helmReposFilePath())
 	if err != nil {
 		return err
 	}
@@ -885,7 +902,7 @@ func (s *Services) helmMarketUpdateRepoIndex(name string) error {
 
 // helmMarketRepoEntry 取仓库条目。
 func (s *Services) helmMarketRepoEntry(name string) (*repo.Entry, error) {
-	file, err := repo.LoadFile(helmReposFile)
+	file, err := repo.LoadFile(helmReposFilePath())
 	if err != nil {
 		return nil, err
 	}

@@ -61,6 +61,11 @@ def norm_text(s):
     s = re.sub(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+(?:\+08:00|Z)", "<ts>", s)
     s = re.sub(r"[0-9]{13}", "<ms>", s)
     s = re.sub(r"\"JSESSIONID=[0-9A-F]+", '"JSESSIONID=<id>', s)
+    # 品牌名归一：仓内口径「品牌名差异（产品改名，预期不同）| 不改」（docs/ISSUES.md）。
+    # 只归一**首字母大写**的产品名（Kuboard / KuBuddy）——
+    # 小写的 kuboard（apiGroup 域名 cluster.kuboard.cn、scopeType 取值 "kuboard"）保持原样，
+    # 以免把真实差异一起抹掉。
+    s = s.replace("KuBuddy", "BRAND").replace("Kuboard", "BRAND")
     return s
 
 

@@ -32,7 +32,14 @@ func (s *Services) getLoginConfig(ctx context.Context, c *app.RequestContext) {
 	// 与原版 AnonymousController.getLoginConfig 的 put 顺序一致
 	out := newOrderedMap()
 	out.Put("enableUserRepositoryWebhook", cfg.EnableUserRepositoryWebhook)
-	out.Put("userRespositoryWebhookUrl", cfg.UserRepositoryWebhookURL)
+	// 原版是 Jackson 的 default-property-inclusion = NON_NULL ⇒ **null 的字段不出现**。
+	// 未配置 webhook 时原版这一键整个不存在；而 Go 的 string 零值是 ""（不是 nil），
+	// 直接 Put 会输出 "userRespositoryWebhookUrl":"" ⇒ 与原版逐字节不一致
+	// （43 集群对拍实测：原版 login-config 无此键，复刻有且值为空串）。
+	// 这里把「未配置」（空串）按 null 处理 ⇒ 键不出现；配了 URL 时照常输出。
+	if cfg.UserRepositoryWebhookURL != "" {
+		out.Put("userRespositoryWebhookUrl", cfg.UserRepositoryWebhookURL)
+	}
 	out.Put("hideUserNotFoundExceptions", cfg.HideUserNotFoundExceptions)
 	out.Put("initPasswordValidDays", cfg.InitPasswordValidDays)
 	out.Put("modifyPasswordValidDays", cfg.ModifyPasswordValidDays)

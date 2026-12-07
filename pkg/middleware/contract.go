@@ -836,8 +836,9 @@ func deniedRender(c *app.RequestContext, path, method, userName string) {
 		} else if len(segs) > 6 {
 			resource = segs[4] + "/" + segs[6]
 		}
-		msg := "用户[" + denyUserName(userName) + "]没有权限对接口分组[" + group + "]中的资源[" + resource + "]执行[" + v + "]操作"
-		response.KubuddyJSON(c, 403, msg, response.ModeClose, false, true)
+		// ⚠️ 原版 2026-12-05 重建后，这族 403 的**响应体形态**已变：
+		// 文案不再带用户名，且新增 data.required ⇒ 见 permission_deny.go。
+		renderPermissionDenied(c, group, resource, v)
 		return
 	}
 	// k8s 前缀：用分析器判定 scopeType ⇒ 决定 403deny 的文案形态。

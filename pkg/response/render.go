@@ -273,6 +273,27 @@ func KubuddyJSON(c *app.RequestContext, status int, message string, mode int, bi
 	})
 }
 
+// KubuddyJSONData 是 {"message","code","data","timestamp"} 形状。
+//
+// 用于 403「权限不足」族：原版 2026-12-05 重建后的 403 响应体带 data.required
+// （scopeType/apiGroup/resource/verb），见 pkg/middleware/permission_deny.go。
+func KubuddyJSONData(c *app.RequestContext, status int, message string, data any, mode int, bigCharset bool, cookie bool) {
+	ct := "application/json;charset=utf-8"
+	if bigCharset {
+		ct = "application/json;charset=UTF-8"
+	}
+	Emit(c, Shape{
+		Status: status, CT: ct, Cookie: cookie,
+		Body: kubuddyBodyWithData(status, message, data),
+		Mode: mode,
+	})
+}
+
+func kubuddyBodyWithData(status int, message string, data any) []byte {
+	return []byte(`{"message":` + jsonString(message) + `,"code":` + itoa(status) +
+		`,"data":` + jsonValue(data) + `,"timestamp":"` + NowStamp() + `"}`)
+}
+
 func kubuddyBody(status int, message string) []byte {
 	return []byte(`{"message":` + jsonString(message) + `,"code":` + itoa(status) +
 		`,"timestamp":"` + NowStamp() + `"}`)

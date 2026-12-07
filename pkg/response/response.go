@@ -17,6 +17,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/cloudwego/hertz/pkg/app"
@@ -219,11 +220,39 @@ func writeEnvelope(c *app.RequestContext, status int, payload Response, ct strin
 	} else {
 		body = bytes.TrimSuffix(buf.Bytes(), []byte("\n"))
 	}
+	mode, vary := envelopeMode(c)
 	Emit(c, Shape{
 		Status: status,
 		CT:     ct,
-		Vary:   "accept-encoding",
+		Vary:   vary,
 		Body:   body,
-		Mode:   ModeChunked,
+		Mode:   mode,
 	})
+}
+
+// envelopeMode 复刻 KuboardResponse（业务信封）的交付形态与 Vary 口径。
+//
+// 与 ProblemDetail 同一条规则（见 pkg/problem.emitMode），但**多一条 Vary 口径**：
+//
+//	GET/OPTIONS   ⇒ chunked + vary: accept-encoding
+//	/api/ 写方法  ⇒ Content-Length 交付、**不带 vary**
+//	HEAD          ⇒ Content-Length 交付 + vary
+//
+// 依据（43 集群对照原版 kb-orig v4.3.7.1 实测，2026-12-07）：
+//
+//	· POST /api/login.kuboard.cn/v4/login 的业务错误（口令错 / 口令非 base64 /
+//	  userSource 非法）⇒ 原版「Content-Length + 无 vary」；
+//	· 同一个端点的 GET 侧（login-config 200、oidc 503）⇒ 原版「chunked + vary」。
+//	⇒ 差异是**方法/路径族**决定的，不是状态码决定的（GET 的 503 也带 vary）。
+//	⇒ 修复前本族一律 chunked + vary ⇒ 每个 4xx 业务错误的响应头都与原版不符。
+func envelopeMode(c *app.RequestContext) (mode int, vary string) {
+	method := string(c.Request.Method())
+	if method == "HEAD" {
+		return ModeClose, "accept-encoding"
+	}
+	if method != "GET" && method != "OPTIONS" &&
+		strings.HasPrefix(string(c.Request.URI().Path()), "/api/") {
+		return ModeClose, ""
+	}
+	return ModeChunked, "accept-encoding"
 }

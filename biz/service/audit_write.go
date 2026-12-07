@@ -584,7 +584,11 @@ func (s *Services) auditBodies(c *app.RequestContext, path, scope, group, resour
 		switch {
 		case path == "/api/login.kuboard.cn/v4/login":
 			var obj map[string]any
-			if json.Unmarshal(reqBody, &obj) == nil {
+			// ⚠️ body 是 JSON **null** 时 json.Unmarshal **不报错**，但 obj 仍是 nil
+			// ⇒ 直接写 obj["password"] 会 panic（assignment to entry in nil map）。
+			// 审计中间件跑在 handler **之前** ⇒ 整个请求变 500（恢复中间件的 KuboardResponse），
+			// 与原版的登录端点白标 500 逐字节不符 ⇒ 这里必须同时判 nil。
+			if json.Unmarshal(reqBody, &obj) == nil && obj != nil {
 				obj["password"] = "<encrpyted>" //nolint:misspell // 对齐原版 typo
 				reqBody = jsonMarshalNoEscape(obj)
 			}

@@ -15,20 +15,11 @@ import (
 // LoginControllerLogin .
 // @router /api/login.kuboard.cn/v4/login [POST]
 func LoginControllerLogin(ctx context.Context, c *app.RequestContext) {
-	var err error
 	var req login.LoginControllerLoginReq
-	err = service.BindLoose(c, &req)
-	if err != nil {
-		// query 参数类型转换失败 ⇒ 原版 MethodArgumentTypeMismatchException
-		// ⇒ 400 ProblemDetail detail=Failed to convert 'x' with value: 'y'
-		//（ISSUE-082 实测）
-		if qe, ok := problem.AsQueryConvertError(err); ok {
-			problem.BadRequest(c, qe.Detail)
-			return
-		}
-		// body 形态/类型不可绑定 ⇒ 原版 HttpMessageNotReadableException ⇒
-		// 400 ProblemDetail detail=Failed to read request（ISSUE-053 实测）
-		problem.BadRequest(c, "Failed to read request")
+	// 原版 v4.3.7.1 实测（43 集群对照 kb-orig）：登录端点的 body 解析/类型绑定失败
+	// ⇒ **白标 500**（不是 ProblemDetail 400）；只有 @Valid 语义失败才是 400。
+	// 判定与响应都在 service 层（BindLoginBody），handler 只负责转发。
+	if !service.BindLoginBody(c, &req) {
 		return
 	}
 	service.Invoke(ctx, c, "LoginController.login", &req)

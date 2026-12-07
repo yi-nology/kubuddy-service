@@ -447,6 +447,10 @@ func white500(c *app.RequestContext, path string) {
 	response.WhiteLabel(c, 500, "Internal Server Error", path, false, false, response.ModeChunked)
 }
 
+// White500 是 white500 的导出版，供 handler 层使用（登录端点的 body 绑定失败
+// 在原版就是白标 500，见 login_body_gate.go 的实测口径）。
+func White500(c *app.RequestContext, path string) { white500(c, path) }
+
 // loginAccessState 对齐上游 CustomSecurityException.accessStateFor：仅在
 // ConfigLogin.detailedLoginFailureMessages 开启时，locked / expired / disabled 三类
 // 登录失败附带 data.accessState（默认关闭 ⇒ 不带 data）。密码过期那一支恒带，

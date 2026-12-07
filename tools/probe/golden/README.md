@@ -8,13 +8,44 @@
 
 | 文件 | 说明 |
 |---|---|
-| `spa-golden-orig.json` | **当前滚动基线**（= v4.3.7.1 健康态快照）；门禁默认比对它 |
-| `spa-golden-orig-v4371-20261202.json` | v4.3.7.1 **健康态**快照（与上一行同内容，留版本痕迹） |
+| `spa-golden-orig.json` | **当前滚动基线**（= v4.3.7.1 **2026-12-07 活体**快照）；门禁默认比对它 |
+| `spa-golden-orig-v4371-20261207.json` | v4.3.7.1 **2026-12-07 活体**快照（与上一行同内容，留版本痕迹） |
+| `spa-golden-orig-v4371-20261202.json` | v4.3.7.1 **健康态**快照（2026-12-02 采集，留版本痕迹；**已被 12-05 那次重建刷掉 34 条**） |
 | `spa-golden-orig-v4371-damaged-20261202.json` | v4.3.7.1 **受损态**快照，**仅作证据留档，不要用于比对**（见下） |
 | `spa-golden-orig-v4330-20261201.json` | v4.3.3.0 快照（历史版本） |
 | `spa-golden-orig-20261114-mcp-enabled.json` | 2026-11-14 快照（历史版本） |
 | `query_spec.json` | query 语义用例清单（`tools/probe/probe_query_semantics.py` 用） |
 | `SHA256SUMS` | 上述快照的校验和 |
+
+## ⚠ 2026-12-05 原版被重新部署 ⇒ 12-02 快照已过期（2026-12-07 刷新）
+
+原版在 **2026-12-05** 被重新部署（新构建，**版本号仍是 v4.3.7.1**）。证据：
+
+| 观测点 | 12-02 快照 | 12-07 活体 |
+| --- | --- | --- |
+| SPA 主包 | `assets/js/index-BKoGh5c-.js` | `assets/js/index-C3dCD8fH.js` |
+| `GET /` 的 `last-modified` | `Sun, 29 Nov 2026 13:35:27 GMT` | `Sat, 05 Dec 2026 10:57:58 GMT` |
+
+用活体原版重采 [anon] 子集（288 例）后与 12-02 快照比对 ⇒ **漂移 34 例**，已在
+2026-12-07 刷新进滚动基线与 `spa-golden-orig-v4371-20261207.json`：
+
+| 类别 | 条数 | 性质 |
+| --- | --- | --- |
+| `/api/` 域写方法的 **403 权限提示形态**（文案换模板 + 新增 `data.required`） | 20 | **原版代码行为变更** ⇒ 复刻端已同步对齐（`pkg/middleware/permission_deny.go`） |
+| `/mcp`、`/mcp-subscriptions/**` ⇒ `404 MCP endpoint is disabled`（原为 401 需 AK.SK） | 14 | **原版运行态**（MCP 被运维关闭）⇒ 复刻端本就一致 |
+
+⚠ **MCP 那 14 条是运行态开关**，不是原版代码变更 ⇒ 原版重新打开 MCP 后需再刷一次。
+
+⚠ **带 token 的 531 例未重采**：原版 admin 口令已过期（登录返回
+`{"message":"密码已过期","code":401,"data":{"accessState":"passwordExpired"}}`）
+⇒ 取不到 token ⇒ [token] 条目仍是 12-02 的旧快照，**未实测**，不能当已验证。
+
+## 口径补充：品牌名归一（2026-12-07）
+
+`diff_contract.py` 的 body 归一新增：`Kuboard` / `KuBuddy` ⇒ `BRAND`。
+依据仓内口径「**品牌名差异**（产品改名，预期不同）| 不改」（`docs/ISSUES.md`）。
+只归一**首字母大写**的产品名；小写的 `kuboard`（apiGroup 域名 `cluster.kuboard.cn`、
+`scopeType` 取值 `"kuboard"`）保持原样，以免把真实差异一起抹掉。
 
 ## ⚠ 受损态快照为什么存在（ISSUE-119）
 

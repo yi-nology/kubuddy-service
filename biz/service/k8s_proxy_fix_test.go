@@ -387,13 +387,13 @@ func TestK8sProxyWriteTriggersTemporarySync(t *testing.T) {
 	if rows[0].K8sName != "default" {
 		t.Fatalf("缓存行 k8s_name = %q, want default", rows[0].K8sName)
 	}
-	var taskRow db.TableClusterSyncTask
-	if err := d.Where("id = ?", "t1").First(&taskRow).Error; err != nil {
-		t.Fatalf("读同步任务行失败: %v", err)
-	}
-	if taskRow.IncrementalSyncCycleCount != 1 {
-		t.Fatalf("incremental_sync_cycle_count = %d, want 1（临时同步应跑过一轮）",
-			taskRow.IncrementalSyncCycleCount)
+	// ⚠️ 计数器的自增发生在**缓存行写完之后**（biz/service/cluster_sync.go 末尾
+	// 那条 Updates 把 incremental_sync_cycle_count + 1）⇒ 「缓存行已出现」
+	// **不等于**「计数器已自增」⇒ 读一次就断言会读到窗口里的旧值 0
+	// ⇒ 用例偶发红（主干 CI 实测中招：k8s_proxy_fix_test.go:395）。
+	// ⇒ 这里等计数器到位再断言。
+	if got := fixWaitSyncCycleCount(t, d, "t1", 1, 5*time.Second); got != 1 {
+		t.Fatalf("incremental_sync_cycle_count = %d, want 1（临时同步应跑过一轮）", got)
 	}
 }
 
@@ -669,6 +669,32 @@ func fixWaitSyncData(t *testing.T, d *gorm.DB, clusterID, resource string, timeo
 		}
 		if time.Now().After(deadline) {
 			t.Fatalf("等待缓存行超时：cluster=%s resource=%s 未出现（写操作后未触发临时增量同步）", clusterID, resource)
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+}
+
+// fixWaitSyncCycleCount 轮询等待某同步任务的增量同步轮次计数达到 want，返回读到的值。
+//
+// 为什么必须轮询而不是读一次：临时增量同步的落库顺序是
+// **先写缓存行、后自增 incremental_sync_cycle_count**
+// （biz/service/cluster_sync.go 末尾那条 Updates）⇒ 两个动作之间存在窗口，
+// 「缓存行已出现」并不代表「这一轮已计数」。
+// ⇒ 只等缓存行就断言计数器，会读到窗口里的旧值 ⇒ 用例偶发红。
+func fixWaitSyncCycleCount(t *testing.T, d *gorm.DB, taskID string, want int64, timeout time.Duration) int64 {
+	t.Helper()
+	deadline := time.Now().Add(timeout)
+	var last int64
+	for {
+		var taskRow db.TableClusterSyncTask
+		if err := d.Where("id = ?", taskID).First(&taskRow).Error; err == nil {
+			last = taskRow.IncrementalSyncCycleCount
+			if last >= want {
+				return last
+			}
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("等待 incremental_sync_cycle_count 达到 %d 超时：task=%s 当前=%d", want, taskID, last)
 		}
 		time.Sleep(20 * time.Millisecond)
 	}

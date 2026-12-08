@@ -1,0 +1,235 @@
+{
+ "origSide": "orig",
+ "mineSide": "mine",
+ "origBase": "http://10.10.10.22:30896",
+ "mineBase": "http://10.10.10.22:30893",
+ "capturedAt": {
+  "orig": "2026-12-08T00:07:17.654Z",
+  "mine": "2026-12-08T00:06:17.362Z"
+ },
+ "totals": {
+  "origPages": 3,
+  "minePages": 3,
+  "common": 3,
+  "onlyOrig": 0,
+  "onlyMine": 0,
+  "pagesWithDiff": 3,
+  "pagesIdentical": 0
+ },
+ "reasonCount": {
+  "cells": 3,
+  "toolbar": 3,
+  "labels": 3
+ },
+ "onlyOrig": [],
+ "onlyMine": [],
+ "differing": [
+  {
+   "path": "/auth/users",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 1,
+   "rowCountMine": 1,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "邮箱",
+     "orig": "",
+     "mine": "--"
+    },
+    {
+     "row": 0,
+     "label": "用户状态",
+     "orig": "已启用 -",
+     "mine": "已启用"
+    },
+    {
+     "row": 0,
+     "label": "MFA",
+     "orig": "",
+     "mine": "N/A"
+    },
+    {
+     "row": 0,
+     "label": "创建时间",
+     "orig": "2026-12-04 01:50:05+08:00",
+     "mine": "2026-11-21 03:59:38+08:00"
+    }
+   ],
+   "actionDiff": [],
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "列设置"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [
+     "用户名",
+     "编号"
+    ],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "cells",
+    "toolbar",
+    "labels"
+   ],
+   "diffCount": 3
+  },
+  {
+   "path": "/auth/groups",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 1,
+   "rowCountMine": 1,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "创建时间",
+     "orig": "2026-12-04 01:50:05+08:00",
+     "mine": "2026-12-08 07:39:43+08:00"
+    },
+    {
+     "row": 0,
+     "label": "更新时间",
+     "orig": "2026-12-04 01:50:05+08:00",
+     "mine": "2026-12-08 07:39:43+08:00"
+    }
+   ],
+   "actionDiff": [],
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "删除",
+     "编辑"
+    ],
+    "onlyMine": [
+     "列设置"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [
+     "名称",
+     "状态"
+    ],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "cells",
+    "toolbar",
+    "labels"
+   ],
+   "diffCount": 3
+  },
+  {
+   "path": "/auth/roles",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 6,
+   "rowCountMine": 6,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "创建时间",
+     "orig": "2026-12-04 01:50:05+08:00",
+     "mine": "2026-12-08 07:39:43+08:00"
+    },
+    {
+     "row": 1,
+     "label": "创建时间",
+     "orig": "2026-12-04 01:50:05+08:00",
+     "mine": "2026-12-08 07:39:43+08:00"
+    },
+    {
+     "row": 2,
+     "label": "创建时间",
+     "orig": "2026-12-04 01:50:05+08:00",
+     "mine": "2026-12-08 07:39:43+08:00"
+    },
+    {
+     "row": 3,
+     "label": "创建时间",
+     "orig": "2026-12-04 01:50:05+08:00",
+     "mine": "2026-12-08 07:39:43+08:00"
+    },
+    {
+     "row": 4,
+     "label": "创建时间",
+     "orig": "2026-12-04 01:50:05+08:00",
+     "mine": "2026-12-08 07:39:43+08:00"
+    },
+    {
+     "row": 5,
+     "label": "创建时间",
+     "orig": "2026-12-04 01:50:05+08:00",
+     "mine": "2026-12-08 07:39:43+08:00"
+    }
+   ],
+   "actionDiff": [],
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "删除",
+     "编辑"
+    ],
+    "onlyMine": [
+     "列设置"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [
+     "作用域类型",
+     "名称"
+    ],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "cells",
+    "toolbar",
+    "labels"
+   ],
+   "diffCount": 3
+  }
+ ]
+}

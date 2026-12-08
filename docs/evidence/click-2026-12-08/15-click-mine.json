@@ -1,0 +1,3826 @@
+{
+  "side": "mine",
+  "base": "http://10.60.226.43:30893",
+  "ts": "2026-12-08T10:25:59.218Z",
+  "pages": [
+    {
+      "path": "/home/index",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "10.44.56.106 健康 CPU 5.7% 内存 58.4% v1.28.",
+          "testid": "dashboard-cluster-card",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "10.44.60.130 健康 v1.28.2",
+          "testid": "dashboard-cluster-card",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "10.60.226.15 健康 v1.28.2",
+          "testid": "dashboard-cluster-card",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "k3s43 健康 v1.32.5+k3s1",
+          "testid": "dashboard-cluster-card",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "k3s43-restricted 健康 v1.32.5+k3s1",
+          "testid": "dashboard-cluster-card",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+            "[kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/nodes {businessCode: undefined, durationMs: 103, method: GET, retries: undefined, status: 403}"
+          ],
+          "netFails": [
+            "403 /k8s-api/a3572cfsc2kg/api/v1/nodes"
+          ]
+        },
+        {
+          "label": "k8s-10-44-55-38 健康 v1.28.2",
+          "testid": "dashboard-cluster-card",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "k8s-10-44-55-44 健康 v1.29.0",
+          "testid": "dashboard-cluster-card",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "首页 - KuBuddy",
+      "bodyLen": 1382,
+      "shot": "/tmp/shots-mine2/page_home_index.png",
+      "buttonCount": 24
+    },
+    {
+      "path": "/auth/users",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "新增用户",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "新增用户",
+          "dialogButtons": [
+            "取 消",
+            "确 定"
+          ],
+          "dialogBody": "新增用户 编号 : 用户名 : 姓名 : 邮箱 : 失效日期 : 取 消 确 定",
+          "toasts": [],
+          "shot": "/tmp/shots-mine2/btn_auth_users-4-新增用户.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "批量删除用户",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "skipped-destructive"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "列设置",
+          "dialogButtons": [
+            "清空",
+            "确定"
+          ],
+          "dialogBody": "列设置 来源 编号 用户名 姓名 邮箱 用户状态 MFA 创建时间 清空 确定",
+          "toasts": [],
+          "shot": "/tmp/shots-mine2/btn_auth_users-7-icon_M389.44768a96.06496.064001181.120H896v64.png",
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "用户 - KuBuddy",
+      "bodyLen": 330,
+      "shot": "/tmp/shots-mine2/page_auth_users.png",
+      "buttonCount": 12
+    },
+    {
+      "path": "/auth/groups",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "新增用户组",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "新增用户组表单待接入"
+          ],
+          "shot": "/tmp/shots-mine2/btn_auth_groups-4-新增用户组.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "批量删除用户组",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "skipped-destructive"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "列设置",
+          "dialogButtons": [
+            "清空",
+            "确定"
+          ],
+          "dialogBody": "列设置 编号 名称 描述 状态 创建时间 更新时间 清空 确定",
+          "toasts": [],
+          "shot": "/tmp/shots-mine2/btn_auth_groups-7-icon_M389.44768a96.06496.064001181.120H896v64.png",
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "用户组 - KuBuddy",
+      "bodyLen": 367,
+      "shot": "/tmp/shots-mine2/page_auth_groups.png",
+      "buttonCount": 11
+    },
+    {
+      "path": "/auth/roles",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "新增角色",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "新增角色表单待接入"
+          ],
+          "shot": "/tmp/shots-mine2/btn_auth_roles-4-新增角色.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "批量删除角色",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "skipped-destructive"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "列设置",
+          "dialogButtons": [
+            "清空",
+            "确定"
+          ],
+          "dialogBody": "列设置 编号 名称 描述 作用域类型 状态 规则数 创建时间 清空 确定",
+          "toasts": [],
+          "shot": "/tmp/shots-mine2/btn_auth_roles-7-icon_M389.44768a96.06496.064001181.120H896v64.png",
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "角色 - KuBuddy",
+      "bodyLen": 857,
+      "shot": "/tmp/shots-mine2/page_auth_roles.png",
+      "buttonCount": 11
+    },
+    {
+      "path": "/cluster/clusters",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "导入集群",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "navigate",
+          "url": "/cluster/clusters/create",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "编辑",
+          "testid": "",
+          "inRow": true,
+          "tag": "a",
+          "result": "navigate",
+          "url": "/cluster/clusters/a2n424b05zpc/edit",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查看",
+          "testid": "",
+          "inRow": true,
+          "tag": "a",
+          "result": "navigate",
+          "url": "/cluster/clusters/a2n424b05zpc",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "Kubernetes 集群 - KuBuddy",
+      "bodyLen": 1472,
+      "shot": "/tmp/shots-mine2/page_cluster_clusters.png",
+      "buttonCount": 7
+    },
+    {
+      "path": "/cluster/clusters/create",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "取消",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "navigate",
+          "url": "/cluster/clusters",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "导入集群",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "请填写集群名称"
+          ],
+          "shot": "/tmp/shots-mine2/btn_cluster_clusters_create-2-导入集群.png",
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "导入 Kubernetes 集群 - KuBuddy",
+      "bodyLen": 638,
+      "shot": "/tmp/shots-mine2/page_cluster_clusters_create.png",
+      "buttonCount": 3
+    },
+    {
+      "path": "/cluster/export",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "导出 K8S 对象 - KuBuddy",
+      "bodyLen": 236,
+      "shot": "/tmp/shots-mine2/page_cluster_export.png",
+      "buttonCount": 1
+    },
+    {
+      "path": "/cluster/import",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "上一步",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "disabled"
+        },
+        {
+          "label": "下一步",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "将文件拖到此处，或点击上传",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "stale"
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "导入 K8S 对象 - KuBuddy",
+      "bodyLen": 502,
+      "shot": "/tmp/shots-mine2/page_cluster_import.png",
+      "buttonCount": 4
+    },
+    {
+      "path": "/cluster/modify-version",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "搜索",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "请选择集群、类型与命名空间"
+          ],
+          "shot": "/tmp/shots-mine2/btn_cluster_modify-version-1-搜索.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "执行变更",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "disabled"
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "调整镜像版本 - KuBuddy",
+      "bodyLen": 291,
+      "shot": "/tmp/shots-mine2/page_cluster_modify-version.png",
+      "buttonCount": 3
+    },
+    {
+      "path": "/config/backup",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "导出配置快照",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "配置快照已导出"
+          ],
+          "shot": "/tmp/shots-mine2/btn_config_backup-1-导出配置快照.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "选择文件",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "配置备份 - KuBuddy",
+      "bodyLen": 946,
+      "shot": "/tmp/shots-mine2/page_config_backup.png",
+      "buttonCount": 3
+    },
+    {
+      "path": "/config/health",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "自动刷新",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重启全量同步",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "skipped-destructive"
+        },
+        {
+          "label": "开始探测",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "反向代理探测通过"
+          ],
+          "shot": "/tmp/shots-mine2/btn_config_health-3-开始探测.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "检测请求长度",
+          "testid": "health-request-size-probe-btn",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "请求长度预算充足"
+          ],
+          "shot": "/tmp/shots-mine2/btn_config_health-4-检测请求长度.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "开始自检",
+          "testid": "health-container-transfer-btn",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "请先选择集群"
+          ],
+          "shot": "/tmp/shots-mine2/btn_config_health-5-开始自检.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "检测连通性",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "检测连通性 集群 a2n424b05zpc 连通正常 确定",
+          "dialogButtons": [
+            "确定"
+          ],
+          "dialogBody": "检测连通性 集群 a2n424b05zpc 连通正常 确定",
+          "toasts": [],
+          "shot": "/tmp/shots-mine2/btn_config_health-6-检测连通性.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "左侧「定制资源」下没有新装的 CRD",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [
+        "[kb:app.error] 未捕获的脚本错误 {column: 0, error: null, file: http://10.60.226.43:30893/config/health, line: 0, message: ResizeObserver loop completed with undelivered notifications.}"
+      ],
+      "netFails": [],
+      "title": "平台健康诊断 - KuBuddy",
+      "bodyLen": 12703,
+      "shot": "/tmp/shots-mine2/page_config_health.png",
+      "buttonCount": 12
+    },
+    {
+      "path": "/config/license",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "授权文件",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "我的订单",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "导入离线授权文件",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "了解更多",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "授权文件 - KuBuddy",
+      "bodyLen": 366,
+      "shot": "/tmp/shots-mine2/page_config_license.png",
+      "buttonCount": 7
+    },
+    {
+      "path": "/config/systemconfigs",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重新生成",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "重新生成 JWT Token 参数 重新生成后，所有用户都需要重新登录，确定继续？ 取消 确定",
+          "dialogButtons": [
+            "取消",
+            "确定"
+          ],
+          "dialogBody": "重新生成 JWT Token 参数 重新生成后，所有用户都需要重新登录，确定继续？ 取消 确定",
+          "toasts": [],
+          "shot": "/tmp/shots-mine2/btn_config_systemconfigs-1-重新生成.png",
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "系统设置 - KuBuddy",
+      "bodyLen": 593,
+      "shot": "/tmp/shots-mine2/page_config_systemconfigs.png",
+      "buttonCount": 2
+    },
+    {
+      "path": "/audit/event",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "操作审计 - KuBuddy",
+      "bodyLen": 2901,
+      "shot": "/tmp/shots-mine2/page_audit_event.png",
+      "buttonCount": 3
+    },
+    {
+      "path": "/audit/policy",
+      "buttons": [],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "netFails": [],
+      "title": "",
+      "bodyLen": 126,
+      "shot": "/tmp/shots-mine2/page_audit_policy.png",
+      "buttonCount": 0
+    },
+    {
+      "path": "/agent-change-plans",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "工作台",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "全部记录",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "待审批 0",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "执行中 0",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "需要关注 0",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "全部 0",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "复制 MCP 配置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "Agent 变更审批 - KuBuddy",
+      "bodyLen": 661,
+      "shot": "/tmp/shots-mine2/page_agent-change-plans.png",
+      "buttonCount": 10
+    },
+    {
+      "path": "/helm/marketplace/list",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "搜索",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "刷新",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "仓库管理",
+          "testid": "repo-manager-btn",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "Chart 仓库管理 添加仓库 kb-internal ready http://kb-chartrepo.kuboar",
+          "dialogButtons": [
+            "添加仓库",
+            "刷新",
+            "编辑",
+            "删除"
+          ],
+          "dialogBody": "Chart 仓库管理 添加仓库 kb-internal ready http://kb-chartrepo.kuboard.svc.cluster.local:8080 1 个 Chart 最近更新: 2026/12/7 17:45:58 刷新 编辑 删除",
+          "toasts": [],
+          "shot": "/tmp/shots-mine2/btn_helm_marketplace_list-3-仓库管理.png",
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "市场浏览 - KuBuddy",
+      "bodyLen": 365,
+      "shot": "/tmp/shots-mine2/page_helm_marketplace_list.png",
+      "buttonCount": 4
+    },
+    {
+      "path": "/helm/marketplace/repos",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "仓库管理 - KuBuddy",
+      "bodyLen": 111,
+      "blank": true,
+      "shot": "/tmp/shots-mine2/page_helm_marketplace_repos.png",
+      "buttonCount": 1
+    },
+    {
+      "path": "/helm/releases/list",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "安装",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "navigate",
+          "url": "/helm/releases/install",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "仓库管理",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "navigate",
+          "url": "/helm/marketplace/repos",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "Release 列表 - KuBuddy",
+      "bodyLen": 371,
+      "shot": "/tmp/shots-mine2/page_helm_releases_list.png",
+      "buttonCount": 5
+    },
+    {
+      "path": "/helm/releases/install",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "减少数值",
+          "testid": "",
+          "inRow": false,
+          "tag": "span",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "增加数值",
+          "testid": "",
+          "inRow": false,
+          "tag": "span",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "安装",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "请选择仓库与 Chart"
+          ],
+          "shot": "/tmp/shots-mine2/btn_helm_releases_install-3-安装.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "取消",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "navigate",
+          "url": "/helm/releases/list",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "安装 Release - KuBuddy",
+      "bodyLen": 265,
+      "shot": "/tmp/shots-mine2/page_helm_releases_install.png",
+      "buttonCount": 5
+    },
+    {
+      "path": "/profile",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "基本信息",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "修改密码",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "所属分组",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "权限信息",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "访问密钥",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "编辑",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "个人信息 - KuBuddy",
+      "bodyLen": 303,
+      "shot": "/tmp/shots-mine2/page_profile.png",
+      "buttonCount": 7
+    },
+    {
+      "path": "/profile/mfa",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "navigate",
+          "url": "/profile",
+          "toasts": [
+            "管理员未启用 MFA。"
+          ],
+          "shot": "/tmp/shots-mine2/btn_profile_mfa-0-icon_rectwidth_7_height_7_x_3_y_3_rx_1_.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "基本信息",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "navigate",
+          "url": "/profile",
+          "toasts": [
+            "管理员未启用 MFA。"
+          ],
+          "shot": "/tmp/shots-mine2/btn_profile_mfa-1-基本信息.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "修改密码",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "navigate",
+          "url": "/profile",
+          "toasts": [
+            "管理员未启用 MFA。"
+          ],
+          "shot": "/tmp/shots-mine2/btn_profile_mfa-2-修改密码.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "所属分组",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "navigate",
+          "url": "/profile",
+          "toasts": [
+            "管理员未启用 MFA。"
+          ],
+          "shot": "/tmp/shots-mine2/btn_profile_mfa-3-所属分组.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "权限信息",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "navigate",
+          "url": "/profile",
+          "toasts": [
+            "管理员未启用 MFA。"
+          ],
+          "shot": "/tmp/shots-mine2/btn_profile_mfa-4-权限信息.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "访问密钥",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "navigate",
+          "url": "/profile",
+          "toasts": [
+            "管理员未启用 MFA。"
+          ],
+          "shot": "/tmp/shots-mine2/btn_profile_mfa-5-访问密钥.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "编辑",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "url": "/profile",
+          "dialogTitle": "编辑基本信息",
+          "dialogButtons": [
+            "取消",
+            "保存"
+          ],
+          "dialogBody": "编辑基本信息 姓名 Email 取消 保存",
+          "toasts": [
+            "管理员未启用 MFA。"
+          ],
+          "shot": "/tmp/shots-mine2/btn_profile_mfa-6-编辑.png",
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 412 (Precondition Failed)",
+        "[kb:api] 请求失败 GET /api/login.kubuddy.cn/v4/login-mfa/enroll {businessCode: undefined, durationMs: 34, method: GET, retries: undefined, status: 412}"
+      ],
+      "netFails": [],
+      "title": "个人信息 - KuBuddy",
+      "bodyLen": 315,
+      "shot": "/tmp/shots-mine2/page_profile_mfa.png",
+      "buttonCount": 7
+    },
+    {
+      "path": "/kuboard/settings/support",
+      "buttons": [],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "netFails": [],
+      "title": "",
+      "bodyLen": 150,
+      "shot": "/tmp/shots-mine2/page_kuboard_settings_support.png",
+      "buttonCount": 0
+    },
+    {
+      "path": "/404",
+      "buttons": [
+        {
+          "label": "返回上一页",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "navigate",
+          "url": "/kuboard/settings/support",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          ],
+          "netFails": [
+            "404 /kuboard/settings/support"
+          ]
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "404 - KuBuddy",
+      "bodyLen": 33,
+      "blank": true,
+      "shot": "/tmp/shots-mine2/page_404.png",
+      "buttonCount": 1
+    },
+    {
+      "path": "/403",
+      "buttons": [
+        {
+          "label": "返回首页",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "navigate",
+          "url": "/home/index",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "无权访问 - KuBuddy",
+      "bodyLen": 28,
+      "blank": true,
+      "shot": "/tmp/shots-mine2/page_403.png",
+      "buttonCount": 1
+    },
+    {
+      "path": "/k8s/resource-map",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "数据源 10",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "关闭此标签",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "关系类别 7/8",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "刷新",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "缩小",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "放大",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "适应屏幕",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "资源全景图 - KuBuddy",
+      "bodyLen": 256,
+      "shot": "/tmp/shots-mine2/page_k8s_resource-map.png",
+      "buttonCount": 12
+    },
+    {
+      "path": "/k8s/api/pods",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "[kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 80, method: GET, retries: undefined, status: 403}"
+      ],
+      "netFails": [],
+      "title": "容器组 - KuBuddy",
+      "bodyLen": 9543,
+      "shot": "/tmp/shots-mine2/page_k8s_api_pods.png",
+      "buttonCount": 36
+    },
+    {
+      "path": "/k8s/api/nodes",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+            "[kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 148, method: GET, retries: undefined, status: 403}"
+          ],
+          "netFails": [
+            "403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+          ]
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "节点 - KuBuddy",
+      "bodyLen": 702,
+      "shot": "/tmp/shots-mine2/page_k8s_api_nodes.png",
+      "buttonCount": 18
+    },
+    {
+      "path": "/k8s/api/services",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "[kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 38, method: GET, retries: undefined, status: 403}"
+      ],
+      "netFails": [],
+      "title": "服务 - KuBuddy",
+      "bodyLen": 9703,
+      "shot": "/tmp/shots-mine2/page_k8s_api_services.png",
+      "buttonCount": 40
+    },
+    {
+      "path": "/k8s/api/configmaps",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+            "[kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 71, method: GET, retries: undefined, status: 403}"
+          ],
+          "netFails": [
+            "403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+          ]
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "配置字典 - KuBuddy",
+      "bodyLen": 1605,
+      "shot": "/tmp/shots-mine2/page_k8s_api_configmaps.png",
+      "buttonCount": 36
+    },
+    {
+      "path": "/k8s/api/secrets",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "[kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 110, method: GET, retries: undefined, status: 403}"
+      ],
+      "netFails": [],
+      "title": "密文 - KuBuddy",
+      "bodyLen": 9118,
+      "shot": "/tmp/shots-mine2/page_k8s_api_secrets.png",
+      "buttonCount": 39
+    },
+    {
+      "path": "/k8s/api/namespaces",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+            "[kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 125, method: GET, retries: undefined, status: 403}"
+          ],
+          "netFails": [
+            "403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+          ]
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "名称空间 - KuBuddy",
+      "bodyLen": 5845,
+      "shot": "/tmp/shots-mine2/page_k8s_api_namespaces.png",
+      "buttonCount": 58
+    },
+    {
+      "path": "/k8s/api/events",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "[kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 51, method: GET, retries: undefined, status: 403}"
+      ],
+      "netFails": [],
+      "title": "事件 - KuBuddy",
+      "bodyLen": 10938,
+      "shot": "/tmp/shots-mine2/page_k8s_api_events.png",
+      "buttonCount": 21
+    },
+    {
+      "path": "/k8s/api/persistentvolumes",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+            "[kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 150, method: GET, retries: undefined, status: 403}"
+          ],
+          "netFails": [
+            "403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+          ]
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "存储卷 - KuBuddy",
+      "bodyLen": 5616,
+      "shot": "/tmp/shots-mine2/page_k8s_api_persistentvolumes.png",
+      "buttonCount": 70
+    },
+    {
+      "path": "/k8s/api/persistentvolumeclaims",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "[kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 55, method: GET, retries: undefined, status: 403}"
+      ],
+      "netFails": [],
+      "title": "存储卷声明 - KuBuddy",
+      "bodyLen": 9066,
+      "shot": "/tmp/shots-mine2/page_k8s_api_persistentvolumeclaims.png",
+      "buttonCount": 39
+    },
+    {
+      "path": "/k8s/api/serviceaccounts",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+            "[kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 58, method: GET, retries: undefined, status: 403}"
+          ],
+          "netFails": [
+            "403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+          ]
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "服务账户 - KuBuddy",
+      "bodyLen": 1469,
+      "shot": "/tmp/shots-mine2/page_k8s_api_serviceaccounts.png",
+      "buttonCount": 31
+    },
+    {
+      "path": "/k8s/apps/deployments",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "[kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 92, method: GET, retries: undefined, status: 403}"
+      ],
+      "netFails": [],
+      "title": "部署 - KuBuddy",
+      "bodyLen": 9092,
+      "shot": "/tmp/shots-mine2/page_k8s_apps_deployments.png",
+      "buttonCount": 42
+    },
+    {
+      "path": "/k8s/apps/daemonsets",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+            "[kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 83, method: GET, retries: undefined, status: 403}"
+          ],
+          "netFails": [
+            "403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+          ]
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "守护进程集 - KuBuddy",
+      "bodyLen": 754,
+      "shot": "/tmp/shots-mine2/page_k8s_apps_daemonsets.png",
+      "buttonCount": 29
+    },
+    {
+      "path": "/k8s/apps/statefulsets",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "[kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 109, method: GET, retries: undefined, status: 403}"
+      ],
+      "netFails": [],
+      "title": "有状态副本集 - KuBuddy",
+      "bodyLen": 8741,
+      "shot": "/tmp/shots-mine2/page_k8s_apps_statefulsets.png",
+      "buttonCount": 31
+    },
+    {
+      "path": "/k8s/batch/jobs",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+            "[kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 149, method: GET, retries: undefined, status: 403}"
+          ],
+          "netFails": [
+            "403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+          ]
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "任务 - KuBuddy",
+      "bodyLen": 966,
+      "shot": "/tmp/shots-mine2/page_k8s_batch_jobs.png",
+      "buttonCount": 28
+    },
+    {
+      "path": "/k8s/batch/cronjobs",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "[kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 57, method: GET, retries: undefined, status: 403}"
+      ],
+      "netFails": [],
+      "title": "定时任务 - KuBuddy",
+      "bodyLen": 8068,
+      "shot": "/tmp/shots-mine2/page_k8s_batch_cronjobs.png",
+      "buttonCount": 21
+    },
+    {
+      "path": "/k8s/autoscaling/horizontalpodautoscalers",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+            "[kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 26, method: GET, retries: undefined, status: 403}"
+          ],
+          "netFails": [
+            "403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+          ]
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "自动伸缩 - KuBuddy",
+      "bodyLen": 424,
+      "shot": "/tmp/shots-mine2/page_k8s_autoscaling_horizontalpodautoscalers.png",
+      "buttonCount": 20
+    },
+    {
+      "path": "/k8s/networking.k8s.io/ingresses",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "[kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 54, method: GET, retries: undefined, status: 403}"
+      ],
+      "netFails": [],
+      "title": "路由 - KuBuddy",
+      "bodyLen": 8365,
+      "shot": "/tmp/shots-mine2/page_k8s_networking.k8s.io_ingresses.png",
+      "buttonCount": 22
+    },
+    {
+      "path": "/k8s/storage.k8s.io/storageclasses",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+            "[kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 88, method: GET, retries: undefined, status: 403}"
+          ],
+          "netFails": [
+            "403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+          ]
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "存储类 - KuBuddy",
+      "bodyLen": 374,
+      "shot": "/tmp/shots-mine2/page_k8s_storage.k8s.io_storageclasses.png",
+      "buttonCount": 20
+    },
+    {
+      "path": "/k8s/apiextensions.k8s.io/customresourcedefinitions",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "[kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 193, method: GET, retries: undefined, status: 403}"
+      ],
+      "netFails": [],
+      "title": "定制资源定义 - KuBuddy",
+      "bodyLen": 10740,
+      "shot": "/tmp/shots-mine2/page_k8s_apiextensions.k8s.io_customresourcedefinitions.png",
+      "buttonCount": 39
+    },
+    {
+      "path": "/k8s/rbac.authorization.k8s.io/clusterroles",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+            "[kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 289, method: GET, retries: undefined, status: 403}"
+          ],
+          "netFails": [
+            "403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+          ]
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "集群角色 - KuBuddy",
+      "bodyLen": 6643,
+      "shot": "/tmp/shots-mine2/page_k8s_rbac.authorization.k8s.io_clusterroles.png",
+      "buttonCount": 115
+    },
+    {
+      "path": "/k8s/coordination.k8s.io/leases",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "[kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 67, method: GET, retries: undefined, status: 403}"
+      ],
+      "netFails": [],
+      "title": "租约 - KuBuddy",
+      "bodyLen": 9470,
+      "shot": "/tmp/shots-mine2/page_k8s_coordination.k8s.io_leases.png",
+      "buttonCount": 32
+    },
+    {
+      "path": "/k8s/cr/traefik.io/ingressroutes",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+            "[kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 29, method: GET, retries: undefined, status: 403}"
+          ],
+          "netFails": [
+            "403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+          ]
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "ingressroutes - KuBuddy",
+      "bodyLen": 1175,
+      "shot": "/tmp/shots-mine2/page_k8s_cr_traefik.io_ingressroutes.png",
+      "buttonCount": 16
+    },
+    {
+      "path": "/k8s/cr/k3s.cattle.io/addons",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "[kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 121, method: GET, retries: undefined, status: 403}"
+      ],
+      "netFails": [],
+      "title": "addons - KuBuddy",
+      "bodyLen": 8619,
+      "shot": "/tmp/shots-mine2/page_k8s_cr_k3s.cattle.io_addons.png",
+      "buttonCount": 32
+    },
+    {
+      "path": "/k8s/cr/monitoring.coreos.com/servicemonitors",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+            "[kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 54, method: GET, retries: undefined, status: 403}"
+          ],
+          "netFails": [
+            "403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+          ]
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "servicemonitors - KuBuddy",
+      "bodyLen": 1968,
+      "shot": "/tmp/shots-mine2/page_k8s_cr_monitoring.coreos.com_servicemonitors.png",
+      "buttonCount": 35
+    }
+  ]
+}

@@ -1,0 +1,3991 @@
+{
+  "side": "orig",
+  "base": "http://10.60.226.43:30895",
+  "ts": "2026-12-08T10:26:01.880Z",
+  "pages": [
+    {
+      "path": "/home/index",
+      "buttons": [
+        {
+          "label": "k3s43 健康 CPU 25.8% 内存 54.5% v1.32.5+k3s1",
+          "testid": "dashboard-cluster-card",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "首页 - Kuboard",
+      "bodyLen": 2483,
+      "shot": "/tmp/shots-orig2/page_home_index.png",
+      "buttonCount": 1
+    },
+    {
+      "path": "/auth/users",
+      "buttons": [
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "新增用户",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "新增用户",
+          "dialogButtons": [
+            "取消",
+            "确认"
+          ],
+          "dialogBody": "新增用户 编号 用户名 姓名 邮箱 失效日期 取消 确认",
+          "toasts": [],
+          "shot": "/tmp/shots-orig2/btn_auth_users-3-新增用户.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "批量删除用户",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "skipped-destructive"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "列设置",
+          "dialogButtons": [],
+          "dialogBody": "列设置 列名 显示 排序 来源 编号 用户名 姓名 邮箱 用户状态 MFA 创建时间",
+          "toasts": [],
+          "shot": "/tmp/shots-orig2/btn_auth_users-6-icon_M389.44768a96.06496.064001181.120H896v64.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "用户 - Kuboard",
+      "bodyLen": 373,
+      "shot": "/tmp/shots-orig2/page_auth_users.png",
+      "buttonCount": 18
+    },
+    {
+      "path": "/auth/groups",
+      "buttons": [
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "新增用户组",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "新增用户组",
+          "dialogButtons": [
+            "取消",
+            "确认"
+          ],
+          "dialogBody": "新增用户组 ID 名称 描述 取消 确认",
+          "toasts": [],
+          "shot": "/tmp/shots-orig2/btn_auth_groups-3-新增用户组.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "批量删除用户组",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "skipped-destructive"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "列设置",
+          "dialogButtons": [],
+          "dialogBody": "列设置 列名 显示 排序 编号 名称 描述 状态 创建时间 更新时间",
+          "toasts": [],
+          "shot": "/tmp/shots-orig2/btn_auth_groups-6-icon_M389.44768a96.06496.064001181.120H896v64.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "用户组 - Kuboard",
+      "bodyLen": 399,
+      "shot": "/tmp/shots-orig2/page_auth_groups.png",
+      "buttonCount": 17
+    },
+    {
+      "path": "/auth/roles",
+      "buttons": [
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "新增角色",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "新增角色",
+          "dialogButtons": [
+            "取消",
+            "确认"
+          ],
+          "dialogBody": "新增角色 ID 名称 描述 作用域类型 Kuboard 取消 确认",
+          "toasts": [],
+          "shot": "/tmp/shots-orig2/btn_auth_roles-3-新增角色.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "批量删除角色",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "skipped-destructive"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "列设置",
+          "dialogButtons": [],
+          "dialogBody": "列设置 列名 显示 排序 编号 名称 描述 作用域类型 状态 规则数 创建时间 更新时间",
+          "toasts": [],
+          "shot": "/tmp/shots-orig2/btn_auth_roles-6-icon_M389.44768a96.06496.064001181.120H896v64.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "角色 - Kuboard",
+      "bodyLen": 876,
+      "shot": "/tmp/shots-orig2/page_auth_roles.png",
+      "buttonCount": 21
+    },
+    {
+      "path": "/cluster/clusters",
+      "buttons": [
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "导入集群",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "navigate",
+          "url": "/cluster/clusters/create",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "列设置",
+          "dialogButtons": [],
+          "dialogBody": "列设置 列名 显示 排序 编号 集群名称 描述 集群版本 导入方式 导入状态 集群状态 创建时间",
+          "toasts": [],
+          "shot": "/tmp/shots-orig2/btn_cluster_clusters-5-icon_M389.44768a96.06496.064001181.120H896v64.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "按 集群名称 排序",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "Kubernetes 集群 - Kuboard",
+      "bodyLen": 335,
+      "shot": "/tmp/shots-orig2/page_cluster_clusters.png",
+      "buttonCount": 16
+    },
+    {
+      "path": "/cluster/clusters/create",
+      "buttons": [
+        {
+          "label": "icon:M104.704685.248a646400090.4960l316.8-316",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "取消",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "navigate",
+          "url": "/cluster/clusters",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "导入集群",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "导入 Kubernetes 集群 - Kuboard",
+      "bodyLen": 748,
+      "shot": "/tmp/shots-orig2/page_cluster_clusters_create.png",
+      "buttonCount": 3
+    },
+    {
+      "path": "/cluster/export",
+      "buttons": [],
+      "errors": [],
+      "netFails": [],
+      "title": "导出 K8S 对象 - Kuboard",
+      "bodyLen": 293,
+      "shot": "/tmp/shots-orig2/page_cluster_export.png",
+      "buttonCount": 0
+    },
+    {
+      "path": "/cluster/import",
+      "buttons": [
+        {
+          "label": "上一步",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "disabled"
+        },
+        {
+          "label": "下一步",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "disabled"
+        },
+        {
+          "label": "将文件拖到此处，或点击上传",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "disabled"
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "导入 K8S 对象 - Kuboard",
+      "bodyLen": 549,
+      "shot": "/tmp/shots-orig2/page_cluster_import.png",
+      "buttonCount": 3
+    },
+    {
+      "path": "/cluster/modify-version",
+      "buttons": [
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "pageerror: Object"
+          ],
+          "netFails": []
+        },
+        {
+          "label": "执行变更",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "disabled"
+        },
+        {
+          "label": "按 名称 排序",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "调整镜像版本 - Kuboard",
+      "bodyLen": 328,
+      "shot": "/tmp/shots-orig2/page_cluster_modify-version.png",
+      "buttonCount": 3
+    },
+    {
+      "path": "/config/backup",
+      "buttons": [
+        {
+          "label": "导出配置快照",
+          "testid": "backup-export-button",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "配置快照已导出"
+          ],
+          "shot": "/tmp/shots-orig2/btn_config_backup-0-导出配置快照.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "选择文件",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "配置备份 - Kuboard",
+      "bodyLen": 952,
+      "shot": "/tmp/shots-orig2/page_config_backup.png",
+      "buttonCount": 2
+    },
+    {
+      "path": "/config/health",
+      "buttons": [
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "kb-page-refresh",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "开始探测",
+          "testid": "health-proxy-probe-btn",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "反向代理探测通过"
+          ],
+          "shot": "/tmp/shots-orig2/btn_config_health-1-开始探测.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "检测请求长度",
+          "testid": "health-request-size-probe-btn",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "请求长度预算充足"
+          ],
+          "shot": "/tmp/shots-orig2/btn_config_health-2-检测请求长度.png",
+          "errors": [
+            "Failed to load resource: the server responded with a status of 400 ()"
+          ],
+          "netFails": [
+            "400 /k8s-ws/request-size?pad=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          ]
+        },
+        {
+          "label": "开始自检",
+          "testid": "health-container-transfer-btn",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "请先选择集群"
+          ],
+          "shot": "/tmp/shots-orig2/btn_config_health-3-开始自检.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重启全量同步",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "skipped-destructive"
+        },
+        {
+          "label": "检测连通性",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "检测连通性 集群 a2mrz71m66f4 连通正常 确定",
+          "dialogButtons": [
+            "确定"
+          ],
+          "dialogBody": "检测连通性 集群 a2mrz71m66f4 连通正常 确定",
+          "toasts": [],
+          "shot": "/tmp/shots-orig2/btn_config_health-5-检测连通性.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "左侧「定制资源」下没有新装的 CRD",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "改了角色权限，用户侧没变化",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "平台健康诊断 - Kuboard",
+      "bodyLen": 3214,
+      "shot": "/tmp/shots-orig2/page_config_health.png",
+      "buttonCount": 11
+    },
+    {
+      "path": "/config/license",
+      "buttons": [
+        {
+          "label": "授权文件",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "我的订单",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "导入离线授权文件",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "了解更多",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "授权文件 - Kuboard",
+      "bodyLen": 379,
+      "shot": "/tmp/shots-orig2/page_config_license.png",
+      "buttonCount": 12
+    },
+    {
+      "path": "/config/systemconfigs",
+      "buttons": [
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "kb-page-refresh",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "JWT Token",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "集群缓存设置",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "日志参数设置",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "用户登录设置",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "审计策略设置",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "界面设置",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "节点 Shell",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "系统设置 - Kuboard",
+      "bodyLen": 602,
+      "shot": "/tmp/shots-orig2/page_config_systemconfigs.png",
+      "buttonCount": 13
+    },
+    {
+      "path": "/audit/event",
+      "buttons": [
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "列设置",
+          "dialogButtons": [],
+          "dialogBody": "列设置 列名 显示 排序 客户端 客户端类型 会话 ID 关联 Plan 访问密钥 ID 请求编号 操作人 用户 ID 用户名 客户端 IP 操作对象 作用域 集群 名称空间 资源分组 资源类型 ID/名称 操作 操作 状态码 耗时 发起时间",
+          "toasts": [],
+          "shot": "/tmp/shots-orig2/btn_audit_event-4-icon_M389.44768a96.06496.064001181.120H896v64.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "按 发起时间 排序",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "按 用户名 排序",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "操作审计 - Kuboard",
+      "bodyLen": 2020,
+      "shot": "/tmp/shots-orig2/page_audit_event.png",
+      "buttonCount": 24
+    },
+    {
+      "path": "/audit/policy",
+      "buttons": [],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 ()"
+      ],
+      "netFails": [],
+      "title": "",
+      "bodyLen": 126,
+      "shot": "/tmp/shots-orig2/page_audit_policy.png",
+      "buttonCount": 0
+    },
+    {
+      "path": "/agent-change-plans",
+      "buttons": [
+        {
+          "label": "工作台",
+          "testid": "view-workbench",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "全部记录",
+          "testid": "view-table",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "待审批 0",
+          "testid": "filter-pending",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "执行中 0",
+          "testid": "filter-running",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "需要关注 0",
+          "testid": "filter-attention",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "全部 0",
+          "testid": "filter-all",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "复制 MCP 配置",
+          "testid": "btn-copy-mcp-config",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "去创建访问密钥",
+          "testid": "btn-open-keys",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "Agent 变更审批 - Kuboard",
+      "bodyLen": 625,
+      "shot": "/tmp/shots-orig2/page_agent-change-plans.png",
+      "buttonCount": 9
+    },
+    {
+      "path": "/helm/marketplace/list",
+      "buttons": [
+        {
+          "label": "搜索",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "刷新",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "仓库管理",
+          "testid": "repo-manager-btn",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "Chart 仓库管理 添加仓库 暂无仓库",
+          "dialogButtons": [
+            "添加仓库"
+          ],
+          "dialogBody": "Chart 仓库管理 添加仓库 暂无仓库",
+          "toasts": [],
+          "shot": "/tmp/shots-orig2/btn_helm_marketplace_list-2-仓库管理.png",
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "市场浏览 - Kuboard",
+      "bodyLen": 339,
+      "shot": "/tmp/shots-orig2/page_helm_marketplace_list.png",
+      "buttonCount": 3
+    },
+    {
+      "path": "/helm/marketplace/repos",
+      "buttons": [],
+      "errors": [],
+      "netFails": [],
+      "title": "仓库管理 - Kuboard",
+      "bodyLen": 228,
+      "shot": "/tmp/shots-orig2/page_helm_marketplace_repos.png",
+      "buttonCount": 0
+    },
+    {
+      "path": "/helm/releases/list",
+      "buttons": [
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "安装",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "navigate",
+          "url": "/helm/releases/install",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "列设置",
+          "dialogButtons": [],
+          "dialogBody": "列设置 列名 显示 排序 集群 命名空间 名称 命名空间 修订号 状态 Chart Chart 版本 应用版本 更新时间",
+          "toasts": [],
+          "shot": "/tmp/shots-orig2/btn_helm_releases_list-4-icon_M389.44768a96.06496.064001181.120H896v64.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "Release 列表 - Kuboard",
+      "bodyLen": 318,
+      "shot": "/tmp/shots-orig2/page_helm_releases_list.png",
+      "buttonCount": 6
+    },
+    {
+      "path": "/helm/releases/install",
+      "buttons": [
+        {
+          "label": "安装",
+          "testid": "install-submit-btn",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "请填写 Chart 名称或上传 Chart 包"
+          ],
+          "shot": "/tmp/shots-orig2/btn_helm_releases_install-0-安装.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "取消",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "navigate",
+          "url": "/helm/releases/list",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:M224480h640a3232011064H224a32320010-64",
+          "testid": "kb-page-back",
+          "inRow": false,
+          "tag": "button",
+          "result": "navigate",
+          "url": "/helm/releases/list",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "减少数值",
+          "testid": "",
+          "inRow": false,
+          "tag": "span",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "增加数值",
+          "testid": "",
+          "inRow": false,
+          "tag": "span",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "复制",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "复制成功"
+          ],
+          "shot": "/tmp/shots-orig2/btn_helm_releases_install-5-复制.png",
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "安装 Release - Kuboard",
+      "bodyLen": 494,
+      "shot": "/tmp/shots-orig2/page_helm_releases_install.png",
+      "buttonCount": 6
+    },
+    {
+      "path": "/profile",
+      "buttons": [
+        {
+          "label": "基本信息",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "修改密码",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "所属分组",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "权限信息",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "访问密钥",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "编辑",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "个人信息 - Kuboard",
+      "bodyLen": 370,
+      "shot": "/tmp/shots-orig2/page_profile.png",
+      "buttonCount": 6
+    },
+    {
+      "path": "/profile/mfa",
+      "buttons": [
+        {
+          "label": "基本信息",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "navigate",
+          "url": "/profile",
+          "toasts": [
+            "请求失败！ message: 管理员未启用 MFA",
+            "管理员未启用 MFA。"
+          ],
+          "shot": "/tmp/shots-orig2/btn_profile_mfa-0-基本信息.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "修改密码",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "navigate",
+          "url": "/profile",
+          "toasts": [
+            "请求失败！ message: 管理员未启用 MFA",
+            "管理员未启用 MFA。"
+          ],
+          "shot": "/tmp/shots-orig2/btn_profile_mfa-1-修改密码.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "所属分组",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "navigate",
+          "url": "/profile",
+          "toasts": [
+            "请求失败！ message: 管理员未启用 MFA",
+            "管理员未启用 MFA。"
+          ],
+          "shot": "/tmp/shots-orig2/btn_profile_mfa-2-所属分组.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "权限信息",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "navigate",
+          "url": "/profile",
+          "toasts": [
+            "请求失败！ message: 管理员未启用 MFA",
+            "管理员未启用 MFA。"
+          ],
+          "shot": "/tmp/shots-orig2/btn_profile_mfa-3-权限信息.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "访问密钥",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "navigate",
+          "url": "/profile",
+          "toasts": [
+            "请求失败！ message: 管理员未启用 MFA",
+            "管理员未启用 MFA。"
+          ],
+          "shot": "/tmp/shots-orig2/btn_profile_mfa-4-访问密钥.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "编辑",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "navigate",
+          "url": "/profile",
+          "toasts": [
+            "请求失败！ message: 管理员未启用 MFA",
+            "管理员未启用 MFA。"
+          ],
+          "shot": "/tmp/shots-orig2/btn_profile_mfa-5-编辑.png",
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 412 ()"
+      ],
+      "netFails": [],
+      "title": "个人信息 - Kuboard",
+      "bodyLen": 408,
+      "shot": "/tmp/shots-orig2/page_profile_mfa.png",
+      "buttonCount": 6
+    },
+    {
+      "path": "/kuboard/settings/support",
+      "buttons": [],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 ()"
+      ],
+      "netFails": [],
+      "title": "",
+      "bodyLen": 150,
+      "shot": "/tmp/shots-orig2/page_kuboard_settings_support.png",
+      "buttonCount": 0
+    },
+    {
+      "path": "/404",
+      "buttons": [
+        {
+          "label": "返回上一页",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "navigate",
+          "url": "/kuboard/settings/support",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 404 ()"
+          ],
+          "netFails": [
+            "404 /kuboard/settings/support"
+          ]
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "404页面 - Kuboard",
+      "bodyLen": 33,
+      "blank": true,
+      "shot": "/tmp/shots-orig2/page_404.png",
+      "buttonCount": 1
+    },
+    {
+      "path": "/403",
+      "buttons": [
+        {
+          "label": "返回上一页",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "navigate",
+          "url": "/404",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "403页面 - Kuboard",
+      "bodyLen": 32,
+      "blank": true,
+      "shot": "/tmp/shots-orig2/page_403.png",
+      "buttonCount": 1
+    },
+    {
+      "path": "/k8s/resource-map",
+      "buttons": [
+        {
+          "label": "数据源 10",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "关闭此标签",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "关系类别",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "刷新",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "ConfigMap kube-root-ca.crt",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "overlay",
+          "dialogTitle": "ConfigMap / kube-root-ca.crt manage · ConfigMap 查看详情 编辑 元数据 ",
+          "dialogButtons": [
+            "查看详情",
+            "编辑",
+            "复制"
+          ],
+          "dialogBody": "ConfigMap / kube-root-ca.crt manage · ConfigMap 查看详情 编辑 元数据 状态 YAML 相关 (0) 名称 kube-root-ca.crt 类型 ConfigMap 命名空间 manage UID cc54393f-75ff-43a6-ad49-4a7648f95b02 集群 a2mrz71m66f4 创建时间 21 小时前 Annotations kubernetes.io/description Contains a CA bundle that can be used to verify the kube-apiserver when using internal endpoints such as the internal service IP or kubernetes.default.svc. No other usage is guaranteed across distributions of Kubernetes clusters.",
+          "toasts": [],
+          "shot": "/tmp/shots-orig2/btn_k8s_resource-map-4-ConfigMap_kube-root-ca.crt.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "Secret alert-console-token",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "stale"
+        },
+        {
+          "label": "Secret kuboard-admin-token",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "overlay",
+          "dialogTitle": "Secret / kuboard-admin-token kuboard · Secret 查看详情 编辑 元数据 状态",
+          "dialogButtons": [
+            "查看详情",
+            "编辑",
+            "复制"
+          ],
+          "dialogBody": "Secret / kuboard-admin-token kuboard · Secret 查看详情 编辑 元数据 状态 YAML 相关 (0) 名称 kuboard-admin-token 类型 Secret 命名空间 kuboard UID b3b1e910-e2f8-447b-b865-e7bfb6f276b9 集群 a2mrz71m66f4 创建时间 15 天前 Labels kubernetes.io/legacy-token-last-used: 2026-12-08 Annotations kubectl.kubernetes.io/last-applied-configuration {\"apiVersion\":\"v1\",\"kind\":\"Secret\",\"metadata\":{\"annotations\":{\"kubernetes.io/service-account.name\":\"kuboard-admin\"},\"name\":\"kuboard-admin-token\",\"namespace\":\"kuboard\"},\"type\":\"kubernetes.io/servic",
+          "toasts": [],
+          "shot": "/tmp/shots-orig2/btn_k8s_resource-map-6-Secret_kuboard-admin-token.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "Pod argus-migrate-2mchp",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "overlay",
+          "dialogTitle": "Pod / argus-migrate-2mchp argus · Pod 查看详情 元数据 状态 YAML 相关 (0",
+          "dialogButtons": [
+            "查看详情",
+            "复制"
+          ],
+          "dialogBody": "Pod / argus-migrate-2mchp argus · Pod 查看详情 元数据 状态 YAML 相关 (0) 名称 argus-migrate-2mchp 类型 Pod 命名空间 argus UID cb884bef-a337-417f-9f16-7ec1ae8dcf9d 集群 a2mrz71m66f4 创建时间 4 小时前 Labels app: argus-migrate batch.kubernetes.io/controller-uid: dcd6ae0b-2ac3-4e57-a37c-70d788b701ca batch.kubernetes.io/job-name: argus-migrate controller-uid: dcd6ae0b-2ac3-4e57-a37c-70d788b701ca job-name: argus-migrate Annotations cni.projectcalico.org/containerID d6293b33d3b48e1ca5a23e70d16d28fb9ed12941a8bc920ca3604ad3cb28d75",
+          "toasts": [],
+          "shot": "/tmp/shots-orig2/btn_k8s_resource-map-7-Pod_argus-migrate-2mchp.png",
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 ()"
+      ],
+      "netFails": [],
+      "title": "资源全景图 - Kuboard",
+      "bodyLen": 7916,
+      "shot": "/tmp/shots-orig2/page_k8s_resource-map.png",
+      "buttonCount": 45
+    },
+    {
+      "path": "/k8s/api/pods",
+      "buttons": [
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "链接已复制，可直接分享给同事"
+          ],
+          "shot": "/tmp/shots-orig2/btn_k8s_api_pods-2-icon_m679.872348.8-301.76188.608a127.8127.800.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "容器组 - Kuboard",
+      "bodyLen": 910,
+      "shot": "/tmp/shots-orig2/page_k8s_api_pods.png",
+      "buttonCount": 16
+    },
+    {
+      "path": "/k8s/api/nodes",
+      "buttons": [
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "链接已复制，可直接分享给同事"
+          ],
+          "shot": "/tmp/shots-orig2/btn_k8s_api_nodes-2-icon_m679.872348.8-301.76188.608a127.8127.800.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "添加筛选",
+          "testid": "kb-filter-add",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 400 ()",
+        "Failed to load resource: the server responded with a status of 404 ()"
+      ],
+      "netFails": [],
+      "title": "节点 - Kuboard",
+      "bodyLen": 403,
+      "shot": "/tmp/shots-orig2/page_k8s_api_nodes.png",
+      "buttonCount": 17
+    },
+    {
+      "path": "/k8s/api/services",
+      "buttons": [
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "链接已复制，可直接分享给同事"
+          ],
+          "shot": "/tmp/shots-orig2/btn_k8s_api_services-2-icon_m679.872348.8-301.76188.608a127.8127.800.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "服务 - Kuboard",
+      "bodyLen": 912,
+      "shot": "/tmp/shots-orig2/page_k8s_api_services.png",
+      "buttonCount": 17
+    },
+    {
+      "path": "/k8s/api/configmaps",
+      "buttons": [
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "链接已复制，可直接分享给同事"
+          ],
+          "shot": "/tmp/shots-orig2/btn_k8s_api_configmaps-2-icon_m679.872348.8-301.76188.608a127.8127.800.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "配置字典 - Kuboard",
+      "bodyLen": 351,
+      "shot": "/tmp/shots-orig2/page_k8s_api_configmaps.png",
+      "buttonCount": 17
+    },
+    {
+      "path": "/k8s/api/secrets",
+      "buttons": [
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "链接已复制，可直接分享给同事"
+          ],
+          "shot": "/tmp/shots-orig2/btn_k8s_api_secrets-2-icon_m679.872348.8-301.76188.608a127.8127.800.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "密文 - Kuboard",
+      "bodyLen": 888,
+      "shot": "/tmp/shots-orig2/page_k8s_api_secrets.png",
+      "buttonCount": 17
+    },
+    {
+      "path": "/k8s/api/namespaces",
+      "buttons": [
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "链接已复制，可直接分享给同事"
+          ],
+          "shot": "/tmp/shots-orig2/btn_k8s_api_namespaces-2-icon_m679.872348.8-301.76188.608a127.8127.800.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 502 ()",
+            "Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+          ],
+          "netFails": [
+            "502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=v1&resource=namespaces&limit=100"
+          ]
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 502 ()",
+            "Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+          ],
+          "netFails": [
+            "502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=v1&resource=namespaces&limit=100"
+          ]
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 502 ()",
+            "Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+          ],
+          "netFails": [
+            "502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=v1&resource=namespaces&limit=100"
+          ]
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 400 ()",
+        "Failed to load resource: the server responded with a status of 502 ()",
+        "Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+      ],
+      "netFails": [],
+      "title": "名称空间 - Kuboard",
+      "bodyLen": 405,
+      "shot": "/tmp/shots-orig2/page_k8s_api_namespaces.png",
+      "buttonCount": 15
+    },
+    {
+      "path": "/k8s/api/events",
+      "buttons": [
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "链接已复制，可直接分享给同事"
+          ],
+          "shot": "/tmp/shots-orig2/btn_k8s_api_events-2-icon_m679.872348.8-301.76188.608a127.8127.800.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "事件 - Kuboard",
+      "bodyLen": 903,
+      "shot": "/tmp/shots-orig2/page_k8s_api_events.png",
+      "buttonCount": 15
+    },
+    {
+      "path": "/k8s/api/persistentvolumes",
+      "buttons": [
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "链接已复制，可直接分享给同事"
+          ],
+          "shot": "/tmp/shots-orig2/btn_k8s_api_persistentvolumes-2-icon_m679.872348.8-301.76188.608a127.8127.800.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 502 ()",
+            "Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+          ],
+          "netFails": [
+            "502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=v1&resource=persistentvolumes&limit=100"
+          ]
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 502 ()",
+            "Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+          ],
+          "netFails": [
+            "502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=v1&resource=persistentvolumes&limit=100"
+          ]
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 502 ()",
+            "Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+          ],
+          "netFails": [
+            "502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=v1&resource=persistentvolumes&limit=100"
+          ]
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 400 ()",
+        "Failed to load resource: the server responded with a status of 502 ()",
+        "Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+      ],
+      "netFails": [],
+      "title": "存储卷 - Kuboard",
+      "bodyLen": 387,
+      "shot": "/tmp/shots-orig2/page_k8s_api_persistentvolumes.png",
+      "buttonCount": 15
+    },
+    {
+      "path": "/k8s/api/persistentvolumeclaims",
+      "buttons": [
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "链接已复制，可直接分享给同事"
+          ],
+          "shot": "/tmp/shots-orig2/btn_k8s_api_persistentvolumeclaims-2-icon_m679.872348.8-301.76188.608a127.8127.800.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "存储卷声明 - Kuboard",
+      "bodyLen": 900,
+      "shot": "/tmp/shots-orig2/page_k8s_api_persistentvolumeclaims.png",
+      "buttonCount": 17
+    },
+    {
+      "path": "/k8s/api/serviceaccounts",
+      "buttons": [
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "链接已复制，可直接分享给同事"
+          ],
+          "shot": "/tmp/shots-orig2/btn_k8s_api_serviceaccounts-2-icon_m679.872348.8-301.76188.608a127.8127.800.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "服务账户 - Kuboard",
+      "bodyLen": 547,
+      "shot": "/tmp/shots-orig2/page_k8s_api_serviceaccounts.png",
+      "buttonCount": 17
+    },
+    {
+      "path": "/k8s/apps/deployments",
+      "buttons": [
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "链接已复制，可直接分享给同事"
+          ],
+          "shot": "/tmp/shots-orig2/btn_k8s_apps_deployments-2-icon_m679.872348.8-301.76188.608a127.8127.800.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "部署 - Kuboard",
+      "bodyLen": 890,
+      "shot": "/tmp/shots-orig2/page_k8s_apps_deployments.png",
+      "buttonCount": 19
+    },
+    {
+      "path": "/k8s/apps/daemonsets",
+      "buttons": [
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "链接已复制，可直接分享给同事"
+          ],
+          "shot": "/tmp/shots-orig2/btn_k8s_apps_daemonsets-2-icon_m679.872348.8-301.76188.608a127.8127.800.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "守护进程集 - Kuboard",
+      "bodyLen": 375,
+      "shot": "/tmp/shots-orig2/page_k8s_apps_daemonsets.png",
+      "buttonCount": 18
+    },
+    {
+      "path": "/k8s/apps/statefulsets",
+      "buttons": [
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "链接已复制，可直接分享给同事"
+          ],
+          "shot": "/tmp/shots-orig2/btn_k8s_apps_statefulsets-2-icon_m679.872348.8-301.76188.608a127.8127.800.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "有状态副本集 - Kuboard",
+      "bodyLen": 894,
+      "shot": "/tmp/shots-orig2/page_k8s_apps_statefulsets.png",
+      "buttonCount": 19
+    },
+    {
+      "path": "/k8s/batch/jobs",
+      "buttons": [
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "链接已复制，可直接分享给同事"
+          ],
+          "shot": "/tmp/shots-orig2/btn_k8s_batch_jobs-2-icon_m679.872348.8-301.76188.608a127.8127.800.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "任务 - Kuboard",
+      "bodyLen": 373,
+      "shot": "/tmp/shots-orig2/page_k8s_batch_jobs.png",
+      "buttonCount": 17
+    },
+    {
+      "path": "/k8s/batch/cronjobs",
+      "buttons": [
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "链接已复制，可直接分享给同事"
+          ],
+          "shot": "/tmp/shots-orig2/btn_k8s_batch_cronjobs-2-icon_m679.872348.8-301.76188.608a127.8127.800.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "定时任务 - Kuboard",
+      "bodyLen": 927,
+      "shot": "/tmp/shots-orig2/page_k8s_batch_cronjobs.png",
+      "buttonCount": 17
+    },
+    {
+      "path": "/k8s/autoscaling/horizontalpodautoscalers",
+      "buttons": [
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "链接已复制，可直接分享给同事"
+          ],
+          "shot": "/tmp/shots-orig2/btn_k8s_autoscaling_horizontalpodautoscalers-2-icon_m679.872348.8-301.76188.608a127.8127.800.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "自动伸缩 - Kuboard",
+      "bodyLen": 421,
+      "shot": "/tmp/shots-orig2/page_k8s_autoscaling_horizontalpodautoscalers.png",
+      "buttonCount": 17
+    },
+    {
+      "path": "/k8s/networking.k8s.io/ingresses",
+      "buttons": [
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "链接已复制，可直接分享给同事"
+          ],
+          "shot": "/tmp/shots-orig2/btn_k8s_networking.k8s.io_ingresses-2-icon_m679.872348.8-301.76188.608a127.8127.800.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "路由 - Kuboard",
+      "bodyLen": 914,
+      "shot": "/tmp/shots-orig2/page_k8s_networking.k8s.io_ingresses.png",
+      "buttonCount": 17
+    },
+    {
+      "path": "/k8s/storage.k8s.io/storageclasses",
+      "buttons": [
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "链接已复制，可直接分享给同事"
+          ],
+          "shot": "/tmp/shots-orig2/btn_k8s_storage.k8s.io_storageclasses-2-icon_m679.872348.8-301.76188.608a127.8127.800.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 502 ()",
+            "Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+          ],
+          "netFails": [
+            "502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=storage.k8s.io%2Fv1&resource=storageclasses&limit=100"
+          ]
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 502 ()",
+            "Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+          ],
+          "netFails": [
+            "502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=storage.k8s.io%2Fv1&resource=storageclasses&limit=100"
+          ]
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 502 ()",
+            "Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+          ],
+          "netFails": [
+            "502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=storage.k8s.io%2Fv1&resource=storageclasses&limit=100"
+          ]
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 400 ()",
+        "Failed to load resource: the server responded with a status of 400 ()",
+        "Error mapping resource name to kind: AxiosError: Request failed with status code 400 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+      ],
+      "netFails": [],
+      "title": "存储类 - Kuboard",
+      "bodyLen": 381,
+      "shot": "/tmp/shots-orig2/page_k8s_storage.k8s.io_storageclasses.png",
+      "buttonCount": 15
+    },
+    {
+      "path": "/k8s/apiextensions.k8s.io/customresourcedefinitions",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "链接已复制，可直接分享给同事"
+          ],
+          "shot": "/tmp/shots-orig2/btn_k8s_apiextensions.k8s.io_customresourcedefinitions-0-icon_m679.872348.8-301.76188.608a127.8127.800.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "创建 kind.apiextensions.k8s.io.customresourcedefinitions 对象",
+          "dialogButtons": [
+            "从已有对象复制",
+            "取消",
+            "确认"
+          ],
+          "dialogBody": "创建 kind.apiextensions.k8s.io.customresourcedefinitions 对象 Api Group apiextensions.k8s.io Resource customresourcedefinitions 集群 ID a1nexfdjki68 创建方式 从 YAML 创建 从已有对象复制 取消 确认",
+          "toasts": [],
+          "shot": "/tmp/shots-orig2/btn_k8s_apiextensions.k8s.io_customresourcedefinitions-7-新增.png",
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "定制资源定义 - Kuboard",
+      "bodyLen": 1093,
+      "shot": "/tmp/shots-orig2/page_k8s_apiextensions.k8s.io_customresourcedefinitions.png",
+      "buttonCount": 15
+    },
+    {
+      "path": "/k8s/rbac.authorization.k8s.io/clusterroles",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "链接已复制，可直接分享给同事"
+          ],
+          "shot": "/tmp/shots-orig2/btn_k8s_rbac.authorization.k8s.io_clusterroles-0-icon_m679.872348.8-301.76188.608a127.8127.800.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 502 ()",
+            "Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+          ],
+          "netFails": [
+            "502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=rbac.authorization.k8s.io%2Fv1&resource=clusterroles&limit=100"
+          ]
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 502 ()",
+            "Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+          ],
+          "netFails": [
+            "502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=rbac.authorization.k8s.io%2Fv1&resource=clusterroles&limit=100"
+          ]
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 502 ()",
+            "Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+          ],
+          "netFails": [
+            "502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=rbac.authorization.k8s.io%2Fv1&resource=clusterroles&limit=100"
+          ]
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "创建 kind.rbac.authorization.k8s.io.clusterroles 对象",
+          "dialogButtons": [
+            "从已有对象复制",
+            "取消",
+            "确认"
+          ],
+          "dialogBody": "创建 kind.rbac.authorization.k8s.io.clusterroles 对象 Api Group rbac.authorization.k8s.io Resource clusterroles 集群 ID a1nexfdjki68 创建方式 从表单创建 从 YAML 创建 从已有对象复制 取消 确认",
+          "toasts": [],
+          "shot": "/tmp/shots-orig2/btn_k8s_rbac.authorization.k8s.io_clusterroles-6-新增.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "skipped-destructive"
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 400 ()",
+        "Failed to load resource: the server responded with a status of 400 ()",
+        "Error mapping resource name to kind: AxiosError: Request failed with status code 400 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+      ],
+      "netFails": [],
+      "title": "集群角色 - Kuboard",
+      "bodyLen": 520,
+      "shot": "/tmp/shots-orig2/page_k8s_rbac.authorization.k8s.io_clusterroles.png",
+      "buttonCount": 13
+    },
+    {
+      "path": "/k8s/coordination.k8s.io/leases",
+      "buttons": [
+        {
+          "label": "官方文档",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "链接已复制，可直接分享给同事"
+          ],
+          "shot": "/tmp/shots-orig2/btn_k8s_coordination.k8s.io_leases-2-icon_m679.872348.8-301.76188.608a127.8127.800.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 502 ()",
+            "Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+          ],
+          "netFails": [
+            "502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=coordination.k8s.io%2Fv1&resource=leases&limit=100"
+          ]
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 502 ()",
+            "Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+          ],
+          "netFails": [
+            "502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=coordination.k8s.io%2Fv1&resource=leases&limit=100"
+          ]
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 502 ()",
+            "Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+          ],
+          "netFails": [
+            "502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=coordination.k8s.io%2Fv1&resource=leases&limit=100"
+          ]
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 400 ()",
+        "Failed to load resource: the server responded with a status of 400 ()",
+        "Error mapping resource name to kind: AxiosError: Request failed with status code 400 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+      ],
+      "netFails": [],
+      "title": "租约 - Kuboard",
+      "bodyLen": 911,
+      "shot": "/tmp/shots-orig2/page_k8s_coordination.k8s.io_leases.png",
+      "buttonCount": 14
+    },
+    {
+      "path": "/k8s/cr/traefik.io/ingressroutes",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "链接已复制，可直接分享给同事"
+          ],
+          "shot": "/tmp/shots-orig2/btn_k8s_cr_traefik.io_ingressroutes-0-icon_m679.872348.8-301.76188.608a127.8127.800.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 502 ()",
+            "Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+          ],
+          "netFails": [
+            "502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=traefik.io%2Fv1&resource=ingressroutes&limit=100"
+          ]
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 502 ()",
+            "Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+          ],
+          "netFails": [
+            "502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=traefik.io%2Fv1&resource=ingressroutes&limit=100"
+          ]
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 502 ()",
+            "Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+          ],
+          "netFails": [
+            "502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=traefik.io%2Fv1&resource=ingressroutes&limit=100"
+          ]
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "创建 kind.traefik.io.ingressroutes 对象",
+          "dialogButtons": [
+            "从已有对象复制",
+            "取消",
+            "确认"
+          ],
+          "dialogBody": "创建 kind.traefik.io.ingressroutes 对象 Api Group traefik.io Resource ingressroutes 集群 ID a1nexfdjki68 名称空间 default 创建方式 从 YAML 创建 从已有对象复制 取消 确认",
+          "toasts": [],
+          "shot": "/tmp/shots-orig2/btn_k8s_cr_traefik.io_ingressroutes-6-新增.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "skipped-destructive"
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 400 ()",
+        "Failed to load resource: the server responded with a status of 400 ()",
+        "Error mapping resource name to kind: AxiosError: Request failed with status code 400 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+      ],
+      "netFails": [],
+      "title": "ingressroutes - Kuboard",
+      "bodyLen": 1427,
+      "shot": "/tmp/shots-orig2/page_k8s_cr_traefik.io_ingressroutes.png",
+      "buttonCount": 13
+    },
+    {
+      "path": "/k8s/cr/k3s.cattle.io/addons",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "链接已复制，可直接分享给同事"
+          ],
+          "shot": "/tmp/shots-orig2/btn_k8s_cr_k3s.cattle.io_addons-0-icon_m679.872348.8-301.76188.608a127.8127.800.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 502 ()",
+            "Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+          ],
+          "netFails": [
+            "502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=k3s.cattle.io%2Fv1&resource=addons&limit=100"
+          ]
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 502 ()",
+            "Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+          ],
+          "netFails": [
+            "502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=k3s.cattle.io%2Fv1&resource=addons&limit=100"
+          ]
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 502 ()",
+            "Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+          ],
+          "netFails": [
+            "502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=k3s.cattle.io%2Fv1&resource=addons&limit=100"
+          ]
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "创建 kind.k3s.cattle.io.addons 对象",
+          "dialogButtons": [
+            "从已有对象复制",
+            "取消",
+            "确认"
+          ],
+          "dialogBody": "创建 kind.k3s.cattle.io.addons 对象 Api Group k3s.cattle.io Resource addons 集群 ID a1nexfdjki68 名称空间 default 创建方式 从 YAML 创建 从已有对象复制 取消 确认",
+          "toasts": [],
+          "shot": "/tmp/shots-orig2/btn_k8s_cr_k3s.cattle.io_addons-6-新增.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "skipped-destructive"
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 400 ()",
+        "Failed to load resource: the server responded with a status of 400 ()",
+        "Error mapping resource name to kind: AxiosError: Request failed with status code 400 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+      ],
+      "netFails": [],
+      "title": "addons - Kuboard",
+      "bodyLen": 1710,
+      "shot": "/tmp/shots-orig2/page_k8s_cr_k3s.cattle.io_addons.png",
+      "buttonCount": 13
+    },
+    {
+      "path": "/k8s/cr/monitoring.coreos.com/servicemonitors",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "链接已复制，可直接分享给同事"
+          ],
+          "shot": "/tmp/shots-orig2/btn_k8s_cr_monitoring.coreos.com_servicemonitors-0-icon_m679.872348.8-301.76188.608a127.8127.800.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 502 ()",
+            "Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+          ],
+          "netFails": [
+            "502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=monitoring.coreos.com%2Fv1&resource=servicemonitors&limit=100"
+          ]
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 502 ()",
+            "Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+          ],
+          "netFails": [
+            "502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=monitoring.coreos.com%2Fv1&resource=servicemonitors&limit=100"
+          ]
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 502 ()",
+            "Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+          ],
+          "netFails": [
+            "502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=monitoring.coreos.com%2Fv1&resource=servicemonitors&limit=100"
+          ]
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "创建 kind.monitoring.coreos.com.servicemonitors 对象",
+          "dialogButtons": [
+            "从已有对象复制",
+            "取消",
+            "确认"
+          ],
+          "dialogBody": "创建 kind.monitoring.coreos.com.servicemonitors 对象 Api Group monitoring.coreos.com Resource servicemonitors 集群 ID a1nexfdjki68 名称空间 default 创建方式 从 YAML 创建 从已有对象复制 取消 确认",
+          "toasts": [],
+          "shot": "/tmp/shots-orig2/btn_k8s_cr_monitoring.coreos.com_servicemonitors-6-新增.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "skipped-destructive"
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 400 ()",
+        "Failed to load resource: the server responded with a status of 400 ()",
+        "Error mapping resource name to kind: AxiosError: Request failed with status code 400 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+      ],
+      "netFails": [],
+      "title": "servicemonitors - Kuboard",
+      "bodyLen": 1413,
+      "shot": "/tmp/shots-orig2/page_k8s_cr_monitoring.coreos.com_servicemonitors.png",
+      "buttonCount": 13
+    }
+  ]
+}

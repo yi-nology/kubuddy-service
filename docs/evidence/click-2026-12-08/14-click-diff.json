@@ -1,0 +1,1149 @@
+{
+  "diffs": [
+    {
+      "path": "/403",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine"
+      ],
+      "onlyOrig": [
+        "返回上一页"
+      ],
+      "onlyMine": [
+        "返回首页"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 0
+      },
+      "buttonCount": {
+        "orig": 1,
+        "mine": 1
+      },
+      "resultMismatch": [],
+      "mineErrors": [],
+      "origErrors": [],
+      "mineNet": [],
+      "origNet": [],
+      "newErr": [],
+      "newNet": []
+    },
+    {
+      "path": "/404",
+      "kinds": [
+        "new-console-error"
+      ],
+      "onlyOrig": [],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 0,
+        "mine": 0
+      },
+      "buttonCount": {
+        "orig": 1,
+        "mine": 1
+      },
+      "resultMismatch": [],
+      "mineErrors": [
+        "返回上一页 → Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "origErrors": [
+        "返回上一页 → Failed to load resource: the server responded with a status of 404 ()"
+      ],
+      "mineNet": [
+        "返回上一页 → 404 /kuboard/settings/support"
+      ],
+      "origNet": [
+        "返回上一页 → 404 /kuboard/settings/support"
+      ],
+      "newErr": [
+        "返回上一页 → Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "newNet": []
+    },
+    {
+      "path": "/agent-change-plans",
+      "kinds": [
+        "btn-only-orig"
+      ],
+      "onlyOrig": [
+        "去创建访问密钥"
+      ],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 9,
+        "mine": 10
+      },
+      "resultMismatch": [],
+      "mineErrors": [],
+      "origErrors": [],
+      "mineNet": [],
+      "origNet": [],
+      "newErr": [],
+      "newNet": []
+    },
+    {
+      "path": "/audit/event",
+      "kinds": [
+        "btn-only-orig"
+      ],
+      "onlyOrig": [
+        "展开",
+        "按 发起时间 排序",
+        "按 用户名 排序"
+      ],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 3,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 24,
+        "mine": 3
+      },
+      "resultMismatch": [],
+      "mineErrors": [],
+      "origErrors": [],
+      "mineNet": [],
+      "origNet": [],
+      "newErr": [],
+      "newNet": []
+    },
+    {
+      "path": "/auth/groups",
+      "kinds": [
+        "result-diff"
+      ],
+      "onlyOrig": [],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 3,
+        "mine": 3
+      },
+      "buttonCount": {
+        "orig": 17,
+        "mine": 11
+      },
+      "resultMismatch": [
+        {
+          "label": "新增用户组",
+          "orig": "overlay",
+          "mine": "toast",
+          "origDialog": "新增用户组"
+        }
+      ],
+      "mineErrors": [],
+      "origErrors": [],
+      "mineNet": [],
+      "origNet": [],
+      "newErr": [],
+      "newNet": []
+    },
+    {
+      "path": "/auth/roles",
+      "kinds": [
+        "result-diff"
+      ],
+      "onlyOrig": [],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 3,
+        "mine": 3
+      },
+      "buttonCount": {
+        "orig": 21,
+        "mine": 11
+      },
+      "resultMismatch": [
+        {
+          "label": "新增角色",
+          "orig": "overlay",
+          "mine": "toast",
+          "origDialog": "新增角色"
+        }
+      ],
+      "mineErrors": [],
+      "origErrors": [],
+      "mineNet": [],
+      "origNet": [],
+      "newErr": [],
+      "newNet": []
+    },
+    {
+      "path": "/cluster/clusters",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine"
+      ],
+      "onlyOrig": [
+        "按 集群名称 排序"
+      ],
+      "onlyMine": [
+        "编辑",
+        "查看"
+      ],
+      "iconCount": {
+        "orig": 3,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 16,
+        "mine": 7
+      },
+      "resultMismatch": [],
+      "mineErrors": [],
+      "origErrors": [],
+      "mineNet": [],
+      "origNet": [],
+      "newErr": [],
+      "newNet": []
+    },
+    {
+      "path": "/cluster/clusters/create",
+      "kinds": [
+        "result-diff"
+      ],
+      "onlyOrig": [],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 1,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 3,
+        "mine": 3
+      },
+      "resultMismatch": [
+        {
+          "label": "导入集群",
+          "orig": "noop",
+          "mine": "toast"
+        }
+      ],
+      "mineErrors": [],
+      "origErrors": [],
+      "mineNet": [],
+      "origNet": [],
+      "newErr": [],
+      "newNet": []
+    },
+    {
+      "path": "/cluster/import",
+      "kinds": [
+        "result-diff"
+      ],
+      "onlyOrig": [],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 3,
+        "mine": 4
+      },
+      "resultMismatch": [
+        {
+          "label": "下一步",
+          "orig": "disabled",
+          "mine": "noop"
+        },
+        {
+          "label": "将文件拖到此处，或点击上传",
+          "orig": "disabled",
+          "mine": "stale"
+        }
+      ],
+      "mineErrors": [],
+      "origErrors": [],
+      "mineNet": [],
+      "origNet": [],
+      "newErr": [],
+      "newNet": []
+    },
+    {
+      "path": "/cluster/modify-version",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine"
+      ],
+      "onlyOrig": [
+        "查询",
+        "按 名称 排序"
+      ],
+      "onlyMine": [
+        "搜索"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 3,
+        "mine": 3
+      },
+      "resultMismatch": [],
+      "mineErrors": [],
+      "origErrors": [
+        "查询 → pageerror: Object"
+      ],
+      "mineNet": [],
+      "origNet": [],
+      "newErr": [],
+      "newNet": []
+    },
+    {
+      "path": "/config/health",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "result-diff"
+      ],
+      "onlyOrig": [
+        "改了角色权限，用户侧没变化"
+      ],
+      "onlyMine": [
+        "自动刷新"
+      ],
+      "iconCount": {
+        "orig": 1,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 11,
+        "mine": 12
+      },
+      "resultMismatch": [
+        {
+          "label": "检测连通性",
+          "orig": "overlay:检测连通性 集群 a2mrz71m66f4 连通正常 确定",
+          "mine": "overlay:检测连通性 集群 a2n424b05zpc 连通正常 确定"
+        }
+      ],
+      "mineErrors": [],
+      "origErrors": [
+        "检测请求长度 → Failed to load resource: the server responded with a status of 400 ()"
+      ],
+      "mineNet": [],
+      "origNet": [
+        "检测请求长度 → 400 /k8s-ws/request-size?pad=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "newErr": [],
+      "newNet": []
+    },
+    {
+      "path": "/config/systemconfigs",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine"
+      ],
+      "onlyOrig": [
+        "JWT Token",
+        "集群缓存设置",
+        "日志参数设置",
+        "用户登录设置",
+        "审计策略设置",
+        "界面设置",
+        "节点 Shell"
+      ],
+      "onlyMine": [
+        "重新生成"
+      ],
+      "iconCount": {
+        "orig": 1,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 13,
+        "mine": 2
+      },
+      "resultMismatch": [],
+      "mineErrors": [],
+      "origErrors": [],
+      "mineNet": [],
+      "origNet": [],
+      "newErr": [],
+      "newNet": []
+    },
+    {
+      "path": "/helm/marketplace/list",
+      "kinds": [
+        "result-diff"
+      ],
+      "onlyOrig": [],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 3,
+        "mine": 4
+      },
+      "resultMismatch": [
+        {
+          "label": "仓库管理",
+          "orig": "overlay:Chart 仓库管理 添加仓库 暂无仓库",
+          "mine": "overlay:Chart 仓库管理 添加仓库 kb-internal ready http://kb-chartrepo.kuboar"
+        }
+      ],
+      "mineErrors": [],
+      "origErrors": [],
+      "mineNet": [],
+      "origNet": [],
+      "newErr": [],
+      "newNet": []
+    },
+    {
+      "path": "/helm/releases/install",
+      "kinds": [
+        "btn-only-orig"
+      ],
+      "onlyOrig": [
+        "复制"
+      ],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 1,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 5
+      },
+      "resultMismatch": [],
+      "mineErrors": [],
+      "origErrors": [],
+      "mineNet": [],
+      "origNet": [],
+      "newErr": [],
+      "newNet": []
+    },
+    {
+      "path": "/helm/releases/list",
+      "kinds": [
+        "btn-only-mine"
+      ],
+      "onlyOrig": [],
+      "onlyMine": [
+        "仓库管理"
+      ],
+      "iconCount": {
+        "orig": 3,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 5
+      },
+      "resultMismatch": [],
+      "mineErrors": [],
+      "origErrors": [],
+      "mineNet": [],
+      "origNet": [],
+      "newErr": [],
+      "newNet": []
+    },
+    {
+      "path": "/home/index",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "new-console-error",
+        "new-http-error"
+      ],
+      "onlyOrig": [
+        "k3s43 健康 CPU 25.8% 内存 54.5% v1.32.5+k3s1"
+      ],
+      "onlyMine": [
+        "10.44.56.106 健康 CPU 5.7% 内存 58.4% v1.28.",
+        "10.44.60.130 健康 v1.28.2",
+        "10.60.226.15 健康 v1.28.2",
+        "k3s43 健康 v1.32.5+k3s1",
+        "k3s43-restricted 健康 v1.32.5+k3s1",
+        "k8s-10-44-55-38 健康 v1.28.2",
+        "k8s-10-44-55-44 健康 v1.29.0"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 1,
+        "mine": 24
+      },
+      "resultMismatch": [],
+      "mineErrors": [
+        "k3s43-restricted 健康 v1.32.5+k3s1 → Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "k3s43-restricted 健康 v1.32.5+k3s1 → [kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/nodes {businessCode: undefined, durationMs: 103, method: GET, retries: undefined, status: 403}"
+      ],
+      "origErrors": [],
+      "mineNet": [
+        "k3s43-restricted 健康 v1.32.5+k3s1 → 403 /k8s-api/a3572cfsc2kg/api/v1/nodes"
+      ],
+      "origNet": [],
+      "newErr": [
+        "k3s43-restricted 健康 v1.32.5+k3s1 → Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "k3s43-restricted 健康 v1.32.5+k3s1 → [kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/nodes {businessCode: undefined, durationMs: 103, method: GET, retries: undefined, status: 403}"
+      ],
+      "newNet": [
+        "k3s43-restricted 健康 v1.32.5+k3s1 → 403 /k8s-api/a3572cfsc2kg/api/v1/nodes"
+      ]
+    },
+    {
+      "path": "/k8s/api/configmaps",
+      "kinds": [
+        "new-console-error",
+        "new-http-error"
+      ],
+      "onlyOrig": [],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 1,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 17,
+        "mine": 36
+      },
+      "resultMismatch": [],
+      "mineErrors": [
+        "多范围 → Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "多范围 → [kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 71, method: GET, retries: undefined, status: 403}"
+      ],
+      "origErrors": [],
+      "mineNet": [
+        "多范围 → 403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+      ],
+      "origNet": [],
+      "newErr": [
+        "多范围 → Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "多范围 → [kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 71, method: GET, retries: undefined, status: 403}"
+      ],
+      "newNet": [
+        "多范围 → 403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+      ]
+    },
+    {
+      "path": "/k8s/api/namespaces",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "new-console-error",
+        "new-http-error"
+      ],
+      "onlyOrig": [
+        "展开"
+      ],
+      "onlyMine": [
+        "直接查询"
+      ],
+      "iconCount": {
+        "orig": 1,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 15,
+        "mine": 58
+      },
+      "resultMismatch": [],
+      "mineErrors": [
+        "多范围 → Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "多范围 → [kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 125, method: GET, retries: undefined, status: 403}"
+      ],
+      "origErrors": [
+        "多范围 → Failed to load resource: the server responded with a status of 502 ()",
+        "多范围 → Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http",
+        "查询 → Failed to load resource: the server responded with a status of 502 ()",
+        "查询 → Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http",
+        "重置 → Failed to load resource: the server responded with a status of 502 ()",
+        "重置 → Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+      ],
+      "mineNet": [
+        "多范围 → 403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+      ],
+      "origNet": [
+        "多范围 → 502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=v1&resource=namespaces&limit=100",
+        "查询 → 502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=v1&resource=namespaces&limit=100",
+        "重置 → 502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=v1&resource=namespaces&limit=100"
+      ],
+      "newErr": [
+        "多范围 → Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "多范围 → [kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 125, method: GET, retries: undefined, status: 403}"
+      ],
+      "newNet": [
+        "多范围 → 403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+      ]
+    },
+    {
+      "path": "/k8s/api/nodes",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "new-console-error",
+        "new-http-error"
+      ],
+      "onlyOrig": [
+        "添加筛选"
+      ],
+      "onlyMine": [
+        "重置"
+      ],
+      "iconCount": {
+        "orig": 1,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 17,
+        "mine": 18
+      },
+      "resultMismatch": [],
+      "mineErrors": [
+        "多范围 → Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "多范围 → [kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 148, method: GET, retries: undefined, status: 403}"
+      ],
+      "origErrors": [],
+      "mineNet": [
+        "多范围 → 403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+      ],
+      "origNet": [],
+      "newErr": [
+        "多范围 → Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "多范围 → [kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 148, method: GET, retries: undefined, status: 403}"
+      ],
+      "newNet": [
+        "多范围 → 403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+      ]
+    },
+    {
+      "path": "/k8s/api/persistentvolumes",
+      "kinds": [
+        "new-console-error",
+        "new-http-error"
+      ],
+      "onlyOrig": [],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 1,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 15,
+        "mine": 70
+      },
+      "resultMismatch": [],
+      "mineErrors": [
+        "多范围 → Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "多范围 → [kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 150, method: GET, retries: undefined, status: 403}"
+      ],
+      "origErrors": [
+        "多范围 → Failed to load resource: the server responded with a status of 502 ()",
+        "多范围 → Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http",
+        "查询 → Failed to load resource: the server responded with a status of 502 ()",
+        "查询 → Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http",
+        "重置 → Failed to load resource: the server responded with a status of 502 ()",
+        "重置 → Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+      ],
+      "mineNet": [
+        "多范围 → 403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+      ],
+      "origNet": [
+        "多范围 → 502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=v1&resource=persistentvolumes&limit=100",
+        "查询 → 502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=v1&resource=persistentvolumes&limit=100",
+        "重置 → 502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=v1&resource=persistentvolumes&limit=100"
+      ],
+      "newErr": [
+        "多范围 → Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "多范围 → [kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 150, method: GET, retries: undefined, status: 403}"
+      ],
+      "newNet": [
+        "多范围 → 403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+      ]
+    },
+    {
+      "path": "/k8s/api/serviceaccounts",
+      "kinds": [
+        "new-console-error",
+        "new-http-error"
+      ],
+      "onlyOrig": [],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 1,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 17,
+        "mine": 31
+      },
+      "resultMismatch": [],
+      "mineErrors": [
+        "多范围 → Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "多范围 → [kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 58, method: GET, retries: undefined, status: 403}"
+      ],
+      "origErrors": [],
+      "mineNet": [
+        "多范围 → 403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+      ],
+      "origNet": [],
+      "newErr": [
+        "多范围 → Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "多范围 → [kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 58, method: GET, retries: undefined, status: 403}"
+      ],
+      "newNet": [
+        "多范围 → 403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+      ]
+    },
+    {
+      "path": "/k8s/apiextensions.k8s.io/customresourcedefinitions",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine"
+      ],
+      "onlyOrig": [
+        "展开",
+        "新增"
+      ],
+      "onlyMine": [
+        "官方文档",
+        "API 参考"
+      ],
+      "iconCount": {
+        "orig": 1,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 15,
+        "mine": 39
+      },
+      "resultMismatch": [],
+      "mineErrors": [],
+      "origErrors": [],
+      "mineNet": [],
+      "origNet": [],
+      "newErr": [],
+      "newNet": []
+    },
+    {
+      "path": "/k8s/apps/daemonsets",
+      "kinds": [
+        "new-console-error",
+        "new-http-error"
+      ],
+      "onlyOrig": [],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 1,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 18,
+        "mine": 29
+      },
+      "resultMismatch": [],
+      "mineErrors": [
+        "多范围 → Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "多范围 → [kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 83, method: GET, retries: undefined, status: 403}"
+      ],
+      "origErrors": [],
+      "mineNet": [
+        "多范围 → 403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+      ],
+      "origNet": [],
+      "newErr": [
+        "多范围 → Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "多范围 → [kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 83, method: GET, retries: undefined, status: 403}"
+      ],
+      "newNet": [
+        "多范围 → 403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+      ]
+    },
+    {
+      "path": "/k8s/autoscaling/horizontalpodautoscalers",
+      "kinds": [
+        "new-console-error",
+        "new-http-error"
+      ],
+      "onlyOrig": [],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 1,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 17,
+        "mine": 20
+      },
+      "resultMismatch": [],
+      "mineErrors": [
+        "多范围 → Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "多范围 → [kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 26, method: GET, retries: undefined, status: 403}"
+      ],
+      "origErrors": [],
+      "mineNet": [
+        "多范围 → 403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+      ],
+      "origNet": [],
+      "newErr": [
+        "多范围 → Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "多范围 → [kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 26, method: GET, retries: undefined, status: 403}"
+      ],
+      "newNet": [
+        "多范围 → 403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+      ]
+    },
+    {
+      "path": "/k8s/batch/jobs",
+      "kinds": [
+        "new-console-error",
+        "new-http-error"
+      ],
+      "onlyOrig": [],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 1,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 17,
+        "mine": 28
+      },
+      "resultMismatch": [],
+      "mineErrors": [
+        "多范围 → Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "多范围 → [kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 149, method: GET, retries: undefined, status: 403}"
+      ],
+      "origErrors": [],
+      "mineNet": [
+        "多范围 → 403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+      ],
+      "origNet": [],
+      "newErr": [
+        "多范围 → Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "多范围 → [kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 149, method: GET, retries: undefined, status: 403}"
+      ],
+      "newNet": [
+        "多范围 → 403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+      ]
+    },
+    {
+      "path": "/k8s/cr/k3s.cattle.io/addons",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine"
+      ],
+      "onlyOrig": [
+        "新增",
+        "删除"
+      ],
+      "onlyMine": [
+        "官方文档",
+        "API 参考"
+      ],
+      "iconCount": {
+        "orig": 1,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 13,
+        "mine": 32
+      },
+      "resultMismatch": [],
+      "mineErrors": [],
+      "origErrors": [
+        "单范围 → Failed to load resource: the server responded with a status of 502 ()",
+        "单范围 → Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http",
+        "查询 → Failed to load resource: the server responded with a status of 502 ()",
+        "查询 → Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http",
+        "重置 → Failed to load resource: the server responded with a status of 502 ()",
+        "重置 → Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+      ],
+      "mineNet": [],
+      "origNet": [
+        "单范围 → 502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=k3s.cattle.io%2Fv1&resource=addons&limit=100",
+        "查询 → 502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=k3s.cattle.io%2Fv1&resource=addons&limit=100",
+        "重置 → 502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=k3s.cattle.io%2Fv1&resource=addons&limit=100"
+      ],
+      "newErr": [],
+      "newNet": []
+    },
+    {
+      "path": "/k8s/cr/monitoring.coreos.com/servicemonitors",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "new-console-error",
+        "new-http-error"
+      ],
+      "onlyOrig": [
+        "新增",
+        "删除"
+      ],
+      "onlyMine": [
+        "官方文档",
+        "API 参考"
+      ],
+      "iconCount": {
+        "orig": 1,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 13,
+        "mine": 35
+      },
+      "resultMismatch": [],
+      "mineErrors": [
+        "多范围 → Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "多范围 → [kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 54, method: GET, retries: undefined, status: 403}"
+      ],
+      "origErrors": [
+        "多范围 → Failed to load resource: the server responded with a status of 502 ()",
+        "多范围 → Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http",
+        "查询 → Failed to load resource: the server responded with a status of 502 ()",
+        "查询 → Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http",
+        "重置 → Failed to load resource: the server responded with a status of 502 ()",
+        "重置 → Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+      ],
+      "mineNet": [
+        "多范围 → 403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+      ],
+      "origNet": [
+        "多范围 → 502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=monitoring.coreos.com%2Fv1&resource=servicemonitors&limit=100",
+        "查询 → 502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=monitoring.coreos.com%2Fv1&resource=servicemonitors&limit=100",
+        "重置 → 502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=monitoring.coreos.com%2Fv1&resource=servicemonitors&limit=100"
+      ],
+      "newErr": [
+        "多范围 → Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "多范围 → [kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 54, method: GET, retries: undefined, status: 403}"
+      ],
+      "newNet": [
+        "多范围 → 403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+      ]
+    },
+    {
+      "path": "/k8s/cr/traefik.io/ingressroutes",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "new-console-error",
+        "new-http-error"
+      ],
+      "onlyOrig": [
+        "新增",
+        "删除"
+      ],
+      "onlyMine": [
+        "官方文档",
+        "API 参考"
+      ],
+      "iconCount": {
+        "orig": 1,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 13,
+        "mine": 16
+      },
+      "resultMismatch": [],
+      "mineErrors": [
+        "多范围 → Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "多范围 → [kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 29, method: GET, retries: undefined, status: 403}"
+      ],
+      "origErrors": [
+        "多范围 → Failed to load resource: the server responded with a status of 502 ()",
+        "多范围 → Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http",
+        "查询 → Failed to load resource: the server responded with a status of 502 ()",
+        "查询 → Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http",
+        "重置 → Failed to load resource: the server responded with a status of 502 ()",
+        "重置 → Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+      ],
+      "mineNet": [
+        "多范围 → 403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+      ],
+      "origNet": [
+        "多范围 → 502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=traefik.io%2Fv1&resource=ingressroutes&limit=100",
+        "查询 → 502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=traefik.io%2Fv1&resource=ingressroutes&limit=100",
+        "重置 → 502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=traefik.io%2Fv1&resource=ingressroutes&limit=100"
+      ],
+      "newErr": [
+        "多范围 → Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "多范围 → [kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 29, method: GET, retries: undefined, status: 403}"
+      ],
+      "newNet": [
+        "多范围 → 403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+      ]
+    },
+    {
+      "path": "/k8s/rbac.authorization.k8s.io/clusterroles",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "new-console-error",
+        "new-http-error"
+      ],
+      "onlyOrig": [
+        "新增",
+        "删除"
+      ],
+      "onlyMine": [
+        "官方文档",
+        "API 参考"
+      ],
+      "iconCount": {
+        "orig": 1,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 13,
+        "mine": 115
+      },
+      "resultMismatch": [],
+      "mineErrors": [
+        "多范围 → Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "多范围 → [kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 289, method: GET, retries: undefined, status: 403}"
+      ],
+      "origErrors": [
+        "多范围 → Failed to load resource: the server responded with a status of 502 ()",
+        "多范围 → Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http",
+        "查询 → Failed to load resource: the server responded with a status of 502 ()",
+        "查询 → Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http",
+        "重置 → Failed to load resource: the server responded with a status of 502 ()",
+        "重置 → Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+      ],
+      "mineNet": [
+        "多范围 → 403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+      ],
+      "origNet": [
+        "多范围 → 502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=rbac.authorization.k8s.io%2Fv1&resource=clusterroles&limit=100",
+        "查询 → 502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=rbac.authorization.k8s.io%2Fv1&resource=clusterroles&limit=100",
+        "重置 → 502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=rbac.authorization.k8s.io%2Fv1&resource=clusterroles&limit=100"
+      ],
+      "newErr": [
+        "多范围 → Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "多范围 → [kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 289, method: GET, retries: undefined, status: 403}"
+      ],
+      "newNet": [
+        "多范围 → 403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+      ]
+    },
+    {
+      "path": "/k8s/resource-map",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine"
+      ],
+      "onlyOrig": [
+        "关系类别",
+        "ConfigMap kube-root-ca.crt",
+        "Secret alert-console-token",
+        "Secret KuBuddy-admin-token",
+        "Pod argus-migrate-2mchp"
+      ],
+      "onlyMine": [
+        "关系类别 7/8",
+        "缩小",
+        "放大",
+        "适应屏幕"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 45,
+        "mine": 12
+      },
+      "resultMismatch": [],
+      "mineErrors": [],
+      "origErrors": [],
+      "mineNet": [],
+      "origNet": [],
+      "newErr": [],
+      "newNet": []
+    },
+    {
+      "path": "/k8s/storage.k8s.io/storageclasses",
+      "kinds": [
+        "new-console-error",
+        "new-http-error"
+      ],
+      "onlyOrig": [],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 1,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 15,
+        "mine": 20
+      },
+      "resultMismatch": [],
+      "mineErrors": [
+        "多范围 → Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "多范围 → [kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 88, method: GET, retries: undefined, status: 403}"
+      ],
+      "origErrors": [
+        "多范围 → Failed to load resource: the server responded with a status of 502 ()",
+        "多范围 → Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http",
+        "查询 → Failed to load resource: the server responded with a status of 502 ()",
+        "查询 → Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http",
+        "重置 → Failed to load resource: the server responded with a status of 502 ()",
+        "重置 → Error mapping resource name to kind: AxiosError: Request failed with status code 502 at CB (http://10.60.226.43:30895/assets/js/index-C3dCD8fH.js:29:1092) at XMLHttpRequest._ (http"
+      ],
+      "mineNet": [
+        "多范围 → 403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+      ],
+      "origNet": [
+        "多范围 → 502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=storage.k8s.io%2Fv1&resource=storageclasses&limit=100",
+        "查询 → 502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=storage.k8s.io%2Fv1&resource=storageclasses&limit=100",
+        "重置 → 502 /api/cluster.kuboard.cn/v4/cluster-cache/direct?clusterId=a1nexfdjki68&apiVersion=storage.k8s.io%2Fv1&resource=storageclasses&limit=100"
+      ],
+      "newErr": [
+        "多范围 → Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "多范围 → [kb:api] 请求失败 GET /k8s-api/a3572cfsc2kg/api/v1/namespaces {businessCode: undefined, durationMs: 88, method: GET, retries: undefined, status: 403}"
+      ],
+      "newNet": [
+        "多范围 → 403 /k8s-api/a3572cfsc2kg/api/v1/namespaces"
+      ]
+    },
+    {
+      "path": "/profile/mfa",
+      "kinds": [
+        "result-diff"
+      ],
+      "onlyOrig": [],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 7
+      },
+      "resultMismatch": [
+        {
+          "label": "编辑",
+          "orig": "navigate",
+          "mine": "overlay",
+          "mineDialog": "编辑基本信息"
+        }
+      ],
+      "mineErrors": [],
+      "origErrors": [],
+      "mineNet": [],
+      "origNet": [],
+      "newErr": [],
+      "newNet": []
+    }
+  ],
+  "totals": {
+    "orig": 50,
+    "mine": 50,
+    "diffPages": 32
+  }
+}

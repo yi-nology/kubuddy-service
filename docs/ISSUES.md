@@ -162,6 +162,7 @@
 | ISSUE-119 | P1 | 后端 | **上游把用户的权限对象整体缓存**（`@Cacheable("KuboardUserAuthority")`，运行态 TTL 30 分钟 / 容量 500）**且 `ClusterService.deleteClusterById` 物理删除 `scope_cluster=''` 的组角色绑定时从不驱逐该缓存** ⇒ 被删权限在缓存过期前仍生效；复刻端此前只缓存「判定通过」标记（规则每次重算）⇒ 权限立即生效 | ✅ 已收口（2026-12-02 第十九轮：`pkg/auth/authority.go` 的缓存条目从「判定通过标记」升级为**权限对象内容**（新增 `GetAuthority`）＋ TTL/容量对齐运行态实际值 **30 分钟 / 500**（非上游字段默认 5/200）＋ 照抄上游两条「受影响用户」SQL 实现**按用户精确驱逐** ＋ `biz/service/auth.go` 补齐上游 **9 处**驱逐点（组/角色/用户组/组角色 增删改）＋ 12 处服务层判定改走缓存 ＋ 另修 `propNotFound` 的 null-vs-空串语义 2 处；**query 语义对拍 168 ⇒ 0**；对拍门新增「复位内置角色绑定」＋「两侧授权自检」前置闸，消掉探针破坏性用例带来的状态漂移；**第二十轮完成 TTL 实测**：原版活体实测权限缓存 **expireAfterWrite = 精确 30 分钟**（见下方章节）） |
 
 | ISSUE-131 | P1 | 后端 | **43 集群活体原版在 2026-12-05 被重新部署（新构建，版本号仍 v4.3.7.1）⇒ 仓内 12-02 契约金本过期**：`/api/` 域写方法的 **403 权限提示形态**已变（文案从「用户[X]没有权限对接口分组[G]中的资源[R]执行[V]操作」换成「你的账号没有执行此操作的权限。需要「<作用域>」的 G / R / V 权限，请联系管理员在「认证管理 → 角色」中为你的角色添加。」，且新增 `data.required{scopeType,apiGroup,resource,verb}`）；另原版新构建多出 `auth.kuboard.cn` 域的 `users/{uid}/reset-password`、`users/{uid}/unlock`、`users/{uid}/review-access-rule` 三条端点 | 🟡 部分收口（2026-12-07：**403 形态已按活体对齐**（新增 `pkg/middleware/permission_deny.go` + `pkg/response.KubuddyJSONData`，含回归测试与变异验证；品牌口径用「KuBuddy 作用域」）。**门禁金本刷新 34 条**（20 条 403 新形态 ＋ 14 条 MCP 运行态，原版把 MCP 关了）并留 `spa-golden-orig-v4371-20261207.json` 快照；`diff_contract.py` 补品牌名归一；**819 例门禁复跑 0 实质差异**，用旧金本恰报 34 处 ⇒ 门禁仍敏感。**未做**：cluster/namespace 两种作用域的 403 文案**当时无法活体观测**（原版 admin 口令已过期 ⇒ 取不到 token；**该限制已于 2026-12-07 解除**：原版口令经 DDL 续期后可登录、admin token 已取得 ⇒ 这两条分支现在**可补测**，仍保持旧文案不臆造）；`auth.kuboard.cn` 三条端点属**功能缺口**待立项；[token] 531 例未重采（仍是 12-02 旧快照，未实测）） |
+| ISSUE-134 | P1 | 前端 | **深入分析后又发现 3 类真实差异（均按活体原版实测）**：① **6 条 namespaced 资源缺「名称空间」列**（tcproutes/tlsroutes/udproutes/volumesnapshots/resourceclaims/resourceclaimtemplates）——`resource-name-to-kind` 在两侧对这些都返回 400，复刻按「查不到即集群级」统一处理，而原版是**每资源一个页面组件、列集写死**（同一情形下 resourceslices/podschedulingreadiness 又确为集群级）⇒ 只能逐资源登记；② **筛选卡默认折叠**导致「查询/重置/展开」全藏（复刻注释「原版 display:none」是错的：实测原版 `.table-search` computed display=**block**、三颗按钮常驻，全量对拍里横扫 170 页）；③ **首页「异常工作负载」面板取错集群**——首页默认取 `accessibleClusters[0]`，页头/资源页用全站「当前集群」⇒ 页头写 A、首页显示 B（同一台异常 Pod 在原版首页可见、复刻看不到），且 `watch(accessibleClusters, immediate)` 在 store 初始化前触发，只读 localStorage 不够 | ✅ 已收口（2026-12-07：① `helpers.ts` 新增 `NAMESPACED_WHEN_KIND_UNKNOWN`（正好这 6 条）+ `resolveNamespaced` 收 `resourceKey`，只在「kind 问过但无答案」这档生效；② `filterOpen` 初值改 `true` 并更正注释；③ 新增 `pickDefaultClusterId()`（当前集群优先）供 watcher 与 onMounted 共用，watcher 内先 `await ensureClusterId()`。各带回归测试与变异验证：`namespacedOverride.test.ts`(3)/`filterPanel.test.ts`(2)/`homeCluster.test.ts`(2)。**已部署 43 并活体复验**：6 条 `namespaced=true` 且有名称空间列、resourceslices/podschedulingreadiness 仍 false 无列；`.table-search` display=flex 且查询/重置可见；首页 6 个异常查询全部 `clusterId=a1nexfdjki68`，面板渲染 `类型\|名称\|原因\|命名空间` + 与原版逐字相同的 1 行） |
 | ISSUE-133 | P1 | 前端 | **多集群下「本页属于哪个集群」取值分叉（内部一致性缺陷）**：CR 路由 `/k8s/cr/{group}/{resource}` 没有集群段 ⇒ 页面的 `ctx.clusterId` 回落成 `clusterStore.currentId`（当前集群），而**列表取数走的是作用域**（可从 `?clusterId=` 恢复）⇒ 同一次进入页面，列表查 A 集群、`resource-name-to-kind` 与 `crd-printer-columns` 查 B 集群 ⇒ **CR 列表页整组打印列消失**（原版同页有 repo/workspace/appType/State 四列）；连锁发现两个同类取值缺陷：节点行「内部 IP」把所有 `status.addresses` 用**空串 join** ⇒ 渲染成 `10.60.226.43ubuntu-2404-k3s-master01`；列表页脚判据 `totalRows > 0 && directList` ⇒ 直连族 **0 行**时掉进缓存族那支，渲染 `共 0 条 20条/页` 而原版是 `已加载 0 条` | ✅ 已收口（2026-12-07：① 新增 `views/k8s/resource/pageCluster.ts::resolvePageCluster`（路由 → 作用域 → 全局）并让 `loadItems` 用它，kind 查询/打印列/列表取数从此同源；② `internalIP` 只取 InternalIP，角色改为 `roleTags` 数组 + `el-tag` 徽章（原版形态）；③ 页脚判据改 `v-if="directList"`。各带回归测试与变异验证：`pageCluster.test.ts`（5 例）/`nodeRow.test.ts`（2 例）/`listFooter.test.ts`（2 例），去掉修复即变红。**已部署 43 并活体复验**：CR 页表头 = `名称\|集群\|repo\|workspace\|appType\|State\|创建时间\|操作`（与原版逐字相同）、nodes 行 = `10.60.226.43` / `control-plane etcd master`、三条路由页脚 `已加载 0 条` / `共 0 条 20条/页 1 前往 页` / `共 174 条 20条/页 … 9 前往 页` 均与原版逐字相同） |
 | ISSUE-132 | P1 | 前端 | **43 集群活体原版（v4.3.7.1，2026-12-05 重建后）逐页语义对拍暴露的 3 类真差异**：① **列表每页条数**——原版是 20 条/页（请求 `pageSize=20`、渲染 20 行、档位 10/20/50/100），复刻是 10 条/页且无 100 档（复刻代码里那段「原版默认 10」的注释是把**复刻自己的请求**当成了原版的：两侧路径只差品牌域名 `cluster.kuboard.cn` vs `cluster.kubuddy.cn`）；② **auth 三页**（用户/用户组/角色）——角色列表多一列「更新时间」（活体原版的角色列表没有、用户组才有）、时间戳直接显示 ISO 原始串（原版渲染成 `2026-12-07 16:14:20+08:00`；两侧 API 契约其实**同形** ⇒ 差在前端不在后端）、分页器用 vxe 的（原版是 `el-pagination`，文案「共 6 条 20条/页 1 前往 页」）；③ **行内动作配色**——原版按语义分色（删除=danger 红、日志/终端·访问=success 绿、其余=primary 蓝），复刻全蓝（连「删除」也是蓝的） | ✅ 已收口（2026-12-07：①②③ 均按**活体原版**修好，各带回归测试 + 变异验证——新增 `views/k8s/resource/listPageSize.ts`（`LIST_PAGE_SIZE=20` / `LIST_PAGE_SIZES=[10,20,50,100]`）、`views/auth/time.ts`（`formatAuthTime`，dayjs `YYYY-MM-DD HH:mm:ssZ`）、`__tests__/listPageSize.test.ts`、`views/auth/__tests__/authListParity.test.ts`、`__tests__/rowActionTone.test.ts`；③ 走 CSS 语义修饰类，**不移植原版调色板**（调色板是既定设计面）。**已部署到 43 并活体复验**：复刻请求 `pageSize=20`、渲染 20 行、pods 总数两侧同为 167、分页器文案与原版逐字相同、角色列表列头与原版一致、时间戳同格式、行内动作 删除=红/日志终端=绿/YAML=蓝。**同时修了两个测量侧缺陷**：对拍采集器 v4 改为语义口径（列按表头标签建索引、逐行比值、动作逐元素比、分页数值化 + 作用域钉到 k3s43），比对器的 `onlyMine` 统计 bug（把自己当全集 ⇒ 52 条路由被吃掉）已修。**未做**：原版 auth 三页表格的**展开列**（原版行内有展开箭头、复刻是常驻右侧详情面板）与表头右侧 3 个**纯图标按钮**（刷新/滑块/放大镜）属结构/视觉面，另行立项） |
 
@@ -7426,4 +7427,99 @@ Pod 名、计数）与「Kuboard→KuBuddy」改名；`/config/health`、`/clust
 未覆盖的分支：「容器组确实存在但落在缓存前 200 条之外」这一档在本集群构造不出来（`kuboard` 名称空间 Pod 很少），只验到了直连兜底的 404 分支。
 
 3. **视觉验证的边界（如实）**：本轮模型无法读取图片，截图虽然拍了两侧（`/tmp/ct_mine.png` / `/tmp/ct_orig.png`），我**没有**用眼睛看过；所有版式结论来自 DOM 文本段与 `getBoundingClientRect` / `getComputedStyle` 的实测数字。需要人眼确认的部分（配色、对齐观感）本轮未做。
+
+
+---
+
+## 第四十八轮：43 逐页逐按钮真实点击对拍（2026-12-08）
+
+> 口径与完整结论见 `docs/comparison-2026-12-08/click-2026-12-08.md`；
+> 证据图在 `docs/evidence/click-2026-12-08/`（点击 diff：`13-click-diff.md`）。
+> 50 页 × 两侧、复刻点击 283 次 / 原版 275 次；有副作用控件只登记不点。
+
+### ISSUE-135 用户组 / 角色的「新增」是占位 toast（表单未接入）—— ✅ 已修（2026-12-08，线上复验）
+
+| 项 | 复刻（修前） | 原版 |
+| --- | --- | --- |
+| 新增用户组 | `ElMessage.info('新增用户组表单待接入')` | 抽屉：编号 / 名称 / 描述 → `POST /v4/group` |
+| 新增角色 | `ElMessage.info('新增角色表单待接入')` | 抽屉：编号 / 名称 / 描述 / 作用域类型 → `POST /v4/role` |
+
+- **取证**：`evidence/click-2026-12-08/01-before-groups-add-toast.png`、`02-orig-groups-add-drawer.png`、
+  `04-before-roles-add-toast.png`、`05-orig-roles-add-drawer.png`。
+- **原版提交体实测**（43 活体抓包）：
+  - 组：`{apiVersion:"auth.kuboard.cn/v4", kind:"KuboardGroup", metadata:{name, uid:""}, spec:{description}, status:{status:"enabled"}}`
+  - 角色：`{kind:"Role", metadata:{name, uid:""}, spec:{description, scopeType:"kuboard"}, status:{status:""}}`
+  - **界面上的「ID」不进请求体**（服务端生成 uid）；响应 `{code:200, data:"<uid>"}`，前端随即跳详情页。
+- **修法**：新增 `views/auth/groups/components/GroupFormDrawer.vue`、
+  `views/auth/roles/components/RoleFormDrawer.vue`（抽屉 size 600px、label-width 150px，与用户抽屉同构）；
+  两个列表页 `@add` 改开抽屉，`@saved` 跳 `/auth/groups|roles/<uid>`。
+- **复验**：30893 活体点「新增用户组」→ 抽屉标题与三个字段与原版一致；建组成功跳
+  `/auth/groups/a35kc5tl6z28`（toast「新增用户组成功！」）；建角色跳 `/auth/roles/a35kcin0fqio`；控制台 0 error。
+  测试数据已清理（`kb-fix%` 计数 0）。截图：`03-after-groups-add.png`、`06-after-roles-add.png`。
+
+### ISSUE-136 403 页文案与按钮行为与原版不一致 —— ✅ 已修（2026-12-08，线上复验）
+
+- **修前**：`forbidden.vue` 直接渲染 vben 内置 `<Fallback status="403">` ⇒ 「哎呀！」+「返回首页」。
+- **原版实测**：插图（舱门 360×360，内联 base64）+「403」+「抱歉，您无权访问该页面~🤷‍♂️🤷‍♀️」+「返回上一页」（history.back）。
+- **修法**：重写 `views/_core/fallback/forbidden.vue`；插图从原版页面解出为 `public/assets/png/403.png`；
+  版式沿用 `not-found.vue` 的实测口径（h2 60/700、h4 20/400、按钮 padding 8×15、圆角 8）。
+- **复验**：`/403` body 文本 = `403 抱歉，您无权访问该页面~🤷‍♂️🤷‍♀️ 返回上一页`，按钮唯一。
+  证据：`07-before-403.png` / `08-orig-403.png` / `09-after-403.png`。
+
+### ISSUE-137 审计事件页过滤项缺 11 项 + 无列排序 —— ✅ 两项均已修（2026-12-08 20:0x，线上复验）
+
+- **原版实测**（43895 活体，1600×900）过滤区共 **15 个** `.el-form-item__label`：
+  发起时间 / 会话 ID / 用户 ID / 客户端类型 / 状态码 / 客户端 / 关联 Plan / 访问密钥 ID /
+  作用域 / 集群 / 名称空间 / 资源分组 / 资源类型 / ID/名称 / 操作，另有查询 / 重置 / **展开**；
+  表头五个可排序列（发起时间·用户名·操作·状态码·耗时）。
+- **复刻**：过滤区只有 4 项（发起时间 / 用户 ID / 会话 ID / 本次过滤），无「展开」，表头不可排序。
+- **口径更正**：原版点「展开」**不新增过滤项**（展开前后 label 集合相同，15 项常驻）⇒
+  差异是「过滤能力少 11 项」，不是「被折叠隐藏」。证据：`10-audit-event-mine.png`、`11-audit-event-orig.png`。
+- **修复（过滤项）**：`views/audit/event/index.vue` 新增「展开/收起」与 12 个过滤控件
+  （作用域 / 操作 / 状态码 / 客户端类型 / 客户端 / 关联 Plan / 访问密钥 ID / 集群 / 名称空间 /
+  资源分组 / 资源类型 / ID·名称），全部并入 `baseParams()`；重置按钮一并清空。
+  后端无需改动 —— `biz/service/audit.go` 的 `applyAuditFilters` 本来就支持这些入参。
+  实测（30893）：展开后 12 个控件就位；填「操作=list」查询 ⇒ 请求带 `verb=list`、
+  返回 15 行（无过滤项时同窗口行数不同），过滤真的生效。
+- **修复（列排序）**：后端 `listAuditEvent` 接入 `listSortOrder`（白名单
+  reqTime/userName/verb/status/duration），前端 5 列加 `sortable="custom"` + `@sort-change`。
+  复验：点「耗时」⇒ `audit-event?…&sortBy=duration&sortOrder=asc`。
+
+### ISSUE-138 全站列表缺列排序能力 —— ✅ 已修（2026-12-08 20:0x，六处线上复验）
+
+- 原版每个列表页列头都是按钮（`按 <列名> 排序`）；复刻全仓 `sortable` **0 处**
+  ⇒ 29 个资源页 + auth 三页 + 集群/授权文件页均无排序。
+- 与 ISSUE-134 ② 不是同一条：那条是分页/时间戳/配色，这条是**交互能力**。
+- **口径已用活体钉死：原版是服务端排序**（43 抓包：点「创建时间」发
+  `cluster-cache?…&orderBy=creationTime&sortOrder=asc`，点第二次 `sortOrder=desc`）。
+  原版每页可排的子集也实测过：**资源页只有「创建时间」一列**；集群页 5 列、授权文件 3 列、
+  auth 三页各 5 列、审计 5 列。
+- **已修（资源页 29 页）**：
+  - 后端 `cluster_cache_list.go` 新增 `clusterCacheOrderClauses(orderBy, sortOrder)`：
+    `creationTime` 支持 asc/desc（`sortOrder` 只有 asc 才升序），`name` 与缺省口径不变；
+    单测 `cluster_cache_sort_test.go`（7 例，含「未知 orderBy 不能变成 name」）。
+    请求结构里 `sortOrder` 字段本来就有（thrift 生成），只是此前没消费。
+  - 前端 `views/k8s/resource/index.vue`：`createdAt` 列加 `sortable`、
+    `sortConfig:{remote:true, trigger:'cell'}`、`sortChange` 驱动服务端取数。
+    ⚠️ vxe 的 `trigger:'cell'` **每次只给 asc 不循环**（实测连点三次都是 asc）
+    ⇒ 三态（asc → desc → 取消）由页面自己维护，再回写 `grid.sort` 只为同步箭头。
+  - 复验（30893，2026-12-08 19:5x）：点「创建时间」文字 ⇒ `orderBy=creationTime&sortOrder=asc`
+    且行序变为最早创建的在前；再点 ⇒ `sortOrder=desc`；第三次 ⇒ `orderBy=name`（取消）。
+- **已修（其余五处，2026-12-08 20:0x）**：新增 `biz/service/list_sort.go`
+  （`listSortOrder` + 五个白名单，列名只取自固定 map），接入 `/users`、`/group`、`/cluster`、
+  `/license`、`/audit-event`；单测 `list_sort_test.go`（9 例，7 个列表口径全覆盖）。
+  前端：`AuthListPage` 增加 `sortableFields` + `sortChange` 三态；users/groups/roles 三页传
+  可排列与字段映射；审计 5 列、授权 3 列；集群页补 `sortConfig:{trigger:'cell'}`（本地排序，
+  该页本就一次拉全量）。
+- **复验（30893 活体，2026-12-08 20:0x）**：
+  `/auth/users` 点「用户名」⇒ `sortBy=username&sortOrder=asc`，再点 ⇒ `desc`；
+  `/auth/groups`、`/auth/roles` ⇒ `sortBy=name`；
+  `/audit/event` 点「耗时」⇒ `sortBy=duration`；
+  `/config/license` 点「授权文件名称」⇒ `sortBy=name`；
+  `/cluster/clusters` 连点两次「集群名称」⇒ 行序反转（本地排序）。
+  0 控制台错误。
+- **实现坑（两条，已写在代码注释里）**：
+  1. vxe `sortConfig.trigger:'cell'` 每次只给 asc、不循环 ⇒ 三态由页面自己维护；
+  2. el-table 的 `sort-change` 回的是**列 prop 全路径**（`metadata.name`），
+     按短名建映射会命中不到、静默不排序。
 

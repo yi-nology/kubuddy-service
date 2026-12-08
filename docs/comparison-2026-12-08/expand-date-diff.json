@@ -1,0 +1,188 @@
+{
+ "origSide": "orig",
+ "mineSide": "mine",
+ "origBase": "http://10.10.10.22:30896",
+ "mineBase": "http://10.10.10.22:30893",
+ "capturedAt": {
+  "orig": "2026-12-08T05:03:52.302Z",
+  "mine": "2026-12-08T05:02:46.991Z"
+ },
+ "totals": {
+  "origPages": 3,
+  "minePages": 3,
+  "common": 3,
+  "onlyOrig": 0,
+  "onlyMine": 0,
+  "pagesWithDiff": 3,
+  "pagesIdentical": 0
+ },
+ "reasonCount": {
+  "cells": 3
+ },
+ "onlyOrig": [],
+ "onlyMine": [],
+ "differing": [
+  {
+   "path": "/auth/users",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 1,
+   "rowCountMine": 1,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "创建时间",
+     "orig": "2026-12-04 01:50:05+08:00",
+     "mine": "2026-11-21 03:59:38+08:00"
+    }
+   ],
+   "actionDiff": [],
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "cells"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/auth/groups",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 1,
+   "rowCountMine": 1,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "创建时间",
+     "orig": "2026-12-04 01:50:05+08:00",
+     "mine": "2026-12-08 10:38:13+08:00"
+    },
+    {
+     "row": 0,
+     "label": "更新时间",
+     "orig": "2026-12-04 01:50:05+08:00",
+     "mine": "2026-12-08 10:38:13+08:00"
+    }
+   ],
+   "actionDiff": [],
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "cells"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/auth/roles",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 6,
+   "rowCountMine": 6,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "创建时间",
+     "orig": "2026-12-04 01:50:05+08:00",
+     "mine": "2026-12-08 10:38:13+08:00"
+    },
+    {
+     "row": 1,
+     "label": "创建时间",
+     "orig": "2026-12-04 01:50:05+08:00",
+     "mine": "2026-12-08 10:38:13+08:00"
+    },
+    {
+     "row": 2,
+     "label": "创建时间",
+     "orig": "2026-12-04 01:50:05+08:00",
+     "mine": "2026-12-08 10:38:13+08:00"
+    },
+    {
+     "row": 3,
+     "label": "创建时间",
+     "orig": "2026-12-04 01:50:05+08:00",
+     "mine": "2026-12-08 10:38:13+08:00"
+    },
+    {
+     "row": 4,
+     "label": "创建时间",
+     "orig": "2026-12-04 01:50:05+08:00",
+     "mine": "2026-12-08 10:38:13+08:00"
+    },
+    {
+     "row": 5,
+     "label": "创建时间",
+     "orig": "2026-12-04 01:50:05+08:00",
+     "mine": "2026-12-08 10:38:13+08:00"
+    }
+   ],
+   "actionDiff": [],
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "cells"
+   ],
+   "diffCount": 1
+  }
+ ]
+}

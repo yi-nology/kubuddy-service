@@ -20,7 +20,15 @@
 3. **域名双写**：后端/idl 写 `*.kuboard.cn`，前端写 `*.kubuddy.cn`（同一服务）⇒ 必须归一化，否则 helm/auth 整域假红。
 
 **分母核对**（防止 idl 漏路由）：`idl/*.thrift` 命中 **183** 条，`router/**/*.go` 的 `.GET/.POST/.PUT/.DELETE/.PATCH("` 注册也是 **183** 条 ⇒ 两侧一致。
-（`docs/ISSUES.md` 里写的 185 是更早的 `routes.meta.json` 口径，与当前 idl 差 2 条，属口径漂移，不影响本次结论。）
+
+`docs/ISSUES.md` 写的 **185** 出自 `idl/routes.meta.json`（`[{"routes": …}]`，恰好 185 条）。逐条比对集合后，差 **2** 条来自：
+
+* `HEAD /k8s-download/:clusterId/api/v1/namespaces/:namespace/pods/:pod/files`
+* `HEAD /k8s-upload/:clusterId/api/v1/namespaces/:namespace/pods/:pod/files`
+
+——即那两个文件上传/下载端点的 **HEAD 变体**：meta 里有，thrift 与 `router/` 都没有（只注册了 GET/POST）。
+另 3 条（`/*path`、`/audit/event`、`/helm/*path`）meta 记作 `ANY`、thrift 记作 `GET`，路径相同、只是方法口径不同，互相抵消。
+⇒ 真实分母差 **2 条 HEAD 路由**，本轮扫描面（idl 183 条）不受影响。
 
 ## 2. 扫描结果
 
@@ -28,12 +36,12 @@
 | --- | --- | --- |
 | 精确命中 | **159** | 前端有真实调用字面量 |
 | 模糊命中 | **5** | 同文件内各静态段齐全，逐条人工确认为真调用 |
-| 零引用 | **19** | 见下 |
+| 零引用 | **19** | 见下（另有 1 条被误判成模糊命中，复核后同属零引用）⇒ 真实零引用 **20** 条 |
 
 5 条模糊命中（已逐条确认是真调用）：`oidc/logout`（`constants/oidc.ts`）、`PUT cluster/:uid/config`（其实是误判，见下）、`/k8s-download/*`、`/k8s-upload/*`、`/k8s-proxy/.../proxy-discover/:port`。
 其中 `PUT cluster/:uid/config` **经复核是假命中**（该文件只出现了 cluster/config/uid 三个词，并无该调用）⇒ 它属于零引用，见下表。
 
-### 19 条零引用的分类（关键结论）
+### 零引用的分类（19 条 + 1 条误判 = 20，关键结论）
 
 | 类别 | 条数 | 判定 |
 | --- | --- | --- |
@@ -42,7 +50,7 @@
 | `POST cluster/:uid/ping-apiserver` | 1 | **原版 SPA 也不调**（健康页「检测连通性」走 `POST /diagnostics/actions {action:cluster-ping}`，复刻端一致）⇒ 非缺口 |
 | `GET cluster/:uid/sync-task-logs` | 1 | 同上，原版 SPA 调用面里没有；且集群详情响应不含 `syncTaskId`，前端无从取得入参 |
 | `POST …/releases/:name/sessions/:sessionId/cancel` | 1 | Helm 异步会话取消，原版 SPA 不调 |
-| `PUT cluster/:uid/config` | 1 | 后端有完整实现 + 单测，但**原版 SPA 也不调**（v4.3.7.1 新增的后端能力）⇒ 若前端改用它保存 NodePort 反而是**偏离**原版，故不动 |
+| `PUT cluster/:uid/config` | 1 | 脚本把它算成「模糊命中」，复核是同文件里 cluster/config/uid 三个词凑齐造成的**假命中** ⇒ 计入零引用。后端有完整实现 + 单测，但**原版 SPA 也不调**（v4.3.7.1 新增的后端能力）⇒ 若前端改用它保存 NodePort 反而是**偏离**原版，故不动 |
 | `GET cluster-cache/searchable-types` | 1 | **唯一真差异**：ISSUE-122 ④ 记「原版调用 search + searchable-types 两条」，复刻端只调 `search`（顶栏搜索面板按 Kind 分组，没有类型筛选）。见第 4 节遗留项 |
 
 **结论**：前端调用面已基本与后端路由、与原版调用面三方对齐；本轮的「缺口」不在端点入口，而在**端点语义/参数**上。

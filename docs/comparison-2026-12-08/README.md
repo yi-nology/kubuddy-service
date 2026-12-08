@@ -102,7 +102,7 @@ F1–F5 已按本报告改掉，部署到 20（`jse/index-index-Be9bwgEg.js`）�
 | 项 | 做法 | 依据 |
 | --- | --- | --- |
 | F1 | 邮箱渲染 `spec.email ?? ''`（不补 `--`） | 原版 `td` 内只有 `<!---->` |
-| F2 | 状态标签 + `span.user-access-state`：健康态渲染 `-`；锁定/到期/密码到期渲染色标签+原因 | 原版 `UserAccessStateCell` 组件；状态列模板 = `el-tag` + 该组件 |
+| F2 | 状态标签 + `span.user-access-state`：健康态渲染 `-`；到期/密码到期给「标签 + 引用接口日期」的原因；**锁定态只给标签**（接口没有 failedAttempts / maxAttempts / lockUntil，不拿 passwordTryCount 冒充） | 原版 `UserAccessStateCell` 组件；状态列模板 = `el-tag` + 该组件 |
 | F3 | MFA 用 `check`（绿）/`close`（红）图标，18px | 原版 `status.mfaEnabled ? el-icon-check : el-icon-close` |
 | F4 | 三个圆形图标按钮：refresh / operation（开列设置抽屉）/ search（切搜索面板，`data-testid=kb-table-search-toggle`），删掉「列设置」文字按钮 | 原版 `ProTable` 的 `toolButton` 三按钮定义 |
 | F5 | 过滤项改 `el-form-item`；用户页把来源/用户状态/创建时间收进「展开」区 | 原版默认可见标签只有编号/用户名（展开后才出现其余） |
@@ -116,8 +116,10 @@ F1–F5 已按本报告改掉，部署到 20（`jse/index-index-Be9bwgEg.js`）�
 点中间图标 ⇒ 打开「列设置」抽屉；控制台 0 error。
 
 ⚠️ 边界：F2 的 `accessState` 在原版由接口返回，本仓接口没有该字段，前端按
-`accountLocked / userExpiryDate / passwordExpiryDate` **推导**；健康态 `-` 与原版逐字一致，
-锁定/到期态的文案是按其 i18n 近似实现（本轮数据里只有健康账号，未实测这三态）。
+`accountLocked / userExpiryDate / passwordExpiryDate` **推导**（纯函数 `views/auth/userAccessState.ts`，4 态单测）。
+健康态 `-` 与原版逐字一致；**本轮数据只有健康账号，锁定/到期/密码到期三态未实机观测**。
+锁定态原版原因要「失败 x/y 次、锁定至 z」，这三个数本仓接口没有 ⇒ 只渲染「已锁定」标签，
+不编造数字（首版曾拿 `passwordTryCount` 顶替，已按复核意见改正）。
 另外仍未做像素级/目视比对，F4 三个图标的 hover 表现与原版一致（原版无 tooltip）。
 
 ## 5. 结论

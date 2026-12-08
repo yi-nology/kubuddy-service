@@ -41,9 +41,9 @@
 | --- | --- | --- | --- |
 | **A 已修未部署** | 9 | main 已实现，20 环境旧构建缺 | 部署 main 后按同口径复验 |
 | **B 真缺口** | 9 | main 也没有 | 需改产品代码 |
-| **C 形态差异** | 9 | 功能等价，DOM / 视觉形态不同 | 择一对齐（可访问性优先） |
-| **D 复刻更强** | 7 | 原版没有的能力（另 1 条已撤回，见 D1） | 保留 |
-| **E 假差 / 数据差 / 口径** | 12 | 探针口径或数据面，非缺陷 | 修探针口径，不改产品 |
+| **C 形态差异** | 9 | 功能等价，DOM / 视觉形态不同 | **已修**（C7 撤回为假差；其余 8 条见 §8） |
+| **D 复刻更强** | 7 | 原版没有的能力（D1 已撤回：两侧名称都可点） | 保留 |
+| **E 假差 / 数据差 / 口径** | 12 | 探针口径或数据面，非缺陷 | **口径已落到可复跑脚本**（见 §8.1），产品不改 |
 
 **页面级差异面**：核心批 25 页中 23 页有差异；K8s 批 57 页**全部**有差异（逐页表见 `evidence/list-diff-k8s-final.md`）。
 
@@ -122,11 +122,11 @@
 | C2 | 排序控件 | 表头内 `button`（`aria-label="按 X 排序"`）+ caret | vxe 排序图标（集群页已部署，5 列 `sortIcon=true`） | 排序**能力**差异见 A1/A2/A3/A7 |
 | C3 | 筛选标签 DOM | `.el-form-item__label` | profile 用 `div.info-label`（10 个字段齐全）、license 用 `span.search-label`（编号/授权文件名称齐全）、clusters 用 placeholder | 视觉是否一致需目视；指纹口径会判差（见 E3） |
 | C4 | 系统设置页 | 11 个 tab | 折叠面板（main） | A4 修完后的形态选择 |
-| C5 | 资源页名称渲染 | 把连字符处拆成两个元素（`argocd -redis`、`ap-dev-... -2ttk7`） | 完整名称（`argocd-redis`） | 22 个页面出现，**纯渲染假象**，非数据差异 |
+| C5 | 资源页名称渲染 | 把连字符处拆成两个元素（`argocd -redis`、`ap-dev-... -2ttk7`） | 完整名称（`argocd-redis`） | **原判「纯渲染假象」有误 —— 这是真实实现差异**。原版名称列是 `K8sObjectName` 组件（dist `js/K8sObjectName-t1T7HMMO.js`）：内部 `KbMiddleEllipsis` 按名称里**最后一个 `-` 或 `.`** 拆成 `span.kb-ellipsis-middle__head` + `span.kb-ellipsis-middle__tail`（tail 含分隔符；`head.length < 4` 或 `tail.length > 18` 时不拆），head 用 `text-overflow: ellipsis` 做**中间省略**，溢出时挂 `el-tooltip(content=全名, placement=top, show-after=300)`。探针采到的「两个元素」就是 head/tail。22 个页面出现 |
 | C6 | 行内动作间距 | 「编辑 重置密码 删除」（有空格） | 「编辑重置密码删除」（无空格） | CSS 间距，视觉差异 |
-| C7 | 审计详情触发方式 | 点「请求编号」链接弹「审计日志 … 原始内容 / YAML 格式 / JSON 格式」+ 关闭 | 点**整行**（或编号单元格）弹**同一对话框**（20 环境实测三档 radio 齐全） | 功能等价；差异只在触发区。两侧「列表编号 vs 对话框编号」不是同一个值（实测，见 E9） |
+| C7 | 审计详情触发方式 | ~~点「请求编号」链接弹对话框~~ | 点**整行**（或编号单元格）弹**同一对话框**（20 环境实测三档 radio 齐全） | **假差（已撤回）**：原版列表本身就是**整行 row-click**——dist `js/index-DnZxYhtB.js` 里 `function me(e){ H.value?.show(e.metadata.uid, e.spec.reqTime) }` 且 ProTable 传了 `onRowClick: me`；「请求编号」列的 render 是 `ElButton({ textContent: row.metadata.uid, type: "primary" })`，**按钮本身没有 onClick**，点击只是冒泡到 row-click。两侧触发方式一致 |
 | C8 | 资源页缓存按钮 | 按钮文案「缓存生效」（探针按 `title` 采到「本列表的数据来自 Kuboard 本地缓存」） | 同上（main `index.vue:2106-2109` 已是「缓存生效」+ 同一 title） | 两侧一致，仅采集口径差异 |
-| C9 | 资源页名称元素与跳转形态 | `button.el-button.is-link.text-mono.kb-object-name`；secrets 跳 `/k8s/<集群 uid>/api/v1/namespaces/<ns>/secrets/<name>`；pods 点击后 title 变「容器组详情 - Kuboard」但**地址栏路径不变**（仍 `/k8s/api/pods`） | `a.row-name-link`；secrets 跳**同形态** URL（仅集群 uid 不同：`a1epkbpw0buo` vs `a2os0vi1dzwg`）；pods 点击当前无反应（A9） | 功能等价；原版 pods「URL 不变但进详情」的机制未查明 ⇒ 列入未覆盖 |
+| C9 | 资源页名称元素与跳转形态 | `span.kb-object-name` > `button.el-button.is-link.text-mono.kb-object-name__link` > `span.kb-ellipsis-middle`（见 C5）；删除中时左侧加 `el-icon.kb-object-name__spinner`（`ElIconLoading`）、按钮转 `danger` + `line-through`、外层加 `.kb-deleting-row`；secrets 跳 `/k8s/<集群 uid>/api/v1/namespaces/<ns>/secrets/<name>`；pods 点击后 title 变「容器组详情 - Kuboard」但**地址栏路径不变**（仍 `/k8s/api/pods`） | `a.row-name-link`；secrets 跳**同形态** URL（仅集群 uid 不同：`a1epkbpw0buo` vs `a2os0vi1dzwg`）；pods 点击当前无反应（A9） | 元素形态与中间省略**本轮已按原版组件复刻**（`components/KbObjectName.vue` + `KbMiddleEllipsis.vue`，见 §10）。原版 pods「URL 不变但进详情」的机制仍未查明 ⇒ 仍列未覆盖 |
 
 ---
 
@@ -157,7 +157,7 @@
 | E6 | 创建/更新时间、集群 uid 与描述、审计行数（7 vs 8）、events 行内容 | **数据差**：两库不同源 / 时间敏感 | 非缺陷 |
 | E7 | /helm/releases/list 原版 0 行 vs 复刻 1 行 | **数据差** | 非缺陷 |
 | E8 | /k8s/rbac.authorization.k8s.io/clusterrolebindings 首采 bodyLen 40（1 控件）；/k8s/rbac.authorization.k8s.io/roles 首采 title 仍为「Kuboard」、无行 | 原版侧**慢链路渲染未完成**（假差） | 两页均已补采并覆盖进 `orig-list-k8s-merged.json`：clusterrolebindings = 14 控件、title 正确、**两侧都无数据行**（非缺陷）；roles = 39 控件、title「角色 - Kuboard」、**有数据行 + 排序 + 行展开** ⇒ 57 页差异表与摘要统计已按新数据重算 |
-| E9 | 两侧「列表请求编号 ≠ 点行弹出的对话框编号」（同一行） | **实测事实，两侧都如此**（不是错行）：对位探针点第 0/1/2 行，两侧都弹三个不同对话框（**行映射正确**）。原版：列表 `a36tjcshgrgg` → 对话框 `a36tjcseyv40`（同为 a36… 13 位，前 6 位相同）；复刻 20 环境：列表 `a36swjmb5fcw` → 对话框 `f82b3c2d0704`（12 位 hex，格式完全不同） | main 把列表列与对话框入参**统一为 `metadata.uid`**（`audit/event/index.vue:165` + `336`）⇒ 部署后两者将一致，**与原版「两者不同」的行为不一致**。main 注释称「原版列 prop 是 spec.requestId 但 render 用 metadata.uid」，本轮未能独立验证 ⇒ **先定原版两处各用哪个字段再改** |
+| E9 | 两侧「列表请求编号 ≠ 点行弹出的对话框编号」（同一行） | **实测事实，两侧都如此**（不是错行）：对位探针点第 0/1/2 行，两侧都弹三个不同对话框（**行映射正确**）。原版：列表 `a36tjcshgrgg` → 对话框 `a36tjcseyv40`（同为 a36… 13 位，前 6 位相同）；复刻 20 环境：列表 `a36swjmb5fcw` → 对话框 `f82b3c2d0704`（12 位 hex，格式完全不同） | **原判「main 与原版不一致」是误读 —— 已用原版 dist 独立验证并撤回**。原版三处口径：① 列表列 `{ prop: "spec.requestId", render: ElButton({ textContent: row.metadata.uid }) }` ⇒ **列显示 `metadata.uid`**；② 对话框取数 `getAuditEvent({ uid: row.metadata.uid, requestTime: row.spec.reqTime })`；③ 对话框标题显示 `auditEvent.spec.requestId`（`js/AuditEventView-DYeN5pbJ.js`）。复刻三处**逐一相同**（`audit/event/index.vue:165` 列取 `metadata.uid`、`336` 入参 `metadata.uid + spec.reqTime`、`AuditEventDialog.vue:142/206` 标题显示 `spec.requestId`）⇒ **非缺陷，无需改代码**。残留只是**数据差**：两侧 `spec.requestId` 生成格式不同（原版 13 位、复刻 12 位 hex），属后端数据面 |
 | E10 | 复刻密文（/k8s/api/secrets）列表为空（bodyLen 569、0 行、无控制台错误、无 4xx/5xx） | **假差**：慢链路首屏未加载（02:10 采集）；03:12 复采有数据（`sh.helm.release.v1.ap-dev.v10` 等行 + 行内 创建副本/编辑/YAML/删除，与原版同源数据） | 采集口径须「等首屏数据行」再判空 |
 | E11 | 原版 5 页（namespaces + resource.k8s.io ×4）「有排序 + 工具栏展开，但行内名称不可点」 | **撤回**：ab 口径复采证明这 5 页**两侧 rowCount 都是 0** —— resource.k8s.io ×4 分页「共 0 条」（集群未装 DRA），namespaces 为「已加载 0 条」；复刻侧完全一致（`orig-ab-ns.json` / `mine-ab-ns.json`） | 「名称不可点」是「无数据行」的假象，非缺陷。原版表头排序与工具栏「展开」是**静态渲染**，不依赖数据行。namespaces 两侧 0 行的根因（作用域 / 接口）未查明 ⇒ 列入未覆盖。附带：tlsroutes 首采 title 为「Kuboard」也是半渲染，复采 title 为「TLS 路由 - Kuboard」 |
 | E12 | 「原版资源页名称单元格不可点」（`link=false`） | **假差**：原版名称是 `button.el-button.is-link.text-mono.kb-object-name`，实测点击**可进详情** —— pods 点名称后 title 变「容器组详情 - Kuboard」，secrets 点名称后跳 `/k8s/a2os0vi1dzwg/api/v1/namespaces/alert-platform/secrets/<name>`（`orig-nameclick.json`） | DOM 探针 `link` 口径只查 `a` ⇒ 误判。口径须改为「`a` 或 `button`」（B8 的 Reference 单元格同理） |
@@ -177,19 +177,67 @@
 
 ---
 
-## 8. 建议动作
+## 8. 本轮 C/D/E 修复记录（2026-12-09 第二轮，已部署复验）
+
+### 8.1 代码改动（`kuboard-web-vben` main，两个提交）
+
+| 提交 | 内容 |
+| --- | --- |
+| `9cc8494` | C9+C5 名称组件、C1+C2 aria 补丁、C3 profile/license、C4 系统设置页签、C6 动作间距、E 类探针口径 |
+| `4f7025a` | 补 C3 遗漏三处（集群/审计筛选标签、系统设置字段面板） |
+
+| # | 差异项 | 改法（原版依据） | 文件 |
+| --- | --- | --- | --- |
+| C9+C5 | 名称单元格形态与中间省略 | 逐字复刻原版 `K8sObjectName`：拆分算法（最后一个 `-`/`.`，`tailMaxLen=18`/`headMinLen=4`，tail 含分隔符）、`el-tooltip(content=全名,show-after=300)`、`span.kb-object-name` + `el-button.is-link.text-mono`、删除中 spinner/danger/删除线；CSS 取自 `css/K8sObjectName-Ci4jeIsr.css` | 新增 `components/KbMiddleEllipsis.vue`、`components/KbObjectName.vue`；`index.vue` 的 `#nameLink` |
+| C1+C2 | 展开/排序的可访问性标签 | 原版 EP 自带 `button[aria-label=展开当前行|收起当前行][aria-expanded]` 与 `button.caret-wrapper[aria-label="按 X 排序"]`；vxe 4.18 两者都没有 ⇒ 新增补丁，展开态取自**父级** `span.vxe-table--expanded.is--active` | 新增 `utils/vxe-a11y.ts`；k8s 资源页、`AuthListPage`、集群页在数据写完/展开态变化后各补一次 |
+| C3 | 筛选/字段标签 DOM | 统一成 `.el-form-item__label`：profile 两区改 `el-form`+`el-form-item`（label-width 150px）；license 搜索区改 inline 表单；集群页 `编号/集群名称`；审计页 `发起时间/会话 ID`（原版该页恰好这两项）；系统设置 JWT 面板与 `ConfigFieldEditor` 的字段标签 | profile / license / clusters / audit-event / systemconfigs(+ConfigFieldEditor) |
+| C4 | 系统设置页形态 | 改回 `el-tabs type=border-card tab-position=left`，页签由 `listSystemConfigs()` 驱动（新增 API 与列表项类型，如实声明无 `spec.data`），过滤 `00000000400/900/1100`，固定追加「菜单项设置」，文案取原版 i18n | `api/core/system-config.ts`、`views/config/systemconfigs/index.vue` |
+| C6 | 行内动作间距 | 原版动作是 `button.el-button.is-link`，间距来自 EP `.el-button + .el-button{margin-left:12px}`（实测 12px、`margin-right` 全 0px、单元格内**无** `.kb-table-action-group`——该类名在 dist 里属工具栏动作组）；复刻用等价 flex + `column-gap:12px`，去掉旧 10px；「重置密码」改 warning 色（原版 `el-button--warning`） | k8s 资源页 / auth 三页 / 集群页 / license |
+| C7 | 审计详情触发 | **不改**：原版本身就是整行 `onRowClick`（见 §4 C7 撤回） | — |
+| E2/E3/E4/E10/E11/E12 | 探针口径 | `formLabels` 补 `span.search-label`/`div.info-label`；新增 `expandCount`/`expandLabels`、`headerSort`、`cellLinks`（判据 `a|button|[role=button]`）、`--rowwait` 等首屏数据行；比对器新增 `sortDiff`/`expandDiff`/`cellLinkDiff` 与「首屏数据行未落定」单列；点击探针去重键加行列上下文 + `rowsWith` | `tools/kb_ab_capture.mjs`、`kb_ab_diff.mjs`、`kb_click_probe.mjs` |
+
+### 8.2 20 环境复验（`/tmp/kb20/cde-orig.json`、`cde-orig2.json`、`cde-mine2.json`，两侧同一探针串行采集）
+
+| 页面 | 比对项 | 原版 | 复刻 | 结论 |
+| --- | --- | --- | --- | --- |
+| pods | 名称单元格 | `kb-object-name` + `button.is-link.text-mono`，head=`ap-dev-alert-platform-api-5c7f756b54` / tail=`-2ttk7` | **逐字相同** | ✅ C9/C5 |
+| pods | 展开按钮 | 行数×「展开当前行」 | 20 行 ×「展开当前行」（原版 10 行/复刻 20 行，页大小差） | ✅ C1 |
+| pods | 排序控件 | `button` + `按 创建时间 排序` | `span[role=button]` + **同一文案** | ✅ C2（标签不同见残差） |
+| pods | 行内动作文案 | `日志/终端 YAML 删除` | **相同** | ✅ C6 |
+| auth/users | 标签 / 展开 / 排序 | `编号,用户名` / 1×展开当前行 / `按 用户名 排序` | **全同** | ✅ C1/C2/C3 |
+| auth/users | 行内动作 | `编辑 重置密码 删除`，色 primary/warning/danger | **文案与配色相同** | ✅ C6 |
+| auth/groups、roles | 标签 / 展开 / 动作 | `名称,状态`/`名称,作用域类型`；1、6 个展开；`编辑 删除` | **全同** | ✅ |
+| cluster/clusters | 标签 | `编号,集群名称` | **相同** | ✅ C3（4f7025a 补） |
+| cluster/clusters | 动作间距 | `编辑`→`查看` gap=**12px** | **12px** | ✅ C6 |
+| profile | 标签 | 10 项（来源…更新时间） | **逐项相同** | ✅ C3 |
+| config/license | 标签 / 排序 / 页签 | `编号,授权文件名称`；3 列 `caret-wrapper[aria-label]`；`授权文件/我的订单` | **全同**（el-table 由 EP 原生提供 aria） | ✅ C2/C3 |
+| config/systemconfigs | 页签 | 11 项 + `el-tabs--left el-tabs--border-card height-full` | **11 项同序同名、类名相同** | ✅ C4 |
+| config/systemconfigs | 字段标签 | `authTimeSalt,jwtTokenPublicKey,jwtTokenPrivateKey` | **相同** | ✅ C3（4f7025a 补） |
+| audit/event | 标签 | `发起时间,会话 ID` | **相同** | ✅ C3（4f7025a 补） |
+
+### 8.3 已知残差（实测数字，未消除）
+
+1. **vxe 排序控件的标签名**：原版是 `button.caret-wrapper`，复刻是 `span.vxe-cell--sort[role=button]`。语义等价（`role=button` + 同一 `aria-label`），但标签名不同——vxe 不提供替换为该控件的插槽位。
+2. **pods 行内动作间距**：原版 gap=`[4,4]`，复刻 `[12,11]`。原版该页动作列宽被固定列挤到每个按钮仅 30px（文案溢出），间距随之压到 4px；auth 页与 clusters 页原版都是 12px，故复刻统一取 12px。属**列宽**（D3 工具栏/列宽族）而非 C6 间距规则。
+3. **auth/users 间距**：原版 `[12,0]`（「重置密码」与「删除」之间为 0，因其外层 wrapper 的盒宽大于文本），复刻统一 `[12,12]`。文案逐字一致。
+4. **pods 筛选标签**：复刻 `名称,创建时间,存活对象`（3），原版当前态 `名称,创建时间,时区,异常负载优先显示`（4）。经 `orig-expand2.json` 交叉核对，原版「展开」态被**持久化**（`search-isOpen` 记住），该 4 项是上一轮探针点过「展开」后的残留状态；`before` 实测为 2 项。差集里 `存活对象` 属 **D7（复刻更强，保留）**。
+5. **数据面**：pods 40 行 vs 10 行、audit 20 行 vs 10 行、集群 uid 与时间戳，均为两库不同源。
+
+---
+
+## 9. 建议动作
 
 | 优先级 | 动作 |
 | --- | --- |
 | **P0** | 部署 main 到 20，按本目录同口径复验 A1–A9（尤其资源页 查询/重置 与 创建时间排序，影响 57 页；A9 需确认 pods 详情子路由随新后端菜单下发） |
 | **P1** | 补 B1（19 类资源行展开，pods / deployments / configmaps 三类展开内容已取证）+ B2（创建时间范围 / 时区 / 异常负载优先显示 + 「展开/合并」） |
 | **P2** | B3（编号列做成 el-link 跳详情）、B4（Helm 用词 + 复制）、B5（名称空间/查询）、B8（HPA 目标链接）、B7（侧栏单子项折叠）、B6（MFA 解绑页按绑定态渲染） |
-| **P3** | C1（展开按钮 aria-label）、C3（筛选标签 DOM 统一）、C6（行内动作间距）；B9（升级横幅）需产品决策 |
-| 口径 | 探针补 `span.search-label` / `div.info-label` 选择器；展开按钮改按数量 + 类名比对；行内动作去重键加行上下文；**单元格可点性判据由 `a` 改为 `a` 或 `button`**（E12 / B8）；判「列表为空」必须等首屏数据行并用 ab 口径 rowCount 复核（E10 / E11） |
+| **P3** | ~~C1（展开按钮 aria-label）~~、~~C3（筛选标签 DOM 统一）~~、~~C6（行内动作间距）~~ 已修（见 §10）；B9（升级横幅）仍需产品决策 |
+| 口径 | **已落到可复跑脚本**（`kuboard-web-vben/tools/kb_ab_capture.mjs` / `kb_click_probe.mjs` / `kb_ab_diff.mjs`，本轮改完）：① `formLabels` 补 `span.search-label` / `div.info-label`（E3）；② 新增 `expandCount` / `expandLabels`，展开按钮按**数量 + 类名**比对，不再因无文本被丢弃（E2 / C1）；③ 点击探针去重键加**上下文**（`label\|class\|row|bar`）+ `rowsWith` 计数，行内「删除」不再被工具栏同名按钮吃掉（E4）；④ **单元格可点性判据由 `a` 改为 `a` 或 `button` / `[role=button]`**（E12 / B8，采集侧 `cellLinks` + 比对侧 `cellLinkDiff`）；⑤ 新增 `--rowwait`（默认 30s）**等首屏数据行**，超时才允许判空，并在报告里单列「首屏数据行未落定」清单（E10 / E11）；⑥ 新增 `headerSort`（`sortBtn` / `sortIcon` / `ariaSort` / `sortLabel`）与 `sortDiff`，把排序形态差异从临时 DOM 探针搬进可复跑 diff（C2） |
 
 ---
 
-## 9. 证据索引
+## 10. 证据索引
 
 | 文件 | 内容 |
 | --- | --- |

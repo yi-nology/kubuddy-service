@@ -1242,6 +1242,12 @@ func (s *Services) authUserOut(u *db.TableUser) *orderedmap.Map {
 	authPutDateTimeNoMillis(status, "mfaBoundAt", u.MFABoundAt)
 	status.Put("mfaRecoveryCodesRemaining", authCountMfaCodes(u.MFARecoveryCodes))
 	status.Put("mfaEmergencyCodesRemaining", authCountMfaCodes(u.MFAEmergencyCodes))
+	// 原版 UserStatus 还带 accessState / accessStateDetail（前端用户列表的状态列靠它）。
+	state, detail := s.authAccessStateOf(u, time.Now())
+	status.Put("accessState", state)
+	if detail != nil {
+		status.Put("accessStateDetail", detail)
+	}
 
 	out := orderedmap.New()
 	out.Put("metadata", meta)
@@ -1297,6 +1303,48 @@ func (s *Services) authAccountLocked(u *db.TableUser, now time.Time) bool {
 		locked = locked && u.PasswordLockTime.After(now.Add(-policy.LockWindow()))
 	}
 	return locked
+}
+
+// authAccessStateOf 对齐原版 status.accessState / status.accessStateDetail。
+//
+// 优先级（2026-12-08 在 30896 用真实账号实测）：
+//
+//	locked（password_lock_count ≥ 上限且在锁定窗口内）
+//	  > expired（user_expiry_date 已过）
+//	  > passwordExpired（password_expiry_date 已过）
+//	  > enabled
+//
+// detail 只在非 enabled 时出现，键序与原版 JSON 一致：
+//   - locked: lockUntil / failedAttempts / maxAttempts
+//   - expired: expiredAt
+//   - passwordExpired: passwordExpiredAt
+func (s *Services) authAccessStateOf(u *db.TableUser, now time.Time) (string, *orderedmap.Map) {
+	policy := s.Conf.LoadConfigLogin().PasswordPolicy
+	if s.authAccountLocked(u, now) {
+		detail := orderedmap.New()
+		if u.PasswordLockTime != nil {
+			until := authDBTime(*u.PasswordLockTime).Add(policy.LockWindow())
+			detail.Put("lockUntil", response.FormatTime(until))
+		}
+		failed := 0
+		if u.PasswordLockCount != nil {
+			failed = *u.PasswordLockCount
+		}
+		detail.Put("failedAttempts", failed)
+		detail.Put("maxAttempts", int32(policy.MaxPasswordRetryCount))
+		return "locked", detail
+	}
+	if u.UserExpiryDate != nil && authDBTime(*u.UserExpiryDate).Before(now) {
+		detail := orderedmap.New()
+		detail.Put("expiredAt", response.FormatTime(authDBTime(*u.UserExpiryDate)))
+		return "expired", detail
+	}
+	if u.PasswordExpiryDate != nil && authDBTime(*u.PasswordExpiryDate).Before(now) {
+		detail := orderedmap.New()
+		detail.Put("passwordExpiredAt", response.FormatTime(authDBTime(*u.PasswordExpiryDate)))
+		return "passwordExpired", detail
+	}
+	return "enabled", nil
 }
 
 // authGroupOut 构造 KuboardGroup。

@@ -1,0 +1,4134 @@
+{
+  "orig": "http://10.10.10.22:30896",
+  "mine": "http://10.10.10.22:30893",
+  "pages": [
+    {
+      "path": "/k8s/admissionregistration.k8s.io/mutatingwebhookconfigurations",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 368,
+        "mine": 457
+      },
+      "buttonCount": {
+        "orig": 20,
+        "mine": 18
+      },
+      "onlyOrig": [
+        "cert-manager -webhook",
+        "展开",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 创建时间 排序",
+        "查询",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "cert-manager-webhook",
+        "刷新",
+        "官方文档",
+        "展开分组",
+        "展开筛选"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [
+        "cert-manager -webhook",
+        "按 创建时间 排序"
+      ],
+      "rowOnlyMine": [
+        "cert-manager-webhook",
+        "删除"
+      ],
+      "disabled": {
+        "orig": 2,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/admissionregistration.k8s.io/validatingadmissionpolicies",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 383,
+        "mine": 472
+      },
+      "buttonCount": {
+        "orig": 20,
+        "mine": 18
+      },
+      "onlyOrig": [
+        "safe-upgrades.gateway.networking.k8s .io",
+        "展开",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 创建时间 排序",
+        "查询",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "safe-upgrades.gateway.networking.k8s.io",
+        "刷新",
+        "官方文档",
+        "展开分组",
+        "展开筛选"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [
+        "safe-upgrades.gateway.networking.k8s .io",
+        "按 创建时间 排序"
+      ],
+      "rowOnlyMine": [
+        "safe-upgrades.gateway.networking.k8s.io",
+        "删除"
+      ],
+      "disabled": {
+        "orig": 2,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/admissionregistration.k8s.io/validatingadmissionpolicybindings",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 385,
+        "mine": 474
+      },
+      "buttonCount": {
+        "orig": 20,
+        "mine": 18
+      },
+      "onlyOrig": [
+        "safe-upgrades.gateway.networking.k8s .io",
+        "展开",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 创建时间 排序",
+        "查询",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "safe-upgrades.gateway.networking.k8s.io",
+        "刷新",
+        "官方文档",
+        "展开分组",
+        "展开筛选"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [
+        "safe-upgrades.gateway.networking.k8s .io",
+        "按 创建时间 排序"
+      ],
+      "rowOnlyMine": [
+        "safe-upgrades.gateway.networking.k8s.io",
+        "删除"
+      ],
+      "disabled": {
+        "orig": 2,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/admissionregistration.k8s.io/validatingwebhookconfigurations",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 368,
+        "mine": 457
+      },
+      "buttonCount": {
+        "orig": 20,
+        "mine": 18
+      },
+      "onlyOrig": [
+        "cert-manager -webhook",
+        "展开",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 创建时间 排序",
+        "查询",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "cert-manager-webhook",
+        "刷新",
+        "官方文档",
+        "展开分组",
+        "展开筛选"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [
+        "cert-manager -webhook",
+        "按 创建时间 排序"
+      ],
+      "rowOnlyMine": [
+        "cert-manager-webhook",
+        "删除"
+      ],
+      "disabled": {
+        "orig": 2,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/api/configmaps",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 2053,
+        "mine": 1773
+      },
+      "buttonCount": {
+        "orig": 35,
+        "mine": 30
+      },
+      "onlyOrig": [
+        "argocd -cm",
+        "argocd-cmd-params -cm",
+        "argocd-gpg-keys -cm",
+        "argocd-notifications -cm",
+        "argocd-rbac -cm",
+        "argocd-ssh-known-hosts -cm",
+        "argocd-tls-certs -cm",
+        "argus -config",
+        "argus -plugins",
+        "bianque-bianque -config",
+        "bianque-bianque -web",
+        "fuxi-argocd -demo",
+        "kube-root-ca .crt",
+        "展开",
+        "展开当前行",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 创建时间 排序",
+        "查询",
+        "重置"
+      ],
+      "onlyMine": [
+        "argocd-cm",
+        "argocd-cmd-params-cm",
+        "argocd-gpg-keys-cm",
+        "argocd-notifications-cm",
+        "argocd-rbac-cm",
+        "argocd-ssh-known-hosts-cm",
+        "argocd-tls-certs-cm",
+        "argus-config",
+        "argus-plugins",
+        "bianque-bianque-config",
+        "bianque-bianque-web",
+        "fuxi-argocd-demo",
+        "kube-root-ca.crt",
+        "刷新",
+        "展开分组",
+        "展开筛选"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [
+        "argocd -cm",
+        "argocd-cmd-params -cm",
+        "argocd-gpg-keys -cm",
+        "argocd-notifications -cm",
+        "argocd-rbac -cm",
+        "argocd-ssh-known-hosts -cm",
+        "argocd-tls-certs -cm",
+        "argus -config",
+        "argus -plugins",
+        "bianque-bianque -config",
+        "bianque-bianque -web",
+        "fuxi-argocd -demo",
+        "kube-root-ca .crt",
+        "展开当前行",
+        "按 创建时间 排序"
+      ],
+      "rowOnlyMine": [
+        "argocd-cm",
+        "argocd-cmd-params-cm",
+        "argocd-gpg-keys-cm",
+        "argocd-notifications-cm",
+        "argocd-rbac-cm",
+        "argocd-ssh-known-hosts-cm",
+        "argocd-tls-certs-cm",
+        "argus-config",
+        "argus-plugins",
+        "bianque-bianque-config",
+        "bianque-bianque-web",
+        "fuxi-argocd-demo",
+        "kube-root-ca.crt",
+        "删除"
+      ],
+      "disabled": {
+        "orig": 2,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/api/events",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 3191,
+        "mine": 3079
+      },
+      "buttonCount": {
+        "orig": 26,
+        "mine": 30
+      },
+      "onlyOrig": [
+        "fuxi-alert-watcher",
+        "fuxi-alert-watcher-29945880",
+        "fuxi-alert-watcher-29945880-nm98c",
+        "fuxi-forge-b79fffb66-dp98x",
+        "fuxi-git-sync",
+        "fuxi-git-sync-29945880",
+        "fuxi-git-sync-29945880-4qq7x",
+        "rbd-api-websocket",
+        "展开",
+        "展开当前行",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 创建时间 排序",
+        "查询",
+        "重置"
+      ],
+      "onlyMine": [
+        "alert-base-1796750243-fpgfs.18ef56d3fea5",
+        "alert-base-1796750243-fpgfs.18ef56d4194b",
+        "alert-base-1796750243-fpgfs.18ef56d41bf5",
+        "alert-base-1796750243-fpgfs.18ef56d41fb0",
+        "alert-base-1796750243.18ef56d3fd772a91",
+        "alert-base-1796750243.18ef56d4b362faa9",
+        "alert-degraded-1796750264-w7hrx.18ef56d9",
+        "alert-degraded-1796750264.18ef56d906c379",
+        "alert-degraded-1796750264.18ef56d9bc4ad2",
+        "alert-final-1796750490-rcf8v.18ef570d9d5",
+        "alert-final-1796750490-rcf8v.18ef570db7d",
+        "alert-final-1796750490-rcf8v.18ef570dbaa",
+        "alert-final-1796750490-rcf8v.18ef570dbe3",
+        "alert-final-1796750490.18ef570d9c9d4c2f",
+        "alert-final-1796750490.18ef570e521a2397",
+        "alert-history-read-7lvrw.18ef56e7f3154c8",
+        "alert-history-read-7lvrw.18ef56e80d78bb1",
+        "刷新",
+        "展开分组",
+        "展开筛选"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [
+        "fuxi-alert-watcher",
+        "fuxi-alert-watcher-29945880",
+        "fuxi-alert-watcher-29945880-nm98c",
+        "fuxi-forge-b79fffb66-dp98x",
+        "fuxi-git-sync",
+        "fuxi-git-sync-29945880",
+        "fuxi-git-sync-29945880-4qq7x",
+        "rbd-api-websocket",
+        "展开当前行",
+        "按 创建时间 排序"
+      ],
+      "rowOnlyMine": [
+        "alert-base-1796750243-fpgfs.18ef56d3fea5",
+        "alert-base-1796750243-fpgfs.18ef56d4194b",
+        "alert-base-1796750243-fpgfs.18ef56d41bf5",
+        "alert-base-1796750243-fpgfs.18ef56d41fb0",
+        "alert-base-1796750243.18ef56d3fd772a91",
+        "alert-base-1796750243.18ef56d4b362faa9",
+        "alert-degraded-1796750264-w7hrx.18ef56d9",
+        "alert-degraded-1796750264.18ef56d906c379",
+        "alert-degraded-1796750264.18ef56d9bc4ad2",
+        "alert-final-1796750490-rcf8v.18ef570d9d5",
+        "alert-final-1796750490-rcf8v.18ef570db7d",
+        "alert-final-1796750490-rcf8v.18ef570dbaa",
+        "alert-final-1796750490-rcf8v.18ef570dbe3",
+        "alert-final-1796750490.18ef570d9c9d4c2f",
+        "alert-final-1796750490.18ef570e521a2397",
+        "alert-history-read-7lvrw.18ef56e7f3154c8",
+        "alert-history-read-7lvrw.18ef56e80d78bb1",
+        "删除"
+      ],
+      "disabled": {
+        "orig": 1,
+        "mine": 1
+      }
+    },
+    {
+      "path": "/k8s/api/limitranges",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 667,
+        "mine": 537
+      },
+      "buttonCount": {
+        "orig": 16,
+        "mine": 15
+      },
+      "onlyOrig": [
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "查询",
+        "重置"
+      ],
+      "onlyMine": [
+        "使用当前集群（home-k8s）",
+        "刷新",
+        "展开分组",
+        "展开筛选",
+        "选择范围"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 3,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/api/namespaces",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 443,
+        "mine": 525
+      },
+      "buttonCount": {
+        "orig": 16,
+        "mine": 13
+      },
+      "onlyOrig": [
+        "展开",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 创建时间 排序",
+        "查询",
+        "重置"
+      ],
+      "onlyMine": [
+        "使用当前集群（home-k8s）",
+        "刷新",
+        "展开分组",
+        "展开筛选",
+        "直接查询"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [
+        "按 创建时间 排序"
+      ],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 2,
+        "mine": 1
+      }
+    },
+    {
+      "path": "/k8s/api/nodes",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 1037,
+        "mine": 1088
+      },
+      "buttonCount": {
+        "orig": 26,
+        "mine": 20
+      },
+      "onlyOrig": [
+        "rk3566 -032",
+        "rpi4 -011",
+        "rpi4 -012",
+        "rpi4 -013",
+        "rpi5 -021",
+        "rpi5 -022",
+        "rpi5 -023",
+        "展开",
+        "展开当前行",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 创建时间 排序",
+        "查询",
+        "添加筛选",
+        "重置"
+      ],
+      "onlyMine": [
+        "rk3566-032",
+        "rpi4-011",
+        "rpi4-012",
+        "rpi4-013",
+        "rpi5-021",
+        "rpi5-022",
+        "rpi5-023",
+        "刷新",
+        "展开分组",
+        "展开筛选"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [
+        "rk3566 -032",
+        "rpi4 -011",
+        "rpi4 -012",
+        "rpi4 -013",
+        "rpi5 -021",
+        "rpi5 -022",
+        "rpi5 -023",
+        "展开当前行",
+        "按 创建时间 排序"
+      ],
+      "rowOnlyMine": [
+        "rk3566-032",
+        "rpi4-011",
+        "rpi4-012",
+        "rpi4-013",
+        "rpi5-021",
+        "rpi5-022",
+        "rpi5-023",
+        "删除"
+      ],
+      "disabled": {
+        "orig": 1,
+        "mine": 1
+      }
+    },
+    {
+      "path": "/k8s/api/persistentvolumeclaims",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 2184,
+        "mine": 1902
+      },
+      "buttonCount": {
+        "orig": 41,
+        "mine": 36
+      },
+      "onlyOrig": [
+        "argus -data",
+        "argus-pg -data",
+        "bianque-bianque -data",
+        "bianque-bianque -knowledge",
+        "data-postgres -0",
+        "data-redis -0",
+        "dev-pg -data",
+        "etcd -data",
+        "etcd -data2",
+        "gitea -data",
+        "gitea -data2",
+        "jenkins -home",
+        "mariadb -data",
+        "minio -data",
+        "mysql -data",
+        "nacos -data",
+        "nats -data",
+        "redis -data",
+        "wal-ap-dev-alert-platform-edge -0",
+        "展开",
+        "展开当前行",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 创建时间 排序",
+        "查询",
+        "重置"
+      ],
+      "onlyMine": [
+        "argus-data",
+        "argus-pg-data",
+        "bianque-bianque-data",
+        "bianque-bianque-knowledge",
+        "data-postgres-0",
+        "data-redis-0",
+        "dev-pg-data",
+        "etcd-data",
+        "etcd-data2",
+        "gitea-data",
+        "gitea-data2",
+        "jenkins-home",
+        "mariadb-data",
+        "minio-data",
+        "mysql-data",
+        "nacos-data",
+        "nats-data",
+        "redis-data",
+        "wal-ap-dev-alert-platform-edge-0",
+        "刷新",
+        "展开分组",
+        "展开筛选"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [
+        "argus -data",
+        "argus-pg -data",
+        "bianque-bianque -data",
+        "bianque-bianque -knowledge",
+        "data-postgres -0",
+        "data-redis -0",
+        "dev-pg -data",
+        "etcd -data",
+        "etcd -data2",
+        "gitea -data",
+        "gitea -data2",
+        "jenkins -home",
+        "mariadb -data",
+        "minio -data",
+        "mysql -data",
+        "nacos -data",
+        "nats -data",
+        "redis -data",
+        "wal-ap-dev-alert-platform-edge -0",
+        "展开当前行",
+        "按 创建时间 排序"
+      ],
+      "rowOnlyMine": [
+        "argus-data",
+        "argus-pg-data",
+        "bianque-bianque-data",
+        "bianque-bianque-knowledge",
+        "data-postgres-0",
+        "data-redis-0",
+        "dev-pg-data",
+        "etcd-data",
+        "etcd-data2",
+        "gitea-data",
+        "gitea-data2",
+        "jenkins-home",
+        "mariadb-data",
+        "minio-data",
+        "mysql-data",
+        "nacos-data",
+        "nats-data",
+        "redis-data",
+        "wal-ap-dev-alert-platform-edge-0",
+        "删除"
+      ],
+      "disabled": {
+        "orig": 2,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/api/persistentvolumes",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 425,
+        "mine": 553
+      },
+      "buttonCount": {
+        "orig": 16,
+        "mine": 14
+      },
+      "onlyOrig": [
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "查询",
+        "重置"
+      ],
+      "onlyMine": [
+        "使用当前集群（home-k8s）",
+        "刷新",
+        "展开分组",
+        "展开筛选"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 3,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/api/pods",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 2384,
+        "mine": 2107
+      },
+      "buttonCount": {
+        "orig": 40,
+        "mine": 35
+      },
+      "onlyOrig": [
+        "ap-dev-alert-platform-api-5c7f756b54 -2t",
+        "ap-dev-alert-platform-edge -0",
+        "argocd-application-controller -0",
+        "argocd-dex-server-c5c68fc58 -pp6lt",
+        "argocd-redis-665bf4467d -b78h9",
+        "argocd-repo-server-7fb4dfb7fb -qg2qd",
+        "argocd-server-787487bf87 -9k2kz",
+        "argus-6fddd7ffdc -6g45r",
+        "argus-6fddd7ffdc -wpc66",
+        "argus-b786ff786 -zzzvj",
+        "argus-frontend-5d5bbd5d84 -89n4j",
+        "argus-frontend-9d8f74fbb -bppn2",
+        "argus-migrate -kmd4n",
+        "argus-pg-59884d788c -5n5dr",
+        "bianque-bianque-5b5b65bf4f -msjqz",
+        "bianque-bianque-web-55768c6f55 -zv9r8",
+        "dev-pg-644d8d7f77 -9jx55",
+        "pg-test-6b9ddd5b5 -pfx5v",
+        "展开",
+        "展开当前行",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 创建时间 排序",
+        "查询",
+        "重置"
+      ],
+      "onlyMine": [
+        "ap-dev-alert-platform-api-5c7f756b54-2tt",
+        "ap-dev-alert-platform-edge-0",
+        "argocd-application-controller-0",
+        "argocd-dex-server-c5c68fc58-pp6lt",
+        "argocd-redis-665bf4467d-b78h9",
+        "argocd-repo-server-7fb4dfb7fb-qg2qd",
+        "argocd-server-787487bf87-9k2kz",
+        "argus-6fddd7ffdc-6g45r",
+        "argus-6fddd7ffdc-wpc66",
+        "argus-b786ff786-zzzvj",
+        "argus-frontend-5d5bbd5d84-89n4j",
+        "argus-frontend-9d8f74fbb-bppn2",
+        "argus-migrate-kmd4n",
+        "argus-pg-59884d788c-5n5dr",
+        "bianque-bianque-5b5b65bf4f-msjqz",
+        "bianque-bianque-web-55768c6f55-zv9r8",
+        "dev-pg-644d8d7f77-9jx55",
+        "pg-test-6b9ddd5b5-pfx5v",
+        "刷新",
+        "展开分组",
+        "展开筛选"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [
+        "ap-dev-alert-platform-api-5c7f756b54 -2t",
+        "ap-dev-alert-platform-edge -0",
+        "argocd-application-controller -0",
+        "argocd-dex-server-c5c68fc58 -pp6lt",
+        "argocd-redis-665bf4467d -b78h9",
+        "argocd-repo-server-7fb4dfb7fb -qg2qd",
+        "argocd-server-787487bf87 -9k2kz",
+        "argus-6fddd7ffdc -6g45r",
+        "argus-6fddd7ffdc -wpc66",
+        "argus-b786ff786 -zzzvj",
+        "argus-frontend-5d5bbd5d84 -89n4j",
+        "argus-frontend-9d8f74fbb -bppn2",
+        "argus-migrate -kmd4n",
+        "argus-pg-59884d788c -5n5dr",
+        "bianque-bianque-5b5b65bf4f -msjqz",
+        "bianque-bianque-web-55768c6f55 -zv9r8",
+        "dev-pg-644d8d7f77 -9jx55",
+        "pg-test-6b9ddd5b5 -pfx5v",
+        "展开当前行",
+        "按 创建时间 排序"
+      ],
+      "rowOnlyMine": [
+        "ap-dev-alert-platform-api-5c7f756b54-2tt",
+        "ap-dev-alert-platform-edge-0",
+        "argocd-application-controller-0",
+        "argocd-dex-server-c5c68fc58-pp6lt",
+        "argocd-redis-665bf4467d-b78h9",
+        "argocd-repo-server-7fb4dfb7fb-qg2qd",
+        "argocd-server-787487bf87-9k2kz",
+        "argus-6fddd7ffdc-6g45r",
+        "argus-6fddd7ffdc-wpc66",
+        "argus-b786ff786-zzzvj",
+        "argus-frontend-5d5bbd5d84-89n4j",
+        "argus-frontend-9d8f74fbb-bppn2",
+        "argus-migrate-kmd4n",
+        "argus-pg-59884d788c-5n5dr",
+        "bianque-bianque-5b5b65bf4f-msjqz",
+        "bianque-bianque-web-55768c6f55-zv9r8",
+        "dev-pg-644d8d7f77-9jx55",
+        "pg-test-6b9ddd5b5-pfx5v",
+        "删除"
+      ],
+      "disabled": {
+        "orig": 1,
+        "mine": 1
+      }
+    },
+    {
+      "path": "/k8s/api/resourcequotas",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 670,
+        "mine": 567
+      },
+      "buttonCount": {
+        "orig": 16,
+        "mine": 15
+      },
+      "onlyOrig": [
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "查询",
+        "重置"
+      ],
+      "onlyMine": [
+        "使用当前集群（home-k8s）",
+        "刷新",
+        "展开分组",
+        "展开筛选",
+        "选择范围"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 3,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/api/secrets",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 2498,
+        "mine": 569
+      },
+      "buttonCount": {
+        "orig": 41,
+        "mine": 15
+      },
+      "onlyOrig": [
+        "YAML",
+        "argocd -redis",
+        "argocd -secret",
+        "argocd-initial-admin -secret",
+        "argocd-notifications -secret",
+        "argus -pg",
+        "argus -secret",
+        "bianque-bianque -secret",
+        "gitea-repo -cred",
+        "sh.helm.release.v1.ap-dev .v10",
+        "sh.helm.release.v1.ap-dev .v11",
+        "sh.helm.release.v1.ap-dev .v12",
+        "sh.helm.release.v1.ap-dev .v13",
+        "sh.helm.release.v1.ap-dev .v4",
+        "sh.helm.release.v1.ap-dev .v5",
+        "sh.helm.release.v1.ap-dev .v6",
+        "sh.helm.release.v1.ap-dev .v7",
+        "sh.helm.release.v1.ap-dev .v8",
+        "sh.helm.release.v1.ap-dev .v9",
+        "sh.helm.release.v1.bianque .v32",
+        "创建副本",
+        "展开",
+        "展开当前行",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 创建时间 排序",
+        "查询",
+        "编辑",
+        "重置"
+      ],
+      "onlyMine": [
+        "使用当前集群（home-k8s）",
+        "刷新",
+        "展开分组",
+        "展开筛选",
+        "选择范围"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [
+        "YAML",
+        "argocd -redis",
+        "argocd -secret",
+        "argocd-initial-admin -secret",
+        "argocd-notifications -secret",
+        "argus -pg",
+        "argus -secret",
+        "bianque-bianque -secret",
+        "gitea-repo -cred",
+        "sh.helm.release.v1.ap-dev .v10",
+        "sh.helm.release.v1.ap-dev .v11",
+        "sh.helm.release.v1.ap-dev .v12",
+        "sh.helm.release.v1.ap-dev .v13",
+        "sh.helm.release.v1.ap-dev .v4",
+        "sh.helm.release.v1.ap-dev .v5",
+        "sh.helm.release.v1.ap-dev .v6",
+        "sh.helm.release.v1.ap-dev .v7",
+        "sh.helm.release.v1.ap-dev .v8",
+        "sh.helm.release.v1.ap-dev .v9",
+        "sh.helm.release.v1.bianque .v32",
+        "创建副本",
+        "展开当前行",
+        "按 创建时间 排序",
+        "编辑"
+      ],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 2,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/api/serviceaccounts",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 2122,
+        "mine": 1724
+      },
+      "buttonCount": {
+        "orig": 35,
+        "mine": 30
+      },
+      "onlyOrig": [
+        "argocd -redis",
+        "argocd -server",
+        "argocd-application -controller",
+        "argocd-applicationset -controller",
+        "argocd-dex -server",
+        "argocd-notifications -controller",
+        "argocd-repo -server",
+        "cert -manager",
+        "cert-manager -cainjector",
+        "cert-manager -startupapicheck",
+        "cert-manager -webhook",
+        "jumpserver -exec",
+        "展开",
+        "展开当前行",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 创建时间 排序",
+        "查询",
+        "重置"
+      ],
+      "onlyMine": [
+        "argocd-application-controller",
+        "argocd-applicationset-controller",
+        "argocd-dex-server",
+        "argocd-notifications-controller",
+        "argocd-redis",
+        "argocd-repo-server",
+        "argocd-server",
+        "cert-manager",
+        "cert-manager-cainjector",
+        "cert-manager-startupapicheck",
+        "cert-manager-webhook",
+        "jumpserver-exec",
+        "刷新",
+        "展开分组",
+        "展开筛选"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [
+        "argocd -redis",
+        "argocd -server",
+        "argocd-application -controller",
+        "argocd-applicationset -controller",
+        "argocd-dex -server",
+        "argocd-notifications -controller",
+        "argocd-repo -server",
+        "cert -manager",
+        "cert-manager -cainjector",
+        "cert-manager -startupapicheck",
+        "cert-manager -webhook",
+        "jumpserver -exec",
+        "展开当前行",
+        "按 创建时间 排序"
+      ],
+      "rowOnlyMine": [
+        "argocd-application-controller",
+        "argocd-applicationset-controller",
+        "argocd-dex-server",
+        "argocd-notifications-controller",
+        "argocd-redis",
+        "argocd-repo-server",
+        "argocd-server",
+        "cert-manager",
+        "cert-manager-cainjector",
+        "cert-manager-startupapicheck",
+        "cert-manager-webhook",
+        "jumpserver-exec",
+        "删除"
+      ],
+      "disabled": {
+        "orig": 2,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/api/services",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 2658,
+        "mine": 2312
+      },
+      "buttonCount": {
+        "orig": 41,
+        "mine": 36
+      },
+      "onlyOrig": [
+        "ap-dev-alert-platform -api",
+        "argocd -metrics",
+        "argocd -redis",
+        "argocd -server",
+        "argocd-application -controller",
+        "argocd-applicationset -controller",
+        "argocd-dex -server",
+        "argocd-notifications-controller -metrics",
+        "argocd-repo -server",
+        "argocd-server -metrics",
+        "argus -frontend",
+        "argus -pg",
+        "bianque -bianque",
+        "bianque-bianque -web",
+        "cert -manager",
+        "展开",
+        "展开当前行",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 创建时间 排序",
+        "查询",
+        "重置"
+      ],
+      "onlyMine": [
+        "ap-dev-alert-platform-api",
+        "argocd-application-controller",
+        "argocd-applicationset-controller",
+        "argocd-dex-server",
+        "argocd-metrics",
+        "argocd-notifications-controller-metrics",
+        "argocd-redis",
+        "argocd-repo-server",
+        "argocd-server",
+        "argocd-server-metrics",
+        "argus-frontend",
+        "argus-pg",
+        "bianque-bianque",
+        "bianque-bianque-web",
+        "cert-manager",
+        "刷新",
+        "展开分组",
+        "展开筛选"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [
+        "ap-dev-alert-platform -api",
+        "argocd -metrics",
+        "argocd -redis",
+        "argocd -server",
+        "argocd-application -controller",
+        "argocd-applicationset -controller",
+        "argocd-dex -server",
+        "argocd-notifications-controller -metrics",
+        "argocd-repo -server",
+        "argocd-server -metrics",
+        "argus -frontend",
+        "argus -pg",
+        "bianque -bianque",
+        "bianque-bianque -web",
+        "cert -manager",
+        "展开当前行",
+        "按 创建时间 排序"
+      ],
+      "rowOnlyMine": [
+        "ap-dev-alert-platform-api",
+        "argocd-application-controller",
+        "argocd-applicationset-controller",
+        "argocd-dex-server",
+        "argocd-metrics",
+        "argocd-notifications-controller-metrics",
+        "argocd-redis",
+        "argocd-repo-server",
+        "argocd-server",
+        "argocd-server-metrics",
+        "argus-frontend",
+        "argus-pg",
+        "bianque-bianque",
+        "bianque-bianque-web",
+        "cert-manager",
+        "删除"
+      ],
+      "disabled": {
+        "orig": 2,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/apiextensions.k8s.io/customresourcedefinitions",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 2783,
+        "mine": 2946
+      },
+      "buttonCount": {
+        "orig": 20,
+        "mine": 37
+      },
+      "onlyOrig": [
+        "展开",
+        "展开当前行",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 创建时间 排序",
+        "查询",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "accesscontrolpolicies.hub.traefik.io",
+        "addons.k3s.cattle.io",
+        "aiservices.hub.traefik.io",
+        "apiauths.hub.traefik.io",
+        "apibundles.hub.traefik.io",
+        "apicatalogitems.hub.traefik.io",
+        "apiplans.hub.traefik.io",
+        "apiportalauths.hub.traefik.io",
+        "apiportals.hub.traefik.io",
+        "apiratelimits.hub.traefik.io",
+        "apis.hub.traefik.io",
+        "apisixclusterconfigs.apisix.apache.org",
+        "apisixconsumers.apisix.apache.org",
+        "apisixglobalrules.apisix.apache.org",
+        "apisixpluginconfigs.apisix.apache.org",
+        "apisixroutes.apisix.apache.org",
+        "apisixtlses.apisix.apache.org",
+        "apisixupstreams.apisix.apache.org",
+        "apiversions.hub.traefik.io",
+        "applications.argoproj.io",
+        "刷新",
+        "官方文档",
+        "展开分组",
+        "展开筛选"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [
+        "展开当前行",
+        "按 创建时间 排序"
+      ],
+      "rowOnlyMine": [
+        "accesscontrolpolicies.hub.traefik.io",
+        "addons.k3s.cattle.io",
+        "aiservices.hub.traefik.io",
+        "apiauths.hub.traefik.io",
+        "apibundles.hub.traefik.io",
+        "apicatalogitems.hub.traefik.io",
+        "apiplans.hub.traefik.io",
+        "apiportalauths.hub.traefik.io",
+        "apiportals.hub.traefik.io",
+        "apiratelimits.hub.traefik.io",
+        "apis.hub.traefik.io",
+        "apisixclusterconfigs.apisix.apache.org",
+        "apisixconsumers.apisix.apache.org",
+        "apisixglobalrules.apisix.apache.org",
+        "apisixpluginconfigs.apisix.apache.org",
+        "apisixroutes.apisix.apache.org",
+        "apisixtlses.apisix.apache.org",
+        "apisixupstreams.apisix.apache.org",
+        "apiversions.hub.traefik.io",
+        "applications.argoproj.io",
+        "删除"
+      ],
+      "disabled": {
+        "orig": 2,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/apps/daemonsets",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 797,
+        "mine": 697
+      },
+      "buttonCount": {
+        "orig": 27,
+        "mine": 23
+      },
+      "onlyOrig": [
+        "kube-vip -ds",
+        "展开",
+        "展开当前行",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 创建时间 排序",
+        "查询",
+        "重置"
+      ],
+      "onlyMine": [
+        "kube-vip-ds",
+        "刷新",
+        "展开分组",
+        "展开筛选",
+        "批量伸缩"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [
+        "kube-vip -ds",
+        "展开当前行",
+        "按 创建时间 排序"
+      ],
+      "rowOnlyMine": [
+        "kube-vip-ds",
+        "删除"
+      ],
+      "disabled": {
+        "orig": 3,
+        "mine": 4
+      }
+    },
+    {
+      "path": "/k8s/apps/deployments",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 2019,
+        "mine": 1821
+      },
+      "buttonCount": {
+        "orig": 43,
+        "mine": 38
+      },
+      "onlyOrig": [
+        "ap-dev-alert-platform -api",
+        "argocd -redis",
+        "argocd -server",
+        "argocd-applicationset -controller",
+        "argocd-dex -server",
+        "argocd-notifications -controller",
+        "argocd-repo -server",
+        "argus -frontend",
+        "argus -pg",
+        "bianque -bianque",
+        "bianque-bianque -web",
+        "cert -manager",
+        "cert-manager -cainjector",
+        "cert-manager -webhook",
+        "nfs-subdir-external -provisioner",
+        "展开",
+        "展开当前行",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 创建时间 排序",
+        "查询",
+        "重置"
+      ],
+      "onlyMine": [
+        "ap-dev-alert-platform-api",
+        "argocd-applicationset-controller",
+        "argocd-dex-server",
+        "argocd-notifications-controller",
+        "argocd-redis",
+        "argocd-repo-server",
+        "argocd-server",
+        "argus-frontend",
+        "argus-pg",
+        "bianque-bianque",
+        "bianque-bianque-web",
+        "cert-manager",
+        "cert-manager-cainjector",
+        "cert-manager-webhook",
+        "nfs-subdir-external-provisioner",
+        "刷新",
+        "展开分组",
+        "展开筛选"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [
+        "ap-dev-alert-platform -api",
+        "argocd -redis",
+        "argocd -server",
+        "argocd-applicationset -controller",
+        "argocd-dex -server",
+        "argocd-notifications -controller",
+        "argocd-repo -server",
+        "argus -frontend",
+        "argus -pg",
+        "bianque -bianque",
+        "bianque-bianque -web",
+        "cert -manager",
+        "cert-manager -cainjector",
+        "cert-manager -webhook",
+        "nfs-subdir-external -provisioner",
+        "展开当前行",
+        "按 创建时间 排序"
+      ],
+      "rowOnlyMine": [
+        "ap-dev-alert-platform-api",
+        "argocd-applicationset-controller",
+        "argocd-dex-server",
+        "argocd-notifications-controller",
+        "argocd-redis",
+        "argocd-repo-server",
+        "argocd-server",
+        "argus-frontend",
+        "argus-pg",
+        "bianque-bianque",
+        "bianque-bianque-web",
+        "cert-manager",
+        "cert-manager-cainjector",
+        "cert-manager-webhook",
+        "nfs-subdir-external-provisioner",
+        "删除"
+      ],
+      "disabled": {
+        "orig": 4,
+        "mine": 4
+      }
+    },
+    {
+      "path": "/k8s/apps/statefulsets",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 1256,
+        "mine": 1139
+      },
+      "buttonCount": {
+        "orig": 32,
+        "mine": 27
+      },
+      "onlyOrig": [
+        "ap-dev-alert-platform -edge",
+        "argocd-application -controller",
+        "展开",
+        "展开当前行",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 创建时间 排序",
+        "查询",
+        "重置"
+      ],
+      "onlyMine": [
+        "ap-dev-alert-platform-edge",
+        "argocd-application-controller",
+        "刷新",
+        "展开分组",
+        "展开筛选"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [
+        "ap-dev-alert-platform -edge",
+        "argocd-application -controller",
+        "展开当前行",
+        "按 创建时间 排序"
+      ],
+      "rowOnlyMine": [
+        "ap-dev-alert-platform-edge",
+        "argocd-application-controller",
+        "删除"
+      ],
+      "disabled": {
+        "orig": 4,
+        "mine": 4
+      }
+    },
+    {
+      "path": "/k8s/autoscaling/horizontalpodautoscalers",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 1000,
+        "mine": 877
+      },
+      "buttonCount": {
+        "orig": 28,
+        "mine": 20
+      },
+      "onlyOrig": [
+        "Deployment / iam",
+        "Deployment / pigeonbox",
+        "Deployment / release-public",
+        "release -public",
+        "展开",
+        "展开当前行",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 创建时间 排序",
+        "查询",
+        "重置"
+      ],
+      "onlyMine": [
+        "release-public",
+        "刷新",
+        "展开分组",
+        "展开筛选"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [
+        "Deployment / iam",
+        "Deployment / pigeonbox",
+        "Deployment / release-public",
+        "release -public",
+        "展开当前行",
+        "按 创建时间 排序"
+      ],
+      "rowOnlyMine": [
+        "release-public",
+        "删除"
+      ],
+      "disabled": {
+        "orig": 2,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/batch/cronjobs",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 1167,
+        "mine": 1061
+      },
+      "buttonCount": {
+        "orig": 28,
+        "mine": 23
+      },
+      "onlyOrig": [
+        "fuxi -backup",
+        "fuxi-alert -watcher",
+        "fuxi-git -sync",
+        "mysql -backup",
+        "vrms -backup",
+        "展开",
+        "展开当前行",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 创建时间 排序",
+        "查询",
+        "重置"
+      ],
+      "onlyMine": [
+        "fuxi-alert-watcher",
+        "fuxi-backup",
+        "fuxi-git-sync",
+        "mysql-backup",
+        "vrms-backup",
+        "刷新",
+        "展开分组",
+        "展开筛选"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [
+        "fuxi -backup",
+        "fuxi-alert -watcher",
+        "fuxi-git -sync",
+        "mysql -backup",
+        "vrms -backup",
+        "展开当前行",
+        "按 创建时间 排序"
+      ],
+      "rowOnlyMine": [
+        "fuxi-alert-watcher",
+        "fuxi-backup",
+        "fuxi-git-sync",
+        "mysql-backup",
+        "vrms-backup",
+        "删除"
+      ],
+      "disabled": {
+        "orig": 2,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/batch/jobs",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 2232,
+        "mine": 2046
+      },
+      "buttonCount": {
+        "orig": 41,
+        "mine": 36
+      },
+      "onlyOrig": [
+        "ap-dev-alert-platform -migrate",
+        "argus -migrate",
+        "fuxi-alert-watcher -29945850",
+        "fuxi-alert-watcher -29945865",
+        "fuxi-alert-watcher -29945880",
+        "fuxi-backup -29944530",
+        "fuxi-git-sync -29945870",
+        "fuxi-git-sync -29945880",
+        "helm-install-gateway-api -crd",
+        "mirror -run",
+        "mysql-backup -29942550",
+        "pg-backup -29925870",
+        "pg-backup -29927310",
+        "pg-backup -29944590",
+        "vrms -migrate",
+        "vrms-backup -29921490",
+        "vrms-backup -29931570",
+        "vrms-backup -29941650",
+        "展开",
+        "展开当前行",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 创建时间 排序",
+        "查询",
+        "重置"
+      ],
+      "onlyMine": [
+        "ap-dev-alert-platform-migrate",
+        "argus-migrate",
+        "fuxi-alert-watcher-29945850",
+        "fuxi-alert-watcher-29945865",
+        "fuxi-alert-watcher-29945880",
+        "fuxi-backup-29944530",
+        "fuxi-git-sync-29945870",
+        "fuxi-git-sync-29945880",
+        "helm-install-gateway-api-crd",
+        "mirror-run",
+        "mysql-backup-29942550",
+        "pg-backup-29925870",
+        "pg-backup-29927310",
+        "pg-backup-29944590",
+        "vrms-backup-29921490",
+        "vrms-backup-29931570",
+        "vrms-backup-29941650",
+        "vrms-migrate",
+        "刷新",
+        "展开分组",
+        "展开筛选"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [
+        "ap-dev-alert-platform -migrate",
+        "argus -migrate",
+        "fuxi-alert-watcher -29945850",
+        "fuxi-alert-watcher -29945865",
+        "fuxi-alert-watcher -29945880",
+        "fuxi-backup -29944530",
+        "fuxi-git-sync -29945870",
+        "fuxi-git-sync -29945880",
+        "helm-install-gateway-api -crd",
+        "mirror -run",
+        "mysql-backup -29942550",
+        "pg-backup -29925870",
+        "pg-backup -29927310",
+        "pg-backup -29944590",
+        "vrms -migrate",
+        "vrms-backup -29921490",
+        "vrms-backup -29931570",
+        "vrms-backup -29941650",
+        "展开当前行",
+        "按 创建时间 排序"
+      ],
+      "rowOnlyMine": [
+        "ap-dev-alert-platform-migrate",
+        "argus-migrate",
+        "fuxi-alert-watcher-29945850",
+        "fuxi-alert-watcher-29945865",
+        "fuxi-alert-watcher-29945880",
+        "fuxi-backup-29944530",
+        "fuxi-git-sync-29945870",
+        "fuxi-git-sync-29945880",
+        "helm-install-gateway-api-crd",
+        "mirror-run",
+        "mysql-backup-29942550",
+        "pg-backup-29925870",
+        "pg-backup-29927310",
+        "pg-backup-29944590",
+        "vrms-backup-29921490",
+        "vrms-backup-29931570",
+        "vrms-backup-29941650",
+        "vrms-migrate",
+        "删除"
+      ],
+      "disabled": {
+        "orig": 2,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/coordination.k8s.io/leases",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 615,
+        "mine": 507
+      },
+      "buttonCount": {
+        "orig": 15,
+        "mine": 14
+      },
+      "onlyOrig": [
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "查询",
+        "重置"
+      ],
+      "onlyMine": [
+        "使用当前集群（home-k8s）",
+        "刷新",
+        "展开分组",
+        "展开筛选",
+        "选择范围"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 2,
+        "mine": 1
+      }
+    },
+    {
+      "path": "/k8s/discovery.k8s.io/endpointslices",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 1676,
+        "mine": 1511
+      },
+      "buttonCount": {
+        "orig": 38,
+        "mine": 34
+      },
+      "onlyOrig": [
+        "ap-dev-alert-platform-api -fr7hq",
+        "argocd-application-controller -7q5sz",
+        "argocd-applicationset-controller -6t5px",
+        "argocd-dex-server -2pp6v",
+        "argocd-metrics -vbx88",
+        "argocd-notifications-controller-metrics",
+        "argocd-redis -m2jx7",
+        "argocd-repo-server -m5v2c",
+        "argocd-server -ffgt4",
+        "argocd-server-metrics -hxmc4",
+        "argus -2fvcn",
+        "argus -xrznj",
+        "argus-frontend -4k5c7",
+        "argus-frontend -k9mcd",
+        "argus-pg -j8dqm",
+        "bianque-bianque -r2dx9",
+        "bianque-bianque-web -tt4qm",
+        "cert-manager-cainjector -m9bb5",
+        "dev-pg -ssf9n",
+        "pg-test -g8rnz",
+        "展开",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 创建时间 排序",
+        "查询",
+        "重置"
+      ],
+      "onlyMine": [
+        "ap-dev-alert-platform-api-fr7hq",
+        "argocd-application-controller-7q5sz",
+        "argocd-applicationset-controller-6t5px",
+        "argocd-dex-server-2pp6v",
+        "argocd-metrics-vbx88",
+        "argocd-notifications-controller-metrics-",
+        "argocd-redis-m2jx7",
+        "argocd-repo-server-m5v2c",
+        "argocd-server-ffgt4",
+        "argocd-server-metrics-hxmc4",
+        "argus-2fvcn",
+        "argus-frontend-4k5c7",
+        "argus-frontend-k9mcd",
+        "argus-pg-j8dqm",
+        "argus-xrznj",
+        "bianque-bianque-r2dx9",
+        "bianque-bianque-web-tt4qm",
+        "cert-manager-cainjector-m9bb5",
+        "dev-pg-ssf9n",
+        "pg-test-g8rnz",
+        "刷新",
+        "展开分组",
+        "展开筛选"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [
+        "ap-dev-alert-platform-api -fr7hq",
+        "argocd-application-controller -7q5sz",
+        "argocd-applicationset-controller -6t5px",
+        "argocd-dex-server -2pp6v",
+        "argocd-metrics -vbx88",
+        "argocd-notifications-controller-metrics",
+        "argocd-redis -m2jx7",
+        "argocd-repo-server -m5v2c",
+        "argocd-server -ffgt4",
+        "argocd-server-metrics -hxmc4",
+        "argus -2fvcn",
+        "argus -xrznj",
+        "argus-frontend -4k5c7",
+        "argus-frontend -k9mcd",
+        "argus-pg -j8dqm",
+        "bianque-bianque -r2dx9",
+        "bianque-bianque-web -tt4qm",
+        "cert-manager-cainjector -m9bb5",
+        "dev-pg -ssf9n",
+        "pg-test -g8rnz",
+        "按 创建时间 排序"
+      ],
+      "rowOnlyMine": [
+        "ap-dev-alert-platform-api-fr7hq",
+        "argocd-application-controller-7q5sz",
+        "argocd-applicationset-controller-6t5px",
+        "argocd-dex-server-2pp6v",
+        "argocd-metrics-vbx88",
+        "argocd-notifications-controller-metrics-",
+        "argocd-redis-m2jx7",
+        "argocd-repo-server-m5v2c",
+        "argocd-server-ffgt4",
+        "argocd-server-metrics-hxmc4",
+        "argus-2fvcn",
+        "argus-frontend-4k5c7",
+        "argus-frontend-k9mcd",
+        "argus-pg-j8dqm",
+        "argus-xrznj",
+        "bianque-bianque-r2dx9",
+        "bianque-bianque-web-tt4qm",
+        "cert-manager-cainjector-m9bb5",
+        "dev-pg-ssf9n",
+        "pg-test-g8rnz",
+        "删除"
+      ],
+      "disabled": {
+        "orig": 1,
+        "mine": 1
+      }
+    },
+    {
+      "path": "/k8s/flowcontrol.apiserver.k8s.io/flowschemas",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 837,
+        "mine": 888
+      },
+      "buttonCount": {
+        "orig": 30,
+        "mine": 28
+      },
+      "onlyOrig": [
+        "catch -all",
+        "global -default",
+        "kube -scheduler",
+        "kube-controller -manager",
+        "kube-system-service -accounts",
+        "service -accounts",
+        "system -nodes",
+        "system-leader -election",
+        "system-node -high",
+        "展开",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 创建时间 排序",
+        "查询",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "catch-all",
+        "global-default",
+        "kube-controller-manager",
+        "kube-scheduler",
+        "kube-system-service-accounts",
+        "service-accounts",
+        "system-leader-election",
+        "system-node-high",
+        "system-nodes",
+        "刷新",
+        "官方文档",
+        "展开分组",
+        "展开筛选"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [
+        "catch -all",
+        "global -default",
+        "kube -scheduler",
+        "kube-controller -manager",
+        "kube-system-service -accounts",
+        "service -accounts",
+        "system -nodes",
+        "system-leader -election",
+        "system-node -high",
+        "按 创建时间 排序"
+      ],
+      "rowOnlyMine": [
+        "catch-all",
+        "global-default",
+        "kube-controller-manager",
+        "kube-scheduler",
+        "kube-system-service-accounts",
+        "service-accounts",
+        "system-leader-election",
+        "system-node-high",
+        "system-nodes",
+        "删除"
+      ],
+      "disabled": {
+        "orig": 2,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/flowcontrol.apiserver.k8s.io/prioritylevelconfigurations",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 656,
+        "mine": 719
+      },
+      "buttonCount": {
+        "orig": 27,
+        "mine": 25
+      },
+      "onlyOrig": [
+        "catch -all",
+        "global -default",
+        "leader -election",
+        "node -high",
+        "workload -high",
+        "workload -low",
+        "展开",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 创建时间 排序",
+        "查询",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "catch-all",
+        "global-default",
+        "leader-election",
+        "node-high",
+        "workload-high",
+        "workload-low",
+        "刷新",
+        "官方文档",
+        "展开分组",
+        "展开筛选"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [
+        "catch -all",
+        "global -default",
+        "leader -election",
+        "node -high",
+        "workload -high",
+        "workload -low",
+        "按 创建时间 排序"
+      ],
+      "rowOnlyMine": [
+        "catch-all",
+        "global-default",
+        "leader-election",
+        "node-high",
+        "workload-high",
+        "workload-low",
+        "删除"
+      ],
+      "disabled": {
+        "orig": 2,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/gateway.networking.k8s.io/gatewayclasses",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 494,
+        "mine": 643
+      },
+      "buttonCount": {
+        "orig": 15,
+        "mine": 14
+      },
+      "onlyOrig": [
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "查询",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "使用当前集群（home-k8s）",
+        "刷新",
+        "展开分组",
+        "展开筛选"
+      ],
+      "iconCount": {
+        "orig": 4,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 3,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/gateway.networking.k8s.io/gateways",
+      "kinds": [
+        "open-fail",
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": true,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 76,
+        "mine": 657
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 15
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "使用当前集群（home-k8s）",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "直接查询",
+        "选择范围"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/gateway.networking.k8s.io/grpcroutes",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 120,
+        "mine": 678
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 15
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "使用当前集群（home-k8s）",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "直接查询",
+        "选择范围"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/gateway.networking.k8s.io/httproutes",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 120,
+        "mine": 686
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 15
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "使用当前集群（home-k8s）",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "直接查询",
+        "选择范围"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/gateway.networking.k8s.io/referencegrants",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 120,
+        "mine": 699
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 15
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "使用当前集群（home-k8s）",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "直接查询",
+        "选择范围"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/gateway.networking.k8s.io/tcproutes",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 120,
+        "mine": 696
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 15
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "使用当前集群（home-k8s）",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "直接查询",
+        "选择范围"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/gateway.networking.k8s.io/tlsroutes",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 120,
+        "mine": 707
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 15
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "使用当前集群（home-k8s）",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "直接查询",
+        "选择范围"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/gateway.networking.k8s.io/udproutes",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 120,
+        "mine": 710
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 15
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "使用当前集群（home-k8s）",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "直接查询",
+        "选择范围"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/networking.k8s.io/ingressclasses",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 120,
+        "mine": 681
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 14
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "使用当前集群（home-k8s）",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "直接查询"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/networking.k8s.io/ingresses",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 120,
+        "mine": 1142
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 20
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "YAML",
+        "pigeonbox",
+        "rental-ingress",
+        "zeus-fe",
+        "创建副本",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "本列表的数据来自 KuBuddy 本地缓存",
+        "编辑"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [
+        "YAML",
+        "pigeonbox",
+        "rental-ingress",
+        "zeus-fe",
+        "创建副本",
+        "删除",
+        "编辑"
+      ],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/networking.k8s.io/networkpolicies",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 120,
+        "mine": 2621
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 36
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "YAML",
+        "allow-fuxi-platform",
+        "allow-ingress-controller",
+        "allow-ingress-lan-cidrs",
+        "allow-rental-platform-to-task",
+        "allow-same-namespace",
+        "allow-vrms-platform",
+        "ap-dev-alert-platform-api-np",
+        "ap-dev-alert-platform-edge-np",
+        "ap-dev-alert-platform-worker-np",
+        "argocd-application-controller-network-po",
+        "argocd-applicationset-controller-network",
+        "argocd-dex-server-network-policy",
+        "argocd-notifications-controller-network-",
+        "argocd-redis-network-policy",
+        "argocd-repo-server-network-policy",
+        "argocd-server-network-policy",
+        "default-deny-ingress",
+        "fuxi-allow-intra-and-lan",
+        "fuxi-default-deny-ingress",
+        "创建副本",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "本列表的数据来自 KuBuddy 本地缓存",
+        "编辑"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [
+        "YAML",
+        "allow-fuxi-platform",
+        "allow-ingress-controller",
+        "allow-ingress-lan-cidrs",
+        "allow-rental-platform-to-task",
+        "allow-same-namespace",
+        "allow-vrms-platform",
+        "ap-dev-alert-platform-api-np",
+        "ap-dev-alert-platform-edge-np",
+        "ap-dev-alert-platform-worker-np",
+        "argocd-application-controller-network-po",
+        "argocd-applicationset-controller-network",
+        "argocd-dex-server-network-policy",
+        "argocd-notifications-controller-network-",
+        "argocd-redis-network-policy",
+        "argocd-repo-server-network-policy",
+        "argocd-server-network-policy",
+        "default-deny-ingress",
+        "fuxi-allow-intra-and-lan",
+        "fuxi-default-deny-ingress",
+        "创建副本",
+        "删除",
+        "编辑"
+      ],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/node.k8s.io/runtimeclasses",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 120,
+        "mine": 764
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 27
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "YAML",
+        "crun",
+        "lunatic",
+        "nvidia",
+        "nvidia-experimental",
+        "slight",
+        "spin",
+        "wasmedge",
+        "wasmer",
+        "wasmtime",
+        "wws",
+        "创建副本",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "本列表的数据来自 KuBuddy 本地缓存",
+        "编辑"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [
+        "YAML",
+        "crun",
+        "lunatic",
+        "nvidia",
+        "nvidia-experimental",
+        "slight",
+        "spin",
+        "wasmedge",
+        "wasmer",
+        "wasmtime",
+        "wws",
+        "创建副本",
+        "删除",
+        "编辑"
+      ],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/policy/poddisruptionbudgets",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 120,
+        "mine": 492
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 15
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "使用当前集群（home-k8s）",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "直接查询",
+        "选择范围"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/rbac.authorization.k8s.io/clusterrolebindings",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 120,
+        "mine": 695
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 14
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "使用当前集群（home-k8s）",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "直接查询"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/rbac.authorization.k8s.io/clusterroles",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 120,
+        "mine": 689
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 14
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "使用当前集群（home-k8s）",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "直接查询"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/rbac.authorization.k8s.io/rolebindings",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 120,
+        "mine": 2086
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 36
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "YAML",
+        "argocd-application-controller",
+        "argocd-applicationset-controller",
+        "argocd-dex-server",
+        "argocd-notifications-controller",
+        "argocd-redis",
+        "argocd-server",
+        "cert-manager-cainjector:leaderelection",
+        "cert-manager-cert-manager-tokenrequest",
+        "cert-manager-startupapicheck:create-cert",
+        "cert-manager-webhook:dynamic-serving",
+        "cert-manager:leaderelection",
+        "fuxi-alert-watcher",
+        "k3s-cloud-controller-manager-authenticat",
+        "metrics-server-auth-reader",
+        "system::extension-apiserver-authenticati",
+        "system::leader-locking-kube-controller-m",
+        "system::leader-locking-kube-scheduler",
+        "system:controller:bootstrap-signer",
+        "woodpecker-agent",
+        "创建副本",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "本列表的数据来自 KuBuddy 本地缓存",
+        "编辑"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [
+        "YAML",
+        "argocd-application-controller",
+        "argocd-applicationset-controller",
+        "argocd-dex-server",
+        "argocd-notifications-controller",
+        "argocd-redis",
+        "argocd-server",
+        "cert-manager-cainjector:leaderelection",
+        "cert-manager-cert-manager-tokenrequest",
+        "cert-manager-startupapicheck:create-cert",
+        "cert-manager-webhook:dynamic-serving",
+        "cert-manager:leaderelection",
+        "fuxi-alert-watcher",
+        "k3s-cloud-controller-manager-authenticat",
+        "metrics-server-auth-reader",
+        "system::extension-apiserver-authenticati",
+        "system::leader-locking-kube-controller-m",
+        "system::leader-locking-kube-scheduler",
+        "system:controller:bootstrap-signer",
+        "woodpecker-agent",
+        "创建副本",
+        "删除",
+        "编辑"
+      ],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/rbac.authorization.k8s.io/roles",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 120,
+        "mine": 2151
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 36
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "YAML",
+        "argocd-application-controller",
+        "argocd-applicationset-controller",
+        "argocd-dex-server",
+        "argocd-notifications-controller",
+        "argocd-redis",
+        "argocd-server",
+        "cert-manager-cainjector:leaderelection",
+        "cert-manager-startupapicheck:create-cert",
+        "cert-manager-tokenrequest",
+        "cert-manager-webhook:dynamic-serving",
+        "cert-manager:leaderelection",
+        "extension-apiserver-authentication-reade",
+        "fuxi-alert-watcher",
+        "system::leader-locking-kube-controller-m",
+        "system::leader-locking-kube-scheduler",
+        "system:controller:bootstrap-signer",
+        "system:controller:cloud-provider",
+        "system:controller:token-cleaner",
+        "woodpecker-agent",
+        "创建副本",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "本列表的数据来自 KuBuddy 本地缓存",
+        "编辑"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [
+        "YAML",
+        "argocd-application-controller",
+        "argocd-applicationset-controller",
+        "argocd-dex-server",
+        "argocd-notifications-controller",
+        "argocd-redis",
+        "argocd-server",
+        "cert-manager-cainjector:leaderelection",
+        "cert-manager-startupapicheck:create-cert",
+        "cert-manager-tokenrequest",
+        "cert-manager-webhook:dynamic-serving",
+        "cert-manager:leaderelection",
+        "extension-apiserver-authentication-reade",
+        "fuxi-alert-watcher",
+        "system::leader-locking-kube-controller-m",
+        "system::leader-locking-kube-scheduler",
+        "system:controller:bootstrap-signer",
+        "system:controller:cloud-provider",
+        "system:controller:token-cleaner",
+        "woodpecker-agent",
+        "创建副本",
+        "删除",
+        "编辑"
+      ],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/resource-map",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 120,
+        "mine": 428
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 11
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "关系类别 7/8",
+        "关闭此标签",
+        "刷新",
+        "居中到搜索结果",
+        "放大",
+        "数据源 10",
+        "缩小",
+        "缩放至 100%",
+        "适应屏幕",
+        "锁定视角"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 1
+      }
+    },
+    {
+      "path": "/k8s/resource.k8s.io/podschedulingreadiness",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 120,
+        "mine": 490
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 14
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "使用当前集群（home-k8s）",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "本列表的数据来自 KuBuddy 本地缓存"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/resource.k8s.io/resourceclaims",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 120,
+        "mine": 493
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 15
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "使用当前集群（home-k8s）",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "本列表的数据来自 KuBuddy 本地缓存",
+        "选择范围"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/resource.k8s.io/resourceclaimtemplates",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 120,
+        "mine": 503
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 15
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "使用当前集群（home-k8s）",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "本列表的数据来自 KuBuddy 本地缓存",
+        "选择范围"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/resource.k8s.io/resourceslices",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 120,
+        "mine": 478
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 14
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "使用当前集群（home-k8s）",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "本列表的数据来自 KuBuddy 本地缓存"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/scheduling.k8s.io/priorityclasses",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 120,
+        "mine": 468
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 14
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "使用当前集群（home-k8s）",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "直接查询"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/snapshot.storage.k8s.io/volumesnapshotclasses",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 120,
+        "mine": 480
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 14
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "使用当前集群（home-k8s）",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "直接查询"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/snapshot.storage.k8s.io/volumesnapshots",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 120,
+        "mine": 488
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 15
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "使用当前集群（home-k8s）",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "直接查询",
+        "选择范围"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/storage.k8s.io/csidrivers",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 120,
+        "mine": 472
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 14
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "使用当前集群（home-k8s）",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "直接查询"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/storage.k8s.io/csinodes",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 120,
+        "mine": 468
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 14
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "使用当前集群（home-k8s）",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "直接查询"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/storage.k8s.io/csistoragecapacities",
+      "kinds": [
+        "open-fail",
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": true,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 76,
+        "mine": 497
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 15
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "使用当前集群（home-k8s）",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "直接查询",
+        "选择范围"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/storage.k8s.io/storageclasses",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 120,
+        "mine": 705
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 14
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "使用当前集群（home-k8s）",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "直接查询"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    },
+    {
+      "path": "/k8s/storage.k8s.io/volumeattachments",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 120,
+        "mine": 474
+      },
+      "buttonCount": {
+        "orig": 6,
+        "mine": 14
+      },
+      "onlyOrig": [
+        "v4.3.7.1",
+        "升级",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "登录",
+        "语言",
+        "重置"
+      ],
+      "onlyMine": [
+        "API 参考",
+        "使用当前集群（home-k8s）",
+        "删除",
+        "刷新",
+        "单范围",
+        "多范围",
+        "官方文档",
+        "导出 CSV",
+        "展开分组",
+        "展开筛选",
+        "批量创建副本",
+        "新增",
+        "直接查询"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,289 @@
+{
+  "base": "http://10.10.10.22:30893",
+  "ts": "2026-12-08T19:10:18.545Z",
+  "pages": {
+    "/k8s/autoscaling/horizontalpodautoscalers": {
+      "url": "/k8s/autoscaling/horizontalpodautoscalers",
+      "title": "自动伸缩 - KuBuddy",
+      "bodyText": "KuBuddy | 首页 | Agent 变更审批 | 集群管理 | 工作负载 | 部署 | 有状态副本集 | 自动伸缩 | 守护进程集 | 任务 | 定时任务 | 容器组 | 服务与网络 | 配置与存储 | 集群资源 | 定制资源 | 应用管理 | 运维与可观测 | 系统管理 | home-k8s | 工作负载 | 自动伸缩 | 搜索 | ⌘ K | 11 | 首页 | 自动伸缩 | 自动伸缩 | 官方文档 | API 参考 | 缓存生效 | 多范围单范围 | 集群/名称空间 | home-k8s | alert-platform | argocd | argus | argus-rpi5 | bianque | cert-manager | default | domain-manage | enjoydream | fuxi | kube-node-lease | kube-public | kube-system | kuboard | nfs-provisioner | pigeonbox | rbd-system | rental-platform | vrms | zeus | 新增 | 删除 | 批量创建副本 | 导出 CSV | 自动刷新 | | 名称 | | 集群 | | 名称空间 | | 状态 | | Reference | | 副本 | | 创建时间 | | 操作 | | release-public | | home-k8s | | enjoydream | | 已缩到下限 | | Deployment / release-public | | 2 / 2 | | 1 个月前 | | 创建副本编辑YAML删除 | | pigeonbox | | home-k8s | | pigeonbox | | 已到上限 | | Deployment / pigeonbox | | 1 / 1 | | 7 天前 | | 创建副本编辑YAML删除 | | release-public | | home-k8s | | vrms | | 已缩到下限 | | Deployment / release-public | | 2 / 2 | | 19 天前 | | 创建副本编辑YAML删除 | | iam | | home-k8s | | zeus | | 已缩到下限 | | Deployment / iam | | 2 / 2 | | 1 个月前 | | 创建副本编辑YAML删除 | 共 4 条 | 20条/页 | 1 | 前往 | 页",
+      "formItemLabels": [],
+      "infoLabels": [],
+      "searchLabels": [],
+      "descLabels": [],
+      "ths": [
+        "名称",
+        "集群",
+        "名称空间",
+        "状态",
+        "Reference",
+        "副本",
+        "创建时间",
+        "操作"
+      ],
+      "tabs": [],
+      "inputs": [
+        {
+          "tag": "input",
+          "ph": ""
+        },
+        {
+          "tag": "input",
+          "ph": "搜索 K8s 对象"
+        },
+        {
+          "tag": "input",
+          "ph": "输入关键字进行过滤"
+        },
+        {
+          "tag": "input",
+          "ph": ""
+        },
+        {
+          "tag": "input",
+          "ph": ""
+        },
+        {
+          "tag": "input",
+          "ph": ""
+        }
+      ],
+      "buttons": [
+        "KuBuddy",
+        "首页",
+        "Agent 变更审批",
+        "部署",
+        "有状态副本集",
+        "自动伸缩",
+        "守护进程集",
+        "任务",
+        "定时任务",
+        "容器组",
+        "工作负载",
+        "官方文档",
+        "API 参考",
+        "缓存生效",
+        "多范围",
+        "单范围",
+        "新增",
+        "删除",
+        "批量创建副本",
+        "导出 CSV",
+        "release-public",
+        "创建副本",
+        "编辑",
+        "YAML",
+        "删除",
+        "pigeonbox",
+        "创建副本",
+        "编辑",
+        "YAML",
+        "删除",
+        "release-public",
+        "创建副本",
+        "编辑",
+        "YAML",
+        "删除",
+        "iam",
+        "创建副本",
+        "编辑",
+        "YAML",
+        "删除"
+      ]
+    },
+    "/k8s/api/secrets": {
+      "url": "/k8s/api/secrets",
+      "title": "密文 - KuBuddy",
+      "bodyText": "KuBuddy | 首页 | Agent 变更审批 | 集群管理 | 工作负载 | 服务与网络 | 配置与存储 | 配置中心 | 配置字典 | 密文 | 存 储 | 集群资源 | 定制资源 | 应用管理 | 运维与可观测 | 系统管理 | home-k8s | 配置与存储 | 配置中心 | 密文 | 搜索 | ⌘ K | 11 | 首页 | 自动伸缩 | 密文 | 密文 | 官方文档 | API 参考 | 缓存生效 | 多范围单范围 | 集群/名称空间 | home-k8s | alert-platform | argocd | argus | argus-rpi5 | bianque | cert-manager | default | domain-manage | enjoydream | fuxi | kube-node-lease | kube-public | kube-system | kuboard | nfs-provisioner | pigeonbox | rbd-system | rental-platform | vrms | zeus | 新增 | 删除 | 批量创建副本 | 导出 CSV | 自动刷新 | | 名称 | | 集群 | | 名称空间 | | 类型 | | 不可修改 | | 数据条目 | | 创建时间 | | 操作 | | sh.helm.release.v1.ap-dev.v10 | | home-k8s | | alert-platform | | helm.sh/release.v1 | | 否 | | 1 | | 19 天前 | | 创建副本编辑YAML删除 | | sh.helm.release.v1.ap-dev.v11 | | home-k8s | | alert-platform | | helm.sh/release.v1 | | 否 | | 1 | | 19 天前 | | 创建副本编辑YAML删除 | | sh.helm.release.v1.ap-dev.v12 | | home-k8s | | alert-platform | | helm.sh/release.v1 | | 否 | | 1 | | 19 天前 | | 创建副本编辑YAML删除 | | sh.helm.release.v1.ap-dev.v13 | | home-k8s | | alert-platform | | helm.sh/release.v1 | | 否 | | 1 | | 9 天前 | | 创建副本编辑YAML删除 | | sh.helm.release.v1.ap-dev.v4 | | home-k8s | | alert-platform | | helm.sh/release.v1 | | 否 | | 1 | | 23 天前 | | 创建副本编辑YAML删除 | | sh.helm.release.v1.ap-dev.v5 | | home-k8s | | alert-platform | | helm.sh/release.v1 | | 否 | | 1 | | 22 天前 | | 创建副本编辑YAML删除 | | sh.helm.release.v1.ap-dev.v6 | | home-k8s | | alert-platform | | helm.sh/release.v1 | | 否 | | 1 | | 22 天前 | | 创建副本编辑YAML删除 | | sh.helm.release.v1.ap-dev.v7 | | home-k8s | | alert-platform | | helm.sh/release.v1 | | 否 | | 1 | | 22 天前 | | 创建副本编辑YAML删除 | | sh.helm.release.v1.ap-dev.v8 | | home-k8s | | alert-platform | | helm.sh/release.v1 | | 否 | | 1 | | 21 天前 | | 创建副本编辑YAML删除 | | sh.helm.release.v1.ap-dev.v9 | | home-k8s | | alert-platform | | helm.sh/release.v1 | | 否 | | 1 | | 19 天前 | | 创建副本编辑YAML删除 | | argocd-initial-admin-secret | | home-k8s | | argocd | | Opaque | | 否 | | 1 | | 13 天前 | | 创建副本编辑YAML删除 | | argocd-notifications-secret | | home-k8s | | argocd | | Opaque | | 否 | | 0 | | 14 天前 | | 创建副本编辑YAML删除 | | argocd-redis | | home-k8s | | argocd | | Opaque | | 否 | | 1 | | 13 天前 | | 创建副本编辑YAML删除 | | argocd-secret | | home-k8s | | argocd | | Opaque | | 否 | | 6 | | 14 天前 | | 创建副本编辑YAML删除 | | gitea-repo-cred | | home-k8s | | argocd | | Opaque | | 否 | | 3 | | 13 天前 | | 创建副本编辑YAML删除 | | argus-secret | | home-k8s | | argus | | Opaque | | 否 | | 12 | | 1 个月前 | | 创建副本编辑YAML删除 | | argus-pg | | home-k8s | | argus-rpi5 | | Opaque | | 否 | | 1 | | 5 天前 | | 创建副本编辑YAML删除 | | argus-secret | | home-k8s | | argus-rpi5 | | Opaque | | 否 | | 12 | | 1 个月前 | | 创建副本编辑YAML删除 | | bianque-bianque-secret | | home-k8s | | bianque | | Opaque | | 否 | | 5 | | 4 天前 | | 创建副本编辑YAML删除 | | sh.helm.release.v1.bianque.v32 | | home-k8s | | bianque | | helm.sh/release.v1 | | 否 | | 1 | | 2 天前 | | 创建副本编辑YAML删除 | 共 74 条 | 20条/页 | 1 | 2 | 3 | 4 | 前往 | 页",
+      "formItemLabels": [],
+      "infoLabels": [],
+      "searchLabels": [],
+      "descLabels": [],
+      "ths": [
+        "名称",
+        "集群",
+        "名称空间",
+        "类型",
+        "不可修改",
+        "数据条目",
+        "创建时间",
+        "操作"
+      ],
+      "tabs": [],
+      "inputs": [
+        {
+          "tag": "input",
+          "ph": ""
+        },
+        {
+          "tag": "input",
+          "ph": "搜索 K8s 对象"
+        },
+        {
+          "tag": "input",
+          "ph": "输入关键字进行过滤"
+        },
+        {
+          "tag": "input",
+          "ph": ""
+        },
+        {
+          "tag": "input",
+          "ph": ""
+        },
+        {
+          "tag": "input",
+          "ph": ""
+        }
+      ],
+      "buttons": [
+        "KuBuddy",
+        "首页",
+        "Agent 变更审批",
+        "配置字典",
+        "密文",
+        "配置与存储",
+        "配置中心",
+        "官方文档",
+        "API 参考",
+        "缓存生效",
+        "多范围",
+        "单范围",
+        "新增",
+        "删除",
+        "批量创建副本",
+        "导出 CSV",
+        "sh.helm.release.v1.ap-dev.v10",
+        "创建副本",
+        "编辑",
+        "YAML",
+        "删除",
+        "sh.helm.release.v1.ap-dev.v11",
+        "创建副本",
+        "编辑",
+        "YAML",
+        "删除",
+        "sh.helm.release.v1.ap-dev.v12",
+        "创建副本",
+        "编辑",
+        "YAML",
+        "删除",
+        "sh.helm.release.v1.ap-dev.v13",
+        "创建副本",
+        "编辑",
+        "YAML",
+        "删除",
+        "sh.helm.release.v1.ap-dev.v4",
+        "创建副本",
+        "编辑",
+        "YAML",
+        "删除",
+        "sh.helm.release.v1.ap-dev.v5",
+        "创建副本",
+        "编辑",
+        "YAML",
+        "删除",
+        "sh.helm.release.v1.ap-dev.v6",
+        "创建副本",
+        "编辑",
+        "YAML"
+      ]
+    },
+    "/k8s/rbac.authorization.k8s.io/roles": {
+      "url": "/k8s/rbac.authorization.k8s.io/roles",
+      "title": "角色 - KuBuddy",
+      "bodyText": "KuBuddy | 首页 | Agent 变更审批 | 集群管理 | 工作负载 | 服务与网络 | 配置与存储 | 集群资源 | 集群 RBAC | 角色 | 角色绑定 | 集群角色 | 集群角色绑定 | 定制资源 | 应用管理 | 运维与可观测 | 系统管理 | home-k8s | 集群资源 | 集群 RBAC | 角色 | 搜索 | ⌘ K | 11 | 首页 | 自动伸缩 | 密文 | 角色 | 角色 | 官方文档 | API 参考 | 缓存生效 | 多范围单范围 | 集群/名称空间 | home-k8s | alert-platform | argocd | argus | argus-rpi5 | bianque | cert-manager | default | domain-manage | enjoydream | fuxi | kube-node-lease | kube-public | kube-system | kuboard | nfs-provisioner | pigeonbox | rbd-system | rental-platform | vrms | zeus | 新增 | 删除 | 批量创建副本 | 导出 CSV | 自动刷新 | | 名称 | | 集群 | | 名称空间 | | 规则数 | | 权限范围 | | 创建时间 | | 操作 | | argocd-application-controller | | home-k8s | | argocd | | 4 | | 命名空间 | | 14 天前 | | 创建副本编辑YAML删除 | | argocd-applicationset-controller | | home-k8s | | argocd | | 7 | | 命名空间 | | 14 天前 | | 创建副本编辑YAML删除 | | argocd-dex-server | | home-k8s | | argocd | | 1 | | 命名空间 | | 14 天前 | | 创建副本编辑YAML删除 | | argocd-notifications-controller | | home-k8s | | argocd | | 4 | | 命名空间 | | 14 天前 | | 创建副本编辑YAML删除 | | argocd-redis | | home-k8s | | argocd | | 2 | | 命名空间 | | 14 天前 | | 创建副本编辑YAML删除 | | argocd-server | | home-k8s | | argocd | | 3 | | 命名空间 | | 14 天前 | | 创建副本编辑YAML删除 | | cert-manager-startupapicheck:create-cert | | home-k8s | | cert-manager | | 1 | | 命名空间 | | 16 天前 | | 创建副本编辑YAML删除 | | cert-manager-tokenrequest | | home-k8s | | cert-manager | | 1 | | 命名空间 | | 16 天前 | | 创建副本编辑YAML删除 | | cert-manager-webhook:dynamic-serving | | home-k8s | | cert-manager | | 2 | | 命名空间 | | 16 天前 | | 创建副本编辑YAML删除 | | fuxi-alert-watcher | | home-k8s | | fuxi | | 5 | | 命名空间 | | 10 天前 | | 创建副本编辑YAML删除 | | woodpecker-agent | | home-k8s | | fuxi | | 2 | | 命名空间 | | 19 天前 | | 创建副本编辑YAML删除 | | system:controller:bootstrap-signer | | home-k8s | | kube-public | | 3 | | 命名空间 | | 2 个月前 | | 创建副本编辑YAML删除 | | cert-manager-cainjector:leaderelection | | home-k8s | | kube-system | | 2 | | 命名空间 | | 16 天前 | | 创建副本编辑YAML删除 | | cert-manager:leaderelection | | home-k8s | | kube-system | | 2 | | 命名空间 | | 16 天前 | | 创建副本编辑YAML删除 | | extension-apiserver-authentication-reader | | home-k8s | | kube-system | | 1 | | 命名空间 | | 2 个月前 | | 创建副本编辑YAML删除 | | system::leader-locking-kube-controller-manager | | home-k8s | | kube-system | | 2 | | 命名空间 | | 2 个月前 | | 创建副本编辑YAML删除 | | system::leader-locking-kube-scheduler | | home-k8s | | kube-system | | 2 | | 命名空间 | | 2 个月前 | | 创建副本编辑YAML删除 | | system:controller:bootstrap-signer | | home-k8s | | kube-system | | 1 | | 命名空间 | | 2 个月前 | | 创建副本编辑YAML删除 | | system:controller:cloud-provider | | home-k8s | | kube-system | | 1 | | 命名空间 | | 2 个月前 | | 创建副本编辑YAML删除 | | system:controller:token-cleaner | | home-k8s | | kube-system | | 2 | | 命名空间 | | 2 个月前 | | 创建副本编辑YAML删除 | 共 24 条 | 20条/页 | 1 | 2 | 前往 | 页",
+      "formItemLabels": [],
+      "infoLabels": [],
+      "searchLabels": [],
+      "descLabels": [],
+      "ths": [
+        "名称",
+        "集群",
+        "名称空间",
+        "规则数",
+        "权限范围",
+        "创建时间",
+        "操作"
+      ],
+      "tabs": [],
+      "inputs": [
+        {
+          "tag": "input",
+          "ph": ""
+        },
+        {
+          "tag": "input",
+          "ph": "搜索 K8s 对象"
+        },
+        {
+          "tag": "input",
+          "ph": "输入关键字进行过滤"
+        },
+        {
+          "tag": "input",
+          "ph": ""
+        },
+        {
+          "tag": "input",
+          "ph": ""
+        },
+        {
+          "tag": "input",
+          "ph": ""
+        }
+      ],
+      "buttons": [
+        "KuBuddy",
+        "首页",
+        "Agent 变更审批",
+        "角色",
+        "角色绑定",
+        "集群角色",
+        "集群角色绑定",
+        "集群资源",
+        "集群 RBAC",
+        "官方文档",
+        "API 参考",
+        "缓存生效",
+        "多范围",
+        "单范围",
+        "新增",
+        "删除",
+        "批量创建副本",
+        "导出 CSV",
+        "argocd-application-controller",
+        "创建副本",
+        "编辑",
+        "YAML",
+        "删除",
+        "argocd-applicationset-controller",
+        "创建副本",
+        "编辑",
+        "YAML",
+        "删除",
+        "argocd-dex-server",
+        "创建副本",
+        "编辑",
+        "YAML",
+        "删除",
+        "argocd-notifications-controller",
+        "创建副本",
+        "编辑",
+        "YAML",
+        "删除",
+        "argocd-redis",
+        "创建副本",
+        "编辑",
+        "YAML",
+        "删除",
+        "argocd-server",
+        "创建副本",
+        "编辑",
+        "YAML",
+        "删除",
+        "cert-manager-startupapicheck:create-cert",
+        "创建副本"
+      ]
+    }
+  }
+}

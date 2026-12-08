@@ -1,0 +1,1373 @@
+{
+ "side": "mine",
+ "base": "http://10.10.10.22:30893",
+ "capturedAt": "2026-12-08T17:43:58.859Z",
+ "routes": [],
+ "pages": {
+  "/agent-change-plans": {
+   "headerRaw": [],
+   "headers": [],
+   "rowCount": 0,
+   "rows": [],
+   "rowActions": [],
+   "pagerText": "",
+   "toolbar": [
+    "工作台",
+    "全部记录",
+    "待审批 0",
+    "执行中 0",
+    "需要关注 0",
+    "全部 0"
+   ],
+   "tabs": [],
+   "formLabels": [],
+   "emptyState": [],
+   "url": "/agent-change-plans",
+   "title": "Agent 变更审批 - KuBuddy",
+   "textLen": 620,
+   "pager": {
+    "total": -1,
+    "pageSize": -1,
+    "pageSizeOptions": []
+   },
+   "errors": []
+  },
+  "/audit/event": {
+   "headerRaw": [
+    "客户端",
+    "请求编号",
+    "操作人",
+    "操作对象",
+    "操作",
+    "发起时间",
+    "用户 ID",
+    "用户名",
+    "客户端 IP",
+    "作用域",
+    "集群",
+    "名称空间",
+    "资源分组",
+    "资源类型",
+    "ID/名称",
+    "操作",
+    "状态码",
+    "耗时"
+   ],
+   "headers": [
+    "客户端",
+    "请求编号",
+    "操作人",
+    "操作对象",
+    "操作",
+    "发起时间",
+    "用户 ID",
+    "用户名",
+    "客户端 IP",
+    "作用域",
+    "集群",
+    "名称空间",
+    "资源分组",
+    "资源类型",
+    "ID/名称",
+    "操作",
+    "状态码",
+    "耗时"
+   ],
+   "rowCount": 8,
+   "rows": [
+    [
+     "--",
+     "a36lhs1vb4sg",
+     "00000000001",
+     "admin",
+     "10.44.1.1",
+     "KuBuddy",
+     "--",
+     "--",
+     "login.kuboard.cn",
+     "login",
+     "--",
+     "创建",
+     "200",
+     "116ms",
+     "2026-12-09 01:44:49+08:00"
+    ],
+    [
+     "--",
+     "a36konyxjshs",
+     "00000000001",
+     "admin",
+     "10.44.1.1",
+     "KuBuddy",
+     "--",
+     "--",
+     "login.kuboard.cn",
+     "login",
+     "--",
+     "创建",
+     "200",
+     "138ms",
+     "2026-12-09 01:35:45+08:00"
+    ],
+    [
+     "--",
+     "a36k9ve7er5s",
+     "00000000001",
+     "admin",
+     "10.44.1.1",
+     "KuBuddy",
+     "--",
+     "--",
+     "login.kuboard.cn",
+     "login",
+     "--",
+     "创建",
+     "200",
+     "142ms",
+     "2026-12-09 01:31:09+08:00"
+    ],
+    [
+     "--",
+     "a36gq7wmults",
+     "00000000001",
+     "admin",
+     "10.44.1.1",
+     "KuBuddy",
+     "--",
+     "--",
+     "login.kuboard.cn",
+     "login",
+     "--",
+     "创建",
+     "200",
+     "140ms",
+     "2026-12-09 00:51:24+08:00"
+    ],
+    [
+     "--",
+     "a36ffjz5q2gw",
+     "00000000001",
+     "admin",
+     "10.44.1.1",
+     "KuBuddy",
+     "--",
+     "--",
+     "login.kuboard.cn",
+     "login",
+     "--",
+     "创建",
+     "200",
+     "144ms",
+     "2026-12-09 00:36:52+08:00"
+    ],
+    [
+     "--",
+     "a36erbo2qoe8",
+     "00000000001",
+     "admin",
+     "10.44.1.1",
+     "KuBuddy",
+     "--",
+     "--",
+     "login.kuboard.cn",
+     "login",
+     "--",
+     "创建",
+     "200",
+     "106ms",
+     "2026-12-09 00:29:19+08:00"
+    ],
+    [
+     "--",
+     "a36dqi0j6ayo",
+     "00000000001",
+     "admin",
+     "10.44.1.1",
+     "KuBuddy",
+     "--",
+     "--",
+     "login.kuboard.cn",
+     "login",
+     "--",
+     "创建",
+     "200",
+     "104ms",
+     "2026-12-09 00:17:51+08:00"
+    ],
+    [
+     "--",
+     "a36cysfc0x6o",
+     "00000000001",
+     "admin",
+     "10.44.1.1",
+     "KuBuddy",
+     "--",
+     "--",
+     "login.kuboard.cn",
+     "login",
+     "--",
+     "创建",
+     "200",
+     "137ms",
+     "2026-12-09 00:09:13+08:00"
+    ]
+   ],
+   "rowActions": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "pagerText": "共 8 条 20条/页 1 前往 页 | 共 8 条 | 20条/页 | 前往 页 | 前往 | 页",
+   "toolbar": [
+    "查询",
+    "重置"
+   ],
+   "tabs": [],
+   "formLabels": [],
+   "emptyState": [],
+   "url": "/audit/event",
+   "title": "操作审计 - KuBuddy",
+   "textLen": 1511,
+   "pager": {
+    "total": 8,
+    "pageSize": 20,
+    "pageSizeOptions": [
+     20
+    ]
+   },
+   "errors": []
+  },
+  "/audit/policy": {
+   "headerRaw": [],
+   "headers": [],
+   "rowCount": 0,
+   "rows": [],
+   "rowActions": [],
+   "pagerText": "",
+   "toolbar": [],
+   "tabs": [],
+   "formLabels": [],
+   "emptyState": [],
+   "url": "/audit/policy",
+   "title": "",
+   "textLen": 126,
+   "pager": {
+    "total": -1,
+    "pageSize": -1,
+    "pageSizeOptions": []
+   },
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ]
+  },
+  "/auth/groups": {
+   "headerRaw": [
+    "",
+    "",
+    "编号",
+    "名称",
+    "描述",
+    "状态",
+    "创建时间",
+    "更新时间",
+    "操作"
+   ],
+   "headers": [
+    "编号",
+    "名称",
+    "描述",
+    "状态",
+    "创建时间",
+    "更新时间",
+    "操作"
+   ],
+   "rowCount": 1,
+   "rows": [
+    [
+     "",
+     "",
+     "00000000001",
+     "administrators",
+     "系统内置管理员，可以管理 Kuboard 中所有内容",
+     "已启用",
+     "2026-12-08 10:38:13+08:00",
+     "2026-12-08 10:38:13+08:00",
+     "编辑删除"
+    ]
+   ],
+   "rowActions": [
+    [
+     "编辑",
+     "删除"
+    ]
+   ],
+   "pagerText": "共 1 条 20条/页 1 前往 页 | 共 1 条 20条/页 1 前往 页 | 共 1 条 | 20条/页 | 前往 页 | 前往 | 页",
+   "toolbar": [
+    "查询",
+    "重置",
+    "展开",
+    "新增用户组",
+    "批量删除用户组"
+   ],
+   "tabs": [],
+   "formLabels": [
+    "名称",
+    "状态"
+   ],
+   "emptyState": [],
+   "url": "/auth/groups",
+   "title": "用户组 - KuBuddy",
+   "textLen": 410,
+   "pager": {
+    "total": 1,
+    "pageSize": 20,
+    "pageSizeOptions": [
+     20
+    ]
+   },
+   "errors": []
+  },
+  "/auth/roles": {
+   "headerRaw": [
+    "",
+    "",
+    "编号",
+    "名称",
+    "描述",
+    "作用域类型",
+    "状态",
+    "规则数",
+    "创建时间",
+    "操作"
+   ],
+   "headers": [
+    "编号",
+    "名称",
+    "描述",
+    "作用域类型",
+    "状态",
+    "规则数",
+    "创建时间",
+    "操作"
+   ],
+   "rowCount": 6,
+   "rows": [
+    [
+     "",
+     "",
+     "00000000002",
+     "admin-cluster",
+     "管理 Kubernetes 集群层级的资源对象",
+     "集群",
+     "success",
+     "1",
+     "2026-12-08 10:38:13+08:00",
+     "编辑删除"
+    ],
+    [
+     "",
+     "",
+     "00000000001",
+     "admin-kuboard",
+     "管理 Kuboard 层级的资源对象",
+     "KuBuddy",
+     "success",
+     "1",
+     "2026-12-08 10:38:13+08:00",
+     "编辑删除"
+    ],
+    [
+     "",
+     "",
+     "00000000003",
+     "admin-namespace",
+     "管理 Kubernetes 名称空间层级的资源对象",
+     "名称空间",
+     "success",
+     "1",
+     "2026-12-08 10:38:13+08:00",
+     "编辑删除"
+    ],
+    [
+     "",
+     "",
+     "00000000005",
+     "viewer-cluster",
+     "管理 Kubernetes 集群层级的资源对象",
+     "集群",
+     "success",
+     "1",
+     "2026-12-08 10:38:13+08:00",
+     "编辑删除"
+    ],
+    [
+     "",
+     "",
+     "00000000004",
+     "viewer-kuboard",
+     "管理 Kuboard 层级的资源对象",
+     "KuBuddy",
+     "success",
+     "1",
+     "2026-12-08 10:38:13+08:00",
+     "编辑删除"
+    ],
+    [
+     "",
+     "",
+     "00000000006",
+     "viewer-namespace",
+     "管理 Kubernetes 名称空间层级的资源对象",
+     "名称空间",
+     "success",
+     "1",
+     "2026-12-08 10:38:13+08:00",
+     "编辑删除"
+    ]
+   ],
+   "rowActions": [
+    [
+     "编辑",
+     "删除"
+    ],
+    [
+     "编辑",
+     "删除"
+    ],
+    [
+     "编辑",
+     "删除"
+    ],
+    [
+     "编辑",
+     "删除"
+    ],
+    [
+     "编辑",
+     "删除"
+    ],
+    [
+     "编辑",
+     "删除"
+    ]
+   ],
+   "pagerText": "共 6 条 20条/页 1 前往 页 | 共 6 条 20条/页 1 前往 页 | 共 6 条 | 20条/页 | 前往 页 | 前往 | 页",
+   "toolbar": [
+    "查询",
+    "重置",
+    "展开",
+    "新增角色",
+    "批量删除角色"
+   ],
+   "tabs": [],
+   "formLabels": [
+    "名称",
+    "作用域类型"
+   ],
+   "emptyState": [],
+   "url": "/auth/roles",
+   "title": "角色 - KuBuddy",
+   "textLen": 1004,
+   "pager": {
+    "total": 6,
+    "pageSize": 20,
+    "pageSizeOptions": [
+     20
+    ]
+   },
+   "errors": []
+  },
+  "/auth/users": {
+   "headerRaw": [
+    "",
+    "",
+    "来源",
+    "编号",
+    "用户名",
+    "姓名",
+    "邮箱",
+    "用户状态",
+    "MFA",
+    "创建时间",
+    "操作"
+   ],
+   "headers": [
+    "来源",
+    "编号",
+    "用户名",
+    "姓名",
+    "邮箱",
+    "用户状态",
+    "MFA",
+    "创建时间",
+    "操作"
+   ],
+   "rowCount": 1,
+   "rows": [
+    [
+     "",
+     "",
+     "内建用户库",
+     "00000000001",
+     "admin",
+     "系统管理员",
+     "",
+     "已启用 -",
+     "",
+     "2026-11-21 03:59:38+08:00",
+     "编辑重置密码删除"
+    ]
+   ],
+   "rowActions": [
+    [
+     "编辑",
+     "重置密码",
+     "删除"
+    ]
+   ],
+   "pagerText": "共 1 条 20条/页 1 前往 页 | 共 1 条 20条/页 1 前往 页 | 共 1 条 | 20条/页 | 前往 页 | 前往 | 页",
+   "toolbar": [
+    "查询",
+    "重置",
+    "展开",
+    "新增用户",
+    "批量删除用户"
+   ],
+   "tabs": [],
+   "formLabels": [
+    "编号",
+    "用户名"
+   ],
+   "emptyState": [],
+   "url": "/auth/users",
+   "title": "用户 - KuBuddy",
+   "textLen": 393,
+   "pager": {
+    "total": 1,
+    "pageSize": 20,
+    "pageSizeOptions": [
+     20
+    ]
+   },
+   "errors": []
+  },
+  "/cluster/clusters": {
+   "headerRaw": [
+    "",
+    "编号",
+    "集群名称",
+    "描述",
+    "集群版本",
+    "导入状态",
+    "集群状态",
+    "创建时间",
+    "操作"
+   ],
+   "headers": [
+    "编号",
+    "集群名称",
+    "描述",
+    "集群版本",
+    "导入状态",
+    "集群状态",
+    "创建时间",
+    "操作"
+   ],
+   "rowCount": 1,
+   "rows": [
+    [
+     "",
+     "a1epkbpw0buo",
+     "home-k8s",
+     "--",
+     "v1.37.0+k3s1",
+     "导入成功",
+     "就绪",
+     "17 天前",
+     "编辑查看"
+    ]
+   ],
+   "rowActions": [
+    [
+     "编辑",
+     "查看"
+    ]
+   ],
+   "pagerText": "共 1 条 20条/页 1 前往 页 | 共 1 条 20条/页 1 前往 页 | 共 1 条 | 20条/页 | 前往 页 | 前往 | 页",
+   "toolbar": [
+    "查询",
+    "重置",
+    "展开",
+    "导入集群"
+   ],
+   "tabs": [],
+   "formLabels": [],
+   "emptyState": [],
+   "url": "/cluster/clusters",
+   "title": "Kubernetes 集群 - KuBuddy",
+   "textLen": 346,
+   "pager": {
+    "total": 1,
+    "pageSize": 20,
+    "pageSizeOptions": [
+     20
+    ]
+   },
+   "errors": []
+  },
+  "/cluster/clusters/create": {
+   "headerRaw": [],
+   "headers": [],
+   "rowCount": 0,
+   "rows": [],
+   "rowActions": [],
+   "pagerText": "",
+   "toolbar": [
+    "取消",
+    "导入集群"
+   ],
+   "tabs": [],
+   "formLabels": [
+    "集群名称",
+    "集群描述",
+    "所在时区",
+    "NodePort 端口范围",
+    "导入方式",
+    "kubeconfig",
+    "context",
+    "apiServer",
+    "跳过主机名校验",
+    "proxyUrl"
+   ],
+   "emptyState": [],
+   "url": "/cluster/clusters/create",
+   "title": "导入 Kubernetes 集群 - KuBuddy",
+   "textLen": 643,
+   "pager": {
+    "total": -1,
+    "pageSize": -1,
+    "pageSizeOptions": []
+   },
+   "errors": []
+  },
+  "/cluster/export": {
+   "headerRaw": [],
+   "headers": [],
+   "rowCount": 0,
+   "rows": [],
+   "rowActions": [],
+   "pagerText": "",
+   "toolbar": [],
+   "tabs": [],
+   "formLabels": [
+    "集群：",
+    "名称空间："
+   ],
+   "emptyState": [],
+   "url": "/cluster/export",
+   "title": "导出 K8S 对象 - KuBuddy",
+   "textLen": 248,
+   "pager": {
+    "total": -1,
+    "pageSize": -1,
+    "pageSizeOptions": []
+   },
+   "errors": []
+  },
+  "/cluster/import": {
+   "headerRaw": [],
+   "headers": [],
+   "rowCount": 0,
+   "rows": [],
+   "rowActions": [],
+   "pagerText": "",
+   "toolbar": [
+    "上一步",
+    "下一步"
+   ],
+   "tabs": [],
+   "formLabels": [
+    "集群",
+    "名称空间",
+    "操作"
+   ],
+   "emptyState": [],
+   "url": "/cluster/import",
+   "title": "导入 K8S 对象 - KuBuddy",
+   "textLen": 516,
+   "pager": {
+    "total": -1,
+    "pageSize": -1,
+    "pageSizeOptions": []
+   },
+   "errors": []
+  },
+  "/cluster/modify-version": {
+   "headerRaw": [
+    "类型",
+    "名称",
+    "创建时间",
+    "副本数",
+    "镜像版本"
+   ],
+   "headers": [
+    "类型",
+    "名称",
+    "创建时间",
+    "副本数",
+    "镜像版本"
+   ],
+   "rowCount": 0,
+   "rows": [],
+   "rowActions": [],
+   "pagerText": "",
+   "toolbar": [
+    "搜索",
+    "执行变更"
+   ],
+   "tabs": [],
+   "formLabels": [
+    "集群名称",
+    "类型",
+    "命名空间"
+   ],
+   "emptyState": [],
+   "url": "/cluster/modify-version",
+   "title": "调整镜像版本 - KuBuddy",
+   "textLen": 307,
+   "pager": {
+    "total": -1,
+    "pageSize": -1,
+    "pageSizeOptions": []
+   },
+   "errors": []
+  },
+  "/config/backup": {
+   "headerRaw": [],
+   "headers": [],
+   "rowCount": 0,
+   "rows": [],
+   "rowActions": [],
+   "pagerText": "",
+   "toolbar": [
+    "导出配置快照",
+    "选择文件"
+   ],
+   "tabs": [],
+   "formLabels": [],
+   "emptyState": [],
+   "url": "/config/backup",
+   "title": "配置备份 - KuBuddy",
+   "textLen": 964,
+   "pager": {
+    "total": -1,
+    "pageSize": -1,
+    "pageSizeOptions": []
+   },
+   "errors": []
+  },
+  "/config/health": {
+   "headerRaw": [
+    "集群名称",
+    "K8s 版本",
+    "缓存健康",
+    "导入状态",
+    "同步异常",
+    "缓存对象",
+    "最近全量同步",
+    "apiserver",
+    "操作",
+    "资源类型",
+    "同步方式",
+    "轮询间隔",
+    "home-k8s"
+   ],
+   "headers": [
+    "集群名称",
+    "K8s 版本",
+    "缓存健康",
+    "导入状态",
+    "同步异常",
+    "缓存对象",
+    "最近全量同步",
+    "apiserver",
+    "操作",
+    "资源类型",
+    "同步方式",
+    "轮询间隔",
+    "home-k8s"
+   ],
+   "rowCount": 33,
+   "rows": [
+    [
+     "home-k8s a1epkbpw0buo",
+     "v1.37.0+k3s1",
+     "正常 ok",
+     "导入成功",
+     "0",
+     "1817",
+     "4 分钟前",
+     "10.10.10.20:6443",
+     "重启全量同步 检测连通性"
+    ],
+    [
+     "pods",
+     "监听",
+     "-",
+     "成功 处理中 186"
+    ],
+    [
+     "namespaces",
+     "轮询",
+     "5 min",
+     "成功 - 20"
+    ],
+    [
+     "events",
+     "监听",
+     "-",
+     "成功 处理中 640"
+    ],
+    [
+     "apps/deployments",
+     "监听",
+     "-",
+     "成功 处理中 94"
+    ],
+    [
+     "apps/daemonsets",
+     "监听",
+     "-",
+     "成功 处理中 3"
+    ],
+    [
+     "apps/statefulsets",
+     "监听",
+     "-",
+     "成功 处理中 10"
+    ],
+    [
+     "apiextensions.k8s.io/customresourcedefinitions",
+     "轮询",
+     "5 min",
+     "成功 - 66"
+    ],
+    [
+     "services",
+     "监听",
+     "-",
+     "成功 处理中 111"
+    ],
+    [
+     "endpoints",
+     "监听",
+     "-",
+     "成功 处理中 111"
+    ]
+   ],
+   "rowActions": [
+    [
+     "重启全量同步",
+     "检测连通性"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "pagerText": "",
+   "toolbar": [
+    "自动刷新",
+    "开始探测",
+    "检测请求长度",
+    "开始自检"
+   ],
+   "tabs": [],
+   "formLabels": [
+    "集群",
+    "命名空间",
+    "容器组",
+    "容器",
+    "目标目录",
+    "探测大小"
+   ],
+   "emptyState": [],
+   "url": "/config/health",
+   "title": "平台健康诊断 - KuBuddy",
+   "textLen": 3507,
+   "pager": {
+    "total": -1,
+    "pageSize": -1,
+    "pageSizeOptions": []
+   },
+   "errors": [
+    "[kb:app.error] 未捕获的脚本错误 {column: 0, error: null, file: http://10.10.10.22:30893/config/health, line: 0, message: ResizeObserver loop completed with undelivered notifications.}"
+   ]
+  },
+  "/config/license": {
+   "headerRaw": [
+    "编号",
+    "授权文件名称",
+    "授权 Kuboard 访问地址",
+    "生成日期",
+    "到期日期",
+    "状态",
+    "导入时间",
+    "操作"
+   ],
+   "headers": [
+    "编号",
+    "授权文件名称",
+    "授权 Kuboard 访问地址",
+    "生成日期",
+    "到期日期",
+    "状态",
+    "导入时间",
+    "操作"
+   ],
+   "rowCount": 0,
+   "rows": [],
+   "rowActions": [],
+   "pagerText": "共 0 条 20条/页 1 前往 页 | 共 0 条 | 20条/页 | 前往 页 | 前往 | 页",
+   "toolbar": [
+    "查询",
+    "重置",
+    "导入离线授权文件",
+    "了解更多"
+   ],
+   "tabs": [
+    "授权文件",
+    "我的订单"
+   ],
+   "formLabels": [],
+   "emptyState": [],
+   "url": "/config/license",
+   "title": "授权文件 - KuBuddy",
+   "textLen": 390,
+   "pager": {
+    "total": 0,
+    "pageSize": 20,
+    "pageSizeOptions": [
+     20
+    ]
+   },
+   "errors": []
+  },
+  "/config/systemconfigs": {
+   "headerRaw": [],
+   "headers": [],
+   "rowCount": 0,
+   "rows": [],
+   "rowActions": [],
+   "pagerText": "",
+   "toolbar": [
+    "重新生成"
+   ],
+   "tabs": [],
+   "formLabels": [],
+   "emptyState": [],
+   "url": "/config/systemconfigs",
+   "title": "系统设置 - KuBuddy",
+   "textLen": 607,
+   "pager": {
+    "total": -1,
+    "pageSize": -1,
+    "pageSizeOptions": []
+   },
+   "errors": []
+  },
+  "/helm/marketplace/list": {
+   "headerRaw": [],
+   "headers": [],
+   "rowCount": 0,
+   "rows": [],
+   "rowActions": [],
+   "pagerText": "",
+   "toolbar": [
+    "搜索",
+    "刷新",
+    "仓库管理"
+   ],
+   "tabs": [],
+   "formLabels": [],
+   "emptyState": [],
+   "url": "/helm/marketplace/list",
+   "title": "市场浏览 - KuBuddy",
+   "textLen": 359,
+   "pager": {
+    "total": -1,
+    "pageSize": -1,
+    "pageSizeOptions": []
+   },
+   "errors": []
+  },
+  "/helm/marketplace/repos": {
+   "headerRaw": [],
+   "headers": [],
+   "rowCount": 0,
+   "rows": [],
+   "rowActions": [],
+   "pagerText": "",
+   "toolbar": [],
+   "tabs": [],
+   "formLabels": [],
+   "emptyState": [],
+   "url": "/helm/marketplace/repos",
+   "title": "仓库管理 - KuBuddy",
+   "textLen": 107,
+   "pager": {
+    "total": -1,
+    "pageSize": -1,
+    "pageSizeOptions": []
+   },
+   "errors": []
+  },
+  "/helm/marketplace/view": {
+   "headerRaw": [],
+   "headers": [],
+   "rowCount": 0,
+   "rows": [],
+   "rowActions": [],
+   "pagerText": "",
+   "toolbar": [],
+   "tabs": [],
+   "formLabels": [],
+   "emptyState": [],
+   "url": "/helm/marketplace/view",
+   "title": "Chart 详情 - KuBuddy",
+   "textLen": 107,
+   "pager": {
+    "total": -1,
+    "pageSize": -1,
+    "pageSizeOptions": []
+   },
+   "errors": []
+  },
+  "/helm/releases/install": {
+   "headerRaw": [],
+   "headers": [],
+   "rowCount": 0,
+   "rows": [],
+   "rowActions": [],
+   "pagerText": "",
+   "toolbar": [
+    "安装",
+    "取消"
+   ],
+   "tabs": [],
+   "formLabels": [
+    "集群",
+    "命名空间",
+    "Chart 仓库",
+    "Chart",
+    "Chart 版本",
+    "Release 名称",
+    "超时 (秒)",
+    "选项",
+    "Values (YAML)"
+   ],
+   "emptyState": [],
+   "url": "/helm/releases/install",
+   "title": "安装 Release - KuBuddy",
+   "textLen": 250,
+   "pager": {
+    "total": -1,
+    "pageSize": -1,
+    "pageSizeOptions": []
+   },
+   "errors": []
+  },
+  "/helm/releases/list": {
+   "headerRaw": [
+    "名称",
+    "命名空间",
+    "修订号",
+    "状态",
+    "Chart",
+    "Chart 版本",
+    "应用版本",
+    "更新时间",
+    "操作"
+   ],
+   "headers": [
+    "名称",
+    "命名空间",
+    "修订号",
+    "状态",
+    "Chart",
+    "Chart 版本",
+    "应用版本",
+    "更新时间",
+    "操作"
+   ],
+   "rowCount": 1,
+   "rows": [
+    [
+     "ap-dev",
+     "alert-platform",
+     "13",
+     "deployed",
+     "alert-platform-0.3.0",
+     "0.3.0",
+     "0.3.0",
+     "2026-11-29T17:52:24.895438+08:00",
+     "详情升级"
+    ]
+   ],
+   "rowActions": [
+    [
+     "详情",
+     "升级"
+    ]
+   ],
+   "pagerText": "共 1 条记录 1",
+   "toolbar": [
+    "查询",
+    "重置",
+    "安装",
+    "仓库管理"
+   ],
+   "tabs": [],
+   "formLabels": [],
+   "emptyState": [],
+   "url": "/helm/releases/list",
+   "title": "Release 列表 - KuBuddy",
+   "textLen": 488,
+   "pager": {
+    "total": 1,
+    "pageSize": -1,
+    "pageSizeOptions": []
+   },
+   "errors": []
+  },
+  "/home/index": {
+   "headerRaw": [
+    "类型",
+    "名称",
+    "原因",
+    "命名空间",
+    "原因",
+    "消息",
+    "时间"
+   ],
+   "headers": [
+    "类型",
+    "名称",
+    "原因",
+    "命名空间",
+    "原因",
+    "消息",
+    "时间"
+   ],
+   "rowCount": 15,
+   "rows": [
+    [
+     "Deployment",
+     "nfs-subdir-external-provisioner",
+     "0/1",
+     "nfs-provisioner"
+    ],
+    [
+     "Pod",
+     "node-debugger-rpi4-013-sppw9",
+     "Failed · Error",
+     "default"
+    ],
+    [
+     "Job",
+     "fuxi-git-sync-29945870",
+     "0/1",
+     "fuxi"
+    ],
+    [
+     "Job",
+     "pg-backup-29927310",
+     "0/1",
+     "rental-platform"
+    ],
+    [
+     "Job",
+     "pg-backup-29925870",
+     "0/1",
+     "rental-platform"
+    ],
+    [
+     "Killing",
+     "Stopping container fuxi-forge",
+     "2026-12-09 01:50:37"
+    ],
+    [
+     "ScalingReplicaSet",
+     "Scaled down replica set fuxi-forge-b79fffb66 from 1 to 0",
+     "2026-12-09 01:50:37"
+    ],
+    [
+     "SuccessfulDelete",
+     "Deleted pod: fuxi-forge-b79fffb66-dp98x",
+     "2026-12-09 01:50:37"
+    ],
+    [
+     "Completed",
+     "Job completed",
+     "2026-12-09 01:50:33"
+    ],
+    [
+     "SuccessfulDelete",
+     "Deleted job fuxi-git-sync-29945850",
+     "2026-12-09 01:50:33"
+    ]
+   ],
+   "rowActions": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "pagerText": "",
+   "toolbar": [],
+   "tabs": [],
+   "formLabels": [],
+   "emptyState": [],
+   "url": "/home/index",
+   "title": "首页 - KuBuddy",
+   "textLen": 1693,
+   "pager": {
+    "total": -1,
+    "pageSize": -1,
+    "pageSizeOptions": []
+   },
+   "errors": []
+  },
+  "/kuboard/settings/support": {
+   "headerRaw": [],
+   "headers": [],
+   "rowCount": 0,
+   "rows": [],
+   "rowActions": [],
+   "pagerText": "",
+   "toolbar": [],
+   "tabs": [],
+   "formLabels": [],
+   "emptyState": [],
+   "url": "/kuboard/settings/support",
+   "title": "",
+   "textLen": 150,
+   "pager": {
+    "total": -1,
+    "pageSize": -1,
+    "pageSizeOptions": []
+   },
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ]
+  },
+  "/profile": {
+   "headerRaw": [],
+   "headers": [],
+   "rowCount": 0,
+   "rows": [],
+   "rowActions": [],
+   "pagerText": "",
+   "toolbar": [
+    "编辑"
+   ],
+   "tabs": [
+    "基本信息",
+    "修改密码",
+    "所属分组",
+    "权限信息",
+    "访问密钥"
+   ],
+   "formLabels": [],
+   "emptyState": [],
+   "url": "/profile",
+   "title": "个人信息 - KuBuddy",
+   "textLen": 299,
+   "pager": {
+    "total": 0,
+    "pageSize": 10,
+    "pageSizeOptions": [
+     10
+    ]
+   },
+   "errors": []
+  },
+  "/profile/mfa": {
+   "headerRaw": [],
+   "headers": [],
+   "rowCount": 0,
+   "rows": [],
+   "rowActions": [],
+   "pagerText": "",
+   "toolbar": [
+    "编辑"
+   ],
+   "tabs": [
+    "基本信息",
+    "修改密码",
+    "所属分组",
+    "权限信息",
+    "访问密钥"
+   ],
+   "formLabels": [],
+   "emptyState": [],
+   "url": "/profile",
+   "title": "个人信息 - KuBuddy",
+   "textLen": 299,
+   "pager": {
+    "total": 0,
+    "pageSize": 10,
+    "pageSizeOptions": [
+     10
+    ]
+   },
+   "errors": [
+    "Failed to load resource: the server responded with a status of 412 (Precondition Failed)",
+    "[kb:api] 请求失败 GET /api/login.kubuddy.cn/v4/login-mfa/enroll {businessCode: undefined, durationMs: 458, method: GET, retries: undefined, status: 412}"
+   ]
+  },
+  "/profile/mfa/unbind": {
+   "headerRaw": [],
+   "headers": [],
+   "rowCount": 0,
+   "rows": [],
+   "rowActions": [],
+   "pagerText": "",
+   "toolbar": [
+    "解绑",
+    "取消"
+   ],
+   "tabs": [],
+   "formLabels": [
+    "当前密码"
+   ],
+   "emptyState": [],
+   "url": "/profile/mfa/unbind",
+   "title": "解绑 MFA - KuBuddy",
+   "textLen": 107,
+   "pager": {
+    "total": -1,
+    "pageSize": -1,
+    "pageSizeOptions": []
+   },
+   "errors": []
+  }
+ }
+}

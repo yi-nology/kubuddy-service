@@ -1,0 +1,287 @@
+{
+ "side": "mine",
+ "base": "http://10.10.10.22:30893",
+ "capturedAt": "2026-12-08T19:31:11.360Z",
+ "routes": [],
+ "pages": {
+  "/k8s/api/namespaces": {
+   "headerRaw": [
+    "",
+    "名称",
+    "集群",
+    "状态",
+    "标签",
+    "创建时间",
+    "操作"
+   ],
+   "headers": [
+    "名称",
+    "集群",
+    "状态",
+    "标签",
+    "创建时间",
+    "操作"
+   ],
+   "rowCount": 0,
+   "rows": [],
+   "rowActions": [],
+   "pagerText": "已加载 0 条",
+   "toolbar": [
+    "直接查询",
+    "多范围",
+    "单范围",
+    "新增",
+    "删除",
+    "导出 CSV"
+   ],
+   "tabs": [],
+   "formLabels": [],
+   "emptyState": [],
+   "url": "/k8s/api/namespaces",
+   "title": "名称空间 - KuBuddy",
+   "textLen": 525,
+   "pager": {
+    "total": -1,
+    "pageSize": -1,
+    "pageSizeOptions": []
+   },
+   "errors": []
+  },
+  "/k8s/resource.k8s.io/resourceclaims": {
+   "headerRaw": [
+    "",
+    "名称",
+    "集群",
+    "名称空间",
+    "创建时间",
+    "操作"
+   ],
+   "headers": [
+    "名称",
+    "集群",
+    "名称空间",
+    "创建时间",
+    "操作"
+   ],
+   "rowCount": 0,
+   "rows": [],
+   "rowActions": [],
+   "pagerText": "共 0 条 20条/页 1 前往 页 | 共 0 条 20条/页 1 前往 页 | 共 0 条 | 20条/页 | 前往 页 | 前往 | 页",
+   "toolbar": [
+    "缓存生效",
+    "多范围",
+    "单范围",
+    "新增",
+    "删除",
+    "批量创建副本",
+    "导出 CSV"
+   ],
+   "tabs": [],
+   "formLabels": [],
+   "emptyState": [],
+   "url": "/k8s/resource.k8s.io/resourceclaims",
+   "title": "资源声明 - KuBuddy",
+   "textLen": 504,
+   "pager": {
+    "total": 0,
+    "pageSize": 20,
+    "pageSizeOptions": [
+     10,
+     20,
+     50,
+     100
+    ]
+   },
+   "errors": []
+  },
+  "/k8s/resource.k8s.io/resourceslices": {
+   "headerRaw": [
+    "",
+    "名称",
+    "集群",
+    "创建时间",
+    "操作"
+   ],
+   "headers": [
+    "名称",
+    "集群",
+    "创建时间",
+    "操作"
+   ],
+   "rowCount": 0,
+   "rows": [],
+   "rowActions": [],
+   "pagerText": "共 0 条 20条/页 1 前往 页 | 共 0 条 20条/页 1 前往 页 | 共 0 条 | 20条/页 | 前往 页 | 前往 | 页",
+   "toolbar": [
+    "缓存生效",
+    "多范围",
+    "单范围",
+    "新增",
+    "删除",
+    "批量创建副本",
+    "导出 CSV"
+   ],
+   "tabs": [],
+   "formLabels": [],
+   "emptyState": [],
+   "url": "/k8s/resource.k8s.io/resourceslices",
+   "title": "资源切片 - KuBuddy",
+   "textLen": 487,
+   "pager": {
+    "total": 0,
+    "pageSize": 20,
+    "pageSizeOptions": [
+     10,
+     20,
+     50,
+     100
+    ]
+   },
+   "errors": []
+  },
+  "/k8s/resource.k8s.io/resourceclaimtemplates": {
+   "headerRaw": [
+    "",
+    "名称",
+    "集群",
+    "名称空间",
+    "创建时间",
+    "操作"
+   ],
+   "headers": [
+    "名称",
+    "集群",
+    "名称空间",
+    "创建时间",
+    "操作"
+   ],
+   "rowCount": 0,
+   "rows": [],
+   "rowActions": [],
+   "pagerText": "共 0 条 20条/页 1 前往 页 | 共 0 条 20条/页 1 前往 页 | 共 0 条 | 20条/页 | 前往 页 | 前往 | 页",
+   "toolbar": [
+    "缓存生效",
+    "多范围",
+    "单范围",
+    "新增",
+    "删除",
+    "批量创建副本",
+    "导出 CSV"
+   ],
+   "tabs": [],
+   "formLabels": [],
+   "emptyState": [],
+   "url": "/k8s/resource.k8s.io/resourceclaimtemplates",
+   "title": "资源声明模板 - KuBuddy",
+   "textLen": 514,
+   "pager": {
+    "total": 0,
+    "pageSize": 20,
+    "pageSizeOptions": [
+     10,
+     20,
+     50,
+     100
+    ]
+   },
+   "errors": []
+  },
+  "/k8s/resource.k8s.io/podschedulingreadiness": {
+   "headerRaw": [
+    "",
+    "名称",
+    "集群",
+    "创建时间",
+    "操作"
+   ],
+   "headers": [
+    "名称",
+    "集群",
+    "创建时间",
+    "操作"
+   ],
+   "rowCount": 0,
+   "rows": [],
+   "rowActions": [],
+   "pagerText": "共 0 条 20条/页 1 前往 页 | 共 0 条 20条/页 1 前往 页 | 共 0 条 | 20条/页 | 前往 页 | 前往 | 页",
+   "toolbar": [
+    "缓存生效",
+    "多范围",
+    "单范围",
+    "新增",
+    "删除",
+    "批量创建副本",
+    "导出 CSV"
+   ],
+   "tabs": [],
+   "formLabels": [],
+   "emptyState": [],
+   "url": "/k8s/resource.k8s.io/podschedulingreadiness",
+   "title": "Pod 调度就绪 - KuBuddy",
+   "textLen": 499,
+   "pager": {
+    "total": 0,
+    "pageSize": 20,
+    "pageSizeOptions": [
+     10,
+     20,
+     50,
+     100
+    ]
+   },
+   "errors": [
+    "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "[kb:api] 请求失败 GET /api/cluster.kuboard.cn/v4/cluster-cache/resource-name-to-kind {businessCode: undefined, durationMs: 520, method: GET, retries: undefined, status: 400}",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ]
+  },
+  "/k8s/gateway.networking.k8s.io/tlsroutes": {
+   "headerRaw": [
+    "",
+    "名称",
+    "集群",
+    "名称空间",
+    "主机名",
+    "父引用",
+    "规则数",
+    "创建时间",
+    "操作"
+   ],
+   "headers": [
+    "名称",
+    "集群",
+    "名称空间",
+    "主机名",
+    "父引用",
+    "规则数",
+    "创建时间",
+    "操作"
+   ],
+   "rowCount": 0,
+   "rows": [],
+   "rowActions": [],
+   "pagerText": "已加载 0 条",
+   "toolbar": [
+    "直接查询",
+    "多范围",
+    "单范围",
+    "新增",
+    "删除",
+    "批量创建副本",
+    "导出 CSV"
+   ],
+   "tabs": [],
+   "formLabels": [],
+   "emptyState": [],
+   "url": "/k8s/gateway.networking.k8s.io/tlsroutes",
+   "title": "TLS 路由 - KuBuddy",
+   "textLen": 602,
+   "pager": {
+    "total": -1,
+    "pageSize": -1,
+    "pageSizeOptions": []
+   },
+   "errors": []
+  }
+ }
+}

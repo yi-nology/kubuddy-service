@@ -1,0 +1,565 @@
+{
+  "base": "http://10.10.10.22:30896",
+  "ts": "2026-12-08T19:00:56.060Z",
+  "pages": {
+    "/auth/users": {
+      "path": "/auth/users",
+      "title": "Kuboard",
+      "before": {
+        "rowCount": 1,
+        "expandEls": [
+          {
+            "label": "展开当前行",
+            "cls": "el-table__expand-icon",
+            "inRow": true,
+            "text": ""
+          }
+        ],
+        "firstRowText": "内建用户库 00000000001 admin 系统管理员 已启用 - 2026-12-04 01:50:05+08:00 编辑 重置密码 删除",
+        "rowTexts": [
+          "内建用户库 00000000001 admin 系统管理员 已启用 - 2026-12-04 01:50:05+08:00 编辑 重置密码 删除"
+        ]
+      },
+      "beforeShot": "/tmp/kb20/shots-expand/orig-rowexpand-before_auth_users.png",
+      "clicked": {
+        "ok": true,
+        "label": "展开当前行",
+        "cls": "el-table__expand-icon"
+      },
+      "after": {
+        "url": "/auth/users",
+        "rowCount": 2,
+        "expandedRowCount": 0,
+        "detailCount": 13,
+        "detailTexts": [
+          "",
+          "",
+          ""
+        ],
+        "detailButtons": [
+          "00000000001",
+          "编辑",
+          "重置密码",
+          "删除"
+        ],
+        "allRowTexts": [
+          "内建用户库 00000000001 admin 系统管理员 已启用 - 2026-12-04 01:50:05+08:00 编辑 重置密码 删除",
+          "账号设置 失效日期 2099-12-31 登录与安全 最近登录时间 2026-12-09 03:02:28+08:00 密码尝试时间 2026-12-09 03:02:28+08:00 尝试次数 0 密码失效日期 2027-03-08 访问状态 -"
+        ]
+      },
+      "afterShot": "/tmp/kb20/shots-expand/orig-rowexpand-after_auth_users.png",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 ()",
+        "Failed to load resource: the server responded with a status of 404 ()"
+      ]
+    },
+    "/auth/groups": {
+      "path": "/auth/groups",
+      "title": "用户组 - Kuboard",
+      "before": {
+        "rowCount": 1,
+        "expandEls": [
+          {
+            "label": "展开当前行",
+            "cls": "el-table__expand-icon",
+            "inRow": true,
+            "text": ""
+          }
+        ],
+        "firstRowText": "00000000001 administrators 系统内置管理员，可以管理 Kuboard 中所有内容 已启用 2026-12-04 01:50:05+08:00 2026-12-04 01:50:05+08:00 编辑 删除",
+        "rowTexts": [
+          "00000000001 administrators 系统内置管理员，可以管理 Kuboard 中所有内容 已启用 2026-12-04 01:50:05+08:00 2026-12-04 01:50:05+08:00 编辑 删除"
+        ]
+      },
+      "beforeShot": "/tmp/kb20/shots-expand/orig-rowexpand-before_auth_groups.png",
+      "clicked": {
+        "ok": true,
+        "label": "展开当前行",
+        "cls": "el-table__expand-icon"
+      },
+      "after": {
+        "url": "/auth/groups",
+        "rowCount": 2,
+        "expandedRowCount": 0,
+        "detailCount": 11,
+        "detailTexts": [
+          "",
+          "",
+          ""
+        ],
+        "detailButtons": [
+          "00000000001",
+          "编辑",
+          "删除"
+        ],
+        "allRowTexts": [
+          "00000000001 administrators 系统内置管理员，可以管理 Kuboard 中所有内容 已启用 2026-12-04 01:50:05+08:00 2026-12-04 01:50:05+08:00 编辑 删除",
+          "组信息 编号 00000000001 名称 administrators 状态 已启用 更新时间 2026-12-04T01:50:05.833+08:00 创建时间 2026-12-04T01:50:05.833+08:00 描述 系统内置管理员，可以管理 Kuboard 中所有内容"
+        ]
+      },
+      "afterShot": "/tmp/kb20/shots-expand/orig-rowexpand-after_auth_groups.png",
+      "errors": []
+    },
+    "/cluster/clusters": {
+      "path": "/cluster/clusters",
+      "title": "Kubernetes 集群 - Kuboard",
+      "before": {
+        "rowCount": 1,
+        "expandEls": [
+          {
+            "label": "展开当前行",
+            "cls": "el-table__expand-icon",
+            "inRow": true,
+            "text": ""
+          }
+        ],
+        "firstRowText": "a2os0vi1dzwg home-k8s home-k8s 对拍 v1.37.2+k3s1 导入成功 就绪 5 天前 编辑 查看",
+        "rowTexts": [
+          "a2os0vi1dzwg home-k8s home-k8s 对拍 v1.37.2+k3s1 导入成功 就绪 5 天前 编辑 查看"
+        ]
+      },
+      "beforeShot": "/tmp/kb20/shots-expand/orig-rowexpand-before_cluster_clusters.png",
+      "clicked": {
+        "ok": true,
+        "label": "展开当前行",
+        "cls": "el-table__expand-icon"
+      },
+      "after": {
+        "url": "/cluster/clusters",
+        "rowCount": 2,
+        "expandedRowCount": 0,
+        "detailCount": 11,
+        "detailTexts": [
+          "",
+          "",
+          "a2os0vi1dzwg"
+        ],
+        "detailButtons": [
+          "a2os0vi1dzwg",
+          "编辑",
+          "查看"
+        ],
+        "allRowTexts": [
+          "a2os0vi1dzwg home-k8s home-k8s 对拍 v1.37.2+k3s1 导入成功 就绪 5 天前 编辑 查看",
+          "集群信息 编号 a2os0vi1dzwg 集群名称 home-k8s 集群版本 v1.37.2+k3s1 集群状态 就绪 导入方式 Secret Token 导入 导入状态 导入成功 API Server https://10.10.10.20:6443 时区 Asia/Shanghai 检查时间 2026-12-04T01:54:16.703+08:00 失联原因 正常 描述 home-k8s 对拍"
+        ]
+      },
+      "afterShot": "/tmp/kb20/shots-expand/orig-rowexpand-after_cluster_clusters.png",
+      "errors": []
+    },
+    "/k8s/api/pods": {
+      "path": "/k8s/api/pods",
+      "title": "容器组 - Kuboard",
+      "before": {
+        "rowCount": 0,
+        "expandEls": [],
+        "firstRowText": "",
+        "rowTexts": []
+      },
+      "beforeShot": "/tmp/kb20/shots-expand/orig-rowexpand-before_k8s_api_pods.png",
+      "clicked": {
+        "ok": true,
+        "label": "",
+        "cls": "el-icon el-tree-node__expand-icon is-leaf"
+      },
+      "after": {
+        "url": "/k8s/api/pods",
+        "rowCount": 20,
+        "expandedRowCount": 0,
+        "detailCount": 220,
+        "detailTexts": [
+          "alert -platform",
+          "argocd",
+          "argus"
+        ],
+        "detailButtons": [
+          "ap-dev-alert-platform-api-5c7f756b54 -2ttk7",
+          "日志/终端",
+          "YAML",
+          "删除",
+          "ap-dev-alert-platform-edge -0",
+          "日志/终端",
+          "YAML",
+          "删除",
+          "dev-pg-644d8d7f77 -9jx55",
+          "日志/终端",
+          "YAML",
+          "删除",
+          "pg-test-6b9ddd5b5 -pfx5v",
+          "日志/终端",
+          "YAML",
+          "删除",
+          "argocd-application-controller -0",
+          "日志/终端",
+          "YAML",
+          "删除",
+          "argocd-applicationset-controller-76c9bbbc9f -mx58q",
+          "日志/终端",
+          "YAML",
+          "删除",
+          "argocd-dex-server-c5c68fc58 -pp6lt",
+          "日志/终端",
+          "YAML",
+          "删除",
+          "argocd-notifications-controller-67bf66d585 -8c9qq",
+          "日志/终端"
+        ],
+        "allRowTexts": [
+          "ap-dev-alert-platform-api-5c7f756b54 -2ttk7 home-k8s alert-platform 1/1 Running 14 (1 天前) 2 天前 日志/终端 YAML 删除",
+          "ap-dev-alert-platform-edge -0 home-k8s alert-platform 1/1 Running 14 (1 天前) 2 天前 日志/终端 YAML 删除",
+          "dev-pg-644d8d7f77 -9jx55 home-k8s alert-platform 1/1 Running 14 (1 天前) 2 天前 日志/终端 YAML 删除",
+          "pg-test-6b9ddd5b5 -pfx5v home-k8s alert-platform 1/1 Running 0 1 个月前 日志/终端 YAML 删除",
+          "argocd-application-controller -0 home-k8s argocd 1/1 Running 1 (12 天前) 14 天前 日志/终端 YAML 删除",
+          "argocd-applicationset-controller-76c9bbbc9f -mx58q home-k8s argocd 1/1 Running 0 14 天前 日志/终端 YAML 删除"
+        ]
+      },
+      "afterShot": "/tmp/kb20/shots-expand/orig-rowexpand-after_k8s_api_pods.png",
+      "errors": []
+    },
+    "/k8s/apps/deployments": {
+      "path": "/k8s/apps/deployments",
+      "title": "部署 - Kuboard",
+      "before": {
+        "rowCount": 20,
+        "expandEls": [
+          {
+            "label": "",
+            "cls": "el-icon el-tree-node__expand-icon is-leaf",
+            "inRow": false,
+            "text": ""
+          },
+          {
+            "label": "",
+            "cls": "el-icon el-tree-node__expand-icon is-leaf",
+            "inRow": false,
+            "text": ""
+          },
+          {
+            "label": "",
+            "cls": "el-icon el-tree-node__expand-icon is-leaf",
+            "inRow": false,
+            "text": ""
+          },
+          {
+            "label": "",
+            "cls": "el-icon el-tree-node__expand-icon is-leaf",
+            "inRow": false,
+            "text": ""
+          },
+          {
+            "label": "",
+            "cls": "el-icon el-tree-node__expand-icon is-leaf",
+            "inRow": false,
+            "text": ""
+          },
+          {
+            "label": "",
+            "cls": "el-icon el-tree-node__expand-icon is-leaf",
+            "inRow": false,
+            "text": ""
+          },
+          {
+            "label": "",
+            "cls": "el-icon el-tree-node__expand-icon is-leaf",
+            "inRow": false,
+            "text": ""
+          },
+          {
+            "label": "",
+            "cls": "el-icon el-tree-node__expand-icon is-leaf",
+            "inRow": false,
+            "text": ""
+          },
+          {
+            "label": "",
+            "cls": "el-icon el-tree-node__expand-icon is-leaf",
+            "inRow": false,
+            "text": ""
+          },
+          {
+            "label": "",
+            "cls": "el-icon el-tree-node__expand-icon is-leaf",
+            "inRow": false,
+            "text": ""
+          }
+        ],
+        "firstRowText": "nfs-subdir-external -provisioner home-k8s nfs-provisioner 0/1 3 个月前 日志/终端 创建副本 编辑 YAML 删除",
+        "rowTexts": [
+          "nfs-subdir-external -provisioner home-k8s nfs-provisioner 0/1 3 个月前 日志/终端 创建副本 编辑 YAML 删除",
+          "ap-dev-alert-platform -api home-k8s alert-platform 1/1 24 天前 日志/终端 创建副本 编辑 YAML 删除",
+          "dev-pg home-k8s alert-platform 1/1 24 天前 日志/终端 创建副本 编辑 YAML 删除",
+          "pg-test home-k8s alert-platform 1/1 1 个月前 日志/终端 创建副本 编辑 YAML 删除"
+        ]
+      },
+      "beforeShot": "/tmp/kb20/shots-expand/orig-rowexpand-before_k8s_apps_deployments.png",
+      "clicked": {
+        "ok": true,
+        "label": "展开当前行",
+        "cls": "el-table__expand-icon"
+      },
+      "after": {
+        "url": "/k8s/apps/deployments",
+        "rowCount": 24,
+        "expandedRowCount": 0,
+        "detailCount": 190,
+        "detailTexts": [
+          "alert -platform",
+          "argocd",
+          "argus"
+        ],
+        "detailButtons": [
+          "nfs-subdir-external -provisioner",
+          "日志/终端",
+          "创建副本",
+          "编辑",
+          "YAML",
+          "删除",
+          "ap-dev-alert-platform -api",
+          "日志/终端",
+          "创建副本",
+          "编辑",
+          "YAML",
+          "删除",
+          "dev-pg",
+          "日志/终端",
+          "创建副本",
+          "编辑",
+          "YAML",
+          "删除",
+          "pg-test",
+          "日志/终端",
+          "创建副本",
+          "编辑",
+          "YAML",
+          "删除",
+          "argocd-applicationset -controller",
+          "日志/终端",
+          "创建副本",
+          "编辑",
+          "YAML",
+          "删除"
+        ],
+        "allRowTexts": [
+          "nfs-subdir-external -provisioner home-k8s nfs-provisioner 0/1 3 个月前 日志/终端 创建副本 编辑 YAML 删除",
+          "副本概览 期望 1 就绪 0 可用 0 最新 1 进度 0% Conditions 类型 状态 原因 信息 Progressing True NewReplicaSetAvailable ReplicaSet \"nfs-subdir-external-provisioner-5854b79d75\" has successfully progressed. Available False MinimumReplicasUnavailable Deployment does not have minimum availability.",
+          "类型 状态 原因 信息",
+          "Progressing True NewReplicaSetAvailable ReplicaSet \"nfs-subdir-external-provisioner-5854b79d75\" has successfully progressed.",
+          "Available False MinimumReplicasUnavailable Deployment does not have minimum availability.",
+          "ap-dev-alert-platform -api home-k8s alert-platform 1/1 24 天前 日志/终端 创建副本 编辑 YAML 删除"
+        ]
+      },
+      "afterShot": "/tmp/kb20/shots-expand/orig-rowexpand-after_k8s_apps_deployments.png",
+      "errors": []
+    },
+    "/auth/users#uid": {
+      "path": "/auth/users#uid",
+      "before": {
+        "cells": [
+          {
+            "t": "",
+            "link": true,
+            "href": ""
+          },
+          {
+            "t": "",
+            "link": false,
+            "href": ""
+          },
+          {
+            "t": "内建用户库",
+            "link": false,
+            "href": ""
+          },
+          {
+            "t": "00000000001",
+            "link": true,
+            "href": ""
+          },
+          {
+            "t": "admin",
+            "link": false,
+            "href": ""
+          },
+          {
+            "t": "系统管理员",
+            "link": false,
+            "href": ""
+          },
+          {
+            "t": "",
+            "link": false,
+            "href": ""
+          },
+          {
+            "t": "已启用 -",
+            "link": false,
+            "href": ""
+          },
+          {
+            "t": "",
+            "link": false,
+            "href": ""
+          },
+          {
+            "t": "2026-12-04 01:50:05+08:00",
+            "link": false,
+            "href": ""
+          },
+          {
+            "t": "编辑 重置密码 删除",
+            "link": true,
+            "href": ""
+          }
+        ]
+      },
+      "clicked": {
+        "ok": true,
+        "text": "00000000001",
+        "tag": "a",
+        "cls": "el-link el-link--primary is-hover-underline text-mono"
+      },
+      "after": {
+        "url": "/auth/users/00000000001",
+        "title": "用户详情 - Kuboard",
+        "dialogs": [],
+        "bodyHead": "Kuboard 首页 首页 Agent 变更审批 Agent 变更审批 集群管理 集群管理 工作负载 工作负载 服务与网络 服务与网络 配置与存储 配置与存储 集群 RBAC 集群 RBAC 定制资源 定制资源 应用管理 应用管理 运维与可观测 运维与可观测 系统管理 系统管理 用户与权限 用户与权限 用户 用户 用户组 用户组 角色 角色 设置 设置 系 用户详情 重置密码 编辑 自动刷新 编号 00000000001 用户名 admin 姓名 系统管理员 用户状态 已启用 失效日期 2099-12-31 最近登录时间 2026-12-09 03:02:28+08:00 密码失效日期 2027-03-08 密码尝试时间 2026-12-09 03:02:28+08:00 尝试次数 0 访问状态 正常 创建时间 2026-12-04 01:50:05+08:00 更新时间 2026-12-"
+      },
+      "shot": "/tmp/kb20/shots-expand/orig-auth-uid.png"
+    },
+    "/audit/event": {
+      "path": "/audit/event",
+      "title": "操作审计 - Kuboard",
+      "before": {
+        "cells": [
+          {
+            "t": "--",
+            "link": false,
+            "btn": false
+          },
+          {
+            "t": "a36sf530idc1",
+            "link": true,
+            "btn": false
+          },
+          {
+            "t": "00000000001",
+            "link": false,
+            "btn": false
+          },
+          {
+            "t": "admin",
+            "link": false,
+            "btn": false
+          },
+          {
+            "t": "10.10.10.22",
+            "link": false,
+            "btn": false
+          },
+          {
+            "t": "Kuboard",
+            "link": false,
+            "btn": false
+          },
+          {
+            "t": "--",
+            "link": false,
+            "btn": false
+          },
+          {
+            "t": "--",
+            "link": false,
+            "btn": false
+          },
+          {
+            "t": "login.kuboard.cn",
+            "link": false,
+            "btn": false
+          },
+          {
+            "t": "login",
+            "link": false,
+            "btn": false
+          },
+          {
+            "t": "--",
+            "link": false,
+            "btn": false
+          },
+          {
+            "t": "创建",
+            "link": false,
+            "btn": false
+          },
+          {
+            "t": "200",
+            "link": false,
+            "btn": false
+          },
+          {
+            "t": "188ms",
+            "link": false,
+            "btn": false
+          },
+          {
+            "t": "2026-12-09 03:02:28+08:00",
+            "link": false,
+            "btn": false
+          }
+        ],
+        "idLinks": [
+          {
+            "t": "a36sf530idc1",
+            "href": ""
+          },
+          {
+            "t": "a36r2eb5eqrl",
+            "href": ""
+          },
+          {
+            "t": "a36qncvm88ow",
+            "href": ""
+          },
+          {
+            "t": "a36q2yed1tds",
+            "href": ""
+          },
+          {
+            "t": "a36oywt258g0",
+            "href": ""
+          },
+          {
+            "t": "a36mzq2beqdc",
+            "href": ""
+          }
+        ]
+      },
+      "clicked": {
+        "ok": true,
+        "text": "a36sf530idc1"
+      },
+      "after": {
+        "url": "/audit/event",
+        "dialogs": [
+          {
+            "title": "审计日志 a36sf530idc0 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.10.",
+            "body": "审计日志 a36sf530idc0 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.10.10.22 User Agent Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 作用域 kuboard 集群 名称空间 资源分组 login.kuboard.cn 资源类型 login ID/名称 请求编号 a36sf530idc0 操作 创建 Http Method POST 状态码 200 发起时间 2026-12-09 03:02:28.536 耗时 188ms /api/login.kuboard.cn/v4/login 1 password: <encrpyted> 2 userSource: dao 3 username: admin 4 ​ 1 code: 200 2 data: 3 accessToken: <encrpyted> 4 tokenId: a36sf5eo1beo 5 mfaRecoveryCodesRemaining: 0 6 timestamp: 2026-12-09T03:02:28.723+08:00 7 ​ 关闭",
+            "buttons": [
+              "关闭"
+            ],
+            "tabs": []
+          },
+          {
+            "title": "审计日志 a36sf530idc0 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.10.",
+            "body": "审计日志 a36sf530idc0 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.10.10.22 User Agent Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 作用域 kuboard 集群 名称空间 资源分组 login.kuboard.cn 资源类型 login ID/名称 请求编号 a36sf530idc0 操作 创建 Http Method POST 状态码 200 发起时间 2026-12-09 03:02:28.536 耗时 188ms /api/login.kuboard.cn/v4/login 1 password: <encrpyted> 2 userSource: dao 3 username: admin 4 ​ 1 code: 200 2 data: 3 accessToken: <encrpyted> 4 tokenId: a36sf5eo1beo 5 mfaRecoveryCodesRemaining: 0 6 timestamp: 2026-12-09T03:02:28.723+08:00 7 ​ 关闭",
+            "buttons": [
+              "关闭"
+            ],
+            "tabs": []
+          }
+        ]
+      },
+      "afterShot": "/tmp/kb20/shots-expand/orig-audit-reqid.png"
+    }
+  }
+}

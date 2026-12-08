@@ -1,0 +1,858 @@
+{
+  "base": "http://10.10.10.22:30896",
+  "pages": {
+    "/auth/users": {
+      "headers": [
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "来源",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "编号",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "用户名",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "姓名",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "邮箱",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "用户状态",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "MFA",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "创建时间",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        }
+      ],
+      "expandCount": 1,
+      "expandLabels": [
+        "展开当前行"
+      ],
+      "rowLinks": [
+        "00000000001"
+      ],
+      "tabs": [],
+      "collapseHeaders": [],
+      "formLabels": [
+        "编号",
+        "用户名"
+      ],
+      "inputs": 5,
+      "firstRowCells": [
+        {
+          "t": "",
+          "link": false
+        },
+        {
+          "t": "",
+          "link": false
+        },
+        {
+          "t": "内建用户库",
+          "link": false
+        },
+        {
+          "t": "00000000001",
+          "link": true
+        },
+        {
+          "t": "admin",
+          "link": false
+        },
+        {
+          "t": "系统管理员",
+          "link": false
+        },
+        {
+          "t": "",
+          "link": false
+        },
+        {
+          "t": "已启用 -",
+          "link": false
+        },
+        {
+          "t": "",
+          "link": false
+        },
+        {
+          "t": "2026-12-04 01:50:05+08:00",
+          "link": false
+        },
+        {
+          "t": "编辑 重置密码 删除",
+          "link": false
+        }
+      ],
+      "bodyHead": "Kuboard 首页 首页 Agent 变更审批 Agent 变更审批 集群管理 集群管理 工作负载 工作负载 服务与网络 服务与网络 配置与存储 配置与存储 集群 RBAC 集群 RBAC 定制资源 定制资源 应用管理 应用管理 运维与可观测 运维与可观测 系统管理 系统管理 用户与权限 用户与权限 用户 用户 用户组 用户组 角色 角色 设置 设置 系 用户 来源 : 内建用户库 编号 用户名 查询 重置 展开 新增用户 批量删除用户 仅看不可用 来源 编号 用户名 姓名 邮箱 用户状态 MFA 创建时间 操作 内建用户库 00000000001 admin 系统管理员 已启用 - 202"
+    },
+    "/auth/groups": {
+      "headers": [
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "编号",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "名称",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "描述",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "状态",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "创建时间",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "更新时间",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        }
+      ],
+      "expandCount": 1,
+      "expandLabels": [
+        "展开当前行"
+      ],
+      "rowLinks": [
+        "00000000001"
+      ],
+      "tabs": [],
+      "collapseHeaders": [],
+      "formLabels": [
+        "名称",
+        "状态"
+      ],
+      "inputs": 4,
+      "firstRowCells": [
+        {
+          "t": "",
+          "link": false
+        },
+        {
+          "t": "",
+          "link": false
+        },
+        {
+          "t": "00000000001",
+          "link": true
+        },
+        {
+          "t": "administrators",
+          "link": false
+        },
+        {
+          "t": "系统内置管理员，可以管理 Kuboard 中所有内容",
+          "link": false
+        },
+        {
+          "t": "已启用",
+          "link": false
+        },
+        {
+          "t": "2026-12-04 01:50:05+08:00",
+          "link": false
+        },
+        {
+          "t": "2026-12-04 01:50:05+08:00",
+          "link": false
+        },
+        {
+          "t": "编辑 删除",
+          "link": false
+        }
+      ],
+      "bodyHead": "Kuboard 首页 首页 Agent 变更审批 Agent 变更审批 集群管理 集群管理 工作负载 工作负载 服务与网络 服务与网络 配置与存储 配置与存储 集群 RBAC 集群 RBAC 定制资源 定制资源 应用管理 应用管理 运维与可观测 运维与可观测 系统管理 系统管理 用户与权限 用户与权限 用户 用户 用户组 用户组 角色 角色 设置 设置 系 用户组 名称 状态 请选择状态 查询 重置 展开 新增用户组 批量删除用户组 编号 名称 描述 状态 创建时间 更新时间 操作 00000000001 administrators 系统内置管理员，可以管理 Kuboard 中所有内容 已启"
+    },
+    "/auth/roles": {
+      "headers": [
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "编号",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "名称",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "描述",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "作用域类型",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "状态",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "规则数",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "创建时间",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        }
+      ],
+      "expandCount": 6,
+      "expandLabels": [
+        "展开当前行",
+        "展开当前行",
+        "展开当前行",
+        "展开当前行"
+      ],
+      "rowLinks": [
+        "00000000002",
+        "00000000001",
+        "00000000003",
+        "00000000005",
+        "00000000004",
+        "00000000006"
+      ],
+      "tabs": [],
+      "collapseHeaders": [],
+      "formLabels": [
+        "名称",
+        "作用域类型"
+      ],
+      "inputs": 4,
+      "firstRowCells": [
+        {
+          "t": "",
+          "link": false
+        },
+        {
+          "t": "",
+          "link": false
+        },
+        {
+          "t": "00000000002",
+          "link": true
+        },
+        {
+          "t": "admin-cluster",
+          "link": false
+        },
+        {
+          "t": "管理 Kubernetes 集群层级的资源对象",
+          "link": false
+        },
+        {
+          "t": "集群",
+          "link": false
+        },
+        {
+          "t": "success",
+          "link": false
+        },
+        {
+          "t": "1",
+          "link": false
+        },
+        {
+          "t": "2026-12-04 01:50:05+08:00",
+          "link": false
+        },
+        {
+          "t": "编辑 删除",
+          "link": false
+        }
+      ],
+      "bodyHead": "Kuboard 首页 首页 Agent 变更审批 Agent 变更审批 集群管理 集群管理 工作负载 工作负载 服务与网络 服务与网络 配置与存储 配置与存储 集群 RBAC 集群 RBAC 定制资源 定制资源 应用管理 应用管理 运维与可观测 运维与可观测 系统管理 系统管理 用户与权限 用户与权限 用户 用户 用户组 用户组 角色 角色 设置 设置 系 角色 名称 作用域类型 请选择作用域类型 查询 重置 展开 新增角色 批量删除角色 编号 名称 描述 作用域类型 状态 规则数 创建时间 操作 00000000002 admin-cluster 管理 Kubernetes 集群层级的资源对"
+    },
+    "/audit/event": {
+      "headers": [
+        {
+          "text": "客户端",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "请求编号",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作人",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作对象",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "发起时间",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "用户 ID",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "用户名",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "客户端 IP",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "作用域",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "集群",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "名称空间",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "资源分组",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "资源类型",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "ID/名称",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "状态码",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "耗时",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        }
+      ],
+      "expandCount": 0,
+      "expandLabels": [],
+      "rowLinks": [
+        "a36mkpl1u328",
+        "a36lhes7q4g0",
+        "a36ko8gj8xs0",
+        "a36fe52kptz4",
+        "a36en1y1p24g",
+        "a36e3lu57x1c",
+        "a36dcvhnhxq8",
+        "a36chcuzw2kg"
+      ],
+      "tabs": [],
+      "collapseHeaders": [],
+      "formLabels": [
+        "发起时间",
+        "会话 ID"
+      ],
+      "inputs": 7,
+      "firstRowCells": [
+        {
+          "t": "--",
+          "link": false
+        },
+        {
+          "t": "a36mkpl1u328",
+          "link": true
+        },
+        {
+          "t": "00000000001",
+          "link": false
+        },
+        {
+          "t": "admin",
+          "link": false
+        },
+        {
+          "t": "10.10.10.22",
+          "link": false
+        },
+        {
+          "t": "Kuboard",
+          "link": false
+        },
+        {
+          "t": "--",
+          "link": false
+        },
+        {
+          "t": "--",
+          "link": false
+        },
+        {
+          "t": "login.kuboard.cn",
+          "link": false
+        },
+        {
+          "t": "login",
+          "link": false
+        },
+        {
+          "t": "--",
+          "link": false
+        },
+        {
+          "t": "创建",
+          "link": false
+        },
+        {
+          "t": "200",
+          "link": false
+        },
+        {
+          "t": "337ms",
+          "link": false
+        },
+        {
+          "t": "2026-12-09 01:56:56+08:00",
+          "link": false
+        }
+      ],
+      "bodyHead": "Kuboard 首页 首页 Agent 变更审批 Agent 变更审批 集群管理 集群管理 工作负载 工作负载 服务与网络 服务与网络 配置与存储 配置与存储 集群 RBAC 集群 RBAC 定制资源 定制资源 应用管理 应用管理 运维与可观测 运维与可观测 资源全景图 资源全景图 事件 事件 操作审计 操作审计 审计策略 审计策略 系统管理 系统管理 系 操作审计 按事件 按会话 发起时间 至 会话 ID 查询 重置 展开 客户端 请求编号 操作人 操作对象 操作 发起时间 用户 ID 用户名 客户端 IP 作用域 集群 名称空间 资源分组 资源类型 ID/名称 操作 状态码 耗时 -- a"
+    },
+    "/cluster/clusters": {
+      "headers": [
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "编号",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "集群名称",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": "ascending"
+        },
+        {
+          "text": "描述",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "集群版本",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "导入状态",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "集群状态",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "创建时间",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        }
+      ],
+      "expandCount": 1,
+      "expandLabels": [
+        "展开当前行"
+      ],
+      "rowLinks": [
+        "a2os0vi1dzwg"
+      ],
+      "tabs": [],
+      "collapseHeaders": [],
+      "formLabels": [
+        "编号",
+        "集群名称"
+      ],
+      "inputs": 4,
+      "firstRowCells": [
+        {
+          "t": "",
+          "link": false
+        },
+        {
+          "t": "a2os0vi1dzwg",
+          "link": true
+        },
+        {
+          "t": "home-k8s",
+          "link": false
+        },
+        {
+          "t": "home-k8s 对拍",
+          "link": false
+        },
+        {
+          "t": "v1.37.2+k3s1",
+          "link": false
+        },
+        {
+          "t": "导入成功",
+          "link": false
+        },
+        {
+          "t": "就绪",
+          "link": false
+        },
+        {
+          "t": "5 天前",
+          "link": false
+        },
+        {
+          "t": "编辑 查看",
+          "link": false
+        }
+      ],
+      "bodyHead": "Kuboard 首页 首页 Agent 变更审批 Agent 变更审批 集群管理 集群管理 Kubernetes 集群 Kubernetes 集群 节点 节点 名称空间 名称空间 工作负载 工作负载 服务与网络 服务与网络 配置与存储 配置与存储 集群 RBAC 集群 RBAC 定制资源 定制资源 应用管理 应用管理 运维与可观测 运维与可观测 系统管理 系统管理 系 编号 集群名称 查询 重置 展开 导入集群 编号 集群名称 描述 集群版本 导入状态 集群状态 创建时间 操作 a2os0vi1dzwg home-k8s home-k8s 对拍 v1.37.2+k3s1 导入成功 就绪 5 天"
+    },
+    "/config/systemconfigs": {
+      "headers": [],
+      "expandCount": 0,
+      "expandLabels": [],
+      "rowLinks": [],
+      "tabs": [
+        "JWT Token",
+        "集群缓存设置",
+        "日志参数设置",
+        "用户登录设置",
+        "审计策略设置",
+        "界面设置",
+        "节点 Shell",
+        "MCP Server",
+        "配置备份",
+        "节点分池",
+        "菜单项设置"
+      ],
+      "collapseHeaders": [],
+      "formLabels": [
+        "authTimeSalt",
+        "jwtTokenPublicKey",
+        "jwtTokenPrivateKey"
+      ],
+      "inputs": 4,
+      "firstRowCells": [],
+      "bodyHead": "Kuboard 首页 首页 Agent 变更审批 Agent 变更审批 集群管理 集群管理 工作负载 工作负载 服务与网络 服务与网络 配置与存储 配置与存储 集群 RBAC 集群 RBAC 定制资源 定制资源 应用管理 应用管理 运维与可观测 运维与可观测 系统管理 系统管理 用户与权限 用户与权限 设置 设置 系统设置 系统设置 授权文件 授权文件 平台健康诊断 平台健康诊断 配置备份 配置备份 系 系统设置 自动刷新 JWT Token 集群缓存设置 日志参数设置 用户登录设置 审计策略设置 界面设置 节点 Shell MCP Server 配置备份 节点分池 菜单项设置 JWT Tok"
+    },
+    "/config/license": {
+      "headers": [
+        {
+          "text": "编号",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "授权文件名称",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "授权 Kuboard 访问地址",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "生成日期",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "到期日期",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "状态",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "导入时间",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        }
+      ],
+      "expandCount": 0,
+      "expandLabels": [],
+      "rowLinks": [],
+      "tabs": [
+        "授权文件",
+        "我的订单"
+      ],
+      "collapseHeaders": [],
+      "formLabels": [
+        "编号",
+        "授权文件名称"
+      ],
+      "inputs": 4,
+      "firstRowCells": [],
+      "bodyHead": "Kuboard 首页 首页 Agent 变更审批 Agent 变更审批 集群管理 集群管理 工作负载 工作负载 服务与网络 服务与网络 配置与存储 配置与存储 集群 RBAC 集群 RBAC 定制资源 定制资源 应用管理 应用管理 运维与可观测 运维与可观测 系统管理 系统管理 用户与权限 用户与权限 设置 设置 系统设置 系统设置 授权文件 授权文件 平台健康诊断 平台健康诊断 配置备份 配置备份 系 授权文件 我的订单 编号 授权文件名称 查询 重置 导入离线授权文件 匹配 10.10.10.22:30896 的有效授权文件数： 0 可管理的集群数量： 3 了解更多 编号 授权文件名称 授"
+    },
+    "/helm/releases/list": {
+      "headers": [
+        {
+          "text": "名称",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "命名空间",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "修订号",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "状态",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "Chart",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "Chart 版本",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "应用版本",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "更新时间",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        }
+      ],
+      "expandCount": 0,
+      "expandLabels": [],
+      "rowLinks": [],
+      "tabs": [],
+      "collapseHeaders": [],
+      "formLabels": [
+        "集群",
+        "命名空间"
+      ],
+      "inputs": 2,
+      "firstRowCells": [],
+      "bodyHead": "Kuboard 首页 首页 Agent 变更审批 Agent 变更审批 集群管理 集群管理 工作负载 工作负载 服务与网络 服务与网络 配置与存储 配置与存储 集群 RBAC 集群 RBAC 定制资源 定制资源 应用管理 应用管理 Helm Release Helm Release Release 列表 Release 列表 市场浏览 市场浏览 常用操作 常用操作 运维与可观测 运维与可观测 系统管理 系统管理 系 Release 列表 集群 home-k8s 命名空间 default 查询 重置 安装 名称 命名空间 修订号 状态 Chart Chart 版本 应用版本 更新时间 操作 暂无"
+    },
+    "/profile/mfa/unbind": {
+      "headers": [],
+      "expandCount": 0,
+      "expandLabels": [],
+      "rowLinks": [],
+      "tabs": [],
+      "collapseHeaders": [],
+      "formLabels": [],
+      "inputs": 0,
+      "firstRowCells": [],
+      "bodyHead": "Kuboard 首页 首页 Agent 变更审批 Agent 变更审批 集群管理 集群管理 工作负载 工作负载 服务与网络 服务与网络 配置与存储 配置与存储 集群 RBAC 集群 RBAC 定制资源 定制资源 应用管理 应用管理 运维与可观测 运维与可观测 系统管理 系统管理 系 https://kuboard.cn 检测到新版本 当前最新的版本是 v4.3.7.2，点击此处前往升级。 忽略此版本"
+    }
+  }
+}

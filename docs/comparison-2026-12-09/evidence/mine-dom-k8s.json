@@ -1,0 +1,216 @@
+{
+  "base": "http://10.10.10.22:30893",
+  "pages": {
+    "/k8s/admissionregistration.k8s.io/mutatingwebhookconfigurations": {
+      "headers": [],
+      "expandCount": 0,
+      "expandLabels": [],
+      "rowLinks": [],
+      "tabs": [],
+      "collapseHeaders": [],
+      "formLabels": [],
+      "inputs": 0,
+      "firstRowCells": [],
+      "bodyHead": ""
+    },
+    "/k8s/api/pods": {
+      "headers": [
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "名称",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "集群",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "名称空间",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "就绪",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "状态",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "重启",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "创建时间",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        }
+      ],
+      "expandCount": 21,
+      "expandLabels": [
+        "el-icon el-tree-node__expand-icon expand",
+        "el-icon el-tree-node__expand-icon is-lea",
+        "el-icon el-tree-node__expand-icon is-lea",
+        "el-icon el-tree-node__expand-icon is-lea"
+      ],
+      "rowLinks": [
+        "ap-dev-alert-platform-api-5c7f756b54-2ttk7",
+        "日志/终端",
+        "YAML",
+        "删除",
+        "ap-dev-alert-platform-edge-0",
+        "日志/终端",
+        "YAML",
+        "删除",
+        "dev-pg-644d8d7f77-9jx55",
+        "日志/终端",
+        "YAML",
+        "删除"
+      ],
+      "tabs": [],
+      "collapseHeaders": [],
+      "formLabels": [],
+      "inputs": 6,
+      "firstRowCells": [
+        {
+          "t": "",
+          "link": false
+        },
+        {
+          "t": "ap-dev-alert-platform-api-5c7f756b54-2tt",
+          "link": true
+        },
+        {
+          "t": "home-k8s",
+          "link": false
+        },
+        {
+          "t": "alert-platform",
+          "link": false
+        },
+        {
+          "t": "/",
+          "link": false
+        },
+        {
+          "t": "Running",
+          "link": false
+        },
+        {
+          "t": "14",
+          "link": false
+        },
+        {
+          "t": "1 天前",
+          "link": false
+        },
+        {
+          "t": "日志/终端YAML删除",
+          "link": true
+        }
+      ],
+      "bodyHead": "KuBuddy 首页 Agent 变更审批 集群管理 工作负载 部署 有状态副本集 自动伸缩 守护进程集 任务 定时任务 容器组 服务与网络 配置与存储 集群资源 定制资源 应用管理 运维与可观测 系统管理 home-k8s 工作负载 容器组 搜索 ⌘ K 15 首页 容器组 容器组 官方文档 API 参考 缓存生效 多范围单范围 集群/名称空间 home-k8s alert-platform argocd argus argus-rpi5 bianque cert-manager default domain-manage enjoydream fuxi kube-node-lease ku"
+    },
+    "/k8s/apps/deployments": {
+      "headers": [
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "名称",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "集群",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "名称空间",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "就绪",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "创建时间",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        }
+      ],
+      "expandCount": 21,
+      "expandLabels": [
+        "el-icon el-tree-node__expand-icon expand",
+        "el-icon el-tree-node__expand-icon is-lea",
+        "el-icon el-tree-node__expand-icon is-lea",
+        "el-icon el-tree-node__expand-icon is-lea"
+      ],
+      "rowLinks": [],
+      "tabs": [],
+      "collapseHeaders": [],
+      "formLabels": [],
+      "inputs": 6,
+      "firstRowCells": [
+        {
+          "t": "home-k8s",
+          "link": true
+        },
+        {
+          "t": "94",
+          "link": false
+        },
+        {
+          "t": "刚刚",
+          "link": false
+        },
+        {
+          "t": "正常",
+          "link": false
+        }
+      ],
+      "bodyHead": "KuBuddy 首页 Agent 变更审批 集群管理 工作负载 部署 有状态副本集 自动伸缩 守护进程集 任务 定时任务 容器组 服务与网络 配置与存储 集群资源 定制资源 应用管理 运维与可观测 系统管理 home-k8s 工作负载 部署 搜索 ⌘ K 15 首页 容器组 部署 部署 官方文档 API 参考 缓存生效 多范围单范围 集群/名称空间 home-k8s alert-platform argocd argus argus-rpi5 bianque cert-manager default domain-manage enjoydream fuxi kube-node-lease k"
+    }
+  }
+}

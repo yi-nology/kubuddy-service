@@ -1,0 +1,853 @@
+{
+  "base": "http://10.10.10.22:30893",
+  "pages": {
+    "/auth/users": {
+      "headers": [
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "来源",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "编号",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "用户名",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "姓名",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "邮箱",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "用户状态",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "MFA",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "创建时间",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        }
+      ],
+      "expandCount": 1,
+      "expandLabels": [
+        "vxe-table--expand-btn vxe-table-icon-arr"
+      ],
+      "rowLinks": [],
+      "tabs": [],
+      "collapseHeaders": [],
+      "formLabels": [
+        "编号",
+        "用户名"
+      ],
+      "inputs": 6,
+      "firstRowCells": [
+        {
+          "t": "",
+          "link": false
+        },
+        {
+          "t": "",
+          "link": false
+        },
+        {
+          "t": "内建用户库",
+          "link": false
+        },
+        {
+          "t": "00000000001",
+          "link": false
+        },
+        {
+          "t": "admin",
+          "link": false
+        },
+        {
+          "t": "系统管理员",
+          "link": false
+        },
+        {
+          "t": "",
+          "link": false
+        },
+        {
+          "t": "已启用 -",
+          "link": false
+        },
+        {
+          "t": "",
+          "link": false
+        },
+        {
+          "t": "2026-11-21 03:59:38+08:00",
+          "link": false
+        },
+        {
+          "t": "编辑重置密码删除",
+          "link": false
+        }
+      ],
+      "bodyHead": "KuBuddy 首页 Agent 变更审批 集群管理 工作负载 服务与网络 配置与存储 集群资源 定制资源 应用管理 运维与可观测 系统管理 用户与权限 用户 用户组 角色 设置 home-k8s 系统管理 用户与权限 用户 搜索 ⌘ K 20 首页 用户 编号 用户名 查询 重置 展开 新增用户 批量删除用户 来源 编号 用户名 姓名 邮箱 用户状态 MFA 创建时间 操作 内建用户库 00000000001 admin 系统管理员 已启用 - 2026-11-21 03:59:38+08:00 编辑重置密码删除 共 1 条 20条/页 1 前往 页 用户详情 用户名 -- 姓名 -- 邮箱"
+    },
+    "/auth/groups": {
+      "headers": [
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "编号",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "名称",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "描述",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "状态",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "创建时间",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "更新时间",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        }
+      ],
+      "expandCount": 1,
+      "expandLabels": [
+        "vxe-table--expand-btn vxe-table-icon-arr"
+      ],
+      "rowLinks": [],
+      "tabs": [],
+      "collapseHeaders": [],
+      "formLabels": [
+        "名称",
+        "状态"
+      ],
+      "inputs": 6,
+      "firstRowCells": [
+        {
+          "t": "",
+          "link": false
+        },
+        {
+          "t": "",
+          "link": false
+        },
+        {
+          "t": "00000000001",
+          "link": false
+        },
+        {
+          "t": "administrators",
+          "link": false
+        },
+        {
+          "t": "系统内置管理员，可以管理 Kuboard 中所有内容",
+          "link": false
+        },
+        {
+          "t": "已启用",
+          "link": false
+        },
+        {
+          "t": "2026-12-08 10:38:13+08:00",
+          "link": false
+        },
+        {
+          "t": "2026-12-08 10:38:13+08:00",
+          "link": false
+        },
+        {
+          "t": "编辑删除",
+          "link": false
+        }
+      ],
+      "bodyHead": "KuBuddy 首页 Agent 变更审批 集群管理 工作负载 服务与网络 配置与存储 集群资源 定制资源 应用管理 运维与可观测 系统管理 用户与权限 用户 用户组 角色 设置 home-k8s 系统管理 用户与权限 用户组 搜索 ⌘ K 20 首页 用户 用户组 名称 状态 请选择状态 查询 重置 展开 新增用户组 批量删除用户组 编号 名称 描述 状态 创建时间 更新时间 操作 00000000001 administrators 系统内置管理员，可以管理 Kuboard 中所有内容 已启用 2026-12-08 10:38:13+08:00 2026-12-08 10:38:13+08"
+    },
+    "/auth/roles": {
+      "headers": [
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "编号",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "名称",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "描述",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "作用域类型",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "状态",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "规则数",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "创建时间",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        }
+      ],
+      "expandCount": 6,
+      "expandLabels": [
+        "vxe-table--expand-btn vxe-table-icon-arr",
+        "vxe-table--expand-btn vxe-table-icon-arr",
+        "vxe-table--expand-btn vxe-table-icon-arr",
+        "vxe-table--expand-btn vxe-table-icon-arr"
+      ],
+      "rowLinks": [],
+      "tabs": [],
+      "collapseHeaders": [],
+      "formLabels": [
+        "名称",
+        "作用域类型"
+      ],
+      "inputs": 6,
+      "firstRowCells": [
+        {
+          "t": "",
+          "link": false
+        },
+        {
+          "t": "",
+          "link": false
+        },
+        {
+          "t": "00000000002",
+          "link": false
+        },
+        {
+          "t": "admin-cluster",
+          "link": false
+        },
+        {
+          "t": "管理 Kubernetes 集群层级的资源对象",
+          "link": false
+        },
+        {
+          "t": "集群",
+          "link": false
+        },
+        {
+          "t": "success",
+          "link": false
+        },
+        {
+          "t": "1",
+          "link": false
+        },
+        {
+          "t": "2026-12-08 10:38:13+08:00",
+          "link": false
+        },
+        {
+          "t": "编辑删除",
+          "link": false
+        }
+      ],
+      "bodyHead": "KuBuddy 首页 Agent 变更审批 集群管理 工作负载 服务与网络 配置与存储 集群资源 定制资源 应用管理 运维与可观测 系统管理 用户与权限 用户 用户组 角色 设置 home-k8s 系统管理 用户与权限 角色 搜索 ⌘ K 20 首页 用户 用户组 角色 名称 作用域类型 请选择作用域类型 查询 重置 展开 新增角色 批量删除角色 编号 名称 描述 作用域类型 状态 规则数 创建时间 操作 00000000002 admin-cluster 管理 Kubernetes 集群层级的资源对象 集群 success 1 2026-12-08 10:38:13+08:00 编辑删除 0"
+    },
+    "/audit/event": {
+      "headers": [
+        {
+          "text": "客户端",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "请求编号",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作人",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作对象",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "发起时间",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "用户 ID",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "用户名",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "客户端 IP",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "作用域",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "集群",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "名称空间",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "资源分组",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "资源类型",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "ID/名称",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "状态码",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "耗时",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        }
+      ],
+      "expandCount": 0,
+      "expandLabels": [],
+      "rowLinks": [],
+      "tabs": [],
+      "collapseHeaders": [],
+      "formLabels": [],
+      "inputs": 11,
+      "firstRowCells": [
+        {
+          "t": "--",
+          "link": false
+        },
+        {
+          "t": "a36mkwntz8qo",
+          "link": false
+        },
+        {
+          "t": "00000000001",
+          "link": false
+        },
+        {
+          "t": "admin",
+          "link": false
+        },
+        {
+          "t": "10.44.1.1",
+          "link": false
+        },
+        {
+          "t": "KuBuddy",
+          "link": false
+        },
+        {
+          "t": "--",
+          "link": false
+        },
+        {
+          "t": "--",
+          "link": false
+        },
+        {
+          "t": "login.kuboard.cn",
+          "link": false
+        },
+        {
+          "t": "login",
+          "link": false
+        },
+        {
+          "t": "--",
+          "link": false
+        },
+        {
+          "t": "创建",
+          "link": false
+        },
+        {
+          "t": "200",
+          "link": false
+        },
+        {
+          "t": "136ms",
+          "link": false
+        },
+        {
+          "t": "2026-12-09 01:57:00+08:00",
+          "link": false
+        }
+      ],
+      "bodyHead": "KuBuddy 首页 Agent 变更审批 集群管理 工作负载 服务与网络 配置与存储 集群资源 定制资源 应用管理 运维与可观测 资源全景图 事件 操作审计 审计策略 系统管理 home-k8s 运维与可观测 操作审计 搜索 ⌘ K 20 首页 用户 用户组 角色 操作审计 至 查询 重置 按事件 按会话 客户端 请求编号 操作人 操作对象 操作 发起时间 用户 ID 用户名 客户端 IP 作用域 集群 名称空间 资源分组 资源类型 ID/名称 操作 状态码 耗时 -- a36mkwntz8qo 00000000001 admin 10.44.1.1 KuBuddy -- -- login."
+    },
+    "/cluster/clusters": {
+      "headers": [
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "编号",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "集群名称",
+          "sortBtn": false,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "描述",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "集群版本",
+          "sortBtn": false,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "导入状态",
+          "sortBtn": false,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "集群状态",
+          "sortBtn": false,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "创建时间",
+          "sortBtn": false,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        }
+      ],
+      "expandCount": 1,
+      "expandLabels": [
+        "vxe-table--expand-btn vxe-table-icon-arr"
+      ],
+      "rowLinks": [
+        "编辑",
+        "查看"
+      ],
+      "tabs": [],
+      "collapseHeaders": [],
+      "formLabels": [],
+      "inputs": 6,
+      "firstRowCells": [
+        {
+          "t": "",
+          "link": false
+        },
+        {
+          "t": "a1epkbpw0buo",
+          "link": false
+        },
+        {
+          "t": "home-k8s",
+          "link": false
+        },
+        {
+          "t": "--",
+          "link": false
+        },
+        {
+          "t": "v1.37.0+k3s1",
+          "link": false
+        },
+        {
+          "t": "导入成功",
+          "link": false
+        },
+        {
+          "t": "就绪",
+          "link": false
+        },
+        {
+          "t": "17 天前",
+          "link": false
+        },
+        {
+          "t": "编辑查看",
+          "link": true
+        }
+      ],
+      "bodyHead": "KuBuddy 首页 Agent 变更审批 集群管理 Kubernetes 集群 节点 名称空间 限制范围 资源配额 服务账户 工作负载 服务与网络 配置与存储 集群资源 定制资源 应用管理 运维与可观测 系统管理 home-k8s 集群管理 Kubernetes 集群 搜索 ⌘ K 20 首页 用户 用户组 角色 操作审计 Kubernetes 集群 查询 重置 展开 导入集群 编号 集群名称 描述 集群版本 导入状态 集群状态 创建时间 操作 a1epkbpw0buo home-k8s -- v1.37.0+k3s1 导入成功 就绪 17 天前 编辑查看 共 1 条 20条/页 1 前往 "
+    },
+    "/config/systemconfigs": {
+      "headers": [],
+      "expandCount": 0,
+      "expandLabels": [],
+      "rowLinks": [],
+      "tabs": [],
+      "collapseHeaders": [],
+      "formLabels": [],
+      "inputs": 5,
+      "firstRowCells": [],
+      "bodyHead": "KuBuddy 首页 Agent 变更审批 集群管理 工作负载 服务与网络 配置与存储 集群资源 定制资源 应用管理 运维与可观测 系统管理 用户与权限 设置 系统设置 授权文件 平台健康诊断 配置备份 home-k8s 系统管理 设置 系统设置 搜索 ⌘ K 20 首页 用户 用户组 角色 操作审计 Kubernetes 集群 系统设置 系统设置 自动刷新 JWT Token JWT Token authTimeSalt jwtTokenPublicKey jwtTokenPrivateKey authTimeSalt/jwtTokenPublicKey/jwtTokenPrivateKey"
+    },
+    "/config/license": {
+      "headers": [
+        {
+          "text": "编号",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "授权文件名称",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "授权 Kuboard 访问地址",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "生成日期",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "到期日期",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "状态",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "导入时间",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        }
+      ],
+      "expandCount": 0,
+      "expandLabels": [],
+      "rowLinks": [],
+      "tabs": [
+        "授权文件",
+        "我的订单"
+      ],
+      "collapseHeaders": [],
+      "formLabels": [],
+      "inputs": 6,
+      "firstRowCells": [],
+      "bodyHead": "KuBuddy 首页 Agent 变更审批 集群管理 工作负载 服务与网络 配置与存储 集群资源 定制资源 应用管理 运维与可观测 系统管理 用户与权限 设置 系统设置 授权文件 平台健康诊断 配置备份 home-k8s 系统管理 设置 授权文件 搜索 ⌘ K 20 首页 用户 用户组 角色 操作审计 Kubernetes 集群 系统设置 授权文件 授权文件 我的订单 编号 授权文件名称 查询 重置 导入离线授权文件 匹配 10.10.10.22:30893 的有效授权文件数： 0 可管理的集群数量： 1 了解更多 编号 授权文件名称 授权 Kuboard 访问地址 生成日期 到期日期 状态 "
+    },
+    "/helm/releases/list": {
+      "headers": [
+        {
+          "text": "名称",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "命名空间",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "修订号",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "状态",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "Chart",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "Chart 版本",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "应用版本",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "更新时间",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        }
+      ],
+      "expandCount": 0,
+      "expandLabels": [],
+      "rowLinks": [
+        "详情",
+        "升级"
+      ],
+      "tabs": [],
+      "collapseHeaders": [],
+      "formLabels": [],
+      "inputs": 6,
+      "firstRowCells": [
+        {
+          "t": "ap-dev",
+          "link": false
+        },
+        {
+          "t": "alert-platform",
+          "link": false
+        },
+        {
+          "t": "13",
+          "link": false
+        },
+        {
+          "t": "deployed",
+          "link": false
+        },
+        {
+          "t": "alert-platform-0.3.0",
+          "link": false
+        },
+        {
+          "t": "0.3.0",
+          "link": false
+        },
+        {
+          "t": "0.3.0",
+          "link": false
+        },
+        {
+          "t": "2026-11-29T17:52:24.895438+08:00",
+          "link": false
+        },
+        {
+          "t": "详情升级",
+          "link": true
+        }
+      ],
+      "bodyHead": "KuBuddy 首页 Agent 变更审批 集群管理 工作负载 服务与网络 配置与存储 集群资源 定制资源 应用管理 Helm Release Release 列表 市场浏览 常用操作 运维与可观测 系统管理 home-k8s 应用管理 Helm Release Release 列表 搜索 ⌘ K 20 首页 用户 用户组 角色 操作审计 Kubernetes 集群 系统设置 授权文件 Release 列表 home-k8s alert-platform 查询 重置 安装 仓库管理 名称 命名空间 修订号 状态 Chart Chart 版本 应用版本 更新时间 操作 ap-dev alert-"
+    },
+    "/profile/mfa/unbind": {
+      "headers": [],
+      "expandCount": 0,
+      "expandLabels": [],
+      "rowLinks": [],
+      "tabs": [],
+      "collapseHeaders": [],
+      "formLabels": [
+        "当前密码"
+      ],
+      "inputs": 3,
+      "firstRowCells": [],
+      "bodyHead": "KuBuddy 首页 Agent 变更审批 集群管理 工作负载 服务与网络 配置与存储 集群资源 定制资源 应用管理 运维与可观测 系统管理 home-k8s 搜索 ⌘ K 20 解绑 MFA 当前密码 解绑 取消"
+    }
+  }
+}

@@ -1,0 +1,1274 @@
+{
+  "side": "mine",
+  "base": "http://10.10.10.22:30893",
+  "ts": "2026-12-08T18:12:51.891Z",
+  "pages": [
+    {
+      "path": "/auth/users",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "新增用户",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "新增用户",
+          "dialogButtons": [
+            "取 消",
+            "确 定"
+          ],
+          "dialogBody": "新增用户 编号 : 用户名 : 姓名 : 邮箱 : 失效日期 : 取 消 确 定",
+          "toasts": [],
+          "shot": "/tmp/kb20/shots-click-mine/btn_auth_users-4-新增用户.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "批量删除用户",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "skipped-destructive"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "列设置",
+          "dialogButtons": [
+            "清空",
+            "确定"
+          ],
+          "dialogBody": "列设置 来源 编号 用户名 姓名 邮箱 用户状态 MFA 创建时间 清空 确定",
+          "toasts": [],
+          "shot": "/tmp/kb20/shots-click-mine/btn_auth_users-7-icon_M389.44768a96.06496.064001181.120H896v64.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "编辑",
+          "testid": "",
+          "inRow": true,
+          "tag": "span",
+          "result": "overlay",
+          "dialogTitle": "编辑用户",
+          "dialogButtons": [
+            "取 消",
+            "确 定"
+          ],
+          "dialogBody": "编辑用户 编号 : 用户名 : 姓名 : 邮箱 : 失效日期 : 用户状态 : 最近登录时间 : 2026-12-09T02:12:35.096+08:00 密码尝试时间 : 2026-12-09T02:12:35.096+08:00 尝试次数 : 0 创建时间 : 2026-11-21T03:59:38.199+08:00 更新时间 : 2026-12-09T02:12:35.189+08:00 取 消 确 定",
+          "toasts": [],
+          "shot": "/tmp/kb20/shots-click-mine/btn_auth_users-9-编辑.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置密码",
+          "testid": "",
+          "inRow": true,
+          "tag": "span",
+          "result": "skipped-destructive"
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "inRow": true,
+          "tag": "span",
+          "result": "skipped-destructive"
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "用户 - KuBuddy",
+      "bodyLen": 326,
+      "shot": "/tmp/kb20/shots-click-mine/page_auth_users.png",
+      "buttonCount": 12,
+      "allButtons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增用户",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "批量删除用户",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": false
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "编辑",
+          "inRow": true,
+          "tag": "span",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置密码",
+          "inRow": true,
+          "tag": "span",
+          "destructive": true,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": true,
+          "tag": "span",
+          "destructive": true,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "path": "/auth/groups",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "新增用户组",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "新增用户组表单待接入"
+          ],
+          "shot": "/tmp/kb20/shots-click-mine/btn_auth_groups-4-新增用户组.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "批量删除用户组",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "skipped-destructive"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "列设置",
+          "dialogButtons": [
+            "清空",
+            "确定"
+          ],
+          "dialogBody": "列设置 编号 名称 描述 状态 创建时间 更新时间 清空 确定",
+          "toasts": [],
+          "shot": "/tmp/kb20/shots-click-mine/btn_auth_groups-7-icon_M389.44768a96.06496.064001181.120H896v64.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "编辑",
+          "testid": "",
+          "inRow": true,
+          "tag": "span",
+          "result": "navigate",
+          "url": "/auth/groups/00000000001",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "inRow": true,
+          "tag": "span",
+          "result": "skipped-destructive"
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "用户组 - KuBuddy",
+      "bodyLen": 363,
+      "shot": "/tmp/kb20/shots-click-mine/page_auth_groups.png",
+      "buttonCount": 11,
+      "allButtons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增用户组",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "批量删除用户组",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": false
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "编辑",
+          "inRow": true,
+          "tag": "span",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": true,
+          "tag": "span",
+          "destructive": true,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "path": "/auth/roles",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "新增角色",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "新增角色表单待接入"
+          ],
+          "shot": "/tmp/kb20/shots-click-mine/btn_auth_roles-4-新增角色.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "批量删除角色",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "skipped-destructive"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "列设置",
+          "dialogButtons": [
+            "清空",
+            "确定"
+          ],
+          "dialogBody": "列设置 编号 名称 描述 作用域类型 状态 规则数 创建时间 清空 确定",
+          "toasts": [],
+          "shot": "/tmp/kb20/shots-click-mine/btn_auth_roles-7-icon_M389.44768a96.06496.064001181.120H896v64.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "编辑",
+          "testid": "",
+          "inRow": true,
+          "tag": "span",
+          "result": "navigate",
+          "url": "/auth/roles/00000000002",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "inRow": true,
+          "tag": "span",
+          "result": "skipped-destructive"
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "角色 - KuBuddy",
+      "bodyLen": 853,
+      "shot": "/tmp/kb20/shots-click-mine/page_auth_roles.png",
+      "buttonCount": 11,
+      "allButtons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增角色",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "批量删除角色",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": false
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "编辑",
+          "inRow": true,
+          "tag": "span",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": true,
+          "tag": "span",
+          "destructive": true,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "path": "/audit/event",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "操作审计 - KuBuddy",
+      "bodyLen": 1608,
+      "shot": "/tmp/kb20/shots-click-mine/page_audit_event.png",
+      "buttonCount": 3,
+      "allButtons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "path": "/cluster/clusters",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "导入集群",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "navigate",
+          "url": "/cluster/clusters/create",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "编辑",
+          "testid": "",
+          "inRow": true,
+          "tag": "a",
+          "result": "navigate",
+          "url": "/cluster/clusters/a1epkbpw0buo/edit",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查看",
+          "testid": "",
+          "inRow": true,
+          "tag": "a",
+          "result": "navigate",
+          "url": "/cluster/clusters/a1epkbpw0buo",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "Kubernetes 集群 - KuBuddy",
+      "bodyLen": 301,
+      "shot": "/tmp/kb20/shots-click-mine/page_cluster_clusters.png",
+      "buttonCount": 7,
+      "allButtons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "导入集群",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "编辑",
+          "inRow": true,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查看",
+          "inRow": true,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "path": "/config/systemconfigs",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重新生成",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "重新生成 JWT Token 参数 重新生成后，所有用户都需要重新登录，确定继续？ 取消 确定",
+          "dialogButtons": [
+            "取消",
+            "确定"
+          ],
+          "dialogBody": "重新生成 JWT Token 参数 重新生成后，所有用户都需要重新登录，确定继续？ 取消 确定",
+          "toasts": [],
+          "shot": "/tmp/kb20/shots-click-mine/btn_config_systemconfigs-1-重新生成.png",
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "系统设置 - KuBuddy",
+      "bodyLen": 550,
+      "shot": "/tmp/kb20/shots-click-mine/page_config_systemconfigs.png",
+      "buttonCount": 2,
+      "allButtons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重新生成",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "path": "/helm/releases/list",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "安装",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "navigate",
+          "url": "/helm/releases/install",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "仓库管理",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "navigate",
+          "url": "/helm/marketplace/repos",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "详情",
+          "testid": "",
+          "inRow": true,
+          "tag": "a",
+          "result": "navigate",
+          "url": "/helm/releases/a1epkbpw0buo/alert-platform/ap-dev/view",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "升级",
+          "testid": "",
+          "inRow": true,
+          "tag": "a",
+          "result": "skipped-destructive"
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "Release 列表 - KuBuddy",
+      "bodyLen": 396,
+      "shot": "/tmp/kb20/shots-click-mine/page_helm_releases_list.png",
+      "buttonCount": 7,
+      "allButtons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "安装",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "仓库管理",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "详情",
+          "inRow": true,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "升级",
+          "inRow": true,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "path": "/config/backup",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "导出配置快照",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "配置快照已导出"
+          ],
+          "shot": "/tmp/kb20/shots-click-mine/btn_config_backup-1-导出配置快照.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "选择文件",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "配置备份 - KuBuddy",
+      "bodyLen": 936,
+      "shot": "/tmp/kb20/shots-click-mine/page_config_backup.png",
+      "buttonCount": 3,
+      "allButtons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "导出配置快照",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "选择文件",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "path": "/home/index",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "home-k8s 健康 CPU 11.9% 内存 46.0% v1.37.0+k",
+          "testid": "dashboard-cluster-card",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "首页 - KuBuddy",
+      "bodyLen": 1465,
+      "shot": "/tmp/kb20/shots-click-mine/page_home_index.png",
+      "buttonCount": 2,
+      "allButtons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "home-k8s 健康 CPU 11.9% 内存 46.0% v1.37.0+k",
+          "inRow": false,
+          "tag": "div",
+          "destructive": false,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "path": "/profile",
+      "buttons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "基本信息",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "修改密码",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "所属分组",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "权限信息",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "访问密钥",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "编辑",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "个人信息 - KuBuddy",
+      "bodyLen": 299,
+      "shot": "/tmp/kb20/shots-click-mine/page_profile.png",
+      "buttonCount": 7,
+      "allButtons": [
+        {
+          "label": "icon:<rectwidth=\"7\"height=\"7\"x=\"3\"y=\"3\"rx=\"1\"",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "基本信息",
+          "inRow": false,
+          "tag": "div",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "修改密码",
+          "inRow": false,
+          "tag": "div",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "所属分组",
+          "inRow": false,
+          "tag": "div",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "权限信息",
+          "inRow": false,
+          "tag": "div",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "访问密钥",
+          "inRow": false,
+          "tag": "div",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "编辑",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        }
+      ]
+    }
+  ]
+}

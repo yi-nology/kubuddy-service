@@ -1,0 +1,1988 @@
+{
+  "side": "orig",
+  "base": "http://10.10.10.22:30896",
+  "ts": "2026-12-08T18:24:20.614Z",
+  "pages": [
+    {
+      "path": "/auth/users",
+      "buttons": [
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "检测到新版本 当前最新的版本是 v4.3.7.2，点击此处前往升级。 忽略此版本"
+          ],
+          "shot": "/tmp/kb20/shots-click-orig/btn_auth_users-0-查询.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "新增用户",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "新增用户",
+          "dialogButtons": [
+            "取消",
+            "确认"
+          ],
+          "dialogBody": "新增用户 编号 用户名 姓名 邮箱 失效日期 取消 确认",
+          "toasts": [],
+          "shot": "/tmp/kb20/shots-click-orig/btn_auth_users-3-新增用户.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "批量删除用户",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "skipped-destructive"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "列设置",
+          "dialogButtons": [],
+          "dialogBody": "列设置 列名 显示 排序 来源 编号 用户名 姓名 邮箱 用户状态 MFA 创建时间",
+          "toasts": [],
+          "shot": "/tmp/kb20/shots-click-orig/btn_auth_users-6-icon_M389.44768a96.06496.064001181.120H896v64.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "按 用户名 排序",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "按 姓名 排序",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "按 邮箱 排序",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "按 用户状态 排序",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "用户 - Kuboard",
+      "bodyLen": 412,
+      "shot": "/tmp/kb20/shots-click-orig/page_auth_users.png",
+      "buttonCount": 19,
+      "allButtons": [
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增用户",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "批量删除用户",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 用户名 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 姓名 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 邮箱 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 用户状态 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 创建时间 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开当前行",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "00000000001",
+          "inRow": true,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "编辑",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置密码",
+          "inRow": true,
+          "tag": "button",
+          "destructive": true,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": true,
+          "tag": "button",
+          "destructive": true,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "path": "/auth/groups",
+      "buttons": [
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "检测到新版本 当前最新的版本是 v4.3.7.2，点击此处前往升级。 忽略此版本"
+          ],
+          "shot": "/tmp/kb20/shots-click-orig/btn_auth_groups-0-查询.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "新增用户组",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "新增用户组",
+          "dialogButtons": [
+            "取消",
+            "确认"
+          ],
+          "dialogBody": "新增用户组 ID 名称 描述 取消 确认",
+          "toasts": [],
+          "shot": "/tmp/kb20/shots-click-orig/btn_auth_groups-3-新增用户组.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "批量删除用户组",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "skipped-destructive"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "列设置",
+          "dialogButtons": [],
+          "dialogBody": "列设置 列名 显示 排序 编号 名称 描述 状态 创建时间 更新时间",
+          "toasts": [],
+          "shot": "/tmp/kb20/shots-click-orig/btn_auth_groups-6-icon_M389.44768a96.06496.064001181.120H896v64.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "按 名称 排序",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "按 描述 排序",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "按 状态 排序",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "按 创建时间 排序",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "用户组 - Kuboard",
+      "bodyLen": 438,
+      "shot": "/tmp/kb20/shots-click-orig/page_auth_groups.png",
+      "buttonCount": 18,
+      "allButtons": [
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增用户组",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "批量删除用户组",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 名称 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 描述 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 状态 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 创建时间 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 更新时间 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开当前行",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "00000000001",
+          "inRow": true,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "编辑",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": true,
+          "tag": "button",
+          "destructive": true,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "path": "/auth/roles",
+      "buttons": [
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "检测到新版本 当前最新的版本是 v4.3.7.2，点击此处前往升级。 忽略此版本"
+          ],
+          "shot": "/tmp/kb20/shots-click-orig/btn_auth_roles-0-查询.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "新增角色",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "新增角色",
+          "dialogButtons": [
+            "取消",
+            "确认"
+          ],
+          "dialogBody": "新增角色 ID 名称 描述 作用域类型 Kuboard 取消 确认",
+          "toasts": [],
+          "shot": "/tmp/kb20/shots-click-orig/btn_auth_roles-3-新增角色.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "批量删除角色",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "skipped-destructive"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "列设置",
+          "dialogButtons": [],
+          "dialogBody": "列设置 列名 显示 排序 编号 名称 描述 作用域类型 状态 规则数 创建时间 更新时间",
+          "toasts": [],
+          "shot": "/tmp/kb20/shots-click-orig/btn_auth_roles-6-icon_M389.44768a96.06496.064001181.120H896v64.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "按 名称 排序",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "按 描述 排序",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "按 作用域类型 排序",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "按 创建时间 排序",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "角色 - Kuboard",
+      "bodyLen": 915,
+      "shot": "/tmp/kb20/shots-click-orig/page_auth_roles.png",
+      "buttonCount": 22,
+      "allButtons": [
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增角色",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "批量删除角色",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 名称 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 描述 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 作用域类型 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 创建时间 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开当前行",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "00000000002",
+          "inRow": true,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "编辑",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": true,
+          "tag": "button",
+          "destructive": true,
+          "disabled": false
+        },
+        {
+          "label": "00000000001",
+          "inRow": true,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "00000000003",
+          "inRow": true,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "00000000005",
+          "inRow": true,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "00000000004",
+          "inRow": true,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "00000000006",
+          "inRow": true,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "path": "/audit/event",
+      "buttons": [
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "检测到新版本 当前最新的版本是 v4.3.7.2，点击此处前往升级。 忽略此版本"
+          ],
+          "shot": "/tmp/kb20/shots-click-orig/btn_audit_event-0-查询.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "列设置",
+          "dialogButtons": [],
+          "dialogBody": "列设置 列名 显示 排序 客户端 客户端类型 会话 ID 关联 Plan 访问密钥 ID 请求编号 操作人 用户 ID 用户名 客户端 IP 操作对象 作用域 集群 名称空间 资源分组 资源类型 ID/名称 操作 操作 状态码 耗时 发起时间",
+          "toasts": [],
+          "shot": "/tmp/kb20/shots-click-orig/btn_audit_event-4-icon_M389.44768a96.06496.064001181.120H896v64.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "按 发起时间 排序",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "按 用户名 排序",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "按 操作 排序",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "按 状态码 排序",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "按 耗时 排序",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "a36oywt258g0",
+          "testid": "",
+          "inRow": true,
+          "tag": "a",
+          "result": "overlay",
+          "dialogTitle": "审计日志 a36oywsznc3k 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000",
+          "dialogButtons": [
+            "关闭"
+          ],
+          "dialogBody": "审计日志 a36oywsznc3k 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.10.10.22 User Agent Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 作用域 kuboard 集群 名称空间 资源分组 login.kuboard.cn 资源类型 login ID/名称 请求编号 a36oywsznc3k 操作 创建 Http Method POST 状态码 200 发起时间 2026-12-09 02:23:47.490 耗时 208ms /api/login.kuboard.cn/v4/login 1 password: <encrpyted> 2 userSource: dao 3 username: admin 4 ​ 1 code: 200 2 data: 3 accessToken: <",
+          "toasts": [],
+          "shot": "/tmp/kb20/shots-click-orig/btn_audit_event-11-a36oywt258g0.png",
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "操作审计 - Kuboard",
+      "bodyLen": 1625,
+      "shot": "/tmp/kb20/shots-click-orig/page_audit_event.png",
+      "buttonCount": 22,
+      "allButtons": [
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 发起时间 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 用户名 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 操作 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 状态码 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 耗时 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "a36oywt258g0",
+          "inRow": true,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "a36mzq2beqdc",
+          "inRow": true,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "a36mkpl1u328",
+          "inRow": true,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "a36lhes7q4g0",
+          "inRow": true,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "a36ko8gj8xs0",
+          "inRow": true,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "a36fe52kptz4",
+          "inRow": true,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "a36en1y1p24g",
+          "inRow": true,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "a36e3lu57x1c",
+          "inRow": true,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "a36dcvhnhxq8",
+          "inRow": true,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "a36chcuzw2kg",
+          "inRow": true,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "path": "/cluster/clusters",
+      "buttons": [
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "检测到新版本 当前最新的版本是 v4.3.7.2，点击此处前往升级。 忽略此版本"
+          ],
+          "shot": "/tmp/kb20/shots-click-orig/btn_cluster_clusters-0-查询.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "导入集群",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "navigate",
+          "url": "/cluster/clusters/create",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "列设置",
+          "dialogButtons": [],
+          "dialogBody": "列设置 列名 显示 排序 编号 集群名称 描述 集群版本 导入方式 导入状态 集群状态 创建时间",
+          "toasts": [
+            "检测到新版本 当前最新的版本是 v4.3.7.2，点击此处前往升级。 忽略此版本"
+          ],
+          "shot": "/tmp/kb20/shots-click-orig/btn_cluster_clusters-5-icon_M389.44768a96.06496.064001181.120H896v64.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "按 集群名称 排序",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "按 集群版本 排序",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "按 导入状态 排序",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "按 集群状态 排序",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "按 创建时间 排序",
+          "testid": "",
+          "inRow": true,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "Kubernetes 集群 - Kuboard",
+      "bodyLen": 386,
+      "shot": "/tmp/kb20/shots-click-orig/page_cluster_clusters.png",
+      "buttonCount": 17,
+      "allButtons": [
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "导入集群",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 集群名称 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 集群版本 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 导入状态 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 集群状态 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 创建时间 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开当前行",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "a2os0vi1dzwg",
+          "inRow": true,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "编辑",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查看",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "path": "/config/systemconfigs",
+      "buttons": [
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "kb-page-refresh",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "检测到新版本 当前最新的版本是 v4.3.7.2，点击此处前往升级。 忽略此版本"
+          ],
+          "shot": "/tmp/kb20/shots-click-orig/btn_config_systemconfigs-0-icon_M771.776794.88A384384001128512h64a320320.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "JWT Token",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "集群缓存设置",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "日志参数设置",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "用户登录设置",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "审计策略设置",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "界面设置",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "节点 Shell",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "MCP Server",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "配置备份",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "节点分池",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "菜单项设置",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "系统设置 - Kuboard",
+      "bodyLen": 643,
+      "shot": "/tmp/kb20/shots-click-orig/page_config_systemconfigs.png",
+      "buttonCount": 14,
+      "allButtons": [
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "JWT Token",
+          "inRow": false,
+          "tag": "div",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "集群缓存设置",
+          "inRow": false,
+          "tag": "div",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "日志参数设置",
+          "inRow": false,
+          "tag": "div",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "用户登录设置",
+          "inRow": false,
+          "tag": "div",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "审计策略设置",
+          "inRow": false,
+          "tag": "div",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "界面设置",
+          "inRow": false,
+          "tag": "div",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "节点 Shell",
+          "inRow": false,
+          "tag": "div",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "MCP Server",
+          "inRow": false,
+          "tag": "div",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "配置备份",
+          "inRow": false,
+          "tag": "div",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "节点分池",
+          "inRow": false,
+          "tag": "div",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "菜单项设置",
+          "inRow": false,
+          "tag": "div",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重新生成",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "path": "/helm/releases/list",
+      "buttons": [
+        {
+          "label": "查询",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "toast",
+          "toasts": [
+            "检测到新版本 当前最新的版本是 v4.3.7.2，点击此处前往升级。 忽略此版本"
+          ],
+          "shot": "/tmp/kb20/shots-click-orig/btn_helm_releases_list-0-查询.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "安装",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "overlay",
+          "dialogTitle": "列设置",
+          "dialogButtons": [],
+          "dialogBody": "列设置 列名 显示 排序 集群 命名空间 名称 命名空间 修订号 状态 Chart Chart 版本 应用版本 更新时间",
+          "toasts": [],
+          "shot": "/tmp/kb20/shots-click-orig/btn_helm_releases_list-4-icon_M389.44768a96.06496.064001181.120H896v64.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "inRow": false,
+          "tag": "button",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "skipped-destructive"
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "Release 列表 - Kuboard",
+      "bodyLen": 362,
+      "shot": "/tmp/kb20/shots-click-orig/page_helm_releases_list.png",
+      "buttonCount": 7,
+      "allButtons": [
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "安装",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "path": "/config/backup",
+      "buttons": [
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "skipped-destructive"
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "配置备份 - Kuboard",
+      "bodyLen": 40,
+      "blank": true,
+      "shot": "/tmp/kb20/shots-click-orig/page_config_backup.png",
+      "buttonCount": 1,
+      "allButtons": [
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "path": "/home/index",
+      "buttons": [
+        {
+          "label": "home-k8s 健康 v1.37.2+k3s1",
+          "testid": "dashboard-cluster-card",
+          "inRow": false,
+          "tag": "div",
+          "result": "toast",
+          "toasts": [
+            "检测到新版本 当前最新的版本是 v4.3.7.2，点击此处前往升级。 忽略此版本"
+          ],
+          "shot": "/tmp/kb20/shots-click-orig/btn_home_index-0-home-k8s_健康_v1.37.2_k3s1.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "skipped-destructive"
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "首页 - Kuboard",
+      "bodyLen": 509,
+      "shot": "/tmp/kb20/shots-click-orig/page_home_index.png",
+      "buttonCount": 2,
+      "allButtons": [
+        {
+          "label": "home-k8s 健康 v1.37.2+k3s1",
+          "inRow": false,
+          "tag": "div",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "path": "/profile",
+      "buttons": [
+        {
+          "label": "基本信息",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "toast",
+          "toasts": [
+            "检测到新版本 当前最新的版本是 v4.3.7.2，点击此处前往升级。 忽略此版本"
+          ],
+          "shot": "/tmp/kb20/shots-click-orig/btn_profile-0-基本信息.png",
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "修改密码",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "所属分组",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "权限信息",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "访问密钥",
+          "testid": "",
+          "inRow": false,
+          "tag": "div",
+          "result": "noop",
+          "toasts": [],
+          "errors": [],
+          "netFails": []
+        },
+        {
+          "label": "编辑",
+          "testid": "",
+          "inRow": false,
+          "tag": "button",
+          "result": "stale"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "inRow": false,
+          "tag": "a",
+          "result": "skipped-destructive"
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "个人信息 - Kuboard",
+      "bodyLen": 411,
+      "shot": "/tmp/kb20/shots-click-orig/page_profile.png",
+      "buttonCount": 7,
+      "allButtons": [
+        {
+          "label": "基本信息",
+          "inRow": false,
+          "tag": "div",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "修改密码",
+          "inRow": false,
+          "tag": "div",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "所属分组",
+          "inRow": false,
+          "tag": "div",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "权限信息",
+          "inRow": false,
+          "tag": "div",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "访问密钥",
+          "inRow": false,
+          "tag": "div",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "编辑",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ]
+    }
+  ]
+}

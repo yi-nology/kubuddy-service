@@ -1,0 +1,219 @@
+# 交互 / UI 差距清单：原版 Kuboard（Java）↔ 复刻 KuBuddy（Go + Vue）
+
+**环境**：20 环境（home-k8s，apiserver 10.10.10.20）· **日期**：2026-12-09
+
+| 侧 | 入口 | 版本口径 |
+| --- | --- | --- |
+| 原版 Kuboard（Java） | http://10.10.10.22:30896 | 登录页自报 v4.3.7.1；每页升级横幅提示 v4.3.7.2 |
+| 复刻 KuBuddy（Go + Vue） | http://10.10.10.22:30893 | 20 环境跑的是**旧构建**（`_app.config.js?v=0.3.1-7ab6efb6` 的 `7ab6efb6` 是固定构建后缀，不能当 git SHA） |
+
+两侧各只有 1 个集群 home-k8s（复刻 uid `a1epkbpw0buo` / 原版 uid `a2os0vi1dzwg`），同一 apiserver，作用域天然对齐。
+
+---
+
+## 0. 范围、口径与限制
+
+**路由面**：原版 153 条、复刻 186 条；原版路由被复刻全覆盖；共同路由去掉 `/`、`/403`/`/404`/`/500`、`/layout` 后 **148 条**。
+本轮实测 **82 页** = 核心批 25 页 + K8s 内置资源 57 页。CR 抽样 6 页（`evidence/paths-cr.txt`）**本轮未采集**。
+
+**采集口径**（全部为真机浏览器实测，非静态资源比对）：
+
+| 口径 | 产物 | 说明 |
+| --- | --- | --- |
+| 控件面（list-only） | `*-list-*.json` | 逐页枚举可点元素（按钮/链接/页签/展开按钮/span.link），含行内/禁用/破坏性标记 |
+| UI 指纹 | `*-ab-core.json` | 表头 / 行内动作 / 工具栏 / 筛选标签 / 页签 / 分页 / 空态 |
+| 逐控件真实点击 | `*-click-core.json` | 10 页 × 最多 12 控件，记录弹窗 / toast / 跳转 / 报错（破坏性控件只登记不点） |
+| 定向 DOM | `*-dom.json`、`*-dom-k8s.json` | 9 核心页 + 3 资源页的表头排序 / 行展开 / 单元格链接 / 配置分区 |
+| 定点行为探针 | `orig-expand2.json`、`orig-rowexpand.json`、`mine-click2.json` 等 | 展开语义、编号点击、审计对话框、行展开内容 |
+
+**限制**：
+
+1. 43 环境与所有内网 knp 集群不可达；本机无法起原版（jar 为 Java 25 字节码，本机仅 Java 17）⇒ 只能 20 环境真机对拍。
+2. 原版是**单会话**：同时开两个原版浏览器会话会被 StaleLogin 互踢。首轮 K8s 批 29 页因此采到登录页，已**串行重采**并覆盖（见 E1）。
+3. 20 环境链路慢（RTT ~430ms）：登录约 200 秒、每页 10–36 秒；所有探针超时放宽到 180–240 秒。
+4. **20 环境未部署 main** ⇒ 「已修未部署」类结论以 main 源码为证，**未在 20 环境实测**；修复后必须重新部署复验。
+
+---
+
+## 1. 结论摘要
+
+| 分类 | 条数 | 含义 | 处置 |
+| --- | --- | --- | --- |
+| **A 已修未部署** | 9 | main 已实现，20 环境旧构建缺 | 部署 main 后按同口径复验 |
+| **B 真缺口** | 9 | main 也没有 | 需改产品代码 |
+| **C 形态差异** | 9 | 功能等价，DOM / 视觉形态不同 | 择一对齐（可访问性优先） |
+| **D 复刻更强** | 7 | 原版没有的能力（另 1 条已撤回，见 D1） | 保留 |
+| **E 假差 / 数据差 / 口径** | 12 | 探针口径或数据面，非缺陷 | 修探针口径，不改产品 |
+
+**页面级差异面**：核心批 25 页中 23 页有差异；K8s 批 57 页**全部**有差异（逐页表见 `evidence/list-diff-k8s-final.md`）。
+
+**K8s 批 57 页的模式统计**（两侧控件面逐页统计）：
+
+| 控件 / 特征 | 原版 | 复刻（20 环境） |
+| --- | --- | --- |
+| 工具栏「查询」 | 56/57 | **0/57** |
+| 工具栏「重置」 | 56/57 | **0/57** |
+| 工具栏「展开」（展开高级筛选区） | 32/57 | 0/57（复刻是「展开筛选」图标 56/57） |
+| 表头「按 创建时间 排序」 | 32/57 | **0/57** |
+| 行内「展开当前行」 | 19/57 | **0/57** |
+| 升级横幅 v4.3.7.2 | 57/57 | 0/57 |
+| 「官方文档」/「API 参考」 | 26 / 25 | 56 / 56 |
+| 「导出 CSV」 | 56 | 56 |
+| 「批量创建副本」 | 49 | 50 |
+| 「本列表的数据来自 Kuboard 本地缓存」 | 31 | 31 |
+
+原版「排序 / 工具栏展开 / 行展开」与「表格是否有数据行」的关系（交叉表，按合并后控件面 + ab 口径 rowCount 复采）：
+
+| 原版页面形态 | 页数 |
+| --- | --- |
+| 无数据行 + 无排序 + 无工具栏展开 | 25 |
+| 无数据行 + 有排序 + 有工具栏展开（namespaces + resource.k8s.io ×4） | 5 |
+| 有数据行 + 排序 + 工具栏展开，无行展开（webhook ×4 / endpointslices / flowcontrol ×2 / runtimeclasses） | 8 |
+| 有数据行 + 排序 + 工具栏展开 + **行展开** | 19 |
+
+19 个有行展开的资源：configmaps、events、nodes、persistentvolumeclaims、pods、secrets、serviceaccounts、services、customresourcedefinitions、daemonsets、deployments、statefulsets、horizontalpodautoscalers、cronjobs、jobs、ingresses、networkpolicies、rolebindings、**roles**（roles 由二次补采证出，见 E8）。
+
+两点修正：
+
+1. **表头排序与工具栏「展开」在原版是静态渲染**，不依赖数据行 —— 5 个无数据行的页面照样有「按 创建时间 排序」与「展开」。
+2. 早前「有排序 + 工具栏展开但**行内名称不可点**（6 页）」的判断**撤回**：roles 实为有数据行 + 行展开（已移入 19 页组），其余 5 页是**根本没有数据行**（见 E11）。
+
+---
+
+## 2. A 类：已修未部署（main 已实现，20 环境旧构建缺）
+
+| # | 页面 | 原版实测 | 复刻 20 环境实测 | main 证据 |
+| --- | --- | --- | --- | --- |
+| A1 | /auth/users、/auth/groups、/auth/roles | 表头可排：用户 5 列（用户名/姓名/邮箱/用户状态/创建时间）、组 5 列（名称/描述/状态/创建时间/更新时间）、角色 4 列（名称/描述/作用域类型/创建时间）；DOM `sortBtn`+`sortIcon` 均为 true | 三页 `sortish=[]`（0 列可排）；控件面无「按 X 排序」 | `components/AuthListPage.vue:98`（`sortableFields` → `sortable: true`）、`sortConfig.remote`；`views/auth/users/index.vue:351`、`groups/index.vue:221`、`roles/index.vue:242` 传 `:sortable-fields`；后端 `fcb0634` 已支持服务端排序 |
+| A2 | /audit/event | 工具栏 查询/重置/**展开**；筛选项「发起时间 / 会话 ID」；5 列可排（发起时间/用户名/操作/状态码/耗时） | 工具栏只有 查询/重置；`formLabels=[]`；0 列可排 | `views/audit/event/index.vue`：`sortable="custom"` ×5（533/554/560/579/586）、`advancedOpen` 展开（386）、15 项高级过滤 |
+| A3 | /config/license | 3 列可排（授权文件名称 / 到期日期 / 导入时间） | 0 列可排（`sortish=[]`） | `views/config/license/index.vue:274/311/318` `sortable="custom"`；后端 `fcb0634` |
+| A4 | /config/systemconfigs | 11 个分区页签：JWT Token / 集群缓存设置 / 日志参数设置 / 用户登录设置 / 审计策略设置 / 界面设置 / 节点 Shell / MCP Server / 配置备份 / 节点分池 / 菜单项设置 | 只渲染「JWT Token」+「重新生成」 | `views/config/systemconfigs/index.vue:52` `SECTIONS`（11 项）、`147` 渲染 |
+| A5 | /config/backup | 导出表单 5 段：上次导出 / 包含内容 / 敏感信息 / 导出格式 / 选择文件 | 只有「导出配置快照」「选择文件」两个按钮，无表单 | `views/config/backup/index.vue:243/246/253/260/280` |
+| A6 | K8s 资源页（57 页） | 工具栏「查询」「重置」常驻；筛选卡默认展开 | **0/57 页有查询/重置**；筛选卡不渲染 | `views/k8s/resource/index.vue:2244-2245`（查询/重置）、`413` `filterOpen = ref(true)` |
+| A7 | K8s 资源页（32 页可排） | 「创建时间」表头可排序 | 0/57 页可排 | `views/k8s/resource/index.vue:492`（`createdAt` → `sortable: true`）、`537` `sortChange` |
+| A8 | /auth/users、/auth/groups、/auth/roles | 点「新增用户/新增用户组/新增角色」弹抽屉 overlay | 点「新增用户组」= toast「新增用户组表单待接入」；「新增角色」同理 | `views/auth/users/components/UserFormDrawer.vue`、`groups/components/GroupFormDrawer.vue`、`roles/components/RoleFormDrawer.vue` |
+| A9 | K8s 资源页行名称（pods） | 点名称进详情：pods → title「容器组详情 - Kuboard」；secrets → 跳 `/k8s/a2os0vi1dzwg/api/v1/namespaces/alert-platform/secrets/sh.helm.release.v1.ap-dev.v10`、title「密文详情 - Kuboard」（`orig-nameclick.json`） | pods 点名称**无任何反应**（URL / title 不变、无弹窗、无 toast）；secrets 点名称**可跳** `/k8s/a1epkbpw0buo/api/v1/namespaces/alert-platform/secrets/sh.helm.release.v1.ap-dev.v10`（`mine-nameclick.json`） | main 已具备：`pkg/resources/menu/menu-k8s.yaml` pods `hasDetailsPage: true`（`220-229`）⇒ `biz/service/menu.go:510-546` 生成 `/k8s/:clusterId/api/:version/namespaces/:namespace/pods/:name`；前端 `views/k8s/resource/index.vue:1134-1147` `goDetail` + `2440` `a.row-name-link`。20 环境旧后端菜单未给 pods 生成详情子路由 ⇒ `router.push` 失败被 `.catch(() => undefined)` 静默吞掉 |
+
+> A6/A7 是本轮**影响面最大**的两条：57 个资源页全部缺「查询/重置」，32 页缺排序。
+
+---
+
+## 3. B 类：真缺口（main 也没有）
+
+| # | 页面 | 原版实测 | 复刻实测 | main 证据 / 备注 |
+| --- | --- | --- | --- | --- |
+| B1 | K8s 资源页（19 类资源） | 每行有「展开当前行」（`aria-label`，`el-table__expand-icon`）；表头多一个空列。**展开内容已实测三类**：pods = 「Pod 信息」（容器组 IP / 所在节点 / QoS 等级 / 服务账号）+「容器」表（容器 / 镜像 / 状态 / 重启）；deployments = 「副本概览」（期望 / 就绪 / 可用 / 最新 / 进度）+「Conditions」表（类型 / 状态 / 原因 / 信息）；configmaps = 「概览」（数据条目 / 二进制 / 大小 / 数据预览，直接渲染解码后的内容） | 行首列只有勾选框（实测 `cellHtml` = `vxe-cell--checkbox`），无行展开；复刻有资源详情页 `views/k8s/resource/detail.vue`：含「容器」表（就绪 / 重启次数，`578`/`585`）、「状态条件」表（`602`）、「存储卷」（`621`）、「事件」（`544`）与容器组字段块（容器组 IP / 重启策略，`299-310`），但**列表页没有行内展开入口**；且详情页**没有**原版行展开里的 **QoS 等级 / 服务账号 / 副本概览** 三块（源码无对应字段） | `views/k8s/resource/index.vue` 无 `expandConfig`；行首列只有 `{ field: '__check', type: 'checkbox' }`（`478`）。展开内容实测见 `evidence/orig-resexpand.json`（pods / deployments / configmaps 三类均已取证） |
+| B2 | K8s 资源页 | 工具栏「展开」= 展开**高级筛选区**：点击后筛选项从「名称 / 创建时间」变为「名称 / 创建时间 / **时区** / **异常负载优先显示**」，输入框 7→8，按钮文案「展开」→「**合并**」，行数不变（`orig-expand2.json`） | 复刻只有「名称」+「存活对象」两个筛选项；「展开筛选」是图标按钮（`title`），无「合并」态 | `views/k8s/resource/index.vue:2227-2246`（筛选卡只有 名称/存活对象 + 查询/重置）、`2340`（展开筛选图标）。**创建时间范围 / 时区 / 异常负载优先显示 三个筛选项 main 也没有** |
+| B3 | /auth/users、/auth/groups、/auth/roles、/cluster/clusters | 「编号」是 `a.el-link.el-link--primary.is-hover-underline.text-mono`；点击跳详情页（原版实测 `/auth/users/00000000001`，标题「用户详情 - Kuboard」，页内有 重置密码 / 编辑 / 自动刷新 + 12 项字段） | 编号是纯文本；点击单元格无跳转、无弹窗、无 toast（`mine-click2.json` → `auth-uid`） | 复刻**有**详情页（`views/auth/users/UserPage.vue`、`GroupPage.vue`、`RolePage.vue`），但入口只在行内「编辑」；编号列定义是纯文本（`users/index.vue:75`、`roles/index.vue:63`、`clusters/index.vue:50`） |
+| B4 | /helm/releases/install | 表单标签「**Chart 来源**」「**Chart 名称**」；工具栏 安装 / 取消 / **复制** | 标签「Chart 仓库」「Chart」；工具栏只有 安装 / 取消 | `views/k8s/helm/install/index.vue:346`（Chart 仓库）、`365`（Chart）、`496-499`（安装/取消，无复制）。升级页已用「Chart 来源」（`upgrade/index.vue:316`） |
+| B5 | /cluster/modify-version | 筛选项「**名称空间**」；按钮「**查询**」 | 「命名空间」+「搜索」 | `views/cluster/modify-version/index.vue:249`（命名空间）、`265`（搜索） |
+| B6 | /profile/mfa/unbind | 该页**无表单**（`formLabels=[]`、工具栏空、textLen 160） | 未绑定 MFA 时仍渲染「当前密码」+「解绑 / 取消」 | `views/profile/mfa/unbind.vue:35-44` 无条件渲染表单；MFA tab 本身已按 `showMfa` 控制（`profile/index.vue:297`） |
+| B7 | 侧栏（全局） | 顶层显示「**集群 RBAC**」（只有一个可见子项的分组被该子项替换） | 显示「集群资源」 | 两侧 `menu.yaml` 逐节点一致（各 66 节点，`kubuddy-service/pkg/resources/menu/menu.yaml:161/168`）；vben 无单子项折叠规则（`apps/web-ele/src/store/menu.ts` 只有 `flatten`），而 `kuboard-web/src/stores/menu.ts:17` 有 |
+| B8 | /k8s/autoscaling/horizontalpodautoscalers | 「Reference」列单元格是 `button`（**可点**），实测 3 行 `Deployment / release-public`、`Deployment / pigeonbox`、`Deployment / iam`；表头文案实测 `Reference`；**点击实测**：点 `Deployment / release-public` 后 title 变「部署详情 - Kuboard」（`orig-nameclick.json`） | **有**该列，表头文案与原版一致（`Reference`），单元格文案也一致（`Deployment / release-public`），但**无可点元素**（复刻行内只有名称列是 `a`）；**点击实测**：点该单元格（td）URL / title 均不变（`mine-nameclick.json`） | `views/k8s/resource/columns.ts:138`（列定义 `title: Reference`）、`760-763`（文案 `${kind} / ${name}`）。原版表头已实测为 `Reference`（`evidence/orig-dom-hpa.json`）。**口径注记**：DOM 探针的 `link` 只查 `a`，原版该单元格是 `button` ⇒ 按 link 口径会误判成「不可点」 |
+| B9 | 全局 | 每页顶部升级横幅「当前最新的版本是 v4.3.7.2，点击此处前往升级。」（K8s 57/57、核心 23/25）；**交互实测**：点击列表行后还会弹 toast「检测到新版本 当前最新的版本是 v4.3.7.2，点击此处前往升级。 **忽略此版本**」（`orig-nameclick.json`） | 无 | main 无任何新版本检测代码。**是否复刻属产品决策** |
+
+---
+
+## 4. C 类：形态差异（功能等价）
+
+| # | 项 | 原版 | 复刻 | 备注 |
+| --- | --- | --- | --- | --- |
+| C1 | 行展开按钮 | `el-table__expand-icon` + `aria-label="展开当前行"` | `vxe-table--expand-btn`（**无 aria-label**、无文本） | auth 三页与集群页复刻**已有**行展开（数量一致：1/1/6），展开内容已按 12-08 轮对齐（原版实测 users = 账号设置/登录与安全/访问状态；groups = 组信息；clusters = 集群信息 11 字段（编号 / 集群名称 / 集群版本 / 集群状态 / 导入方式 / 导入状态 / API Server / 时区 / 检查时间 / 失联原因 / 描述））。缺的只是可访问性标签 ⇒ 自动化口径会判成「仅原版有」 |
+| C2 | 排序控件 | 表头内 `button`（`aria-label="按 X 排序"`）+ caret | vxe 排序图标（集群页已部署，5 列 `sortIcon=true`） | 排序**能力**差异见 A1/A2/A3/A7 |
+| C3 | 筛选标签 DOM | `.el-form-item__label` | profile 用 `div.info-label`（10 个字段齐全）、license 用 `span.search-label`（编号/授权文件名称齐全）、clusters 用 placeholder | 视觉是否一致需目视；指纹口径会判差（见 E3） |
+| C4 | 系统设置页 | 11 个 tab | 折叠面板（main） | A4 修完后的形态选择 |
+| C5 | 资源页名称渲染 | 把连字符处拆成两个元素（`argocd -redis`、`ap-dev-... -2ttk7`） | 完整名称（`argocd-redis`） | 22 个页面出现，**纯渲染假象**，非数据差异 |
+| C6 | 行内动作间距 | 「编辑 重置密码 删除」（有空格） | 「编辑重置密码删除」（无空格） | CSS 间距，视觉差异 |
+| C7 | 审计详情触发方式 | 点「请求编号」链接弹「审计日志 … 原始内容 / YAML 格式 / JSON 格式」+ 关闭 | 点**整行**（或编号单元格）弹**同一对话框**（20 环境实测三档 radio 齐全） | 功能等价；差异只在触发区。两侧「列表编号 vs 对话框编号」不是同一个值（实测，见 E9） |
+| C8 | 资源页缓存按钮 | 按钮文案「缓存生效」（探针按 `title` 采到「本列表的数据来自 Kuboard 本地缓存」） | 同上（main `index.vue:2106-2109` 已是「缓存生效」+ 同一 title） | 两侧一致，仅采集口径差异 |
+| C9 | 资源页名称元素与跳转形态 | `button.el-button.is-link.text-mono.kb-object-name`；secrets 跳 `/k8s/<集群 uid>/api/v1/namespaces/<ns>/secrets/<name>`；pods 点击后 title 变「容器组详情 - Kuboard」但**地址栏路径不变**（仍 `/k8s/api/pods`） | `a.row-name-link`；secrets 跳**同形态** URL（仅集群 uid 不同：`a1epkbpw0buo` vs `a2os0vi1dzwg`）；pods 点击当前无反应（A9） | 功能等价；原版 pods「URL 不变但进详情」的机制未查明 ⇒ 列入未覆盖 |
+
+---
+
+## 5. D 类：复刻更强（原版没有）
+
+| # | 项 | 证据 |
+| --- | --- | --- |
+| D1 | ~~资源页名称可点（跳详情）~~ **已撤回** | 原版名称同样可点（`button.kb-object-name`，实测点击进详情，见 E12）；复刻用 `a.row-name-link`。两侧都有此能力，**不是复刻更强项**；元素标签与 pods 跳转形态差异见 C9 |
+| D2 | 资源页行内「删除」 | 复刻行内可点「删除」；原版单元格文本也有「删除」（`日志/终端 YAML 删除`），但可点元素口径被工具栏同名按钮去重（见 E4） |
+| D3 | 工具栏增强 | 刷新（57/57）、自动刷新、展开分组（56/57）、直接查询（25/57）、选择范围（16/57）、使用当前集群（30/57）、完整列/精简列、批量重启、批量伸缩 |
+| D4 | 更多页有「官方文档 / API 参考」 | 原版 26/25 页 vs 复刻 56/56 页；复刻在 30 个资源页多出（原版缺 CRD、webhook ×4、flowcontrol ×2、runtimeclasses、rolebindings 等） |
+| D5 | 全局搜索（⌘K）+ 集群切换器 | 复刻顶栏 |
+| D6 | 资源全景图 | 缩小 / 放大 / 适应屏幕 / 缩放至 100% / 居中到搜索结果 / 锁定视角；关系类别带计数（`关系类别 7/8` vs 原版 `关系类别`） |
+| D7 | 「存活对象 / 已删除对象」筛选 | `views/k8s/resource/index.vue:2237`；原版筛选区无此项 |
+| D8 | 「批量创建副本」覆盖更广 | 复刻 50/57 vs 原版 48/57（原版 pods 页无此按钮） |
+
+---
+
+## 6. E 类：假差 / 数据差 / 探针口径
+
+| # | 现象 | 定性 | 处置 |
+| --- | --- | --- | --- |
+| E1 | 原版 K8s 批 29 页采到登录页（title「登录 - Kuboard」、bodyLen 76–120、6 控件） | **假差**：原版单会话，两个并发会话互踢 | 已串行重采（`orig-list-k8s-retry.json`）并合并（`orig-list-k8s-merged.json`），重算差异（`list-diff-k8s-final.md`） |
+| E2 | 控件面把「展开当前行」判成「仅原版有」 | **假差**：复刻 vxe 展开按钮无文本/aria-label，探针 `if (!label) continue` 丢弃 | 口径改「按展开按钮数量 + DOM 类名」比对；产品侧建议补 aria-label（C1） |
+| E3 | 「授权文件页缺筛选区」「profile 缺 10 个字段」 | **假差**：指纹只采 `.el-form-item__label`，漏采 `span.search-label` / `div.info-label` | 复刻实测两者**都齐全**（`mine-text.json`）；口径需补选择器 |
+| E4 | 原版行内「删除」在控件面消失 | **假差**：探针按 `label + className` 去重，与工具栏同名同类「删除」撞键 | 单元格文本实测原版行内确有删除 |
+| E5 | K8s 版本 v1.37.0（复刻）vs v1.37.2（原版/真实） | **数据差**：两侧都是导入时快照（原版 `ClusterService.java:228` `importOrUpdateCluster` 写 `cache_k8s_version`），复刻 11-21 导入、原版 12-04 导入 | 非缺陷 |
+| E6 | 创建/更新时间、集群 uid 与描述、审计行数（7 vs 8）、events 行内容 | **数据差**：两库不同源 / 时间敏感 | 非缺陷 |
+| E7 | /helm/releases/list 原版 0 行 vs 复刻 1 行 | **数据差** | 非缺陷 |
+| E8 | /k8s/rbac.authorization.k8s.io/clusterrolebindings 首采 bodyLen 40（1 控件）；/k8s/rbac.authorization.k8s.io/roles 首采 title 仍为「Kuboard」、无行 | 原版侧**慢链路渲染未完成**（假差） | 两页均已补采并覆盖进 `orig-list-k8s-merged.json`：clusterrolebindings = 14 控件、title 正确、**两侧都无数据行**（非缺陷）；roles = 39 控件、title「角色 - Kuboard」、**有数据行 + 排序 + 行展开** ⇒ 57 页差异表与摘要统计已按新数据重算 |
+| E9 | 两侧「列表请求编号 ≠ 点行弹出的对话框编号」（同一行） | **实测事实，两侧都如此**（不是错行）：对位探针点第 0/1/2 行，两侧都弹三个不同对话框（**行映射正确**）。原版：列表 `a36tjcshgrgg` → 对话框 `a36tjcseyv40`（同为 a36… 13 位，前 6 位相同）；复刻 20 环境：列表 `a36swjmb5fcw` → 对话框 `f82b3c2d0704`（12 位 hex，格式完全不同） | main 把列表列与对话框入参**统一为 `metadata.uid`**（`audit/event/index.vue:165` + `336`）⇒ 部署后两者将一致，**与原版「两者不同」的行为不一致**。main 注释称「原版列 prop 是 spec.requestId 但 render 用 metadata.uid」，本轮未能独立验证 ⇒ **先定原版两处各用哪个字段再改** |
+| E10 | 复刻密文（/k8s/api/secrets）列表为空（bodyLen 569、0 行、无控制台错误、无 4xx/5xx） | **假差**：慢链路首屏未加载（02:10 采集）；03:12 复采有数据（`sh.helm.release.v1.ap-dev.v10` 等行 + 行内 创建副本/编辑/YAML/删除，与原版同源数据） | 采集口径须「等首屏数据行」再判空 |
+| E11 | 原版 5 页（namespaces + resource.k8s.io ×4）「有排序 + 工具栏展开，但行内名称不可点」 | **撤回**：ab 口径复采证明这 5 页**两侧 rowCount 都是 0** —— resource.k8s.io ×4 分页「共 0 条」（集群未装 DRA），namespaces 为「已加载 0 条」；复刻侧完全一致（`orig-ab-ns.json` / `mine-ab-ns.json`） | 「名称不可点」是「无数据行」的假象，非缺陷。原版表头排序与工具栏「展开」是**静态渲染**，不依赖数据行。namespaces 两侧 0 行的根因（作用域 / 接口）未查明 ⇒ 列入未覆盖。附带：tlsroutes 首采 title 为「Kuboard」也是半渲染，复采 title 为「TLS 路由 - Kuboard」 |
+| E12 | 「原版资源页名称单元格不可点」（`link=false`） | **假差**：原版名称是 `button.el-button.is-link.text-mono.kb-object-name`，实测点击**可进详情** —— pods 点名称后 title 变「容器组详情 - Kuboard」，secrets 点名称后跳 `/k8s/a2os0vi1dzwg/api/v1/namespaces/alert-platform/secrets/<name>`（`orig-nameclick.json`） | DOM 探针 `link` 口径只查 `a` ⇒ 误判。口径须改为「`a` 或 `button`」（B8 的 Reference 单元格同理） |
+
+---
+
+## 7. 未覆盖
+
+- CR 抽样 6 页（`evidence/paths-cr.txt`）本轮未采集。
+- 43 环境与内网 knp 集群不可达；本机无法起原版（Java 25 字节码）。
+- 未做像素级 / 目视比对（C3、C6 的视觉一致性需人工看截图）。
+- 未在 20 环境验证 main（A 类全部待部署复验）。
+- 复刻详情页 `/auth/users/:uid` 与原版的字段级对拍未做（B3 只证了入口差异）。
+- namespaces 列表页**两侧都是 0 行**（原版「已加载 0 条」、复刻同文案），根因（作用域选择 / 接口返回）未查明 —— 已按「两侧一致、非缺陷」处理，但未验证「名称空间」页在选中具体集群后是否应有行。
+- 原版 pods 点名称后 title 变「容器组详情」但地址栏路径不变，其路由机制未查明（C9）。
+- 原版 6 个 resource.k8s.io / gateway 页在两侧都无数据行，无法对拍行内能力（已计入交叉表「无数据行」组）。
+
+---
+
+## 8. 建议动作
+
+| 优先级 | 动作 |
+| --- | --- |
+| **P0** | 部署 main 到 20，按本目录同口径复验 A1–A9（尤其资源页 查询/重置 与 创建时间排序，影响 57 页；A9 需确认 pods 详情子路由随新后端菜单下发） |
+| **P1** | 补 B1（19 类资源行展开，pods / deployments / configmaps 三类展开内容已取证）+ B2（创建时间范围 / 时区 / 异常负载优先显示 + 「展开/合并」） |
+| **P2** | B3（编号列做成 el-link 跳详情）、B4（Helm 用词 + 复制）、B5（名称空间/查询）、B8（HPA 目标链接）、B7（侧栏单子项折叠）、B6（MFA 解绑页按绑定态渲染） |
+| **P3** | C1（展开按钮 aria-label）、C3（筛选标签 DOM 统一）、C6（行内动作间距）；B9（升级横幅）需产品决策 |
+| 口径 | 探针补 `span.search-label` / `div.info-label` 选择器；展开按钮改按数量 + 类名比对；行内动作去重键加行上下文；**单元格可点性判据由 `a` 改为 `a` 或 `button`**（E12 / B8）；判「列表为空」必须等首屏数据行并用 ab 口径 rowCount 复核（E10 / E11） |
+
+---
+
+## 9. 证据索引
+
+| 文件 | 内容 |
+| --- | --- |
+| `evidence/paths-core.txt`、`paths-k8s.txt`、`paths-k8s-valid.txt`、`paths-k8s-retry.txt`、`paths-cr.txt` | 本轮页面集（core 25 / k8s 57 / 污染重采 29 / CR 6 未采） |
+| `evidence/orig-list-core.json`、`mine-list-core.json` | 核心批控件面 |
+| `evidence/orig-list-k8s.json`（初采，含 29 页污染）、`orig-list-k8s-retry.json`（重采）、`orig-list-k8s-merged.json`（合并，并再由 `orig-roles.json` / `orig-crb.json` 覆盖 roles 与 clusterrolebindings）、`mine-list-k8s.json` | K8s 批控件面 |
+| `evidence/list-diff-core.md/.json`、`list-diff-k8s.md/.json`（初版）、`list-diff-k8s-final.md/.json`（重算） | 控件面差异表 |
+| `evidence/orig-ab-core.json`、`mine-ab-core.json` | UI 指纹 |
+| `evidence/orig-click-core.json`、`mine-click-core.json`、`click-diff-core.md/.json` | 逐控件点击对拍 |
+| `evidence/orig-dom.json`、`mine-dom.json`、`orig-dom-k8s.json`、`mine-dom-k8s.json` | 定向 DOM（排序 / 展开 / 单元格链接） |
+| `evidence/orig-expand2.json` | 原版工具栏「展开」= 高级筛选区（时区 / 异常负载优先显示，按钮变「合并」） |
+| `evidence/orig-rowexpand.json` | 原版行展开内容（auth 三页 / 集群 / 部署）+ 编号点击 + 审计请求编号点击 |
+| `evidence/mine-click2.json` | 复刻点击取证（审计行 / 请求编号 / auth 编号 / 资源行首列） |
+| `evidence/mine-text.json`、`mine-text2.json` | 复刻页面文本与标签结构（profile / license / helm 安装 / 版本修改 / auth / pods / HPA / secrets / roles） |
+| `evidence/mine-audit-rowmap.json`、`orig-audit-rowmap.json` | 审计「点第 N 行 → 弹第 N 行」对位 |
+| `evidence/orig-resexpand.json` + `shots/orig-resexpand_*.png` | 原版资源页行展开内容（pods = Pod 信息 + 容器表；deployments = 副本概览 + Conditions；configmaps = 概览 + 数据预览） |
+| `evidence/orig-crb.json` | 原版 clusterrolebindings / secrets 补采（放宽 navwait 20s） |
+| `evidence/orig-roles.json` | 原版 roles 补采 |
+| `evidence/orig-dom-hpa.json` | 原版 HPA / secrets 表头取证（Reference 表头、单元格 `link=false`、创建时间可排） |
+| `evidence/orig-ab-ns.json`、`mine-ab-ns.json` | namespaces / resource.k8s.io ×4 / tlsroutes 的 ab 口径复采（两侧 rowCount 全为 0、分页文案一致） |
+| `evidence/orig-dom-ns.json` | 同 6 页的原版定向 DOM（表头 / 排序 / 展开计数） |
+| `evidence/orig-nameclick.json`、`mine-nameclick.json` + `shots/orig-{pods-name,hpa-reference,secrets-name}.png`、`shots/mine-*.png` | 原版 / 复刻「行名称 + HPA Reference 单元格」真实点击取证（定 B8 / A9 / C9 / E12） |
+| `evidence/merge_fix.py` | 把 roles / clusterrolebindings 的干净页覆盖进 `orig-list-k8s-merged.json` 的脚本 |
+| `evidence/list_diff.py`、`ab_diff.py`、`merge_k8s.py` | 比对与合并脚本 |
+| `shots/` | 关键截图（原版展开前后、行展开、编号详情页、审计对话框、复刻点击结果） |
+
+**探针脚本**（本轮临时，未入库，跑完已清理）：`kuboard-web-vben/tools/_tmp_kb20_*.mjs`（probe / ab / dom / expand / step / timing / clusters / debug / retry / rowexpand / text / mineclick / auditrow / resexpand / nameclick）。复现前需先读 `~/.credentials/kubuddy-admin-prod-home`（复刻）与 `~/.credentials/kubuddy-admin-kb-orig`（原版），并用 `--exe '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'`（本机缺 Playwright headless shell）。

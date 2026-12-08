@@ -1,0 +1,253 @@
+{
+  "base": "http://10.10.10.22:30896",
+  "ts": "2026-12-08T19:12:55.481Z",
+  "pages": {
+    "/k8s/api/pods": {
+      "path": "/k8s/api/pods",
+      "before": {
+        "rowCount": 20,
+        "rowTexts": [
+          "ap-dev-alert-platform-api-5c7f756b54 -2ttk7 home-k8s alert-platform 1/1 Running 14 (1 天前) 2 天前 日志/终端 YAML 删除",
+          "ap-dev-alert-platform-edge -0 home-k8s alert-platform 1/1 Running 14 (1 天前) 2 天前 日志/终端 YAML 删除",
+          "dev-pg-644d8d7f77 -9jx55 home-k8s alert-platform 1/1 Running 14 (1 天前) 2 天前 日志/终端 YAML 删除",
+          "pg-test-6b9ddd5b5 -pfx5v home-k8s alert-platform 1/1 Running 0 1 个月前 日志/终端 YAML 删除"
+        ],
+        "rowExpandIcons": 20,
+        "iconInRow": 20
+      },
+      "clicked": {
+        "ok": true,
+        "label": "展开当前行",
+        "cls": "el-table__expand-icon"
+      },
+      "after": {
+        "rowCount": 23,
+        "rowTexts": [
+          "ap-dev-alert-platform-api-5c7f756b54 -2ttk7 home-k8s alert-platform 1/1 Running 14 (1 天前) 2 天前 日志/终端 YAML 删除",
+          "Pod 信息 容器组IP 10.44.3.234 所在节点 10.10.10.11 / rpi4-011 QoS 等级 Burstable 服务账号 default 容器 容器 镜像 状态 重启 api alert-platform:0.6.5-dev Running 14",
+          "容器 镜像 状态 重启",
+          "api alert-platform:0.6.5-dev Running 14",
+          "ap-dev-alert-platform-edge -0 home-k8s alert-platform 1/1 Running 14 (1 天前) 2 天前 日志/终端 YAML 删除",
+          "dev-pg-644d8d7f77 -9jx55 home-k8s alert-platform 1/1 Running 14 (1 天前) 2 天前 日志/终端 YAML 删除"
+        ],
+        "expandedCellCount": 205,
+        "expandedTexts": [
+          "",
+          ""
+        ],
+        "expandedButtons": [
+          "ap-dev-alert-platform-api-5c7f756b54 -2ttk7",
+          "日志/终端",
+          "YAML",
+          "删除",
+          "ap-dev-alert-platform-edge -0",
+          "日志/终端",
+          "YAML",
+          "删除",
+          "dev-pg-644d8d7f77 -9jx55",
+          "日志/终端",
+          "YAML",
+          "删除",
+          "pg-test-6b9ddd5b5 -pfx5v",
+          "日志/终端",
+          "YAML",
+          "删除",
+          "argocd-application-controller -0",
+          "日志/终端",
+          "YAML",
+          "删除",
+          "argocd-applicationset-controller-76c9bbbc9f -mx58q",
+          "日志/终端",
+          "YAML",
+          "删除",
+          "argocd-dex-server-c5c68fc58 -pp6lt",
+          "日志/终端",
+          "YAML",
+          "删除",
+          "argocd-notifications-controller-67bf66d585 -8c9qq",
+          "日志/终端",
+          "YAML",
+          "删除",
+          "argocd-redis-665bf4467d -b78h9",
+          "日志/终端",
+          "YAML",
+          "删除",
+          "argocd-repo-server-7fb4dfb7fb -qg2qd",
+          "日志/终端",
+          "YAML",
+          "删除"
+        ],
+        "expandedLabels": [
+          "容器",
+          "镜像",
+          "状态",
+          "重启"
+        ]
+      },
+      "shot": "/tmp/kb20/shots-expand/orig-resexpand_k8s_api_pods.png"
+    },
+    "/k8s/apps/deployments": {
+      "path": "/k8s/apps/deployments",
+      "before": {
+        "rowCount": 20,
+        "rowTexts": [
+          "nfs-subdir-external -provisioner home-k8s nfs-provisioner 0/1 3 个月前 日志/终端 创建副本 编辑 YAML 删除",
+          "ap-dev-alert-platform -api home-k8s alert-platform 1/1 24 天前 日志/终端 创建副本 编辑 YAML 删除",
+          "dev-pg home-k8s alert-platform 1/1 24 天前 日志/终端 创建副本 编辑 YAML 删除",
+          "pg-test home-k8s alert-platform 1/1 1 个月前 日志/终端 创建副本 编辑 YAML 删除"
+        ],
+        "rowExpandIcons": 20,
+        "iconInRow": 20
+      },
+      "clicked": {
+        "ok": true,
+        "label": "展开当前行",
+        "cls": "el-table__expand-icon"
+      },
+      "after": {
+        "rowCount": 24,
+        "rowTexts": [
+          "nfs-subdir-external -provisioner home-k8s nfs-provisioner 0/1 3 个月前 日志/终端 创建副本 编辑 YAML 删除",
+          "副本概览 期望 1 就绪 0 可用 0 最新 1 进度 0% Conditions 类型 状态 原因 信息 Progressing True NewReplicaSetAvailable ReplicaSet \"nfs-subdir-external-provisioner-5854b79d75\" has successfully progressed. Available False MinimumReplicasUnavailable Deployment does not have minimum availability.",
+          "类型 状态 原因 信息",
+          "Progressing True NewReplicaSetAvailable ReplicaSet \"nfs-subdir-external-provisioner-5854b79d75\" has successfully progressed.",
+          "Available False MinimumReplicasUnavailable Deployment does not have minimum availability.",
+          "ap-dev-alert-platform -api home-k8s alert-platform 1/1 24 天前 日志/终端 创建副本 编辑 YAML 删除"
+        ],
+        "expandedCellCount": 169,
+        "expandedTexts": [
+          "",
+          ""
+        ],
+        "expandedButtons": [
+          "nfs-subdir-external -provisioner",
+          "日志/终端",
+          "创建副本",
+          "编辑",
+          "YAML",
+          "删除",
+          "ap-dev-alert-platform -api",
+          "日志/终端",
+          "创建副本",
+          "编辑",
+          "YAML",
+          "删除",
+          "dev-pg",
+          "日志/终端",
+          "创建副本",
+          "编辑",
+          "YAML",
+          "删除",
+          "pg-test",
+          "日志/终端",
+          "创建副本",
+          "编辑",
+          "YAML",
+          "删除",
+          "argocd-applicationset -controller",
+          "日志/终端",
+          "创建副本",
+          "编辑",
+          "YAML",
+          "删除",
+          "argocd-dex -server",
+          "日志/终端",
+          "创建副本",
+          "编辑",
+          "YAML",
+          "删除",
+          "argocd-notifications -controller",
+          "日志/终端",
+          "创建副本",
+          "编辑"
+        ],
+        "expandedLabels": [
+          "类型",
+          "状态",
+          "原因",
+          "信息"
+        ]
+      },
+      "shot": "/tmp/kb20/shots-expand/orig-resexpand_k8s_apps_deployments.png"
+    },
+    "/k8s/api/configmaps": {
+      "path": "/k8s/api/configmaps",
+      "before": {
+        "rowCount": 20,
+        "rowTexts": [
+          "kube-root-ca .crt home-k8s alert-platform 可以修改 1 0 570 B 1 个月前 创建副本 编辑 YAML 删除",
+          "argocd -cm home-k8s argocd 可以修改 10 0 2.8 KB 14 天前 创建副本 编辑 YAML 删除",
+          "argocd-cmd-params -cm home-k8s argocd 可以修改 0 0 0 B 14 天前 创建副本 编辑 YAML 删除",
+          "argocd-gpg-keys -cm home-k8s argocd 可以修改 0 0 0 B 14 天前 创建副本 编辑 YAML 删除"
+        ],
+        "rowExpandIcons": 20,
+        "iconInRow": 20
+      },
+      "clicked": {
+        "ok": true,
+        "label": "展开当前行",
+        "cls": "el-table__expand-icon"
+      },
+      "after": {
+        "rowCount": 21,
+        "rowTexts": [
+          "kube-root-ca .crt home-k8s alert-platform 可以修改 1 0 570 B 1 个月前 创建副本 编辑 YAML 删除",
+          "概览 数据条目 1 二进制 0 大小 570 B 数据预览 ca.crt -----BEGIN CERTIFICATE----- MIIBdzCCAR2gAwIBAgIBADAKBggqhkjOPQQDAjAjMSEwHwYDVQQDDBhrM3Mtc2Vy dmVyLWNhQDE3ODkyNDUwMjAwHhcNMjYwOTEyMTkzMDIwWhcNMzYwOTA5MTkzMDIw WjAjMSEwHwYDVQQDDBhrM3Mtc2VydmVyLWNhQDE3ODkyNDUwMjAwWTATBgcqhkjO PQIBBggqhkjOPQMBBwNCAARsRwrrlb1ZMJoryKz20yIAkprU7tvNDHJ2vpmUhtEM IkesXWlC5B3xPkQfCqFQch1at37L0eniwMHsdkrDZcd/o0IwQDAOBgNVHQ8BAf8E BAMCAqQwDw",
+          "argocd -cm home-k8s argocd 可以修改 10 0 2.8 KB 14 天前 创建副本 编辑 YAML 删除",
+          "argocd-cmd-params -cm home-k8s argocd 可以修改 0 0 0 B 14 天前 创建副本 编辑 YAML 删除",
+          "argocd-gpg-keys -cm home-k8s argocd 可以修改 0 0 0 B 14 天前 创建副本 编辑 YAML 删除",
+          "argocd-notifications -cm home-k8s argocd 可以修改 0 0 0 B 14 天前 创建副本 编辑 YAML 删除"
+        ],
+        "expandedCellCount": 221,
+        "expandedTexts": [
+          "",
+          ""
+        ],
+        "expandedButtons": [
+          "kube-root-ca .crt",
+          "创建副本",
+          "编辑",
+          "YAML",
+          "删除",
+          "argocd -cm",
+          "创建副本",
+          "编辑",
+          "YAML",
+          "删除",
+          "argocd-cmd-params -cm",
+          "创建副本",
+          "编辑",
+          "YAML",
+          "删除",
+          "argocd-gpg-keys -cm",
+          "创建副本",
+          "编辑",
+          "YAML",
+          "删除",
+          "argocd-notifications -cm",
+          "创建副本",
+          "编辑",
+          "YAML",
+          "删除",
+          "argocd-rbac -cm",
+          "创建副本",
+          "编辑",
+          "YAML",
+          "删除",
+          "argocd-ssh-known-hosts -cm",
+          "创建副本",
+          "编辑",
+          "YAML",
+          "删除",
+          "argocd-tls-certs -cm",
+          "创建副本",
+          "编辑",
+          "YAML",
+          "删除"
+        ],
+        "expandedLabels": []
+      },
+      "shot": "/tmp/kb20/shots-expand/orig-resexpand_k8s_api_configmaps.png"
+    }
+  }
+}

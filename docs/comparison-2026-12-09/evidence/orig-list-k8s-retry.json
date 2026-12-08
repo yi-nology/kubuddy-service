@@ -1,0 +1,7481 @@
+{
+  "side": "orig",
+  "base": "http://10.10.10.22:30896",
+  "ts": "2026-12-08T18:48:51.394Z",
+  "pages": [
+    {
+      "path": "/k8s/gateway.networking.k8s.io/gateways",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "直接查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "网关 - Kuboard",
+      "bodyLen": 713,
+      "buttonCount": 14,
+      "allButtons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "disabled": true,
+          "inRow": false,
+          "destructive": true,
+          "tag": "button"
+        },
+        {
+          "label": "批量创建副本",
+          "testid": "kb-batch-duplicate",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "导出 CSV",
+          "testid": "kb-list-export-csv",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/gateway.networking.k8s.io/grpcroutes",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "直接查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "gRPC 路由 - Kuboard",
+      "bodyLen": 721,
+      "buttonCount": 14,
+      "allButtons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "disabled": true,
+          "inRow": false,
+          "destructive": true,
+          "tag": "button"
+        },
+        {
+          "label": "批量创建副本",
+          "testid": "kb-batch-duplicate",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "导出 CSV",
+          "testid": "kb-list-export-csv",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/gateway.networking.k8s.io/httproutes",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "直接查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "HTTP 路由 - Kuboard",
+      "bodyLen": 721,
+      "buttonCount": 14,
+      "allButtons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "disabled": true,
+          "inRow": false,
+          "destructive": true,
+          "tag": "button"
+        },
+        {
+          "label": "批量创建副本",
+          "testid": "kb-batch-duplicate",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "导出 CSV",
+          "testid": "kb-list-export-csv",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/gateway.networking.k8s.io/referencegrants",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "直接查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "跨命名空间引用授权 - Kuboard",
+      "bodyLen": 722,
+      "buttonCount": 14,
+      "allButtons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "disabled": true,
+          "inRow": false,
+          "destructive": true,
+          "tag": "button"
+        },
+        {
+          "label": "批量创建副本",
+          "testid": "kb-batch-duplicate",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "导出 CSV",
+          "testid": "kb-list-export-csv",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/gateway.networking.k8s.io/tcproutes",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "直接查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "TCP 路由 - Kuboard",
+      "bodyLen": 715,
+      "buttonCount": 14,
+      "allButtons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "disabled": true,
+          "inRow": false,
+          "destructive": true,
+          "tag": "button"
+        },
+        {
+          "label": "批量创建副本",
+          "testid": "kb-batch-duplicate",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "导出 CSV",
+          "testid": "kb-list-export-csv",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/gateway.networking.k8s.io/tlsroutes",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "直接查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "Kuboard",
+      "bodyLen": 719,
+      "buttonCount": 14,
+      "allButtons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "disabled": true,
+          "inRow": false,
+          "destructive": true,
+          "tag": "button"
+        },
+        {
+          "label": "批量创建副本",
+          "testid": "kb-batch-duplicate",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "导出 CSV",
+          "testid": "kb-list-export-csv",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/gateway.networking.k8s.io/udproutes",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "直接查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "UDP 路由 - Kuboard",
+      "bodyLen": 715,
+      "buttonCount": 14,
+      "allButtons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "disabled": true,
+          "inRow": false,
+          "destructive": true,
+          "tag": "button"
+        },
+        {
+          "label": "批量创建副本",
+          "testid": "kb-batch-duplicate",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "导出 CSV",
+          "testid": "kb-list-export-csv",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/networking.k8s.io/ingressclasses",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "直接查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "Ingress 类 - Kuboard",
+      "bodyLen": 420,
+      "buttonCount": 14,
+      "allButtons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "disabled": true,
+          "inRow": false,
+          "destructive": true,
+          "tag": "button"
+        },
+        {
+          "label": "批量创建副本",
+          "testid": "kb-batch-duplicate",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "导出 CSV",
+          "testid": "kb-list-export-csv",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/networking.k8s.io/ingresses",
+      "buttons": [
+        {
+          "label": "官方文档",
+          "inRow": false,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "API 参考",
+          "inRow": false,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 创建时间 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开当前行",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "pigeonbox",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "创建副本",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "编辑",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "YAML",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "rental -ingress",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "zeus -fe",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "路由 - Kuboard",
+      "bodyLen": 922,
+      "buttonCount": 25,
+      "allButtons": [
+        {
+          "label": "官方文档",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "a"
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "a"
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "disabled": true,
+          "inRow": false,
+          "destructive": true,
+          "tag": "button"
+        },
+        {
+          "label": "批量创建副本",
+          "testid": "kb-batch-duplicate",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "导出 CSV",
+          "testid": "kb-list-export-csv",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "按 创建时间 排序",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "展开当前行",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "pigeonbox",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "创建副本",
+          "testid": "kb-row-duplicate",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "编辑",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "YAML",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "rental -ingress",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "zeus -fe",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/networking.k8s.io/networkpolicies",
+      "buttons": [
+        {
+          "label": "官方文档",
+          "inRow": false,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "API 参考",
+          "inRow": false,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 创建时间 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开当前行",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "ap-dev-alert-platform-api -np",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "创建副本",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "编辑",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "YAML",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "ap-dev-alert-platform-edge -np",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "ap-dev-alert-platform-worker -np",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "argocd-application-controller-network -p",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "argocd-applicationset-controller-network",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "argocd-dex-server-network -policy",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "argocd-notifications-controller-network ",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "argocd-redis-network -policy",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "argocd-repo-server-network -policy",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "argocd-server-network -policy",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "fuxi-allow-intra-and -lan",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "fuxi-default-deny -ingress",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "allow-fuxi -platform",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "allow-ingress -controller",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "allow-ingress-lan -cidrs",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "allow-rental-platform-to -task",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "allow-same -namespace",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "allow-vrms -platform",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "default-deny -ingress",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "网络策略 - Kuboard",
+      "bodyLen": 2622,
+      "buttonCount": 41,
+      "allButtons": [
+        {
+          "label": "官方文档",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "a"
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "a"
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "disabled": true,
+          "inRow": false,
+          "destructive": true,
+          "tag": "button"
+        },
+        {
+          "label": "批量创建副本",
+          "testid": "kb-batch-duplicate",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "导出 CSV",
+          "testid": "kb-list-export-csv",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "按 创建时间 排序",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "展开当前行",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "ap-dev-alert-platform-api -np",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "创建副本",
+          "testid": "kb-row-duplicate",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "编辑",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "YAML",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "ap-dev-alert-platform-edge -np",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "ap-dev-alert-platform-worker -np",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "argocd-application-controller-network -p",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "argocd-applicationset-controller-network",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "argocd-dex-server-network -policy",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "argocd-notifications-controller-network ",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "argocd-redis-network -policy",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "argocd-repo-server-network -policy",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "argocd-server-network -policy",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "fuxi-allow-intra-and -lan",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "fuxi-default-deny -ingress",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "allow-fuxi -platform",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "allow-ingress -controller",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "allow-ingress-lan -cidrs",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "allow-rental-platform-to -task",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "allow-same -namespace",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "allow-vrms -platform",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "default-deny -ingress",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/node.k8s.io/runtimeclasses",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 创建时间 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "crun",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "创建副本",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "编辑",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "YAML",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "lunatic",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "nvidia",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "nvidia -experimental",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "slight",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "spin",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "wasmedge",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "wasmer",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "wasmtime",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "wws",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "运行时类 - Kuboard",
+      "bodyLen": 702,
+      "buttonCount": 29,
+      "allButtons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "disabled": true,
+          "inRow": false,
+          "destructive": true,
+          "tag": "button"
+        },
+        {
+          "label": "批量创建副本",
+          "testid": "kb-batch-duplicate",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "导出 CSV",
+          "testid": "kb-list-export-csv",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "按 创建时间 排序",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "crun",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "创建副本",
+          "testid": "kb-row-duplicate",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "编辑",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "YAML",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "lunatic",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "nvidia",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "nvidia -experimental",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "slight",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "spin",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "wasmedge",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "wasmer",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "wasmtime",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "wws",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/policy/poddisruptionbudgets",
+      "buttons": [
+        {
+          "label": "官方文档",
+          "inRow": false,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "API 参考",
+          "inRow": false,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "直接查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "Pod 中断预算 - Kuboard",
+      "bodyLen": 596,
+      "buttonCount": 16,
+      "allButtons": [
+        {
+          "label": "官方文档",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "a"
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "a"
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "disabled": true,
+          "inRow": false,
+          "destructive": true,
+          "tag": "button"
+        },
+        {
+          "label": "批量创建副本",
+          "testid": "kb-batch-duplicate",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "导出 CSV",
+          "testid": "kb-list-export-csv",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/rbac.authorization.k8s.io/clusterrolebindings",
+      "buttons": [
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "集群角色绑定 - Kuboard",
+      "bodyLen": 40,
+      "blank": true,
+      "buttonCount": 1,
+      "allButtons": [
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/rbac.authorization.k8s.io/clusterroles",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "直接查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "集群角色 - Kuboard",
+      "bodyLen": 558,
+      "buttonCount": 14,
+      "allButtons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "disabled": true,
+          "inRow": false,
+          "destructive": true,
+          "tag": "button"
+        },
+        {
+          "label": "批量创建副本",
+          "testid": "kb-batch-duplicate",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "导出 CSV",
+          "testid": "kb-list-export-csv",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/rbac.authorization.k8s.io/rolebindings",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 创建时间 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开当前行",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "argocd-application -controller",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "创建副本",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "编辑",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "YAML",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "argocd-applicationset -controller",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "argocd-dex -server",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "argocd-notifications -controller",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "argocd -redis",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "argocd -server",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "cert-manager-cert-manager -tokenrequest",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "cert-manager-startupapicheck:create -cer",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "cert-manager-webhook:dynamic -serving",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "fuxi-alert -watcher",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "woodpecker -agent",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "system:controller:bootstrap -signer",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "cert-manager-cainjector:leaderelection",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "cert-manager:leaderelection",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "k3s-cloud-controller-manager-authenticat",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "metrics-server-auth -reader",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "system::extension-apiserver-authenticati",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "system::leader-locking-kube-controller -",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "system::leader-locking-kube -scheduler",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "角色绑定 - Kuboard",
+      "bodyLen": 3000,
+      "buttonCount": 39,
+      "allButtons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "disabled": true,
+          "inRow": false,
+          "destructive": true,
+          "tag": "button"
+        },
+        {
+          "label": "批量创建副本",
+          "testid": "kb-batch-duplicate",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "导出 CSV",
+          "testid": "kb-list-export-csv",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "按 创建时间 排序",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "展开当前行",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "argocd-application -controller",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "创建副本",
+          "testid": "kb-row-duplicate",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "编辑",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "YAML",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "argocd-applicationset -controller",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "argocd-dex -server",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "argocd-notifications -controller",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "argocd -redis",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "argocd -server",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "cert-manager-cert-manager -tokenrequest",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "cert-manager-startupapicheck:create -cer",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "cert-manager-webhook:dynamic -serving",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "fuxi-alert -watcher",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "woodpecker -agent",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "system:controller:bootstrap -signer",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "cert-manager-cainjector:leaderelection",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "cert-manager:leaderelection",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "k3s-cloud-controller-manager-authenticat",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "metrics-server-auth -reader",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "system::extension-apiserver-authenticati",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "system::leader-locking-kube-controller -",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "system::leader-locking-kube -scheduler",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/rbac.authorization.k8s.io/roles",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 创建时间 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "Kuboard",
+      "bodyLen": 746,
+      "buttonCount": 16,
+      "allButtons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "disabled": true,
+          "inRow": false,
+          "destructive": true,
+          "tag": "button"
+        },
+        {
+          "label": "批量创建副本",
+          "testid": "kb-batch-duplicate",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "导出 CSV",
+          "testid": "kb-list-export-csv",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "按 创建时间 排序",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/resource-map",
+      "buttons": [
+        {
+          "label": "数据源 10",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "关闭此标签",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "关系类别",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "刷新",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "资源全景图 - Kuboard",
+      "bodyLen": 122,
+      "buttonCount": 5,
+      "allButtons": [
+        {
+          "label": "数据源 10",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "关闭此标签",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "关系类别",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "刷新",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/resource.k8s.io/podschedulingreadiness",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 创建时间 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "Pod 调度就绪 - Kuboard",
+      "bodyLen": 318,
+      "buttonCount": 16,
+      "allButtons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "disabled": true,
+          "inRow": false,
+          "destructive": true,
+          "tag": "button"
+        },
+        {
+          "label": "批量创建副本",
+          "testid": "kb-batch-duplicate",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "导出 CSV",
+          "testid": "kb-list-export-csv",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "按 创建时间 排序",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/resource.k8s.io/resourceclaims",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 创建时间 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "资源声明 - Kuboard",
+      "bodyLen": 531,
+      "buttonCount": 16,
+      "allButtons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "disabled": true,
+          "inRow": false,
+          "destructive": true,
+          "tag": "button"
+        },
+        {
+          "label": "批量创建副本",
+          "testid": "kb-batch-duplicate",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "导出 CSV",
+          "testid": "kb-list-export-csv",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "按 创建时间 排序",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/resource.k8s.io/resourceclaimtemplates",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 创建时间 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "资源声明模板 - Kuboard",
+      "bodyLen": 533,
+      "buttonCount": 16,
+      "allButtons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "disabled": true,
+          "inRow": false,
+          "destructive": true,
+          "tag": "button"
+        },
+        {
+          "label": "批量创建副本",
+          "testid": "kb-batch-duplicate",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "导出 CSV",
+          "testid": "kb-list-export-csv",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "按 创建时间 排序",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/resource.k8s.io/resourceslices",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 创建时间 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "资源切片 - Kuboard",
+      "bodyLen": 314,
+      "buttonCount": 16,
+      "allButtons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "展开",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "disabled": true,
+          "inRow": false,
+          "destructive": true,
+          "tag": "button"
+        },
+        {
+          "label": "批量创建副本",
+          "testid": "kb-batch-duplicate",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "导出 CSV",
+          "testid": "kb-list-export-csv",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "按 创建时间 排序",
+          "testid": "",
+          "disabled": false,
+          "inRow": true,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/scheduling.k8s.io/priorityclasses",
+      "buttons": [
+        {
+          "label": "官方文档",
+          "inRow": false,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "API 参考",
+          "inRow": false,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "直接查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "优先级类 - Kuboard",
+      "bodyLen": 360,
+      "buttonCount": 16,
+      "allButtons": [
+        {
+          "label": "官方文档",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "a"
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "a"
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "disabled": true,
+          "inRow": false,
+          "destructive": true,
+          "tag": "button"
+        },
+        {
+          "label": "批量创建副本",
+          "testid": "kb-batch-duplicate",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "导出 CSV",
+          "testid": "kb-list-export-csv",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/snapshot.storage.k8s.io/volumesnapshotclasses",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "直接查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "存储快照类 - Kuboard",
+      "bodyLen": 355,
+      "buttonCount": 14,
+      "allButtons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "disabled": true,
+          "inRow": false,
+          "destructive": true,
+          "tag": "button"
+        },
+        {
+          "label": "批量创建副本",
+          "testid": "kb-batch-duplicate",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "导出 CSV",
+          "testid": "kb-list-export-csv",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/snapshot.storage.k8s.io/volumesnapshots",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "直接查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "存储快照 - Kuboard",
+      "bodyLen": 340,
+      "buttonCount": 11,
+      "allButtons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "导出 CSV",
+          "testid": "kb-list-export-csv",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/storage.k8s.io/csidrivers",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "直接查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "CSI 驱动程序 - Kuboard",
+      "bodyLen": 347,
+      "buttonCount": 14,
+      "allButtons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "disabled": true,
+          "inRow": false,
+          "destructive": true,
+          "tag": "button"
+        },
+        {
+          "label": "批量创建副本",
+          "testid": "kb-batch-duplicate",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "导出 CSV",
+          "testid": "kb-list-export-csv",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/storage.k8s.io/csinodes",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "直接查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "CSI 节点 - Kuboard",
+      "bodyLen": 343,
+      "buttonCount": 14,
+      "allButtons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "disabled": true,
+          "inRow": false,
+          "destructive": true,
+          "tag": "button"
+        },
+        {
+          "label": "批量创建副本",
+          "testid": "kb-batch-duplicate",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "导出 CSV",
+          "testid": "kb-list-export-csv",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/storage.k8s.io/csistoragecapacities",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "直接查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "CSI 存储容量 - Kuboard",
+      "bodyLen": 584,
+      "buttonCount": 14,
+      "allButtons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "disabled": true,
+          "inRow": false,
+          "destructive": true,
+          "tag": "button"
+        },
+        {
+          "label": "批量创建副本",
+          "testid": "kb-batch-duplicate",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "导出 CSV",
+          "testid": "kb-list-export-csv",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/storage.k8s.io/storageclasses",
+      "buttons": [
+        {
+          "label": "官方文档",
+          "inRow": false,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "API 参考",
+          "inRow": false,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "直接查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "存储类 - Kuboard",
+      "bodyLen": 419,
+      "buttonCount": 16,
+      "allButtons": [
+        {
+          "label": "官方文档",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "a"
+        },
+        {
+          "label": "API 参考",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "a"
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "disabled": true,
+          "inRow": false,
+          "destructive": true,
+          "tag": "button"
+        },
+        {
+          "label": "批量创建副本",
+          "testid": "kb-batch-duplicate",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "导出 CSV",
+          "testid": "kb-list-export-csv",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    },
+    {
+      "path": "/k8s/storage.k8s.io/volumeattachments",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "直接查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "卷挂载 - Kuboard",
+      "bodyLen": 349,
+      "buttonCount": 14,
+      "allButtons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "testid": "kb-list-share",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "直接查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "多范围",
+          "testid": "kb-scope-mode-tree",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "单范围",
+          "testid": "kb-scope-mode-search",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "查询",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "重置",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "新增",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "删除",
+          "testid": "",
+          "disabled": true,
+          "inRow": false,
+          "destructive": true,
+          "tag": "button"
+        },
+        {
+          "label": "批量创建副本",
+          "testid": "kb-batch-duplicate",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "导出 CSV",
+          "testid": "kb-list-export-csv",
+          "disabled": true,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "testid": "kb-table-search-toggle",
+          "disabled": false,
+          "inRow": false,
+          "destructive": false,
+          "tag": "button"
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "testid": "",
+          "disabled": false,
+          "inRow": false,
+          "destructive": true,
+          "tag": "a"
+        }
+      ]
+    }
+  ]
+}

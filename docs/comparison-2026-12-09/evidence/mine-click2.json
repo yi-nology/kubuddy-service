@@ -1,0 +1,132 @@
+{
+  "base": "http://10.10.10.22:30893",
+  "ts": "2026-12-08T18:56:34.447Z",
+  "cases": {
+    "audit-row": {
+      "path": "/audit/event",
+      "before": {
+        "url": "/audit/event",
+        "dialogs": [],
+        "toasts": []
+      },
+      "clicked": {
+        "ok": true,
+        "tag": "tr"
+      },
+      "after": {
+        "url": "/audit/event",
+        "dialogs": [
+          {
+            "title": "审计日志 744e43e2799c 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.",
+            "radios": [
+              "原始内容",
+              "YAML 格式",
+              "JSON 格式"
+            ],
+            "buttons": [
+              "关闭"
+            ],
+            "body": "审计日志 744e43e2799c 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.1.1 User Agent Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 作用域 kuboard 集群 名称空间 资源分组 login.kuboard.cn 资源类型 login ID/名称 请求编号 744e43e2799c 操作 创建 Http Method POST 状态码 200 发起时间 2026-12-09 02:55:45.349 耗时 135ms /api/login.kuboard.cn/v4/login 关闭"
+          },
+          {
+            "title": "审计日志 744e43e2799c 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.",
+            "radios": [
+              "原始内容",
+              "YAML 格式",
+              "JSON 格式"
+            ],
+            "buttons": [
+              "关闭"
+            ],
+            "body": "审计日志 744e43e2799c 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.1.1 User Agent Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 作用域 kuboard 集群 名称空间 资源分组 login.kuboard.cn 资源类型 login ID/名称 请求编号 744e43e2799c 操作 创建 Http Method POST 状态码 200 发起时间 2026-12-09 02:55:45.349 耗时 135ms /api/login.kuboard.cn/v4/login 关闭"
+          }
+        ],
+        "toasts": []
+      },
+      "shot": "/tmp/kb20/shots-click2/audit-row.png"
+    },
+    "audit-reqid": {
+      "path": "/audit/event",
+      "before": {
+        "url": "/audit/event",
+        "dialogs": [],
+        "toasts": []
+      },
+      "clicked": {
+        "ok": true,
+        "text": "a36rtkgshudc",
+        "tag": "span",
+        "cls": "el-tag el-tag--primary el-tag--light"
+      },
+      "after": {
+        "url": "/audit/event",
+        "dialogs": [
+          {
+            "title": "审计日志 744e43e2799c 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.",
+            "radios": [
+              "原始内容",
+              "YAML 格式",
+              "JSON 格式"
+            ],
+            "buttons": [
+              "关闭"
+            ],
+            "body": "审计日志 744e43e2799c 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.1.1 User Agent Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 作用域 kuboard 集群 名称空间 资源分组 login.kuboard.cn 资源类型 login ID/名称 请求编号 744e43e2799c 操作 创建 Http Method POST 状态码 200 发起时间 2026-12-09 02:55:45.349 耗时 135ms /api/login.kuboard.cn/v4/login 关闭"
+          },
+          {
+            "title": "审计日志 744e43e2799c 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.",
+            "radios": [
+              "原始内容",
+              "YAML 格式",
+              "JSON 格式"
+            ],
+            "buttons": [
+              "关闭"
+            ],
+            "body": "审计日志 744e43e2799c 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.1.1 User Agent Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 作用域 kuboard 集群 名称空间 资源分组 login.kuboard.cn 资源类型 login ID/名称 请求编号 744e43e2799c 操作 创建 Http Method POST 状态码 200 发起时间 2026-12-09 02:55:45.349 耗时 135ms /api/login.kuboard.cn/v4/login 关闭"
+          }
+        ],
+        "toasts": []
+      },
+      "shot": "/tmp/kb20/shots-click2/audit-reqid.png"
+    },
+    "auth-uid": {
+      "path": "/auth/users",
+      "before": {
+        "url": "/auth/users",
+        "dialogs": [],
+        "toasts": []
+      },
+      "clicked": {
+        "ok": true,
+        "text": "00000000001",
+        "tag": "td",
+        "cls": "vxe-table--column vxe-body--column col_32 col--center col--e"
+      },
+      "after": {
+        "url": "/auth/users",
+        "dialogs": [],
+        "toasts": []
+      },
+      "shot": "/tmp/kb20/shots-click2/auth-uid.png"
+    },
+    "pods-firstcell": {
+      "path": "/k8s/api/pods",
+      "before": {
+        "url": "/k8s/api/pods",
+        "dialogs": [],
+        "toasts": []
+      },
+      "clicked": {
+        "ok": false,
+        "cellHtml": "<div class=\"vxe-cell c--tooltip\" style=\"width: 43px; height: 32px;\"><div colid=\"col_62\" rowid=\"row_42\" class=\"vxe-cell--wrapper vxe-body-cell--wrapper\"><span class=\"vxe-cell--checkbox\"><span class=\"vx"
+      },
+      "after": {
+        "url": "/k8s/api/pods",
+        "dialogs": [],
+        "toasts": []
+      },
+      "shot": "/tmp/kb20/shots-click2/pods-firstcell.png"
+    }
+  }
+}

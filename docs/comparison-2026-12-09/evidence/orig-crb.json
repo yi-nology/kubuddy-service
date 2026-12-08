@@ -1,0 +1,803 @@
+{
+  "side": "orig",
+  "base": "http://10.10.10.22:30896",
+  "ts": "2026-12-08T19:08:15.819Z",
+  "pages": [
+    {
+      "path": "/k8s/rbac.authorization.k8s.io/clusterrolebindings",
+      "buttons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "直接查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "集群角色绑定 - Kuboard",
+      "bodyLen": 593,
+      "shot": null,
+      "buttonCount": 14,
+      "allButtons": [
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "直接查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "path": "/k8s/api/secrets",
+      "buttons": [
+        {
+          "label": "官方文档",
+          "inRow": false,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "API 参考",
+          "inRow": false,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 创建时间 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开当前行",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "sh.helm.release.v1.ap-dev .v10",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "创建副本",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "编辑",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "YAML",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "sh.helm.release.v1.ap-dev .v11",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "sh.helm.release.v1.ap-dev .v12",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "sh.helm.release.v1.ap-dev .v13",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "sh.helm.release.v1.ap-dev .v4",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "sh.helm.release.v1.ap-dev .v5",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "sh.helm.release.v1.ap-dev .v6",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "sh.helm.release.v1.ap-dev .v7",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "sh.helm.release.v1.ap-dev .v8",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "sh.helm.release.v1.ap-dev .v9",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "argocd-initial-admin -secret",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "argocd-notifications -secret",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "argocd -redis",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "argocd -secret",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "gitea-repo -cred",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "argus -secret",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "argus -pg",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "bianque-bianque -secret",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "sh.helm.release.v1.bianque .v32",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ],
+      "errors": [],
+      "netFails": [],
+      "title": "密文 - Kuboard",
+      "bodyLen": 2498,
+      "shot": null,
+      "buttonCount": 41,
+      "allButtons": [
+        {
+          "label": "官方文档",
+          "inRow": false,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "API 参考",
+          "inRow": false,
+          "tag": "a",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m679.872348.8-301.76188.608a127.8127.800",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "本列表的数据来自 Kuboard 本地缓存",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "多范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "单范围",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "查询",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "重置",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "新增",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "删除",
+          "inRow": false,
+          "tag": "button",
+          "destructive": true,
+          "disabled": true
+        },
+        {
+          "label": "批量创建副本",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": true
+        },
+        {
+          "label": "导出 CSV",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M771.776794.88A384384001128512h64a320320",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:M389.44768a96.06496.064001181.120H896v64",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "icon:m795.904750.72124.992124.928a3232001-45.",
+          "inRow": false,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "按 创建时间 排序",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "展开当前行",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "sh.helm.release.v1.ap-dev .v10",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "创建副本",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "编辑",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "YAML",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "sh.helm.release.v1.ap-dev .v11",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "sh.helm.release.v1.ap-dev .v12",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "sh.helm.release.v1.ap-dev .v13",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "sh.helm.release.v1.ap-dev .v4",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "sh.helm.release.v1.ap-dev .v5",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "sh.helm.release.v1.ap-dev .v6",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "sh.helm.release.v1.ap-dev .v7",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "sh.helm.release.v1.ap-dev .v8",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "sh.helm.release.v1.ap-dev .v9",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "argocd-initial-admin -secret",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "argocd-notifications -secret",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "argocd -redis",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "argocd -secret",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "gitea-repo -cred",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "argus -secret",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "argus -pg",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "bianque-bianque -secret",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "sh.helm.release.v1.bianque .v32",
+          "inRow": true,
+          "tag": "button",
+          "destructive": false,
+          "disabled": false
+        },
+        {
+          "label": "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+          "inRow": false,
+          "tag": "a",
+          "destructive": true,
+          "disabled": false
+        }
+      ]
+    }
+  ]
+}

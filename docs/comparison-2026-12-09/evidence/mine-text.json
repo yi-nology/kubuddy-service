@@ -1,0 +1,406 @@
+{
+  "base": "http://10.10.10.22:30893",
+  "ts": "2026-12-08T19:02:32.831Z",
+  "pages": {
+    "/profile": {
+      "url": "/profile",
+      "title": "个人信息 - KuBuddy",
+      "bodyText": "KuBuddy | 首页 | Agent 变更审批 | 集群管理 | 工作负载 | 服务与网络 | 配置与存储 | 集群资源 | 定制资源 | 应用管理 | 运维与可观测 | 系统管理 | home-k8s | 搜索 | ⌘ K | 10 | 个人信息 | 基本信息 | 修改密码 | 所属分组 | 权限信息 | 访问密钥 | 基本信息 | 来源 | 内建用户库 | 编号 | 00000000001 | 用户名 | admin | 姓名 | 系统管理员 | Email | 编辑 | 状态信息 | 状态 | 已启用 | 失效日期 | 2099-12-31 | 最近登录时间 | 2026-12-09 03:01:12+08:00 | 创建时间 | 2026-11-21 03:59:38+08:00 | 更新时间 | 2026-12-09 03:01:12+08:00",
+      "formItemLabels": [],
+      "infoLabels": [
+        "来源",
+        "编号",
+        "用户名",
+        "姓名",
+        "Email",
+        "状态",
+        "失效日期",
+        "最近登录时间",
+        "创建时间",
+        "更新时间"
+      ],
+      "searchLabels": [],
+      "descLabels": [],
+      "ths": [],
+      "tabs": [
+        "基本信息",
+        "修改密码",
+        "所属分组",
+        "权限信息",
+        "访问密钥"
+      ],
+      "inputs": [
+        {
+          "tag": "input",
+          "ph": ""
+        },
+        {
+          "tag": "input",
+          "ph": "搜索 K8s 对象"
+        }
+      ],
+      "buttons": [
+        "KuBuddy",
+        "首页",
+        "Agent 变更审批",
+        "编辑"
+      ]
+    },
+    "/config/license": {
+      "url": "/config/license",
+      "title": "授权文件 - KuBuddy",
+      "bodyText": "KuBuddy | 首页 | Agent 变更审批 | 集群管理 | 工作负载 | 服务与网络 | 配置与存储 | 集群资源 | 定制资源 | 应用管理 | 运维与可观测 | 系统管理 | 用户与权限 | 设置 | 系统设置 | 授权文件 | 平台健康诊断 | 配置备份 | home-k8s | 系统管理 | 设置 | 授权文件 | 搜索 | ⌘ K | 10 | 首页 | 授权文件 | 授权文件 | 我的订单 | 编号 | 授权文件名称 | 查询 | 重置 | 导入离线授权文件 | 匹配 | 10.10.10.22:30893 | 的有效授权文件数： | 0 | 可管理的集群数量： | 1 | 了解更多 | 编号 | | 授权文件名称 | | 授权 Kuboard 访问地址 | | 生成日期 | | 到期日期 | | 状态 | | 导入时间 | | 操作 | 暂无数据 | 共 0 条 | 20条/页 | 1 | 前往 | 页",
+      "formItemLabels": [],
+      "infoLabels": [],
+      "searchLabels": [
+        "编号",
+        "授权文件名称"
+      ],
+      "descLabels": [],
+      "ths": [
+        "编号",
+        "授权文件名称",
+        "授权 Kuboard 访问地址",
+        "生成日期",
+        "到期日期",
+        "状态",
+        "导入时间",
+        "操作"
+      ],
+      "tabs": [
+        "授权文件",
+        "我的订单"
+      ],
+      "inputs": [
+        {
+          "tag": "input",
+          "ph": ""
+        },
+        {
+          "tag": "input",
+          "ph": "搜索 K8s 对象"
+        },
+        {
+          "tag": "input",
+          "ph": "请输入编号"
+        },
+        {
+          "tag": "input",
+          "ph": "请输入授权文件名称"
+        },
+        {
+          "tag": "input",
+          "ph": ""
+        },
+        {
+          "tag": "input",
+          "ph": ""
+        }
+      ],
+      "buttons": [
+        "KuBuddy",
+        "首页",
+        "Agent 变更审批",
+        "系统设置",
+        "授权文件",
+        "平台健康诊断",
+        "配置备份",
+        "系统管理",
+        "设置",
+        "查询",
+        "重置",
+        "导入离线授权文件",
+        "了解更多"
+      ]
+    },
+    "/helm/releases/install": {
+      "url": "/helm/releases/install",
+      "title": "安装 Release - KuBuddy",
+      "bodyText": "KuBuddy | 首页 | Agent 变更审批 | 集群管理 | 工作负载 | 服务与网络 | 配置与存储 | 集群资源 | 定制资源 | 应用管理 | 运维与可观测 | 系统管理 | home-k8s | 应用管理 | Helm Release | 搜索 | ⌘ K | 10 | 集群 | home-k8s | 命名空间 | alert-platform | Chart 仓库 | 请选择仓库 | Chart | 请选择 Chart | Chart 版本 | 请选择版本 | Release 名称 | 超时 (秒) | 选项 | 自动创建命名空间 | 等待就绪 | 仅 Dry-Run | Values (YAML) | 安装 | 取消",
+      "formItemLabels": [
+        "集群",
+        "命名空间",
+        "Chart 仓库",
+        "Chart",
+        "Chart 版本",
+        "Release 名称",
+        "超时 (秒)",
+        "选项",
+        "Values (YAML)"
+      ],
+      "infoLabels": [],
+      "searchLabels": [],
+      "descLabels": [],
+      "ths": [],
+      "tabs": [],
+      "inputs": [
+        {
+          "tag": "input",
+          "ph": ""
+        },
+        {
+          "tag": "input",
+          "ph": "搜索 K8s 对象"
+        },
+        {
+          "tag": "input",
+          "ph": ""
+        },
+        {
+          "tag": "input",
+          "ph": ""
+        },
+        {
+          "tag": "input",
+          "ph": ""
+        },
+        {
+          "tag": "input",
+          "ph": ""
+        },
+        {
+          "tag": "input",
+          "ph": ""
+        },
+        {
+          "tag": "input",
+          "ph": "小写字母/数字/中划线"
+        },
+        {
+          "tag": "input",
+          "ph": ""
+        },
+        {
+          "tag": "textarea",
+          "ph": "在此编辑 values 配置"
+        }
+      ],
+      "buttons": [
+        "KuBuddy",
+        "首页",
+        "Agent 变更审批",
+        "应用管理",
+        "安装",
+        "取消"
+      ]
+    },
+    "/cluster/modify-version": {
+      "url": "/cluster/modify-version",
+      "title": "调整镜像版本 - KuBuddy",
+      "bodyText": "KuBuddy | 首页 | Agent 变更审批 | 集群管理 | 工作负载 | 服务与网络 | 配置与存储 | 集群资源 | 定制资源 | 应用管理 | Helm Release | 常用操作 | 调整镜像版本 | 导入 K8S 对象 | 导出 K8S 对象 | 运维与可观测 | 系统管理 | home-k8s | 应用管理 | 常用操作 | 调整镜像版本 | 搜索 | ⌘ K | 10 | 首页 | 授权文件 | 调整镜像版本 | 集群名称 | home-k8s | 类型 | 选择类型 | 命名空间 | 选择命名空间 | 搜索 | 0 个工作负载待调整 | 执行变更 | 类型 | | 名称 | | 创建时间 | | 副本数 | | 镜像版本 | 暂无数据",
+      "formItemLabels": [
+        "集群名称",
+        "类型",
+        "命名空间"
+      ],
+      "infoLabels": [],
+      "searchLabels": [],
+      "descLabels": [],
+      "ths": [
+        "类型",
+        "名称",
+        "创建时间",
+        "副本数",
+        "镜像版本"
+      ],
+      "tabs": [],
+      "inputs": [
+        {
+          "tag": "input",
+          "ph": ""
+        },
+        {
+          "tag": "input",
+          "ph": "搜索 K8s 对象"
+        },
+        {
+          "tag": "input",
+          "ph": ""
+        },
+        {
+          "tag": "input",
+          "ph": ""
+        },
+        {
+          "tag": "input",
+          "ph": ""
+        }
+      ],
+      "buttons": [
+        "KuBuddy",
+        "首页",
+        "Agent 变更审批",
+        "调整镜像版本",
+        "导入 K8S 对象",
+        "导出 K8S 对象",
+        "应用管理",
+        "常用操作",
+        "搜索",
+        "执行变更"
+      ]
+    },
+    "/auth/users": {
+      "url": "/auth/users",
+      "title": "用户 - KuBuddy",
+      "bodyText": "KuBuddy | 首页 | Agent 变更审批 | 集群管理 | 工作负载 | 服务与网络 | 配置与存储 | 集群资源 | 定制资源 | 应用管理 | 运维与可观测 | 系统管理 | 用户与权限 | 用户 | 用户组 | 角色 | 设置 | home-k8s | 系统管理 | 用户与权限 | 用户 | 搜索 | ⌘ K | 10 | 首页 | 授权文件 | 调整镜像版本 | 用户 | 编号 | 用户名 | 查询 | 重置 | 展开 | 新增用户 | 批量删除用户 | | | | 来源 | | 编号 | | 用户名 | | 姓名 | | 邮箱 | | 用户状态 | | MFA | | 创建时间 | | 操作 | | | 内建用户库 | | 00000000001 | | admin | | 系统管理员 | | | | 已启用 | - | | | 2026-11-21 03:59:38+08:00 | | 编辑重置密码删除 | 共 1 条 | 20条/页 | 1 | 前往 | 页 | 用户详情 | 用户名 -- | 姓名 -- | 邮箱 -- | 用户状态 -- | MFA -- | 创建时间 --",
+      "formItemLabels": [
+        "编号",
+        "用户名"
+      ],
+      "infoLabels": [],
+      "searchLabels": [],
+      "descLabels": [],
+      "ths": [
+        "来源",
+        "编号",
+        "用户名",
+        "姓名",
+        "邮箱",
+        "用户状态",
+        "MFA",
+        "创建时间",
+        "操作"
+      ],
+      "tabs": [],
+      "inputs": [
+        {
+          "tag": "input",
+          "ph": ""
+        },
+        {
+          "tag": "input",
+          "ph": "搜索 K8s 对象"
+        },
+        {
+          "tag": "input",
+          "ph": "请输入编号"
+        },
+        {
+          "tag": "input",
+          "ph": "请输入用户名"
+        },
+        {
+          "tag": "input",
+          "ph": ""
+        },
+        {
+          "tag": "input",
+          "ph": ""
+        }
+      ],
+      "buttons": [
+        "KuBuddy",
+        "首页",
+        "Agent 变更审批",
+        "用户",
+        "用户组",
+        "角色",
+        "系统管理",
+        "用户与权限",
+        "查询",
+        "重置",
+        "展开",
+        "新增用户",
+        "批量删除用户"
+      ]
+    },
+    "/k8s/api/pods": {
+      "url": "/k8s/api/pods",
+      "title": "容器组 - KuBuddy",
+      "bodyText": "KuBuddy | 首页 | Agent 变更审批 | 集群管理 | 工作负载 | 部署 | 有状态副本集 | 自动伸缩 | 守护进程集 | 任务 | 定时任务 | 容器组 | 服务与网络 | 配置与存储 | 集群资源 | 定制资源 | 应用管理 | 运维与可观测 | 系统管理 | home-k8s | 工作负载 | 容器组 | 搜索 | ⌘ K | 10 | 首页 | 授权文件 | 调整镜像版本 | 用户 | 容器组 | 容器组 | 官方文档 | API 参考 | 缓存生效 | 多范围单范围 | 集群/名称空间 | home-k8s | alert-platform | argocd | argus | argus-rpi5 | bianque | cert-manager | default | domain-manage | enjoydream | fuxi | kube-node-lease | kube-public | kube-system | kuboard | nfs-provisioner | pigeonbox | rbd-system | rental-platform | vrms | zeus | 新增 | 删除 | 导出 CSV | 自动刷新 | | 名称 | | 集群 | | 名称空间 | | 就绪 | | 状态 | | 重启 | | 创建时间 | | 操作 | | ap-dev-alert-platform-api-5c7f756b54-2ttk7 | | home-k8s | | alert-platform | | / | | Running | | 14 | | 1 天前 | | 日志/终端YAML删除 | | ap-dev-alert-platform-edge-0 | | home-k8s | | alert-platform | | / | | Running | | 14 | | 1 天前 | | 日志/终端YAML删除 | | dev-pg-644d8d7f77-9jx55 | | home-k8s | | alert-platform | | / | | Running | | 14 | | 1 天前 | | 日志/终端YAML删除 | | pg-test-6b9ddd5b5-pfx5v | | home-k8s | | alert-platform | | / | | Running | | 0 | | 25 天前 | | 日志/终端YAML删除 | | argocd-application-controller-0 | | home-k8s | | argocd | | / | | Running | | 1 | | 13 天前 | | 日志/终端YAML删除 | | argocd-applicationset-controller-76c9bbbc9f-mx58q | | home-k8s | | argocd | | / | | Running | | 0 | | 13 天前 | | 日志/终端YAML删除 | | argocd-dex-server-c5c68fc58-pp6lt | | home-k8s | | argocd | | / | | Running | | 1 | | 13 天前 | | 日志/终端YAML删除 | | argocd-notifications-controller-67bf66d585-8c9qq | | home-k8s | | argocd | | / | | Running | | 0 | | 13 天前 | | 日志/终端YAML删除 | | argocd-redis-665bf4467d-b78h9 | | home-k8s | | argocd | | / | | Running | | 1 | | 13 天前 | | 日志/终端YAML删除 | | argocd-repo-server-7fb4dfb7fb-qg2qd | | home-k8s | | argocd | | / | | Running | | 0 | | 13 天前 | | 日志/终端YAML删除 | | argocd-server-787487bf87-9k2kz | | home-k8s | | argocd | | / | | Running | | 1 | | 13 天前 | | 日志/终端YAML删除 | | argus-b786ff786-zzzvj | | home-k8s | | argus | | / | | Running | | 0 | | 7 天前 | | 日志/终端YAML删除 | | argus-frontend-9d8f74fbb-bppn2 | | home-k8s | | argus | | / | | Running | | 0 | | 1 天前 | | 日志/终端YAML删除 | | argus-6c446bb554-5psd8 | | home-k8s | | argus-rpi5 | | / | | Running | | 0 | | 38 分钟前 | | 日志/终端YAML删除 | | argus-6c446bb554-pjrlh | | home-k8s | | argus-rpi5 | | / | | Running | | 0 | | 38 分钟前 | | 日志/终端YAML删除 | | argus-frontend-5d5bbd5d84-89n4j | | home-k8s | | argus-rpi5 | | / | | Running | | 0 | | 19 小时前 | | 日志/终端YAML删除 | | argus-migrate-kmd4n | | home-k8s | | argus-rpi5 | | / | | Succeeded | | 0 | | 12 小时前 | | 日志/终端YAML删除 | | argus-pg-59884d788c-5n5dr | | home-k8s | | argus-rpi5 | | / | | Running | | 1 | | 5 天前 | | 日志/终端YAML删除 | | bianque-bianque-5b5b65bf4f-msjqz | | home-k8s | | bianque | | / | | Running | | 0 | | 10 小时前 | | 日志/终端YAML删除 | | bianque-bianque-web-55768c6f55-zv9r8 | | home-k8s | | bianque | | / | | Running | | 0 | | 10 小时前 | | 日志/终端YAML删除 | 共 184 条 | 20条/页 | 1 | 2 | 3 | 4 | 5 | 6 | 10 | 前往 | 页",
+      "formItemLabels": [],
+      "infoLabels": [],
+      "searchLabels": [],
+      "descLabels": [],
+      "ths": [
+        "名称",
+        "集群",
+        "名称空间",
+        "就绪",
+        "状态",
+        "重启",
+        "创建时间",
+        "操作"
+      ],
+      "tabs": [],
+      "inputs": [
+        {
+          "tag": "input",
+          "ph": ""
+        },
+        {
+          "tag": "input",
+          "ph": "搜索 K8s 对象"
+        },
+        {
+          "tag": "input",
+          "ph": "输入关键字进行过滤"
+        },
+        {
+          "tag": "input",
+          "ph": ""
+        },
+        {
+          "tag": "input",
+          "ph": ""
+        },
+        {
+          "tag": "input",
+          "ph": ""
+        }
+      ],
+      "buttons": [
+        "KuBuddy",
+        "首页",
+        "Agent 变更审批",
+        "部署",
+        "有状态副本集",
+        "自动伸缩",
+        "守护进程集",
+        "任务",
+        "定时任务",
+        "容器组",
+        "工作负载",
+        "官方文档",
+        "API 参考",
+        "缓存生效",
+        "多范围",
+        "单范围",
+        "新增",
+        "删除",
+        "导出 CSV",
+        "ap-dev-alert-platform-api-5c7f756b54-2ttk7",
+        "日志/终端",
+        "YAML",
+        "删除",
+        "ap-dev-alert-platform-edge-0",
+        "日志/终端",
+        "YAML",
+        "删除",
+        "dev-pg-644d8d7f77-9jx55",
+        "日志/终端",
+        "YAML",
+        "删除",
+        "pg-test-6b9ddd5b5-pfx5v",
+        "日志/终端",
+        "YAML",
+        "删除",
+        "argocd-application-controller-0",
+        "日志/终端",
+        "YAML",
+        "删除",
+        "argocd-applicationset-controller-76c9bbbc9f-mx58q",
+        "日志/终端",
+        "YAML",
+        "删除",
+        "argocd-dex-server-c5c68fc58-pp6lt",
+        "日志/终端",
+        "YAML",
+        "删除",
+        "argocd-notifications-controller-67bf66d585-8c9qq",
+        "日志/终端",
+        "YAML"
+      ]
+    }
+  }
+}

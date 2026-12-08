@@ -1,0 +1,1006 @@
+{
+  "orig": "http://10.10.10.22:30896",
+  "mine": "http://10.10.10.22:30893",
+  "pages": [
+    {
+      "path": "/agent-change-plans",
+      "kinds": [
+        "btn-only-orig",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 665,
+        "mine": 578
+      },
+      "buttonCount": {
+        "orig": 10,
+        "mine": 10
+      },
+      "onlyOrig": [
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。"
+      ],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 0
+      }
+    },
+    {
+      "path": "/audit/event",
+      "kinds": [
+        "btn-only-orig",
+        "row-action-diff",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 1124,
+        "mine": 1116
+      },
+      "buttonCount": {
+        "orig": 18,
+        "mine": 3
+      },
+      "onlyOrig": [
+        "a36chcuzw2kg",
+        "a36dcvhnhxq8",
+        "a36e3lu57x1c",
+        "a36en1y1p24g",
+        "a36fe52kptz4",
+        "a36ko8gj8xs0",
+        "展开",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 发起时间 排序",
+        "按 操作 排序",
+        "按 状态码 排序",
+        "按 用户名 排序",
+        "按 耗时 排序"
+      ],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 3,
+        "mine": 1
+      },
+      "rowOnlyOrig": [
+        "a36chcuzw2kg",
+        "a36dcvhnhxq8",
+        "a36e3lu57x1c",
+        "a36en1y1p24g",
+        "a36fe52kptz4",
+        "a36ko8gj8xs0",
+        "按 发起时间 排序",
+        "按 操作 排序",
+        "按 状态码 排序",
+        "按 用户名 排序",
+        "按 耗时 排序"
+      ],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 0
+      }
+    },
+    {
+      "path": "/auth/groups",
+      "kinds": [
+        "btn-only-orig",
+        "row-action-diff",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 438,
+        "mine": 376
+      },
+      "buttonCount": {
+        "orig": 18,
+        "mine": 11
+      },
+      "onlyOrig": [
+        "00000000001",
+        "展开当前行",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 创建时间 排序",
+        "按 名称 排序",
+        "按 描述 排序",
+        "按 更新时间 排序",
+        "按 状态 排序"
+      ],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 3,
+        "mine": 4
+      },
+      "rowOnlyOrig": [
+        "00000000001",
+        "展开当前行",
+        "按 创建时间 排序",
+        "按 名称 排序",
+        "按 描述 排序",
+        "按 更新时间 排序",
+        "按 状态 排序"
+      ],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 1,
+        "mine": 0
+      }
+    },
+    {
+      "path": "/auth/roles",
+      "kinds": [
+        "btn-only-orig",
+        "row-action-diff",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 915,
+        "mine": 866
+      },
+      "buttonCount": {
+        "orig": 22,
+        "mine": 11
+      },
+      "onlyOrig": [
+        "00000000001",
+        "00000000002",
+        "00000000003",
+        "00000000004",
+        "00000000005",
+        "00000000006",
+        "展开当前行",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 作用域类型 排序",
+        "按 创建时间 排序",
+        "按 名称 排序",
+        "按 描述 排序"
+      ],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 3,
+        "mine": 4
+      },
+      "rowOnlyOrig": [
+        "00000000001",
+        "00000000002",
+        "00000000003",
+        "00000000004",
+        "00000000005",
+        "00000000006",
+        "展开当前行",
+        "按 作用域类型 排序",
+        "按 创建时间 排序",
+        "按 名称 排序",
+        "按 描述 排序"
+      ],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 1,
+        "mine": 0
+      }
+    },
+    {
+      "path": "/auth/users",
+      "kinds": [
+        "btn-only-orig",
+        "row-action-diff",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 412,
+        "mine": 349
+      },
+      "buttonCount": {
+        "orig": 19,
+        "mine": 12
+      },
+      "onlyOrig": [
+        "00000000001",
+        "展开当前行",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 创建时间 排序",
+        "按 姓名 排序",
+        "按 用户名 排序",
+        "按 用户状态 排序",
+        "按 邮箱 排序"
+      ],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 3,
+        "mine": 4
+      },
+      "rowOnlyOrig": [
+        "00000000001",
+        "展开当前行",
+        "按 创建时间 排序",
+        "按 姓名 排序",
+        "按 用户名 排序",
+        "按 用户状态 排序",
+        "按 邮箱 排序"
+      ],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 1,
+        "mine": 0
+      }
+    },
+    {
+      "path": "/cluster/clusters",
+      "kinds": [
+        "btn-only-orig",
+        "row-action-diff",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 386,
+        "mine": 312
+      },
+      "buttonCount": {
+        "orig": 17,
+        "mine": 7
+      },
+      "onlyOrig": [
+        "a2os0vi1dzwg",
+        "展开当前行",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 创建时间 排序",
+        "按 导入状态 排序",
+        "按 集群名称 排序",
+        "按 集群版本 排序",
+        "按 集群状态 排序"
+      ],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 3,
+        "mine": 1
+      },
+      "rowOnlyOrig": [
+        "a2os0vi1dzwg",
+        "展开当前行",
+        "按 创建时间 排序",
+        "按 导入状态 排序",
+        "按 集群名称 排序",
+        "按 集群版本 排序",
+        "按 集群状态 排序"
+      ],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 0
+      }
+    },
+    {
+      "path": "/cluster/clusters/create",
+      "kinds": [
+        "btn-only-orig"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 787,
+        "mine": 634
+      },
+      "buttonCount": {
+        "orig": 4,
+        "mine": 3
+      },
+      "onlyOrig": [
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。"
+      ],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 1,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 0
+      }
+    },
+    {
+      "path": "/cluster/export",
+      "kinds": [
+        "btn-only-orig",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 332,
+        "mine": 248
+      },
+      "buttonCount": {
+        "orig": 1,
+        "mine": 1
+      },
+      "onlyOrig": [
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。"
+      ],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 0
+      }
+    },
+    {
+      "path": "/cluster/import",
+      "kinds": [
+        "btn-only-orig",
+        "icon-count-diff",
+        "disabled-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 588,
+        "mine": 514
+      },
+      "buttonCount": {
+        "orig": 4,
+        "mine": 4
+      },
+      "onlyOrig": [
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。"
+      ],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 3,
+        "mine": 1
+      }
+    },
+    {
+      "path": "/cluster/modify-version",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 367,
+        "mine": 299
+      },
+      "buttonCount": {
+        "orig": 4,
+        "mine": 3
+      },
+      "onlyOrig": [
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 名称 排序",
+        "查询"
+      ],
+      "onlyMine": [
+        "搜索"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [
+        "按 名称 排序"
+      ],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 1,
+        "mine": 1
+      }
+    },
+    {
+      "path": "/config/backup",
+      "kinds": [
+        "btn-only-orig",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 1013,
+        "mine": 958
+      },
+      "buttonCount": {
+        "orig": 3,
+        "mine": 3
+      },
+      "onlyOrig": [
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。"
+      ],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 0
+      }
+    },
+    {
+      "path": "/config/health",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 3411,
+        "mine": 3202
+      },
+      "buttonCount": {
+        "orig": 13,
+        "mine": 12
+      },
+      "onlyOrig": [
+        "https://KuBuddy.cn/zh/install/reverse-pr",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。"
+      ],
+      "onlyMine": [
+        "自动刷新"
+      ],
+      "iconCount": {
+        "orig": 1,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 0
+      }
+    },
+    {
+      "path": "/config/license",
+      "kinds": [
+        "btn-only-orig",
+        "row-action-diff",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 419,
+        "mine": 376
+      },
+      "buttonCount": {
+        "orig": 13,
+        "mine": 7
+      },
+      "onlyOrig": [
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "按 到期日期 排序",
+        "按 导入时间 排序",
+        "按 授权文件名称 排序"
+      ],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 3,
+        "mine": 1
+      },
+      "rowOnlyOrig": [
+        "按 到期日期 排序",
+        "按 导入时间 排序",
+        "按 授权文件名称 排序"
+      ],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 0
+      }
+    },
+    {
+      "path": "/config/systemconfigs",
+      "kinds": [
+        "btn-only-orig"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 643,
+        "mine": 605
+      },
+      "buttonCount": {
+        "orig": 14,
+        "mine": 2
+      },
+      "onlyOrig": [
+        "JWT Token",
+        "MCP Server",
+        "审计策略设置",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。",
+        "日志参数设置",
+        "用户登录设置",
+        "界面设置",
+        "节点 Shell",
+        "节点分池",
+        "菜单项设置",
+        "配置备份",
+        "集群缓存设置"
+      ],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 1,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 0
+      }
+    },
+    {
+      "path": "/helm/marketplace/list",
+      "kinds": [
+        "btn-only-orig",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 383,
+        "mine": 357
+      },
+      "buttonCount": {
+        "orig": 4,
+        "mine": 4
+      },
+      "onlyOrig": [
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。"
+      ],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 0
+      }
+    },
+    {
+      "path": "/helm/marketplace/repos",
+      "kinds": [
+        "open-fail",
+        "btn-only-orig",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": true
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 269,
+        "mine": 107
+      },
+      "buttonCount": {
+        "orig": 1,
+        "mine": 1
+      },
+      "onlyOrig": [
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。"
+      ],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 0
+      }
+    },
+    {
+      "path": "/helm/marketplace/view",
+      "kinds": [
+        "open-fail",
+        "btn-only-orig",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": true
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 269,
+        "mine": 107
+      },
+      "buttonCount": {
+        "orig": 1,
+        "mine": 1
+      },
+      "onlyOrig": [
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。"
+      ],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 0
+      }
+    },
+    {
+      "path": "/helm/releases/install",
+      "kinds": [
+        "btn-only-orig"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 538,
+        "mine": 250
+      },
+      "buttonCount": {
+        "orig": 7,
+        "mine": 5
+      },
+      "onlyOrig": [
+        "复制",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。"
+      ],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 1,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 0
+      }
+    },
+    {
+      "path": "/helm/releases/list",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "row-action-diff",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 362,
+        "mine": 456
+      },
+      "buttonCount": {
+        "orig": 7,
+        "mine": 7
+      },
+      "onlyOrig": [
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。"
+      ],
+      "onlyMine": [
+        "仓库管理",
+        "升级",
+        "详情"
+      ],
+      "iconCount": {
+        "orig": 3,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [
+        "升级",
+        "详情"
+      ],
+      "disabled": {
+        "orig": 0,
+        "mine": 0
+      }
+    },
+    {
+      "path": "/home/index",
+      "kinds": [
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 1477,
+        "mine": 1504
+      },
+      "buttonCount": {
+        "orig": 2,
+        "mine": 2
+      },
+      "onlyOrig": [
+        "home-k8s 健康 CPU 15.8% 内存 45.6% v1.37.2+k",
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。"
+      ],
+      "onlyMine": [
+        "home-k8s 健康 CPU 14.2% 内存 48.3% v1.37.0+k"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 0
+      }
+    },
+    {
+      "path": "/profile",
+      "kinds": [
+        "btn-only-orig",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 411,
+        "mine": 299
+      },
+      "buttonCount": {
+        "orig": 7,
+        "mine": 7
+      },
+      "onlyOrig": [
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。"
+      ],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 0
+      }
+    },
+    {
+      "path": "/profile/mfa",
+      "kinds": [
+        "btn-only-orig",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": false
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 437,
+        "mine": 299
+      },
+      "buttonCount": {
+        "orig": 7,
+        "mine": 7
+      },
+      "onlyOrig": [
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。"
+      ],
+      "onlyMine": [],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 0
+      }
+    },
+    {
+      "path": "/profile/mfa/unbind",
+      "kinds": [
+        "open-fail",
+        "btn-only-orig",
+        "btn-only-mine",
+        "icon-count-diff"
+      ],
+      "blank": {
+        "orig": false,
+        "mine": true
+      },
+      "fatal": {
+        "orig": null,
+        "mine": null
+      },
+      "bodyLen": {
+        "orig": 201,
+        "mine": 107
+      },
+      "buttonCount": {
+        "orig": 1,
+        "mine": 3
+      },
+      "onlyOrig": [
+        "当前最新的版本是 v4.3.7.2，点击此处前往升级。"
+      ],
+      "onlyMine": [
+        "取消",
+        "解绑"
+      ],
+      "iconCount": {
+        "orig": 0,
+        "mine": 1
+      },
+      "rowOnlyOrig": [],
+      "rowOnlyMine": [],
+      "disabled": {
+        "orig": 0,
+        "mine": 0
+      }
+    }
+  ]
+}

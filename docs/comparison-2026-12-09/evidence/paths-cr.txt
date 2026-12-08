@@ -1,0 +1,6 @@
+/k8s/cr/acme.cert-manager.io/challenges
+/k8s/cr/apisix.apache.org/apisixclusterconfigs
+/k8s/cr/argoproj.io/applications
+/k8s/cr/cert-manager.io/certificaterequests
+/k8s/cr/gateway.networking.k8s.io/backendtlspolicies
+/k8s/cr/helm.cattle.io/helmchartconfigs

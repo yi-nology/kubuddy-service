@@ -1,0 +1,265 @@
+{
+  "base": "http://10.10.10.22:30896",
+  "pages": {
+    "/k8s/admissionregistration.k8s.io/mutatingwebhookconfigurations": {
+      "headers": [
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "名称",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "集群",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "创建时间",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        }
+      ],
+      "expandCount": 1,
+      "expandLabels": [
+        "el-icon el-tree-node__expand-icon is-lea"
+      ],
+      "rowLinks": [],
+      "tabs": [],
+      "collapseHeaders": [],
+      "formLabels": [
+        "名称",
+        "创建时间"
+      ],
+      "inputs": 7,
+      "firstRowCells": [
+        {
+          "t": "",
+          "link": false
+        },
+        {
+          "t": "cert-manager -webhook",
+          "link": false
+        },
+        {
+          "t": "home-k8s",
+          "link": false
+        },
+        {
+          "t": "16 天前",
+          "link": false
+        },
+        {
+          "t": "创建副本 编辑 YAML 删除",
+          "link": false
+        }
+      ],
+      "bodyHead": "Kuboard 首页 首页 Agent 变更审批 Agent 变更审批 集群管理 集群管理 工作负载 工作负载 服务与网络 服务与网络 配置与存储 配置与存储 集群 RBAC 集群 RBAC 定制资源 定制资源 应用管理 应用管理 运维与可观测 运维与可观测 系统管理 系统管理 系 变更 Webhook 缓存生效 多范围 单范围 集群 home -k8s 名称 创建时间 至 查询 重置 展开 新增 删除 批量创建副本 导出 CSV 自动刷新 名称 集群 创建时间 操作 cert-manager -webhook home-k8s 16 天前 创建副本 编辑 YAML 删除 共 1 条 20条/"
+    },
+    "/k8s/api/pods": {
+      "headers": [
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "名称",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "集群",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "名称空间",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "就绪",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "状态",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "重启",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "创建时间",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        }
+      ],
+      "expandCount": 40,
+      "expandLabels": [
+        "el-icon el-tree-node__expand-icon is-lea",
+        "el-icon el-tree-node__expand-icon is-lea",
+        "el-icon el-tree-node__expand-icon is-lea",
+        "el-icon el-tree-node__expand-icon is-lea"
+      ],
+      "rowLinks": [],
+      "tabs": [],
+      "collapseHeaders": [],
+      "formLabels": [
+        "名称",
+        "创建时间"
+      ],
+      "inputs": 7,
+      "firstRowCells": [
+        {
+          "t": "",
+          "link": false
+        },
+        {
+          "t": "",
+          "link": false
+        },
+        {
+          "t": "ap-dev-alert-platform-api-5c7f756b54 -2t",
+          "link": false
+        },
+        {
+          "t": "home-k8s",
+          "link": false
+        },
+        {
+          "t": "alert-platform",
+          "link": false
+        },
+        {
+          "t": "1/1",
+          "link": false
+        },
+        {
+          "t": "Running",
+          "link": false
+        },
+        {
+          "t": "14 (1 天前)",
+          "link": false
+        },
+        {
+          "t": "2 天前",
+          "link": false
+        },
+        {
+          "t": "日志/终端 YAML 删除",
+          "link": false
+        }
+      ],
+      "bodyHead": "Kuboard 首页 首页 Agent 变更审批 Agent 变更审批 集群管理 集群管理 工作负载 工作负载 部署 部署 有状态副本集 有状态副本集 自动伸缩 自动伸缩 守护进程集 守护进程集 任务 任务 定时任务 定时任务 容器组 容器组 服务与网络 服务与网络 配置与存储 配置与存储 集群 RBAC 集群 RBAC 定制资源 定制资源 应用管理 应用管理 运维与可观测 运维与可观测 系统管理 系统管理 系 容器组 官方文档 API 参考 缓存生效 多范围 单范围 集群/名称空间 alert -platform argocd argus argus -rpi5 bianque cert -"
+    },
+    "/k8s/apps/deployments": {
+      "headers": [
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "名称",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "集群",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "名称空间",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "就绪",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "创建时间",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        }
+      ],
+      "expandCount": 20,
+      "expandLabels": [
+        "el-icon el-tree-node__expand-icon is-lea",
+        "el-icon el-tree-node__expand-icon is-lea",
+        "el-icon el-tree-node__expand-icon is-lea",
+        "el-icon el-tree-node__expand-icon is-lea"
+      ],
+      "rowLinks": [],
+      "tabs": [],
+      "collapseHeaders": [],
+      "formLabels": [
+        "名称",
+        "创建时间"
+      ],
+      "inputs": 7,
+      "firstRowCells": [],
+      "bodyHead": "Kuboard 首页 首页 Agent 变更审批 Agent 变更审批 集群管理 集群管理 工作负载 工作负载 部署 部署 有状态副本集 有状态副本集 自动伸缩 自动伸缩 守护进程集 守护进程集 任务 任务 定时任务 定时任务 容器组 容器组 服务与网络 服务与网络 配置与存储 配置与存储 集群 RBAC 集群 RBAC 定制资源 定制资源 应用管理 应用管理 运维与可观测 运维与可观测 系统管理 系统管理 系 部署 官方文档 API 参考 缓存生效 多范围 单范围 集群/名称空间 alert -platform argocd argus argus -rpi5 bianque cert -m"
+    }
+  }
+}

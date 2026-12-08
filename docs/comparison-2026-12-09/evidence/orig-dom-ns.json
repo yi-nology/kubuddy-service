@@ -1,0 +1,389 @@
+{
+  "base": "http://10.10.10.22:30896",
+  "pages": {
+    "/k8s/api/namespaces": {
+      "headers": [
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "名称",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "集群",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "状态",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "标签",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "创建时间",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        }
+      ],
+      "expandCount": 1,
+      "expandLabels": [
+        "el-icon el-tree-node__expand-icon is-lea"
+      ],
+      "rowLinks": [],
+      "tabs": [],
+      "collapseHeaders": [],
+      "formLabels": [
+        "名称",
+        "创建时间"
+      ],
+      "inputs": 5,
+      "firstRowCells": [],
+      "bodyHead": "Kuboard 首页 首页 Agent 变更审批 Agent 变更审批 集群管理 集群管理 Kubernetes 集群 Kubernetes 集群 节点 节点 名称空间 名称空间 名称空间 名称空间 限制范围 限制范围 资源配额 资源配额 服务账户 服务账户 工作负载 工作负载 服务与网络 服务与网络 配置与存储 配置与存储 集群 RBAC 集群 RBAC 定制资源 定制资源 应用管理 应用管理 运维与可观测 运维与可观测 系统管理 系统管理 系 名称空间 官方文档 API 参考 多范围 单范围 集群 home -k8s 名称 创建时间 至 查询 重置 展开 新增 删除 导出 CSV 自动刷新"
+    },
+    "/k8s/resource.k8s.io/resourceclaims": {
+      "headers": [
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "名称",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "集群",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "名称空间",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "创建时间",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        }
+      ],
+      "expandCount": 20,
+      "expandLabels": [
+        "el-icon el-tree-node__expand-icon is-lea",
+        "el-icon el-tree-node__expand-icon is-lea",
+        "el-icon el-tree-node__expand-icon is-lea",
+        "el-icon el-tree-node__expand-icon is-lea"
+      ],
+      "rowLinks": [],
+      "tabs": [],
+      "collapseHeaders": [],
+      "formLabels": [
+        "名称",
+        "创建时间"
+      ],
+      "inputs": 7,
+      "firstRowCells": [
+        {
+          "t": "home-k8s",
+          "link": true
+        },
+        {
+          "t": "0",
+          "link": false
+        },
+        {
+          "t": "几秒前",
+          "link": false
+        },
+        {
+          "t": "正常",
+          "link": false
+        }
+      ],
+      "bodyHead": "Kuboard 首页 首页 Agent 变更审批 Agent 变更审批 集群管理 集群管理 工作负载 工作负载 服务与网络 服务与网络 配置与存储 配置与存储 集群 RBAC 集群 RBAC 定制资源 定制资源 应用管理 应用管理 运维与可观测 运维与可观测 系统管理 系统管理 系 资源声明 缓存生效 多范围 单范围 集群/名称空间 alert -platform argocd argus argus -rpi5 bianque cert -manager default domain -manage enjoydream fuxi kube-node -lease kube -public "
+    },
+    "/k8s/resource.k8s.io/resourceslices": {
+      "headers": [
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "名称",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "集群",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "创建时间",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        }
+      ],
+      "expandCount": 1,
+      "expandLabels": [
+        "el-icon el-tree-node__expand-icon is-lea"
+      ],
+      "rowLinks": [],
+      "tabs": [],
+      "collapseHeaders": [],
+      "formLabels": [
+        "名称",
+        "创建时间"
+      ],
+      "inputs": 7,
+      "firstRowCells": [],
+      "bodyHead": "Kuboard 首页 首页 Agent 变更审批 Agent 变更审批 集群管理 集群管理 工作负载 工作负载 服务与网络 服务与网络 配置与存储 配置与存储 集群 RBAC 集群 RBAC 定制资源 定制资源 应用管理 应用管理 运维与可观测 运维与可观测 系统管理 系统管理 系 资源切片 缓存生效 多范围 单范围 集群 home -k8s 名称 创建时间 至 查询 重置 展开 新增 删除 批量创建副本 导出 CSV 自动刷新 名称 集群 创建时间 操作 暂无数据 共 0 条 20条/页 1 前往 页 https://kuboard.cn 检测到新版本 当前最新的版本是 v4.3.7.2，点"
+    },
+    "/k8s/resource.k8s.io/resourceclaimtemplates": {
+      "headers": [
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "名称",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "集群",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "名称空间",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "创建时间",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        }
+      ],
+      "expandCount": 20,
+      "expandLabels": [
+        "el-icon el-tree-node__expand-icon is-lea",
+        "el-icon el-tree-node__expand-icon is-lea",
+        "el-icon el-tree-node__expand-icon is-lea",
+        "el-icon el-tree-node__expand-icon is-lea"
+      ],
+      "rowLinks": [],
+      "tabs": [],
+      "collapseHeaders": [],
+      "formLabels": [
+        "名称",
+        "创建时间"
+      ],
+      "inputs": 7,
+      "firstRowCells": [
+        {
+          "t": "home-k8s",
+          "link": true
+        },
+        {
+          "t": "0",
+          "link": false
+        },
+        {
+          "t": "1 分钟前",
+          "link": false
+        },
+        {
+          "t": "正常",
+          "link": false
+        }
+      ],
+      "bodyHead": "Kuboard 首页 首页 Agent 变更审批 Agent 变更审批 集群管理 集群管理 工作负载 工作负载 服务与网络 服务与网络 配置与存储 配置与存储 集群 RBAC 集群 RBAC 定制资源 定制资源 应用管理 应用管理 运维与可观测 运维与可观测 系统管理 系统管理 系 资源声明模板 缓存生效 多范围 单范围 集群/名称空间 alert -platform argocd argus argus -rpi5 bianque cert -manager default domain -manage enjoydream fuxi kube-node -lease kube -publi"
+    },
+    "/k8s/resource.k8s.io/podschedulingreadiness": {
+      "headers": [
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "名称",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "集群",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "创建时间",
+          "sortBtn": true,
+          "sortIcon": true,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        }
+      ],
+      "expandCount": 1,
+      "expandLabels": [
+        "el-icon el-tree-node__expand-icon is-lea"
+      ],
+      "rowLinks": [],
+      "tabs": [],
+      "collapseHeaders": [],
+      "formLabels": [
+        "名称",
+        "创建时间"
+      ],
+      "inputs": 7,
+      "firstRowCells": [],
+      "bodyHead": "Kuboard 首页 首页 Agent 变更审批 Agent 变更审批 集群管理 集群管理 工作负载 工作负载 服务与网络 服务与网络 配置与存储 配置与存储 集群 RBAC 集群 RBAC 定制资源 定制资源 应用管理 应用管理 运维与可观测 运维与可观测 系统管理 系统管理 系 Pod 调度就绪 缓存生效 多范围 单范围 集群 home -k8s 名称 创建时间 至 查询 重置 展开 新增 删除 批量创建副本 导出 CSV 自动刷新 名称 集群 创建时间 操作 暂无数据 共 0 条 20条/页 1 前往 页 https://kuboard.cn 检测到新版本 当前最新的版本是 v4.3.7"
+    },
+    "/k8s/gateway.networking.k8s.io/tlsroutes": {
+      "headers": [
+        {
+          "text": "",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "名称",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "集群",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "名称空间",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "主机名",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "父引用",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "规则数",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "创建时间",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        },
+        {
+          "text": "操作",
+          "sortBtn": false,
+          "sortIcon": false,
+          "ariaSort": ""
+        }
+      ],
+      "expandCount": 21,
+      "expandLabels": [
+        "el-icon el-tree-node__expand-icon expand",
+        "el-icon el-tree-node__expand-icon is-lea",
+        "el-icon el-tree-node__expand-icon is-lea",
+        "el-icon el-tree-node__expand-icon is-lea"
+      ],
+      "rowLinks": [],
+      "tabs": [],
+      "collapseHeaders": [],
+      "formLabels": [
+        "名称"
+      ],
+      "inputs": 3,
+      "firstRowCells": [],
+      "bodyHead": "Kuboard 首页 首页 Agent 变更审批 Agent 变更审批 集群管理 集群管理 工作负载 工作负载 服务与网络 服务与网络 服务与路由 服务与路由 网关 网关 网关类 网关类 网关 网关 HTTP 路由 HTTP 路由 TLS 路由 TLS 路由 TCP 路由 TCP 路由 UDP 路由 UDP 路由 gRPC 路由 gRPC 路由 跨命名空间引用授权 跨命名空间引用授权 网络策略 网络策略 配置与存储 配置与存储 集群 RBAC 集群 RBAC 定制资源 定制资源 应用管理 应用管理 运维与可观测 运维与可观测 系统管理 系统管理 系 TLS 路由 直接查询 多范围 单范围 集群"
+    }
+  }
+}

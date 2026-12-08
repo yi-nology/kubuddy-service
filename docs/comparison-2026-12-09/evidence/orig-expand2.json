@@ -1,0 +1,186 @@
+{
+  "base": "http://10.10.10.22:30896",
+  "path": "/k8s/api/pods",
+  "ts": "2026-12-08T18:47:43.214Z",
+  "before": {
+    "url": "/k8s/api/pods",
+    "title": "容器组 - Kuboard",
+    "rowCount": 20,
+    "expandedRowCount": 0,
+    "detailRowCount": 20,
+    "formLabels": [
+      "名称",
+      "创建时间"
+    ],
+    "inputCount": 7,
+    "inputs": [
+      {
+        "tag": "input",
+        "type": "text",
+        "ph": "输入关键字进行过滤",
+        "val": ""
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "ph": "名称（模糊匹配）",
+        "val": ""
+      },
+      {
+        "tag": "input",
+        "type": "",
+        "ph": "开始时间",
+        "val": ""
+      },
+      {
+        "tag": "input",
+        "type": "",
+        "ph": "结束时间",
+        "val": ""
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "ph": "",
+        "val": ""
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "ph": "",
+        "val": ""
+      },
+      {
+        "tag": "input",
+        "type": "number",
+        "ph": "",
+        "val": "1"
+      }
+    ],
+    "toolbarBtns": [
+      "官方文档",
+      "API 参考",
+      "缓存生效",
+      "多范围",
+      "单范围",
+      "查询",
+      "重置",
+      "展开",
+      "新增",
+      "删除",
+      "导出 CSV",
+      "当前最新的版本是 v4.3.7.2，点击此处前往升级。"
+    ],
+    "expandIconCount": 20,
+    "expandIconLabels": [
+      "展开当前行",
+      "展开当前行",
+      "展开当前行",
+      "展开当前行"
+    ],
+    "firstRowText": "ap-dev-alert-platform-api-5c7f756b54 -2ttk7 home-k8s alert-platform 1/1 Running 14 (1 天前) 2 天前 日志/终端 YAML 删除",
+    "secondRowText": "ap-dev-alert-platform-edge -0 home-k8s alert-platform 1/1 Running 14 (1 天前) 2 天前 日志/终端 YAML 删除",
+    "bodyLen": 2386,
+    "bodyHead": "Kuboard 首页 首页 Agent 变更审批 Agent 变更审批 集群管理 集群管理 工作负载 工作负载 部署 部署 有状态副本集 有状态副本集 自动伸缩 自动伸缩 守护进程集 守护进程集 任务 任务 定时任务 定时任务 容器组 容器组 服务与网络 服务与网络 配置与存储 配置与存储 集群 RBAC 集群 RBAC 定制资源 定制资源 应用管理 应用管理 运维与可观测 运维与可观测 系统管理 系统管理 系 容器组 官方文档 API 参考 缓存生效 多范围 单范围 集群/名称空间 alert -platform argocd argus argus -rpi5 bianque cert -manager default domain -manage enjoydream fuxi kube-node -lease kube -public kube -system kuboard nf"
+  },
+  "beforeShot": "/tmp/kb20/shots-expand/orig-expand-before.png",
+  "clicked": {
+    "ok": true,
+    "cls": "el-button el-button--primary el-button--default is-link search-isOpen",
+    "tag": "button"
+  },
+  "after": {
+    "url": "/k8s/api/pods",
+    "title": "容器组 - Kuboard",
+    "rowCount": 20,
+    "expandedRowCount": 0,
+    "detailRowCount": 20,
+    "formLabels": [
+      "名称",
+      "创建时间",
+      "时区",
+      "异常负载优先显示"
+    ],
+    "inputCount": 8,
+    "inputs": [
+      {
+        "tag": "input",
+        "type": "text",
+        "ph": "输入关键字进行过滤",
+        "val": ""
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "ph": "名称（模糊匹配）",
+        "val": ""
+      },
+      {
+        "tag": "input",
+        "type": "",
+        "ph": "开始时间",
+        "val": ""
+      },
+      {
+        "tag": "input",
+        "type": "",
+        "ph": "结束时间",
+        "val": ""
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "ph": "",
+        "val": ""
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "ph": "",
+        "val": ""
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "ph": "",
+        "val": ""
+      },
+      {
+        "tag": "input",
+        "type": "number",
+        "ph": "",
+        "val": "1"
+      }
+    ],
+    "toolbarBtns": [
+      "官方文档",
+      "API 参考",
+      "缓存生效",
+      "多范围",
+      "单范围",
+      "查询",
+      "重置",
+      "合并",
+      "新增",
+      "删除",
+      "导出 CSV",
+      "当前最新的版本是 v4.3.7.2，点击此处前往升级。"
+    ],
+    "expandIconCount": 20,
+    "expandIconLabels": [
+      "展开当前行",
+      "展开当前行",
+      "展开当前行",
+      "展开当前行"
+    ],
+    "firstRowText": "ap-dev-alert-platform-api-5c7f756b54 -2ttk7 home-k8s alert-platform 1/1 Running 14 (1 天前) 2 天前 日志/终端 YAML 删除",
+    "secondRowText": "ap-dev-alert-platform-edge -0 home-k8s alert-platform 1/1 Running 14 (1 天前) 2 天前 日志/终端 YAML 删除",
+    "bodyLen": 2415,
+    "bodyHead": "Kuboard 首页 首页 Agent 变更审批 Agent 变更审批 集群管理 集群管理 工作负载 工作负载 部署 部署 有状态副本集 有状态副本集 自动伸缩 自动伸缩 守护进程集 守护进程集 任务 任务 定时任务 定时任务 容器组 容器组 服务与网络 服务与网络 配置与存储 配置与存储 集群 RBAC 集群 RBAC 定制资源 定制资源 应用管理 应用管理 运维与可观测 运维与可观测 系统管理 系统管理 系 容器组 官方文档 API 参考 缓存生效 多范围 单范围 集群/名称空间 alert -platform argocd argus argus -rpi5 bianque cert -manager default domain -manage enjoydream fuxi kube-node -lease kube -public kube -system kuboard nf"
+  },
+  "afterShot": "/tmp/kb20/shots-expand/orig-expand-after.png",
+  "errors": [
+    "Failed to load resource: the server responded with a status of 404 ()"
+  ],
+  "netFails": []
+}

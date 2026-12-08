@@ -1,0 +1,248 @@
+{
+  "base": "http://10.10.10.22:30893",
+  "ts": "2026-12-08T19:08:29.158Z",
+  "rows": [
+    {
+      "i": 0,
+      "reqId": "a36swjmb5fcw",
+      "tag": "el-tag el-tag--primary el-tag--light",
+      "head": "-- | a36swjmb5fcw | 00000000001 | admin"
+    },
+    {
+      "i": 1,
+      "reqId": "a36sb1vdfr40",
+      "tag": "el-tag el-tag--primary el-tag--light",
+      "head": "-- | a36sb1vdfr40 | 00000000001 | admin"
+    },
+    {
+      "i": 2,
+      "reqId": "a36rtkgshudc",
+      "tag": "el-tag el-tag--primary el-tag--light",
+      "head": "-- | a36rtkgshudc | 00000000001 | admin"
+    },
+    {
+      "i": 3,
+      "reqId": "a36rmfur0lj4",
+      "tag": "el-tag el-tag--primary el-tag--light",
+      "head": "-- | a36rmfur0lj4 | 00000000001 | admin"
+    },
+    {
+      "i": 4,
+      "reqId": "a36pq1wjs5xc",
+      "tag": "el-tag el-tag--primary el-tag--light",
+      "head": "-- | a36pq1wjs5xc | 00000000001 | admin"
+    },
+    {
+      "i": 5,
+      "reqId": "a36oeozo7shs",
+      "tag": "el-tag el-tag--primary el-tag--light",
+      "head": "-- | a36oeozo7shs | 00000000001 | admin"
+    },
+    {
+      "i": 6,
+      "reqId": "a36nyxemt2io",
+      "tag": "el-tag el-tag--primary el-tag--light",
+      "head": "-- | a36nyxemt2io | 00000000001 | admin"
+    },
+    {
+      "i": 7,
+      "reqId": "a36n00l4ie4g",
+      "tag": "el-tag el-tag--primary el-tag--light",
+      "head": "-- | a36n00l4ie4g | 00000000001 | admin"
+    },
+    {
+      "i": 8,
+      "reqId": "a36mkwntz8qo",
+      "tag": "el-tag el-tag--primary el-tag--light",
+      "head": "-- | a36mkwntz8qo | 00000000001 | admin"
+    },
+    {
+      "i": 9,
+      "reqId": "a36lhs1vb4sg",
+      "tag": "el-tag el-tag--primary el-tag--light",
+      "head": "-- | a36lhs1vb4sg | 00000000001 | admin"
+    },
+    {
+      "i": 10,
+      "reqId": "a36konyxjshs",
+      "tag": "el-tag el-tag--primary el-tag--light",
+      "head": "-- | a36konyxjshs | 00000000001 | admin"
+    },
+    {
+      "i": 11,
+      "reqId": "a36k9ve7er5s",
+      "tag": "el-tag el-tag--primary el-tag--light",
+      "head": "-- | a36k9ve7er5s | 00000000001 | admin"
+    },
+    {
+      "i": 12,
+      "reqId": "a36gq7wmults",
+      "tag": "el-tag el-tag--primary el-tag--light",
+      "head": "-- | a36gq7wmults | 00000000001 | admin"
+    },
+    {
+      "i": 13,
+      "reqId": "a36ffjz5q2gw",
+      "tag": "el-tag el-tag--primary el-tag--light",
+      "head": "-- | a36ffjz5q2gw | 00000000001 | admin"
+    },
+    {
+      "i": 14,
+      "reqId": "a36erbo2qoe8",
+      "tag": "el-tag el-tag--primary el-tag--light",
+      "head": "-- | a36erbo2qoe8 | 00000000001 | admin"
+    },
+    {
+      "i": 15,
+      "reqId": "a36dqi0j6ayo",
+      "tag": "el-tag el-tag--primary el-tag--light",
+      "head": "-- | a36dqi0j6ayo | 00000000001 | admin"
+    },
+    {
+      "i": 16,
+      "reqId": "a36cysfc0x6o",
+      "tag": "el-tag el-tag--primary el-tag--light",
+      "head": "-- | a36cysfc0x6o | 00000000001 | admin"
+    }
+  ],
+  "cases": [
+    {
+      "rowIndex": 0,
+      "mode": "row",
+      "before": [],
+      "click": {
+        "ok": true,
+        "mode": "row",
+        "clickedReqId": "a36swjmb5fcw"
+      },
+      "after": [
+        {
+          "title": "审计日志 f82b3c2d0704 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.",
+          "dialogReqId": "f82b3c2d0704",
+          "bodyHead": "审计日志 f82b3c2d0704 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.1.1 User Agent Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158"
+        },
+        {
+          "title": "审计日志 f82b3c2d0704 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.",
+          "dialogReqId": "f82b3c2d0704",
+          "bodyHead": "审计日志 f82b3c2d0704 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.1.1 User Agent Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158"
+        }
+      ],
+      "match": false
+    },
+    {
+      "rowIndex": 0,
+      "mode": "tag",
+      "before": [],
+      "click": {
+        "ok": true,
+        "mode": "tag",
+        "clickedReqId": "a36swjmb5fcw"
+      },
+      "after": [
+        {
+          "title": "审计日志 f82b3c2d0704 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.",
+          "dialogReqId": "f82b3c2d0704",
+          "bodyHead": "审计日志 f82b3c2d0704 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.1.1 User Agent Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158"
+        },
+        {
+          "title": "审计日志 f82b3c2d0704 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.",
+          "dialogReqId": "f82b3c2d0704",
+          "bodyHead": "审计日志 f82b3c2d0704 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.1.1 User Agent Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158"
+        }
+      ],
+      "match": false
+    },
+    {
+      "rowIndex": 1,
+      "mode": "row",
+      "before": [],
+      "click": {
+        "ok": true,
+        "mode": "row",
+        "clickedReqId": "a36sb1vdfr40"
+      },
+      "after": [
+        {
+          "title": "审计日志 978bfad82a11 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.",
+          "dialogReqId": "978bfad82a11",
+          "bodyHead": "审计日志 978bfad82a11 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.1.1 User Agent Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158"
+        },
+        {
+          "title": "审计日志 978bfad82a11 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.",
+          "dialogReqId": "978bfad82a11",
+          "bodyHead": "审计日志 978bfad82a11 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.1.1 User Agent Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158"
+        }
+      ],
+      "match": false
+    },
+    {
+      "rowIndex": 1,
+      "mode": "tag",
+      "before": [],
+      "click": {
+        "ok": true,
+        "mode": "tag",
+        "clickedReqId": "a36sb1vdfr40"
+      },
+      "after": [
+        {
+          "title": "审计日志 978bfad82a11 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.",
+          "dialogReqId": "978bfad82a11",
+          "bodyHead": "审计日志 978bfad82a11 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.1.1 User Agent Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158"
+        },
+        {
+          "title": "审计日志 978bfad82a11 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.",
+          "dialogReqId": "978bfad82a11",
+          "bodyHead": "审计日志 978bfad82a11 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.1.1 User Agent Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158"
+        }
+      ],
+      "match": false
+    },
+    {
+      "rowIndex": 2,
+      "mode": "row",
+      "before": [],
+      "click": {
+        "ok": true,
+        "mode": "row",
+        "clickedReqId": "a36rtkgshudc"
+      },
+      "after": [
+        {
+          "title": "审计日志 744e43e2799c 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.",
+          "dialogReqId": "744e43e2799c",
+          "bodyHead": "审计日志 744e43e2799c 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.1.1 User Agent Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158"
+        },
+        {
+          "title": "审计日志 744e43e2799c 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.",
+          "dialogReqId": "744e43e2799c",
+          "bodyHead": "审计日志 744e43e2799c 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.1.1 User Agent Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158"
+        }
+      ],
+      "match": false
+    },
+    {
+      "rowIndex": 2,
+      "mode": "tag",
+      "before": [],
+      "click": {
+        "ok": true,
+        "mode": "tag",
+        "clickedReqId": "a36rtkgshudc"
+      },
+      "after": [
+        {
+          "title": "审计日志 744e43e2799c 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.",
+          "dialogReqId": "744e43e2799c",
+          "bodyHead": "审计日志 744e43e2799c 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.1.1 User Agent Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158"
+        },
+        {
+          "title": "审计日志 744e43e2799c 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.",
+          "dialogReqId": "744e43e2799c",
+          "bodyHead": "审计日志 744e43e2799c 原始内容 YAML 格式 JSON 格式 用户名 admin 用户 ID 00000000001 客户端 IP 10.44.1.1 User Agent Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158"
+        }
+      ],
+      "match": false
+    }
+  ]
+}

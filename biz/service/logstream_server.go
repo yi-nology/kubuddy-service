@@ -21,6 +21,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -225,6 +226,15 @@ func (s *Services) handleLogStream(w http.ResponseWriter, r *http.Request) {
 	if tailLines == "" {
 		tailLines = "2000"
 	}
+	// 容器名（可选）：对应上游 pods/log 的 container 查询参数。
+	//
+	// 为什么必须透传：Pod 有多个容器时，apiserver 拿到不带 container 的
+	// pods/log 请求会直接回 400「a container name must be specified for pod
+	// <pod>, choose one of: [...]」⇒ 日志页的容器下拉框形同虚设，多容器
+	// Pod 的日志整页只剩一条错误。前端 views/k8s/api/pods/terminal/
+	// K8sTerminalLogs.vue 早已把 container 放进 query（容器下拉 @change 触发
+	// 重连），此前缺的正是这里的一行透传。
+	containerName := r.URL.Query().Get("container")
 
 	var row db.TableCluster
 	if err := s.DB.Where("id = ?", clusterID).First(&row).Error; err != nil {
@@ -236,7 +246,18 @@ func (s *Services) handleLogStream(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "client error", http.StatusInternalServerError)
 		return
 	}
-	full := cl.Host + "/api/v1/namespaces/" + namespace + "/pods/" + podName + "/log?follow=true&tailLines=" + tailLines
+	// query 统一走 url.Values：tailLines / container 都来自浏览器 query，
+	// 直接拼串会让调用方控制上游 URL 结构（`tailLines=10&follow=false` 之类
+	// 的注入会改写 follow 等固定参数）。
+	upQuery := url.Values{}
+	upQuery.Set("follow", "true")
+	upQuery.Set("tailLines", tailLines)
+	if containerName != "" {
+		upQuery.Set("container", containerName)
+	}
+	// 路径段同样转义：namespace / podName 也来自浏览器。
+	full := cl.Host + "/api/v1/namespaces/" + url.PathEscape(namespace) +
+		"/pods/" + url.PathEscape(podName) + "/log?" + upQuery.Encode()
 	upReq, err := http.NewRequestWithContext(r.Context(), http.MethodGet, full, nil)
 	if err != nil {
 		http.Error(w, "request error", http.StatusInternalServerError)

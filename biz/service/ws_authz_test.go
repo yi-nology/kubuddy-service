@@ -244,6 +244,12 @@ func wsTestKeyPair(t *testing.T) *auth.KeyPair {
 // wsTestServices 用假库装配 Services（JWT 密钥也走 kb_system_config）。
 func wsTestServices(t *testing.T, fake *wsFakeDB) *Services {
 	t.Helper()
+	// 权限缓存是**进程级**、按 (source, userID) 复用（pkg/auth/authority.go:228
+	// GetAuthority）：本包多个用例都用同一个 "u-log" + 各自的假库 ⇒ 先跑的
+	// 用例会把它的授权结果留在缓存里，后跑的用例拿着别人的权威判定 ⇒ 403。
+	// 症状是「单独跑都绿、一起跑必红」，与业务代码无关。
+	// 每个用例装配假库前清空缓存，夹具之间零耦合。
+	auth.EvictAllAuthority()
 	wsTestKeyPair(t) // 确保密钥对已生成（下面直接取 PEM 文本写入系统配置）
 	conf := auth.ConfigAuthToken{
 		AuthTimeSalt:       strings.Repeat("s", 32),

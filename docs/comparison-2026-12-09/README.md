@@ -185,11 +185,23 @@
 | --- | --- |
 | `9cc8494` | C9+C5 名称组件、C1+C2 aria 补丁、C3 profile/license、C4 系统设置页签、C6 动作间距、E 类探针口径 |
 | `4f7025a` | 补 C3 遗漏三处（集群/审计筛选标签、系统设置字段面板） |
+| `367577d` | vxe 表头补 `aria-sort` |
+| `c9aa547` | 资源页补 `toggleRowExpand` ⇒ 展开后 `aria-label` 翻为「收起当前行」 |
+| `ee8e006` | 资源页列重建后恢复 vxe 排序态 |
+| `b2e345d` | 资源页 `aria-sort` 按页面三态写入（vxe 服务端排序不点亮图标） |
+
+### 8.1.1 点击级终验（真实 NodePort `http://10.10.10.22:30893`）
+
+| 场景 | 结果 |
+| --- | --- |
+| pods 名称（`button.kb-object-name__link`）点击 | URL → `/k8s/a1epkbpw0buo/api/v1/namespaces/alert-platform/pods/ap-dev-alert-platform-api-5c7f756b54-2ttk7`，title「容器组详情 - KuBuddy」 |
+| pods 行展开点击 | 面板渲染 `kb-expand-panel pod-expand-panel`；控件 `aria-label` `展开当前行`→**`收起当前行`**、`aria-expanded` `false`→**`true`**、`role=button` |
+| pods 表头排序点击 | `th[aria-sort]` `none`→**`ascending`** 并保持；`aria-label` 恒为「按 创建时间 排序」 |
 
 | # | 差异项 | 改法（原版依据） | 文件 |
 | --- | --- | --- | --- |
 | C9+C5 | 名称单元格形态与中间省略 | 逐字复刻原版 `K8sObjectName`：拆分算法（最后一个 `-`/`.`，`tailMaxLen=18`/`headMinLen=4`，tail 含分隔符）、`el-tooltip(content=全名,show-after=300)`、`span.kb-object-name` + `el-button.is-link.text-mono`、删除中 spinner/danger/删除线；CSS 取自 `css/K8sObjectName-Ci4jeIsr.css` | 新增 `components/KbMiddleEllipsis.vue`、`components/KbObjectName.vue`；`index.vue` 的 `#nameLink` |
-| C1+C2 | 展开/排序的可访问性标签 | 原版 EP 自带 `button[aria-label=展开当前行|收起当前行][aria-expanded]` 与 `button.caret-wrapper[aria-label="按 X 排序"]`；vxe 4.18 两者都没有 ⇒ 新增补丁，展开态取自**父级** `span.vxe-table--expanded.is--active` | 新增 `utils/vxe-a11y.ts`；k8s 资源页、`AuthListPage`、集群页在数据写完/展开态变化后各补一次 |
+| C1+C2 | 展开/排序的可访问性标签 | 原版 EP 自带 `button[aria-label=展开当前行|收起当前行][aria-expanded]`、`button.caret-wrapper[aria-label="按 X 排序"]` 与 `th[aria-sort]`；vxe 4.18 都没有 ⇒ 新增补丁：展开态取自**父级** `span.vxe-table--expanded.is--active` 并同步 `aria-expanded`；排序 `aria-sort` 优先由图标推导，服务端排序页按页面三态显式写入 | 新增 `utils/vxe-a11y.ts`；k8s 资源页（含 `toggleRowExpand` 钩子）、`AuthListPage`、集群页在数据写完/展开态变化后各补一次 |
 | C3 | 筛选/字段标签 DOM | 统一成 `.el-form-item__label`：profile 两区改 `el-form`+`el-form-item`（label-width 150px）；license 搜索区改 inline 表单；集群页 `编号/集群名称`；审计页 `发起时间/会话 ID`（原版该页恰好这两项）；系统设置 JWT 面板与 `ConfigFieldEditor` 的字段标签 | profile / license / clusters / audit-event / systemconfigs(+ConfigFieldEditor) |
 | C4 | 系统设置页形态 | 改回 `el-tabs type=border-card tab-position=left`，页签由 `listSystemConfigs()` 驱动（新增 API 与列表项类型，如实声明无 `spec.data`），过滤 `00000000400/900/1100`，固定追加「菜单项设置」，文案取原版 i18n | `api/core/system-config.ts`、`views/config/systemconfigs/index.vue` |
 | C6 | 行内动作间距 | 原版动作是 `button.el-button.is-link`，间距来自 EP `.el-button + .el-button{margin-left:12px}`（实测 12px、`margin-right` 全 0px、单元格内**无** `.kb-table-action-group`——该类名在 dist 里属工具栏动作组）；复刻用等价 flex + `column-gap:12px`，去掉旧 10px；「重置密码」改 warning 色（原版 `el-button--warning`） | k8s 资源页 / auth 三页 / 集群页 / license |
@@ -202,7 +214,7 @@
 | --- | --- | --- | --- | --- |
 | pods | 名称单元格 | `kb-object-name` + `button.is-link.text-mono`，head=`ap-dev-alert-platform-api-5c7f756b54` / tail=`-2ttk7` | **逐字相同** | ✅ C9/C5 |
 | pods | 展开按钮 | 行数×「展开当前行」 | 20 行 ×「展开当前行」（原版 10 行/复刻 20 行，页大小差） | ✅ C1 |
-| pods | 排序控件 | `button` + `按 创建时间 排序` | `span[role=button]` + **同一文案** | ✅ C2（标签不同见残差） |
+| pods | 排序控件 | `button` + `按 创建时间 排序` | `span[role=button]` + **同一文案**；点击后 `th[aria-sort]` 由 `none` → **`ascending`** | ✅ C2（标签与箭头高亮见残差） |
 | pods | 行内动作文案 | `日志/终端 YAML 删除` | **相同** | ✅ C6 |
 | auth/users | 标签 / 展开 / 排序 | `编号,用户名` / 1×展开当前行 / `按 用户名 排序` | **全同** | ✅ C1/C2/C3 |
 | auth/users | 行内动作 | `编辑 重置密码 删除`，色 primary/warning/danger | **文案与配色相同** | ✅ C6 |
@@ -217,7 +229,8 @@
 
 ### 8.3 已知残差（实测数字，未消除）
 
-1. **vxe 排序控件的标签名**：原版是 `button.caret-wrapper`，复刻是 `span.vxe-cell--sort[role=button]`。语义等价（`role=button` + 同一 `aria-label`），但标签名不同——vxe 不提供替换为该控件的插槽位。
+0. **vxe 排序箭头不点亮（新增实测残差）**：该页是服务端排序且每次写数据都 `setGridOptions({columns: buildColumns()})` 重建列 ⇒ vxe 的 `column.order` 丢失，`i.vxe-sort--asc-btn` 始终没有 `sort--active`（20 环境实测点排序后 `activeAnywhere=0`）。已做：① 写数据后按页面三态回写 vxe 排序态（`restoreSortState`）；② `aria-sort` 改由页面三态直接写入（实测点击后 `th[aria-sort]="ascending"`）。**仍未做**：让箭头本身显示升/降序高亮——需要在列重建后保持同一 ColumnInfo 实例，属 vxe 集成层改动。
+1. **vxe 排序控件的标签名**：原版是 `button.caret-wrapper`，复刻是 `span.vxe-cell--sort[role=button]`。语义等价（`role=button` + 同一 `aria-label` + `th[aria-sort]`），但标签名不同——vxe 不提供替换为该控件的插槽位。
 2. **pods 行内动作间距**：原版 gap=`[4,4]`，复刻 `[12,11]`。原版该页动作列宽被固定列挤到每个按钮仅 30px（文案溢出），间距随之压到 4px；auth 页与 clusters 页原版都是 12px，故复刻统一取 12px。属**列宽**（D3 工具栏/列宽族）而非 C6 间距规则。
 3. **auth/users 间距**：原版 `[12,0]`（「重置密码」与「删除」之间为 0，因其外层 wrapper 的盒宽大于文本），复刻统一 `[12,12]`。文案逐字一致。
 4. **pods 筛选标签**：复刻 `名称,创建时间,存活对象`（3），原版当前态 `名称,创建时间,时区,异常负载优先显示`（4）。经 `orig-expand2.json` 交叉核对，原版「展开」态被**持久化**（`search-isOpen` 记住），该 4 项是上一轮探针点过「展开」后的残留状态；`before` 实测为 2 项。差集里 `存活对象` 属 **D7（复刻更强，保留）**。

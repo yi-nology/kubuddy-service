@@ -7509,14 +7509,20 @@ Pod 名、计数）与「Kuboard→KuBuddy」改名；`/config/health`、`/clust
   （`listSortOrder` + 五个白名单，列名只取自固定 map），接入 `/users`、`/group`、`/cluster`、
   `/license`、`/audit-event`；单测 `list_sort_test.go`（9 例，7 个列表口径全覆盖）。
   前端：`AuthListPage` 增加 `sortableFields` + `sortChange` 三态；users/groups/roles 三页传
-  可排列与字段映射；审计 5 列、授权 3 列；集群页补 `sortConfig:{trigger:'cell'}`（本地排序，
-  该页本就一次拉全量）。
+  可排列与字段映射；审计 5 列、授权 3 列；集群页 `sortConfig:{remote:true, trigger:'cell'}`
+  + `listClusters({sortBy, sortOrder})`（**服务端口径**，不再本地排序）。
+- **三态机的两个边界（都实测踩到）**：
+  1. vxe 的 cell 触发每次只给 asc、不循环 ⇒ 状态自己维护；
+  2. **换列必须重置为 asc**：按「asc→desc→取消」直接套到新列上，会把上一列的 desc
+     当成新列的「下一步取消」，表现为点新列不发请求（集群页「导入状态」实测复现）。
 - **复验（30893 活体，2026-12-08 20:0x）**：
   `/auth/users` 点「用户名」⇒ `sortBy=username&sortOrder=asc`，再点 ⇒ `desc`；
   `/auth/groups`、`/auth/roles` ⇒ `sortBy=name`；
   `/audit/event` 点「耗时」⇒ `sortBy=duration`；
   `/config/license` 点「授权文件名称」⇒ `sortBy=name`；
-  `/cluster/clusters` 连点两次「集群名称」⇒ 行序反转（本地排序）。
+  `/cluster/clusters` **五列全部服务端排序**（2026-12-08 20:2x 补齐，此前是本地排序）：
+  集群名称→`name`、集群版本→`k8sVersion`、导入状态→`importStatus`、
+  集群状态→`healthStatus`、创建时间→`createTime`，各列首点 asc、再点 desc。
   0 控制台错误。
 - **实现坑（两条，已写在代码注释里）**：
   1. vxe `sortConfig.trigger:'cell'` 每次只给 asc、不循环 ⇒ 三态由页面自己维护；

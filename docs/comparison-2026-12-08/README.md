@@ -84,7 +84,43 @@ node tools/kb_ab_diff.mjs --orig orig-auth.json --mine mine-auth.json \
 - groups/roles 的 `toolbar onlyOrig` 仍出现「编辑/删除」——原版固定列里的行内按钮逸出了
   `tbody` 判定；users 页无此现象。属采集口径残留，不是产品差异。
 
-## 4. 结论
+## 4. 整改后复核（2026-12-08 09:0x）
+
+F1–F5 已按本报告改掉，部署到 20（`jse/index-index-Be9bwgEg.js`）后用**同口径**重采两侧再跑
+`kb_ab_diff`：
+
+| 维度 | 修前 | 修后 |
+| --- | --- | --- |
+| 差异类型 | cells / toolbar / labels（各 3 页） | **只剩 cells** |
+| users 单元格 | 邮箱 / 用户状态 / MFA / 创建时间 | 仅创建时间（数据面） |
+| groups·roles 单元格 | 创建/更新时间 | 创建/更新时间（数据面） |
+| 工具栏 | 原版 2 个假差条目 + 复刻「列设置」 | **0 差异** |
+| 过滤项标签 | 单向缺 2–3 个 | **0 差异** |
+
+改动与取证：
+
+| 项 | 做法 | 依据 |
+| --- | --- | --- |
+| F1 | 邮箱渲染 `spec.email ?? ''`（不补 `--`） | 原版 `td` 内只有 `<!---->` |
+| F2 | 状态标签 + `span.user-access-state`：健康态渲染 `-`；锁定/到期/密码到期渲染色标签+原因 | 原版 `UserAccessStateCell` 组件；状态列模板 = `el-tag` + 该组件 |
+| F3 | MFA 用 `check`（绿）/`close`（红）图标，18px | 原版 `status.mfaEnabled ? el-icon-check : el-icon-close` |
+| F4 | 三个圆形图标按钮：refresh / operation（开列设置抽屉）/ search（切搜索面板，`data-testid=kb-table-search-toggle`），删掉「列设置」文字按钮 | 原版 `ProTable` 的 `toolButton` 三按钮定义 |
+| F5 | 过滤项改 `el-form-item`；用户页把来源/用户状态/创建时间收进「展开」区 | 原版默认可见标签只有编号/用户名（展开后才出现其余） |
+
+图标实现：新增 `AuthIcon.vue`，内联**原版 DOM 里的同一份 path**（本仓未声明 `@element-plus/icons-vue` 依赖）。
+
+采集器同批收窄工具栏口径：只收 `.el-table / .vxe-table` **之外**的按钮 —— 原版在窄视口下会把固定列
+克隆成另一份表格，行内「编辑/删除」以 `closest('tr')=false` 的形态逸出，修前造成 toolbar 假差。
+
+工具栏交互实测（20，2026-12-08）：三页都有 3 个圆形按钮；点搜索图标 ⇒ 过滤卡显示→隐藏；
+点中间图标 ⇒ 打开「列设置」抽屉；控制台 0 error。
+
+⚠️ 边界：F2 的 `accessState` 在原版由接口返回，本仓接口没有该字段，前端按
+`accountLocked / userExpiryDate / passwordExpiryDate` **推导**；健康态 `-` 与原版逐字一致，
+锁定/到期态的文案是按其 i18n 近似实现（本轮数据里只有健康账号，未实测这三态）。
+另外仍未做像素级/目视比对，F4 三个图标的 hover 表现与原版一致（原版无 tooltip）。
+
+## 5. 结论
 
 三页的**语义骨架已一致**（表头 / 行内动作 / 分页 / 行数），剩余差异集中在
 users 行的三处取值形态（F1–F3）、工具栏形态（F4）与过滤标签 DOM 语义（F5）。

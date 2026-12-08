@@ -36,6 +36,7 @@ node tools/kb_ab_diff.mjs --orig orig-auth.json --mine mine-auth.json \
 ```
 
 产物：`orig-auth.json` / `mine-auth.json` / `diff-auth.md` / `diff-auth.json`（本源目录）。
+**两侧均用 `41a3664` 版采集器**（同口径，可复现）。
 
 ## 2. 采集器本轮修的 5 处（修前全是假差）
 
@@ -51,8 +52,8 @@ node tools/kb_ab_diff.mjs --orig orig-auth.json --mine mine-auth.json \
 
 | 维度 | 结论 |
 | --- | --- |
-| 表头 | 三页 **0 缺/多** |
-| 行内动作 | 三页 **0 差异**（编辑 / 重置密码 / 删除；组与角色 编辑 / 删除） |
+| 表头 | 标签 **0 缺/多**；但列数 原版 11/9/10 vs 复刻 10/8/9 ⇒ 原版多一个**空表头**（展开列），与既有 4bis #3 的结构差一致（`kb_ab_diff` 按非空标签建索引，看不见这一列） |
+| 行内动作 | 三页 **0 差异**（编辑 / 重置密码 / 删除；组与角色 编辑 / 删除）——按**标签文本**比对，**未实际点击** |
 | 分页 | **0 差异**（users 两侧均「共 1 条 20条/页」） |
 | 行数 | users 1/1、groups 1/1、roles 6/6 |
 | 值 | users 3 条真实差异 + 1 条时间戳；groups/roles 仅时间戳（数据面） |

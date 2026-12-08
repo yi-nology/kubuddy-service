@@ -86,8 +86,8 @@ node tools/kb_ab_diff.mjs --orig orig-auth.json --mine mine-auth.json \
 
 ## 4. 整改后复核（2026-12-08 09:0x）
 
-F1–F5 已按本报告改掉，部署到 20（`jse/index-index-Be9bwgEg.js`）后用**同口径**重采两侧再跑
-`kb_ab_diff`：
+F1–F5 已按本报告改掉，部署到 20（终态 `jse/index-index-BoB2qtNZ.js`，含 F2 口径收敛）后用
+**同口径**重采两侧再跑 `kb_ab_diff`：
 
 | 维度 | 修前 | 修后 |
 | --- | --- | --- |

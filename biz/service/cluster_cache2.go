@@ -1118,9 +1118,21 @@ func (s *Services) listK8sObjectDirectly(ctx context.Context, c *app.RequestCont
 	if err != nil {
 		e := &apiServerError{}
 		if errors.As(err, &e) {
-			writeKBError(c, newKBError(http.StatusGone,
-				"集群 "+r.ClusterId+" 的列表已过期（continue token 失效），请重新加载 "+url))
-			return
+			// 只有 **410** 才是「continue token 失效」；此前这里把任何 apiserver 错误
+			// 都当成过期（2026-12-08 实测：受限 SA 读 secrets 的 403 被改写成 410
+			// 「列表已过期」⇒ 前端 classifyStatus 拿不到 403，横幅显示「加载失败」
+			// 而不是「无权限」，P2-5 因此失效）。
+			if e.status == http.StatusGone {
+				writeKBError(c, newKBError(http.StatusGone,
+					"集群 "+r.ClusterId+" 的列表已过期（continue token 失效），请重新加载 "+url))
+				return
+			}
+			// apiserver 的 403 原样透出：前端按「无权限」分类并禁用对应数据源。
+			if e.status == http.StatusForbidden {
+				writeKBError(c, newKBError(http.StatusForbidden,
+					"无权限访问集群 "+r.ClusterId+" 的资源 "+r.Resource))
+				return
+			}
 		}
 		writeKBError(c, mapApiGroupCallError(r.ClusterId, cli.Host+url, err))
 		return

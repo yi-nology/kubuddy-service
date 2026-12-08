@@ -402,6 +402,87 @@
   **变异验证**：判据加回 `totalRows > 0` ⇒ 1 例变红（已复跑确认）。
 - **活体复验**（重部署后）：三条路由的页脚文案与原版**逐字相同**（上面那张表的「复刻」列现在等于「原版」列）。
 
+### D-19 leases 列头：驼峰 → 原版的带空格/括号形态 ✅已修
+
+- **取证**（全量语义对拍，`/k8s/coordination.k8s.io/leases`）：
+
+  | 列 | 原版 | 复刻（修复前） |
+  | --- | --- | --- |
+  | 持有者 | `Holder Identity` | `HolderIdentity` |
+  | 租期 | `Lease Duration (s)` | `LeaseDuration(s)` |
+  | 续约时间 | `Renew Time` | `RenewTime` |
+
+  单元格内容两侧一致，**只有列头文案**不同（原版带空格与括号，复刻是驼峰压平）。
+- **修法**：`columns.ts` 的 `leases` 三列 title 改为原版逐字形态。
+- **验证**：新增 `__tests__/leaseColumns.test.ts`（2 例）；
+  **变异验证**：把 `Holder Identity` 改回 `HolderIdentity` ⇒ 2 例变红（已复跑确认）。
+- **活体复验**（重部署后）：两侧表头**逐字相同**
+  （`名称 \| 集群 \| 名称空间 \| Holder Identity \| Lease Duration (s) \| Renew Time \| 创建时间 \| 操作`）。
+
+### D-20 6 条 namespaced 资源的「名称空间」列缺失（kind 查不到时的特例）✅已修
+
+- **取证**（活体两侧，2026-12-07；`resource-name-to-kind` 对这 8 条在**两侧都返回 400**）：
+
+  | 路由 | 原版 namespaced 参数 | 原版有「名称空间」列 |
+  | --- | --- | --- |
+  | `gateway.networking.k8s.io/tcproutes` | （空作用域未发请求） | **有** |
+  | `gateway.networking.k8s.io/tlsroutes` | （同上） | **有** |
+  | `gateway.networking.k8s.io/udproutes` | （同上） | **有** |
+  | `snapshot.storage.k8s.io/volumesnapshots` | （同上） | **有** |
+  | `resource.k8s.io/resourceclaims` | `true` | **有** |
+  | `resource.k8s.io/resourceclaimtemplates` | `true` | **有** |
+  | `resource.k8s.io/resourceslices` | `false` | 无 |
+  | `resource.k8s.io/podschedulingreadiness` | `false` | 无 |
+
+- **根因**：复刻把「集群里查不到这个资源」统一按**集群级**处理 ⇒ 这 6 条丢了「名称空间」列。
+  原版不是一套通用页 + 规则，而是**每资源一个页面组件**（原版产物里能直接看到
+  `/src/views/k8s/<group>/<resource>/index.vue` 一整批）⇒ 它的列集是**写死的**，
+  同一情形下 `resourceslices` / `podschedulingreadiness` 又是集群级 ⇒ 必须逐资源登记。
+- **修法**：`helpers.ts` 新增 `NAMESPACED_WHEN_KIND_UNKNOWN`（正好这 6 条），
+  只在「kind 已问过但没有答案」这一档生效；集群给了明确答案时仍以集群为准。
+  `resolveNamespaced` 新增 `resourceKey` 入参，页面传 `apiGroup/resource`。
+- **验证**：新增 `__tests__/namespacedOverride.test.ts`（3 例，含「集群明确说 false 时不生效」）；
+  **变异验证**：去掉特例判断 ⇒ 1 例变红（已复跑确认）。
+- **活体复验**（重部署后）：6 条 `namespaced=true` 且**都有**名称空间列；
+  `resourceslices` / `podschedulingreadiness` 仍 `false`、**无**该列 —— 8 条全部与原版一致。
+
+### D-21 筛选卡默认折叠 ⇒ 「查询 / 重置 / 展开」跟着藏起来 ✅已修
+
+- **取证**（干净会话实测原版 `:30895` 的 `/k8s/api/pods`）：
+
+  | 判据 | 原版 | 复刻（修复前） |
+  | --- | --- | --- |
+  | `.table-search` computed display | **block**（可见） | **none**（不可见） |
+  | 表单标签 | 名称 / 创建时间 可见 | 无 |
+  | 查询 / 重置 / 展开 | 在 `.table-search form > div.operation` 内，**常驻可见** | 全被藏起来 |
+
+  ⇒ 复刻代码里那句注释「原版 .table-search display:none，默认收起」**取证是错的**。
+  全量对拍里「原版有 查询/重置、复刻没有」横扫 **170 页**，根因就是这一处。
+- **修法**：`filterOpen` 初值 `false → true`，注释按实测改写。
+- **验证**：新增 `__tests__/filterPanel.test.ts`（2 例）；
+  **变异验证**：改回 `ref(false)` ⇒ 1 例变红（已复跑确认）。
+- **活体复验**：复刻 `.table-search` display=`flex`、可见，查询/重置在 `div.operation` 内可见。
+
+### D-22 首页「异常工作负载」面板取错集群（页头 A、首页 B）✅已修
+
+- **取证**：全量对拍里 `/`、`/home/index`、`/layout`、`/login` 四条都表现为
+  「原版有 类型/名称/原因/命名空间 四列、复刻没有」+ 行数 11 vs 10。
+  实测复刻首页的 6 个异常查询打的是 **`clusterId=a2n424b05zpc`（10.44.56.106，当前集群的第一个可访问项）**，
+  而原版（只有一个集群）打的是 `k3s43`；那台上没有异常负载 ⇒ 复刻面板走空态「所有工作负载运行正常」。
+- **根因**：首页默认集群取 `accessibleClusters[0]`，而页头/资源页用的是全站「当前集群」
+  （`localStorage['kubuddy-current-cluster']`）。两处来源不同 ⇒ 页头写 A、首页显示 B。
+  另外那个 `watch(accessibleClusters, …, { immediate: true })` 在**集群列表到达**时就触发，
+  此刻 store 还没初始化 ⇒ 只等它读 localStorage 不够，必须先 `ensureClusterId()`。
+- **修法**：新增 `pickDefaultClusterId(list)`（当前集群在可访问集合里就用它，否则退第一个），
+  watcher 与 `onMounted` 都走它；watcher 内先 `await clusterStore.ensureClusterId()`。
+- **验证**：新增 `views/home/__tests__/homeCluster.test.ts`（2 例）；
+  **变异验证**：把函数体换回「直接取 list[0]」⇒ 1 例变红（已复跑确认）。
+- **活体复验**（重部署后，把当前集群钉到 k3s43）：复刻首页 6 个异常查询全部是 `clusterId=a1nexfdjki68`，
+  面板渲染 **`类型 \| 名称 \| 原因 \| 命名空间` + 1 行 `Pod / node-debugger-ubuntu-2404-k3s-master01-8wfj2 / Pending · ImagePullBackOff / iam`**
+  —— 与原版**逐字相同**。
+  （顺带证明 `/config/health` 那三列「10.44.56.106/10.44.60.130/10.60.226.15」是**复刻库导入了 4 个集群**，
+    原版库只有 1 个 ⇒ 数据面差异，不是缺陷。）
+
 ## 3. 本轮改动清单
 
 | 文件 | 改动 |
@@ -520,7 +601,7 @@ cd kubuddy-service && python3 tools/probe/diff_contract.py http://127.0.0.1:1909
    若将来要按行取 kind，需要改成按行集群查询。
 7. **`/cluster/clusters` 行数 1 vs 4** —— 两库导入的集群数不同（原版库只有 k3s43，复刻库有 4 个），**数据面**。
 
-### 4ter. 2026-12-08 追加整改：auth 三页的「假筛选」与服务端分页
+## 4ter. 2026-12-08 追加整改：auth 三页的「假筛选」与服务端分页
 
 > 本轮**没有**做活体对拍：43 集群整机不可达（`kubectl` 与 :30893/:30895 均超时），
 > 口径取自既有文档 + 仓库内原版产物（`kuboard-v4.3.7.1-source`）+ 后端源码，
@@ -566,6 +647,68 @@ node tools/kb_ep_registry_check.mjs && vite build --mode production           # 
 
 ⚠️ 仍是**复刻单侧**实测：原版实例（:30896）本轮未采，两侧语义对拍
 （`kb_ab_capture.mjs --paths /auth/users,/auth/groups,/auth/roles`）仍需另择时机。
+
+## 4quater. 全量语义对拍结果（202 组共同路由，2026-12-07 21:00）
+
+> 采集：原版 202 页 / 复刻 254 页（复刻侧拆 3 片并行跑，`merge_captures.mjs` 合并；两侧 0 个 error）。
+> 比对：`kb_ab_diff.mjs`（语义口径：列按表头标签、逐行比值、动作逐元素、分页数值化）。
+
+| 指标 | 值 |
+| --- | --- |
+| 原版页数 | 202 |
+| 复刻页数 | 254 |
+| 共同路由 | **202** |
+| 仅原版有 | **0** ✅（`/404` 已补路由，本轮闭合） |
+| 仅复刻有 | 52（**都是 vben 的分组父路由**：`/auth`、`/cluster`、`/config`、`/k8s/api`… 原版没有这种分组层） |
+| 完全一致 | 8 |
+| 有差异 | 194 |
+
+### 4quater.1 差异分类（按性质，不是按页数）
+
+| 类别 | 页数 | 性质 |
+| --- | --- | --- |
+| `header` 列差异 | 12 | **真实**，见下表 |
+| `cells` 值差异 | 35 | 多为**运行数据**（事件消息、时间戳、审计流水、集群名） |
+| `rowCount` 行数差异 | 62 | 多为**每页条数口径已对齐后的数据面**（两库数据量/集群数不同） |
+| `pager`（数值） | **5** | 真实，集中在 CR/helm 页 |
+| `actions` 行内动作 | 4 | 真实，见 `/config/health` |
+| `toolbar` | 185 | **主要是采集不对称**：原版行内动作是 `el-button`（被"所有 button"选择器收进 toolbar），复刻是 `a.row-action`；另有一项**真实差异**见下 |
+| `labels` | 185 | **采集不对称**：原版筛选用 `el-form-item__label`，复刻用 `span` |
+| `pagerText` | 141 | **采集 bug**（已修，见下） |
+
+**已修的采集 bug**：`pagerText` 选择器漏了复刻的 `.table-pager`（类名里没有 "pagination"）⇒
+直连族页脚「已加载 N 条」在原版能取到、复刻取到空 ⇒ 141 页假差。已在
+`kb_ab_capture.mjs` 里把 `.table-pager` 加进选择器（下次重采即消失）。
+
+### 4quater.2 12 页真实列差异（逐条）
+
+| 路由 | 原版有 / 复刻缺 | 复刻多 | 定性 |
+| --- | --- | --- | --- |
+| `/k8s/coordination.k8s.io/leases` | `Holder Identity` / `Lease Duration (s)` / `Renew Time` | `HolderIdentity` / `LeaseDuration(s)` / `RenewTime` | ✅ **已修**（D-19，列头驼峰 → 带空格括号） |
+| `/k8s/gateway.networking.k8s.io/tcproutes` | `名称空间` | — | ✅ **已修**（D-20） |
+| `/k8s/gateway.networking.k8s.io/tlsroutes` | `名称空间` | — | ✅ **已修**（D-20） |
+| `/k8s/gateway.networking.k8s.io/udproutes` | `名称空间` | — | ✅ **已修**（D-20） |
+| `/k8s/snapshot.storage.k8s.io/volumesnapshots` | `名称空间` | — | ✅ **已修**（D-20） |
+| `/k8s/resource.k8s.io/resourceclaims` | `名称空间` | — | ✅ **已修**（D-20） |
+| `/k8s/resource.k8s.io/resourceclaimtemplates` | `名称空间` | — | ✅ **已修**（D-20） |
+| `/`、`/home/index`、`/layout`、`/login` | `名称` / `命名空间` / `类型` | — | ✅ **已修**（D-22：不是缺列，是首页取了错的集群 ⇒ 面板走空态） |
+| `/config/health` | — | `10.44.56.106` / `10.44.60.130` / `10.60.226.15`（集群名被当列头） | ⚪ **数据面**：复刻库导入 4 个集群、原版库 1 个 ⇒ 不是缺陷 |
+
+### 4quater.3 「名称空间」列缺失（6 条路由）—— ✅ 已修（D-20，原版按资源写死的列集）
+
+这 6 条都是 **namespaced** 资源，复刻却没渲染「名称空间」列。触发链：
+`namespaced` 依据 `resolveKindInfo()` 的结果，而这几类资源**在当前集群里不存在**（没有该 CRD）⇒
+`kindSettled` 为真但 `resolvedKind` 为空 ⇒ 复刻按「问过、集群里没有这个资源」落到**集群级**口径 ⇒ 不渲染名称空间列。
+
+⚠️ 这个回落方向是 2026-12-05 逐页实测后**故意**选定的（原版对若干集群级资源默认不渲染行，见 §1 第 5 条），
+改了会波及另一批页面的行数口径 ⇒ 本轮**不动**，需要单独用「资源不存在时原版按什么口径渲染列」的取证来定。
+
+### 4quater.4 toolbar「查询/重置」常驻 —— ✅ 已修（D-21）
+
+原版 170 页的工具条里「查询 / 重置」**常驻**；复刻的 k8s 资源页把筛选区默认折叠，
+「查询 / 重置」跟着藏起来（点工具条图标才出现，见 `index.vue` 的 `filterOpen`）。
+`/auth/*` 三页复刻是常驻的（与 4bis 里已修的分页器同源改动时确认过）。
+⇒ 属**版面/交互设计差异**，且我无法人眼确认视觉效果，未擅自改。
 
 ## 5. 尚未做（按 2026-12-07 收尾时的真实状态）
 

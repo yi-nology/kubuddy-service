@@ -102,7 +102,7 @@ F1–F5 已按本报告改掉，部署到 20（终态 `jse/index-index-BoB2qtNZ.
 | 项 | 做法 | 依据 |
 | --- | --- | --- |
 | F1 | 邮箱渲染 `spec.email ?? ''`（不补 `--`） | 原版 `td` 内只有 `<!---->` |
-| F2 | 状态标签 + `span.user-access-state`：健康态渲染 `-`；到期/密码到期给「标签 + 引用接口日期」的原因；**锁定态只给标签**（接口没有 failedAttempts / maxAttempts / lockUntil，不拿 passwordTryCount 冒充） | 原版 `UserAccessStateCell` 组件；状态列模板 = `el-tag` + 该组件 |
+| F2 | 状态标签 + `span.user-access-state`：健康态渲染 `-`；锁定/账号到期/密码到期给「标签 + 原因」，原因取自后端新增的 `status.accessState` / `accessStateDetail`（与原版同契约） | 原版 `UserAccessStateCell` 组件 + 30896 的真实 JSON |
 | F3 | MFA 用 `check`（绿）/`close`（红）图标，18px | 原版 `status.mfaEnabled ? el-icon-check : el-icon-close` |
 | F4 | 三个圆形图标按钮：refresh / operation（开列设置抽屉）/ search（切搜索面板，`data-testid=kb-table-search-toggle`），删掉「列设置」文字按钮 | 原版 `ProTable` 的 `toolButton` 三按钮定义 |
 | F5 | 过滤项改 `el-form-item`；用户页把来源/用户状态/创建时间收进「展开」区 | 原版默认可见标签只有编号/用户名（展开后才出现其余） |
@@ -115,14 +115,37 @@ F1–F5 已按本报告改掉，部署到 20（终态 `jse/index-index-BoB2qtNZ.
 工具栏交互实测（20，2026-12-08）：三页都有 3 个圆形按钮；点搜索图标 ⇒ 过滤卡显示→隐藏；
 点中间图标 ⇒ 打开「列设置」抽屉；控制台 0 error。
 
-⚠️ 边界：F2 的 `accessState` 在原版由接口返回，本仓接口没有该字段，前端按
-`accountLocked / userExpiryDate / passwordExpiryDate` **推导**（纯函数 `views/auth/userAccessState.ts`，4 态单测）。
-健康态 `-` 与原版逐字一致；**本轮数据只有健康账号，锁定/到期/密码到期三态未实机观测**。
-锁定态原版原因要「失败 x/y 次、锁定至 z」，这三个数本仓接口没有 ⇒ 只渲染「已锁定」标签，
-不编造数字（首版曾拿 `passwordTryCount` 顶替，已按复核意见改正）。
+⚠️ F2 的最终口径：**后端补发** `status.accessState` + `accessStateDetail`
+（`biz/service/auth.go` 的 `authAccessStateOf`：locked > expired > passwordExpired > enabled），
+前端按原版文案/格式渲染，另有 `views/auth/userAccessState.ts` 作四态单测。
+三态已用真实账号实拍核对，见 §5。
 另外仍未做像素级/目视比对，F4 三个图标的 hover 表现与原版一致（原版无 tooltip）。
 
-## 5. 结论
+## 5. F2 三态实拍（2026-12-08 10:4x，两端各造锁定 / 密码过期账号）
+
+做法：两端各用 admin API 建 `u-kb-locked`、`u-kb-pwexp`（同密码），再直写库把状态对齐
+（锁定：`password_lock_count=5` + `password_lock_time=10:00:00`；密码过期：
+`password_expiry_date=2026-12-07`），然后 `kb_ab_capture` 采两侧 `/auth/users` 并 `kb_ab_diff`。
+
+| 行 | 原版渲染 | 复刻渲染 |
+| --- | --- | --- |
+| admin（健康） | `已启用 -` | `已启用 -` |
+| 锁定 | `已启用 已锁定 密码连续错误 5/5 次，账号锁定至 2026-12-08 11:00:00+08:00。` | 同左 |
+| 密码过期 | `已启用 密码到期 密码已于 2026-12-07 到期，用户需重置密码后才能登录。` | 同左 |
+| 用户名 | `u-kb-locked 未登录`（从未登录标签） | 同左 |
+
+对拍结果（`state-diff.md`）：`cells` 5 条，全部是**数据面**（双方 uid 不同、创建时间差几秒）。
+
+本轮由此修掉的两处：
+
+1. **后端补 `accessState` / `accessStateDetail`**（`authAccessStateOf`）：此前复刻接口没有这两个字段，
+   锁定态只能出标签、密码到期态日期格式也不对（原版到期只显示到天、锁定显示到秒）。
+2. **用户名「未登录」标签**：原版 `!status.lastLoginTime` 时在名字后挂 warning 标签。
+
+清理：两端账号已删除；删后重采对拍（`state-clean-diff.md`）只剩 admin 一行，
+唯一差异是创建时间（两库不同源）。
+
+## 6. 结论
 
 三页的**语义骨架已一致**（表头 / 行内动作 / 分页 / 行数），剩余差异集中在
 users 行的三处取值形态（F1–F3）、工具栏形态（F4）与过滤标签 DOM 语义（F5）。

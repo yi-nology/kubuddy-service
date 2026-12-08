@@ -127,10 +127,8 @@ func (s *Services) listK8sObjectInCache(ctx context.Context, c *app.RequestConte
 		if r.AbnormalWorkloadFirst && isWorkloadResource(r.ApiGroup, r.Resource) {
 			q = q.Order("d.health_value DESC")
 		}
-		if r.OrderBy == "name" {
-			q = q.Order("c.name ASC").Order("d.k8s_namespace ASC").Order("d.k8s_name ASC")
-		} else {
-			q = q.Order("d.k8s_creation_timestamp DESC")
+		for _, order := range clusterCacheOrderClauses(r.OrderBy, r.SortOrder) {
+			q = q.Order(order)
 		}
 		return q
 	}
@@ -168,6 +166,33 @@ func (s *Services) listK8sObjectInCache(ctx context.Context, c *app.RequestConte
 		Put("pageNum", pageNum).
 		Put("pageSize", pageSize).
 		Put("total", total))
+}
+
+// clusterCacheOrderClauses 决定列表的 ORDER BY 子句。
+//
+// 2026-12-08 ISSUE-138 取证：原版列表页的「创建时间」表头是**服务端排序** ——
+// 点一下发 `orderBy=creationTime&sortOrder=asc`（43 活体抓包），复刻此前只认
+// orderBy=name、其余一律创建时间倒序 ⇒ 点表头一个请求都不发。
+//
+// 口径（保持原版行为，别按直觉改）：
+//   - orderBy=name ⇒ (集群名, 名称空间, 对象名) 升序 —— 这是列表默认值，
+//     也是「大体积 helm Secret 不会挤在第 1 页」的那条路径；
+//   - orderBy=creationTime ⇒ 创建时间 ASC/DESC（sortOrder 只有 asc 才是升序，
+//     其余含空/非法一律降序，与原版字符串比较语义一致）；
+//   - 其余 ⇒ 创建时间降序。
+func clusterCacheOrderClauses(orderBy, sortOrder string) []string {
+	switch orderBy {
+	case "name":
+		return []string{"c.name ASC", "d.k8s_namespace ASC", "d.k8s_name ASC"}
+	case "creationTime":
+		dir := "DESC"
+		if strings.EqualFold(strings.TrimSpace(sortOrder), "asc") {
+			dir = "ASC"
+		}
+		return []string{"d.k8s_creation_timestamp " + dir}
+	default:
+		return []string{"d.k8s_creation_timestamp DESC"}
+	}
 }
 
 // isWorkloadResource 对齐原 ClusterCacheService.isWorkload：

@@ -150,7 +150,10 @@ func (s *Services) listLicenses(ctx context.Context, c *app.RequestContext, req 
 		return
 	}
 	var rows []db.TableLicense
-	if err := s.DB.Order("valid_until DESC").Offset((pageNum - 1) * pageSize).Limit(pageSize).Find(&rows).Error; err != nil {
+	// 缺省仍按 valid_until DESC；带 sortBy/sortOrder 时走白名单（43 抓包口径）。
+	if err := listSortOrder(s.DB, c.Query("sortBy"), c.Query("sortOrder"),
+		"valid_until DESC", licenseListSortableColumns).
+		Offset((pageNum - 1) * pageSize).Limit(pageSize).Find(&rows).Error; err != nil {
 		response.Fail(c, http.StatusInternalServerError, "查询授权失败: "+err.Error())
 		return
 	}

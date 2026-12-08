@@ -315,7 +315,11 @@ func (s *Services) listAuditEvent(ctx context.Context, c *app.RequestContext, re
 	}
 
 	var rows []db.TableAuditEvent
-	if err := q.Order("req_time DESC").Offset((pageNum - 1) * pageSize).Limit(pageSize).Find(&rows).Error; err != nil {
+	// 缺省 req_time DESC；带 sortBy/sortOrder 时走白名单（43 抓包口径：
+	// reqTime/userName/verb/status/duration）。revision-history 那条不排序，保持原样。
+	if err := listSortOrder(q, c.Query("sortBy"), c.Query("sortOrder"),
+		"req_time DESC", auditListSortableColumns).
+		Offset((pageNum - 1) * pageSize).Limit(pageSize).Find(&rows).Error; err != nil {
 		response.Fail(c, http.StatusInternalServerError, "查询审计日志表失败 "+table)
 		return
 	}

@@ -33,8 +33,6 @@ func newAccessStateServices(t *testing.T) *Services {
 	return &Services{DB: d, Conf: sysconf.New(d)}
 }
 
-func ptr[T any](v T) *T { return &v }
-
 func TestAuthAccessStateOf(t *testing.T) {
 	s := newAccessStateServices(t)
 	now := time.Date(2026, 12, 8, 10, 0, 0, 0, time.Local)
@@ -57,7 +55,7 @@ func TestAuthAccessStateOf(t *testing.T) {
 		lockTime := now.Add(-10 * time.Minute)
 		state, detail := s.authAccessStateOf(&db.TableUser{
 			Status:            enabled,
-			PasswordLockCount: ptr(5),
+			PasswordLockCount: new(5),
 			PasswordLockTime:  &lockTime,
 		}, now)
 		if state != "locked" || detail == nil {
@@ -78,7 +76,7 @@ func TestAuthAccessStateOf(t *testing.T) {
 		lockTime := now.Add(-6 * time.Hour)
 		state, _ := s.authAccessStateOf(&db.TableUser{
 			Status:            enabled,
-			PasswordLockCount: ptr(5),
+			PasswordLockCount: new(5),
 			PasswordLockTime:  &lockTime,
 		}, now)
 		if state != "enabled" {

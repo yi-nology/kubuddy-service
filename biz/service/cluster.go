@@ -149,8 +149,9 @@ func (s *Services) listClusters(ctx context.Context, c *app.RequestContext, req 
 	}
 
 	var rows []db.TableCluster
-	// 原版：qw.orderByAsc("name")
-	if err := q.Order("name ASC").
+	// 原版：缺省 qw.orderByAsc("name")；带 sortBy/sortOrder 时按白名单（43 抓包口径）
+	if err := listSortOrder(q, c.Query("sortBy"), c.Query("sortOrder"),
+		"name ASC", clusterListSortableColumns).
 		Offset(int((pageNum - 1) * pageSize)).Limit(int(pageSize)).
 		Find(&rows).Error; err != nil {
 		response.Fail(c, http.StatusInternalServerError, "查询集群失败")

@@ -1557,7 +1557,9 @@ func (s *Services) listUser(ctx context.Context, c *app.RequestContext, req any)
 	}
 
 	var rows []db.TableUser
-	if err := q.Order("id").Offset((pageNum - 1) * pageSize).Limit(pageSize).
+	if err := listSortOrder(q, authQueryString(c, "sortBy"), authQueryString(c, "sortOrder"),
+		"id", usersListSortableColumns).
+		Offset((pageNum - 1) * pageSize).Limit(pageSize).
 		Find(&rows).Error; err != nil {
 		response.Fail(c, http.StatusInternalServerError, "查询用户失败")
 		return
@@ -2303,7 +2305,9 @@ func (s *Services) listGroup(ctx context.Context, c *app.RequestContext, req any
 		return
 	}
 	var rows []db.TableGroup
-	if err := q.Order("id").Offset((pageNum - 1) * pageSize).Limit(pageSize).
+	if err := listSortOrder(q, authQueryString(c, "sortBy"), authQueryString(c, "sortOrder"),
+		"id", groupsListSortableColumns).
+		Offset((pageNum - 1) * pageSize).Limit(pageSize).
 		Find(&rows).Error; err != nil {
 		response.Fail(c, http.StatusInternalServerError, "查询用户组失败")
 		return

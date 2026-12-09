@@ -189,6 +189,10 @@
 | `c9aa547` | 资源页补 `toggleRowExpand` ⇒ 展开后 `aria-label` 翻为「收起当前行」 |
 | `ee8e006` | 资源页列重建后恢复 vxe 排序态 |
 | `b2e345d` | 资源页 `aria-sort` 按页面三态写入（vxe 服务端排序不点亮图标） |
+| `6da83dc` | 残差收口：排序箭头恢复、动作组类名 → `.kb-op-actions`、操作列宽按原版算法、高级筛选默认展开 |
+| `42cc309` | 前移操作列宽声明，修 `useVbenVxeGrid` 初始化时的 TDZ 白屏 |
+| `0ab825e` | 排序箭头按页面三态点亮 |
+| `a90c49a` | 排序箭头用 MutationObserver 持续保持高亮 |
 
 ### 8.1.1 点击级终验（真实 NodePort `http://10.10.10.22:30893`）
 
@@ -227,14 +231,38 @@
 | config/systemconfigs | 字段标签 | `authTimeSalt,jwtTokenPublicKey,jwtTokenPrivateKey` | **相同** | ✅ C3（4f7025a 补） |
 | audit/event | 标签 | `发起时间,会话 ID` | **相同** | ✅ C3（4f7025a 补） |
 
+### 8.2.1 第二轮残差收口（2026-12-09 上午，含原版侧新取证）
+
+原版侧本轮补采了三组决定性证据（**全新无痕浏览器会话** ⇒ localStorage 全新）：
+
+| 取证 | 结果 | 推翻了什么 |
+| --- | --- | --- |
+| 首采 pods 页筛选项 | 直接是 **4 项**（名称/创建时间/时区/异常负载优先显示），刷新后仍 4 项 | 推翻「原版展开态被持久化」——新会话首次访问就是展开态 ⇒ **原版默认展开**；复刻此前默认收起是真差异 |
+| 行内动作容器 | 每行都有 **`.kb-op-actions`** 组（20 行 = 20 组） | 推翻「原版行内没有动作组」——类名是 `.kb-op-actions`，不是 `.kb-table-action-group`（后者在 dist 里属工具栏动作组） |
+| 操作列宽 | 原版**动态计算**：dist `columnBudget` chunk 的 `D({contentWidth, fallbackWidth:240, hardMaxWidth:480, minWidth:96, cellPadding:24, slack:12})`，contentWidth 由 `.kb-op-actions` 子元素实测得出 | 推翻「原版操作列固定宽」——复刻此前写死 220，改成同一算法 |
+
+据此修掉的 5 项（提交 `6da83dc` / `42cc309` / `0ab825e` / `a90c49a`）：
+
+| 项 | 改法 | 复验实测 |
+| --- | --- | --- |
+| 排序箭头不点亮 | `restoreSortState` 改用 `grid.sort({field, order})`；并用 `MutationObserver` 持续按页面三态补 `sort--active`（vxe 重绘表头会重置 class） | `sortActive` 由 **0 → 2**（固定列 + 主表各一份） |
+| 排序控件不可聚焦 | `span.vxe-cell--sort` 补 `tabindex=0` + Enter/Space 激活 | 实测 `role=button`、`aria-label=按 创建时间 排序`、`tabindex=0`、键盘绑定已挂 |
+| 动作组类名 | `.kb-table-action-group` → **`.kb-op-actions`**（原版实测名） | 复刻侧 20 行 = **20 组** `.kb-op-actions` |
+| 操作列宽 | 按原版 `D()` 算法动态算（内容实测 → +24+12 → 夹在 [96,480]，无内容 fallback 240） | 复刻实测操作列 **167px**（内容 130 + 24 + 12），随内容自适应 |
+| 高级筛选默认收起 | `advancedOpen` 初值 `false` → **`true`** | 复刻侧首采即 **5 项**（名称/创建时间/存活对象/时区/异常负载优先显示）＝原版 4 项 + D7 的「存活对象」 |
+
+⚠️ 过程中踩到并修掉一个**自引入的生产态白屏**：`actionColumnWidth` 声明在 `buildColumns()` 之后，而 `useVbenVxeGrid` 初始化会同步调用 `buildColumns()` ⇒ TDZ 报错整页白屏（与 B1 当时的坑同类）。已把整块声明前移到 `buildColumns()` 之前（提交 `42cc309`），并复验页面恢复正常。
+
 ### 8.3 已知残差（实测数字，未消除）
 
-0. **vxe 排序箭头不点亮（新增实测残差）**：该页是服务端排序且每次写数据都 `setGridOptions({columns: buildColumns()})` 重建列 ⇒ vxe 的 `column.order` 丢失，`i.vxe-sort--asc-btn` 始终没有 `sort--active`（20 环境实测点排序后 `activeAnywhere=0`）。已做：① 写数据后按页面三态回写 vxe 排序态（`restoreSortState`）；② `aria-sort` 改由页面三态直接写入（实测点击后 `th[aria-sort]="ascending"`）。**仍未做**：让箭头本身显示升/降序高亮——需要在列重建后保持同一 ColumnInfo 实例，属 vxe 集成层改动。
-1. **vxe 排序控件的标签名**：原版是 `button.caret-wrapper`，复刻是 `span.vxe-cell--sort[role=button]`。语义等价（`role=button` + 同一 `aria-label` + `th[aria-sort]`），但标签名不同——vxe 不提供替换为该控件的插槽位。
-2. **pods 行内动作间距**：原版 gap=`[4,4]`，复刻 `[12,11]`。原版该页动作列宽被固定列挤到每个按钮仅 30px（文案溢出），间距随之压到 4px；auth 页与 clusters 页原版都是 12px，故复刻统一取 12px。属**列宽**（D3 工具栏/列宽族）而非 C6 间距规则。
+
+0. ~~**vxe 排序箭头不点亮**~~ **已修**（§8.2.1）：vxe 重绘表头会重置图标 class ⇒ 用 `MutationObserver` 持续按页面三态补 `sort--active`；实测 `sortActive` 由 0 → 2。`th[aria-sort]` 亦由 `none` → `ascending`。
+1. **vxe 排序控件的标签名**：原版是 `button.caret-wrapper`，复刻是 `span.vxe-cell--sort[role=button]`。语义已完全等价（`role=button` + 同一 `aria-label` + `th[aria-sort]` + `tabindex=0` + Enter/Space 激活），但标签名不同——vxe 不提供替换为该控件的插槽位。
+2. **pods 行内动作间距**：原版 gap=`[4,4]`，复刻 `[12,11]`。原版该页动作是 `button.el-button.is-link`，**被操作列宽挤压**到每按钮仅 30px（文字溢出），间距随之压到 4px；auth 页与 clusters 页原版都是 12px。复刻动作是文本链接、不会被挤压 ⇒ 间距恒为 12px。属**原版挤压的副作用**，复刻不复制该缺陷。
 3. **auth/users 间距**：原版 `[12,0]`（「重置密码」与「删除」之间为 0，因其外层 wrapper 的盒宽大于文本），复刻统一 `[12,12]`。文案逐字一致。
-4. **pods 筛选标签**：复刻 `名称,创建时间,存活对象`（3），原版当前态 `名称,创建时间,时区,异常负载优先显示`（4）。经 `orig-expand2.json` 交叉核对，原版「展开」态被**持久化**（`search-isOpen` 记住），该 4 项是上一轮探针点过「展开」后的残留状态；`before` 实测为 2 项。差集里 `存活对象` 属 **D7（复刻更强，保留）**。
+4. **pods 筛选标签**：复刻 5 项（名称/创建时间/存活对象/时区/异常负载优先显示），原版 4 项 —— 差集里的「存活对象」属 **D7（复刻更强，保留）**，其余逐项一致（原版默认展开，复刻已改为默认展开）。
 5. **数据面**：pods 40 行 vs 10 行、audit 20 行 vs 10 行、集群 uid 与时间戳，均为两库不同源。
+
 
 ---
 

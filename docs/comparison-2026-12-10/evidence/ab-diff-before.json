@@ -1,0 +1,8529 @@
+{
+ "origSide": "orig",
+ "mineSide": "mine",
+ "origBase": "http://10.10.10.22:30896",
+ "mineBase": "http://10.10.10.22:30893",
+ "capturedAt": {
+  "orig": "2026-12-09T16:53:56.251Z",
+  "mine": "2026-12-09T17:09:07.958Z"
+ },
+ "totals": {
+  "origPages": 86,
+  "minePages": 86,
+  "common": 86,
+  "onlyOrig": 0,
+  "onlyMine": 0,
+  "pagesWithDiff": 83,
+  "pagesIdentical": 3
+ },
+ "reasonCount": {
+  "cells": 24,
+  "pagerText": 38,
+  "toolbar": 38,
+  "labels": 71,
+  "rowCount": 26,
+  "sort": 24,
+  "pager": 11,
+  "header": 12,
+  "expand": 5,
+  "tabs": 4
+ },
+ "onlyOrig": [],
+ "onlyMine": [],
+ "differing": [
+  {
+   "path": "/k8s/api/events",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "关联对象",
+     "创建时间",
+     "原因",
+     "名称",
+     "名称空间",
+     "失效时间",
+     "存活状态",
+     "操作",
+     "次数",
+     "类型",
+     "集群"
+    ]
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 40,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 20,
+    "countDiff": true,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": [
+      "展开当前行"
+     ]
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30475,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 40,
+     "waitedMs": 1,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": [
+    {
+     "field": "total",
+     "orig": -1,
+     "mine": 530
+    },
+    {
+     "field": "pageSize",
+     "orig": -1,
+     "mine": 20
+    },
+    {
+     "field": "pageSizeOptions",
+     "orig": [],
+     "mine": [
+      20
+     ]
+    }
+   ],
+   "toolbarDiff": {
+    "onlyOrig": [
+     "登录"
+    ],
+    "onlyMine": [
+     "删除",
+     "单范围",
+     "多范围",
+     "导出 CSV",
+     "展开",
+     "查询",
+     "缓存生效"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "创建时间",
+     "名称",
+     "存活对象",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "",
+    "mine": "共 530 条 20条/页 1 2 3 4 5 6 27 前往 页 | 共 530 条 20条/页 1 2 3 4 5 6 27 前往 页 | 共 530 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "header",
+    "expand",
+    "pager",
+    "pagerText",
+    "toolbar",
+    "labels",
+    "rowCount"
+   ],
+   "diffCount": 7
+  },
+  {
+   "path": "/cluster/clusters",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "创建时间",
+     "导入状态",
+     "描述",
+     "操作",
+     "编号",
+     "集群名称",
+     "集群版本",
+     "集群状态"
+    ]
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 1,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 1,
+    "countDiff": true,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": [
+      "展开当前行"
+     ]
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30192,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 1,
+     "waitedMs": 0,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": [
+    {
+     "field": "total",
+     "orig": -1,
+     "mine": 1
+    },
+    {
+     "field": "pageSize",
+     "orig": -1,
+     "mine": 20
+    },
+    {
+     "field": "pageSizeOptions",
+     "orig": [],
+     "mine": [
+      20
+     ]
+    }
+   ],
+   "toolbarDiff": {
+    "onlyOrig": [
+     "登录"
+    ],
+    "onlyMine": [
+     "导入集群",
+     "展开",
+     "查询"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "创建时间",
+     "导入方式",
+     "导入状态",
+     "编号",
+     "集群名称",
+     "集群状态"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "",
+    "mine": "共 1 条 20条/页 1 前往 页 | 共 1 条 20条/页 1 前往 页 | 共 1 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "header",
+    "expand",
+    "pager",
+    "pagerText",
+    "toolbar",
+    "labels",
+    "rowCount"
+   ],
+   "diffCount": 7
+  },
+  {
+   "path": "/auth/users",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "MFA",
+     "创建时间",
+     "姓名",
+     "操作",
+     "来源",
+     "用户名",
+     "用户状态",
+     "编号",
+     "邮箱"
+    ]
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 1,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 1,
+    "countDiff": true,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": [
+      "展开当前行"
+     ]
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30351,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 1,
+     "waitedMs": 508,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": [
+    {
+     "field": "total",
+     "orig": -1,
+     "mine": 1
+    },
+    {
+     "field": "pageSize",
+     "orig": -1,
+     "mine": 20
+    },
+    {
+     "field": "pageSizeOptions",
+     "orig": [],
+     "mine": [
+      20
+     ]
+    }
+   ],
+   "toolbarDiff": {
+    "onlyOrig": [
+     "登录"
+    ],
+    "onlyMine": [
+     "批量删除用户",
+     "收起",
+     "新增用户",
+     "查询"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "创建时间",
+     "用户名",
+     "用户状态",
+     "编号"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "",
+    "mine": "共 1 条 20条/页 1 前往 页 | 共 1 条 20条/页 1 前往 页 | 共 1 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "header",
+    "expand",
+    "pager",
+    "pagerText",
+    "toolbar",
+    "labels",
+    "rowCount"
+   ],
+   "diffCount": 7
+  },
+  {
+   "path": "/auth/groups",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "创建时间",
+     "名称",
+     "描述",
+     "操作",
+     "更新时间",
+     "状态",
+     "编号"
+    ]
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 1,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 1,
+    "countDiff": true,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": [
+      "展开当前行"
+     ]
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30183,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 1,
+     "waitedMs": 1,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": [
+    {
+     "field": "total",
+     "orig": -1,
+     "mine": 1
+    },
+    {
+     "field": "pageSize",
+     "orig": -1,
+     "mine": 20
+    },
+    {
+     "field": "pageSizeOptions",
+     "orig": [],
+     "mine": [
+      20
+     ]
+    }
+   ],
+   "toolbarDiff": {
+    "onlyOrig": [
+     "登录"
+    ],
+    "onlyMine": [
+     "批量删除用户组",
+     "收起",
+     "新增用户组",
+     "查询"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "创建时间",
+     "名称",
+     "状态"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "",
+    "mine": "共 1 条 20条/页 1 前往 页 | 共 1 条 20条/页 1 前往 页 | 共 1 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "header",
+    "expand",
+    "pager",
+    "pagerText",
+    "toolbar",
+    "labels",
+    "rowCount"
+   ],
+   "diffCount": 7
+  },
+  {
+   "path": "/auth/roles",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "作用域类型",
+     "创建时间",
+     "名称",
+     "描述",
+     "操作",
+     "状态",
+     "编号",
+     "规则数"
+    ]
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 6,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 6,
+    "countDiff": true,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": [
+      "展开当前行"
+     ]
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30258,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 6,
+     "waitedMs": 1,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": [
+    {
+     "field": "total",
+     "orig": -1,
+     "mine": 6
+    },
+    {
+     "field": "pageSize",
+     "orig": -1,
+     "mine": 20
+    },
+    {
+     "field": "pageSizeOptions",
+     "orig": [],
+     "mine": [
+      20
+     ]
+    }
+   ],
+   "toolbarDiff": {
+    "onlyOrig": [
+     "登录"
+    ],
+    "onlyMine": [
+     "批量删除角色",
+     "收起",
+     "新增角色",
+     "查询"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "作用域类型",
+     "创建时间",
+     "名称"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "",
+    "mine": "共 6 条 20条/页 1 前往 页 | 共 6 条 20条/页 1 前往 页 | 共 6 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "header",
+    "expand",
+    "pager",
+    "pagerText",
+    "toolbar",
+    "labels",
+    "rowCount"
+   ],
+   "diffCount": 7
+  },
+  {
+   "path": "/k8s/batch/jobs",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 20,
+   "rowCountMine": 40,
+   "cellDiff": [
+    {
+     "row": 1,
+     "label": "创建时间",
+     "orig": "18 天前",
+     "mine": "17 天前"
+    },
+    {
+     "row": 2,
+     "label": "创建时间",
+     "orig": "11 天前",
+     "mine": "10 天前"
+    },
+    {
+     "row": 3,
+     "label": "创建时间",
+     "orig": "4 天前",
+     "mine": "3 天前"
+    },
+    {
+     "row": 4,
+     "label": "名称",
+     "orig": "fuxi-alert-watcher -29947215",
+     "mine": "fuxi-alert-watcher -29947230"
+    },
+    {
+     "row": 4,
+     "label": "时长",
+     "orig": "3s",
+     "mine": "4s"
+    },
+    {
+     "row": 4,
+     "label": "创建时间",
+     "orig": "44 分钟前",
+     "mine": "43 分钟前"
+    },
+    {
+     "row": 5,
+     "label": "名称",
+     "orig": "fuxi-alert-watcher -29947230",
+     "mine": "fuxi-alert-watcher -29947245"
+    },
+    {
+     "row": 5,
+     "label": "时长",
+     "orig": "4s",
+     "mine": "3s"
+    },
+    {
+     "row": 5,
+     "label": "创建时间",
+     "orig": "29 分钟前",
+     "mine": "28 分钟前"
+    },
+    {
+     "row": 6,
+     "label": "名称",
+     "orig": "fuxi-alert-watcher -29947245",
+     "mine": "fuxi-alert-watcher -29947260"
+    },
+    {
+     "row": 6,
+     "label": "创建时间",
+     "orig": "14 分钟前",
+     "mine": "13 分钟前"
+    },
+    {
+     "row": 8,
+     "label": "名称",
+     "orig": "fuxi-git-sync -29947240",
+     "mine": "fuxi-git-sync -29947250"
+    },
+    {
+     "row": 8,
+     "label": "时长",
+     "orig": "33s",
+     "mine": "34s"
+    },
+    {
+     "row": 8,
+     "label": "创建时间",
+     "orig": "19 分钟前",
+     "mine": "23 分钟前"
+    },
+    {
+     "row": 9,
+     "label": "名称",
+     "orig": "fuxi-git-sync -29947250",
+     "mine": "fuxi-git-sync -29947260"
+    },
+    {
+     "row": 9,
+     "label": "创建时间",
+     "orig": "9 分钟前",
+     "mine": "13 分钟前"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 20,
+    "countMine": 20,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 20,
+     "waitedMs": 1,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 40,
+     "waitedMs": 2,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": [
+    {
+     "field": "total",
+     "orig": 25,
+     "mine": 26
+    }
+   ],
+   "toolbarDiff": {
+    "onlyOrig": [
+     "展开"
+    ],
+    "onlyMine": [
+     "合并"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "异常负载优先显示",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 25 条 20条/页 1 2 前往 页 | 共 25 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 26 条 20条/页 1 2 前往 页 | 共 26 条 20条/页 1 2 前往 页 | 共 26 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "cells",
+    "pager",
+    "pagerText",
+    "toolbar",
+    "labels",
+    "rowCount"
+   ],
+   "diffCount": 6
+  },
+  {
+   "path": "/audit/event",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "ID/名称",
+     "作用域",
+     "发起时间",
+     "名称空间",
+     "客户端",
+     "客户端 IP",
+     "操作",
+     "操作人",
+     "操作对象",
+     "状态码",
+     "用户 ID",
+     "用户名",
+     "耗时",
+     "请求编号",
+     "资源分组",
+     "资源类型",
+     "集群"
+    ]
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 4,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30204,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 4,
+     "waitedMs": 2015,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": [
+    {
+     "field": "total",
+     "orig": -1,
+     "mine": 4
+    },
+    {
+     "field": "pageSize",
+     "orig": -1,
+     "mine": 20
+    },
+    {
+     "field": "pageSizeOptions",
+     "orig": [],
+     "mine": [
+      20
+     ]
+    }
+   ],
+   "toolbarDiff": {
+    "onlyOrig": [
+     "登录"
+    ],
+    "onlyMine": [
+     "收起",
+     "查询"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "会话 ID",
+     "发起时间"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "",
+    "mine": "共 4 条 20条/页 1 前往 页 | 共 4 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "header",
+    "pager",
+    "pagerText",
+    "toolbar",
+    "labels",
+    "rowCount"
+   ],
+   "diffCount": 6
+  },
+  {
+   "path": "/config/license",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "到期日期",
+     "导入时间",
+     "授权 BRAND 访问地址",
+     "授权文件名称",
+     "操作",
+     "状态",
+     "生成日期",
+     "编号"
+    ]
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30217,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30221,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": [
+    {
+     "field": "total",
+     "orig": -1,
+     "mine": 0
+    },
+    {
+     "field": "pageSize",
+     "orig": -1,
+     "mine": 20
+    },
+    {
+     "field": "pageSizeOptions",
+     "orig": [],
+     "mine": [
+      20
+     ]
+    }
+   ],
+   "toolbarDiff": {
+    "onlyOrig": [
+     "登录"
+    ],
+    "onlyMine": [
+     "了解更多",
+     "导入离线授权文件",
+     "查询"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "我的订单",
+     "授权文件"
+    ]
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "授权文件名称",
+     "编号"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "",
+    "mine": "共 0 条 20条/页 1 前往 页 | 共 0 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "header",
+    "pager",
+    "pagerText",
+    "toolbar",
+    "tabs",
+    "labels"
+   ],
+   "diffCount": 6
+  },
+  {
+   "path": "/k8s/api/nodes",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 7,
+   "rowCountMine": 14,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "内部 IP",
+     "orig": "10.10.10.322408:8207:2590:38f2::398",
+     "mine": "10.10.10.32"
+    },
+    {
+     "row": 0,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 1,
+     "label": "内部 IP",
+     "orig": "10.10.10.112408:8207:2591:cd32::9a2",
+     "mine": "10.10.10.11"
+    },
+    {
+     "row": 1,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 2,
+     "label": "内部 IP",
+     "orig": "10.10.10.122408:8207:2590:38f2::d51",
+     "mine": "10.10.10.12"
+    },
+    {
+     "row": 2,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 3,
+     "label": "内部 IP",
+     "orig": "10.10.10.132408:8207:2590:38f2::4fc",
+     "mine": "10.10.10.13"
+    },
+    {
+     "row": 3,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 4,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 5,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 6,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 7,
+    "countMine": 7,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 7,
+     "waitedMs": 1011,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 14,
+     "waitedMs": 69,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "CPU0% 内存0% 容器组24%",
+     "添加筛选"
+    ],
+    "onlyMine": [
+     "批量打标签"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 7 条 20条/页 1 前往 页 | 共 7 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 7 条 20条/页 1 前往 页 | 共 7 条 20条/页 1 前往 页 | 共 7 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "cells",
+    "pagerText",
+    "toolbar",
+    "labels",
+    "rowCount"
+   ],
+   "diffCount": 5
+  },
+  {
+   "path": "/k8s/batch/cronjobs",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 8,
+   "rowCountMine": 16,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "上次调度",
+     "orig": "4 天前",
+     "mine": "3 天前"
+    },
+    {
+     "row": 1,
+     "label": "上次调度",
+     "orig": "14 分钟前",
+     "mine": "13 分钟前"
+    },
+    {
+     "row": 2,
+     "label": "创建时间",
+     "orig": "14 天前",
+     "mine": "13 天前"
+    },
+    {
+     "row": 3,
+     "label": "上次调度",
+     "orig": "9 分钟前",
+     "mine": "13 分钟前"
+    },
+    {
+     "row": 3,
+     "label": "创建时间",
+     "orig": "11 天前",
+     "mine": "10 天前"
+    },
+    {
+     "row": 4,
+     "label": "活跃任务",
+     "orig": "0",
+     "mine": "1"
+    },
+    {
+     "row": 4,
+     "label": "上次调度",
+     "orig": "5 分钟前",
+     "mine": "4 分钟前"
+    },
+    {
+     "row": 6,
+     "label": "上次调度",
+     "orig": "4 天前",
+     "mine": "3 天前"
+    },
+    {
+     "row": 6,
+     "label": "创建时间",
+     "orig": "14 天前",
+     "mine": "13 天前"
+    },
+    {
+     "row": 7,
+     "label": "创建时间",
+     "orig": "14 天前",
+     "mine": "13 天前"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 8,
+    "countMine": 8,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 8,
+     "waitedMs": 1,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 16,
+     "waitedMs": 1,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "展开"
+    ],
+    "onlyMine": [
+     "合并"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "异常负载优先显示",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 8 条 20条/页 1 前往 页 | 共 8 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 8 条 20条/页 1 前往 页 | 共 8 条 20条/页 1 前往 页 | 共 8 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "cells",
+    "pagerText",
+    "toolbar",
+    "labels",
+    "rowCount"
+   ],
+   "diffCount": 5
+  },
+  {
+   "path": "/k8s/api/pods",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 20,
+   "rowCountMine": 40,
+   "cellDiff": [
+    {
+     "row": 3,
+     "label": "创建时间",
+     "orig": "1 个月前",
+     "mine": "26 天前"
+    },
+    {
+     "row": 4,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 5,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 6,
+     "label": "就绪",
+     "orig": "1/1",
+     "mine": "1/2"
+    },
+    {
+     "row": 6,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 7,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 8,
+     "label": "就绪",
+     "orig": "1/1",
+     "mine": "1/2"
+    },
+    {
+     "row": 8,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 9,
+     "label": "就绪",
+     "orig": "1/1",
+     "mine": "1/2"
+    },
+    {
+     "row": 9,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 20,
+    "countMine": 20,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 20,
+     "waitedMs": 2,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 40,
+     "waitedMs": 2,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "展开"
+    ],
+    "onlyMine": [
+     "合并"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "异常负载优先显示",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 185 条 20条/页 1 2 3 4 5 6 10 前往 页 | 共 185 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 185 条 20条/页 1 2 3 4 5 6 10 前往 页 | 共 185 条 20条/页 1 2 3 4 5 6 10 前往 页 | 共 185 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "cells",
+    "pagerText",
+    "toolbar",
+    "labels",
+    "rowCount"
+   ],
+   "diffCount": 5
+  },
+  {
+   "path": "/k8s/api/persistentvolumeclaims",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 20,
+   "rowCountMine": 40,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "状态",
+     "orig": "已绑定",
+     "mine": "Bound"
+    },
+    {
+     "row": 0,
+     "label": "容量",
+     "orig": "5Gi → 5Gi",
+     "mine": "5Gi"
+    },
+    {
+     "row": 1,
+     "label": "状态",
+     "orig": "已绑定",
+     "mine": "Bound"
+    },
+    {
+     "row": 1,
+     "label": "容量",
+     "orig": "1Gi → 1Gi",
+     "mine": "1Gi"
+    },
+    {
+     "row": 2,
+     "label": "状态",
+     "orig": "已绑定",
+     "mine": "Bound"
+    },
+    {
+     "row": 2,
+     "label": "存储类",
+     "orig": "(default)",
+     "mine": ""
+    },
+    {
+     "row": 2,
+     "label": "容量",
+     "orig": "5Gi → 5Gi",
+     "mine": "5Gi"
+    },
+    {
+     "row": 3,
+     "label": "状态",
+     "orig": "已绑定",
+     "mine": "Bound"
+    },
+    {
+     "row": 3,
+     "label": "容量",
+     "orig": "20Gi → 20Gi",
+     "mine": "20Gi"
+    },
+    {
+     "row": 3,
+     "label": "创建时间",
+     "orig": "6 天前",
+     "mine": "5 天前"
+    },
+    {
+     "row": 4,
+     "label": "状态",
+     "orig": "已绑定",
+     "mine": "Bound"
+    },
+    {
+     "row": 4,
+     "label": "容量",
+     "orig": "5Gi → 5Gi",
+     "mine": "5Gi"
+    },
+    {
+     "row": 4,
+     "label": "创建时间",
+     "orig": "6 天前",
+     "mine": "5 天前"
+    },
+    {
+     "row": 5,
+     "label": "状态",
+     "orig": "已绑定",
+     "mine": "Bound"
+    },
+    {
+     "row": 5,
+     "label": "容量",
+     "orig": "5Gi → 5Gi",
+     "mine": "5Gi"
+    },
+    {
+     "row": 5,
+     "label": "创建时间",
+     "orig": "6 天前",
+     "mine": "5 天前"
+    },
+    {
+     "row": 6,
+     "label": "状态",
+     "orig": "已绑定",
+     "mine": "Bound"
+    },
+    {
+     "row": 6,
+     "label": "容量",
+     "orig": "5Gi → 5Gi",
+     "mine": "5Gi"
+    },
+    {
+     "row": 6,
+     "label": "创建时间",
+     "orig": "6 天前",
+     "mine": "5 天前"
+    },
+    {
+     "row": 7,
+     "label": "状态",
+     "orig": "已绑定",
+     "mine": "Bound"
+    },
+    {
+     "row": 7,
+     "label": "容量",
+     "orig": "2Gi → 2Gi",
+     "mine": "2Gi"
+    },
+    {
+     "row": 8,
+     "label": "状态",
+     "orig": "已绑定",
+     "mine": "Bound"
+    },
+    {
+     "row": 8,
+     "label": "容量",
+     "orig": "2Gi → 2Gi",
+     "mine": "2Gi"
+    },
+    {
+     "row": 9,
+     "label": "状态",
+     "orig": "已绑定",
+     "mine": "Bound"
+    },
+    {
+     "row": 9,
+     "label": "容量",
+     "orig": "1Gi → 1Gi",
+     "mine": "1Gi"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 20,
+    "countMine": 20,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 20,
+     "waitedMs": 31,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 40,
+     "waitedMs": 1,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "展开"
+    ],
+    "onlyMine": [
+     "合并"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "异常负载优先显示",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 48 条 20条/页 1 2 3 前往 页 | 共 48 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 48 条 20条/页 1 2 3 前往 页 | 共 48 条 20条/页 1 2 3 前往 页 | 共 48 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "cells",
+    "pagerText",
+    "toolbar",
+    "labels",
+    "rowCount"
+   ],
+   "diffCount": 5
+  },
+  {
+   "path": "/helm/releases/list",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 1,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30389,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 1,
+     "waitedMs": 1511,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": [
+    {
+     "field": "total",
+     "orig": -1,
+     "mine": 1
+    }
+   ],
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "仓库管理"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [
+     "命名空间",
+     "集群"
+    ],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "",
+    "mine": "共 1 条记录 1"
+   },
+   "reasons": [
+    "pager",
+    "pagerText",
+    "toolbar",
+    "labels",
+    "rowCount"
+   ],
+   "diffCount": 5
+  },
+  {
+   "path": "/k8s/api/serviceaccounts",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 20,
+   "rowCountMine": 40,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "引用的 Secret",
+     "orig": "0",
+     "mine": ""
+    },
+    {
+     "row": 0,
+     "label": "镜像拉取 Secret",
+     "orig": "0",
+     "mine": ""
+    },
+    {
+     "row": 0,
+     "label": "创建时间",
+     "orig": "1 个月前",
+     "mine": "27 天前"
+    },
+    {
+     "row": 1,
+     "label": "引用的 Secret",
+     "orig": "0",
+     "mine": ""
+    },
+    {
+     "row": 1,
+     "label": "镜像拉取 Secret",
+     "orig": "0",
+     "mine": ""
+    },
+    {
+     "row": 1,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 2,
+     "label": "引用的 Secret",
+     "orig": "0",
+     "mine": ""
+    },
+    {
+     "row": 2,
+     "label": "镜像拉取 Secret",
+     "orig": "0",
+     "mine": ""
+    },
+    {
+     "row": 2,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 3,
+     "label": "引用的 Secret",
+     "orig": "0",
+     "mine": ""
+    },
+    {
+     "row": 3,
+     "label": "镜像拉取 Secret",
+     "orig": "0",
+     "mine": ""
+    },
+    {
+     "row": 3,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 4,
+     "label": "引用的 Secret",
+     "orig": "0",
+     "mine": ""
+    },
+    {
+     "row": 4,
+     "label": "镜像拉取 Secret",
+     "orig": "0",
+     "mine": ""
+    },
+    {
+     "row": 4,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 5,
+     "label": "引用的 Secret",
+     "orig": "0",
+     "mine": ""
+    },
+    {
+     "row": 5,
+     "label": "镜像拉取 Secret",
+     "orig": "0",
+     "mine": ""
+    },
+    {
+     "row": 5,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 6,
+     "label": "引用的 Secret",
+     "orig": "0",
+     "mine": ""
+    },
+    {
+     "row": 6,
+     "label": "镜像拉取 Secret",
+     "orig": "0",
+     "mine": ""
+    },
+    {
+     "row": 6,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 7,
+     "label": "引用的 Secret",
+     "orig": "0",
+     "mine": ""
+    },
+    {
+     "row": 7,
+     "label": "镜像拉取 Secret",
+     "orig": "0",
+     "mine": ""
+    },
+    {
+     "row": 7,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 8,
+     "label": "引用的 Secret",
+     "orig": "0",
+     "mine": ""
+    },
+    {
+     "row": 8,
+     "label": "镜像拉取 Secret",
+     "orig": "0",
+     "mine": ""
+    },
+    {
+     "row": 8,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 9,
+     "label": "引用的 Secret",
+     "orig": "0",
+     "mine": ""
+    },
+    {
+     "row": 9,
+     "label": "镜像拉取 Secret",
+     "orig": "0",
+     "mine": ""
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 20,
+    "countMine": 20,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 20,
+     "waitedMs": 512,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 40,
+     "waitedMs": 2,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 85 条 20条/页 1 2 3 4 5 前往 页 | 共 85 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 85 条 20条/页 1 2 3 4 5 前往 页 | 共 85 条 20条/页 1 2 3 4 5 前往 页 | 共 85 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "cells",
+    "pagerText",
+    "labels",
+    "rowCount"
+   ],
+   "diffCount": 4
+  },
+  {
+   "path": "/k8s/apps/deployments",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 20,
+   "rowCountMine": 20,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "就绪",
+     "orig": "0/1",
+     "mine": "0/0"
+    },
+    {
+     "row": 0,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 3,
+     "label": "创建时间",
+     "orig": "1 个月前",
+     "mine": "26 天前"
+    },
+    {
+     "row": 4,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 5,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 6,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 7,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 8,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 9,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 20,
+    "countMine": 20,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [
+      "展开当前行"
+     ],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 20,
+     "waitedMs": 2,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 20,
+     "waitedMs": 509,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "展开"
+    ],
+    "onlyMine": [
+     "合并"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "异常负载优先显示",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 95 条 20条/页 1 2 3 4 5 前往 页 | 共 95 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 95 条 20条/页 1 2 3 4 5 前往 页 | 共 95 条 20条/页 1 2 3 4 5 前往 页 | 共 95 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "cells",
+    "pagerText",
+    "toolbar",
+    "labels"
+   ],
+   "diffCount": 4
+  },
+  {
+   "path": "/k8s/apps/statefulsets",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 10,
+   "rowCountMine": 10,
+   "cellDiff": [
+    {
+     "row": 1,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 4,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 5,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 6,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 7,
+     "label": "创建时间",
+     "orig": "2 个月前",
+     "mine": "1 个月前"
+    },
+    {
+     "row": 8,
+     "label": "创建时间",
+     "orig": "21 天前",
+     "mine": "20 天前"
+    },
+    {
+     "row": 9,
+     "label": "创建时间",
+     "orig": "21 天前",
+     "mine": "20 天前"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 10,
+    "countMine": 10,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 10,
+     "waitedMs": 0,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 10,
+     "waitedMs": 1,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "展开"
+    ],
+    "onlyMine": [
+     "合并"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "异常负载优先显示",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 10 条 20条/页 1 前往 页 | 共 10 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 10 条 20条/页 1 前往 页 | 共 10 条 20条/页 1 前往 页 | 共 10 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "cells",
+    "pagerText",
+    "toolbar",
+    "labels"
+   ],
+   "diffCount": 4
+  },
+  {
+   "path": "/k8s/autoscaling/horizontalpodautoscalers",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 4,
+   "rowCountMine": 8,
+   "cellDiff": [
+    {
+     "row": 1,
+     "label": "状态",
+     "orig": "正常",
+     "mine": "已到上限"
+    },
+    {
+     "row": 1,
+     "label": "创建时间",
+     "orig": "9 天前",
+     "mine": "8 天前"
+    },
+    {
+     "row": 2,
+     "label": "创建时间",
+     "orig": "21 天前",
+     "mine": "20 天前"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 4,
+    "countMine": 4,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 4,
+     "waitedMs": 1,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 8,
+     "waitedMs": 6,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 4 条 20条/页 1 前往 页 | 共 4 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 4 条 20条/页 1 前往 页 | 共 4 条 20条/页 1 前往 页 | 共 4 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "cells",
+    "pagerText",
+    "labels",
+    "rowCount"
+   ],
+   "diffCount": 4
+  },
+  {
+   "path": "/k8s/apps/daemonsets",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 3,
+   "rowCountMine": 3,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "就绪",
+     "orig": "3/3",
+     "mine": "0/0"
+    },
+    {
+     "row": 0,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 1,
+     "label": "就绪",
+     "orig": "2/2",
+     "mine": "0/0"
+    },
+    {
+     "row": 1,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 2,
+     "label": "就绪",
+     "orig": "7/7",
+     "mine": "0/0"
+    },
+    {
+     "row": 2,
+     "label": "创建时间",
+     "orig": "21 天前",
+     "mine": "20 天前"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 3,
+    "countMine": 3,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 3,
+     "waitedMs": 2,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 3,
+     "waitedMs": 1,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "展开"
+    ],
+    "onlyMine": [
+     "合并",
+     "批量伸缩"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "异常负载优先显示",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 3 条 20条/页 1 前往 页 | 共 3 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 3 条 20条/页 1 前往 页 | 共 3 条 20条/页 1 前往 页 | 共 3 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "cells",
+    "pagerText",
+    "toolbar",
+    "labels"
+   ],
+   "diffCount": 4
+  },
+  {
+   "path": "/k8s/api/services",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 20,
+   "rowCountMine": 40,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "端口",
+     "orig": "8080→http/TCP",
+     "mine": "8080/TCP"
+    },
+    {
+     "row": 1,
+     "label": "端口",
+     "orig": "5432→5432/TCP",
+     "mine": "5432/TCP"
+    },
+    {
+     "row": 2,
+     "label": "端口",
+     "orig": "5432→5432/TCP [30543]",
+     "mine": "5432/TCP"
+    },
+    {
+     "row": 2,
+     "label": "创建时间",
+     "orig": "1 个月前",
+     "mine": "26 天前"
+    },
+    {
+     "row": 3,
+     "label": "端口",
+     "orig": "-",
+     "mine": ""
+    },
+    {
+     "row": 3,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 4,
+     "label": "端口",
+     "orig": "7000→webhook/TCP 8080→metrics/TCP",
+     "mine": "7000/TCP, 8080/TCP"
+    },
+    {
+     "row": 4,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 5,
+     "label": "端口",
+     "orig": "5556→5556/TCP 5557→5557/TCP 5558→5558/TCP",
+     "mine": "5556/TCP, 5557/TCP, 5558/TCP"
+    },
+    {
+     "row": 5,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 6,
+     "label": "端口",
+     "orig": "8082→8082/TCP",
+     "mine": "8082/TCP"
+    },
+    {
+     "row": 6,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 7,
+     "label": "端口",
+     "orig": "9001→9001/TCP",
+     "mine": "9001/TCP"
+    },
+    {
+     "row": 7,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 8,
+     "label": "端口",
+     "orig": "6379→6379/TCP",
+     "mine": "6379/TCP"
+    },
+    {
+     "row": 8,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 9,
+     "label": "端口",
+     "orig": "8081→8081/TCP 8084→8084/TCP",
+     "mine": "8081/TCP, 8084/TCP"
+    },
+    {
+     "row": 9,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 20,
+    "countMine": 20,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 20,
+     "waitedMs": 2,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 40,
+     "waitedMs": 1081,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 112 条 20条/页 1 2 3 4 5 6 前往 页 | 共 112 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 112 条 20条/页 1 2 3 4 5 6 前往 页 | 共 112 条 20条/页 1 2 3 4 5 6 前往 页 | 共 112 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "cells",
+    "pagerText",
+    "labels",
+    "rowCount"
+   ],
+   "diffCount": 4
+  },
+  {
+   "path": "/k8s/networking.k8s.io/ingresses",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 3,
+   "rowCountMine": 6,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "入口地址",
+     "orig": "-",
+     "mine": ""
+    },
+    {
+     "row": 0,
+     "label": "路径 → 后端",
+     "orig": "/ → pigeonbox-frontend:http",
+     "mine": "/ → pigeonbox-frontend"
+    },
+    {
+     "row": 0,
+     "label": "创建时间",
+     "orig": "9 天前",
+     "mine": "8 天前"
+    },
+    {
+     "row": 1,
+     "label": "入口地址",
+     "orig": "-",
+     "mine": ""
+    },
+    {
+     "row": 1,
+     "label": "路径 → 后端",
+     "orig": "/api/listings → property:8923 /api/tenant/applications → billing:8924 /api/tenant/leases → billing:8924 还有 8 条",
+     "mine": "/api/listings → property, /api/tenant/applications → billing, /api/tenant/leases → billing, /api/tenant/payments → billing, /api/landlord/listings → property, /api/landlord/applications → billing, /api/landlord/leases → billing, /api/landlord/payments → billing, /api/landlord/balance → billing, /api/landlord/withdrawals → billing, / → gateway"
+    },
+    {
+     "row": 1,
+     "label": "创建时间",
+     "orig": "2 个月前",
+     "mine": "1 个月前"
+    },
+    {
+     "row": 2,
+     "label": "入口地址",
+     "orig": "-",
+     "mine": ""
+    },
+    {
+     "row": 2,
+     "label": "路径 → 后端",
+     "orig": "/ → fe:80",
+     "mine": "/ → fe"
+    },
+    {
+     "row": 2,
+     "label": "创建时间",
+     "orig": "19 天前",
+     "mine": "18 天前"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 3,
+    "countMine": 3,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 3,
+     "waitedMs": 1,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 6,
+     "waitedMs": 1,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 3 条 20条/页 1 前往 页 | 共 3 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 3 条 20条/页 1 前往 页 | 共 3 条 20条/页 1 前往 页 | 共 3 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "cells",
+    "pagerText",
+    "labels",
+    "rowCount"
+   ],
+   "diffCount": 4
+  },
+  {
+   "path": "/k8s/networking.k8s.io/networkpolicies",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 19,
+   "rowCountMine": 38,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "策略类型",
+     "orig": "出站",
+     "mine": "Egress"
+    },
+    {
+     "row": 0,
+     "label": "容器组选择器",
+     "orig": "app.kubernetes.io/component=api · app.kubernetes.io/instance=ap-dev",
+     "mine": "app.kubernetes.io/component=api, app.kubernetes.io/instance=ap-dev"
+    },
+    {
+     "row": 0,
+     "label": "创建时间",
+     "orig": "25 天前",
+     "mine": "24 天前"
+    },
+    {
+     "row": 1,
+     "label": "策略类型",
+     "orig": "出站",
+     "mine": "Egress"
+    },
+    {
+     "row": 1,
+     "label": "容器组选择器",
+     "orig": "app.kubernetes.io/component=edge · app.kubernetes.io/instance=ap-dev",
+     "mine": "app.kubernetes.io/component=edge, app.kubernetes.io/instance=ap-dev"
+    },
+    {
+     "row": 1,
+     "label": "创建时间",
+     "orig": "25 天前",
+     "mine": "24 天前"
+    },
+    {
+     "row": 2,
+     "label": "策略类型",
+     "orig": "出站",
+     "mine": "Egress"
+    },
+    {
+     "row": 2,
+     "label": "容器组选择器",
+     "orig": "app.kubernetes.io/component=worker · app.kubernetes.io/instance=ap-dev",
+     "mine": "app.kubernetes.io/component=worker, app.kubernetes.io/instance=ap-dev"
+    },
+    {
+     "row": 2,
+     "label": "创建时间",
+     "orig": "25 天前",
+     "mine": "24 天前"
+    },
+    {
+     "row": 3,
+     "label": "策略类型",
+     "orig": "入站",
+     "mine": "Ingress"
+    },
+    {
+     "row": 3,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 4,
+     "label": "策略类型",
+     "orig": "入站",
+     "mine": "Ingress"
+    },
+    {
+     "row": 4,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 5,
+     "label": "策略类型",
+     "orig": "入站",
+     "mine": "Ingress"
+    },
+    {
+     "row": 5,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 6,
+     "label": "策略类型",
+     "orig": "入站",
+     "mine": "Ingress"
+    },
+    {
+     "row": 6,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 7,
+     "label": "策略类型",
+     "orig": "入站",
+     "mine": "Ingress"
+    },
+    {
+     "row": 7,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 8,
+     "label": "策略类型",
+     "orig": "入站",
+     "mine": "Ingress"
+    },
+    {
+     "row": 8,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 9,
+     "label": "策略类型",
+     "orig": "入站",
+     "mine": "Ingress"
+    },
+    {
+     "row": 9,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 19,
+    "countMine": 19,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 19,
+     "waitedMs": 7,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 38,
+     "waitedMs": 2018,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 19 条 20条/页 1 前往 页 | 共 19 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 19 条 20条/页 1 前往 页 | 共 19 条 20条/页 1 前往 页 | 共 19 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "cells",
+    "pagerText",
+    "labels",
+    "rowCount"
+   ],
+   "diffCount": 4
+  },
+  {
+   "path": "/k8s/api/configmaps",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 20,
+   "rowCountMine": 40,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "不可修改",
+     "orig": "可以修改",
+     "mine": "否"
+    },
+    {
+     "row": 0,
+     "label": "大小",
+     "orig": "570 B",
+     "mine": "427 B"
+    },
+    {
+     "row": 0,
+     "label": "创建时间",
+     "orig": "1 个月前",
+     "mine": "27 天前"
+    },
+    {
+     "row": 1,
+     "label": "不可修改",
+     "orig": "可以修改",
+     "mine": "否"
+    },
+    {
+     "row": 1,
+     "label": "大小",
+     "orig": "2.8 KB",
+     "mine": "2.1 KiB"
+    },
+    {
+     "row": 1,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 2,
+     "label": "不可修改",
+     "orig": "可以修改",
+     "mine": "否"
+    },
+    {
+     "row": 2,
+     "label": "大小",
+     "orig": "0 B",
+     "mine": ""
+    },
+    {
+     "row": 2,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 3,
+     "label": "不可修改",
+     "orig": "可以修改",
+     "mine": "否"
+    },
+    {
+     "row": 3,
+     "label": "大小",
+     "orig": "0 B",
+     "mine": ""
+    },
+    {
+     "row": 3,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 4,
+     "label": "不可修改",
+     "orig": "可以修改",
+     "mine": "否"
+    },
+    {
+     "row": 4,
+     "label": "大小",
+     "orig": "0 B",
+     "mine": ""
+    },
+    {
+     "row": 4,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 5,
+     "label": "不可修改",
+     "orig": "可以修改",
+     "mine": "否"
+    },
+    {
+     "row": 5,
+     "label": "大小",
+     "orig": "0 B",
+     "mine": ""
+    },
+    {
+     "row": 5,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 6,
+     "label": "不可修改",
+     "orig": "可以修改",
+     "mine": "否"
+    },
+    {
+     "row": 6,
+     "label": "大小",
+     "orig": "4.0 KB",
+     "mine": "3.0 KiB"
+    },
+    {
+     "row": 6,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 7,
+     "label": "不可修改",
+     "orig": "可以修改",
+     "mine": "否"
+    },
+    {
+     "row": 7,
+     "label": "大小",
+     "orig": "0 B",
+     "mine": ""
+    },
+    {
+     "row": 7,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 8,
+     "label": "不可修改",
+     "orig": "可以修改",
+     "mine": "否"
+    },
+    {
+     "row": 8,
+     "label": "大小",
+     "orig": "570 B",
+     "mine": "427 B"
+    },
+    {
+     "row": 8,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 9,
+     "label": "不可修改",
+     "orig": "可以修改",
+     "mine": "否"
+    },
+    {
+     "row": 9,
+     "label": "大小",
+     "orig": "180 B",
+     "mine": "125 B"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 20,
+    "countMine": 20,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 20,
+     "waitedMs": 4,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 40,
+     "waitedMs": 535,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 112 条 20条/页 1 2 3 4 5 6 前往 页 | 共 112 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 112 条 20条/页 1 2 3 4 5 6 前往 页 | 共 112 条 20条/页 1 2 3 4 5 6 前往 页 | 共 112 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "cells",
+    "pagerText",
+    "labels",
+    "rowCount"
+   ],
+   "diffCount": 4
+  },
+  {
+   "path": "/k8s/api/secrets",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 20,
+   "rowCountMine": 40,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "类型",
+     "orig": "typeUnknown helm.sh/release.v1",
+     "mine": "helm.sh/release.v1"
+    },
+    {
+     "row": 0,
+     "label": "不可修改",
+     "orig": "可以修改",
+     "mine": "否"
+    },
+    {
+     "row": 0,
+     "label": "创建时间",
+     "orig": "21 天前",
+     "mine": "20 天前"
+    },
+    {
+     "row": 1,
+     "label": "类型",
+     "orig": "typeUnknown helm.sh/release.v1",
+     "mine": "helm.sh/release.v1"
+    },
+    {
+     "row": 1,
+     "label": "不可修改",
+     "orig": "可以修改",
+     "mine": "否"
+    },
+    {
+     "row": 1,
+     "label": "创建时间",
+     "orig": "21 天前",
+     "mine": "20 天前"
+    },
+    {
+     "row": 2,
+     "label": "类型",
+     "orig": "typeUnknown helm.sh/release.v1",
+     "mine": "helm.sh/release.v1"
+    },
+    {
+     "row": 2,
+     "label": "不可修改",
+     "orig": "可以修改",
+     "mine": "否"
+    },
+    {
+     "row": 3,
+     "label": "类型",
+     "orig": "typeUnknown helm.sh/release.v1",
+     "mine": "helm.sh/release.v1"
+    },
+    {
+     "row": 3,
+     "label": "不可修改",
+     "orig": "可以修改",
+     "mine": "否"
+    },
+    {
+     "row": 4,
+     "label": "类型",
+     "orig": "typeUnknown helm.sh/release.v1",
+     "mine": "helm.sh/release.v1"
+    },
+    {
+     "row": 4,
+     "label": "不可修改",
+     "orig": "可以修改",
+     "mine": "否"
+    },
+    {
+     "row": 4,
+     "label": "创建时间",
+     "orig": "25 天前",
+     "mine": "24 天前"
+    },
+    {
+     "row": 5,
+     "label": "类型",
+     "orig": "typeUnknown helm.sh/release.v1",
+     "mine": "helm.sh/release.v1"
+    },
+    {
+     "row": 5,
+     "label": "不可修改",
+     "orig": "可以修改",
+     "mine": "否"
+    },
+    {
+     "row": 6,
+     "label": "类型",
+     "orig": "typeUnknown helm.sh/release.v1",
+     "mine": "helm.sh/release.v1"
+    },
+    {
+     "row": 6,
+     "label": "不可修改",
+     "orig": "可以修改",
+     "mine": "否"
+    },
+    {
+     "row": 7,
+     "label": "类型",
+     "orig": "typeUnknown helm.sh/release.v1",
+     "mine": "helm.sh/release.v1"
+    },
+    {
+     "row": 7,
+     "label": "不可修改",
+     "orig": "可以修改",
+     "mine": "否"
+    },
+    {
+     "row": 8,
+     "label": "类型",
+     "orig": "typeUnknown helm.sh/release.v1",
+     "mine": "helm.sh/release.v1"
+    },
+    {
+     "row": 8,
+     "label": "不可修改",
+     "orig": "可以修改",
+     "mine": "否"
+    },
+    {
+     "row": 8,
+     "label": "创建时间",
+     "orig": "23 天前",
+     "mine": "22 天前"
+    },
+    {
+     "row": 9,
+     "label": "类型",
+     "orig": "typeUnknown helm.sh/release.v1",
+     "mine": "helm.sh/release.v1"
+    },
+    {
+     "row": 9,
+     "label": "不可修改",
+     "orig": "可以修改",
+     "mine": "否"
+    },
+    {
+     "row": 9,
+     "label": "创建时间",
+     "orig": "21 天前",
+     "mine": "20 天前"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 20,
+    "countMine": 20,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 20,
+     "waitedMs": 3815,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 40,
+     "waitedMs": 2072,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 74 条 20条/页 1 2 3 4 前往 页 | 共 74 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 74 条 20条/页 1 2 3 4 前往 页 | 共 74 条 20条/页 1 2 3 4 前往 页 | 共 74 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "cells",
+    "pagerText",
+    "labels",
+    "rowCount"
+   ],
+   "diffCount": 4
+  },
+  {
+   "path": "/k8s/rbac.authorization.k8s.io/roles",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 20,
+   "rowCountMine": 40,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "权限范围",
+     "orig": "applications, applicationsets, appprojects +4",
+     "mine": "命名空间"
+    },
+    {
+     "row": 0,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 1,
+     "label": "权限范围",
+     "orig": "applications, applicationsets, applicationsets/finalizers +6",
+     "mine": "命名空间"
+    },
+    {
+     "row": 1,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 2,
+     "label": "权限范围",
+     "orig": "configmaps, secrets",
+     "mine": "命名空间"
+    },
+    {
+     "row": 2,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 3,
+     "label": "权限范围",
+     "orig": "applications, appprojects, configmaps +1",
+     "mine": "命名空间"
+    },
+    {
+     "row": 3,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 4,
+     "label": "权限范围",
+     "orig": "secrets",
+     "mine": "命名空间"
+    },
+    {
+     "row": 4,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 5,
+     "label": "权限范围",
+     "orig": "applications, applicationsets, appprojects +3",
+     "mine": "命名空间"
+    },
+    {
+     "row": 5,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 6,
+     "label": "权限范围",
+     "orig": "certificaterequests",
+     "mine": "命名空间"
+    },
+    {
+     "row": 7,
+     "label": "权限范围",
+     "orig": "serviceaccounts/token",
+     "mine": "命名空间"
+    },
+    {
+     "row": 8,
+     "label": "权限范围",
+     "orig": "secrets",
+     "mine": "命名空间"
+    },
+    {
+     "row": 9,
+     "label": "权限范围",
+     "orig": "cronjobs, events, jobs +1",
+     "mine": "命名空间"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 20,
+    "countMine": 20,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 20,
+     "waitedMs": 2,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 40,
+     "waitedMs": 0,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 24 条 20条/页 1 2 前往 页 | 共 24 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 24 条 20条/页 1 2 前往 页 | 共 24 条 20条/页 1 2 前往 页 | 共 24 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "cells",
+    "pagerText",
+    "labels",
+    "rowCount"
+   ],
+   "diffCount": 4
+  },
+  {
+   "path": "/k8s/rbac.authorization.k8s.io/rolebindings",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 20,
+   "rowCountMine": 40,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "绑定角色",
+     "orig": "Role argocd-application-controller",
+     "mine": ""
+    },
+    {
+     "row": 0,
+     "label": "主体数",
+     "orig": "1",
+     "mine": "0"
+    },
+    {
+     "row": 0,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 1,
+     "label": "绑定角色",
+     "orig": "Role argocd-applicationset-controller",
+     "mine": ""
+    },
+    {
+     "row": 1,
+     "label": "主体数",
+     "orig": "1",
+     "mine": "0"
+    },
+    {
+     "row": 1,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 2,
+     "label": "绑定角色",
+     "orig": "Role argocd-dex-server",
+     "mine": ""
+    },
+    {
+     "row": 2,
+     "label": "主体数",
+     "orig": "1",
+     "mine": "0"
+    },
+    {
+     "row": 2,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 3,
+     "label": "绑定角色",
+     "orig": "Role argocd-notifications-controller",
+     "mine": ""
+    },
+    {
+     "row": 3,
+     "label": "主体数",
+     "orig": "1",
+     "mine": "0"
+    },
+    {
+     "row": 3,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 4,
+     "label": "绑定角色",
+     "orig": "Role argocd-redis",
+     "mine": ""
+    },
+    {
+     "row": 4,
+     "label": "主体数",
+     "orig": "1",
+     "mine": "0"
+    },
+    {
+     "row": 4,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 5,
+     "label": "绑定角色",
+     "orig": "Role argocd-server",
+     "mine": ""
+    },
+    {
+     "row": 5,
+     "label": "主体数",
+     "orig": "1",
+     "mine": "0"
+    },
+    {
+     "row": 5,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 6,
+     "label": "绑定角色",
+     "orig": "Role cert-manager-tokenrequest",
+     "mine": ""
+    },
+    {
+     "row": 6,
+     "label": "主体数",
+     "orig": "1",
+     "mine": "0"
+    },
+    {
+     "row": 7,
+     "label": "绑定角色",
+     "orig": "Role cert-manager-startupapicheck:create-cert",
+     "mine": ""
+    },
+    {
+     "row": 7,
+     "label": "主体数",
+     "orig": "1",
+     "mine": "0"
+    },
+    {
+     "row": 8,
+     "label": "绑定角色",
+     "orig": "Role cert-manager-webhook:dynamic-serving",
+     "mine": ""
+    },
+    {
+     "row": 8,
+     "label": "主体数",
+     "orig": "1",
+     "mine": "0"
+    },
+    {
+     "row": 9,
+     "label": "绑定角色",
+     "orig": "Role fuxi-alert-watcher",
+     "mine": ""
+    },
+    {
+     "row": 9,
+     "label": "主体数",
+     "orig": "1",
+     "mine": "0"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 20,
+    "countMine": 20,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 20,
+     "waitedMs": 2,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 40,
+     "waitedMs": 0,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 26 条 20条/页 1 2 前往 页 | 共 26 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 26 条 20条/页 1 2 前往 页 | 共 26 条 20条/页 1 2 前往 页 | 共 26 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "cells",
+    "pagerText",
+    "labels",
+    "rowCount"
+   ],
+   "diffCount": 4
+  },
+  {
+   "path": "/k8s/apiextensions.k8s.io/customresourcedefinitions",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 20,
+   "rowCountMine": 40,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "状态",
+     "orig": "已建立",
+     "mine": ""
+    },
+    {
+     "row": 0,
+     "label": "Kind",
+     "orig": "AccessControlPolicy",
+     "mine": "CustomResourceDefinition"
+    },
+    {
+     "row": 0,
+     "label": "作用范围",
+     "orig": "集群级",
+     "mine": "Cluster"
+    },
+    {
+     "row": 0,
+     "label": "创建时间",
+     "orig": "19 天前",
+     "mine": "18 天前"
+    },
+    {
+     "row": 1,
+     "label": "状态",
+     "orig": "已建立",
+     "mine": ""
+    },
+    {
+     "row": 1,
+     "label": "Kind",
+     "orig": "Addon",
+     "mine": "CustomResourceDefinition"
+    },
+    {
+     "row": 1,
+     "label": "作用范围",
+     "orig": "命名空间级",
+     "mine": "Namespaced"
+    },
+    {
+     "row": 1,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 2,
+     "label": "状态",
+     "orig": "已建立",
+     "mine": ""
+    },
+    {
+     "row": 2,
+     "label": "Kind",
+     "orig": "AIService",
+     "mine": "CustomResourceDefinition"
+    },
+    {
+     "row": 2,
+     "label": "作用范围",
+     "orig": "命名空间级",
+     "mine": "Namespaced"
+    },
+    {
+     "row": 2,
+     "label": "创建时间",
+     "orig": "19 天前",
+     "mine": "18 天前"
+    },
+    {
+     "row": 3,
+     "label": "状态",
+     "orig": "已建立",
+     "mine": ""
+    },
+    {
+     "row": 3,
+     "label": "Kind",
+     "orig": "APIAuth",
+     "mine": "CustomResourceDefinition"
+    },
+    {
+     "row": 3,
+     "label": "作用范围",
+     "orig": "命名空间级",
+     "mine": "Namespaced"
+    },
+    {
+     "row": 3,
+     "label": "创建时间",
+     "orig": "19 天前",
+     "mine": "18 天前"
+    },
+    {
+     "row": 4,
+     "label": "状态",
+     "orig": "已建立",
+     "mine": ""
+    },
+    {
+     "row": 4,
+     "label": "Kind",
+     "orig": "APIBundle",
+     "mine": "CustomResourceDefinition"
+    },
+    {
+     "row": 4,
+     "label": "作用范围",
+     "orig": "命名空间级",
+     "mine": "Namespaced"
+    },
+    {
+     "row": 4,
+     "label": "创建时间",
+     "orig": "19 天前",
+     "mine": "18 天前"
+    },
+    {
+     "row": 5,
+     "label": "状态",
+     "orig": "已建立",
+     "mine": ""
+    },
+    {
+     "row": 5,
+     "label": "Kind",
+     "orig": "APICatalogItem",
+     "mine": "CustomResourceDefinition"
+    },
+    {
+     "row": 5,
+     "label": "作用范围",
+     "orig": "命名空间级",
+     "mine": "Namespaced"
+    },
+    {
+     "row": 5,
+     "label": "创建时间",
+     "orig": "19 天前",
+     "mine": "18 天前"
+    },
+    {
+     "row": 6,
+     "label": "状态",
+     "orig": "已建立",
+     "mine": ""
+    },
+    {
+     "row": 6,
+     "label": "Kind",
+     "orig": "APIPlan",
+     "mine": "CustomResourceDefinition"
+    },
+    {
+     "row": 6,
+     "label": "作用范围",
+     "orig": "命名空间级",
+     "mine": "Namespaced"
+    },
+    {
+     "row": 6,
+     "label": "创建时间",
+     "orig": "19 天前",
+     "mine": "18 天前"
+    },
+    {
+     "row": 7,
+     "label": "状态",
+     "orig": "已建立",
+     "mine": ""
+    },
+    {
+     "row": 7,
+     "label": "Kind",
+     "orig": "APIPortalAuth",
+     "mine": "CustomResourceDefinition"
+    },
+    {
+     "row": 7,
+     "label": "作用范围",
+     "orig": "命名空间级",
+     "mine": "Namespaced"
+    },
+    {
+     "row": 7,
+     "label": "创建时间",
+     "orig": "19 天前",
+     "mine": "18 天前"
+    },
+    {
+     "row": 8,
+     "label": "状态",
+     "orig": "已建立",
+     "mine": ""
+    },
+    {
+     "row": 8,
+     "label": "Kind",
+     "orig": "APIPortal",
+     "mine": "CustomResourceDefinition"
+    },
+    {
+     "row": 8,
+     "label": "作用范围",
+     "orig": "命名空间级",
+     "mine": "Namespaced"
+    },
+    {
+     "row": 8,
+     "label": "创建时间",
+     "orig": "19 天前",
+     "mine": "18 天前"
+    },
+    {
+     "row": 9,
+     "label": "状态",
+     "orig": "已建立",
+     "mine": ""
+    },
+    {
+     "row": 9,
+     "label": "Kind",
+     "orig": "APIRateLimit",
+     "mine": "CustomResourceDefinition"
+    },
+    {
+     "row": 9,
+     "label": "作用范围",
+     "orig": "命名空间级",
+     "mine": "Namespaced"
+    },
+    {
+     "row": 9,
+     "label": "创建时间",
+     "orig": "19 天前",
+     "mine": "18 天前"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 20,
+    "countMine": 20,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 20,
+     "waitedMs": 1024,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 40,
+     "waitedMs": 1008,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 66 条 20条/页 1 2 3 4 前往 页 | 共 66 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 66 条 20条/页 1 2 3 4 前往 页 | 共 66 条 20条/页 1 2 3 4 前往 页 | 共 66 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "cells",
+    "pagerText",
+    "labels",
+    "rowCount"
+   ],
+   "diffCount": 4
+  },
+  {
+   "path": "/config/health",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "K8s 版本",
+     "apiserver",
+     "home-k8s",
+     "同步异常",
+     "同步方式",
+     "导入状态",
+     "操作",
+     "最近全量同步",
+     "缓存健康",
+     "缓存对象",
+     "资源类型",
+     "轮询间隔",
+     "集群名称"
+    ]
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 33,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30184,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 33,
+     "waitedMs": 1,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "登录",
+     "重置"
+    ],
+    "onlyMine": [
+     "开始探测",
+     "开始自检",
+     "检测请求长度",
+     "自动刷新"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "命名空间",
+     "容器",
+     "容器组",
+     "探测大小",
+     "目标目录",
+     "集群"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "header",
+    "toolbar",
+    "labels",
+    "rowCount"
+   ],
+   "diffCount": 4
+  },
+  {
+   "path": "/profile/mfa",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30191,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30219,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": [
+    {
+     "field": "total",
+     "orig": -1,
+     "mine": 0
+    },
+    {
+     "field": "pageSize",
+     "orig": -1,
+     "mine": 10
+    },
+    {
+     "field": "pageSizeOptions",
+     "orig": [],
+     "mine": [
+      10
+     ]
+    }
+   ],
+   "toolbarDiff": {
+    "onlyOrig": [
+     "登录",
+     "重置"
+    ],
+    "onlyMine": [
+     "编辑"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "修改密码",
+     "基本信息",
+     "所属分组",
+     "权限信息",
+     "访问密钥"
+    ]
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "Email",
+     "创建时间",
+     "失效日期",
+     "姓名",
+     "更新时间",
+     "最近登录时间",
+     "来源",
+     "状态",
+     "用户名",
+     "编号"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "pager",
+    "toolbar",
+    "tabs",
+    "labels"
+   ],
+   "diffCount": 4
+  },
+  {
+   "path": "/profile",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30181,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30201,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": [
+    {
+     "field": "total",
+     "orig": -1,
+     "mine": 0
+    },
+    {
+     "field": "pageSize",
+     "orig": -1,
+     "mine": 10
+    },
+    {
+     "field": "pageSizeOptions",
+     "orig": [],
+     "mine": [
+      10
+     ]
+    }
+   ],
+   "toolbarDiff": {
+    "onlyOrig": [
+     "登录",
+     "重置"
+    ],
+    "onlyMine": [
+     "编辑"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "修改密码",
+     "基本信息",
+     "所属分组",
+     "权限信息",
+     "访问密钥"
+    ]
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "Email",
+     "创建时间",
+     "失效日期",
+     "姓名",
+     "更新时间",
+     "最近登录时间",
+     "来源",
+     "状态",
+     "用户名",
+     "编号"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "pager",
+    "toolbar",
+    "tabs",
+    "labels"
+   ],
+   "diffCount": 4
+  },
+  {
+   "path": "/k8s/node.k8s.io/runtimeclasses",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 10,
+   "rowCountMine": 10,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 1,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 2,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 3,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 4,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 5,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 6,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 7,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 8,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 9,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 10,
+     "waitedMs": 3,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 10,
+     "waitedMs": 1,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 10 条 20条/页 1 前往 页 | 共 10 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 10 条 20条/页 1 前往 页 | 共 10 条 20条/页 1 前往 页 | 共 10 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "cells",
+    "pagerText",
+    "labels"
+   ],
+   "diffCount": 3
+  },
+  {
+   "path": "/k8s/discovery.k8s.io/endpointslices",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 20,
+   "rowCountMine": 20,
+   "cellDiff": [
+    {
+     "row": 2,
+     "label": "创建时间",
+     "orig": "1 个月前",
+     "mine": "26 天前"
+    },
+    {
+     "row": 3,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 4,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 5,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 6,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 7,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 8,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    },
+    {
+     "row": 9,
+     "label": "创建时间",
+     "orig": "15 天前",
+     "mine": "14 天前"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 20,
+     "waitedMs": 3,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 20,
+     "waitedMs": 1,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 112 条 20条/页 1 2 3 4 5 6 前往 页 | 共 112 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 112 条 20条/页 1 2 3 4 5 6 前往 页 | 共 112 条 20条/页 1 2 3 4 5 6 前往 页 | 共 112 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "cells",
+    "pagerText",
+    "labels"
+   ],
+   "diffCount": 3
+  },
+  {
+   "path": "/k8s/snapshot.storage.k8s.io/volumesnapshots",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30260,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30219,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "删除",
+     "批量创建副本",
+     "新增"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort",
+    "toolbar",
+    "labels"
+   ],
+   "diffCount": 3
+  },
+  {
+   "path": "/k8s/admissionregistration.k8s.io/validatingadmissionpolicies",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 1,
+   "rowCountMine": 1,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 1,
+     "waitedMs": 3,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 1,
+     "waitedMs": 1,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 1 条 20条/页 1 前往 页 | 共 1 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 1 条 20条/页 1 前往 页 | 共 1 条 20条/页 1 前往 页 | 共 1 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "cells",
+    "pagerText",
+    "labels"
+   ],
+   "diffCount": 3
+  },
+  {
+   "path": "/k8s/admissionregistration.k8s.io/validatingadmissionpolicybindings",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 1,
+   "rowCountMine": 1,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 1,
+     "waitedMs": 1,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 1,
+     "waitedMs": 1,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 1 条 20条/页 1 前往 页 | 共 1 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 1 条 20条/页 1 前往 页 | 共 1 条 20条/页 1 前往 页 | 共 1 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "cells",
+    "pagerText",
+    "labels"
+   ],
+   "diffCount": 3
+  },
+  {
+   "path": "/k8s/flowcontrol.apiserver.k8s.io/flowschemas",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 11,
+   "rowCountMine": 11,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 1,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 2,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 3,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 4,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 5,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 6,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 7,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 8,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 9,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 11,
+     "waitedMs": 554,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 11,
+     "waitedMs": 1,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 11 条 20条/页 1 前往 页 | 共 11 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 11 条 20条/页 1 前往 页 | 共 11 条 20条/页 1 前往 页 | 共 11 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "cells",
+    "pagerText",
+    "labels"
+   ],
+   "diffCount": 3
+  },
+  {
+   "path": "/k8s/flowcontrol.apiserver.k8s.io/prioritylevelconfigurations",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 8,
+   "rowCountMine": 8,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 1,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 2,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 3,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 4,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 5,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 6,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    },
+    {
+     "row": 7,
+     "label": "创建时间",
+     "orig": "3 个月前",
+     "mine": "2 个月前"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 8,
+     "waitedMs": 1,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 8,
+     "waitedMs": 2,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 8 条 20条/页 1 前往 页 | 共 8 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 8 条 20条/页 1 前往 页 | 共 8 条 20条/页 1 前往 页 | 共 8 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "cells",
+    "pagerText",
+    "labels"
+   ],
+   "diffCount": 3
+  },
+  {
+   "path": "/home/index",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "原因",
+     "名称",
+     "命名空间",
+     "时间",
+     "消息",
+     "类型"
+    ]
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 20,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30199,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 20,
+     "waitedMs": 1,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "登录",
+     "重置"
+    ],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "header",
+    "toolbar",
+    "rowCount"
+   ],
+   "diffCount": 3
+  },
+  {
+   "path": "/cluster/modify-version",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "创建时间",
+     "副本数",
+     "名称",
+     "类型",
+     "镜像版本"
+    ]
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30195,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30198,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "登录",
+     "重置"
+    ],
+    "onlyMine": [
+     "执行变更",
+     "查询"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "名称空间",
+     "类型",
+     "集群名称"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "header",
+    "toolbar",
+    "labels"
+   ],
+   "diffCount": 3
+  },
+  {
+   "path": "/config/systemconfigs",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30209,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30210,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "登录",
+     "重置"
+    ],
+    "onlyMine": [
+     "重新生成"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "JWT Token",
+     "MCP Server",
+     "审计策略设置",
+     "日志参数设置",
+     "用户登录设置",
+     "界面设置",
+     "节点 Shell",
+     "节点分池",
+     "菜单项设置",
+     "配置备份",
+     "集群缓存设置"
+    ]
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "authTimeSalt",
+     "jwtTokenPrivateKey",
+     "jwtTokenPublicKey"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "toolbar",
+    "tabs",
+    "labels"
+   ],
+   "diffCount": 3
+  },
+  {
+   "path": "/",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "原因",
+     "名称",
+     "命名空间",
+     "时间",
+     "消息",
+     "类型"
+    ]
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 19,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30191,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 19,
+     "waitedMs": 1,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "登录",
+     "重置"
+    ],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "header",
+    "toolbar",
+    "rowCount"
+   ],
+   "diffCount": 3
+  },
+  {
+   "path": "/layout",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "原因",
+     "名称",
+     "命名空间",
+     "时间",
+     "消息",
+     "类型"
+    ]
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 19,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30218,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 19,
+     "waitedMs": 3,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "登录",
+     "重置"
+    ],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "header",
+    "toolbar",
+    "rowCount"
+   ],
+   "diffCount": 3
+  },
+  {
+   "path": "/k8s/api/namespaces",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30372,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30480,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "展开"
+    ],
+    "onlyMine": [
+     "直接查询"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [
+     "创建时间"
+    ],
+    "onlyMine": [
+     "存活对象"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "toolbar",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/api/limitranges",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30072,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30320,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/api/resourcequotas",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30121,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30400,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/networking.k8s.io/ingressclasses",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30382,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30370,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/gateway.networking.k8s.io/gatewayclasses",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30468,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30298,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/gateway.networking.k8s.io/gateways",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30286,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30347,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/gateway.networking.k8s.io/httproutes",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30259,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30281,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/gateway.networking.k8s.io/tlsroutes",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30100,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30429,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/gateway.networking.k8s.io/tcproutes",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30084,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30516,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/gateway.networking.k8s.io/udproutes",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30500,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30287,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/gateway.networking.k8s.io/grpcroutes",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30037,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30222,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/gateway.networking.k8s.io/referencegrants",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30283,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30262,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/storage.k8s.io/storageclasses",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30125,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30083,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/api/persistentvolumes",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30267,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30318,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/snapshot.storage.k8s.io/volumesnapshotclasses",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30411,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30216,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/storage.k8s.io/csidrivers",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30318,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30191,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/storage.k8s.io/csinodes",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30481,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30206,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/storage.k8s.io/csistoragecapacities",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30284,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30205,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/storage.k8s.io/volumeattachments",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30407,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30224,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/rbac.authorization.k8s.io/clusterroles",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30301,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30202,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/rbac.authorization.k8s.io/clusterrolebindings",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30063,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30189,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/admissionregistration.k8s.io/mutatingwebhookconfigurations",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 1,
+   "rowCountMine": 1,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 1,
+     "waitedMs": 12,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 1,
+     "waitedMs": 0,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 1 条 20条/页 1 前往 页 | 共 1 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 1 条 20条/页 1 前往 页 | 共 1 条 20条/页 1 前往 页 | 共 1 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "pagerText",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/admissionregistration.k8s.io/validatingwebhookconfigurations",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 1,
+   "rowCountMine": 1,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 1,
+     "waitedMs": 76,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 1,
+     "waitedMs": 0,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 1 条 20条/页 1 前往 页 | 共 1 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 1 条 20条/页 1 前往 页 | 共 1 条 20条/页 1 前往 页 | 共 1 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "pagerText",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/resource.k8s.io/resourceclaims",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30358,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30210,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 0 条 20条/页 1 前往 页 | 共 0 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 0 条 20条/页 1 前往 页 | 共 0 条 20条/页 1 前往 页 | 共 0 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "pagerText",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/resource.k8s.io/resourceclaimtemplates",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30186,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30199,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 0 条 20条/页 1 前往 页 | 共 0 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 0 条 20条/页 1 前往 页 | 共 0 条 20条/页 1 前往 页 | 共 0 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "pagerText",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/resource.k8s.io/resourceslices",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30369,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30216,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 0 条 20条/页 1 前往 页 | 共 0 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 0 条 20条/页 1 前往 页 | 共 0 条 20条/页 1 前往 页 | 共 0 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "pagerText",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/resource.k8s.io/podschedulingreadiness",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30362,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30215,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象",
+     "时区"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 0 条 20条/页 1 前往 页 | 共 0 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 0 条 20条/页 1 前往 页 | 共 0 条 20条/页 1 前往 页 | 共 0 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "pagerText",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/scheduling.k8s.io/priorityclasses",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30103,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30217,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/policy/poddisruptionbudgets",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30328,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30197,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/coordination.k8s.io/leases",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30269,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30291,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "存活对象"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/helm/releases/install",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30005,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30201,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "登录",
+     "重置"
+    ],
+    "onlyMine": [
+     "取消",
+     "复制",
+     "安装"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "Chart 名称",
+     "Chart 来源",
+     "Chart 版本",
+     "Release 名称",
+     "Values (YAML)",
+     "命名空间",
+     "超时 (秒)",
+     "选项",
+     "集群"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "toolbar",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/cluster/import",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30220,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30193,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "登录",
+     "重置"
+    ],
+    "onlyMine": [
+     "上一步",
+     "下一步"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "名称空间",
+     "操作",
+     "集群"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "toolbar",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/cluster/export",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30191,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30192,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "登录",
+     "重置"
+    ],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "名称空间：",
+     "集群："
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "toolbar",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/helm/marketplace/list",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30495,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30216,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "登录",
+     "重置"
+    ],
+    "onlyMine": [
+     "仓库管理",
+     "刷新",
+     "搜索"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "toolbar"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/helm/marketplace/repos",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30264,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30212,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "登录",
+     "重置"
+    ],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "toolbar"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/helm/marketplace/view",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30409,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30218,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "登录",
+     "重置"
+    ],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "toolbar"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/profile/mfa/unbind",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30197,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30192,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "登录",
+     "重置"
+    ],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "toolbar"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/resource-map",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30239,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30270,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "登录",
+     "重置"
+    ],
+    "onlyMine": [
+     "+",
+     "100%",
+     "«",
+     "−",
+     "关系类别 7/8",
+     "刷新",
+     "小地图",
+     "居中",
+     "数据源 10",
+     "适应屏幕",
+     "锁定"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "toolbar"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/config/backup",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30178,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30229,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "登录",
+     "重置"
+    ],
+    "onlyMine": [
+     "导出配置快照",
+     "选择文件"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "toolbar"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/agent-change-plans",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30455,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30202,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "登录",
+     "重置"
+    ],
+    "onlyMine": [
+     "全部 0",
+     "全部记录",
+     "工作台",
+     "待审批 0",
+     "执行中 0",
+     "需要关注 0"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "toolbar"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/403",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30278,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30186,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "登录",
+     "重置"
+    ],
+    "onlyMine": [
+     "返回上一页"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "toolbar"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/500",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30191,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30202,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "返回上一页"
+    ],
+    "onlyMine": [
+     "刷新"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "toolbar"
+   ],
+   "diffCount": 1
+  }
+ ]
+}

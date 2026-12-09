@@ -1,0 +1,114 @@
+# 20 环境「最新版本 ↔ 原版」逐页对拍与对齐改造（2026-12-10）
+
+环境：home-k8s（集群 apiserver `10.10.10.20:6443`，7 节点 arm64）
+复刻（最新版本）：`http://10.10.10.22:30893`（kuboard-web-vben + kubuddy-service）
+原版（基准）：`http://10.10.10.22:30896`（官方镜像 `kuboard:v4`，活体 bundle 版本常量 **v4.3.7.1**）
+
+## 0. 结论
+
+- 最新版本已编译并部署到 20 环境；线上 `/app/public/index.html` 的 sha256 与本地 `dist` **逐字节一致**。
+- 逐页语义对拍：**86 个非 CRD 路由**逐列/逐行/行内动作/分页/工具栏比对，
+  定位 **17 类真实口径差异**，本轮全部修完并在**线上复验**通过。
+- 差异里最要紧的不是样式，而是**取值层错误**：字段读错位置（roleRef/subjects 在顶层）、
+  阈值口径不同（手写相对时间 vs 原版 dayjs）、单位/基数不同（体积、就绪数）
+  ⇒ 页面上的数字与文字与原版对不上。
+- 工具侧另修掉两个「假差异来源」：vxe 固定列克隆导致行数翻倍；单会话互踢导致采到登录页。
+
+## 1. 部署事实
+
+| 项 | 值 |
+|---|---|
+| 前端 | `kuboard-web-vben/apps/web-ele/dist`，`pnpm build` EXIT=0 |
+| 后端 | `kubuddy-service` → linux/arm64 静态（`go build` EXIT=0），**本轮未投递** |
+| 投递 | `deploy/k8s-home/deploy_vben.sh`（1MB 分块 + 逐块 sha256 + 整包 sha256），`CTX=prod-home` 直连 |
+| 线上校验 | `sha256(/app/public/index.html)` == 本地 dist；`/ping` → pong；滚动重启后 1/1 Ready |
+
+**后端为什么不投递**：`kubuddy-service` 自上次线上构建（12-09 12:50）之后的提交只有 `docs/`
+（8e2158e / 76396d7 / 2a97fac 全是文档），运行行为不变；而本机→集群通道实测只有 ~28KB/s
+（1MB 分块一次 36s），76MB 二进制要 ~45min。脚本新增 `SKIP_BACKEND=1` 支持只发前端。
+
+### 本轮修掉的两个「部署脚本自己踩的坑」（脚本不在 git 仓内，仅本机留存）
+
+1. `timeout 120 k cp ...`：`k` 是 shell 函数，`timeout` 只能执行外部程序 ⇒ 每次秒失败
+   （`failed to run command 'k'`）。必须展开成 `timeout 120 bash k.sh ...`。
+2. 3MB 分块会被通道**静默截断**（本地 3145728 字节到 Pod 只剩 1671168，而 `kubectl cp` 返回成功）
+   ⇒ 分块必须 ≤1MB，并且每块逐块 sha256 对账（脚本已按此加固）。
+
+## 2. 对拍方法学
+
+- 采集：`kuboard-web-vben/tools/kb_ab_capture.mjs`（Playwright 逐列/逐行/行内动作/分页数值）、
+  `kuboard-web-vben/tools/kb_probe_page.mjs`（**本轮新增**：单页 DOM 取证 = 列文本 + 单元格 HTML + 克隆计数）。
+- 比对：`kuboard-web-vben/tools/kb_ab_diff.mjs`（按**列标签**建索引比值，不按位置）。
+- 原版规格的两个权威来源：① **活体 DOM**（20 环境 :30896）；② **原版前端产物**
+  `kuboard-v4.3.7.1-source/frontend/dist/assets/js/*`（911 个 chunk，含各页 zh 字典）。
+- 证据：`evidence/`（改前逐页差异 JSON、原版 DOM 探针、改后 DOM 探针、对拍路径表）。
+
+### 工具侧修正（否则全是假差异）
+
+1. **vxe 固定列克隆**：vxe 会把 fixed 列**再渲染一整份表**（`.vxe-table--fixed-left-wrapper`），
+   采集器把两份都数了 ⇒ 复刻侧行数普遍是原版 2 倍（nodes 14 vs 7、pods 40 vs 20）。
+   已排除克隆副本。
+2. **单会话互踢**：两侧都强制同账号单会话；对比期间任何一次登录都会踢掉对方采集会话
+   （表现为原版页面采到登录页 ⇒ 整页差异）。⇒ 采集期间不得再登录任一侧。
+
+## 3. 已修复的 17 类差异（全部线上复验）
+
+| # | 差异 | 原版（活体实测） | 修复前 | 修复后 |
+|---|---|---|---|---|
+| 1 | 相对时间口径 | 3 个月前 | 2 个月前 | dayjs `fromNow`（原版同实现） |
+| 2 | 集群列表「导入方式」列 | 9 列含该列 | 8 列 | 恢复该列（kubeconfig 文件导入 / Secret Token 导入） |
+| 3 | 节点内部 IP | 10.10.10.32+2408:… | 只 IPv4 | 列出全部 InternalIP（仍不含 Hostname） |
+| 4 | PVC 状态 | 已绑定 | Bound | 中文 phase（原版 zh 字典） |
+| 5 | PVC 容量 | 5Gi → 5Gi | 5Gi | 请求容量 → 实际容量 |
+| 6 | Service 端口 | 8080→http/TCP、5432→5432/TCP [30543] | 8080/TCP | 端口→目标端口/协议 + NodePort |
+| 7 | Ingress 入口地址 | - | 空 | 空值兜底「-」 |
+| 8 | Ingress 路径→后端 | / → pigeonbox-frontend:http | / → pigeonbox-frontend | 带端口名；>3 条记「还有 N 条」 |
+| 9 | NetworkPolicy 策略类型 | 出站 | Egress | 中文 |
+| 10 | NetworkPolicy 选择器 | a · b | a, b= | 「 · 」分隔 |
+| 11 | ConfigMap/Secret 不可修改 | 可以修改 | 否 | 可以修改 / 不可修改 |
+| 12 | ConfigMap/Secret 大小 | 570 B、2.8 KB | 427 B、2.1 KiB | base64 原文长度 + 十进制单位 |
+| 13 | Role 权限范围 | applications, applicationsets, appprojects +4 | 命名空间 | 规则资源去重排序取前 3 + 「+N」 |
+| 14 | RoleBinding 绑定角色 / 主体数 | Role argocd-application-controller / 1 | 空 / 0 | roleRef、subjects 在**顶层**（此前只读 spec ⇒ 永远空） |
+| 15 | DaemonSet 就绪 | 3/3 | 0/0 | status.numberReady / desiredNumberScheduled |
+| 16 | Deployment 就绪 | 0/1 | 0/0 | 就绪文案按工作负载类型取数（此前被 Pod 容器口径遮蔽） |
+| 17 | CRD Kind/作用范围/状态 | AccessControlPolicy / 集群级 / 已建立 | CustomResourceDefinition / Cluster / 空 | spec.names.kind + 中文 + Established 条件 |
+
+附带修好：**ServiceAccount**「引用的 Secret / 镜像拉取 Secret」原版是**个数**（0），复刻给的是名字列表（空）。
+
+### 回归防护
+
+- 新增 `apps/web-ele/src/views/k8s/resource/__tests__/resourceRowParity.test.ts`（12 条断言）：
+  用**真实对象夹具**（`fixtures/real-objects.json`，取自同一集群 home-k8s）逐项断言原版字面文本。
+- 全仓单测 `npx vitest run apps/web-ele`：**64 文件 / 567 用例全绿**；`oxlint` 无告警。
+
+## 4. 仍未收口（下一批）
+
+| # | 差异 | 说明 |
+|---|---|---|
+| A | HPA「状态」列 | 原版「正常」vs 复刻「已到上限」：原版按 conditions 判定，复刻按 currentReplicas/maxReplicas 推算 |
+| B | Secret「类型」列 | 原版未知类型渲染成 `typeUnknown <type>`（i18n key 兜底），复刻只给原始类型 |
+| C | 节点页工具栏 | 原版有「添加筛选」+ 紧凑占用（CPU0% 内存0% 容器组24%），复刻没有，且多一个「批量打标签」 |
+| D | 标签形态 | 原版多处是 el-tag / KbStatusPill（PVC 状态、策略类型、CRD 状态…），复刻多为纯文本（本轮只对齐文本口径） |
+| E | 行展开内容 | 复刻展开态多出「存活对象」「时区」等字段 |
+| F | 集群列表细节 | 原版有「列设置/搜索」圆钮、空态圆形图标、筛选区响应式 |
+
+## 5. 复现命令
+
+```bash
+# 差分台（两侧同集群、独立后端；采集期间不要登录任一侧）
+node tools/kb_ab_capture.mjs --base http://10.10.10.22:30896 --side orig \
+  --out /tmp/ab-orig.json --paths "$(cat /tmp/abpaths.txt)" --no-pageropts \
+  --exe '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+node tools/kb_ab_capture.mjs --base http://10.10.10.22:30893 --side mine \
+  --out /tmp/ab-mine.json --paths "$(cat /tmp/abpaths.txt)" --no-pageropts \
+  --exe '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+node tools/kb_ab_diff.mjs --orig /tmp/ab-orig.json --mine /tmp/ab-mine.json \
+  --md /tmp/ab-report.md --json /tmp/ab-report.json
+
+# 单页 DOM 取证（本轮新增工具）
+node tools/kb_probe_page.mjs --base http://10.10.10.22:30896 \
+  --paths /k8s/api/nodes,/k8s/api/persistentvolumeclaims --wait 30000
+
+# 部署（直连 context；后端未变时只发前端）
+SKIP_BACKEND=1 CHUNK_SIZE=1m CTX=prod-home bash deploy/k8s-home/deploy_vben.sh apply
+```

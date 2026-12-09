@@ -253,13 +253,23 @@
 
 ⚠️ 过程中踩到并修掉一个**自引入的生产态白屏**：`actionColumnWidth` 声明在 `buildColumns()` 之后，而 `useVbenVxeGrid` 初始化会同步调用 `buildColumns()` ⇒ TDZ 报错整页白屏（与 B1 当时的坑同类）。已把整块声明前移到 `buildColumns()` 之前（提交 `42cc309`），并复验页面恢复正常。
 
+### 8.2.2 第三轮：最后 3 条残差收口（提交 `7d77c7b` / `0470896` / `c1c934a` / `0485acd` / `ade1f88` / `0a1ab09`）
+
+| 原残差 | 根因（取证） | 改法 | 20 环境终验 |
+| --- | --- | --- | --- |
+| 排序控件标签名 `span` ≠ 原版 `button` | vxe 4.18 渲染 `span.vxe-cell--sort` + 图标字体；原版 EP 渲染 `button.caret-wrapper` + `i.sort-caret.ascending/descending` | `utils/vxe-a11y.ts` 新增 `patchSortButton()`：把 span 换成**原版同构**的 `button.caret-wrapper`（自绘 EP 同款三角）；全局 MutationObserver 兜住 vxe 重绘；新增 `styles/kb-sort.css`（EP `table.scss` 的 caret 等价规则）；三个 vxe 页面注册 `watchSortStates(() => sortStates())` | 复刻侧排序控件 = **`BUTTON.caret-wrapper`**，`aria-label=「按 创建时间 排序」`，数量与原版一致 ⇒ **残差消除** |
+| auth/users 动作间距 `[12,12]` ≠ 原版 `[12,0]` | 原版结构：**编辑 / 重置密码 是相邻的裸 `.el-button`**（拿到 EP 的 `margin-left:12px`），而**「删除」被包在别的元素里** ⇒ EP 的 `.el-button + .el-button` 匹配不到它 ⇒ gap=0 | `KbRowAction` 加 `wrapper` prop；auth/users 的「删除」用 wrapper 复现原版结构 | 复刻 **`[12,0]`**，与原版**逐值相同** ⇒ **残差消除** |
+| pods 动作间距 `[12,11]` ≠ 原版 `[4,4]` | 原版 pods 行内动作处于**紧凑退化态**（`.kb-op-actions--compact`：gap 4px、按钮 font-size:0 只剩图标 ⇒ 每按钮 30px）；原版的 compact 触发条件在 minified 内部（变量 `_`）不可见，且原版同一行只有 3 个动作 ⇒ 不是「文案太长」或「列宽不够」 | 复刻实现同一形态的能力：`.kb-op-actions--compact`（gap 4px / padding-inline 4px / font-size:0 / title 置空）+ 放不下时换行（原版 `flex-wrap: wrap`）+ 宽度缓存避免自我误判 | 复刻中文文案下空间足够 ⇒ 未触发紧凑态 ⇒ `[12,11]`。**机制已对齐，数值差因语言/文案长度**（原版按钮被压到 30px 是退化结果，非其本意） |
+
+⚠️ 过程中修掉两个真实缺陷：① 上一轮遗留的 `.kb-op-actions > * + * { margin-left: 0 }` 把 EP 的 12px 清零了（⇒ 间距 0/负值、按钮重叠），已删（`0485acd`）；② 行内动作没设 `flex: none` ⇒ 空间不足时按钮被压扁重叠，改为**换行**（原版 `flex-wrap: wrap`，`c1c934a`）。
+
 ### 8.3 已知残差（实测数字，未消除）
 
 
 0. ~~**vxe 排序箭头不点亮**~~ **已修**（§8.2.1）：vxe 重绘表头会重置图标 class ⇒ 用 `MutationObserver` 持续按页面三态补 `sort--active`；实测 `sortActive` 由 0 → 2。`th[aria-sort]` 亦由 `none` → `ascending`。
-1. **vxe 排序控件的标签名**：原版是 `button.caret-wrapper`，复刻是 `span.vxe-cell--sort[role=button]`。语义已完全等价（`role=button` + 同一 `aria-label` + `th[aria-sort]` + `tabindex=0` + Enter/Space 激活），但标签名不同——vxe 不提供替换为该控件的插槽位。
-2. **pods 行内动作间距**：原版 gap=`[4,4]`，复刻 `[12,11]`。原版该页动作是 `button.el-button.is-link`，**被操作列宽挤压**到每按钮仅 30px（文字溢出），间距随之压到 4px；auth 页与 clusters 页原版都是 12px。复刻动作是文本链接、不会被挤压 ⇒ 间距恒为 12px。属**原版挤压的副作用**，复刻不复制该缺陷。
-3. **auth/users 间距**：原版 `[12,0]`（「重置密码」与「删除」之间为 0，因其外层 wrapper 的盒宽大于文本），复刻统一 `[12,12]`。文案逐字一致。
+1. ~~**vxe 排序控件的标签名**~~ **已消除**：复刻现在渲染原版同构的 `button.caret-wrapper`（自绘 EP 同款三角、`aria-label=「按 X 排序」`、`th[aria-sort]`），见 §8.2.2。
+2. **pods 行内动作间距**：原版 `[4,4]`，复刻 `[12,11]`。原版该页处于**紧凑退化态**（原版 `.kb-op-actions--compact`：gap 4px、按钮 font-size:0 只剩图标 ⇒ 每按钮 30px）；复刻已实现同一形态与换行行为，但中文文案下空间足够 ⇒ 未触发退化。**机制已对齐，数值差因语言/文案长度**（详见 §8.2.2）。
+3. **auth/users 间距**：~~复刻 `[12,12]` ≠ 原版 `[12,0]]~~ **已消除**：复刻用 wrapper 复现原版「删除被包裹」的结构 ⇒ 实测 `[12,0]`，与原版逐值相同。
 4. **pods 筛选标签**：复刻 5 项（名称/创建时间/存活对象/时区/异常负载优先显示），原版 4 项 —— 差集里的「存活对象」属 **D7（复刻更强，保留）**，其余逐项一致（原版默认展开，复刻已改为默认展开）。
 5. **数据面**：pods 40 行 vs 10 行、audit 20 行 vs 10 行、集群 uid 与时间戳，均为两库不同源。
 

@@ -165,6 +165,7 @@
 | ISSUE-134 | P1 | 前端 | **深入分析后又发现 3 类真实差异（均按活体原版实测）**：① **6 条 namespaced 资源缺「名称空间」列**（tcproutes/tlsroutes/udproutes/volumesnapshots/resourceclaims/resourceclaimtemplates）——`resource-name-to-kind` 在两侧对这些都返回 400，复刻按「查不到即集群级」统一处理，而原版是**每资源一个页面组件、列集写死**（同一情形下 resourceslices/podschedulingreadiness 又确为集群级）⇒ 只能逐资源登记；② **筛选卡默认折叠**导致「查询/重置/展开」全藏（复刻注释「原版 display:none」是错的：实测原版 `.table-search` computed display=**block**、三颗按钮常驻，全量对拍里横扫 170 页）；③ **首页「异常工作负载」面板取错集群**——首页默认取 `accessibleClusters[0]`，页头/资源页用全站「当前集群」⇒ 页头写 A、首页显示 B（同一台异常 Pod 在原版首页可见、复刻看不到），且 `watch(accessibleClusters, immediate)` 在 store 初始化前触发，只读 localStorage 不够 | ✅ 已收口（2026-12-07：① `helpers.ts` 新增 `NAMESPACED_WHEN_KIND_UNKNOWN`（正好这 6 条）+ `resolveNamespaced` 收 `resourceKey`，只在「kind 问过但无答案」这档生效；② `filterOpen` 初值改 `true` 并更正注释；③ 新增 `pickDefaultClusterId()`（当前集群优先）供 watcher 与 onMounted 共用，watcher 内先 `await ensureClusterId()`。各带回归测试与变异验证：`namespacedOverride.test.ts`(3)/`filterPanel.test.ts`(2)/`homeCluster.test.ts`(2)。**已部署 43 并活体复验**：6 条 `namespaced=true` 且有名称空间列、resourceslices/podschedulingreadiness 仍 false 无列；`.table-search` display=flex 且查询/重置可见；首页 6 个异常查询全部 `clusterId=a1nexfdjki68`，面板渲染 `类型\|名称\|原因\|命名空间` + 与原版逐字相同的 1 行） |
 | ISSUE-133 | P1 | 前端 | **多集群下「本页属于哪个集群」取值分叉（内部一致性缺陷）**：CR 路由 `/k8s/cr/{group}/{resource}` 没有集群段 ⇒ 页面的 `ctx.clusterId` 回落成 `clusterStore.currentId`（当前集群），而**列表取数走的是作用域**（可从 `?clusterId=` 恢复）⇒ 同一次进入页面，列表查 A 集群、`resource-name-to-kind` 与 `crd-printer-columns` 查 B 集群 ⇒ **CR 列表页整组打印列消失**（原版同页有 repo/workspace/appType/State 四列）；连锁发现两个同类取值缺陷：节点行「内部 IP」把所有 `status.addresses` 用**空串 join** ⇒ 渲染成 `10.60.226.43ubuntu-2404-k3s-master01`；列表页脚判据 `totalRows > 0 && directList` ⇒ 直连族 **0 行**时掉进缓存族那支，渲染 `共 0 条 20条/页` 而原版是 `已加载 0 条` | ✅ 已收口（2026-12-07：① 新增 `views/k8s/resource/pageCluster.ts::resolvePageCluster`（路由 → 作用域 → 全局）并让 `loadItems` 用它，kind 查询/打印列/列表取数从此同源；② `internalIP` 只取 InternalIP，角色改为 `roleTags` 数组 + `el-tag` 徽章（原版形态）；③ 页脚判据改 `v-if="directList"`。各带回归测试与变异验证：`pageCluster.test.ts`（5 例）/`nodeRow.test.ts`（2 例）/`listFooter.test.ts`（2 例），去掉修复即变红。**已部署 43 并活体复验**：CR 页表头 = `名称\|集群\|repo\|workspace\|appType\|State\|创建时间\|操作`（与原版逐字相同）、nodes 行 = `10.60.226.43` / `control-plane etcd master`、三条路由页脚 `已加载 0 条` / `共 0 条 20条/页 1 前往 页` / `共 174 条 20条/页 … 9 前往 页` 均与原版逐字相同） |
 | ISSUE-132 | P1 | 前端 | **43 集群活体原版（v4.3.7.1，2026-12-05 重建后）逐页语义对拍暴露的 3 类真差异**：① **列表每页条数**——原版是 20 条/页（请求 `pageSize=20`、渲染 20 行、档位 10/20/50/100），复刻是 10 条/页且无 100 档（复刻代码里那段「原版默认 10」的注释是把**复刻自己的请求**当成了原版的：两侧路径只差品牌域名 `cluster.kuboard.cn` vs `cluster.kubuddy.cn`）；② **auth 三页**（用户/用户组/角色）——角色列表多一列「更新时间」（活体原版的角色列表没有、用户组才有）、时间戳直接显示 ISO 原始串（原版渲染成 `2026-12-07 16:14:20+08:00`；两侧 API 契约其实**同形** ⇒ 差在前端不在后端）、分页器用 vxe 的（原版是 `el-pagination`，文案「共 6 条 20条/页 1 前往 页」）；③ **行内动作配色**——原版按语义分色（删除=danger 红、日志/终端·访问=success 绿、其余=primary 蓝），复刻全蓝（连「删除」也是蓝的） | ✅ 已收口（2026-12-07：①②③ 均按**活体原版**修好，各带回归测试 + 变异验证——新增 `views/k8s/resource/listPageSize.ts`（`LIST_PAGE_SIZE=20` / `LIST_PAGE_SIZES=[10,20,50,100]`）、`views/auth/time.ts`（`formatAuthTime`，dayjs `YYYY-MM-DD HH:mm:ssZ`）、`__tests__/listPageSize.test.ts`、`views/auth/__tests__/authListParity.test.ts`、`__tests__/rowActionTone.test.ts`；③ 走 CSS 语义修饰类，**不移植原版调色板**（调色板是既定设计面）。**已部署到 43 并活体复验**：复刻请求 `pageSize=20`、渲染 20 行、pods 总数两侧同为 167、分页器文案与原版逐字相同、角色列表列头与原版一致、时间戳同格式、行内动作 删除=红/日志终端=绿/YAML=蓝。**同时修了两个测量侧缺陷**：对拍采集器 v4 改为语义口径（列按表头标签建索引、逐行比值、动作逐元素比、分页数值化 + 作用域钉到 k3s43），比对器的 `onlyMine` 统计 bug（把自己当全集 ⇒ 52 条路由被吃掉）已修。**未做**：原版 auth 三页表格的**展开列**（原版行内有展开箭头、复刻是常驻右侧详情面板）与表头右侧 3 个**纯图标按钮**（刷新/滑块/放大镜）属结构/视觉面，另行立项） |
+| ISSUE-139 | P1 | 前端 | **资源详情页是此前对拍的空白层，实测比原版少整块功能**：12-08 的「逐页逐按钮点击对拍」只覆盖 50 个**列表/配置页**，详情页从未对拍。43 活体（`tools/kb_detail_probe.mjs`，两侧各跑 Pods + Deployments 详情）实测：① Deployment 详情原版 **4 个页签（详情/网络/YAML/关联资源）**，复刻只有 3 个（代码注释写了 network、`DETAIL_TABS` 里没有）；② 原版有**发布进度**块（0/1、期望/就绪/可用/最新/不可用 + 原因 + 信息 + 查看事件），复刻整块不存在；③ 原版有**发布版本历史**（#17… #7，每条 查看副本集 YAML / 删除副本集 / **回滚到 #N**），复刻只有「变更历史」对话框；④ 原版有**副本集与容器组列表**（未就绪·失败 / 时间 / 节点 + 删除容器组），复刻不存在；⑤ Pod 详情缺**容器级 bash 终端**、**下载日志**、**追踪日志** 三个入口（复刻容器行只有「日志」）；⑥ 事件区缺「全部事件 / 仅看告警」档位与「已显示 N 条，共 M 条」总数；⑦ 缺 编辑 / 创建副本 / CI/CD 集成 / 更多 等头部动作（复刻详情页只有删除 + 变更历史 + 重启工作负载 + 修改镜像 tag） | 🟢 fixed（2026-12-09 复验：D1–D10 全部修复；同对象对拍（两侧同指 k3s43 的 `alert-platform/alert-platform-api`，uid `5bd23420-e872-4458-b4e4-3dd7f49282b6`）又暴露并修掉 7 处口径缺陷 N1–N7——发布进度指标集与「最新/当前」标签错位、DaemonSet 已调度口径、阶段文案、事件分页、事件相对时间、头部独立 YAML 按钮、更多细节默认收起、容器块批量执行。证据 `docs/comparison-2026-12-08/detail-workload-gap.md` ＋ `docs/evidence/detail-2026-12-08/{before,after}/`。**残留差异如实记档**：事件分页原版走服务端缓存分页（本仓前端切片）、CI/CD 无 AccessKey、下载日志无时间窗聚合、网络面板无写操作、YAML 保存无 diff 确认；StatefulSet/DaemonSet 仅有单测未做同对象活体对拍） |
 
 ---
 
@@ -7528,4 +7529,96 @@ Pod 名、计数）与「Kuboard→KuBuddy」改名；`/config/health`、`/clust
   1. vxe `sortConfig.trigger:'cell'` 每次只给 asc、不循环 ⇒ 三态由页面自己维护；
   2. el-table 的 `sort-change` 回的是**列 prop 全路径**（`metadata.name`），
      按短名建映射会命中不到、静默不排序。
+
+
+
+---
+
+### ISSUE-139 资源详情页（Pods / Deployments）比原版少整块功能 —— 🟢 fixed（2026-12-08 第二十九轮登记 / 2026-12-09 修复并同对象复验）
+
+> 完整证据与复现命令：`docs/comparison-2026-12-08/detail-workload-gap.md`。
+> 采集器：`kubuddy-frontend/tools/kb_detail_probe.mjs`（本轮新增，走真实点击进详情 + 逐页签采样）。
+
+**为什么现在才发现**：12-08 的两轮对拍（`README.md` 的 auth 三页、`click-2026-12-08.md` 的 50 页点击）
+口径都是「列表 / 配置 / 认证页」，**详情页从未进过采集面**。本轮把它补上后，差距立刻显形——
+不是配色/间距，而是**整块功能缺失**。
+
+| 编号 | 级别 | 差距 | 落点 |
+| --- | --- | --- | --- |
+| D1 | P1 | Deployment 等工作负载详情缺**网络页签**（原版 4 页签） | `detailHelpers.ts` 的 `DETAIL_TABS` / `detail.vue` |
+| D2 | P1 | 缺**发布进度**（期望/就绪/可用/最新/不可用 + 原因/信息 + 查看事件） | `detail.vue` |
+| D3 | P1 | 缺**发布版本历史**（副本集序列 + 回滚 / 查看副本集 YAML / 删除副本集） | 新增组件 |
+| D4 | P1 | 缺**副本集与容器组列表**（未就绪/失败 + 节点 + 删除容器组） | 新增组件 |
+| D5 | P1 | 缺**容器级 bash 终端**入口（复刻容器行只有「日志」） | `detail.vue` 容器表 |
+| D6 | P2 | 事件区缺「全部事件 / 仅看告警」与「已显示 N 条，共 M 条」 | `detail.vue` 事件块 |
+| D7 | P2 | 缺「追踪日志」「下载日志」入口 | `detail.vue` |
+| D8 | P2 | 缺「编辑 / 创建副本 / CI/CD 集成 / 更多」头部动作 | `detail.vue` |
+| D9 | P3 | 状态条件：原版时序行 vs 复刻表格（形态差，语义等价） | `detail.vue` |
+| D10 | 待定性 | 复刻 Pod 详情多出「端口代理」，原版 Pod 详情未观测到 | 需确认是否自造 |
+
+**两侧页签实测**
+
+| 页 | 原版 | 复刻 |
+| --- | --- | --- |
+| Pod 详情 | 详情 / YAML / 关联资源 | 同（一致） |
+| Deployment 详情 | 详情 / **网络** / YAML / 关联资源 | 详情 / YAML / 关联资源 |
+
+**条件性风险（如实记档）**：两侧抽到的是各自列表首行，不是同一对象
+（原版 `alert-platform-api-…` / `fuxi-artifact`；复刻 `ch-monitor-node-exporter-…` / `server`）。
+原版那条 Deployment 处于 `MinimumReplicasUnavailable`（0/1 进行中）⇒ 发布进度块必然显眼；
+复刻侧对象健康。**要钉死「健康态是否也渲染发布进度」，需同对象复测一次**。
+但「网络页签」「发布版本历史」「副本集/容器组列表」是结构性块，按原版组件设计不随健康态消失。
+
+**运维副作用（本轮）**：43 复刻侧 admin 口令在 20:5x 部署后失效（pod 15 分钟前重启）
+⇒ 用 `tools/reset_admin_password_db.py` 重置并复验通过，新口令写回 `~/.kb-local/kubuddy-admin.env`。
+
+---
+
+#### 修复与复验（2026-12-09）
+
+**条件性风险已消除**：改用**同对象对拍** —— 两侧同指 k3s43 的 `alert-platform/alert-platform-api`
+（原版集群 id `a2mrz71m66f4` / 复刻 `a1nexfdjki68`，经 apiserver 确认 uid 均为
+`5bd23420-e872-4458-b4e4-3dd7f49282b6`）。原版在**健康态**（2/2 就绪）下确实渲染发布进度
+＋ 11 条发布版本历史 ＋ 副本集容器组列表 ⇒ 「健康态是否也渲染」的疑问不成立。
+
+**D1–D10 全部修复**（落点见 §表格）。同对象复验随后又暴露 7 处口径缺陷，一并修掉：
+
+| 编号 | 缺陷 | 原版逐字口径 | 验证 |
+| --- | --- | --- | --- |
+| N1 | 指标多一项「已更新」，且 `current` 标成「最新」、`updated` 标成「已更新」 | `期望 → 就绪 → 可用〔非 STS〕\|当前〔STS〕 → [已调度] → 最新(updated) → [不可用]`，Deployment 共 5 项 | 两侧均 `期望 2 就绪 2 可用 2 最新 2 不可用 0` |
+| N1' | DaemonSet 的 `scheduled` 误用 `desiredNumberScheduled` | `status.currentNumberScheduled` | 单测 + 告警条逻辑 |
+| N2 | 阶段文案「发布中 / 发布完成 / 已缩容为 0 / 未调度」 | `进行中 / 已完成 / 失败 / 已暂停 / 已缩容到 0 / 尚未调度` | 两侧均「已完成」 |
+| N3 | 事件区无分页 | `pageSize=10` +「已显示 N 条，共 M 条」+「查看更多」；仅看告警为空且仍有未加载页则自动再翻 | 构造 25 条：`10/25 → 20/25 → 25/25`，仅看告警 `9/25` |
+| N4 | 事件时间显示原始 ISO | 相对时间 | `几秒前 / 1 分钟前` |
+| N5 | 头部缺独立 YAML 按钮 | 点开**可编辑** YAML 对话框，保存 PUT | 弹窗「编辑 YAML · <名>」+ 编辑器 + 保存 |
+| N6 | 「更多细节」默认展开、平铺 | 默认**收起**；展开后 UID / resourceVersion / generation + 标签块 + 注解块（各前 3 条） | 默认无 UID，展开后出现 |
+| N7 | 容器块缺「批量执行」 | `BatchExecDialog` + `resolvePods`（owner→选择器→列同工作负载容器组） | 实跑 `echo`：2/2 成功 |
+
+**新增/改动文件**（`kubuddy-frontend`）：
+
+- 新增：`workloadStatus.ts`、`workloadRelations.ts`、`batchExec.ts`、
+  `components/{WorkloadStatusStrip,WorkloadRevisions,WorkloadReplicaSets,WorkloadNetworkPanel,PodConditionTimeline,PodBatchExecDialog,YamlEditorDialog}.vue`、
+  `components/DetailIcon.vue`、`__tests__/workloadDetail.test.ts`（32 例）、
+  `tools/{kb_detail_probe,kb_api_deep_check,kb_detail_interact_check,kb_events_paging_check,kb_events_count_check,kb_batch_exec_check,kb_yaml_save_check,kb_terminal_shell_check,kb_view_events_check,kb_share_check}.mjs`
+- 改动：`detail.vue`、`detailHelpers.ts`、`components/PodFilesDialog.vue`、`api/core/execstream.ts`（多值 command + stdin/tty 开关，供批量执行用）
+
+**刻意保留的差异**（不是遗漏，详见报告 §5）：事件分页原版是**服务端**缓存分页（本仓前端切片，
+展示口径一致）；CI/CD 集成原版需选 AccessKey（本仓给同源脚本）；下载日志原版按时间窗聚合
+（本仓取日志流存文件）；网络面板原版有「添加 Ingress / 创建 Service」写操作（本仓只读关系，
+写操作走既有资源页表单）；YAML 保存原版有「对比 YAML」确认（本仓直接 PUT）；
+头部副本数步进器 `2 / 2 ▲▼` 未做（等价能力在列表页「批量伸缩」）；「更多」的数量徽标未做（纯视觉）；
+发布进度条的「查看事件」原版只 emit 未接线（chunk 无监听方 + 活体实测原版点击后滚动位置 0→0、事件区 top 不变），本仓接成滚动到同页事件区。
+
+**YAML 保存 / 终端 shell 下拉**（实测）：YAML 弹窗保存发出正好一条
+`PUT /k8s-api/<cid>/apis/apps/v1/namespaces/<ns>/deployments/<name>`，body 是编辑后的对象（拦截验证，
+未写入线上对象）；终端下拉 `bash / sh / cmd / powershell`，点 `sh` 后 URL 为 `?container=api&shell=sh`。
+
+**批量执行的成败判定**（实测）：`echo` ⇒ 2/2 成功且输出不含 Status JSON；
+`ls /definitely-missing-xyz` ⇒ 2/2 失败，原因是 apiserver 的
+`command terminated with non-zero exit code…exit code 1`。原版 `xt()` 靠 channel 3 的
+Status + 关键词猜，本仓改成「channel 3 非 `"status":"Success"` 即失败」，判定更严且不误判成功。
+
+**未验证**：StatefulSet / DaemonSet 的指标集分支只有单测，没做同对象活体对拍；
+回滚 / 删除副本集 / 删除容器组等**有副作用动作未在活体触发**（回滚 PUT 体由单测覆盖）；
+YAML 保存的 resourceVersion 冲突合并未实现。
 

@@ -154,7 +154,15 @@ SKIP_BACKEND=1 CHUNK_SIZE=1m CTX=prod-home bash deploy/k8s-home/deploy_vben.sh a
 当文案渲染（没走翻译），再并排显示原始 type ⇒ 活体 DOM 就是「typeUnknown helm.sh/release.v1」。
 复刻要一致就得照抄这个 key 文本（已加注释说明，避免后人当 bug 改掉）。
 
-### 6.3 落地方式
+### 6.3 DOM 结构与排版类也一并对齐
+
+- PVC「容量」：原版是 `<span class="pvc-storage-cell">` 里两段（次级色「请求 → 」+ 实际容量），
+  复刻此前是一整串纯文本 ⇒ 本轮改成同构 DOM。
+- 补齐原版排版类（逐字取自原版 CSS）：`.secret-type-wrap` / `.secret-type-raw`（Secret 类型标签 +
+  原始类型并排，flex gap 6px）、`.np-selector`（选择器单行省略）、`.pvc-storage-cell`
+  （inline-flex / gap 4px / baseline）。
+
+### 6.4 落地方式
 
 - 新增 `apps/web-ele/src/views/k8s/resource/cellFormat.ts`：集中承载原版口径（判定 + 文案 + 标签类型），
   页面插槽只负责渲染 ⇒ 口径与视图分离，改口径不动模板。
@@ -163,7 +171,7 @@ SKIP_BACKEND=1 CHUNK_SIZE=1m CTX=prod-home bash deploy/k8s-home/deploy_vben.sh a
 - 线上复验（NodePort 30893）：HPA 状态/副本、PVC 状态、Secret 类型、CRD 状态与作用范围、
   NetworkPolicy 策略类型、ConfigMap 不可修改、节点内部 IP 的 DOM 与原版逐项一致。
 
-### 6.4 下一批（未做）
+### 6.5 下一批（未做）
 
 | # | 差异 | 复杂度 |
 |---|---|---|

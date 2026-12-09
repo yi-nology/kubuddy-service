@@ -112,3 +112,63 @@ node tools/kb_probe_page.mjs --base http://10.10.10.22:30896 \
 # 部署（直连 context；后端未变时只发前端）
 SKIP_BACKEND=1 CHUNK_SIZE=1m CTX=prod-home bash deploy/k8s-home/deploy_vben.sh apply
 ```
+
+## 6. 第二轮：单元格标签形态与 HPA 判定口径（2026-12-10 02:50）
+
+第一轮把**文字口径**对齐后，剩下的是**形态**与**判定**差异。本轮把原版前端产物逐 chunk 反编译，
+拿到每个单元格的判定算法、标签类型与文案，再照抄进复刻侧。
+
+### 6.1 HPA 状态：判定口径纠正（此前是错的）
+
+原版 `hpaListStatus-Dx8G90zN.js` 的算法**只看 `status.conditions`**，不看副本数：
+
+| 条件 | 原版判定 | 标签 |
+|---|---|---|
+| AbleToScale=False 或 ScalingActive=False | 异常 | danger |
+| AbleToScale=Unknown 或 ScalingActive=Unknown | 状态待确认 | warning |
+| ScalingLimited=True（reason≠TooFewReplicas） | 已达副本上限 | info |
+| ScalingLimited=True（reason=TooFewReplicas） | 已缩到下限 | info |
+| 其余 / 无条件 | 正常 / 未知 | success / info |
+
+复刻此前按 `currentReplicas ≥ maxReplicas` 推算 ⇒ 没有 ScalingLimited 条件时也报「已到上限」。
+
+> 实测校准：2026-12-10 02:45 同时探两侧，**原版此刻也是「已缩到下限」且同款 info 深色标签**
+> （enjoydream/release-public 的 ScalingLimited=True/TooFewReplicas）。
+> 第一轮差异表里的「原版=正常」是**采集时点差**（HPA 条件随时间变化），不是口径问题 ——
+> 这类会漂移的状态必须**同刻复测**才能定性。
+
+### 6.2 单元格标签形态（此前复刻是纯文本）
+
+| 列 | 原版形态 | 依据 chunk |
+|---|---|---|
+| PVC 状态 | el-tag effect=dark（已绑定 success / 等待中 warning / 已丢失 danger） | index-CidEVpdl.js |
+| NetworkPolicy 策略类型 | el-tag effect=dark（双向·入站 primary / 出站 warning） | index-rES2Wrbq.js |
+| CRD 状态 | el-tag effect=dark（已建立 success / 终止中 warning / 未建立 danger / 无状态条件 info） | index-D2fqRGxU.js |
+| CRD 作用范围 | el-tag effect=dark（集群级 warning / 命名空间级 primary） | index-D2fqRGxU.js |
+| ConfigMap/Secret「不可修改」 | el-tag（不可修改 warning dark / 可以修改 primary plain） | index-DvsWNT0b.js |
+| Secret「类型」 | 已知类型 el-tag effect=dark；未知类型 = **「typeUnknown」plain 标签 + 原始类型** | index-DvsWNT0b.js |
+| HPA 状态 / 副本 | el-tag effect=dark（正常 success / 副本 success，伸缩中 primary） | index-DkGnlP7H.js |
+| 节点「内部 IP」 | 每个地址一个 span（IPv4 / IPv6 并排） | index-DSCu8BNq.js |
+
+⚠️ Secret「类型」那条是**原版自己的兜底写法**：未知类型时它把 i18n **key 原文**「typeUnknown」
+当文案渲染（没走翻译），再并排显示原始 type ⇒ 活体 DOM 就是「typeUnknown helm.sh/release.v1」。
+复刻要一致就得照抄这个 key 文本（已加注释说明，避免后人当 bug 改掉）。
+
+### 6.3 落地方式
+
+- 新增 `apps/web-ele/src/views/k8s/resource/cellFormat.ts`：集中承载原版口径（判定 + 文案 + 标签类型），
+  页面插槽只负责渲染 ⇒ 口径与视图分离，改口径不动模板。
+- 新增 `cellFormat.test.ts`（10 条断言，逐条写死原版字面文案与标签类型）。
+- 全仓单测 **65 文件 / 574 用例全绿**；oxlint 仅剩 2 处 HEAD 就存在的告警。
+- 线上复验（NodePort 30893）：HPA 状态/副本、PVC 状态、Secret 类型、CRD 状态与作用范围、
+  NetworkPolicy 策略类型、ConfigMap 不可修改、节点内部 IP 的 DOM 与原版逐项一致。
+
+### 6.4 下一批（未做）
+
+| # | 差异 | 复杂度 |
+|---|---|---|
+| A | 节点页工具栏缺原版「添加筛选」（高级筛选器）与紧凑资源占用（CPU0% 内存0% 容器组24%），且复刻多一个「批量打标签」 | 原版 FilterBar + metrics 采集，需要新组件 |
+| B | 复刻筛选区多出「存活对象」「时区」两个原版没有的字段 | 需要判断是删掉还是并入高级筛选 |
+| C | HPA 状态标签的悬浮提示（列 conditions 明细）在复刻侧还没有 | 小 |
+| D | ServiceAccount 计数 0 在原版是次级色（text-color-secondary） | 小 |
+

@@ -89,16 +89,16 @@ GET /api/cluster.kuboard.cn/v4/cluster-cache/pod-count-on-nodes?clusterId=…
 
 ### P1 · 交互形态对齐
 
-4. `Expand all` ⇄ `Collapse all` 做成**单一按钮切换**，且作用于画布；复刻端现有的左侧树折叠保留，但不要互相当替代。
-5. 画布内分组容器：为 namespace 分组渲染虚线框 + caret + `[n] 级别` 头部；折叠时收敛为单节点（原版实测 9 → 1）。
-6. Connected subgraph 头部补斜体说明 `Connected subgraph (N resources)`；折叠时用 Kind chips（`Kind ×N`）。
+4. ✅ **已具备**（核对代码）：工具栏已有「全部展开 / 全部折叠」单按钮（`toggleExpandAll`，`index.vue`），作用对象就是画布的 `collapsedGroups`。
+5. ✅ **已具备**：画布内已有 `.rm-group-box` 虚线框 + `.group-head` 点击热区 + caret + `label · count`；折叠时分组收敛（原版 9 → 1 的行为我们由 `collapsedGroups` 隐藏成员实现）。本轮补上**级别副标题**（`· 命名空间 / 按实例 / 按节点`）。
+6. ✅ **本轮已补**：折叠态在框内渲染 `Kind ×N` chips（`kindSummary()` → `PositionedGroup.chips` → SVG chips，最多 4 个），折叠框最小尺寸由 `(280,96)` 调到 `(300,132)` 以容纳 chips 行；`layout-elk.test.ts` 同步断言 chips 内容。`Connected subgraph (N resources)` 斜体说明**未做**（原版该文案只在连通分量组上，需先确认我们的子图组 id 规则）。
 7. `Search source` 的过滤语义补测（在非折叠、多 Kind 状态下重测）后再实现。
 
-### P2 · 存疑项（先取证再动）
+### P2 · 存疑项（2026-12-10 已取证收口）
 
-8. 节点点击是否打开抽屉：原版 `el-drawer` 存在但未见内容，需用更长的等待 / 更准的选择器复核。
-9. 右键菜单：先在原版确认存在性；若原版没有，`NodeContextMenu.vue` 应记为本复刻端扩展而不是对齐项。
-10. 缩放真实倍率与 `100%` 标签的联动关系，需读 vue-flow 的 transformation 层。
+8. **节点点击确实打开抽屉**：`.el-drawer` 可见，内容为 `?Resource`（资源面板，内容懒加载/需更长等待才能取到正文）。⇒ 对齐项，我们复刻端目前只做「选中」，**待实现抽屉**。
+9. **原版没有右键上下文菜单**：右键前后 `document.body.children.length` 都是 5，且无任何 `.el-dropdown-menu / [role=menu]` 可见元素。⇒ 我们的 `NodeContextMenu.vue` 是**本复刻端自造扩展**，不是对齐项（是否保留另议，不要当成上游行为去「对齐」）。
+10. **缩放倍率可读**：`.vue-flow__transformationpane` 的 `transform` 就是真实倍率 —— 实测基线 `2.31935`、点 `+` 后 `2.78323`、`Fit to screen` 后 `2.42258`。底部那个 `100%` 是独立标签、不随缩放变化。⇒ 若要对齐读数，应把标签绑到该倍率。
 
 ## 6. 未取证清单（诚实标注）
 

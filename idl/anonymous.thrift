@@ -6,6 +6,17 @@
 
 include "systemconfig.thrift"
 
+// OidcBackchannelLogoutService.BackchannelLogoutResult（补充定义：反编译源码缺失，见 tools/extra-dtos.json）
+struct BackchannelLogoutResult {
+  1: i32 revokedSessions,
+}
+
+// OidcLoginController.OidcLogoutResult（补充定义：反编译源码缺失，见 tools/extra-dtos.json）
+struct OidcLogoutResult {
+  1: string jti,
+  2: string idpLogoutUrl,
+}
+
 // cn/kuboard/anonymous/AnonymousController.java :: AnonymousController.getConfigBranding
 struct AnonymousController_getConfigBranding_req {
 }

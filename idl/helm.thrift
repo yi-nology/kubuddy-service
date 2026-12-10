@@ -187,6 +187,16 @@ struct HelmRollbackRequest {
   3: i32 timeout,
 }
 
+// HelmChartUploadService.UploadResult（补充定义：反编译源码缺失，见 tools/extra-dtos.json）
+struct UploadResult {
+  1: string chartUploadId,
+  2: string chartName,
+  3: string chartVersion,
+  4: string appVersion,
+  5: string description,
+  6: string tempPath,
+}
+
 // cn/kuboard/helm/controller/HelmController.java :: HelmController.listReleases
 struct HelmController_listReleases_req {
   1: string clusterId (api.path = "clusterId");

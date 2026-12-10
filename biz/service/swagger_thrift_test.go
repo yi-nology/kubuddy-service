@@ -298,6 +298,8 @@ func TestSwaggerDocsIncludeDTOSchemas(t *testing.T) {
 		"HelmChartInfo", "HelmChartRepo", "HelmChartSummary", "HelmChartVersion",
 		"HelmChartDependency", "HelmChartMaintainer",
 		"StartNodeShellResult", "NodeShellListItem", "K8sCapabilityResponse", "K8sCapabilityEntry",
+		// 反编译源码缺失、由 tools/extra-dtos.json 补充定义的三个
+		"UploadResult", "OidcLogoutResult", "BackchannelLogoutResult",
 	} {
 		if _, ok := schemas[want]; !ok {
 			t.Fatalf("%s 不在 components.schemas（RE 剥壳回归？）", want)
@@ -311,6 +313,8 @@ func TestSwaggerDocsIncludeDTOSchemas(t *testing.T) {
 		"KubuddyResponseHelmChartInfo", "KubuddyResponseHelmChartRepo",
 		"KubuddyResponseListHelmChartRepo", "KubuddyResponseListNodeShellListItem",
 		"KubuddyResponseStartNodeShellResult", "KubuddyResponseK8sCapabilityResponse",
+		"KubuddyResponseUploadResult", "KubuddyResponseOidcLogoutResult",
+		"KubuddyResponseBackchannelLogoutResult",
 	} {
 		if !pathRefs[env] {
 			t.Fatalf("信封 %s 没有被任何接口引用（RE 剥壳后响应仍没接上）", env)

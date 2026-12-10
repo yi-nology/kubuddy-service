@@ -120,11 +120,11 @@ UI（playwright 实测）：14 个分组、Schemas 区 271 个模型逐条渲染
 `biz/service` 全量通过；`test` 包 5 个 e2e 失败为既有环境问题（数据库不可达），
 在基线 HEAD `a48aded` 的独立 worktree 上同样失败。
 
-## 5. 剩余差距（28 个 schema）
+## 5. 剩余差距（25 个 schema）
 
-归一品牌后原版独有 28 个，按性质分三类：
+归一品牌后原版独有 25 个，分两类，都已到底（继续收敛要动实现或提取器）：
 
-**A. 复刻接口不返回（22 个）—— 不该照抄**
+**A. 复刻接口不返回（22 个）—— 根因在路由元数据的泛型精度**
 
 `ConfigAudit`、`ConfigAuditRuleCluster/Kuboard/Namespace`、`ConfigAuthToken`、`ConfigBackup`、
 `ConfigCache`、`ConfigCacheItem`、`ConfigClusterSync`、`ConfigClusterSyncCacheResource`、
@@ -132,25 +132,43 @@ UI（playwright 实测）：14 个分组、Schemas 区 271 个模型逐条渲染
 `KuboardStatusString`、`NodePoolGroup`、`NodePoolRule`、`PerClusterDiscovery`、`PrometheusConfig`、
 `PrometheusDiscoveryConfig`、`PodExecConfig`。
 
-这 22 个在原版侧由 `/api/config*` 等接口返回；复刻对应接口的 return_type 里**没有**这些类型
-（实现返回 Map 或别的结构）。补它们只能抄原版文档 ⇒ 文档会替实现撒谎，故不做。
-要收敛得改实现（让响应用同名 DTO），属于业务层对拍，不是文档层。
+这 22 个类型名在 `idl/routes.meta.json` 里**一次都没出现**：原版这些接口的源码返回类型是
+通配符（`KuboardResponse<?>`）或 `Map`，springdoc 能从字节码的泛型签名反射出实参
+（`KuboardResponseConfigAudit`），而 `tools/extract_api.py` 走源码文本提取，拿不到实参 ⇒
+IDL 侧凭空没有这个类型，文档只能落 `KubuddyResponse`（data 为 `{}`）。
 
-**B. 源码缺失的内部类（3 个）**
+补它需要改 `extract_api.py` 的泛型实参推断（或解析 class 文件签名）并重跑整条生成链
+（含 `hz update` 重写 model/handler/router），风险与收益要单独评估；
+**照抄原版文档字段会让文档替实现撒谎，不做。**
 
-`HelmChartUploadService.UploadResult`、`OidcBackchannelLogoutService.BackchannelLogoutResult`、
-`OidcLoginController.OidcLogoutResult`：路由表里有字面量引用，但
-`kuboard-java-source`（823 个 .java）里**根本没有这三个类的定义**（反编译缺失）⇒ 字段无从得知，
-生成器无从生成。要么补反编译源，要么接受这 3 个响应是 `{type:object}` 空壳。
-
-**C. Spring 流式类型（3 个）**
+**B. Spring 流式类型（3 个）**
 
 `SseEmitter`、`ResponseBodyEmitter`、`StreamingResponseBody`：原版 springdoc 反射出的框架类型，
-不是业务 DTO（对应接口返回的是流）。为对齐而造 schema 价值低，暂不做。
+不是业务 DTO（对应接口返回的是流）。补成 object 结构反而误导调用方，暂不做。
 
 次要差异：原版 DTO 字段带 `@NotBlank` 推出的 `minLength`，我们 thrift 只有 `required`，
 没有输出校验约束（不编造）。
 
-## 6. 提交
+## 6. 补充定义：源码缺失的 3 个 DTO
 
-* `kubuddy-service`：`988c352`（Swagger 接上 DTO 模型）、`fdc3731`（本记录初版）
+`HelmChartUploadService.UploadResult`、`OidcLoginController.OidcLogoutResult`、
+`OidcBackchannelLogoutService.BackchannelLogoutResult` 在路由表里被引用，但
+`kuboard-java-source`（823 个 .java）里没有这三个类（反编译缺失）。
+
+处理方式：新增 `tools/extra-dtos.json` 作为生成器的**正式兜底数据源**
+（`add_type` 找不到类时用它），字段来源在两处交叉核对后写进注释：
+本仓实现的 `helmChartUploadResultOut` / `oidcLogoutResult` / `revokedSessions`，
+以及原版 `/v3/api-docs` 的 `UploadResult` / `OidcLogoutResult` / `BackchannelLogoutResult`。
+线上核对字段逐项一致（`revokedSessions` 为 int32）。
+
+补成独立数据源而不是手写 `idl/extra.thrift` 的原因：`gen.sh` 会清掉 `idl` 下的旧
+`.thrift`，手写文件下次生成就没了。
+
+## 7. 提交
+
+| 提交 | 内容 |
+|---|---|
+| `988c352` | Swagger 接上 DTO 模型（components.schemas / 信封 / 分页 / 路径） |
+| `fdc3731` | 本记录初版 |
+| `b0b942f` | 生成器剥 `ResponseEntity` 包装 —— 补回 helm/node-shell 的 10 个 DTO |
+| 本轮最后 | `tools/extra-dtos.json` + 补充定义 3 个 DTO |

@@ -540,6 +540,15 @@ def main() -> int:
 
     routes = json.loads(routes_json.read_text())["routes"]
 
+    # 源码缺失的 DTO 补充定义（可选）。反编译丢类的场景下，路由表仍引用
+    # `Outer.Inner`，但源码里没有该类的定义 ⇒ 用 tools/extra-dtos.json 兜底，
+    # 字段来源在那里逐条注明（本仓实现 + 原版 /v3/api-docs 交叉核对）。
+    extra_path = Path(__file__).resolve().parent / "extra-dtos.json"
+    EXTRA = {}
+    if extra_path.exists():
+        EXTRA = (json.loads(extra_path.read_text()) or {}).get("types", {})
+    extra_need = set()
+
     # ---- 1. 收集需要进 IDL 的类型 -------------------------------------
     need = set()
 
@@ -571,6 +580,9 @@ def main() -> int:
         if c and c.fqn not in need:
             need.add(c.fqn)
             resolve_super(c)
+            return
+        if c is None and base in EXTRA:
+            extra_need.add(base)
 
     def resolve_super(c: JClass):
         if c.extends:
@@ -690,6 +702,17 @@ def main() -> int:
 
     for fqn in sorted(need):
         emit_struct(resolver.by_fqn[fqn])
+
+    # 补充定义同样要输出，否则那些接口的响应在文档里仍是空壳
+    for key in sorted(extra_need):
+        spec = EXTRA[key]
+        domain = spec["domain"]
+        emit(domain, "// %s（补充定义：反编译源码缺失，见 tools/extra-dtos.json）" % key)
+        emit(domain, "struct %s {" % spec["thrift_name"])
+        for i, pair in enumerate(spec["fields"], 1):
+            emit(domain, "  %d: %s %s," % (i, pair[1], pair[0]))
+        emit(domain, "}")
+        emit(domain, "")
 
     # 分页包装：生成具体化结构
     #

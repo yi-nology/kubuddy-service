@@ -1,0 +1,44 @@
+{
+  "_comment": [
+    "源码缺失的 DTO 补充定义（生成器会把它当作 add_type 的兜底数据源）。",
+    "为什么需要它：路由表里出现了 HelmChartUploadService.UploadResult、",
+    "OidcLoginController.OidcLogoutResult、OidcBackchannelLogoutService.BackchannelLogoutResult，",
+    "但 kuboard-java-source 里没有这三个类的定义（反编译缺失），仅靠 Java 源码无从生成。",
+    "字段来源（两处交叉核对，都指向同一结构）：",
+    "  1) 本仓实现：biz/service/helm.go 的 helmChartUploadResultOut、",
+    "     biz/service/oidc_silent_refresh.go 的 oidcLogoutResult、",
+    "     biz/service/oidc_backchannel_logout.go 返回的 revokedSessions；",
+    "  2) 原版 /v3/api-docs 的 components.schemas（UploadResult / OidcLogoutResult /",
+    "     BackchannelLogoutResult），字段名与类型逐项一致。",
+    "若将来反编译源码补齐了这些类，删除对应条目即可，生成器会自动以源码为准。"
+  ],
+  "types": {
+    "HelmChartUploadService.UploadResult": {
+      "thrift_name": "UploadResult",
+      "domain": "helm",
+      "fields": [
+        ["chartUploadId", "string"],
+        ["chartName", "string"],
+        ["chartVersion", "string"],
+        ["appVersion", "string"],
+        ["description", "string"],
+        ["tempPath", "string"]
+      ]
+    },
+    "OidcLoginController.OidcLogoutResult": {
+      "thrift_name": "OidcLogoutResult",
+      "domain": "anonymous",
+      "fields": [
+        ["jti", "string"],
+        ["idpLogoutUrl", "string"]
+      ]
+    },
+    "OidcBackchannelLogoutService.BackchannelLogoutResult": {
+      "thrift_name": "BackchannelLogoutResult",
+      "domain": "anonymous",
+      "fields": [
+        ["revokedSessions", "i32"]
+      ]
+    }
+  }
+}

@@ -7,41 +7,42 @@
 | 路径 | 原版 | 复刻（本轮后） |
 |---|---|---|
 | `/swagger-ui/index.html` | 200 / 734B | 200 / 733B |
-| `/v3/api-docs` | 200 / 316096B | 200 / 197565B |
+| `/v3/api-docs` | 200 / 316096B | 200 / 218009B |
 | `/v3/api-docs/swagger-config` | 200 / 483B（14 组） | 200 / 924B（14 组） |
 | `/swagger/index.html` | **404** | 404（不制造原版没有的路径） |
 
-原版 `/v3/api-docs`：`openapi 3.1.0`、`info.title = Kuboard`、paths = 138、schemas = 284。
-复刻：`openapi 3.1.0`、`info.title = KuBuddy V4`、paths = 138、schemas = 261。
+| 指标 | 原版 | 复刻 | 本轮起点 |
+|---|---|---|---|
+| paths | 138 | **138（双向零差）** | 131 |
+| components.schemas | 284 | **271** | 0 |
+| 具名响应信封 | 82 | **82（归一品牌后 82/82 逐一对应）** | 0 |
+| 悬空 `$ref` | 0 | **0** | — |
 
-## 2. 本轮修掉的四类差异
+## 2. 本轮修掉的五类差异
 
 ### 2.1 请求体/响应是空壳 → DTO 模型接上
 
-上一版 `components.schemas = 0`、`$ref = 0`（只有参数类型）。本轮新增
-`biz/service/swagger_thrift.go` 解析 `idl/*.thrift`：
-
-* 14 个 thrift 文件、353 个 struct 全部解析成功，跳过行 0；
-* 字段形态覆盖 `1: string x,` / `3: model.X y,` / `9: list<string> resources (api.query = "resources");` /
-  `list<map<string,string>>`（复合容器 + 尾随注解）；
-* **168 个业务 DTO** 落成 `properties`（353 − 185，见 2.2）。
+上一版 `components.schemas = 0`、`$ref = 0`（只有参数类型）。新增
+`biz/service/swagger_thrift.go` 解析 `idl/*.thrift`：14 个文件、**363 个 struct** 全部解析成功，
+跳过行 0；字段形态覆盖 `1: string x,` / `3: model.X y,` / `9: list<string> resources (api.query = "resources");` /
+`list<map<string,string>>`（复合容器 + 尾随注解）。其中 **178 个业务 DTO** 落成 `properties`。
 
 ### 2.2 185 个 `<Controller>_<method>_req` 是空壳，已排除
 
 生成器给每个路由都造了一个参数集合结构体（query/path/header/json 混在一起，
 `AnonymousController_getConfigBranding_req` 甚至是空结构体）。实测 `$ref` 命中 **0 次** ——
-它在 OpenAPI 里必然冗余：同一批字段已经由 `parameters` / `requestBody` 表达。
-⇒ `IsGeneratedReqStruct` + `thriftKnownSet` 一处排除、一处同口径，防止产出悬空 `$ref`。
+同一批字段已经由 `parameters` / `requestBody` 表达。⇒ `IsGeneratedReqStruct` +
+`thriftKnownSet` 一处排除、一处同口径，防止产出悬空 `$ref`。
 
 ### 2.3 响应信封：字段缺失 + 未具名
 
 原版 springdoc 把 `KuboardResponse<T>` 反射成**具名** schema（`KuboardResponseString`、
-`KuboardResponseMapStringObject`、`KuboardResponseKuboardPageKuboardUser`…，共 82 个），
-响应体只放 `$ref`。复刻此前把信封内联、且只写 4 个字段（`pkg/response` 实际有 6 个）。
+`KuboardResponseMapStringObject`…，共 82 个），响应体只放 `$ref`。复刻此前把信封内联、
+且只写 4 个字段（`pkg/response` 实际有 6 个）。
 
 | 项 | 原版 | 复刻（本轮后） |
 |---|---|---|
-| 信封 schema 数 | 82 | **82（归一品牌后 82/82 一一对应）** |
+| 信封 schema 数 | 82 | **82（一一对应）** |
 | 信封字段 | message / exception / code / data / timestamp / warnings | 同上 |
 | required | [code, data, message, timestamp] | 同上 |
 | data 形态 | `Object`→`{}`、`Map<String,Object>`→`{additionalProperties:{}}`、DTO→`$ref` | 同上 |
@@ -52,33 +53,55 @@
 ### 2.4 分页与路径
 
 * `KuboardPage<T>` / `KuboardContinuePage<T>` 生成具名 schema（`list/pageNum/pageSize/total`，
-  续页为 `list/continueToken/limit`，required 与原版同）⇒ 补上原版独有的 10 个分页 schema。
-* 路径收录从「只收 `/api/`」改为按原版补齐：`/k8s-api/{clusterId}/**`、`/k8s-download`、
+  续页 `list/continueToken/limit`，required 与原版同）⇒ 补上原版独有的 10 个分页 schema。
+* 路径收录从「只收 `/api/`」改为按原版补齐 `/k8s-api/{clusterId}/**`、`/k8s-download`、
   `/k8s-upload`、`/k8s-proxy/.../proxy-discover/{port}`、`/k8s-ws/*`、`/mcp-subscriptions/{id}`。
-  SPA 兜底 `/*path` 与 `*path` 通配转发仍排除（会让 OpenAPI 非法，2026-12-10 首轮踩过 UI 0 个接口块）。
-  Hertz 的 `*path` 段转成 `**`（原版同形）。
+  SPA 兜底 `/*path` 与 `*path` 通配转发仍排除。Hertz 的 `*path` 转 `**`（原版同形）。
+
+### 2.5 IDL 生成器：`ResponseEntity<...>` 没剥壳 ⇒ 整棵类型图丢失
+
+IDL 里缺 10 个 DTO，根因**不在文档层，在生成器**：`tools/gen_thrift_idl.py` 只脱一层泛型，
+遇到 `ResponseEntity<KuboardResponse<HelmChartInfo>>` 就把整个响应类型丢掉。
+
+| 修复 | 位置 | 效果 |
+|---|---|---|
+| 递归剥 `ResponseEntity` / `HttpEntity` / `Optional` | `add_type` + 响应类型处理 | `reachable_types` 180 → **191** |
+| `from __future__ import annotations`（注解用了 PEP 604，本机 Python 3.9 直接崩） | 文件头 | 生成器可在 3.9 跑通 |
+| thrift `map<K,V>` 解析值类型（此前 `additionalProperties: true`） | `swagger_thrift.go` | `K8sCapabilityEntry` 从「白模型」变成被引用 |
+
+重新生成后 **新增 10 个 struct、零删除**（117 行纯新增），`routes.meta.json` 逐字节未变，
+14 个 IDL 文件二次生成逐字节一致（可复现）：
+
+`HelmChartInfo`、`HelmChartRepo`、`HelmChartSummary`、`HelmChartVersion`、
+`HelmChartDependency`、`HelmChartMaintainer`、`StartNodeShellResult`、`NodeShellListItem`、
+`K8sCapabilityResponse`、`K8sCapabilityEntry`。
+
+线上确认：这 10 个都 `schema=Y` 且 `被引用=Y`。
 
 ## 3. 线上实测（部署后）
 
 ```
-/v3/api-docs                   200 197565
+/v3/api-docs                   200 218009
 /swagger-ui/index.html         200 733
 /v3/api-docs/swagger-config    200 924
 
-复刻: paths=138 schemas=261 信封=82 悬空=$ref 0
-原版: paths=138 schemas=284 信封=82 悬空=$ref 0
+复刻: paths=138 schemas=271 悬空=$ref 0
+原版: paths=138 schemas=284 悬空=$ref 0
 paths 仅原版: []    paths 仅复刻: []
 ```
 
-UI（playwright 实测）：14 个分组、Schemas 区 261 个模型逐条渲染，展开
-`AdminResetMfaRequest` 得到 `issueRecoveryCodes: boolean`、`reason: string`（与 thrift 定义一致），
+UI（playwright 实测）：14 个分组、Schemas 区 271 个模型逐条渲染，展开
+`AdminResetMfaRequest` 得到 `issueRecoveryCodes: boolean`、`reason: string`，
 页面无 `Could not resolve reference` / `Semantic error`，无 console 错误。
+
+业务对拍：两侧各取 40 个免参 GET 接口，状态码分布 `200:13 / 503:2 / 400:25`，
+**0 处不一致**（400 是缺必填 query，503 是 OIDC 未配置）。
 
 ## 4. 测试与变异
 
-新增 `biz/service/swagger_thrift_test.go`（5 例）+ 强化 `swagger_test.go` 信封断言。10 组变异全部被抓住：
+新增 `biz/service/swagger_thrift_test.go`（5 例）+ 强化 `swagger_test.go`。13 组变异全部被拦：
 
-| 变异 | 被哪条断言抓住 |
+| 变异 | 被哪条断言拦住 |
 |---|---|
 | 关掉 thrift 注解清洗 | `TestParseThriftStripsAnnotations`（类型里残留括号） |
 | `components.schemas` 清空 | `schemas 只有 0 个` |
@@ -90,36 +113,44 @@ UI（playwright 实测）：14 个分组、Schemas 区 261 个模型逐条渲染
 | required 少一项 | `信封 required 应有 4 项` |
 | 响应退回内联信封 | `schemas 超出 [200,320]`（无信封登记） |
 | 不扫描分页类型 | `缺少分页 schema "KubuddyPageKubuddyCluster"` |
+| 组件名带 `?` | `不是合法组件名` |
+| thrift map 值类型不解析 | 编译期即失败（`v` 未使用），非断言层 |
+| IDL 里删掉 `HelmChartInfo` | `HelmChartInfo 不在 components.schemas（RE 剥壳回归？）` |
 
-`biz/service` 全量通过；`test` 包 5 个 e2e 失败为**既有环境问题**（MySQL/PG 不可达），
-在基线 HEAD `a48aded` 的独立 worktree 上同样失败，与本次改动无关。
+`biz/service` 全量通过；`test` 包 5 个 e2e 失败为既有环境问题（数据库不可达），
+在基线 HEAD `a48aded` 的独立 worktree 上同样失败。
 
-## 5. 剩余差距（38 个 schema，已分类）
+## 5. 剩余差距（28 个 schema）
 
-归一品牌后原版独有 38 个，按「我们接口是否真的返回该 DTO」分两类：
+归一品牌后原版独有 28 个，按性质分三类：
 
-**A. 元数据类型里出现过（13 个）—— IDL 未覆盖，可补**
+**A. 复刻接口不返回（22 个）—— 不该照抄**
 
-`BackchannelLogoutResult`、`OidcLogoutResult`、`UploadResult`、`StartNodeShellResult`、
-`NodeShellListItem`、`K8sCapabilityResponse`、`HelmChartInfo`、`HelmChartRepo`、
-`HelmChartSummary`、`HelmChartVersion`，以及 3 个 Spring 流式类型
-（`SseEmitter`、`ResponseBodyEmitter`、`StreamingResponseBody`，原版 springdoc 反射所致，非 DTO）。
+`ConfigAudit`、`ConfigAuditRuleCluster/Kuboard/Namespace`、`ConfigAuthToken`、`ConfigBackup`、
+`ConfigCache`、`ConfigCacheItem`、`ConfigClusterSync`、`ConfigClusterSyncCacheResource`、
+`ConfigLogLevel`、`ConfigLogin`、`ConfigMcp`、`ConfigNodePools`、`KuboardClusterConfigUpdate`、
+`KuboardStatusString`、`NodePoolGroup`、`NodePoolRule`、`PerClusterDiscovery`、`PrometheusConfig`、
+`PrometheusDiscoveryConfig`、`PodExecConfig`。
 
-**B. 元数据里没有（25 个）—— 复刻接口不返回，不该照抄**
+这 22 个在原版侧由 `/api/config*` 等接口返回；复刻对应接口的 return_type 里**没有**这些类型
+（实现返回 Map 或别的结构）。补它们只能抄原版文档 ⇒ 文档会替实现撒谎，故不做。
+要收敛得改实现（让响应用同名 DTO），属于业务层对拍，不是文档层。
 
-`Config*`（14 个：ConfigAudit/ConfigAuditRule*/ConfigAuthToken/ConfigBackup/ConfigCache*/
-ConfigClusterSync*/ConfigLogLevel/ConfigLogin/ConfigMcp/ConfigNodePools）、`HelmChartDependency`、
-`HelmChartMaintainer`、`K8sCapabilityEntry`、`NodePoolGroup/Rule`、`PrometheusConfig`、
-`PrometheusDiscoveryConfig`、`PerClusterDiscovery`、`PodExecConfig`、`KuboardClusterConfigUpdate`、
-`KuboardStatusString`。
+**B. 源码缺失的内部类（3 个）**
 
-补 A 类**不能手写 thrift**：`idl/*.thrift` 由 `tools/gen_thrift_idl.py` 从反编译 Java 生成
-（文件头 `DO NOT EDIT`），手写会被下次生成覆盖。正确路径是让生成器解析到这些类
-（检查反编译源码是否被收录），或给生成器补数据源。
+`HelmChartUploadService.UploadResult`、`OidcBackchannelLogoutService.BackchannelLogoutResult`、
+`OidcLoginController.OidcLogoutResult`：路由表里有字面量引用，但
+`kuboard-java-source`（823 个 .java）里**根本没有这三个类的定义**（反编译缺失）⇒ 字段无从得知，
+生成器无从生成。要么补反编译源，要么接受这 3 个响应是 `{type:object}` 空壳。
 
-另一个次要差异：原版 DTO 字段带校验约束（如 `cluster string ≥ 1 characters`，来自 `@NotBlank`），
-我们的 thrift 字段只有 `required` 没有 `notEmpty`，因此不输出 `minLength` —— 不编造。
+**C. Spring 流式类型（3 个）**
+
+`SseEmitter`、`ResponseBodyEmitter`、`StreamingResponseBody`：原版 springdoc 反射出的框架类型，
+不是业务 DTO（对应接口返回的是流）。为对齐而造 schema 价值低，暂不做。
+
+次要差异：原版 DTO 字段带 `@NotBlank` 推出的 `minLength`，我们 thrift 只有 `required`，
+没有输出校验约束（不编造）。
 
 ## 6. 提交
 
-* `kubuddy-service`：`988c352`（`feat(service): Swagger 接上 DTO 模型`）
+* `kubuddy-service`：`988c352`（Swagger 接上 DTO 模型）、`fdc3731`（本记录初版）

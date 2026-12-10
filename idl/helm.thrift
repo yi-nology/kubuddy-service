@@ -4,6 +4,80 @@
 // 生成器：tools/gen_thrift_idl.py
 // 域：helm（上游 Java 包 cn.kuboard.helm.*）
 
+// cn.kuboard.helm.market.model.HelmChartDependency
+struct HelmChartDependency {
+  1: string name,
+  2: string version,
+  3: string repository,
+  4: string condition,
+  5: list<string> tags,
+  6: bool enabled,
+  7: string alias,
+}
+
+// cn.kuboard.helm.market.model.HelmChartInfo
+struct HelmChartInfo {
+  1: string apiVersion,
+  2: string name,
+  3: string description,
+  4: string type,
+  5: string version,
+  6: string appVersion,
+  7: string kubeVersion,
+  8: string home,
+  9: string icon,
+  10: list<string> sources,
+  11: list<HelmChartMaintainer> maintainers,
+  12: list<HelmChartDependency> dependencies,
+  13: list<string> keywords,
+  14: bool deprecated,
+  15: map<string,string> annotations,
+}
+
+// cn.kuboard.helm.market.model.HelmChartMaintainer
+struct HelmChartMaintainer {
+  1: string name,
+  2: string email,
+  3: string url,
+}
+
+// cn.kuboard.helm.market.model.HelmChartRepo
+struct HelmChartRepo {
+  1: string id,
+  2: string name,
+  3: string url,
+  4: string username,
+  5: string password,
+  6: bool insecureSkipTlsVerify,
+  7: bool passCredentialsAll,
+  8: string status,
+  9: string lastUpdateTime,
+  10: string lastError,
+  11: i32 chartCount,
+  12: string createTime,
+  13: i64 resourceVersion,
+}
+
+// cn.kuboard.helm.market.model.HelmChartSummary
+struct HelmChartSummary {
+  1: string name,
+  2: string chart,
+  3: string version,
+  4: string appVersion,
+  5: string description,
+  6: string repository,
+  7: list<string> keywords,
+  8: string home,
+}
+
+// cn.kuboard.helm.market.model.HelmChartVersion
+struct HelmChartVersion {
+  1: string version,
+  2: string appVersion,
+  3: string description,
+  4: string kubeVersion,
+}
+
 // cn.kuboard.helm.market.model.HelmCreateRepoRequest
 struct HelmCreateRepoRequest {
   1: string name,

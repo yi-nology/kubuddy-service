@@ -55,6 +55,19 @@ struct DebugContainerRequest {
   7: map<string,string> securityContext,
 }
 
+// cn.kuboard.k8s.shell.model.NodeShellListItem
+struct NodeShellListItem {
+  1: string podName,
+  2: string namespace,
+  3: string nodeName,
+  4: string image,
+  5: i64 createdAt,
+  6: i64 lastActiveAt,
+  7: string createdBy,
+  8: string status,
+  9: string containerName,
+}
+
 // cn.kuboard.k8s.shell.model.StartNodeShellRequest
 struct StartNodeShellRequest {
   1: string clusterId,
@@ -62,6 +75,20 @@ struct StartNodeShellRequest {
   3: string namespace,
   4: string image,
   5: string containerName,
+}
+
+// cn.kuboard.k8s.shell.model.StartNodeShellResult
+struct StartNodeShellResult {
+  1: string podName,
+  2: string namespace,
+  3: string nodeName,
+  4: string image,
+  5: string status,
+  6: bool containerReady,
+  7: string execUrl,
+  8: i64 expiresAt,
+  9: i64 createdAt,
+  10: string containerName,
 }
 
 // cn/kuboard/k8s/cd/CdController.java :: CdController.updateImageTag

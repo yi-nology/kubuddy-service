@@ -19,6 +19,10 @@
   4. Hertz 请求体绑定：结构体字段挂 `json:"x"` 标签即可，与 path/query 标签共存。
   5. Java 的 Date 序列化成 `yyyy-MM-dd'T'HH:mm:ss.SSSXXX`(Asia/Shanghai) ⇒ thrift 侧统一用 string。
 """
+# 注解里用了 PEP 604（str | None）。本仓 CI/开发机仍有 Python 3.9，
+# 而 dataclass 只需要注解可读、不需要求值 ⇒ 启用字符串化注解即可兼容 3.9。
+from __future__ import annotations
+
 import json
 import re
 import sys
@@ -541,6 +545,13 @@ def main() -> int:
 
     def add_type(t: str, pkg: str):
         base, args = strip_generics(t.strip())
+        # 传输层包装（ResponseEntity<T> / Optional<T>）：剥掉后按负载类型继续。
+        # 不剥的后果是整棵类型图丢失 —— 实测 helm 的 HelmChart* 与 node-shell 的
+        # StartNodeShellResult 全部因此没进 IDL，文档里对应接口的响应是空壳。
+        if base in OUTER_WRAPPERS:
+            for a in args:
+                add_type(a, pkg)
+            return
         if base in LISTY:
             if args:
                 add_type(args[0], pkg)
@@ -576,6 +587,8 @@ def main() -> int:
 
     # 泛型包装类：KuboardResponse<X> / KuboardPage<X> / KuboardContinuePage<X>
     PAGE_LIKE = {"KuboardPage", "KuboardContinuePage"}
+    # Spring 的传输层包装：只是 HTTP 容器，不改变 DTO 结构
+    OUTER_WRAPPERS = {"ResponseEntity", "HttpEntity", "Optional"}
 
     def unwrap(t: str):
         """返回 (包装类名, 负载类型) —— 负载类型可能为空。"""
@@ -588,6 +601,9 @@ def main() -> int:
         rt = r["return_type"].strip()
         if rt and rt not in ("void", ""):
             base, payload = unwrap(rt)
+            # 响应常见 ResponseEntity<KuboardResponse<X>>：先剥传输层包装（可能嵌套）
+            while base in OUTER_WRAPPERS and payload:
+                base, payload = unwrap(payload)
             if base in PRIMITIVES:
                 pass
             elif base in PAGE_LIKE:

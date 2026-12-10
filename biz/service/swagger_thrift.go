@@ -181,6 +181,11 @@ func thriftSchema(typ string, known map[string]bool) map[string]any {
 	if inner, ok := containerArg(t, "set"); ok {
 		return map[string]any{"type": "array", "items": thriftSchema(inner, known), "uniqueItems": true}
 	}
+	if _, v, ok := thriftMapArgs(t); ok {
+		// 值类型必须解析：map<string,K8sCapabilityEntry> 漏了这层，
+		// K8sCapabilityEntry 就成了「有定义但零引用」的白模型。
+		return map[string]any{"type": "object", "additionalProperties": thriftSchema(v, known)}
+	}
 	if t == "map" || strings.HasPrefix(t, "map<") {
 		return map[string]any{"type": "object", "additionalProperties": true}
 	}
@@ -193,6 +198,19 @@ func thriftSchema(typ string, known map[string]bool) map[string]any {
 		return map[string]any{"$ref": "#/components/schemas/" + base}
 	}
 	return map[string]any{"type": "object", "description": t}
+}
+
+// thriftMapArgs 拆出 thrift 的 map<K,V>（小写 map，与 Java 的 Map 区分）。
+func thriftMapArgs(t string) (string, string, bool) {
+	inner, ok := genericBody(t, "map")
+	if !ok {
+		return "", "", false
+	}
+	parts := splitTypeArgs(inner)
+	if len(parts) != 2 {
+		return "", "", false
+	}
+	return parts[0], parts[1], true
 }
 
 func containerArg(t, outer string) (string, bool) {

@@ -277,9 +277,44 @@ func TestSwaggerDocsIncludeDTOSchemas(t *testing.T) {
 			}
 		}
 	}
+	// 两套口径：pathRefs 只算 paths（接口真的挂了这个组件）；
+	// allRefs 再加上 schema 内部引用（DTO 常作为别的 DTO 的字段出现）。
+	pathRefs := map[string]bool{}
+	walkRefs(all["paths"], pathRefs)
+	refSet := map[string]bool{}
+	for k := range pathRefs {
+		refSet[k] = true
+	}
+	walkRefs(schemas, refSet)
 	walk(all["paths"])
 	if refs == 0 {
 		t.Fatal("文档里没有任何 $ref —— DTO 模型没有接到参数/请求体/响应上")
+	}
+
+	// 回归护栏：ResponseEntity<...> 剥壳曾经整段缺失，导致 helm 的 HelmChart* 与
+	// node-shell 的 StartNodeShellResult 完全进不了 IDL（文档里那些接口响应是空壳）。
+	// 这里要求它们既在 components.schemas 里、也真的被 $ref 引用。
+	for _, want := range []string{
+		"HelmChartInfo", "HelmChartRepo", "HelmChartSummary", "HelmChartVersion",
+		"HelmChartDependency", "HelmChartMaintainer",
+		"StartNodeShellResult", "NodeShellListItem", "K8sCapabilityResponse", "K8sCapabilityEntry",
+	} {
+		if _, ok := schemas[want]; !ok {
+			t.Fatalf("%s 不在 components.schemas（RE 剥壳回归？）", want)
+		}
+		if !refSet[want] {
+			t.Fatalf("%s 没有被任何 $ref 引用（模型接了但没挂到接口上）", want)
+		}
+	}
+	// 真正的「挂到接口上」证据：这些 DTO 的具名信封必须被 paths 引用。
+	for _, env := range []string{
+		"KubuddyResponseHelmChartInfo", "KubuddyResponseHelmChartRepo",
+		"KubuddyResponseListHelmChartRepo", "KubuddyResponseListNodeShellListItem",
+		"KubuddyResponseStartNodeShellResult", "KubuddyResponseK8sCapabilityResponse",
+	} {
+		if !pathRefs[env] {
+			t.Fatalf("信封 %s 没有被任何接口引用（RE 剥壳后响应仍没接上）", env)
+		}
 	}
 
 	// 响应体必须是 $ref 到具名信封（原版 springdoc 的行为）。
@@ -334,6 +369,23 @@ func TestSwaggerDocsIncludeDTOSchemas(t *testing.T) {
 		t.Fatalf("%d 处 $ref 指向不存在的 schema: %v", len(dangling), dangling[:min(5, len(dangling))])
 	}
 	t.Logf("components.schemas=%d, $ref 引用=%d, 悬空=0", len(schemas), refs)
+}
+
+// walkRefs 收集文档里所有 $ref 指向的组件名。
+func walkRefs(v any, out map[string]bool) {
+	switch x := v.(type) {
+	case map[string]any:
+		if r, ok := x["$ref"].(string); ok && strings.HasPrefix(r, "#/components/schemas/") {
+			out[strings.TrimPrefix(r, "#/components/schemas/")] = true
+		}
+		for _, vv := range x {
+			walkRefs(vv, out)
+		}
+	case []any:
+		for _, vv := range x {
+			walkRefs(vv, out)
+		}
+	}
 }
 
 func TestResolveStructNameBrandRename(t *testing.T) {

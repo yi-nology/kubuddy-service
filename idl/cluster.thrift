@@ -6,6 +6,22 @@
 
 include "model.thrift"
 
+// cn.kuboard.cluster.K8sCapabilityEntry
+struct K8sCapabilityEntry {
+  1: string name,
+  2: string value,
+  3: string decision,
+  4: string decisionLog,
+}
+
+// cn.kuboard.cluster.K8sCapabilityResponse
+struct K8sCapabilityResponse {
+  1: string clusterId,
+  2: string clusterVersion,
+  3: map<string,K8sCapabilityEntry> capabilities,
+  4: string timestamp,
+}
+
 // cn.kuboard.cluster.cache.controller.IngressControllerOption
 struct IngressControllerOption {
   1: string controllerName,

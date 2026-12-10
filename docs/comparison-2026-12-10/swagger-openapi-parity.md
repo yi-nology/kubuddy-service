@@ -171,4 +171,4 @@ IDL 侧凭空没有这个类型，文档只能落 `KubuddyResponse`（data 为 `
 | `988c352` | Swagger 接上 DTO 模型（components.schemas / 信封 / 分页 / 路径） |
 | `fdc3731` | 本记录初版 |
 | `b0b942f` | 生成器剥 `ResponseEntity` 包装 —— 补回 helm/node-shell 的 10 个 DTO |
-| 本轮最后 | `tools/extra-dtos.json` + 补充定义 3 个 DTO |
+| `cacc56f` | `tools/extra-dtos.json` + 补充定义 3 个 DTO |

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -402,11 +403,6 @@ func responseSchema(returnType string) map[string]any {
 	return sch
 }
 
-func responseSchemaKnown(returnType string, known map[string]bool) map[string]any {
-	sch, _, _ := responseSchemaNamed(returnType, known)
-	return sch
-}
-
 // envelopeSchema 是本仓统一响应信封（见 pkg/response）。
 //
 // 字段与原版 springdoc 反射出来的 KuboardResponse 完全一致：
@@ -525,10 +521,6 @@ func flattenSimpleName(name string) string {
 }
 
 // requestBodySchema 由 binding=json 的字段生成请求体 schema。
-func requestBodySchema(fields []swaggerField) map[string]any {
-	return requestBodySchemaKnown(fields, nil)
-}
-
 // requestBodySchemaFor 优先用「单个 @RequestBody 的 DTO」直接 $ref，
 // 与原版 springdoc 一致；没有 DTO 类型时才回落到按字段拼 inline schema。
 func requestBodySchemaFor(r swaggerRoute, known map[string]bool) map[string]any {
@@ -964,10 +956,8 @@ func kebabCase(s string) string {
 
 // appendUniq 保序追加（不存在时才加）。
 func appendUniq(list []string, v string) []string {
-	for _, x := range list {
-		if x == v {
-			return list
-		}
+	if slices.Contains(list, v) {
+		return list
 	}
 	return append(list, v)
 }
@@ -993,10 +983,6 @@ func swaggerContent(schema map[string]any, isEnvelope bool) map[string]any {
 // swaggerParams 把字段清单转成 OpenAPI 参数数组（query / path / header）。
 //
 // json 绑定不进参数（它属于 requestBody）；同一 in+name 只保留一次。
-func swaggerParams(fields []swaggerField, required map[string]bool) []any {
-	return swaggerParamsKnown(fields, required, nil)
-}
-
 func swaggerParamsKnown(fields []swaggerField, required map[string]bool, known map[string]bool) []any {
 	params := make([]any, 0, len(fields))
 	seen := map[string]bool{}
@@ -1054,7 +1040,7 @@ func (s *Services) SwaggerDocs(_ context.Context, c *app.RequestContext) {
 		c.JSON(http.StatusInternalServerError, map[string]any{"message": swaggerErr.Error()})
 		return
 	}
-	if group := string(c.Param("group")); group != "" && group != "swagger-config" {
+	if group := c.Param("group"); group != "" && group != "swagger-config" {
 		doc, ok := swaggerByGrp[group]
 		if !ok {
 			c.JSON(http.StatusNotFound, map[string]any{"message": "未找到该分组的接口文档: " + group})

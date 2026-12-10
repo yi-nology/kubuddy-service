@@ -88,11 +88,11 @@ func legalThriftType(typ string) bool {
 	}
 	if strings.HasPrefix(t, "map<") && strings.HasSuffix(t, ">") {
 		body := t[len("map<") : len(t)-1]
-		i := strings.Index(body, ",")
-		if i < 0 {
+		before, after, ok := strings.Cut(body, ",")
+		if !ok {
 			return false
 		}
-		return legalThriftType(body[:i]) && legalThriftType(body[i+1:])
+		return legalThriftType(before) && legalThriftType(after)
 	}
 	return legalThriftIdent(t)
 }

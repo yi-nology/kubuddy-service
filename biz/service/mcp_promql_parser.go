@@ -154,8 +154,8 @@ func promExtractAggregationTypes(expr string) []string {
 	matches := promAllMatches(expr) // 已按 start 升序
 	out := make([]string, 0, len(matches))
 	seen := make(map[string]bool, len(matches))
-	for i := len(matches) - 1; i >= 0; i-- {
-		name := strings.ToLower(matches[i].name)
+	for _, matche := range slices.Backward(matches) {
+		name := strings.ToLower(matche.name)
 		if seen[name] {
 			continue
 		}

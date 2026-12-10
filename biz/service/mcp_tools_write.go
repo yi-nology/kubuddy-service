@@ -14,11 +14,12 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
+	"gopkg.in/yaml.v3"
+
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/authz"
 	"github.com/yi-nology/kubuddy-service/pkg/cluster"
 	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
-	"gopkg.in/yaml.v3"
 )
 
 // MCP 写工具实现（**不进 tools/list**，只能经 plan 审批流调用）。
@@ -209,7 +210,7 @@ func mcpWriteApplyK8s(user *auth.User, args map[string]any) (*orderedmap.Map, er
 		return mcpToolContent(mcpResultError("invalid argument: yaml is required", nil)), nil
 	}
 	// 多文档 YAML 一律拒绝：原版只解第一个文档，其余静默丢弃。
-	for _, line := range strings.Split(yamlBody, "\n") {
+	for line := range strings.SplitSeq(yamlBody, "\n") {
 		if strings.TrimSpace(line) == "---" {
 			return mcpToolContent(mcpResultError("invalid argument: multi-doc YAML not supported", nil)), nil
 		}
@@ -239,8 +240,8 @@ func mcpWriteApplyK8s(user *auth.User, args map[string]any) (*orderedmap.Map, er
 
 	// 参数与 YAML 必须描述同一个对象（原版 apply_param_yaml_mismatch）。
 	yamlGroup := ""
-	if i := strings.Index(apiVersion, "/"); i >= 0 {
-		yamlGroup = apiVersion[:i]
+	if before, _, ok := strings.Cut(apiVersion, "/"); ok {
+		yamlGroup = before
 	}
 	if apiGroup != yamlGroup {
 		return mcpToolContent(mcpParamYAML("apiGroup", apiGroup, yamlGroup)), nil
@@ -1182,9 +1183,9 @@ func mcpRollbackTargetRevision(cl *cluster.Client, namespace, name string, expli
 	if len(revs) < 2 {
 		return 0, fmt.Errorf("NO_REVISION_HISTORY: only one revision (rev=%d), nothing to roll back to", revs[0])
 	}
-	for i := len(revs) - 1; i >= 0; i-- {
-		if revs[i] < current {
-			return revs[i], nil
+	for _, rev := range slices.Backward(revs) {
+		if rev < current {
+			return rev, nil
 		}
 	}
 	return 0, fmt.Errorf("NO_REVISION_HISTORY: only one revision (rev=%d), nothing to roll back to", current)
@@ -1231,13 +1232,4 @@ func mcpReplicaSetByRevision(cl *cluster.Client, namespace, name string, revisio
 // mcpHTTPErrorText 组合 HTTP 错误文案。
 func mcpHTTPErrorText(code int, body string) string {
 	return strconv.Itoa(code) + " " + http.StatusText(code) + ": " + body
-}
-
-// mcpJSONOrString 把响应体转成 JSON 值（失败则原样字符串）。
-func mcpJSONOrString(raw []byte) any {
-	var v any
-	if err := json.Unmarshal(raw, &v); err == nil {
-		return v
-	}
-	return string(raw)
 }

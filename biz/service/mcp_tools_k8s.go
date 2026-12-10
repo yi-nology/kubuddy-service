@@ -259,8 +259,8 @@ func mcpGroupVersion(cl *cluster.Client, apiGroup string) string {
 		if m, ok := raw.(map[string]any); ok {
 			if pv, ok := m["preferredVersion"].(map[string]any); ok {
 				if gv, ok := pv["groupVersion"].(string); ok && gv != "" {
-					if i := strings.Index(gv, "/"); i >= 0 {
-						version = gv[i+1:]
+					if _, after, ok := strings.Cut(gv, "/"); ok {
+						version = after
 					} else {
 						version = gv
 					}

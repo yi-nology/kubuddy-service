@@ -180,8 +180,8 @@ func ParseThriftStructs(fsys fs.FS) (map[string]thriftStruct, int, error) {
 			if strings.HasPrefix(body, "required ") {
 				required = true
 				body = strings.TrimSpace(strings.TrimPrefix(body, "required "))
-			} else if strings.HasPrefix(body, "optional ") {
-				body = strings.TrimSpace(strings.TrimPrefix(body, "optional "))
+			} else if after, ok := strings.CutPrefix(body, "optional "); ok {
+				body = strings.TrimSpace(after)
 			}
 			// 字段名是最后一个空白分隔的 token；其余整体是类型（类型里可能含空格，
 			// 例如 map<string, model.X>）
@@ -375,7 +375,7 @@ func splitPipe(s string) []string {
 		return nil
 	}
 	out := make([]string, 0, 4)
-	for _, p := range strings.Split(s, "|") {
+	for p := range strings.SplitSeq(s, "|") {
 		if p = strings.TrimSpace(p); p != "" {
 			out = append(out, p)
 		}
@@ -393,7 +393,7 @@ func parseThriftAnyOf(ann string) []string {
 		return nil
 	}
 	out := make([]string, 0, 4)
-	for _, p := range strings.Split(m[1], "|") {
+	for p := range strings.SplitSeq(m[1], "|") {
 		if p = strings.TrimSpace(p); p != "" {
 			out = append(out, p)
 		}
@@ -502,11 +502,11 @@ func resolveStructName(typ string, known map[string]bool) (string, bool) {
 		return "", false
 	}
 	cands := []string{t}
-	if i := strings.LastIndex(t, "."); i >= 0 {
-		cands = append(cands, t[i+1:])
+	if _, after, ok := strings.CutLast(t, "."); ok {
+		cands = append(cands, after)
 	}
-	if strings.HasPrefix(t, "Kuboard") {
-		cands = append(cands, "Kubuddy"+strings.TrimPrefix(t, "Kuboard"))
+	if after, ok := strings.CutPrefix(t, "Kuboard"); ok {
+		cands = append(cands, "Kubuddy"+after)
 	}
 	if i := strings.LastIndex(t, "."); i >= 0 && strings.HasPrefix(t[i+1:], "Kuboard") {
 		cands = append(cands, "Kubuddy"+strings.TrimPrefix(t[i+1:], "Kuboard"))

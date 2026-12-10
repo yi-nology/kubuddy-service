@@ -159,13 +159,31 @@ UI（playwright）：14 个分组、284 个模型逐条渲染，展开 `AdminRes
 
 修完后 summary 67/67、description 108/108、deprecated 1/1、500 8/8 —— 操作元信息层 100% 对齐。
 
+## 4ter. 文档内 tag 分组（第六批）
+
+原版文档按 **Controller** 分 34 个 tag（`Login`、`ClusterCache`、`OIDC`…），
+我们此前按域聚合成 14 个中文分组。这一轮改成与原文一致：
+
+| 项 | 做法 |
+|---|---|
+| tag 名 | 类级 `@Tag(name=…)`；没有注解的控制器用 springdoc 的 kebab-case 类名（`McpResourceSubscriptionSseController` ⇒ `mcp-resource-subscription-sse-controller`） |
+| tag 描述 | `@Tag(description=…)` ⇒ 34 个中文说明全部一致 |
+| 归属 | `operation.tags` = 该控制器类上的 tag，175 个操作全部一致 |
+| 入册规则 | **只有显式 `@Tag` 声明过的才进 `tags` 数组** —— 原版对无注解的控制器只在 operation 上用默认名、不登记（34 个声明 vs 35 个用法） |
+| 顺序 | 显式排一次（`swaggerTagOrder`）：springdoc 的 tags 顺序由 Spring 容器扫描顺序决定，源码里没有这个信息，无法推导 |
+
+注意 tag 与 group 是两个维度：group 决定 `/v3/api-docs/{group}` 这 14 个文档，
+其显示名仍是中文（`匿名接口`…，来自 swagger-config 的 `urls[].name`）；
+tag 是文档内的分节标题，现在是英文 Controller 名。
+
+结果：tags 34/34（集合、描述、顺序全一致）、`operation.tags` 175/175 一致。
+
 ## 5. 仍存在的差异
 
 * **1 处 minLength**：`KuboardOidcPrebindRequest.fullName` 原版是 `minLength: 1`，我们没输出。
   反编译源码在该字段上只有 `@Size(max = 120)`，没有 `@NotBlank`/`@NotEmpty` —— 属源码缺失，
   不编造。
-* 分组名与 tag 文案：原版用 Controller 名（`ClusterKubernetesApiProxy` 等），
-  我们用中文分组名（`集群管理接口`…），属品牌/文案层，早前已确认为可接受差异。
+* ~~分组名与 tag 文案~~：已对齐（见 §4ter）。
 * 文档体积 251KB vs 316KB：剩下的差值来自 schema 级的 description/example、字段顺序与
   空白格式等展示细节，结构层已全对齐（见 §1 表）。
 

@@ -51,6 +51,10 @@ type swaggerRoute struct {
 	// RequestBodyType 是单个 @RequestBody 参数的 Java 类型（没有则为空）。
 	// 原版 springdoc 的 requestBody 就是对它的 $ref。
 	RequestBodyType string `json:"request_body_type"`
+	// TagName/TagDesc 来自类级 @Tag(name=…, description=…)：
+	// 原版文档按 Controller 分 tag（Login / ClusterCache / …），名字出自这里。
+	TagName string `json:"tag_name"`
+	TagDesc string `json:"tag_desc"`
 	// 方法级注解：@Operation(summary/description)、@Deprecated、@ApiResponse(500)
 	Summary     string `json:"summary"`
 	Description string `json:"description"`
@@ -598,6 +602,11 @@ func BuildSwaggerDocsWithSchemas(metaBytes []byte, structs map[string]thriftStru
 	// （实测原版两个 Controller 都有 logout ⇒ logout 与 logout_2）
 	opIDCount := map[string]int{}
 
+	// 文档内 tag 的顺序与说明（全量文档用 tagOrder；分组文档用 groupTags）
+	tagDesc := map[string]string{}
+	tagOrder := []string{}
+	groupTags := map[string][]string{}
+
 	// 分页包装要先扫一遍类型串：javaSchemaKnown 只在名字已登记时给 $ref，
 	// 所以不能等到构建 paths 时再发现。
 	if known != nil {
@@ -620,6 +629,27 @@ func BuildSwaggerDocsWithSchemas(metaBytes []byte, structs map[string]thriftStru
 		}
 
 		key := groupOf(r.HertzPath)
+		// tag 用 @Tag 的名字（原版 34 个 Controller 名），没有注解时退回 Controller 名。
+		// 注意 tag 与 group 是两个维度：group 决定 /v3/api-docs/{group} 这 14 个文档，
+		// tag 是文档内的分组标题。
+		tagName := r.TagName
+		if tagName == "" {
+			// 没有 @Tag 时 springdoc 用类名的 kebab-case
+			// （McpResourceSubscriptionSseController ⇒ mcp-resource-subscription-sse-controller）
+			tagName = kebabCase(r.Controller)
+		}
+		if tagName == "" {
+			tagName = key
+		}
+		// 只有**显式 @Tag 声明过**的才进 tags 数组：原版对无注解的控制器只在
+		// operation 上用 kebab 默认名，并不把它登记到 tags（实测 34 个 vs 35 个用法）
+		if r.TagName != "" {
+			if _, seen := tagDesc[r.TagName]; !seen {
+				tagDesc[r.TagName] = r.TagDesc
+				tagOrder = append(tagOrder, r.TagName)
+			}
+			groupTags[key] = appendUniq(groupTags[key], r.TagName)
+		}
 		requiredSet := map[string]bool{}
 		for _, q := range r.RequiredQuery {
 			requiredSet[q] = true
@@ -641,7 +671,7 @@ func BuildSwaggerDocsWithSchemas(metaBytes []byte, structs map[string]thriftStru
 			opID = fmt.Sprintf("%s_%d", opID, n-1)
 		}
 		op := map[string]any{
-			"tags":        []string{key},
+			"tags":        []string{tagName},
 			"operationId": opID,
 		}
 		if r.Summary != "" {
@@ -715,13 +745,26 @@ func BuildSwaggerDocsWithSchemas(metaBytes []byte, structs map[string]thriftStru
 	}
 	sort.Strings(keys)
 	groups := make([]swaggerGroup, 0, len(keys))
-	tags := make([]any, 0, len(keys))
 	for _, k := range keys {
 		groups = append(groups, swaggerGroup{Key: k, Name: groupNameOf(k)})
-		tags = append(tags, map[string]any{"name": k, "description": groupNameOf(k)})
 	}
 
-	wrap := func(paths map[string]any) map[string]any {
+	// 文档内 tag 项（原版 34 个 Controller 名 + @Tag 的中文说明）。
+	// 注意 tag 与 group 是两层：group 决定 /v3/api-docs/{group} 的 14 个文档，
+	// 其显示名仍是中文（swagger-config 的 urls[].name）；tag 是文档内的分组标题。
+	tagItems := func(names []string) []any {
+		out := make([]any, 0, len(names))
+		for _, n := range names {
+			it := map[string]any{"name": n}
+			if d := tagDesc[n]; d != "" {
+				it["description"] = d
+			}
+			out = append(out, it)
+		}
+		return out
+	}
+
+	wrap := func(paths map[string]any, names []string) map[string]any {
 		return map[string]any{
 			"openapi": "3.1.0",
 			"info": map[string]any{
@@ -731,7 +774,7 @@ func BuildSwaggerDocsWithSchemas(metaBytes []byte, structs map[string]thriftStru
 			},
 			"servers":  []any{map[string]any{"url": "/"}},
 			"security": []any{map[string]any{"bearerAuth": []any{}}},
-			"tags":     tags,
+			"tags":     tagItems(names),
 			"paths":    paths,
 			"components": func() map[string]any {
 				comps := map[string]any{
@@ -768,10 +811,15 @@ func BuildSwaggerDocsWithSchemas(metaBytes []byte, structs map[string]thriftStru
 		schemas = pruneSchemasToClosure(schemas, pathsAll)
 	}
 
-	all := wrap(pathsAll)
+	tagOrder = sortTagsByOrder(tagOrder)
+	for k, v := range groupTags {
+		groupTags[k] = sortTagsByOrder(v)
+	}
+
+	all := wrap(pathsAll, tagOrder)
 	byGroup := make(map[string]map[string]any, len(pathsByGroup))
 	for k, v := range pathsByGroup {
-		byGroup[k] = wrap(v)
+		byGroup[k] = wrap(v, groupTags[k])
 	}
 	return all, byGroup, groups, nil
 }
@@ -831,6 +879,97 @@ func pruneSchemasToClosure(schemas map[string]any, paths map[string]any) map[str
 		out[n] = schemas[n]
 	}
 	return out
+}
+
+// swaggerTagOrder 是文档内 tag 的**展示顺序**，取自原版 /v3/api-docs 实测。
+//
+// 为什么需要显式排一次：springdoc 的 tags 顺序由 Spring 容器的扫描/注册顺序决定，
+// 反编译源码里没有这个信息，无法推导（原版既不是字母序、也不是路径出现序）。
+// 未列出的 tag（将来新增的 Controller）按出现顺序排在末尾。
+var swaggerTagOrder = []string{
+	"Login",
+	"K8sResource",
+	"PodDebugContainer",
+	"ClusterCache",
+	"AuthorityOption",
+	"AuditEvent",
+	"Anonymous",
+	"Group",
+	"容器文件上传",
+	"License",
+	"LoginMfa",
+	"K8sCapability",
+	"UserGroup",
+	"LoginUserKeySecret",
+	"容器文件下载",
+	"Cluster",
+	"Helm",
+	"ClusterKubernetesApiProxy",
+	"NodeShell",
+	"CdApi",
+	"ClusterCacheExport",
+	"OIDC Back-Channel Logout",
+	"OIDC",
+	"ClusterKuboardProxy",
+	"SystemConfig",
+	"Role",
+	"Diagnostics",
+	"GroupRole",
+	"Backup",
+	"User",
+	"HelmMarket",
+	"ListK8sNodes",
+	"OIDC Silent Refresh",
+	"ChangePlan",
+}
+
+// sortTagsByOrder 按 swaggerTagOrder 排序（未列出的保持原相对顺序、排在后面）。
+func sortTagsByOrder(names []string) []string {
+	idx := make(map[string]int, len(swaggerTagOrder))
+	for i, n := range swaggerTagOrder {
+		idx[n] = i
+	}
+	out := append([]string(nil), names...)
+	sort.SliceStable(out, func(i, j int) bool {
+		ai, ok1 := idx[out[i]]
+		bi, ok2 := idx[out[j]]
+		switch {
+		case ok1 && ok2:
+			return ai < bi
+		case ok1:
+			return true
+		case ok2:
+			return false
+		}
+		return false
+	})
+	return out
+}
+
+// kebabCase 把驼峰类名转成 kebab-case（springdoc 对无 @Tag 控制器的默认 tag 名）。
+func kebabCase(s string) string {
+	var b strings.Builder
+	for i, r := range s {
+		if r >= 'A' && r <= 'Z' {
+			if i > 0 {
+				b.WriteByte('-')
+			}
+			b.WriteRune(r + 32)
+			continue
+		}
+		b.WriteRune(r)
+	}
+	return b.String()
+}
+
+// appendUniq 保序追加（不存在时才加）。
+func appendUniq(list []string, v string) []string {
+	for _, x := range list {
+		if x == v {
+			return list
+		}
+	}
+	return append(list, v)
 }
 
 // swaggerContent 还原原版 springdoc 的 content 形态（实测）：

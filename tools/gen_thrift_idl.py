@@ -1350,6 +1350,8 @@ def main() -> int:
                 # @NotEmpty 的 query 参数：存在但为空串 ⇒ 400（Spring 方法级校验）
                 "not_empty_query": [w for n, j, a, rq, ne, w in fields
                                     if a == "query" and ne],
+                "tag_name": r.get("tag_name") or "",
+                "tag_desc": r.get("tag_desc") or "",
                 "summary": r.get("summary") or "",
                 "description": r.get("description") or "",
                 "deprecated": bool(r.get("deprecated")),

@@ -340,6 +340,17 @@ def extract_routes(root: Path):
         bases = class_base_path(text)
         produces = class_produces(text)
         cls = p.stem
+        # 类级 @Tag(name=…, description=…)：OpenAPI 里 tag 的名字与说明。
+        # 原版文档按 Controller 分 34 个 tag（Login / ClusterCache / …），
+        # 名字来自这个注解，不是类名推导。
+        tag_name = tag_desc = ""
+        tagm = re.search(r"@(?:[\w.]+\.)?Tag\b", text)
+        if tagm:
+            targs = ann_args(text, tagm.end())
+            tn = re.search(r'\bname\s*=\s*"((?:[^"\\]|\\.)*)"', targs)
+            td = re.search(r'\bdescription\s*=\s*"((?:[^"\\]|\\.)*)"', targs)
+            tag_name = tn.group(1) if tn else ""
+            tag_desc = td.group(1) if td else ""
         # 类声明之前的 @RequestMapping 是类级映射，不是方法路由 —— 跳过
         decl = CLASS_DECL.search(text)
         decl_at = decl.start() if decl else 0
@@ -419,6 +430,8 @@ def extract_routes(root: Path):
                                 "handler": cls,
                                 "java_method": java_method or "",
                                 "return_type": ret_type or "",
+                                "tag_name": tag_name,
+                                "tag_desc": tag_desc,
                                 "summary": summary,
                                 "description": description,
                                 "deprecated": deprecated,

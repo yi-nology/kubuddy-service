@@ -248,15 +248,30 @@ func TestBuildSwaggerGroupDocsAreFiltered(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// 分组文档（/v3/api-docs/{group}）按**域**过滤；文档内 tag 是 Controller 名
+	// （@Tag），与 group key 不是一回事 —— 所以这里校验「路径归属该组」，
+	// 并顺带保证 tags 非空且都在该分组自己的 tags 声明里。
 	for _, g := range groups {
 		doc := byGroup[g.Key]
+		declared := map[string]bool{}
+		for _, tAny := range doc["tags"].([]any) {
+			if tn, ok := tAny.(map[string]any)["name"].(string); ok {
+				declared[tn] = true
+			}
+		}
 		paths := doc["paths"].(map[string]any)
 		for p, item := range paths {
+			if groupOf(strings.ReplaceAll(p, "{", ":")) != g.Key {
+				t.Fatalf("分组 %s 的文档里混入了别组路径: %s", g.Key, p)
+			}
 			for _, opAny := range item.(map[string]any) {
 				op := opAny.(map[string]any)
-				tags := op["tags"].([]string)
-				if len(tags) != 1 || tags[0] != g.Key {
-					t.Fatalf("分组 %s 的文档里混入了别组操作: %s %v", g.Key, p, tags)
+				tags, _ := op["tags"].([]string)
+				if len(tags) != 1 {
+					t.Fatalf("%s 的操作 tags 应恰好 1 个: %v", p, tags)
+				}
+				if len(declared) > 0 && !declared[tags[0]] && !strings.Contains(tags[0], "-") {
+					t.Fatalf("分组 %s 的操作 tag %q 未在文档 tags 里声明", g.Key, tags[0])
 				}
 			}
 		}

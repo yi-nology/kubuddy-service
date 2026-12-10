@@ -75,9 +75,9 @@ var (
 	thriftAnyFlag        = regexp.MustCompile(`api\.any\s*=\s*"1"`)
 	thriftAnyValueFlag   = regexp.MustCompile(`api\.anyvalue\s*=\s*"1"`)
 	// 描述里可能有转义的双引号（原版文案里就有 "api" 这种），正则要容忍 \"
-	thriftDesc           = regexp.MustCompile(`api\.desc\s*=\s*"((?:[^"\\]|\\.)*)"`)
-	thriftEnum           = regexp.MustCompile(`api\.enum\s*=\s*"([^"]*)"`)
-	thriftConstraint     = regexp.MustCompile(`api\.constraint_(\w+)\s*=\s*"([^"]*)"`)
+	thriftDesc       = regexp.MustCompile(`api\.desc\s*=\s*"((?:[^"\\]|\\.)*)"`)
+	thriftEnum       = regexp.MustCompile(`api\.enum\s*=\s*"([^"]*)"`)
+	thriftConstraint = regexp.MustCompile(`api\.constraint_(\w+)\s*=\s*"([^"]*)"`)
 	// 生成器会给每个路由造一个 <Controller>_<method>_req 结构体，内容是**方法参数集合**
 	// （query/path/header/json 混在一起，部分为空）。它不是 DTO：OpenAPI 里同一批字段
 	// 已经在 parameters / requestBody 里表达过，放进 components.schemas 只会得到

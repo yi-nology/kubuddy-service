@@ -31,12 +31,12 @@ import (
 type swaggerField struct {
 	// Description 是参数描述（原版来自 @Parameter/@RequestParam(description=…)）
 	Description string `json:"description"`
-	Name     string `json:"name"`
-	JavaType string `json:"java_type"`
-	Binding  string `json:"binding"`
-	Required bool   `json:"required"`
-	NotEmpty bool   `json:"not_empty"`
-	Wire     string `json:"wire"`
+	Name        string `json:"name"`
+	JavaType    string `json:"java_type"`
+	Binding     string `json:"binding"`
+	Required    bool   `json:"required"`
+	NotEmpty    bool   `json:"not_empty"`
+	Wire        string `json:"wire"`
 }
 
 type swaggerRoute struct {

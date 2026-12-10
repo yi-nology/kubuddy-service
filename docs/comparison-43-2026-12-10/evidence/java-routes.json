@@ -1,0 +1,1106 @@
+[
+ {
+  "method": "POST",
+  "path": "/api/cluster.kuboard.cn/v4/cluster",
+  "handler": "ClusterController",
+  "file": "cn/kuboard/cluster/ClusterController.java"
+ },
+ {
+  "method": "PUT",
+  "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}",
+  "handler": "ClusterController",
+  "file": "cn/kuboard/cluster/ClusterController.java"
+ },
+ {
+  "method": "PUT",
+  "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/config",
+  "handler": "ClusterController",
+  "file": "cn/kuboard/cluster/ClusterController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster",
+  "handler": "ClusterController",
+  "file": "cn/kuboard/cluster/ClusterController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}",
+  "handler": "ClusterController",
+  "file": "cn/kuboard/cluster/ClusterController.java"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/cluster.kuboard.cn/v4/cluster",
+  "handler": "ClusterController",
+  "file": "cn/kuboard/cluster/ClusterController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/ping-apiserver",
+  "handler": "ClusterController",
+  "file": "cn/kuboard/cluster/ClusterController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/restart-full-sync",
+  "handler": "ClusterController",
+  "file": "cn/kuboard/cluster/ClusterController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/sync-task-logs",
+  "handler": "ClusterController",
+  "file": "cn/kuboard/cluster/ClusterController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/certificates",
+  "handler": "ClusterController",
+  "file": "cn/kuboard/cluster/ClusterController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/certificates/refresh",
+  "handler": "ClusterController",
+  "file": "cn/kuboard/cluster/ClusterController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/k8s-capability",
+  "handler": "K8sCapabilityController",
+  "file": "cn/kuboard/cluster/K8sCapabilityController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/nodes",
+  "handler": "MetricsServerController",
+  "file": "cn/kuboard/cluster/cache/MetricsServerController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/pods",
+  "handler": "MetricsServerController",
+  "file": "cn/kuboard/cluster/cache/MetricsServerController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/dashboard",
+  "handler": "MetricsServerController",
+  "file": "cn/kuboard/cluster/cache/MetricsServerController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster-cache",
+  "handler": "ClusterCacheController",
+  "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster-cache/label-keys",
+  "handler": "ClusterCacheController",
+  "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/cluster.kuboard.cn/v4/cluster-cache/cluster-cache",
+  "handler": "ClusterCacheController",
+  "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster-cache/cluster-namespace-tree",
+  "handler": "ClusterCacheController",
+  "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster-cache/check-resource-available",
+  "handler": "ClusterCacheController",
+  "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster-cache/crd-printer-columns",
+  "handler": "ClusterCacheController",
+  "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster-cache/kind-to-resource-name",
+  "handler": "ClusterCacheController",
+  "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster-cache/resource-name-to-kind",
+  "handler": "ClusterCacheController",
+  "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster-cache/direct",
+  "handler": "ClusterCacheController",
+  "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster-cache/select-namespace",
+  "handler": "ClusterCacheController",
+  "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster-cache/select-cluster",
+  "handler": "ClusterCacheController",
+  "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster-cache/cache-status",
+  "handler": "ClusterCacheController",
+  "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster-cache/cache-resources",
+  "handler": "ClusterCacheController",
+  "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster-cache/searchable-types",
+  "handler": "ClusterCacheController",
+  "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster-cache/search",
+  "handler": "ClusterCacheController",
+  "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster-cache/cache-data-count",
+  "handler": "ClusterCacheController",
+  "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster-cache/pod-count-on-nodes",
+  "handler": "ClusterCacheController",
+  "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster-cache/request-on-nodes",
+  "handler": "ClusterCacheController",
+  "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster-cache/node-summary",
+  "handler": "ClusterCacheController",
+  "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster-cache/prometheus/location",
+  "handler": "PrometheusController",
+  "file": "cn/kuboard/cluster/cache/PrometheusController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster-cache/prometheus/query-range",
+  "handler": "PrometheusController",
+  "file": "cn/kuboard/cluster/cache/PrometheusController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/cluster-cache/list-ingress-controllers",
+  "handler": "IngressControllerRegistryController",
+  "file": "cn/kuboard/cluster/cache/controller/IngressControllerRegistryController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/cluster.kuboard.cn/v4/cluster-cache/export",
+  "handler": "ClusterCacheExportController",
+  "file": "cn/kuboard/cluster/cache/export/ClusterCacheExportController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/license.kuboard.cn/v4/license",
+  "handler": "LicenseController",
+  "file": "cn/kuboard/license/LicenseController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/license.kuboard.cn/v4/license/{uid}",
+  "handler": "LicenseController",
+  "file": "cn/kuboard/license/LicenseController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/license.kuboard.cn/v4/license",
+  "handler": "LicenseController",
+  "file": "cn/kuboard/license/LicenseController.java"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/license.kuboard.cn/v4/license/{uid}",
+  "handler": "LicenseController",
+  "file": "cn/kuboard/license/LicenseController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/anonymous.kuboard.cn/v4/branding",
+  "handler": "AnonymousController",
+  "file": "cn/kuboard/anonymous/AnonymousController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/anonymous.kuboard.cn/v4/login-config",
+  "handler": "AnonymousController",
+  "file": "cn/kuboard/anonymous/AnonymousController.java"
+ },
+ {
+  "method": "*",
+  "path": "/{path:[^\\\\.]*}",
+  "handler": "SpaController",
+  "file": "cn/kuboard/config/SpaController.java"
+ },
+ {
+  "method": "*",
+  "path": "/audit/event",
+  "handler": "SpaController",
+  "file": "cn/kuboard/config/SpaController.java"
+ },
+ {
+  "method": "*",
+  "path": "/helm/**",
+  "handler": "SpaController",
+  "file": "cn/kuboard/config/SpaController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/auth.kuboard.cn/v4/group-role",
+  "handler": "GroupRoleController",
+  "file": "cn/kuboard/auth/GroupRoleController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/auth.kuboard.cn/v4/group-role",
+  "handler": "GroupRoleController",
+  "file": "cn/kuboard/auth/GroupRoleController.java"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/auth.kuboard.cn/v4/group-role",
+  "handler": "GroupRoleController",
+  "file": "cn/kuboard/auth/GroupRoleController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/auth.kuboard.cn/v4/user-group",
+  "handler": "UserGroupController",
+  "file": "cn/kuboard/auth/UserGroupController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/auth.kuboard.cn/v4/user-group",
+  "handler": "UserGroupController",
+  "file": "cn/kuboard/auth/UserGroupController.java"
+ },
+ {
+  "method": "PUT",
+  "path": "/api/auth.kuboard.cn/v4/user-group/{uid}",
+  "handler": "UserGroupController",
+  "file": "cn/kuboard/auth/UserGroupController.java"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/auth.kuboard.cn/v4/user-group",
+  "handler": "UserGroupController",
+  "file": "cn/kuboard/auth/UserGroupController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/auth.kuboard.cn/v4/role",
+  "handler": "RoleController",
+  "file": "cn/kuboard/auth/RoleController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/auth.kuboard.cn/v4/role",
+  "handler": "RoleController",
+  "file": "cn/kuboard/auth/RoleController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/auth.kuboard.cn/v4/role/{uid}",
+  "handler": "RoleController",
+  "file": "cn/kuboard/auth/RoleController.java"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/auth.kuboard.cn/v4/role",
+  "handler": "RoleController",
+  "file": "cn/kuboard/auth/RoleController.java"
+ },
+ {
+  "method": "PUT",
+  "path": "/api/auth.kuboard.cn/v4/role/{uid}",
+  "handler": "RoleController",
+  "file": "cn/kuboard/auth/RoleController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/auth.kuboard.cn/v4/authority-option",
+  "handler": "AuthorityOptionController",
+  "file": "cn/kuboard/auth/AuthorityOptionController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/auth.kuboard.cn/v4/authority-option/catalog",
+  "handler": "AuthorityOptionController",
+  "file": "cn/kuboard/auth/AuthorityOptionController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/auth.kuboard.cn/v4/group",
+  "handler": "GroupController",
+  "file": "cn/kuboard/auth/GroupController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/auth.kuboard.cn/v4/group",
+  "handler": "GroupController",
+  "file": "cn/kuboard/auth/GroupController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/auth.kuboard.cn/v4/group/{uid}",
+  "handler": "GroupController",
+  "file": "cn/kuboard/auth/GroupController.java"
+ },
+ {
+  "method": "PUT",
+  "path": "/api/auth.kuboard.cn/v4/group/{uid}",
+  "handler": "GroupController",
+  "file": "cn/kuboard/auth/GroupController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/auth.kuboard.cn/v4/group/{uid}/review-access-rule",
+  "handler": "GroupController",
+  "file": "cn/kuboard/auth/GroupController.java"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/auth.kuboard.cn/v4/group",
+  "handler": "GroupController",
+  "file": "cn/kuboard/auth/GroupController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/auth.kuboard.cn/v4/users/{uid}/reset-mfa",
+  "handler": "UserController",
+  "file": "cn/kuboard/auth/UserController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/auth.kuboard.cn/v4/users",
+  "handler": "UserController",
+  "file": "cn/kuboard/auth/UserController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/auth.kuboard.cn/v4/users/prebind-oidc",
+  "handler": "UserController",
+  "file": "cn/kuboard/auth/UserController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/auth.kuboard.cn/v4/users",
+  "handler": "UserController",
+  "file": "cn/kuboard/auth/UserController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/auth.kuboard.cn/v4/users/{uid}",
+  "handler": "UserController",
+  "file": "cn/kuboard/auth/UserController.java"
+ },
+ {
+  "method": "PUT",
+  "path": "/api/auth.kuboard.cn/v4/users/{uid}",
+  "handler": "UserController",
+  "file": "cn/kuboard/auth/UserController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/auth.kuboard.cn/v4/users/{uid}/unlock",
+  "handler": "UserController",
+  "file": "cn/kuboard/auth/UserController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/auth.kuboard.cn/v4/users/{uid}/reset-password",
+  "handler": "UserController",
+  "file": "cn/kuboard/auth/UserController.java"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/auth.kuboard.cn/v4/users",
+  "handler": "UserController",
+  "file": "cn/kuboard/auth/UserController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/auth.kuboard.cn/v4/users/{uid}/review-access-rule",
+  "handler": "UserController",
+  "file": "cn/kuboard/auth/UserController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/anonymous.kuboard.cn/v4/oidc/login-start",
+  "handler": "OidcLoginController",
+  "file": "cn/kuboard/auth/oidc/OidcLoginController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/anonymous.kuboard.cn/v4/oidc/callback",
+  "handler": "OidcLoginController",
+  "file": "cn/kuboard/auth/oidc/OidcLoginController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/anonymous.kuboard.cn/v4/oidc/finish",
+  "handler": "OidcLoginController",
+  "file": "cn/kuboard/auth/oidc/OidcLoginController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/anonymous.kuboard.cn/v4/oidc/logout",
+  "handler": "OidcLoginController",
+  "file": "cn/kuboard/auth/oidc/OidcLoginController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/auth.kuboard.cn/v4/oidc/silent-refresh",
+  "handler": "OidcSilentRefreshController",
+  "file": "cn/kuboard/auth/oidc/OidcSilentRefreshController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/auth.kuboard.cn/v4/oidc/logout",
+  "handler": "OidcSilentRefreshController",
+  "file": "cn/kuboard/auth/oidc/OidcSilentRefreshController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/anonymous.kuboard.cn/v4/oidc/backchannel-logout",
+  "handler": "OidcBackchannelLogoutController",
+  "file": "cn/kuboard/auth/oidc/OidcBackchannelLogoutController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/k8s-proxy/{clusterId}/api/v1/namespaces/{namespace}/{resource}/{name}/proxy-discover/{port}",
+  "handler": "KuboardProxyController",
+  "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
+  "handler": "KuboardProxyController",
+  "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
+  "handler": "KuboardProxyController",
+  "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
+ },
+ {
+  "method": "PATCH",
+  "path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
+  "handler": "KuboardProxyController",
+  "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
+ },
+ {
+  "method": "DELETE",
+  "path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
+  "handler": "KuboardProxyController",
+  "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
+ },
+ {
+  "method": "PUT",
+  "path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
+  "handler": "KuboardProxyController",
+  "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/cluster.kuboard.cn/v4/node-shell/start",
+  "handler": "NodeShellController",
+  "file": "cn/kuboard/k8s/shell/NodeShellController.java"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/cluster.kuboard.cn/v4/node-shell/{podName}",
+  "handler": "NodeShellController",
+  "file": "cn/kuboard/k8s/shell/NodeShellController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/cluster.kuboard.cn/v4/node-shell",
+  "handler": "NodeShellController",
+  "file": "cn/kuboard/k8s/shell/NodeShellController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/cluster.kuboard.cn/v4/pods/ephemeral-containers",
+  "handler": "PodDebugContainerController",
+  "file": "cn/kuboard/k8s/shell/PodDebugContainerController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/k8s/**",
+  "handler": "VueController",
+  "file": "cn/kuboard/k8s/vue/VueController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/auth/**",
+  "handler": "VueController",
+  "file": "cn/kuboard/k8s/vue/VueController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/k8s-download/{clusterId}/api/v1/namespaces/{namespace}/pods/{pod}/files",
+  "handler": "K8sFileDownloadController",
+  "file": "cn/kuboard/k8s/download/K8sFileDownloadController.java"
+ },
+ {
+  "method": "HEAD",
+  "path": "/k8s-download/{clusterId}/api/v1/namespaces/{namespace}/pods/{pod}/files",
+  "handler": "K8sFileDownloadController",
+  "file": "cn/kuboard/k8s/download/K8sFileDownloadController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/k8s-api/{clusterId}/**",
+  "handler": "KubeApiController",
+  "file": "cn/kuboard/k8s/api/KubeApiController.java"
+ },
+ {
+  "method": "DELETE",
+  "path": "/k8s-api/{clusterId}/**",
+  "handler": "KubeApiController",
+  "file": "cn/kuboard/k8s/api/KubeApiController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/k8s-api/{clusterId}/**",
+  "handler": "KubeApiController",
+  "file": "cn/kuboard/k8s/api/KubeApiController.java"
+ },
+ {
+  "method": "PUT",
+  "path": "/k8s-api/{clusterId}/**",
+  "handler": "KubeApiController",
+  "file": "cn/kuboard/k8s/api/KubeApiController.java"
+ },
+ {
+  "method": "PATCH",
+  "path": "/k8s-api/{clusterId}/**",
+  "handler": "KubeApiController",
+  "file": "cn/kuboard/k8s/api/KubeApiController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/k8s.kuboard.cn/v4/list-nodes",
+  "handler": "NodeInfoController",
+  "file": "cn/kuboard/k8s/api/v1/node/NodeInfoController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+  "handler": "CdController",
+  "file": "cn/kuboard/k8s/cd/CdController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/cd.kuboard.cn/v4/restart-workload",
+  "handler": "CdController",
+  "file": "cn/kuboard/k8s/cd/CdController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/k8s-upload/{clusterId}/api/v1/namespaces/{namespace}/pods/{pod}/files",
+  "handler": "K8sFileUploadController",
+  "file": "cn/kuboard/k8s/upload/K8sFileUploadController.java"
+ },
+ {
+  "method": "HEAD",
+  "path": "/k8s-upload/{clusterId}/api/v1/namespaces/{namespace}/pods/{pod}/files",
+  "handler": "K8sFileUploadController",
+  "file": "cn/kuboard/k8s/upload/K8sFileUploadController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/mcp.kuboard.cn/v4/change-plans/task-summary",
+  "handler": "ChangePlanController",
+  "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/mcp.kuboard.cn/v4/change-plans/{planId}",
+  "handler": "ChangePlanController",
+  "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/mcp.kuboard.cn/v4/change-plans/{planId}/approve",
+  "handler": "ChangePlanController",
+  "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/mcp.kuboard.cn/v4/change-plans/{planId}/reject",
+  "handler": "ChangePlanController",
+  "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/mcp.kuboard.cn/v4/change-plans/{planId}",
+  "handler": "ChangePlanController",
+  "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/mcp.kuboard.cn/v4/change-plans/{planId}/rollback",
+  "handler": "ChangePlanController",
+  "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/mcp-subscriptions/{subscriptionId}",
+  "handler": "McpResourceSubscriptionSseController",
+  "file": "cn/kuboard/mcp/resource/McpResourceSubscriptionSseController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/audit.kuboard.cn/v4/audit-event",
+  "handler": "AuditEventController",
+  "file": "cn/kuboard/audit/AuditEventController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/audit.kuboard.cn/v4/revision-history",
+  "handler": "AuditEventController",
+  "file": "cn/kuboard/audit/AuditEventController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/audit.kuboard.cn/v4/audit-event/{uid}",
+  "handler": "AuditEventController",
+  "file": "cn/kuboard/audit/AuditEventController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/audit.kuboard.cn/v4/audit-event/session-summary",
+  "handler": "AuditEventController",
+  "file": "cn/kuboard/audit/AuditEventController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/k8s-ws/reachability",
+  "handler": "ProxyProbeController",
+  "file": "cn/kuboard/diagnostics/ProxyProbeController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/k8s-ws/request-size",
+  "handler": "ProxyProbeController",
+  "file": "cn/kuboard/diagnostics/ProxyProbeController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/health.kuboard.cn/v4/diagnostics",
+  "handler": "DiagnosticsController",
+  "file": "cn/kuboard/diagnostics/DiagnosticsController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/health.kuboard.cn/v4/diagnostics/actions",
+  "handler": "DiagnosticsController",
+  "file": "cn/kuboard/diagnostics/DiagnosticsController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/health.kuboard.cn/v4/diagnostics/proxy-probe",
+  "handler": "DiagnosticsController",
+  "file": "cn/kuboard/diagnostics/DiagnosticsController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/health.kuboard.cn/v4/diagnostics/request-size-probe",
+  "handler": "DiagnosticsController",
+  "file": "cn/kuboard/diagnostics/DiagnosticsController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/config.kuboard.cn/v4/system-config",
+  "handler": "SystemConfigController",
+  "file": "cn/kuboard/systemconfig/SystemConfigController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/config.kuboard.cn/v4/system-config/{uid}",
+  "handler": "SystemConfigController",
+  "file": "cn/kuboard/systemconfig/SystemConfigController.java"
+ },
+ {
+  "method": "PUT",
+  "path": "/api/config.kuboard.cn/v4/system-config/{uid}",
+  "handler": "SystemConfigController",
+  "file": "cn/kuboard/systemconfig/SystemConfigController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/system-config.kuboard.cn/v4/k8s-resources/disableable",
+  "handler": "K8sResourceController",
+  "file": "cn/kuboard/systemconfig/K8sResourceController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/system-config.kuboard.cn/v4/k8s-resources/menu-tree",
+  "handler": "K8sResourceController",
+  "file": "cn/kuboard/systemconfig/K8sResourceController.java"
+ },
+ {
+  "method": "PUT",
+  "path": "/api/system-config.kuboard.cn/v4/k8s-resources/disabled",
+  "handler": "K8sResourceController",
+  "file": "cn/kuboard/systemconfig/K8sResourceController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/config.kuboard.cn/v4/backup",
+  "handler": "BackupController",
+  "file": "cn/kuboard/backup/BackupController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/config.kuboard.cn/v4/backup",
+  "handler": "BackupController",
+  "file": "cn/kuboard/backup/BackupController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases",
+  "handler": "HelmController",
+  "file": "cn/kuboard/helm/controller/HelmController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}",
+  "handler": "HelmController",
+  "file": "cn/kuboard/helm/controller/HelmController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/resources",
+  "handler": "HelmController",
+  "file": "cn/kuboard/helm/controller/HelmController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/managed-resources",
+  "handler": "HelmController",
+  "file": "cn/kuboard/helm/controller/HelmController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/revisions",
+  "handler": "HelmController",
+  "file": "cn/kuboard/helm/controller/HelmController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/revisions/{revision}/values",
+  "handler": "HelmController",
+  "file": "cn/kuboard/helm/controller/HelmController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/revisions/{revision}/manifest",
+  "handler": "HelmController",
+  "file": "cn/kuboard/helm/controller/HelmController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/revisions/{revision}/notes",
+  "handler": "HelmController",
+  "file": "cn/kuboard/helm/controller/HelmController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/events",
+  "handler": "HelmController",
+  "file": "cn/kuboard/helm/controller/HelmController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases",
+  "handler": "HelmController",
+  "file": "cn/kuboard/helm/controller/HelmController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/chart-upload",
+  "handler": "HelmController",
+  "file": "cn/kuboard/helm/controller/HelmController.java"
+ },
+ {
+  "method": "PUT",
+  "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}",
+  "handler": "HelmController",
+  "file": "cn/kuboard/helm/controller/HelmController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/rollback",
+  "handler": "HelmController",
+  "file": "cn/kuboard/helm/controller/HelmController.java"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}",
+  "handler": "HelmController",
+  "file": "cn/kuboard/helm/controller/HelmController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/sessions/{sessionId}/cancel",
+  "handler": "HelmController",
+  "file": "cn/kuboard/helm/controller/HelmController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/helm.kuboard.cn/v4/chart-repos",
+  "handler": "HelmMarketController",
+  "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/helm.kuboard.cn/v4/chart-repos",
+  "handler": "HelmMarketController",
+  "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+ },
+ {
+  "method": "PUT",
+  "path": "/api/helm.kuboard.cn/v4/chart-repos/{id}",
+  "handler": "HelmMarketController",
+  "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/helm.kuboard.cn/v4/chart-repos/{id}",
+  "handler": "HelmMarketController",
+  "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+ },
+ {
+  "method": "PUT",
+  "path": "/api/helm.kuboard.cn/v4/chart-repos/{id}/refresh",
+  "handler": "HelmMarketController",
+  "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/helm.kuboard.cn/v4/charts",
+  "handler": "HelmMarketController",
+  "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/helm.kuboard.cn/v4/charts/{repo}/{name}/versions",
+  "handler": "HelmMarketController",
+  "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/helm.kuboard.cn/v4/charts/{repo}/{name}/readme",
+  "handler": "HelmMarketController",
+  "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/helm.kuboard.cn/v4/charts/{repo}/{name}/values",
+  "handler": "HelmMarketController",
+  "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/charts/{repo}/{name}/values-schema",
+  "handler": "HelmMarketController",
+  "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/helm.kuboard.cn/v4/charts/{repo}/{name}/chart-info",
+  "handler": "HelmMarketController",
+  "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/login.kuboard.cn/v4/user-key-secret",
+  "handler": "UserKeySecretController",
+  "file": "cn/kuboard/login/UserKeySecretController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/login.kuboard.cn/v4/user-key-secret",
+  "handler": "UserKeySecretController",
+  "file": "cn/kuboard/login/UserKeySecretController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/login.kuboard.cn/v4/user-key-secret/{uid}",
+  "handler": "UserKeySecretController",
+  "file": "cn/kuboard/login/UserKeySecretController.java"
+ },
+ {
+  "method": "PUT",
+  "path": "/api/login.kuboard.cn/v4/user-key-secret/{uid}",
+  "handler": "UserKeySecretController",
+  "file": "cn/kuboard/login/UserKeySecretController.java"
+ },
+ {
+  "method": "PUT",
+  "path": "/api/login.kuboard.cn/v4/user-key-secret/{uid}/status",
+  "handler": "UserKeySecretController",
+  "file": "cn/kuboard/login/UserKeySecretController.java"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/login.kuboard.cn/v4/user-key-secret",
+  "handler": "UserKeySecretController",
+  "file": "cn/kuboard/login/UserKeySecretController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/login.kuboard.cn/v4/login-mfa/enroll",
+  "handler": "LoginControllerMfa",
+  "file": "cn/kuboard/login/LoginControllerMfa.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/login.kuboard.cn/v4/login-mfa/enroll",
+  "handler": "LoginControllerMfa",
+  "file": "cn/kuboard/login/LoginControllerMfa.java"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/login.kuboard.cn/v4/login-mfa/enroll",
+  "handler": "LoginControllerMfa",
+  "file": "cn/kuboard/login/LoginControllerMfa.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/login.kuboard.cn/v4/login-mfa/recovery-codes/regenerate",
+  "handler": "LoginControllerMfa",
+  "file": "cn/kuboard/login/LoginControllerMfa.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/login.kuboard.cn/v4/login",
+  "handler": "LoginController",
+  "file": "cn/kuboard/login/LoginController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/login.kuboard.cn/v4/login-refresh-token",
+  "handler": "LoginController",
+  "file": "cn/kuboard/login/LoginController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/login.kuboard.cn/v4/logout",
+  "handler": "LoginController",
+  "file": "cn/kuboard/login/LoginController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/login.kuboard.cn/v4/login-menu",
+  "handler": "LoginController",
+  "file": "cn/kuboard/login/LoginController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/login.kuboard.cn/v4/login-password-policy",
+  "handler": "LoginController",
+  "file": "cn/kuboard/login/LoginController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/login.kuboard.cn/v4/login-update-password",
+  "handler": "LoginController",
+  "file": "cn/kuboard/login/LoginController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/login.kuboard.cn/v4/login-update-profile",
+  "handler": "LoginController",
+  "file": "cn/kuboard/login/LoginController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/login.kuboard.cn/v4/login-get-profile",
+  "handler": "LoginController",
+  "file": "cn/kuboard/login/LoginController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/login.kuboard.cn/v4/login-list-user-group",
+  "handler": "LoginController",
+  "file": "cn/kuboard/login/LoginController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/login.kuboard.cn/v4/login-todo-list",
+  "handler": "LoginController",
+  "file": "cn/kuboard/login/LoginController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/login.kuboard.cn/v4/login-backup-reminder/mute",
+  "handler": "LoginController",
+  "file": "cn/kuboard/login/LoginController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/login.kuboard.cn/v4/login-backup-reminder/status",
+  "handler": "LoginController",
+  "file": "cn/kuboard/login/LoginController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/login.kuboard.cn/v4/login-sync-degraded/mute",
+  "handler": "LoginController",
+  "file": "cn/kuboard/login/LoginController.java"
+ },
+ {
+  "method": "POST",
+  "path": "/api/login.kuboard.cn/v4/login-sync-failed/mute",
+  "handler": "LoginController",
+  "file": "cn/kuboard/login/LoginController.java"
+ },
+ {
+  "method": "GET",
+  "path": "/api/login.kuboard.cn/v4/login-sync-failed/status",
+  "handler": "LoginController",
+  "file": "cn/kuboard/login/LoginController.java"
+ }
+]

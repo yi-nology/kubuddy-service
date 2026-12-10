@@ -28,6 +28,7 @@ import (
 	"github.com/yi-nology/kubuddy-service/pkg/ddl"
 	"github.com/yi-nology/kubuddy-service/pkg/middleware"
 	"github.com/yi-nology/kubuddy-service/pkg/static"
+	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
 )
 
 var (
@@ -69,6 +70,21 @@ func main() {
 		// 显式声明：本次启动不建表、不升级 schema（库里缺表/缺列会在用到时
 		// 报错）。以前这里静默，容易被误认为「脚本已经跑过了」。
 		logx.Warn("已跳过数据库建表/升级（-skip-ddl）：schema 需由外部负责", "sqlMode", cfg.SQLMode)
+	}
+
+	// 系统配置默认值回填（幂等）：存量行的默认值快照会落后于代码的默认值
+	// （2026-12-10 43 环境实测：ConfigClusterSync 只有 11 个键，代码默认值 45 个，
+	// 缺 degrade* / fsyncWatch* / isyncReconcile* 与 cacheResources.nodes）。
+	// GetOrCreate 的语义是「有行就保留」，不会补新键 ⇒ 配置页看不到、改不了，
+	// 备份快照跟着丢字段。这里只补缺失键，已有值（含用户改过的）一律不动；
+	// 失败不阻断启动 —— 配置装载本就有默认值兜底。
+	if changes, err := sysconf.BackfillConfigDefaults(database); err != nil {
+		logx.Warn("系统配置默认值回填失败（不阻断启动）", "err", err)
+	} else {
+		for _, ch := range changes {
+			logx.Info("系统配置默认值已回填",
+				"name", ch.Name, "addedKeys", len(ch.AddedKeys), "addedCacheItems", ch.AddedCacheItems)
+		}
 	}
 
 	svc := service.New(database, cfg)

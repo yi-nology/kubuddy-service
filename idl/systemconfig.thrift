@@ -22,7 +22,7 @@ struct MenuTreeNode {
   12: string resourceKey (api.desc = "K8s 资源 key (apiGroup/resource)，可禁用节点才有"),
   13: i32 level (api.desc = "菜单层级（从 0 开始）"),
   14: list<MenuTreeNode> children (api.desc = "子节点"),
-}
+} (api.desc = "菜单项设置菜单树节点")
 
 // cn.kuboard.systemconfig.config.ConfigAudit
 struct ConfigAudit {
@@ -256,7 +256,7 @@ struct PerClusterDiscovery {
   2: string serviceName (api.desc = "K8s Service 名称，如 prometheus-operated。与 labelSelector 二选一"),
   3: string namespace (api.desc = "Service 所在命名空间（可选，仅 serviceName 模式生效，缺省跨命名空间查找）"),
   4: i32 port (api.desc = "Service 端口（缺省 9090）"),
-}
+} (api.desc = "单个集群的 Prometheus 服务发现覆盖规则")
 
 // cn.kuboard.systemconfig.config.ConfigMcp.PodExecConfig
 struct PodExecConfig {
@@ -266,7 +266,7 @@ struct PodExecConfig {
   4: i32 maxTimeoutSeconds (api.desc = "单次执行超时上限秒数（默认 120）", api.constraint_maximum = "600", api.constraint_minimum = "1"),
   5: i32 maxOutputBytes (api.desc = "单次 stdout+stderr 合计字节上限（默认 256KB）", api.constraint_maximum = "1048576", api.constraint_minimum = "4096"),
   6: i32 maxConcurrentPerUser (api.desc = "单用户并发 exec 上限（默认 4）", api.constraint_maximum = "32", api.constraint_minimum = "1"),
-}
+} (api.desc = "Pod exec 工具子配置")
 
 // cn.kuboard.systemconfig.config.ConfigMcp.PrometheusConfig
 struct PrometheusConfig {
@@ -279,12 +279,12 @@ struct PrometheusConfig {
   7: i32 complexQueryMaxScopeExpansion (api.desc = "聚合查询最大命名空间/节点展开维度数（默认 100）", api.constraint_maximum = "10000", api.constraint_minimum = "1"),
   8: i32 complexQueryRateMultiplier (api.desc = "聚合查询限流倍率（默认 5x）", api.constraint_maximum = "100", api.constraint_minimum = "1"),
   9: PrometheusDiscoveryConfig discovery (api.desc = "Prometheus 服务发现配置"),
-}
+} (api.desc = "Prometheus 工具子配置")
 
 // cn.kuboard.systemconfig.config.ConfigMcp.PrometheusDiscoveryConfig
 struct PrometheusDiscoveryConfig {
   1: map<string,PerClusterDiscovery> perCluster (api.desc = "按集群覆盖服务发现规则（key=clusterId, value={labelSelector/serviceName/namespace/port}）。labelSelector 与 serviceName 二选一，同时设置时 labelSelector 优先；port 缺省 9090。"),
-}
+} (api.desc = "Prometheus 服务发现配置")
 
 // cn.kuboard.systemconfig.config.ConfigNodePools
 struct ConfigNodePools {

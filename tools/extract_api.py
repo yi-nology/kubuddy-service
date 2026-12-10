@@ -357,6 +357,30 @@ def extract_routes(root: Path):
             tail = text[m.end(): m.end() + 6000]
             java_method, ret_type, params = parse_method(tail)
 
+            # 方法级注解：@Operation(summary/description)、@Deprecated、@ApiResponse(500)。
+            #
+            # 这些注解可能写在 @GetMapping **之前**也可能在之后 ⇒ 取「前一个语句边界之后」
+            # 到「方法签名之前」的整段上下文，避免误抓上一个方法或漏掉。
+            before = text[max(0, m.start() - 2000): m.start()]
+            cut = last_stmt_boundary(before)
+            if cut >= 0:
+                before = before[cut + 1:]
+            # 方法签名之前的整段（注解可能很长，固定 1200 字符足够覆盖）
+            head_end = tail.find("public")
+            head = before + tail[:(head_end if 0 < head_end < 3000 else 1200)]
+            summary = description = ""
+            opm = re.search(r"@(?:[\w.]+\.)?Operation\b", head)
+            if opm:
+                oargs = ann_args(head, opm.end())
+                sm = re.search(r'\bsummary\s*=\s*"((?:[^"\\]|\\.)*)"', oargs)
+                dm = re.search(r'\bdescription\s*=\s*"((?:[^"\\]|\\.)*)"', oargs)
+                summary = sm.group(1) if sm else ""
+                description = dm.group(1) if dm else ""
+            deprecated = "@Deprecated" in head
+            # 500 响应常写成 @ApiResponses({@ApiResponse(responseCode = "500", …)})，
+            # 嵌套括号用 [^)]* 匹配不到 ⇒ 直接找 responseCode = "500"
+            has500 = bool(re.search(r'responseCode\s*=\s*"500"', head))
+
             for verb in verbs:
                 for bp in (bases or [""]):
                     for sub in (paths or [""]):
@@ -379,6 +403,10 @@ def extract_routes(root: Path):
                                 "handler": cls,
                                 "java_method": java_method or "",
                                 "return_type": ret_type or "",
+                                "summary": summary,
+                                "description": description,
+                                "deprecated": deprecated,
+                                "api_response_500": has500,
                                 "params": params,
                                 "produces": produces,
                                 "file": str(p.relative_to(root)),
@@ -487,6 +515,35 @@ def ann_span(text: str, pos: int):
                 return j + 1, text[i + 1: j]
         j += 1
     return len(text), text[i + 1:]
+
+
+def last_stmt_boundary(s: str) -> int:
+    """返回**顶层**语句边界（'}' 或 ';'）的下标，忽略注解/括号内部。
+
+    @ApiResponses({@ApiResponse(...)}) 里的 '}' 属于注解，不能当作方法边界，
+    否则注解会被整段切掉（实测 @ApiResponse(500) 因此全部丢失）。
+    """
+    depth, pos, in_str, i = 0, -1, False, 0
+    while i < len(s):
+        c = s[i]
+        if in_str:
+            if c == "\\":
+                i += 2
+                continue
+            if c == '"':
+                in_str = False
+        elif c == '"':
+            in_str = True
+        elif c in "({[":
+            depth += 1
+        elif c in ")}]":
+            depth -= 1
+            if depth <= 0 and c == "}":
+                pos = i
+        elif c == ";" and depth == 0:
+            pos = i
+        i += 1
+    return pos
 
 
 def strip_annotations(raw: str) -> str:

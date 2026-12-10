@@ -10,7 +10,7 @@ struct KubuddyAvailabilityResponse {
   2: string reason (api.desc = "不可用原因枚举值：API_GROUP_NOT_FOUND / RESOURCE_NOT_FOUND / API_SERVER_UNREACHABLE"),
   3: KubuddyResourceAvailabilityHint hint (api.desc = "资源安装引导提示，仅在 available=false 时非空"),
   4: string timestamp (api.format = "date-time", api.desc = "探测时间戳"),
-}
+} (api.desc = "K8s 资源可用性探测响应，指示指定资源在集群中是否已安装可用")
 
 // cn.kuboard.model.KuboardMetadata
 struct KubuddyMetadata {
@@ -49,14 +49,14 @@ struct KubuddyResourceAvailabilityHint {
   5: string installCommand (api.desc = "组件安装命令（kubectl apply 命令）"),
   6: string installDocUrl (api.desc = "组件安装文档地址"),
   7: AvailableCheck availableCheck (api.desc = "反向探测规则，用于按 kinds + namePatterns 检测组件是否已部署"),
-}
+} (api.desc = "K8s 扩展组件资源安装引导提示")
 
 // cn.kuboard.model.KuboardResourceAvailabilityHint.AvailableCheck
 struct AvailableCheck {
   1: list<string> kinds (api.desc = "探测的 kind 列表（Deployment / DaemonSet / StatefulSet / Pod / CustomResource）"),
   2: list<string> namePatterns (api.desc = "名称 glob 匹配模式（如 *ingress-nginx*, *traefik*）"),
   3: i32 matchThreshold (api.desc = "至少命中 N 条（默认 1）"),
-}
+} (api.desc = "反向探测规则")
 
 // ResponseBodyEmitter（补充定义：反编译源码缺失，见 tools/extra-dtos.json）
 struct ResponseBodyEmitter {

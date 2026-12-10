@@ -51,6 +51,11 @@ type swaggerRoute struct {
 	// RequestBodyType 是单个 @RequestBody 参数的 Java 类型（没有则为空）。
 	// 原版 springdoc 的 requestBody 就是对它的 $ref。
 	RequestBodyType string `json:"request_body_type"`
+	// 方法级注解：@Operation(summary/description)、@Deprecated、@ApiResponse(500)
+	Summary     string `json:"summary"`
+	Description string `json:"description"`
+	Deprecated  bool   `json:"deprecated"`
+	Has500      bool   `json:"api_response_500"`
 }
 
 type swaggerMeta struct {
@@ -589,6 +594,10 @@ func BuildSwaggerDocsWithSchemas(metaBytes []byte, structs map[string]thriftStru
 	// 具名信封（KubuddyResponse<T>）在遍历路由时按需登记，最后并进 components.schemas
 	envelopes := map[string]any{}
 
+	// operationId：用 Java 方法名；重名时按 springdoc 规则加 _2/_3…
+	// （实测原版两个 Controller 都有 logout ⇒ logout 与 logout_2）
+	opIDCount := map[string]int{}
+
 	// 分页包装要先扫一遍类型串：javaSchemaKnown 只在名字已登记时给 $ref，
 	// 所以不能等到构建 paths 时再发现。
 	if known != nil {
@@ -619,11 +628,30 @@ func BuildSwaggerDocsWithSchemas(metaBytes []byte, structs map[string]thriftStru
 			requiredSet[q] = true
 		}
 
+		// operationId 用 **Java 方法名**（原版 springdoc 就这样，175 个全局唯一）；
+		// summary/description 只在 @Operation 里写过时才输出（原版不是每个操作都有）；
+		// 操作级不写 security —— 原版把鉴权放在顶层 security。
+		opID := r.JavaMethod
+		if opID == "" {
+			opID = strings.ToLower(r.HTTPMethod)
+		}
+		opIDCount[opID]++
+		// 原版的冲突编号从 1 开始：logout / logout_1 / logout_2
+		if n := opIDCount[opID]; n > 1 {
+			opID = fmt.Sprintf("%s_%d", opID, n-1)
+		}
 		op := map[string]any{
 			"tags":        []string{key},
-			"summary":     r.Controller + "." + r.JavaMethod,
-			"operationId": r.Controller + "_" + r.JavaMethod,
-			"security":    []any{map[string]any{"bearerAuth": []any{}}},
+			"operationId": opID,
+		}
+		if r.Summary != "" {
+			op["summary"] = r.Summary
+		}
+		if r.Description != "" {
+			op["description"] = r.Description
+		}
+		if r.Deprecated {
+			op["deprecated"] = true
 		}
 		if params := swaggerParamsKnown(r.Fields, requiredSet, known); len(params) > 0 {
 			op["parameters"] = params
@@ -646,6 +674,16 @@ func BuildSwaggerDocsWithSchemas(metaBytes []byte, structs map[string]thriftStru
 			}
 		} else {
 			op["responses"] = map[string]any{"200": map[string]any{"description": "OK"}}
+		}
+		if r.Has500 {
+			// 原版 @ApiResponse(responseCode="500") 的形态：文案固定 + 裸信封 $ref
+			if resps, ok := op["responses"].(map[string]any); ok {
+				resps["500"] = map[string]any{
+					"description": "返回码不等于200，查看失败",
+					"content": swaggerContent(
+						map[string]any{"$ref": "#/components/schemas/KubuddyResponse"}, true),
+				}
+			}
 		}
 
 		p := openAPIPath(r.HertzPath)
@@ -697,7 +735,15 @@ func BuildSwaggerDocsWithSchemas(metaBytes []byte, structs map[string]thriftStru
 			"paths":    paths,
 			"components": func() map[string]any {
 				comps := map[string]any{
-					"securitySchemes": map[string]any{"bearerAuth": map[string]any{"type": "http", "scheme": "bearer"}},
+					"securitySchemes": map[string]any{
+						"bearerAuth": map[string]any{
+							"type": "http", "scheme": "bearer", "bearerFormat": "JWT",
+						},
+						// 原版还声明了 AccessKey 认证（请求头 Kb-Access-Key）
+						"apiKeyAuth": map[string]any{
+							"type": "apiKey", "name": "Kb-Access-Key", "in": "header",
+						},
+					},
 				}
 				if len(schemas) > 0 {
 					comps["schemas"] = schemas

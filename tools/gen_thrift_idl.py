@@ -1014,6 +1014,10 @@ def main() -> int:
         domain = domain_of_fqn(c.fqn)
         ctx = EmitCtx(domain)
         emit(domain, f"// {c.fqn}")
+        # 类级 @Schema(description) 也要带出去（原版会把类说明放在 schema 顶层）
+        tail_ann = ""
+        if c.desc:
+            tail_ann = ' (api.desc = "%s")' % clean_annot_text(c.desc)
         emit(domain, f"struct {resolver.thrift_name(c.fqn)} {{")
         i = 1
         for f in resolver.flatten_fields(c):
@@ -1060,7 +1064,7 @@ def main() -> int:
                 ann2 = ' (api.desc = "%s")' % clean_annot_text(pair[2])
             emit(domain, f"  {i}: {pair[1]} {pair[0]}{ann2},")
             i += 1
-        emit(domain, "}")
+        emit(domain, "}" + tail_ann)
         emit(domain, "")
         deps_by[domain] |= ctx.deps
 
@@ -1346,6 +1350,10 @@ def main() -> int:
                 # @NotEmpty 的 query 参数：存在但为空串 ⇒ 400（Spring 方法级校验）
                 "not_empty_query": [w for n, j, a, rq, ne, w in fields
                                     if a == "query" and ne],
+                "summary": r.get("summary") or "",
+                "description": r.get("description") or "",
+                "deprecated": bool(r.get("deprecated")),
+                "api_response_500": bool(r.get("api_response_500")),
                 "return_type": r["return_type"],
                 # 单个 @RequestBody 的 Java 类型（原版 springdoc 的 requestBody 是
                 # 对该 DTO 的 $ref；展开成字段后文档侧就只剩 inline object 了）

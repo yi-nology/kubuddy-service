@@ -13,6 +13,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "获取系统的界面配置参数",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<ConfigBranding>",
       "request_body_type": "",
       "file": "cn/kuboard/anonymous/AnonymousController.java"
@@ -30,6 +34,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "获取系统的界面配置参数",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Map<String, Object>>",
       "request_body_type": "",
       "file": "cn/kuboard/anonymous/AnonymousController.java"
@@ -248,6 +256,10 @@
         "startTime"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<AuditResponse>",
       "request_body_type": "",
       "file": "cn/kuboard/audit/AuditEventController.java"
@@ -376,6 +388,10 @@
         "startTime"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<AuditResponse>",
       "request_body_type": "",
       "file": "cn/kuboard/audit/AuditEventController.java"
@@ -414,6 +430,10 @@
         "requestTime"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<AuditEvent>",
       "request_body_type": "",
       "file": "cn/kuboard/audit/AuditEventController.java"
@@ -614,6 +634,10 @@
         "startTime"
       ],
       "not_empty_query": [],
+      "summary": "MCP 操作按会话聚合",
+      "description": "对 clientKind=mcp 且 sessionId 非空的审计事件按会话分组，一行一个会话（起止时间 / 操作数 / 成功失败 / plan 数等）。过滤参数与 audit-event 一致，会话聚合语义固定为 mcp。",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardPage<AuditSessionSummary>>",
       "request_body_type": "",
       "file": "cn/kuboard/audit/AuditEventController.java"
@@ -661,6 +685,10 @@
         "type"
       ],
       "not_empty_query": [],
+      "summary": "查询可选操作",
+      "description": "指定作用域类型，查询该作用域所有的可选操作。模板集群全部不可达时返回空列表 + warnings（不返回 5xx，避免角色页整页报错）",
+      "deprecated": false,
+      "api_response_500": true,
       "return_type": "KuboardResponse<List<KuboardAuthorityOption>>",
       "request_body_type": "",
       "file": "cn/kuboard/auth/AuthorityOptionController.java"
@@ -708,6 +736,10 @@
         "type"
       ],
       "not_empty_query": [],
+      "summary": "查询业务视图授权目录",
+      "description": "查询「按菜单授权」业务目录：把菜单树（层级+标题）与可授权 verbs join 成业务目录树，前端据此渲染业务视图授权树",
+      "deprecated": false,
+      "api_response_500": true,
       "return_type": "KuboardResponse<List<KuboardAuthorityCatalogNode>>",
       "request_body_type": "",
       "file": "cn/kuboard/auth/AuthorityOptionController.java"
@@ -762,6 +794,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "导出配置快照",
+      "description": "把角色与授权规则、用户组、用户、系统配置、集群、Helm 仓库、License（以及可选的用户 AK/SK）打包成一份可读可 diff 的 JSON 快照。敏感信息默认不导出：MFA TOTP 种子、集群访问凭据、Helm 仓库密码需要显式开启；JWT 私钥与 OIDC 加密密钥恒定排除。",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardConfigSnapshot>",
       "request_body_type": "",
       "file": "cn/kuboard/backup/BackupController.java"
@@ -816,6 +852,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "导入配置快照",
+      "description": "按自然键 upsert 快照中的对象。dryRun=true 时只计算差异不落库（预检）；mode=replace 时额外删除快照中不存在的本地对象（需 overwrite=true 才会执行删除）。导入成功后会自动失效权限 / 菜单 / 集群 / AK 缓存，无需重启后端。",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardConfigImportResult>",
       "request_body_type": "KuboardConfigImportRequest",
       "file": "cn/kuboard/backup/BackupController.java"
@@ -897,6 +937,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "更新指定工作负载的镜像标签",
+      "description": "此接口可用于更新指定工作负载的镜像标签，支持的工作负载类型包括：deployments / daemonsets / statefulsets。<br>\\n需要同时具备 kuboard 级别 cd.kuboard.cn/update-image-tag 权限以及 namespace 级别对应 workload 的权限。<br>\\n例如，如果假设某个 Deployment 在集群 1c2v4oylSxO 的名称空间 test 下，如果使用此接口更新该 Deployment 的镜像，需要同时具备如下两个权限：<br>\\n<li>kuboard 级别 cd.kuboard.cn/update-image-tag 的创建权限</li>\\n<li>集群 1c2v4oylSxO/名称空间 test 对应的名称空间级别 apps/deployments 的修改权限</li>\\n\\n",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<?>",
       "request_body_type": "UpdateImageTagRequest",
       "file": "cn/kuboard/k8s/cd/CdController.java"
@@ -969,6 +1013,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "更新指定工作负载的镜像标签",
+      "description": "此接口可用于更新指定工作负载的镜像标签，支持的工作负载类型包括：deployments / daemonsets / statefulsets。<br>\\n需要同时具备 kuboard 级别 cd.kuboard.cn/update-image-tag 权限以及 namespace 级别对应 workload 的权限。<br>\\n例如，如果假设某个 Deployment 在集群 1c2v4oylSxO 的名称空间 test 下，如果使用此接口更新该 Deployment 的镜像，需要同时具备如下两个权限：<br>\\n<li>kuboard 级别 cd.kuboard.cn/update-image-tag 的创建权限</li>\\n<li>集群 1c2v4oylSxO/名称空间 test 对应的名称空间级别 apps/deployments 的修改权限</li>\\n\\n",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<?>",
       "request_body_type": "RestartWorkloadRequest",
       "file": "cn/kuboard/k8s/cd/CdController.java"
@@ -1104,6 +1152,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "列出变更待审批 plans",
+      "description": "按 status / planId / clientName / taskId / clusterId / namespace / dangerLevel / keyword / expiresWithinMinutes 过滤，分页返回当前用户可见的 plans",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "Map<String, Object>",
       "request_body_type": "",
       "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
@@ -1131,6 +1183,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "任务分组摘要",
+      "description": "按 clientTaskId 聚合当前用户的 plan：待批数 / 未决数 / 冲突数 / 最早过期时间 / planId 列表；未传 taskId 的 plan 归入 taskId=null 的未分组",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "List<Map<String, Object>>",
       "request_body_type": "",
       "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
@@ -1158,6 +1214,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "获取 plan 详情",
+      "description": "返回指定 planId 的完整 plan（含所有 steps）；仅 plan 所属用户可查看，其它用户返回 403",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "Map<String, Object>",
       "request_body_type": "",
       "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
@@ -1194,6 +1254,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "批准 plan",
+      "description": "批准全部或部分 step，生成一次性 approvalToken 供 agent apply；PARTIAL_APPLIED 为终态（续批已禁用），拒绝审批",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "Map<String, Object>",
       "request_body_type": "ChangePlanController.ApproveRequest",
       "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
@@ -1230,6 +1294,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "拒绝 plan",
+      "description": "拒绝 pending plan，标记为 REJECTED 终态",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "Map<String, Object>",
       "request_body_type": "ChangePlanController.RejectRequest",
       "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
@@ -1257,6 +1325,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "删除 plan",
+      "description": "物理删除 CANCELED / REJECTED / EXPIRED 终态 plan（不可恢复）",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "Map<String, Object>",
       "request_body_type": "",
       "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
@@ -1284,6 +1356,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "回滚已 apply 的 step",
+      "description": "把 PARTIAL_APPLIED / APPLIED plan 中携带 beforeObj 快照的 apply_k8s step 恢复到 apply 前状态（GA 清单 #10）",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "Map<String, Object>",
       "request_body_type": "",
       "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
@@ -1540,6 +1616,10 @@
         "namespaced"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "从缓存中查询 K8S 对象",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardPage<ClusterCacheItem>>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
@@ -1612,6 +1692,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "节点 label key 补全（仅 resource=nodes / core 组；按当前用户 list 授权的 scope 过滤，结果缓存 60s）",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<LabelKeysResponse>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
@@ -1641,6 +1725,10 @@
         "ids"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "删除缓存中的条目",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Integer>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
@@ -1689,6 +1777,10 @@
         "resource"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "根据资源类型查询当前登录用户可以查看的集群及名称空间树，以及该资源类型是否有缓存",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<ClusterTree>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
@@ -1741,6 +1833,10 @@
         "clusterId",
         "resource"
       ],
+      "summary": "",
+      "description": "检查指定资源在集群中是否可用，未安装时返回安装引导",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardAvailabilityResponse",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
@@ -1801,6 +1897,10 @@
         "apiGroup",
         "resource"
       ],
+      "summary": "",
+      "description": "删除缓存中的条目",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<List<CrdPrinterColumnItem>>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
@@ -1850,6 +1950,10 @@
         "kind"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KindToResourceNameItem>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
@@ -1899,6 +2003,10 @@
         "resource"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KindToResourceNameItem>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
@@ -2011,6 +2119,10 @@
         "resource"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "从 Kubernetes apiServer 接口获取列表信息，并组装成包含集群ID，集群名称的数据。limit 与 continueToken 同时使用时可分块拉取（limit 为空 = 全量拉取），并透出 apiserver 的 continue token 供继续加载；fieldSelector / labelSelector 原样透传给 apiserver 做服务端过滤",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardContinuePage<ClusterCacheItem>>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
@@ -2067,6 +2179,10 @@
         "clusterId"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "名称空间选择器查询名称空间列表时的接口",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<List<SelectNamespaceItem>>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
@@ -2139,6 +2255,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "名称空间选择器查询名称空间列表时的接口",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<List<SelectClusterItem>>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
@@ -2178,6 +2298,10 @@
         "resource"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<CacheStatus>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
@@ -2195,6 +2319,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "列出系统中所有已配置为可缓存的 K8s 资源 (apiGroup, resource, syncType)",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<List<CachedResourceConfig>>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
@@ -2222,6 +2350,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "全局搜索可用的资源类型清单：每个类型的缓存方式 + 它在各集群上的可搜索状态",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<List<SearchableTypeItem>>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
@@ -2307,6 +2439,10 @@
       "not_empty_query": [
         "keyword"
       ],
+      "summary": "",
+      "description": "全局搜索：跨资源类型按名称检索 K8s 对象，结果按 Kind 分组（仅覆盖已缓存的资源类型）",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardSearchResult>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
@@ -2345,6 +2481,10 @@
         "clusterId"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "统计缓存中属于集群/名称空间的各类对象的个数",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<List<ClusterSyncDataCount>>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
@@ -2383,6 +2523,10 @@
         "clusterId"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "统计每个节点上容器组的数量",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<List<PodCountOnNode>>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
@@ -2421,6 +2565,10 @@
         "clusterId"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "按节点聚合容器组的资源请求量（CPU 毫核 / 内存字节）与容器组数",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<List<NodeRequestOnNode>>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
@@ -2461,6 +2609,10 @@
       "not_empty_query": [
         "clusterId"
       ],
+      "summary": "",
+      "description": "统计缓存中属于集群/名称空间的各类对象的个数",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardNodeSummary>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
@@ -2551,6 +2703,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "导出 CSV（当前筛选结果 / 全部）。首版支持 nodes / pods / deployments，上限 10,000 行；无权限的 scope 会被跳过并在响应头里计数",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "ResponseEntity<StreamingResponseBody>",
       "request_body_type": "KuboardExportRequest",
       "file": "cn/kuboard/cluster/cache/export/ClusterCacheExportController.java"
@@ -2614,6 +2770,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<String>",
       "request_body_type": "KuboardCluster",
       "file": "cn/kuboard/cluster/ClusterController.java"
@@ -2686,6 +2846,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<String>",
       "request_body_type": "KuboardCluster",
       "file": "cn/kuboard/cluster/ClusterController.java"
@@ -2740,6 +2904,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "更新集群的非敏感配置（描述 / 时区 / NodePort 范围）。不修改导入凭据，不探活 apiserver。",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<String>",
       "request_body_type": "KuboardClusterConfigUpdate",
       "file": "cn/kuboard/cluster/ClusterController.java"
@@ -2857,6 +3025,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardPage<KuboardCluster>>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/ClusterController.java"
@@ -2884,6 +3056,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardCluster>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/ClusterController.java"
@@ -2913,6 +3089,10 @@
         "uid"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Integer>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/ClusterController.java"
@@ -2985,6 +3165,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Map<String, Object>>",
       "request_body_type": "KuboardCluster",
       "file": "cn/kuboard/cluster/ClusterController.java"
@@ -3030,6 +3214,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "重启全量同步",
+      "description": "scope=retryFailed（默认）只删除并重建需要重试的资源任务行（失败 / 受限同步 / 从未成功 / 卡死），健康资源与其缓存行不受影响；scope=selected 按 taskIds 只重建显式指定的资源行（健康行也可以，未知 id 与 API 发现伪任务会被跳过并在 skippedReasons 中说明）；scope=all 为旧语义，删除并重建全部资源任务行并把集群置回「导入中」。",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardClusterRestartResult>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/ClusterController.java"
@@ -3086,6 +3274,10 @@
         "clusterSyncTaskId"
       ],
       "not_empty_query": [],
+      "summary": "列出某个同步任务最近的日志，用于排查同步失败原因",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<List<KuboardClusterSyncTaskLog>>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/ClusterController.java"
@@ -3113,6 +3305,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "读取集群证书到期快照（apiserver 服务端证书、Kuboard 客户端证书、集群 CA）",
+      "description": "零特权采集：apiserver 服务端证书通过一次 TLS 握手读取，Kuboard 客户端证书与 CA 由导入凭据本地解析。快照缓存 6 小时，过期时后台异步刷新，首次访问返回空列表并置 refreshing=true。",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardClusterCertificateReport>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/ClusterController.java"
@@ -3140,6 +3336,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "强制重新采集集群证书到期快照",
+      "description": "不阻塞：立即返回当前快照（refreshing=true），采集完成后再次读取即可。",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardClusterCertificateReport>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/ClusterController.java"
@@ -3157,6 +3357,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "获取平台健康诊断快照",
+      "description": "聚合集群同步状态、缓存健康、菜单/授权缓存陈旧度、License 与平台自身运行状况，并给出已判定的问题清单与建议的一键修复动作。",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardDiagnostics>",
       "request_body_type": "",
       "file": "cn/kuboard/diagnostics/DiagnosticsController.java"
@@ -3184,6 +3388,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "获取平台健康诊断快照",
+      "description": "聚合集群同步状态、缓存健康、菜单/授权缓存陈旧度、License 与平台自身运行状况，并给出已判定的问题清单与建议的一键修复动作。",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardDiagnosticsActionResult>",
       "request_body_type": "Map<String, Object>",
       "file": "cn/kuboard/diagnostics/DiagnosticsController.java"
@@ -3274,6 +3482,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "上报反向代理探测结果",
+      "description": "由健康诊断页在浏览器里发起一次 WebSocket 握手后上报，用于判定反向代理是否正确转发了 WebSocket 升级头、是否把 /k8s-ws 路由到了后端。status 取值：ok / upgrade-lost / unreachable / auth-missing。",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Map<String, Object>>",
       "request_body_type": "KuboardDiagnosticsProxyProbe",
       "file": "cn/kuboard/diagnostics/DiagnosticsController.java"
@@ -3364,6 +3576,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "上报请求长度预算探测结果",
+      "description": "由健康诊断页在浏览器里把 request line 逐级撑长后上报，用于量出「反向代理 / 云 LB / 容器」三段中最严的那道长度上限（issue #697）。status 取值：ok / too-small / failed。",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Map<String, Object>>",
       "request_body_type": "KuboardDiagnosticsRequestSizeProbe",
       "file": "cn/kuboard/diagnostics/DiagnosticsController.java"
@@ -3427,6 +3643,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "创建用户分组",
+      "description": "创建 RBAC 授权模型中用户分组的接口",
+      "deprecated": false,
+      "api_response_500": true,
       "return_type": "KuboardResponse<String>",
       "request_body_type": "KuboardGroup",
       "file": "cn/kuboard/auth/GroupController.java"
@@ -3544,6 +3764,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "创建用户分组",
+      "description": "创建 RBAC 授权模型中用户分组的接口",
+      "deprecated": false,
+      "api_response_500": true,
       "return_type": "KuboardResponse<KuboardPage<KuboardGroup>>",
       "request_body_type": "",
       "file": "cn/kuboard/auth/GroupController.java"
@@ -3571,6 +3795,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardGroup>",
       "request_body_type": "",
       "file": "cn/kuboard/auth/GroupController.java"
@@ -3643,6 +3871,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "更新用户分组",
+      "description": "根据唯一编号更新 RBAC 授权模型中用户分组的接口",
+      "deprecated": false,
+      "api_response_500": true,
       "return_type": "KuboardResponse<String>",
       "request_body_type": "KuboardGroup",
       "file": "cn/kuboard/auth/GroupController.java"
@@ -3670,6 +3902,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<List<KuboardAuthAccessRules>>",
       "request_body_type": "",
       "file": "cn/kuboard/auth/GroupController.java"
@@ -3701,6 +3937,10 @@
       "not_empty_query": [
         "uid"
       ],
+      "summary": "删除用户分组",
+      "description": "根据唯一编号删除用户分组的接口，删除用户组的同时级联删除与其关联的用户用户组绑定、用户组角色绑定。",
+      "deprecated": false,
+      "api_response_500": true,
       "return_type": "KuboardResponse<Integer>",
       "request_body_type": "",
       "file": "cn/kuboard/auth/GroupController.java"
@@ -3728,6 +3968,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Integer>",
       "request_body_type": "List<KuboardGroupRoleCreate>",
       "file": "cn/kuboard/auth/GroupRoleController.java"
@@ -3809,6 +4053,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardPage<KuboardGroupRole>>",
       "request_body_type": "",
       "file": "cn/kuboard/auth/GroupRoleController.java"
@@ -3838,6 +4086,10 @@
         "uid"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Integer>",
       "request_body_type": "",
       "file": "cn/kuboard/auth/GroupRoleController.java"
@@ -3874,6 +4126,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "列出 Helm Release",
+      "description": "列出指定 namespace 的所有 Helm Release",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<List<HelmReleaseSummary>>",
       "request_body_type": "",
       "file": "cn/kuboard/helm/controller/HelmController.java"
@@ -3919,6 +4175,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "列出 Helm Release",
+      "description": "列出指定 namespace 的所有 Helm Release",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<HelmReleaseDetail>",
       "request_body_type": "",
       "file": "cn/kuboard/helm/controller/HelmController.java"
@@ -3964,6 +4224,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "获取 Release 资源状态",
+      "description": "实时查询该 release 的 Pod / Deployment 状态",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<List<HelmResourceStatus>>",
       "request_body_type": "",
       "file": "cn/kuboard/helm/controller/HelmController.java"
@@ -4009,6 +4273,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "获取 Release 管理的 K8s 对象",
+      "description": "基于 helm manifest 解析出该 release 管理的全部 K8s 对象并查询实时状态",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<List<HelmManagedResource>>",
       "request_body_type": "",
       "file": "cn/kuboard/helm/controller/HelmController.java"
@@ -4054,6 +4322,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "获取 Release 管理的 K8s 对象",
+      "description": "基于 helm manifest 解析出该 release 管理的全部 K8s 对象并查询实时状态",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<List<HelmReleaseRevision>>",
       "request_body_type": "",
       "file": "cn/kuboard/helm/controller/HelmController.java"
@@ -4108,6 +4380,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "获取 Revision Values",
+      "description": "获取指定 revision 的 values 内容",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<String>",
       "request_body_type": "",
       "file": "cn/kuboard/helm/controller/HelmController.java"
@@ -4162,6 +4438,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "获取 Revision Manifest",
+      "description": "获取指定 revision 的 manifest 内容",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<String>",
       "request_body_type": "",
       "file": "cn/kuboard/helm/controller/HelmController.java"
@@ -4216,6 +4496,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "获取 Revision Notes",
+      "description": "获取指定 revision 的 notes 内容",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<String>",
       "request_body_type": "",
       "file": "cn/kuboard/helm/controller/HelmController.java"
@@ -4270,6 +4554,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "SSE 事件流",
+      "description": "订阅 release 状态变更的 SSE 事件流，传入 sessionId 以获取异步操作的实时进度",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "SseEmitter",
       "request_body_type": "",
       "file": "cn/kuboard/helm/controller/HelmController.java"
@@ -4387,6 +4675,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "安装 Release",
+      "description": "安装新的 Helm Release",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Map<String, String>>",
       "request_body_type": "HelmInstallRequest",
       "file": "cn/kuboard/helm/controller/HelmController.java"
@@ -4423,6 +4715,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "上传离线 Chart 包",
+      "description": "上传 .tgz / .tar.gz 文件，校验合法性后返回 chartUploadId",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<HelmChartUploadService.UploadResult>",
       "request_body_type": "",
       "file": "cn/kuboard/helm/controller/HelmController.java"
@@ -4549,6 +4845,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "升级 Release",
+      "description": "升级指定的 Helm Release",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Map<String, String>>",
       "request_body_type": "HelmInstallRequest",
       "file": "cn/kuboard/helm/controller/HelmController.java"
@@ -4621,6 +4921,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "回滚 Release",
+      "description": "回滚指定的 Helm Release 到指定 revision",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Map<String, String>>",
       "request_body_type": "HelmRollbackRequest",
       "file": "cn/kuboard/helm/controller/HelmController.java"
@@ -4666,6 +4970,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "回滚 Release",
+      "description": "回滚指定的 Helm Release 到指定 revision",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Map<String, String>>",
       "request_body_type": "",
       "file": "cn/kuboard/helm/controller/HelmController.java"
@@ -4720,6 +5028,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "卸载 Release",
+      "description": "卸载指定的 Helm Release",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<CancelResponse>",
       "request_body_type": "",
       "file": "cn/kuboard/helm/controller/HelmController.java"
@@ -4747,6 +5059,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "ResponseEntity<KuboardResponse<List<HelmChartRepo>>>",
       "request_body_type": "",
       "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
@@ -4819,6 +5135,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "ResponseEntity<KuboardResponse<HelmChartRepo>>",
       "request_body_type": "HelmCreateRepoRequest",
       "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
@@ -4891,6 +5211,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "ResponseEntity<KuboardResponse<HelmChartRepo>>",
       "request_body_type": "HelmUpdateRepoRequest",
       "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
@@ -4918,6 +5242,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "ResponseEntity<KuboardResponse<Object>>",
       "request_body_type": "",
       "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
@@ -4945,6 +5273,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "ResponseEntity<KuboardResponse<HelmChartRepo>>",
       "request_body_type": "",
       "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
@@ -4981,6 +5313,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "ResponseEntity<KuboardResponse<List<HelmChartSummary>>>",
       "request_body_type": "",
       "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
@@ -5017,6 +5353,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "ResponseEntity<KuboardResponse<List<HelmChartVersion>>>",
       "request_body_type": "",
       "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
@@ -5062,6 +5402,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "ResponseEntity<KuboardResponse<String>>",
       "request_body_type": "",
       "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
@@ -5107,6 +5451,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "ResponseEntity<KuboardResponse<String>>",
       "request_body_type": "",
       "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
@@ -5170,6 +5518,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "获取 Chart Values Schema",
+      "description": "获取指定 chart 的 values.schema.json（JSON Schema draft-07），chart 无 schema 或 helm < 3.8 时返回 null",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "ResponseEntity<KuboardResponse<String>>",
       "request_body_type": "",
       "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
@@ -5215,6 +5567,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "获取 Chart Values Schema",
+      "description": "获取指定 chart 的 values.schema.json（JSON Schema draft-07），chart 无 schema 或 helm < 3.8 时返回 null",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "ResponseEntity<KuboardResponse<HelmChartInfo>>",
       "request_body_type": "",
       "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
@@ -5232,6 +5588,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "获取 Ingress Controller 候选列表",
+      "description": "获取 Ingress Controller 候选列表，供 IngressClass 表单控制器下拉使用",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<ListIngressControllersResponse>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/controller/IngressControllerRegistryController.java"
@@ -5270,6 +5630,10 @@
         "clusterId"
       ],
       "not_empty_query": [],
+      "summary": "查询集群 capability",
+      "description": "按集群 ID 和 feature 列表查询版本兼容能力。features 参数为逗号分隔的 capability 名称，不传时返回默认集。",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "ResponseEntity<KuboardResponse<K8sCapabilityResponse>>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/K8sCapabilityController.java"
@@ -5335,6 +5699,10 @@
         "path"
       ],
       "not_empty_query": [],
+      "summary": "下载容器内文件（流式）",
+      "description": "以 chunked 响应流式返回文件内容，避免浏览器把整份文件留在内存中。查询参数 access_token 用于浏览器原生下载时的认证。",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "ResponseEntity<StreamingResponseBody>",
       "request_body_type": "",
       "file": "cn/kuboard/k8s/download/K8sFileDownloadController.java"
@@ -5380,6 +5748,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "ResponseEntity<Void>",
       "request_body_type": "",
       "file": "cn/kuboard/k8s/download/K8sFileDownloadController.java"
@@ -5463,6 +5835,10 @@
         "path"
       ],
       "not_empty_query": [],
+      "summary": "上传文件到容器",
+      "description": "请求体即文件内容（Content-Type: application/octet-stream），支持通过 offset + resumePath 参数从容器内已写入的位置续传（先写隐藏临时文件、写满才改名成目标文件）。成功返回写入字节数；失败返回 502/504 并在 data 中带原因与 resumeFrom / resumePath。",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "ResponseEntity<Map<String, Object>>",
       "request_body_type": "",
       "file": "cn/kuboard/k8s/upload/K8sFileUploadController.java"
@@ -5508,6 +5884,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "ResponseEntity<Void>",
       "request_body_type": "",
       "file": "cn/kuboard/k8s/upload/K8sFileUploadController.java"
@@ -5525,6 +5905,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "查询可禁用资源清单",
+      "description": "返回全量可禁用资源清单 + 当前禁用状态。",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Map<String, Object>>",
       "request_body_type": "",
       "file": "cn/kuboard/systemconfig/K8sResourceController.java"
@@ -5542,6 +5926,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "查询可禁用资源清单",
+      "description": "返回全量可禁用资源清单 + 当前禁用状态。",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<List<MenuTreeNode>>",
       "request_body_type": "",
       "file": "cn/kuboard/systemconfig/K8sResourceController.java"
@@ -5569,6 +5957,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "查询可禁用资源清单",
+      "description": "返回全量可禁用资源清单 + 当前禁用状态。",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Map<String, Object>>",
       "request_body_type": "Map<String, List<String>>",
       "file": "cn/kuboard/systemconfig/K8sResourceController.java"
@@ -5596,6 +5988,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "ResponseEntity<ResponseBodyEmitter>",
       "request_body_type": "",
       "file": "cn/kuboard/k8s/api/KubeApiController.java"
@@ -5623,6 +6019,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "byte[]",
       "request_body_type": "",
       "file": "cn/kuboard/k8s/api/KubeApiController.java"
@@ -5668,6 +6068,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "byte[]",
       "request_body_type": "byte[]",
       "file": "cn/kuboard/k8s/api/KubeApiController.java"
@@ -5713,6 +6117,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "byte[]",
       "request_body_type": "byte[]",
       "file": "cn/kuboard/k8s/api/KubeApiController.java"
@@ -5758,6 +6166,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "byte[]",
       "request_body_type": "byte[]",
       "file": "cn/kuboard/k8s/api/KubeApiController.java"
@@ -5821,6 +6233,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardProxyDiscoveryResult",
       "request_body_type": "",
       "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
@@ -5899,6 +6315,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "void",
       "request_body_type": "byte[]",
       "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
@@ -5977,6 +6397,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "void",
       "request_body_type": "byte[]",
       "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
@@ -6055,6 +6479,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "void",
       "request_body_type": "byte[]",
       "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
@@ -6133,6 +6561,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "void",
       "request_body_type": "byte[]",
       "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
@@ -6211,6 +6643,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "void",
       "request_body_type": "byte[]",
       "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
@@ -6274,6 +6710,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardPage<KuboardLicense>>",
       "request_body_type": "",
       "file": "cn/kuboard/license/LicenseController.java"
@@ -6301,6 +6741,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardLicense>",
       "request_body_type": "",
       "file": "cn/kuboard/license/LicenseController.java"
@@ -6364,6 +6808,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardLicense>",
       "request_body_type": "KuboardLicense",
       "file": "cn/kuboard/license/LicenseController.java"
@@ -6391,6 +6839,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Void>",
       "request_body_type": "",
       "file": "cn/kuboard/license/LicenseController.java"
@@ -6445,6 +6897,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "登录接口",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardLoginResponse>",
       "request_body_type": "KuboardLoginRequest",
       "file": "cn/kuboard/login/LoginController.java"
@@ -6462,6 +6918,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "登录接口",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardLoginResponse>",
       "request_body_type": "",
       "file": "cn/kuboard/login/LoginController.java"
@@ -6479,6 +6939,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "登录接口",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "void",
       "request_body_type": "",
       "file": "cn/kuboard/login/LoginController.java"
@@ -6496,6 +6960,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "登录接口",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardMenu>",
       "request_body_type": "",
       "file": "cn/kuboard/login/LoginController.java"
@@ -6513,6 +6981,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "登录接口",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<ConfigLoginPasswordPolicy>",
       "request_body_type": "",
       "file": "cn/kuboard/login/LoginController.java"
@@ -6542,6 +7014,10 @@
         "password"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "登录接口",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<String>",
       "request_body_type": "",
       "file": "cn/kuboard/login/LoginController.java"
@@ -6605,6 +7081,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "修改当前登录用户的个人信息，可以修改的字段包括 spec.fullName, spec.email",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<String>",
       "request_body_type": "KuboardUser",
       "file": "cn/kuboard/login/LoginController.java"
@@ -6622,6 +7102,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "登出接口",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardUser>",
       "request_body_type": "",
       "file": "cn/kuboard/login/LoginController.java"
@@ -6712,6 +7196,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "查看当前登录用户所属的用户分组",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardPage<KuboardUserGroup>>",
       "request_body_type": "",
       "file": "cn/kuboard/login/LoginController.java"
@@ -6729,6 +7217,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<List<KuboardTodo>>",
       "request_body_type": "",
       "file": "cn/kuboard/login/LoginController.java"
@@ -6746,6 +7238,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "静音配置备份提醒",
+      "description": "把当前用户的配置备份提醒静音到「当前时间 + 提醒周期」，静音期内不再产出该待办。",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Date>",
       "request_body_type": "",
       "file": "cn/kuboard/login/LoginController.java"
@@ -6763,6 +7259,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "查询配置备份提醒状态",
+      "description": "返回上次配置导出时间、距今天数、提醒周期、严重阈值、当前用户的静音截止时间。",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardBackupReminderStatus>",
       "request_body_type": "",
       "file": "cn/kuboard/login/LoginController.java"
@@ -6780,6 +7280,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "静音受限同步待办",
+      "description": "把当前用户的「受限同步」待办静音到「当前时间 + 静音天数」，静音期内不再产出该待办。",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Date>",
       "request_body_type": "",
       "file": "cn/kuboard/login/LoginController.java"
@@ -6797,6 +7301,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "静音同步失败待办",
+      "description": "把当前用户的「同步失败」待办静音到「当前时间 + syncFailedTodoMuteDays 天」，静音期内不再产出该待办。",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Date>",
       "request_body_type": "",
       "file": "cn/kuboard/login/LoginController.java"
@@ -6814,6 +7322,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "查询同步失败待办状态",
+      "description": "返回开关、静音状态、当前可见的失败资源数，以及此刻是否会产出一条聚合待办。",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardSyncFailedTodoStatus>",
       "request_body_type": "",
       "file": "cn/kuboard/login/LoginController.java"
@@ -6831,6 +7343,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "获取 MFA 注册信息（secret、otpauth URI、恢复码）",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<MfaEnrollmentResponse>",
       "request_body_type": "",
       "file": "cn/kuboard/login/LoginControllerMfa.java"
@@ -6867,6 +7383,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "获取 MFA 注册信息（secret、otpauth URI、恢复码）",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<MfaEnrollmentResponse>",
       "request_body_type": "LoginControllerMfa.MfaEnrollRequest",
       "file": "cn/kuboard/login/LoginControllerMfa.java"
@@ -6894,6 +7414,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "获取 MFA 注册信息（secret、otpauth URI、恢复码）",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<String>",
       "request_body_type": "LoginControllerMfa.MfaUnbindRequest",
       "file": "cn/kuboard/login/LoginControllerMfa.java"
@@ -6921,6 +7445,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "重新生成恢复码（需要 TOTP 或现有恢复码验证）",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<MfaRecoveryCodesResponse>",
       "request_body_type": "RegenerateRecoveryCodesRequest",
       "file": "cn/kuboard/login/LoginControllerMfa.java"
@@ -6957,6 +7485,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "SseEmitter",
       "request_body_type": "",
       "file": "cn/kuboard/mcp/resource/McpResourceSubscriptionSseController.java"
@@ -6986,6 +7518,10 @@
         "clusterId"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "查询 metrics-server 节点实时用量（fallback 路径，Prometheus 不可用时）",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Map<String, Object>>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/MetricsServerController.java"
@@ -7034,6 +7570,10 @@
         "namespace"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "查询 metrics-server 节点实时用量（fallback 路径，Prometheus 不可用时）",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Map<String, Object>>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/MetricsServerController.java"
@@ -7101,6 +7641,10 @@
         "name"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "查询 metrics-server 节点实时用量（fallback 路径，Prometheus 不可用时）",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Map<String, Object>>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/MetricsServerController.java"
@@ -7169,6 +7713,10 @@
         "resourceName"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "Map<String, Object>",
       "request_body_type": "",
       "file": "cn/kuboard/k8s/api/v1/node/NodeInfoController.java"
@@ -7232,6 +7780,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "启动 Node Shell",
+      "description": "在目标 Node 上创建特权 Debug Pod，同步轮询至 Ready，返回 exec URL",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "ResponseEntity<KuboardResponse<StartNodeShellResult>>",
       "request_body_type": "StartNodeShellRequest",
       "file": "cn/kuboard/k8s/shell/NodeShellController.java"
@@ -7280,6 +7832,10 @@
         "namespace"
       ],
       "not_empty_query": [],
+      "summary": "启动 Node Shell",
+      "description": "在目标 Node 上创建特权 Debug Pod，同步轮询至 Ready，返回 exec URL",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "ResponseEntity<KuboardResponse<Map<String, Object>>>",
       "request_body_type": "",
       "file": "cn/kuboard/k8s/shell/NodeShellController.java"
@@ -7318,6 +7874,10 @@
         "clusterId"
       ],
       "not_empty_query": [],
+      "summary": "启动 Node Shell",
+      "description": "在目标 Node 上创建特权 Debug Pod，同步轮询至 Ready，返回 exec URL",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "ResponseEntity<KuboardResponse<List<NodeShellListItem>>>",
       "request_body_type": "",
       "file": "cn/kuboard/k8s/shell/NodeShellController.java"
@@ -7345,6 +7905,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "OIDC Back-Channel Logout：接收 IdP 投递的 logout_token，注销对应 OIDC 会话",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<OidcBackchannelLogoutService.BackchannelLogoutResult>",
       "request_body_type": "",
       "file": "cn/kuboard/auth/oidc/OidcBackchannelLogoutController.java"
@@ -7381,6 +7945,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "OIDC 登录开始：生成 state/nonce，302 到 IdP authorization_endpoint",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "void",
       "request_body_type": "",
       "file": "cn/kuboard/auth/oidc/OidcLoginController.java"
@@ -7426,6 +7994,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "OIDC IdP 回调：state → code → token → JWKS 验签 → 签 Kuboard JWT → 302 落地页",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "void",
       "request_body_type": "",
       "file": "cn/kuboard/auth/oidc/OidcLoginController.java"
@@ -7465,6 +8037,10 @@
         "state"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "OIDC 备用端点：SPA 拿到 code 后调用，返回 Kuboard JWT JSON",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardLoginResponse>",
       "request_body_type": "",
       "file": "cn/kuboard/auth/oidc/OidcLoginController.java"
@@ -7482,6 +8058,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "已弃用：OIDC 登出请使用 POST /api/auth.kuboard.cn/v4/oidc/logout（需 JWT 鉴权）；本端点保留兼容，不再删除 OIDC 会话。",
+      "deprecated": true,
+      "api_response_500": false,
       "return_type": "KuboardResponse<OidcLoginController.OidcLogoutResult>",
       "request_body_type": "",
       "file": "cn/kuboard/auth/oidc/OidcLoginController.java"
@@ -7499,6 +8079,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "静默续期：用 IdP refresh_token 换新 id_token 并重签 Kuboard JWT；无法续期时 data=null，不报错",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardLoginResponse>",
       "request_body_type": "",
       "file": "cn/kuboard/auth/oidc/OidcSilentRefreshController.java"
@@ -7516,6 +8100,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "静默续期：用 IdP refresh_token 换新 id_token 并重签 Kuboard JWT；无法续期时 data=null，不报错",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<OidcLoginController.OidcLogoutResult>",
       "request_body_type": "",
       "file": "cn/kuboard/auth/oidc/OidcSilentRefreshController.java"
@@ -7597,6 +8185,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "注入调试容器",
+      "description": "对运行中的 Pod 通过 ephemeralcontainers subresource 注入调试容器",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "ResponseEntity<KuboardResponse<Map<String, Object>>>",
       "request_body_type": "DebugContainerRequest",
       "file": "cn/kuboard/k8s/shell/PodDebugContainerController.java"
@@ -7626,6 +8218,10 @@
         "clusterId"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "解析指定集群的 Prometheus Service 位置（namespace/name/port）",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Map<String, Object>>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/PrometheusController.java"
@@ -7694,6 +8290,10 @@
         "end"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "解析指定集群的 Prometheus Service 位置（namespace/name/port）",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Map<String, Object>>",
       "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/PrometheusController.java"
@@ -7711,6 +8311,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "反向代理可达性探测",
+      "description": "返回 reachedBackend=true 表示请求已到达 Kuboard 后端，说明该路径的反向代理路由是通的；非本格式响应则说明请求未到达后端。",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Map<String, Object>>",
       "request_body_type": "",
       "file": "cn/kuboard/diagnostics/ProxyProbeController.java"
@@ -7728,6 +8332,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "反向代理可达性探测",
+      "description": "返回 reachedBackend=true 表示请求已到达 Kuboard 后端，说明该路径的反向代理路由是通的；非本格式响应则说明请求未到达后端。",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Map<String, Object>>",
       "request_body_type": "",
       "file": "cn/kuboard/diagnostics/ProxyProbeController.java"
@@ -7791,6 +8399,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<String>",
       "request_body_type": "KuboardRole",
       "file": "cn/kuboard/auth/RoleController.java"
@@ -7899,6 +8511,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardPage<KuboardRole>>",
       "request_body_type": "",
       "file": "cn/kuboard/auth/RoleController.java"
@@ -7926,6 +8542,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardRole>",
       "request_body_type": "",
       "file": "cn/kuboard/auth/RoleController.java"
@@ -7955,6 +8575,10 @@
         "uid"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Integer>",
       "request_body_type": "",
       "file": "cn/kuboard/auth/RoleController.java"
@@ -8027,6 +8651,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<String>",
       "request_body_type": "KuboardRole",
       "file": "cn/kuboard/auth/RoleController.java"
@@ -8056,6 +8684,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "String",
       "request_body_type": "",
       "file": "cn/kuboard/config/SpaController.java"
@@ -8073,6 +8705,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "String",
       "request_body_type": "",
       "file": "cn/kuboard/config/SpaController.java"
@@ -8090,6 +8726,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "String",
       "request_body_type": "",
       "file": "cn/kuboard/config/SpaController.java"
@@ -8107,6 +8747,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<List<KuboardSystemConfig>>",
       "request_body_type": "",
       "file": "cn/kuboard/systemconfig/SystemConfigController.java"
@@ -8134,6 +8778,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardSystemConfig>",
       "request_body_type": "",
       "file": "cn/kuboard/systemconfig/SystemConfigController.java"
@@ -8206,6 +8854,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "修改修改系统参数",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<String>",
       "request_body_type": "KuboardSystemConfig",
       "file": "cn/kuboard/systemconfig/SystemConfigController.java"
@@ -8251,6 +8903,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "管理员重置用户 MFA（解绑后写审计事件）",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<AdminResetMfaResult>",
       "request_body_type": "AdminResetMfaRequest",
       "file": "cn/kuboard/auth/UserController.java"
@@ -8314,6 +8970,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "管理员重置用户 MFA（解绑后写审计事件）",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<String>",
       "request_body_type": "KuboardUser",
       "file": "cn/kuboard/auth/UserController.java"
@@ -8350,6 +9010,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "管理员重置用户 MFA（解绑后写审计事件）",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardUser>",
       "request_body_type": "KuboardOidcPrebindRequest",
       "file": "cn/kuboard/auth/UserController.java"
@@ -8476,6 +9140,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "管理员重置用户 MFA（解绑后写审计事件）",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardPage<KuboardUser>>",
       "request_body_type": "",
       "file": "cn/kuboard/auth/UserController.java"
@@ -8512,6 +9180,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardUser>",
       "request_body_type": "",
       "file": "cn/kuboard/auth/UserController.java"
@@ -8584,6 +9256,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<String>",
       "request_body_type": "KuboardUser",
       "file": "cn/kuboard/auth/UserController.java"
@@ -8611,6 +9287,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<String>",
       "request_body_type": "",
       "file": "cn/kuboard/auth/UserController.java"
@@ -8638,6 +9318,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<String>",
       "request_body_type": "",
       "file": "cn/kuboard/auth/UserController.java"
@@ -8667,6 +9351,10 @@
         "uid"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Integer>",
       "request_body_type": "",
       "file": "cn/kuboard/auth/UserController.java"
@@ -8703,6 +9391,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<List<KuboardAuthAccessRules>>",
       "request_body_type": "",
       "file": "cn/kuboard/auth/UserController.java"
@@ -8730,6 +9422,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Integer>",
       "request_body_type": "List<KuboardUserGroupCreate>",
       "file": "cn/kuboard/auth/UserGroupController.java"
@@ -8847,6 +9543,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardPage<KuboardUserGroup>>",
       "request_body_type": "",
       "file": "cn/kuboard/auth/UserGroupController.java"
@@ -9009,6 +9709,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Integer>",
       "request_body_type": "KuboardUserGroup",
       "file": "cn/kuboard/auth/UserGroupController.java"
@@ -9038,6 +9742,10 @@
         "uid"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Integer>",
       "request_body_type": "",
       "file": "cn/kuboard/auth/UserGroupController.java"
@@ -9101,6 +9809,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<String>",
       "request_body_type": "KuboardUserKeySecret",
       "file": "cn/kuboard/login/UserKeySecretController.java"
@@ -9182,6 +9894,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardPage<KuboardUserKeySecret>>",
       "request_body_type": "",
       "file": "cn/kuboard/login/UserKeySecretController.java"
@@ -9209,6 +9925,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<KuboardUserKeySecret>",
       "request_body_type": "",
       "file": "cn/kuboard/login/UserKeySecretController.java"
@@ -9281,6 +10001,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<String>",
       "request_body_type": "KuboardUserKeySecret",
       "file": "cn/kuboard/login/UserKeySecretController.java"
@@ -9317,6 +10041,10 @@
       ],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<String>",
       "request_body_type": "KuboardUserKeySecretStatus",
       "file": "cn/kuboard/login/UserKeySecretController.java"
@@ -9346,6 +10074,10 @@
         "uid"
       ],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "KuboardResponse<Integer>",
       "request_body_type": "",
       "file": "cn/kuboard/login/UserKeySecretController.java"
@@ -9363,6 +10095,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "ModelAndView",
       "request_body_type": "",
       "file": "cn/kuboard/k8s/vue/VueController.java"
@@ -9380,6 +10116,10 @@
       "fields": [],
       "required_query": [],
       "not_empty_query": [],
+      "summary": "",
+      "description": "",
+      "deprecated": false,
+      "api_response_500": false,
       "return_type": "ModelAndView",
       "request_body_type": "",
       "file": "cn/kuboard/k8s/vue/VueController.java"

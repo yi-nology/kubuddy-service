@@ -58,6 +58,8 @@ type thriftField struct {
 type thriftStruct struct {
 	Fields []thriftField
 	Name   string
+	// Desc 是结构体级 `(api.desc = "…")`（类级 @Schema(description)）
+	Desc string
 }
 
 var (
@@ -148,6 +150,10 @@ func ParseThriftStructs(fsys fs.FS) (map[string]thriftStruct, int, error) {
 				continue
 			}
 			if strings.HasPrefix(line, "}") {
+				// 结构体注解写在右花括号后：`} (api.desc = "…")`
+				if am := thriftAnnotationBody.FindStringSubmatch(line[1:]); am != nil {
+					cur.Desc = firstGroup(thriftDesc, am[1])
+				}
 				out[cur.Name] = *cur
 				cur = nil
 				continue
@@ -467,6 +473,9 @@ func buildComponentSchemas(structs map[string]thriftStruct) map[string]any {
 		if len(required) > 0 {
 			sort.Strings(required)
 			sch["required"] = required
+		}
+		if st.Desc != "" {
+			sch["description"] = st.Desc
 		}
 		schemas[name] = sch
 	}

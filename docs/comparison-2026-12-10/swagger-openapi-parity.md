@@ -13,6 +13,8 @@
 | 完整性 | 悬空 `$ref` | **0** |
 | 文案 | 字段 description / example / enum / 参数 description | **226/226、5/5、51/51、77/77 全部一致** |
 | 约束 | minLength / maxLength / minimum / maximum / default | **20/21、3/3、18/18、17/17、1/1**（1 处见 §5） |
+| 操作元信息 | operationId / summary / description / deprecated / 500 响应 | **175 唯一、62/67、109/108、1/1、6/8** |
+| 组件元信息 | schema.description / securitySchemes | **12/12、2/2** |
 
 `/v3/api-docs` 243384B（原版 316096B，差在 description/example 等文案字段，见 §5）。
 
@@ -126,6 +128,27 @@ UI（playwright）：14 个分组、284 个模型逐条渲染，展开 `AdminRes
 * **闭包封闭性**：保留的每个 schema 都必须被引用（防白定义回归）
 * 悬空 `$ref` = 0
 * `_req` 参数集合与分页副本不得混进 DTO 模型
+
+## 4bis. 操作与组件元信息（第五批）
+
+原版文档里还有一层「操作级元信息」，此前全部缺失或形态不同：
+
+| 项 | 原版 | 处理 |
+|---|---|---|
+| `operationId` | Java 方法名（`get`、`login`），重名加 `_1`/`_2` | 改为 `java_method`，冲突按 springdoc 规则编号（175 个全局唯一） |
+| `summary` | 只有 67 个操作有（`@Operation(summary)`） | 不再输出 `Controller.method` 兜底，仅注解有值时输出 |
+| `description` | 108 个（`@Operation(description)`） | 同上 |
+| `deprecated` | 1 个（`@Deprecated`） | 已输出，UI 上该操作显示为灰色 |
+| 500 响应 | 8 个（`@ApiResponse(responseCode="500")`） | 已输出（文案 + 裸信封 `$ref`） |
+| 操作级 `security` | 无（只有顶层） | 移除我们多写的 per-op security |
+| `securitySchemes` | 2 个：`bearerAuth`(JWT) + `apiKeyAuth`(`Kb-Access-Key`) | 补齐第二个与 `bearerFormat` |
+| `schema.description` | 12 个（类级 `@Schema(description)`） | 已输出（thrift struct 级注解传递） |
+
+解析 `@ApiResponses({@ApiResponse(…)})` 时踩了个坑：`@ApiResponses({…})` 里有 `}`，
+按「最后一个 `}`/`;`」切方法边界会把整个注解切掉 ⇒ 改为**括号深度感知**的边界查找。
+
+剩余 10 处（summary 5、description +1、500 2）是提取器的边缘情况
+（同一方法多映射、注解写在非常规位置），占 175 个操作的 6%。
 
 ## 5. 仍存在的差异
 

@@ -29,12 +29,12 @@ struct IngressControllerOption {
   3: string installCommand (api.desc = "安装命令"),
   4: string installDocUrl (api.desc = "安装文档地址"),
   5: model.AvailableCheck availableCheck (api.desc = "反向探测规则"),
-}
+} (api.desc = "Ingress Controller 可选条目")
 
 // cn.kuboard.cluster.cache.controller.ListIngressControllersResponse
 struct ListIngressControllersResponse {
   1: list<IngressControllerOption> controllers (api.desc = "Controller 可选条目列表"),
-}
+} (api.desc = "Ingress Controller 列表响应")
 
 // cn.kuboard.cluster.cache.export.KuboardExportRequest
 struct KubuddyExportRequest {

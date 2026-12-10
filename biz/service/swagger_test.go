@@ -169,6 +169,31 @@ func TestSwaggerJSONBindingGoesToRequestBody(t *testing.T) {
 	}
 }
 
+// operationId 必须全局唯一（OpenAPI 硬性要求），且用 Java 方法名（对齐原版 springdoc）。
+func TestSwaggerOperationIDsUnique(t *testing.T) {
+	all, _, _, err := BuildSwaggerDocs(idl.RoutesMeta)
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := map[string]string{}
+	for path, item := range all["paths"].(map[string]any) {
+		for m, opx := range item.(map[string]any) {
+			op, _ := opx.(map[string]any)
+			oid, _ := op["operationId"].(string)
+			if oid == "" {
+				t.Fatalf("%s %s 缺 operationId", m, path)
+			}
+			if prev, ok := seen[oid]; ok {
+				t.Fatalf("operationId %q 重复（%s 与 %s）", oid, prev, path)
+			}
+			seen[oid] = path
+		}
+	}
+	if len(seen) < 100 {
+		t.Fatalf("operationId 只有 %d 个，接口没收全", len(seen))
+	}
+}
+
 func TestSwaggerResponseUsesEnvelope(t *testing.T) {
 	sch := responseSchema("KuboardResponse<String>")
 	if sch == nil {

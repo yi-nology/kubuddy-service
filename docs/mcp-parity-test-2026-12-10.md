@@ -197,8 +197,15 @@ DeleteOptions/selector、scale 的 `/scale` + Content-Type）；`mcp_evict_apive
 
 **仍未闭环**：未连真实 k3s 复跑本轮改动（上一轮的真集群验证针对的是 create/patch/scale dryRun/drain；
 本轮新增的 `/scale` merge-patch、eviction `deleteOptions`、集合删除 DeleteOptions 只有单测形态证据）。
-另有两项本报告早前列出但本轮未动：前端「复制 MCP 配置」对话框（P2，属 kubuddy-frontend 仓）、
-e2e 库 `ConfigMcp` 种子行缺 6 个键（P2，数据快照问题，代码侧 `DefaultMcp()` 已带默认值）。
+本报告早前列的两项 P2 已收口：
+
+- **前端「复制 MCP 配置」对话框**：已在 `kubuddy-frontend` 补齐（`f73ba88`）—— 工具栏入口 +
+  14 个 Agent（分 5 组）的模板，与上游 `index-B45zRMUi.js` 的清单逐条对齐；密钥按需拉取并
+  Base64 解码、端点取 `window.location.origin + /mcp`；本地起前后端点验通过（弹窗渲染、
+  Agent 切换、复制提示）。
+- **e2e 库 `ConfigMcp` 种子行缺键**：**判定无需修改**。`pkg/sysconf/load.go` 的
+  `decodeSystemConfig` 是「先 `FillDefaults`（default tag）→ `preseed` → 再 unmarshal 行值」，
+  缺键必然保留默认值 ⇒ 这行只是库里的文本不完整，运行时行为与完整行一致。
 
 ## 八、活体验证（2026-12-10 16:2x，真实 k3s43）
 

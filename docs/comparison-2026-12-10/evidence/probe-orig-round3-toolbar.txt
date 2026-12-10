@@ -1,0 +1,1 @@
+{"url":"/k8s/api/nodes","title":"节点 - Kuboard","cloneWrappers":0,"rowsAll":0,"rowsMain":0,"thMain":[],"toolbar":[],"pager":[],"row0":[],"row1":[],"labels":[],"consoleErrors":["Failed to load resource: the server responded with a status of 404 ()"]}

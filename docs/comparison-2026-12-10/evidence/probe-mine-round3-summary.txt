@@ -1,0 +1,16 @@
+{
+ "hasSummary": true,
+ "summaryText": "节点7就绪7已封禁0可分配 CPU28.00 核可分配内存54.37 GiB可分配 Pods770CPU 请求10.61 核38% 内存请求22.82 GiB42% 已调度 Pods186CPU16.4%[4.602/28]内存44.9%[24.4/54.4]容器组24.2%[186/770]",
+ "capacityInner": [
+  "CPU16.4%",
+  "内存44.9%",
+  "容器组24.2%"
+ ],
+ "capacityTitle": [
+  "CPU 16.4% [4.602/28]",
+  "内存 44.9% [24.4/54.4]",
+  "容器组 24.2% [186/770]"
+ ],
+ "summaryHtml": "<span data-v-7235e136=\"\" class=\"node-summary__item\"><span data-v-7235e136=\"\" class=\"node-summary__label\">节点</span><span data-v-7235e136=\"\" class=\"node-summary__value\">7</span></span><span data-v-7235e136=\"\" class=\"node-summary__item\"><span data-v-7235e136=\"\" class=\"node-summary__label\">就绪</span><span data-v-7235e136=\"\" class=\"node-summary__value\">7</span></span><span data-v-7235e136=\"\" class=\"node-summary__item\"><span data-v-7235e136=\"\" class=\"node-summary__label\">已封禁</span><span data-v-7235e136=\"\" class=\"node-summary__value\">0</span></span><span data-v-7235e136=\"\" class=\"node-summary__item\"><span data-v-7235e136=\"\" class=\"node-summary__label\">可分配 CPU</span><span data-v-7235e136=\"\" class=\"no",
+ "errors": []
+}

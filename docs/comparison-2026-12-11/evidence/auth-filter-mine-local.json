@@ -1,0 +1,65 @@
+{
+ "base": "http://127.0.0.1:5174",
+ "pages": {
+  "1100 /auth/users": {
+   "before": {
+    "formLabels": [
+     "编号"
+    ],
+    "inputs": [
+     {
+      "ph": "请输入编号",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": null,
+    "toggleVisible": false,
+    "toolbar": [
+     "查询",
+     "重置",
+     "展开",
+     "新增用户",
+     "批量删除用户"
+    ],
+    "blank": [],
+    "title": "用户 - KuBuddy",
+    "url": "/auth/users"
+   },
+   "after": null
+  },
+  "1440 /auth/users": {
+   "before": {
+    "formLabels": [
+     "编号",
+     "用户名"
+    ],
+    "inputs": [
+     {
+      "ph": "请输入编号",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "请输入用户名",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": null,
+    "toggleVisible": false,
+    "toolbar": [
+     "查询",
+     "重置",
+     "展开",
+     "新增用户",
+     "批量删除用户"
+    ],
+    "blank": [],
+    "title": "用户 - KuBuddy",
+    "url": "/auth/users"
+   },
+   "after": null
+  }
+ }
+}

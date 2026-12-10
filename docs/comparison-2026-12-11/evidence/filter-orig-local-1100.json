@@ -1,0 +1,111 @@
+{
+ "base": "http://127.0.0.1:19082",
+ "pages": {
+  "1100 /k8s/api/namespaces": {
+   "before": {
+    "formLabels": [
+     "名称"
+    ],
+    "inputs": [
+     {
+      "ph": "名称（模糊匹配）",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": "展开",
+    "toggleVisible": true,
+    "toolbar": [
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "展开",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "名称空间 - Kuboard",
+    "url": "/k8s/api/namespaces"
+   },
+   "after": {
+    "formLabels": [
+     "名称"
+    ],
+    "inputs": [
+     {
+      "ph": "名称（模糊匹配）",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": "展开",
+    "toggleVisible": true,
+    "toolbar": [
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "展开",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "名称空间 - Kuboard",
+    "url": "/k8s/api/namespaces"
+   }
+  },
+  "1100 /k8s/api/pods": {
+   "before": {
+    "formLabels": [
+     "名称"
+    ],
+    "inputs": [
+     {
+      "ph": "名称（模糊匹配）",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": "展开",
+    "toggleVisible": true,
+    "toolbar": [
+     "缓存生效",
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "展开",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "容器组 - Kuboard",
+    "url": "/k8s/api/pods"
+   },
+   "after": {
+    "formLabels": [
+     "名称"
+    ],
+    "inputs": [
+     {
+      "ph": "名称（模糊匹配）",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": "展开",
+    "toggleVisible": true,
+    "toolbar": [
+     "缓存生效",
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "展开",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "容器组 - Kuboard",
+    "url": "/k8s/api/pods"
+   }
+  }
+ }
+}

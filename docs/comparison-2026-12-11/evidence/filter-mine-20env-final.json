@@ -1,0 +1,635 @@
+{
+ "base": "http://127.0.0.1:5175",
+ "pages": {
+  "1100 /k8s/api/namespaces": {
+   "before": {
+    "formLabels": [
+     "名称"
+    ],
+    "inputs": [
+     {
+      "ph": "名称（模糊匹配）",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": "展开",
+    "toggleVisible": true,
+    "toolbar": [
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "展开",
+     "新增",
+     "删除",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "名称空间 - KuBuddy",
+    "url": "/k8s/api/namespaces"
+   },
+   "after": {
+    "formLabels": [
+     "名称",
+     "创建时间",
+     "时区"
+    ],
+    "inputs": [
+     {
+      "ph": "名称（模糊匹配）",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "开始时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "结束时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": "合并",
+    "toggleVisible": true,
+    "toolbar": [
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "合并",
+     "新增",
+     "删除",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "名称空间 - KuBuddy",
+    "url": "/k8s/api/namespaces"
+   }
+  },
+  "1100 /k8s/api/pods": {
+   "before": {
+    "formLabels": [
+     "名称"
+    ],
+    "inputs": [
+     {
+      "ph": "名称（模糊匹配）",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": "展开",
+    "toggleVisible": true,
+    "toolbar": [
+     "缓存生效",
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "展开",
+     "新增",
+     "删除",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "容器组 - KuBuddy",
+    "url": "/k8s/api/pods"
+   },
+   "after": {
+    "formLabels": [
+     "名称",
+     "创建时间",
+     "时区",
+     "异常负载优先显示"
+    ],
+    "inputs": [
+     {
+      "ph": "名称（模糊匹配）",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "开始时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "结束时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": "合并",
+    "toggleVisible": true,
+    "toolbar": [
+     "缓存生效",
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "合并",
+     "新增",
+     "删除",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "容器组 - KuBuddy",
+    "url": "/k8s/api/pods"
+   }
+  },
+  "1440 /k8s/api/namespaces": {
+   "before": {
+    "formLabels": [
+     "名称",
+     "创建时间"
+    ],
+    "inputs": [
+     {
+      "ph": "名称（模糊匹配）",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "开始时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "结束时间",
+      "type": "input",
+      "value": ""
+     }
+    ],
+    "toggle": "展开",
+    "toggleVisible": true,
+    "toolbar": [
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "展开",
+     "新增",
+     "删除",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "名称空间 - KuBuddy",
+    "url": "/k8s/api/namespaces"
+   },
+   "after": {
+    "formLabels": [
+     "名称",
+     "创建时间",
+     "时区"
+    ],
+    "inputs": [
+     {
+      "ph": "名称（模糊匹配）",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "开始时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "结束时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": "合并",
+    "toggleVisible": true,
+    "toolbar": [
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "合并",
+     "新增",
+     "删除",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "名称空间 - KuBuddy",
+    "url": "/k8s/api/namespaces"
+   }
+  },
+  "1440 /k8s/api/pods": {
+   "before": {
+    "formLabels": [
+     "名称",
+     "创建时间"
+    ],
+    "inputs": [
+     {
+      "ph": "名称（模糊匹配）",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "开始时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "结束时间",
+      "type": "input",
+      "value": ""
+     }
+    ],
+    "toggle": "展开",
+    "toggleVisible": true,
+    "toolbar": [
+     "缓存生效",
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "展开",
+     "新增",
+     "删除",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "容器组 - KuBuddy",
+    "url": "/k8s/api/pods"
+   },
+   "after": {
+    "formLabels": [
+     "名称",
+     "创建时间",
+     "时区",
+     "异常负载优先显示"
+    ],
+    "inputs": [
+     {
+      "ph": "名称（模糊匹配）",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "开始时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "结束时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": "合并",
+    "toggleVisible": true,
+    "toolbar": [
+     "缓存生效",
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "合并",
+     "新增",
+     "删除",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "容器组 - KuBuddy",
+    "url": "/k8s/api/pods"
+   }
+  },
+  "1910 /k8s/api/namespaces": {
+   "before": {
+    "formLabels": [
+     "名称",
+     "创建时间"
+    ],
+    "inputs": [
+     {
+      "ph": "名称（模糊匹配）",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "开始时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "结束时间",
+      "type": "input",
+      "value": ""
+     }
+    ],
+    "toggle": "展开",
+    "toggleVisible": true,
+    "toolbar": [
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "展开",
+     "新增",
+     "删除",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "名称空间 - KuBuddy",
+    "url": "/k8s/api/namespaces"
+   },
+   "after": {
+    "formLabels": [
+     "名称",
+     "创建时间",
+     "时区"
+    ],
+    "inputs": [
+     {
+      "ph": "名称（模糊匹配）",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "开始时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "结束时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": "合并",
+    "toggleVisible": true,
+    "toolbar": [
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "合并",
+     "新增",
+     "删除",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "名称空间 - KuBuddy",
+    "url": "/k8s/api/namespaces"
+   }
+  },
+  "1910 /k8s/api/pods": {
+   "before": {
+    "formLabels": [
+     "名称",
+     "创建时间"
+    ],
+    "inputs": [
+     {
+      "ph": "名称（模糊匹配）",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "开始时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "结束时间",
+      "type": "input",
+      "value": ""
+     }
+    ],
+    "toggle": "展开",
+    "toggleVisible": true,
+    "toolbar": [
+     "缓存生效",
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "展开",
+     "新增",
+     "删除",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "容器组 - KuBuddy",
+    "url": "/k8s/api/pods"
+   },
+   "after": {
+    "formLabels": [
+     "名称",
+     "创建时间",
+     "时区",
+     "异常负载优先显示"
+    ],
+    "inputs": [
+     {
+      "ph": "名称（模糊匹配）",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "开始时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "结束时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": "合并",
+    "toggleVisible": true,
+    "toolbar": [
+     "缓存生效",
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "合并",
+     "新增",
+     "删除",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "容器组 - KuBuddy",
+    "url": "/k8s/api/pods"
+   }
+  },
+  "1920 /k8s/api/namespaces": {
+   "before": {
+    "formLabels": [
+     "名称",
+     "创建时间",
+     "时区"
+    ],
+    "inputs": [
+     {
+      "ph": "名称（模糊匹配）",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "开始时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "结束时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": null,
+    "toggleVisible": false,
+    "toolbar": [
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "新增",
+     "删除",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "名称空间 - KuBuddy",
+    "url": "/k8s/api/namespaces"
+   },
+   "after": null
+  },
+  "1920 /k8s/api/pods": {
+   "before": {
+    "formLabels": [
+     "名称",
+     "创建时间",
+     "时区"
+    ],
+    "inputs": [
+     {
+      "ph": "名称（模糊匹配）",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "开始时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "结束时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": "展开",
+    "toggleVisible": true,
+    "toolbar": [
+     "缓存生效",
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "展开",
+     "新增",
+     "删除",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "容器组 - KuBuddy",
+    "url": "/k8s/api/pods"
+   },
+   "after": {
+    "formLabels": [
+     "名称",
+     "创建时间",
+     "时区",
+     "异常负载优先显示"
+    ],
+    "inputs": [
+     {
+      "ph": "名称（模糊匹配）",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "开始时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "结束时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": "合并",
+    "toggleVisible": true,
+    "toolbar": [
+     "缓存生效",
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "合并",
+     "新增",
+     "删除",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "容器组 - KuBuddy",
+    "url": "/k8s/api/pods"
+   }
+  }
+ }
+}

@@ -1,0 +1,154 @@
+{
+ "base": "http://10.10.10.22:30896",
+ "pages": {
+  "1100 /k8s/api/namespaces": {
+   "before": {
+    "formLabels": [
+     "名称"
+    ],
+    "inputs": [
+     {
+      "ph": "名称（模糊匹配）",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": "展开",
+    "toggleVisible": true,
+    "toolbar": [
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "展开",
+     "新增",
+     "删除",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "名称空间 - Kuboard",
+    "url": "/k8s/api/namespaces"
+   },
+   "after": {
+    "formLabels": [
+     "名称",
+     "创建时间",
+     "时区"
+    ],
+    "inputs": [
+     {
+      "ph": "名称（模糊匹配）",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "开始时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "结束时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": "合并",
+    "toggleVisible": true,
+    "toolbar": [
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "合并",
+     "新增",
+     "删除",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "名称空间 - Kuboard",
+    "url": "/k8s/api/namespaces"
+   }
+  },
+  "1100 /k8s/api/pods": {
+   "before": {
+    "formLabels": [
+     "名称"
+    ],
+    "inputs": [
+     {
+      "ph": "名称（模糊匹配）",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": "展开",
+    "toggleVisible": true,
+    "toolbar": [
+     "缓存生效",
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "展开",
+     "新增",
+     "删除",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "容器组 - Kuboard",
+    "url": "/k8s/api/pods"
+   },
+   "after": {
+    "formLabels": [
+     "名称",
+     "创建时间",
+     "时区",
+     "异常负载优先显示"
+    ],
+    "inputs": [
+     {
+      "ph": "名称（模糊匹配）",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "开始时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "结束时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": "合并",
+    "toggleVisible": true,
+    "toolbar": [
+     "缓存生效",
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "合并",
+     "新增",
+     "删除",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "容器组 - Kuboard",
+    "url": "/k8s/api/pods"
+   }
+  }
+ }
+}

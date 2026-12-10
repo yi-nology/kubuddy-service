@@ -27,5 +27,19 @@ func customizedRegister(r *server.Hertz) {
 		service.Current().RegisterMCP(c)
 	})
 
-	// your code ...
+	// Swagger / OpenAPI（对齐原版 springdoc 暴露的端点；**公开**，与原版一致：
+	// 原版 /v3/api-docs 与 /swagger-ui/index.html 均无需鉴权即可访问）。
+	//   · /swagger-ui/**    静态页，随前端 public 打包（apps/web-ele/public/swagger-ui）
+	//   · /v3/api-docs      合并文档
+	//   · /v3/api-docs/swagger-config  分组配置（Swagger UI 入口）
+	//   · /v3/api-docs/:group          分组文档
+	r.GET("/v3/api-docs", func(ctx context.Context, c *app.RequestContext) {
+		service.Current().SwaggerDocs(ctx, c)
+	})
+	r.GET("/v3/api-docs/swagger-config", func(ctx context.Context, c *app.RequestContext) {
+		service.Current().SwaggerConfig(ctx, c)
+	})
+	r.GET("/v3/api-docs/:group", func(ctx context.Context, c *app.RequestContext) {
+		service.Current().SwaggerDocs(ctx, c)
+	})
 }

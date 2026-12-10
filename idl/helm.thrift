@@ -51,10 +51,10 @@ struct HelmChartRepo {
   6: bool insecureSkipTlsVerify,
   7: bool passCredentialsAll,
   8: string status,
-  9: string lastUpdateTime,
+  9: string lastUpdateTime (api.format = "date-time"),
   10: string lastError,
   11: i32 chartCount,
-  12: string createTime,
+  12: string createTime (api.format = "date-time"),
   13: i64 resourceVersion,
 }
 
@@ -80,8 +80,8 @@ struct HelmChartVersion {
 
 // cn.kuboard.helm.market.model.HelmCreateRepoRequest
 struct HelmCreateRepoRequest {
-  1: string name,
-  2: string url,
+  1: required string name,
+  2: required string url,
   3: string username,
   4: string password,
   5: bool insecureSkipTlsVerify,
@@ -200,82 +200,73 @@ struct UploadResult {
 // cn/kuboard/helm/controller/HelmController.java :: HelmController.listReleases
 struct HelmController_listReleases_req {
   1: string clusterId (api.path = "clusterId");
-  2: string namespace (api.path = "namespace");
-  3: string ns (api.path = "ns");
+  2: string namespace (api.path = "ns");
 }
 
 // cn/kuboard/helm/controller/HelmController.java :: HelmController.getRelease
 struct HelmController_getRelease_req {
   1: string clusterId (api.path = "clusterId");
-  2: string namespace (api.path = "namespace");
+  2: string namespace (api.path = "ns");
   3: string name (api.path = "name");
-  4: string ns (api.path = "ns");
 }
 
 // cn/kuboard/helm/controller/HelmController.java :: HelmController.getReleaseResources
 struct HelmController_getReleaseResources_req {
   1: string clusterId (api.path = "clusterId");
-  2: string namespace (api.path = "namespace");
+  2: string namespace (api.path = "ns");
   3: string name (api.path = "name");
-  4: string ns (api.path = "ns");
 }
 
 // cn/kuboard/helm/controller/HelmController.java :: HelmController.getManagedResources
 struct HelmController_getManagedResources_req {
   1: string clusterId (api.path = "clusterId");
-  2: string namespace (api.path = "namespace");
+  2: string namespace (api.path = "ns");
   3: string name (api.path = "name");
-  4: string ns (api.path = "ns");
 }
 
 // cn/kuboard/helm/controller/HelmController.java :: HelmController.listRevisions
 struct HelmController_listRevisions_req {
   1: string clusterId (api.path = "clusterId");
-  2: string namespace (api.path = "namespace");
+  2: string namespace (api.path = "ns");
   3: string name (api.path = "name");
-  4: string ns (api.path = "ns");
 }
 
 // cn/kuboard/helm/controller/HelmController.java :: HelmController.getValues
 struct HelmController_getValues_req {
   1: string clusterId (api.path = "clusterId");
-  2: string namespace (api.path = "namespace");
+  2: string namespace (api.path = "ns");
   3: string name (api.path = "name");
   4: i32 revision (api.path = "revision");
-  5: string ns (api.path = "ns");
 }
 
 // cn/kuboard/helm/controller/HelmController.java :: HelmController.getManifest
 struct HelmController_getManifest_req {
   1: string clusterId (api.path = "clusterId");
-  2: string namespace (api.path = "namespace");
+  2: string namespace (api.path = "ns");
   3: string name (api.path = "name");
   4: i32 revision (api.path = "revision");
-  5: string ns (api.path = "ns");
 }
 
 // cn/kuboard/helm/controller/HelmController.java :: HelmController.getNotes
 struct HelmController_getNotes_req {
   1: string clusterId (api.path = "clusterId");
-  2: string namespace (api.path = "namespace");
+  2: string namespace (api.path = "ns");
   3: string name (api.path = "name");
   4: i32 revision (api.path = "revision");
-  5: string ns (api.path = "ns");
 }
 
 // cn/kuboard/helm/controller/HelmController.java :: HelmController.streamEvents
 struct HelmController_streamEvents_req {
   1: string clusterId (api.path = "clusterId");
-  2: string namespace (api.path = "namespace");
+  2: string namespace (api.path = "ns");
   3: string name (api.path = "name");
   4: string sessionId (api.query = "sessionId");
-  5: string ns (api.path = "ns");
 }
 
 // cn/kuboard/helm/controller/HelmController.java :: HelmController.install
 struct HelmController_install_req {
   1: string clusterId (api.path = "clusterId");
-  2: string namespace (api.path = "namespace");
+  2: string namespace (api.path = "ns");
   3: string name (api.body = "name");
   4: string chart (api.body = "chart");
   5: string version (api.body = "version");
@@ -285,20 +276,18 @@ struct HelmController_install_req {
   9: i32 timeout (api.body = "timeout");
   10: bool dryRun (api.body = "dryRun");
   11: string chartUploadId (api.body = "chartUploadId");
-  12: string ns (api.path = "ns");
 }
 
 // cn/kuboard/helm/controller/HelmController.java :: HelmController.uploadChart
 struct HelmController_uploadChart_req {
   1: string clusterId (api.path = "clusterId");
-  2: string namespace (api.path = "namespace");
-  3: string ns (api.path = "ns");
+  2: string namespace (api.path = "ns");
 }
 
 // cn/kuboard/helm/controller/HelmController.java :: HelmController.upgrade
 struct HelmController_upgrade_req {
   1: string clusterId (api.path = "clusterId");
-  2: string namespace (api.path = "namespace");
+  2: string namespace (api.path = "ns");
   3: string name (api.path = "name");
   4: string chart (api.body = "chart");
   5: string version (api.body = "version");
@@ -308,35 +297,31 @@ struct HelmController_upgrade_req {
   9: i32 timeout (api.body = "timeout");
   10: bool dryRun (api.body = "dryRun");
   11: string chartUploadId (api.body = "chartUploadId");
-  12: string ns (api.path = "ns");
 }
 
 // cn/kuboard/helm/controller/HelmController.java :: HelmController.rollback
 struct HelmController_rollback_req {
   1: string clusterId (api.path = "clusterId");
-  2: string namespace (api.path = "namespace");
+  2: string namespace (api.path = "ns");
   3: string name (api.path = "name");
   4: i32 revision (api.body = "revision");
   5: bool wait (api.body = "wait");
   6: i32 timeout (api.body = "timeout");
-  7: string ns (api.path = "ns");
 }
 
 // cn/kuboard/helm/controller/HelmController.java :: HelmController.uninstall
 struct HelmController_uninstall_req {
   1: string clusterId (api.path = "clusterId");
-  2: string namespace (api.path = "namespace");
+  2: string namespace (api.path = "ns");
   3: string name (api.path = "name");
-  4: string ns (api.path = "ns");
 }
 
 // cn/kuboard/helm/controller/HelmController.java :: HelmController.cancel
 struct HelmController_cancel_req {
   1: string clusterId (api.path = "clusterId");
-  2: string namespace (api.path = "namespace");
+  2: string namespace (api.path = "ns");
   3: string name (api.path = "name");
   4: string sessionId (api.path = "sessionId");
-  5: string ns (api.path = "ns");
 }
 
 service HelmController {
@@ -421,11 +406,10 @@ struct HelmMarketController_values_req {
 // cn/kuboard/helm/market/controller/HelmMarketController.java :: HelmMarketController.getValuesSchema
 struct HelmMarketController_getValuesSchema_req {
   1: string clusterId (api.path = "clusterId");
-  2: string namespace (api.path = "namespace");
+  2: string namespace (api.path = "ns");
   3: string repo (api.path = "repo");
   4: string name (api.path = "name");
   5: string version (api.query = "version");
-  6: string ns (api.path = "ns");
 }
 
 // cn/kuboard/helm/market/controller/HelmMarketController.java :: HelmMarketController.chartInfo

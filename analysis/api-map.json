@@ -2701,7 +2701,7 @@
         {
           "name": "labelSelector",
           "wire": "labelSelector",
-          "type": "/ key notin (a,b)\") String",
+          "type": "String",
           "ann": "RequestParam",
           "required": false,
           "default": null,
@@ -4539,7 +4539,7 @@
           "wire": "X-User-Role",
           "type": "String",
           "ann": "RequestHeader",
-          "required": true,
+          "required": false,
           "default": null,
           "not_empty": false
         }

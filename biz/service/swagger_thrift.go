@@ -37,6 +37,13 @@ type thriftField struct {
 	// （同一个 data 可能是 10 种配置之一）；thrift 类型系统没有多态，只能靠注解
 	// 把这层信息带到 OpenAPI，否则字段会退化成 string，调用方看不出实际结构。
 	AnyOf []string
+	// Format 是 `(api.format = "date-time")`：thrift 侧日期统一是 string，
+	// 原始语义（Java Date/LocalDateTime）只能靠注解保留。
+	Format string
+	// Any 表示 Java 侧是 Object（OpenAPI 里是空 schema）。
+	Any bool
+	// AnyValue 表示 Map 的值是 Object（additionalProperties 为空 schema）。
+	AnyValue bool
 }
 
 // thriftStruct 是解析出的结构体。
@@ -52,6 +59,9 @@ var (
 	// 注解本体（用于取 api.anyof 等元信息）
 	thriftAnnotationBody = regexp.MustCompile(`\(([^)]*)\)\s*[,;]?\s*$`)
 	thriftAnyOf          = regexp.MustCompile(`api\.anyof\s*=\s*"([^"]*)"`)
+	thriftFormat         = regexp.MustCompile(`api\.format\s*=\s*"([^"]*)"`)
+	thriftAnyFlag        = regexp.MustCompile(`api\.any\s*=\s*"1"`)
+	thriftAnyValueFlag   = regexp.MustCompile(`api\.anyvalue\s*=\s*"1"`)
 	// 生成器会给每个路由造一个 <Controller>_<method>_req 结构体，内容是**方法参数集合**
 	// （query/path/header/json 混在一起，部分为空）。它不是 DTO：OpenAPI 里同一批字段
 	// 已经在 parameters / requestBody 里表达过，放进 components.schemas 只会得到
@@ -171,6 +181,9 @@ func ParseThriftStructs(fsys fs.FS) (map[string]thriftStruct, int, error) {
 				Type:     typ,
 				Required: required,
 				AnyOf:    parseThriftAnyOf(annBody),
+				Format:   firstGroup(thriftFormat, annBody),
+				Any:      thriftAnyFlag.MatchString(annBody),
+				AnyValue: thriftAnyValueFlag.MatchString(annBody),
 			})
 		}
 		if err := sc.Err(); err != nil {
@@ -188,6 +201,14 @@ func ParseThriftStructs(fsys fs.FS) (map[string]thriftStruct, int, error) {
 // known 是结构体名集合：命中才生成 $ref，避免引用到不存在的 schema（那会让
 // Swagger UI 报「Could not resolve reference」）。
 func thriftSchema(typ string, known map[string]bool) map[string]any {
+	return thriftSchemaAny(typ, known, false)
+}
+
+// thriftSchemaAny 在 thriftSchema 之上支持「Map 的值是任意类型」（Java 的 Map<*, Object>）。
+//
+// thrift 表达不了 any，生成器只能落成 map<string,string> 并在字段上标 (api.anyvalue)；
+// 这里按标记把（可能嵌在 list 里的）map 的 additionalProperties 换成空 schema。
+func thriftSchemaAny(typ string, known map[string]bool, anyValue bool) map[string]any {
 	t := strings.TrimSpace(typ)
 	switch t {
 	case "string", "binary", "uuid":
@@ -202,18 +223,22 @@ func thriftSchema(typ string, known map[string]bool) map[string]any {
 	case "i64":
 		return map[string]any{"type": "integer", "format": "int64"}
 	case "double":
-		return map[string]any{"type": "number"}
+		// 原版 springdoc 对 Java 的 double/Double 给 {"type":"number","format":"double"}
+		return map[string]any{"type": "number", "format": "double"}
 	}
 	if inner, ok := containerArg(t, "list"); ok {
-		return map[string]any{"type": "array", "items": thriftSchema(inner, known)}
+		return map[string]any{"type": "array", "items": thriftSchemaAny(inner, known, anyValue)}
 	}
 	if inner, ok := containerArg(t, "set"); ok {
-		return map[string]any{"type": "array", "items": thriftSchema(inner, known), "uniqueItems": true}
+		return map[string]any{"type": "array", "items": thriftSchemaAny(inner, known, anyValue), "uniqueItems": true}
 	}
 	if _, v, ok := thriftMapArgs(t); ok {
+		if anyValue {
+			return map[string]any{"type": "object", "additionalProperties": map[string]any{}}
+		}
 		// 值类型必须解析：map<string,K8sCapabilityEntry> 漏了这层，
 		// K8sCapabilityEntry 就成了「有定义但零引用」的白模型。
-		return map[string]any{"type": "object", "additionalProperties": thriftSchema(v, known)}
+		return map[string]any{"type": "object", "additionalProperties": thriftSchemaAny(v, known, anyValue)}
 	}
 	if t == "map" || strings.HasPrefix(t, "map<") {
 		return map[string]any{"type": "object", "additionalProperties": true}
@@ -227,6 +252,14 @@ func thriftSchema(typ string, known map[string]bool) map[string]any {
 		return map[string]any{"$ref": "#/components/schemas/" + base}
 	}
 	return map[string]any{"type": "object", "description": t}
+}
+
+// firstGroup 返回正则第一个捕获组，未命中返回空串。
+func firstGroup(re *regexp.Regexp, s string) string {
+	if m := re.FindStringSubmatch(s); m != nil {
+		return m[1]
+	}
+	return ""
 }
 
 // anyOfSchema 把候选类型落成 OpenAPI 的 anyOf（与原版 springdoc 对
@@ -298,13 +331,28 @@ func buildComponentSchemas(structs map[string]thriftStruct) map[string]any {
 	schemas := make(map[string]any, len(names))
 	for _, name := range names {
 		st := structs[name]
+		if len(st.Fields) == 0 {
+			// 空结构体：原版 springdoc 对 StreamingResponseBody 输出空 schema（{}）
+			schemas[name] = map[string]any{}
+			continue
+		}
 		props := make(map[string]any, len(st.Fields))
 		required := make([]string, 0)
 		for _, f := range st.Fields {
-			if len(f.AnyOf) > 0 {
+			switch {
+			case len(f.AnyOf) > 0:
 				props[f.Name] = anyOfSchema(f.AnyOf, known)
-			} else {
-				props[f.Name] = thriftSchema(f.Type, known)
+			case f.Any:
+				// Java 的 Object：原版 springdoc 输出空 schema（任意 JSON）
+				props[f.Name] = map[string]any{}
+			case f.AnyValue:
+				props[f.Name] = thriftSchemaAny(f.Type, known, true)
+			default:
+				sch := thriftSchema(f.Type, known)
+				if f.Format != "" {
+					sch["format"] = f.Format
+				}
+				props[f.Name] = sch
 			}
 			if f.Required {
 				required = append(required, f.Name)

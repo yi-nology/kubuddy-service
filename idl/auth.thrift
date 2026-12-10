@@ -8,8 +8,8 @@ include "model.thrift"
 
 // cn.kuboard.auth.AdminResetMfaRequest
 struct AdminResetMfaRequest {
-  1: string reason,
-  2: bool issueRecoveryCodes,
+  1: required string reason,
+  2: required bool issueRecoveryCodes,
 }
 
 // cn.kuboard.auth.AdminResetMfaResult
@@ -34,18 +34,18 @@ struct MfaRecoveryCodesResponse {
 
 // cn.kuboard.auth.mfa.RegenerateRecoveryCodesRequest
 struct RegenerateRecoveryCodesRequest {
-  1: string authCode,
+  1: required string authCode,
 }
 
 // cn.kuboard.auth.model.KuboardAuthAccessRules
 struct KubuddyAuthAccessRules {
-  1: string scopeType,
+  1: required string scopeType,
   2: string scopeCluster,
   3: string scopeClusterName,
   4: string scopeNamespace,
-  5: list<string> derivedFromGroup,
-  6: list<string> derivedFromRole,
-  7: list<KubuddyRoleSpecRule> rules,
+  5: required list<string> derivedFromGroup,
+  6: required list<string> derivedFromRole,
+  7: required list<KubuddyRoleSpecRule> rules,
 }
 
 // cn.kuboard.auth.model.KuboardAuthorityCatalogNode
@@ -64,15 +64,15 @@ struct KubuddyAuthorityCatalogNode {
 
 // cn.kuboard.auth.model.KuboardAuthorityOption
 struct KubuddyAuthorityOption {
-  1: string group,
-  2: string groupVersion,
-  3: list<KubuddyAuthorityOptionResource> resources,
+  1: required string group,
+  2: required string groupVersion,
+  3: required list<KubuddyAuthorityOptionResource> resources,
 }
 
 // cn.kuboard.auth.model.KuboardAuthorityOptionResource
 struct KubuddyAuthorityOptionResource {
-  1: string groupName,
-  2: string name,
+  1: required string groupName,
+  2: required string name,
   3: string singularName,
   4: bool namespaced,
   5: string kind,
@@ -84,11 +84,13 @@ struct KubuddyAuthorityOptionResource {
 
 // cn.kuboard.auth.model.KuboardGroup
 struct KubuddyGroup {
-  1: KubuddyGroupSpec spec,
-  2: KubuddyGroupStatus status,
-  3: model.KubuddyMetadata metadata,
-  4: string apiVersion,
-  5: string kind,
+  1: required model.KubuddyMetadata metadata,
+  2: required KubuddyGroupSpec spec,
+  3: required KubuddyGroupStatus status,
+  4: required string apiVersion,
+  5: required string kind,
+  6: string apiVersion,
+  7: string kind,
 }
 
 // cn.kuboard.auth.model.KuboardGroupRole
@@ -99,7 +101,7 @@ struct KubuddyGroupRole {
   4: string scopeCluster,
   5: string scopeClusterName,
   6: string scopeNamespace,
-  7: string createTime,
+  7: string createTime (api.format = "date-time"),
   8: string groupName,
   9: string groupStatus,
   10: string roleName,
@@ -109,8 +111,8 @@ struct KubuddyGroupRole {
 
 // cn.kuboard.auth.model.KuboardGroupRoleCreate
 struct KubuddyGroupRoleCreate {
-  1: string roleId,
-  2: string groupId,
+  1: required string roleId,
+  2: required string groupId,
   3: string scopeCluster,
   4: string scopeNamespace,
 }
@@ -122,20 +124,20 @@ struct KubuddyGroupSpec {
 
 // cn.kuboard.auth.model.KuboardGroupStatus
 struct KubuddyGroupStatus {
-  1: string status,
+  1: required string status,
 }
 
 // cn.kuboard.auth.model.KuboardLoginRequest
 struct KubuddyLoginRequest {
-  1: string password,
-  2: string username,
+  1: required string password,
+  2: required string username,
   3: string totpCode,
   4: string userSource,
 }
 
 // cn.kuboard.auth.model.KuboardLoginResponse
 struct KubuddyLoginResponse {
-  1: string accessToken,
+  1: required string accessToken,
   2: string tokenId,
   3: bool mfaRequired,
   4: bool mfaBindRequired,
@@ -145,31 +147,33 @@ struct KubuddyLoginResponse {
 
 // cn.kuboard.auth.model.KuboardOidcPrebindRequest
 struct KubuddyOidcPrebindRequest {
-  1: string email,
+  1: required string email (api.format = "email"),
   2: string fullName,
 }
 
 // cn.kuboard.auth.model.KuboardRole
 struct KubuddyRole {
-  1: KubuddyRoleSpec spec,
-  2: model.KubuddyStatus status,
-  3: model.KubuddyMetadata metadata,
-  4: string apiVersion,
-  5: string kind,
+  1: required model.KubuddyMetadata metadata,
+  2: required KubuddyRoleSpec spec,
+  3: required model.KubuddyStatusString status,
+  4: required string apiVersion,
+  5: required string kind,
+  6: string apiVersion,
+  7: string kind,
 }
 
 // cn.kuboard.auth.model.KuboardRoleSpec
 struct KubuddyRoleSpec {
-  1: string description,
-  2: string scopeType,
-  3: list<KubuddyRoleSpecRule> rules,
+  1: required string description,
+  2: required string scopeType,
+  3: required list<KubuddyRoleSpecRule> rules,
 }
 
 // cn.kuboard.auth.model.KuboardRoleSpecRule
 struct KubuddyRoleSpecRule {
-  1: string apiGroup,
-  2: string resource,
-  3: list<string> verbs,
+  1: required string apiGroup,
+  2: required string resource,
+  3: required list<string> verbs,
 }
 
 // cn.kuboard.auth.model.KuboardTodo
@@ -182,68 +186,70 @@ struct KubuddyTodo {
 
 // cn.kuboard.auth.model.KuboardUser
 struct KubuddyUser {
-  1: KubuddyUserSpec spec,
-  2: KubuddyUserStatus status,
-  3: model.KubuddyMetadata metadata,
-  4: string apiVersion,
-  5: string kind,
+  1: required model.KubuddyMetadata metadata,
+  2: required KubuddyUserSpec spec,
+  3: required KubuddyUserStatus status,
+  4: required string apiVersion,
+  5: required string kind,
+  6: string apiVersion,
+  7: string kind,
 }
 
 // cn.kuboard.auth.model.KuboardUserAccessStateDetail
 struct KubuddyUserAccessStateDetail {
-  1: string expiredAt,
-  2: string passwordExpiredAt,
-  3: string lockUntil,
+  1: string expiredAt (api.format = "date-time"),
+  2: string passwordExpiredAt (api.format = "date-time"),
+  3: string lockUntil (api.format = "date-time"),
   4: i32 failedAttempts,
   5: i32 maxAttempts,
 }
 
 // cn.kuboard.auth.model.KuboardUserGroup
 struct KubuddyUserGroup {
-  1: string id,
-  2: string kbUserSource,
-  3: string kbUserId,
-  4: string kbGroupId,
-  5: string status,
-  6: string createTime,
-  7: string updateTime,
-  8: string expiryDate,
+  1: required string id,
+  2: required string kbUserSource,
+  3: required string kbUserId,
+  4: required string kbGroupId,
+  5: required string status,
+  6: required string createTime (api.format = "date-time"),
+  7: required string updateTime (api.format = "date-time"),
+  8: required string expiryDate (api.format = "date-time"),
   9: i64 resourceVersion,
-  10: string username,
+  10: required string username,
   11: string userFullName,
   12: string userEmail,
-  13: string groupName,
-  14: string userStatus,
-  15: string groupStatus,
+  13: required string groupName,
+  14: required string userStatus,
+  15: required string groupStatus,
 }
 
 // cn.kuboard.auth.model.KuboardUserGroupCreate
 struct KubuddyUserGroupCreate {
-  1: string userSource,
-  2: string userId,
-  3: string groupId,
-  4: string expiryDate,
+  1: required string userSource,
+  2: required string userId,
+  3: required string groupId,
+  4: required string expiryDate (api.format = "date-time"),
 }
 
 // cn.kuboard.auth.model.KuboardUserSpec
 struct KubuddyUserSpec {
-  1: string fullName,
-  2: string email,
+  1: required string fullName,
+  2: required string email,
   3: string password,
-  4: string source,
-  5: string userExpiryDate,
+  4: required string source,
+  5: required string userExpiryDate (api.format = "date-time"),
   6: string terminalTheme,
 }
 
 // cn.kuboard.auth.model.KuboardUserStatus
 struct KubuddyUserStatus {
-  1: string status,
+  1: required string status,
   2: list<string> externalGroups,
-  3: string passwordExpiryDate,
+  3: string passwordExpiryDate (api.format = "date-time"),
   4: i32 passwordTryCount,
   5: bool accountLocked,
-  6: string passwordTryTime,
-  7: string lastLoginTime,
+  6: string passwordTryTime (api.format = "date-time"),
+  7: string lastLoginTime (api.format = "date-time"),
   8: string lastLoginIp,
   9: bool mfaEnabled,
   10: string mfaBoundAt,
@@ -314,9 +320,9 @@ service AuthorityOptionController {
 
 // cn/kuboard/auth/GroupController.java :: GroupController.createGroup
 struct GroupController_createGroup_req {
-  1: KubuddyGroupSpec spec (api.body = "spec");
-  2: KubuddyGroupStatus status (api.body = "status");
-  3: model.KubuddyMetadata metadata (api.body = "metadata");
+  1: model.KubuddyMetadata metadata (api.body = "metadata");
+  2: KubuddyGroupSpec spec (api.body = "spec");
+  3: KubuddyGroupStatus status (api.body = "status");
   4: string apiVersion (api.body = "apiVersion");
   5: string kind (api.body = "kind");
 }
@@ -344,9 +350,9 @@ struct GroupController_getGroupByUid_req {
 // cn/kuboard/auth/GroupController.java :: GroupController.updateGroup
 struct GroupController_updateGroup_req {
   1: string uid (api.path = "uid");
-  2: KubuddyGroupSpec spec (api.body = "spec");
-  3: KubuddyGroupStatus status (api.body = "status");
-  4: model.KubuddyMetadata metadata (api.body = "metadata");
+  2: model.KubuddyMetadata metadata (api.body = "metadata");
+  3: KubuddyGroupSpec spec (api.body = "spec");
+  4: KubuddyGroupStatus status (api.body = "status");
   5: string apiVersion (api.body = "apiVersion");
   6: string kind (api.body = "kind");
 }
@@ -451,9 +457,9 @@ service OidcSilentRefreshController {
 
 // cn/kuboard/auth/RoleController.java :: RoleController.createRole
 struct RoleController_createRole_req {
-  1: KubuddyRoleSpec spec (api.body = "spec");
-  2: model.KubuddyStatus status (api.body = "status");
-  3: model.KubuddyMetadata metadata (api.body = "metadata");
+  1: model.KubuddyMetadata metadata (api.body = "metadata");
+  2: KubuddyRoleSpec spec (api.body = "spec");
+  3: model.KubuddyStatusString status (api.body = "status");
   4: string apiVersion (api.body = "apiVersion");
   5: string kind (api.body = "kind");
 }
@@ -485,9 +491,9 @@ struct RoleController_deleteRoleByUid_req {
 // cn/kuboard/auth/RoleController.java :: RoleController.updateRole
 struct RoleController_updateRole_req {
   1: string uid (api.path = "uid");
-  2: KubuddyRoleSpec spec (api.body = "spec");
-  3: model.KubuddyStatus status (api.body = "status");
-  4: model.KubuddyMetadata metadata (api.body = "metadata");
+  2: model.KubuddyMetadata metadata (api.body = "metadata");
+  3: KubuddyRoleSpec spec (api.body = "spec");
+  4: model.KubuddyStatusString status (api.body = "status");
   5: string apiVersion (api.body = "apiVersion");
   6: string kind (api.body = "kind");
 }
@@ -509,9 +515,9 @@ struct UserController_resetMfa_req {
 
 // cn/kuboard/auth/UserController.java :: UserController.createUser
 struct UserController_createUser_req {
-  1: KubuddyUserSpec spec (api.body = "spec");
-  2: KubuddyUserStatus status (api.body = "status");
-  3: model.KubuddyMetadata metadata (api.body = "metadata");
+  1: model.KubuddyMetadata metadata (api.body = "metadata");
+  2: KubuddyUserSpec spec (api.body = "spec");
+  3: KubuddyUserStatus status (api.body = "status");
   4: string apiVersion (api.body = "apiVersion");
   5: string kind (api.body = "kind");
 }
@@ -547,9 +553,9 @@ struct UserController_getUserByUid_req {
 // cn/kuboard/auth/UserController.java :: UserController.updateUser
 struct UserController_updateUser_req {
   1: string uid (api.path = "uid");
-  2: KubuddyUserSpec spec (api.body = "spec");
-  3: KubuddyUserStatus status (api.body = "status");
-  4: model.KubuddyMetadata metadata (api.body = "metadata");
+  2: model.KubuddyMetadata metadata (api.body = "metadata");
+  3: KubuddyUserSpec spec (api.body = "spec");
+  4: KubuddyUserStatus status (api.body = "status");
   5: string apiVersion (api.body = "apiVersion");
   6: string kind (api.body = "kind");
 }

@@ -9,7 +9,7 @@ include "model.thrift"
 // cn.kuboard.cluster.K8sCapabilityEntry
 struct K8sCapabilityEntry {
   1: string name,
-  2: string value,
+  2: string value (api.any = "1"),
   3: string decision,
   4: string decisionLog,
 }
@@ -19,7 +19,7 @@ struct K8sCapabilityResponse {
   1: string clusterId,
   2: string clusterVersion,
   3: map<string,K8sCapabilityEntry> capabilities,
-  4: string timestamp,
+  4: string timestamp (api.format = "date-time"),
 }
 
 // cn.kuboard.cluster.cache.controller.IngressControllerOption
@@ -38,19 +38,19 @@ struct ListIngressControllersResponse {
 
 // cn.kuboard.cluster.cache.export.KuboardExportRequest
 struct KubuddyExportRequest {
-  1: string apiGroup,
-  2: string resource,
+  1: required string apiGroup,
+  2: required string resource,
   3: bool namespaced,
-  4: string clusterId,
-  5: i32 limit,
-  6: list<string> scopes,
-  7: Filters filters,
-  8: list<Column> columns,
+  4: list<string> scopes,
+  5: string clusterId,
+  6: Filters filters,
+  7: required list<Column> columns,
+  8: i32 limit,
 }
 
 // cn.kuboard.cluster.cache.export.KuboardExportRequest.Column
 struct Column {
-  1: string key,
+  1: required string key,
   2: string header,
 }
 
@@ -60,8 +60,8 @@ struct Filters {
   2: string labelSelector,
   3: string taintSelector,
   4: string nodeStatus,
-  5: string createTimeStart,
-  6: string createTimeEnd,
+  5: string createTimeStart (api.format = "date-time"),
+  6: string createTimeEnd (api.format = "date-time"),
   7: string orderBy,
 }
 
@@ -70,7 +70,7 @@ struct CacheStatus {
   1: list<CacheStatusItem> items,
   2: string type,
   3: i32 pollingIntervalInMinutes,
-  4: string cachedRowsUpdatedAt,
+  4: string cachedRowsUpdatedAt (api.format = "date-time"),
   5: i32 staleThresholdMinutes,
 }
 
@@ -85,26 +85,26 @@ struct CacheStatusItem {
   7: string k8sResourceVersion,
   8: i64 objectCount,
   9: string fullSyncStatus,
-  10: string fullSyncStartTime,
-  11: string fullSyncEndTime,
+  10: string fullSyncStartTime (api.format = "date-time"),
+  11: string fullSyncEndTime (api.format = "date-time"),
   12: string incrementalSyncStatus,
-  13: string incrementalSyncStartTime,
-  14: string incrementalSyncEndTime,
+  13: string incrementalSyncStartTime (api.format = "date-time"),
+  14: string incrementalSyncEndTime (api.format = "date-time"),
   15: i64 incrementalSyncCycleCount,
-  16: string createTime,
+  16: string createTime (api.format = "date-time"),
   17: i64 resourceVersion,
   18: string clusterName,
   19: string healthStatus,
   20: string healthStatusReason,
-  21: string healthStatusLastCheckTime,
+  21: string healthStatusLastCheckTime (api.format = "date-time"),
   22: i64 progressObjectCount,
   23: i64 progressPageCount,
-  24: string progressUpdatedAt,
+  24: string progressUpdatedAt (api.format = "date-time"),
   25: KubuddySyncDegradedInfo degradedInfo,
   26: KubuddySyncFailureInfo failureInfo,
   27: i64 cachedRows,
-  28: string lastSuccessEndTime,
-  29: string lastDataUpdateTime,
+  28: string lastSuccessEndTime (api.format = "date-time"),
+  29: string lastDataUpdateTime (api.format = "date-time"),
   30: bool stale,
 }
 
@@ -117,42 +117,42 @@ struct CachedResourceConfig {
 
 // cn.kuboard.cluster.cache.model.ClusterCacheItem
 struct ClusterCacheItem {
-  1: string id,
-  2: string clusterId,
-  3: string clusterName,
-  4: map<string,string> data,
-  5: string deleteTime,
+  1: required string id,
+  2: required string clusterId,
+  3: required string clusterName,
+  4: required map<string,string> data (api.anyvalue = "1"),
+  5: string deleteTime (api.format = "date-time"),
   6: i32 healthValue,
 }
 
 // cn.kuboard.cluster.cache.model.ClusterTree
 struct ClusterTree {
-  1: string apiGroup,
-  2: string resource,
-  3: list<ClusterTreeItem> treeItems,
-  4: bool resourceCached,
+  1: required string apiGroup,
+  2: required string resource,
+  3: required list<ClusterTreeItem> treeItems,
+  4: required bool resourceCached,
 }
 
 // cn.kuboard.cluster.cache.model.ClusterTreeItem
 struct ClusterTreeItem {
-  1: string id,
-  2: string name,
-  3: list<ClusterTreeItemNamespace> children,
+  1: required string id,
+  2: required string name,
+  3: required list<ClusterTreeItemNamespace> children,
 }
 
 // cn.kuboard.cluster.cache.model.ClusterTreeItemNamespace
 struct ClusterTreeItemNamespace {
-  1: string id,
-  2: string name,
-  3: string clusterId,
-  4: string clusterName,
+  1: required string id,
+  2: required string name,
+  3: required string clusterId,
+  4: required string clusterName,
 }
 
 // cn.kuboard.cluster.cache.model.CrdPrinterColumnItem
 struct CrdPrinterColumnItem {
-  1: string name,
-  2: string type,
-  3: string jsonPath,
+  1: required string name,
+  2: required string type,
+  3: required string jsonPath,
   4: string description,
   5: i32 priority,
   6: string format,
@@ -160,18 +160,18 @@ struct CrdPrinterColumnItem {
 
 // cn.kuboard.cluster.cache.model.KindToResourceNameItem
 struct KindToResourceNameItem {
-  1: string apiGroup,
-  2: string apiVersion,
-  3: string kind,
-  4: string resource,
-  5: bool namespaced,
+  1: required string apiGroup,
+  2: required string apiVersion,
+  3: required string kind,
+  4: required string resource,
+  5: required bool namespaced,
 }
 
 // cn.kuboard.cluster.cache.model.KuboardNodeSlim
 struct KubuddyNodeSlim {
   1: string name,
   2: map<string,string> roleLabels,
-  3: list<map<string,string>> taints,
+  3: list<map<string,string>> taints (api.anyvalue = "1"),
   4: bool unschedulable,
   5: bool ready,
   6: bool cordoned,
@@ -207,10 +207,10 @@ struct KubuddyNodeSummaryTotals {
 
 // cn.kuboard.cluster.cache.model.KuboardSearchResult
 struct KubuddySearchResult {
-  1: i32 searchedTypes,
-  2: bool truncated,
-  3: i64 tookMs,
-  4: list<SearchGroup> groups,
+  1: list<SearchGroup> groups,
+  2: i32 searchedTypes,
+  3: bool truncated,
+  4: i64 tookMs,
 }
 
 // cn.kuboard.cluster.cache.model.LabelKeysResponse
@@ -268,7 +268,8 @@ struct SelectClusterItem {
   5: string importStatus,
   6: string healthStatus,
   7: string healthStatusReason,
-  8: string healthStatusLastCheckTime,
+  8: string healthStatusLastCheckTime (api.format = "date-time"),
+  9: string serviceNodePortRange,
 }
 
 // cn.kuboard.cluster.cache.model.SelectNamespaceItem
@@ -282,8 +283,8 @@ struct KubuddyClusterCertificate {
   2: string scope,
   3: string subject,
   4: string issuer,
-  5: string notBefore,
-  6: string notAfter,
+  5: string notBefore (api.format = "date-time"),
+  6: string notAfter (api.format = "date-time"),
   7: i32 daysRemaining,
   8: bool ca,
   9: string source,
@@ -296,7 +297,7 @@ struct KubuddyClusterCertificateReport {
   1: string clusterId,
   2: string clusterName,
   3: string importType,
-  4: string collectedAt,
+  4: string collectedAt (api.format = "date-time"),
   5: bool stale,
   6: bool refreshing,
   7: list<KubuddyClusterCertificate> items,
@@ -332,11 +333,13 @@ struct PodCountOnNode {
 
 // cn.kuboard.cluster.model.KuboardCluster
 struct KubuddyCluster {
-  1: KubuddyClusterSpec spec,
-  2: KubuddyClusterStatus status,
-  3: model.KubuddyMetadata metadata,
-  4: string apiVersion,
-  5: string kind,
+  1: required model.KubuddyMetadata metadata,
+  2: required KubuddyClusterSpec spec,
+  3: required KubuddyClusterStatus status,
+  4: required string apiVersion,
+  5: required string kind,
+  6: string apiVersion,
+  7: string kind,
 }
 
 // cn.kuboard.cluster.model.KuboardClusterCacheK8sVersion
@@ -363,21 +366,21 @@ struct KubuddyClusterConfigUpdate {
 struct KubuddyClusterRestartResult {
   1: string scope,
   2: i32 requestedCount,
-  3: i32 retriedCount,
-  4: i32 skippedCount,
-  5: bool nothingToDo,
-  6: list<string> retriedResources,
-  7: list<string> skippedResources,
-  8: map<string,string> skippedReasons,
+  3: list<string> retriedResources,
+  4: list<string> skippedResources,
+  5: i32 retriedCount,
+  6: i32 skippedCount,
+  7: map<string,string> skippedReasons,
+  8: bool nothingToDo,
 }
 
 // cn.kuboard.cluster.model.KuboardClusterSpec
 struct KubuddyClusterSpec {
   1: string description,
-  2: string importType,
-  3: string importSecretInfo,
-  4: string apiServerUrl,
-  5: bool apiServerSkipVerifyHostname,
+  2: required string importType,
+  3: required string importSecretInfo,
+  4: required string apiServerUrl,
+  5: required bool apiServerSkipVerifyHostname,
   6: string proxyUrl,
   7: string timeZone,
   8: string serviceNodePortRange,
@@ -385,18 +388,18 @@ struct KubuddyClusterSpec {
 
 // cn.kuboard.cluster.model.KuboardClusterStatus
 struct KubuddyClusterStatus {
-  1: string status,
+  1: required string status,
   2: string importStatus,
   3: KubuddyClusterCacheK8sVersion k8sVersion,
-  4: string cacheLastUpdateTime,
+  4: string cacheLastUpdateTime (api.format = "date-time"),
   5: list<KubuddyClusterStatusSync> synchronizeStatus,
   6: string healthStatusReason,
-  7: string healthStatusLastCheckTime,
+  7: string healthStatusLastCheckTime (api.format = "date-time"),
   8: KubuddySyncFailureInfo importFailureInfo,
   9: i32 failingResourceCount,
   10: i32 pendingRetryCount,
   11: i64 cachedRowsTotal,
-  12: string cachedRowsUpdatedAt,
+  12: string cachedRowsUpdatedAt (api.format = "date-time"),
   13: i32 staleThresholdMinutes,
 }
 
@@ -411,23 +414,23 @@ struct KubuddyClusterStatusSync {
   7: string k8sResourceVersion,
   8: i64 objectCount,
   9: string fullSyncStatus,
-  10: string fullSyncStartTime,
-  11: string fullSyncEndTime,
+  10: string fullSyncStartTime (api.format = "date-time"),
+  11: string fullSyncEndTime (api.format = "date-time"),
   12: string incrementalSyncStatus,
-  13: string incrementalSyncStartTime,
-  14: string incrementalSyncEndTime,
+  13: string incrementalSyncStartTime (api.format = "date-time"),
+  14: string incrementalSyncEndTime (api.format = "date-time"),
   15: i64 incrementalSyncCycleCount,
-  16: string createTime,
+  16: string createTime (api.format = "date-time"),
   17: i64 resourceVersion,
   18: KubuddySyncDegradedInfo degradedInfo,
   19: KubuddySyncFailureInfo failureInfo,
   20: i64 cachedRows,
-  21: string lastSuccessEndTime,
-  22: string lastDataUpdateTime,
+  21: string lastSuccessEndTime (api.format = "date-time"),
+  22: string lastDataUpdateTime (api.format = "date-time"),
   23: bool stale,
   24: i64 progressObjectCount,
   25: i64 progressPageCount,
-  26: string progressUpdatedAt,
+  26: string progressUpdatedAt (api.format = "date-time"),
 }
 
 // cn.kuboard.cluster.model.KuboardClusterSyncTaskLog
@@ -440,7 +443,7 @@ struct KubuddyClusterSyncTaskLog {
   6: string response,
   7: string exceptionMessage,
   8: string exceptionStack,
-  9: string createTime,
+  9: string createTime (api.format = "date-time"),
 }
 
 // cn.kuboard.cluster.model.KuboardSyncDegradedAdvice
@@ -448,14 +451,14 @@ struct KubuddySyncDegradedAdvice {
   1: string code,
   2: string level,
   3: string actionPath,
-  4: map<string,string> params,
+  4: map<string,string> params (api.anyvalue = "1"),
 }
 
 // cn.kuboard.cluster.model.KuboardSyncDegradedInfo
 struct KubuddySyncDegradedInfo {
   1: bool degraded,
   2: string reason,
-  3: string since,
+  3: string since (api.format = "date-time"),
   4: i64 objectCount,
   5: i32 fullSyncCount,
   6: i64 longestStableMillis,
@@ -473,25 +476,25 @@ struct KubuddySyncFailureDetail {
   2: i32 responseCode,
   3: string message,
   4: string logId,
-  5: string logTime,
+  5: string logTime (api.format = "date-time"),
 }
 
 // cn.kuboard.cluster.model.KuboardSyncFailureHint
 struct KubuddySyncFailureHint {
   1: string code,
-  2: map<string,string> params,
+  2: map<string,string> params (api.anyvalue = "1"),
 }
 
 // cn.kuboard.cluster.model.KuboardSyncFailureInfo
 struct KubuddySyncFailureInfo {
   1: string category,
   2: string severity,
-  3: string failedAt,
+  3: string failedAt (api.format = "date-time"),
   4: i64 silentSeconds,
   5: i32 attempts,
-  6: KubuddySyncFailureDetail detail,
-  7: list<KubuddySyncFailureHint> hints,
-  8: list<KubuddySyncDegradedAdvice> advices,
+  6: list<KubuddySyncFailureHint> hints,
+  7: list<KubuddySyncDegradedAdvice> advices,
+  8: KubuddySyncFailureDetail detail,
 }
 
 // KuboardPage<KuboardCluster> 具体化
@@ -707,11 +710,11 @@ struct ClusterCacheExportController_export_req {
   1: string apiGroup (api.body = "apiGroup");
   2: string resource (api.body = "resource");
   3: bool namespaced (api.body = "namespaced");
-  4: string clusterId (api.body = "clusterId");
-  5: i32 limit (api.body = "limit");
-  6: list<string> scopes (api.body = "scopes");
-  7: Filters filters (api.body = "filters");
-  8: list<Column> columns (api.body = "columns");
+  4: list<string> scopes (api.body = "scopes");
+  5: string clusterId (api.body = "clusterId");
+  6: Filters filters (api.body = "filters");
+  7: list<Column> columns (api.body = "columns");
+  8: i32 limit (api.body = "limit");
 }
 
 service ClusterCacheExportController {
@@ -720,9 +723,9 @@ service ClusterCacheExportController {
 
 // cn/kuboard/cluster/ClusterController.java :: ClusterController.importCluster
 struct ClusterController_importCluster_req {
-  1: KubuddyClusterSpec spec (api.body = "spec");
-  2: KubuddyClusterStatus status (api.body = "status");
-  3: model.KubuddyMetadata metadata (api.body = "metadata");
+  1: model.KubuddyMetadata metadata (api.body = "metadata");
+  2: KubuddyClusterSpec spec (api.body = "spec");
+  3: KubuddyClusterStatus status (api.body = "status");
   4: string apiVersion (api.body = "apiVersion");
   5: string kind (api.body = "kind");
 }
@@ -730,9 +733,9 @@ struct ClusterController_importCluster_req {
 // cn/kuboard/cluster/ClusterController.java :: ClusterController.updateCluster
 struct ClusterController_updateCluster_req {
   1: string uid (api.path = "uid");
-  2: KubuddyClusterSpec spec (api.body = "spec");
-  3: KubuddyClusterStatus status (api.body = "status");
-  4: model.KubuddyMetadata metadata (api.body = "metadata");
+  2: model.KubuddyMetadata metadata (api.body = "metadata");
+  3: KubuddyClusterSpec spec (api.body = "spec");
+  4: KubuddyClusterStatus status (api.body = "status");
   5: string apiVersion (api.body = "apiVersion");
   6: string kind (api.body = "kind");
 }
@@ -773,9 +776,9 @@ struct ClusterController_deleteClusterById_req {
 // cn/kuboard/cluster/ClusterController.java :: ClusterController.pingApiServer
 struct ClusterController_pingApiServer_req {
   1: string uid (api.path = "uid");
-  2: KubuddyClusterSpec spec (api.body = "spec");
-  3: KubuddyClusterStatus status (api.body = "status");
-  4: model.KubuddyMetadata metadata (api.body = "metadata");
+  2: model.KubuddyMetadata metadata (api.body = "metadata");
+  3: KubuddyClusterSpec spec (api.body = "spec");
+  4: KubuddyClusterStatus status (api.body = "status");
   5: string apiVersion (api.body = "apiVersion");
   6: string kind (api.body = "kind");
 }

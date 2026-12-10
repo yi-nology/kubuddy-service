@@ -231,9 +231,11 @@ def parse_method(tail: str):
         for am in PARAM_ANN.finditer(raw):
             anns.append((am.group(1), ann_args(raw, am.end())))
         # 去掉注解（连同实参一起去掉，否则会残留 '("protocol")' 这类碎片）
-        # 同样要容忍全限定注解名，否则 `@org.springframework…RequestBody` 会残留
-        # `.springframework…RequestBody` 并混进参数类型。
-        clean = re.sub(r"@[\w.]+(\([^)]*\))?", " ", raw)
+        # 注解剥离必须按**括号配对 + 字符串感知**扫描：
+        # `@Parameter(description = "… key notin (a,b) …")` 里的 ')' 与 ',' 都不能
+        # 提前结束注解，否则描述文本会混进参数类型（实测 labelSelector 的类型变成
+        # `/ key notin (a,b)") String`）。
+        clean = strip_annotations(raw)
         clean = clean.strip().rstrip(",")
         parts = clean.rsplit(None, 1)
         if len(parts) == 2:
@@ -286,6 +288,11 @@ def parse_method(tail: str):
                     default = dm.group(1)
             elif kind == "PathVariable":
                 required = True
+            elif kind in ("RequestHeader", "ModelAttribute"):
+                # @RequestHeader(name = "X-User-Role", required = false) 同样可选
+                rm = re.search(r"\brequired\s*=\s*(true|false)", aargs)
+                if rm:
+                    required = rm.group(1) == "true"
         params.append(
             {
                 "name": pname,
@@ -467,7 +474,9 @@ def strip_annotations(raw: str) -> str:
     i = 0
     while i < len(raw):
         if raw[i] == "@":
-            m = re.match(r"@\w+", raw[i:])
+            # 必须容忍**全限定注解名**（@org.springframework…RequestBody）：
+            # 只认 @\w+ 会停在 "org" 之后，把 ".springframework…" 残留进参数类型。
+            m = re.match(r"@[\w.]+", raw[i:])
             if m:
                 end = i + m.end()
                 span, _ = ann_span(raw, end)

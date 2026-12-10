@@ -26,40 +26,40 @@ struct MenuTreeNode {
 
 // cn.kuboard.systemconfig.config.ConfigAudit
 struct ConfigAudit {
-  1: bool enableDatabaseLogger,
-  2: bool enableFileLogger,
-  3: i32 monthsToReserve,
-  4: i32 maxReqBodyLength,
-  5: i32 maxRespBodyLength,
-  6: list<ConfigAuditRuleNamespace> namespaceRules,
-  7: list<ConfigAuditRuleCluster> clusterRules,
-  8: list<ConfigAuditRuleKuboard> kuboardRules,
+  1: required list<ConfigAuditRuleNamespace> namespaceRules,
+  2: required list<ConfigAuditRuleCluster> clusterRules,
+  3: required list<ConfigAuditRuleKuboard> kuboardRules,
+  4: bool enableDatabaseLogger,
+  5: bool enableFileLogger,
+  6: i32 monthsToReserve,
+  7: i32 maxReqBodyLength,
+  8: i32 maxRespBodyLength,
 }
 
 // cn.kuboard.systemconfig.config.ConfigAuditRuleCluster
 struct ConfigAuditRuleCluster {
-  1: string action,
-  2: list<string> verbs,
-  3: string apiGroup,
+  1: required string action,
+  2: required list<string> verbs,
+  3: required string apiGroup,
   4: list<string> resources,
-  5: list<string> clusters,
+  5: required list<string> clusters,
 }
 
 // cn.kuboard.systemconfig.config.ConfigAuditRuleKuboard
 struct ConfigAuditRuleKuboard {
-  1: string action,
-  2: list<string> verbs,
-  3: string apiGroup,
+  1: required string action,
+  2: required list<string> verbs,
+  3: required string apiGroup,
   4: list<string> resources,
 }
 
 // cn.kuboard.systemconfig.config.ConfigAuditRuleNamespace
 struct ConfigAuditRuleNamespace {
-  1: string action,
-  2: list<string> verbs,
-  3: string apiGroup,
+  1: required string action,
+  2: required list<string> verbs,
+  3: required string apiGroup,
   4: list<string> resources,
-  5: string cluster,
+  5: required string cluster,
   6: list<string> namespaces,
 }
 
@@ -84,8 +84,8 @@ struct ConfigBranding {
   3: string productName,
   4: string foot,
   5: string favicon,
-  6: bool gaEnabled,
-  7: TerminalTheme terminalTheme,
+  6: TerminalTheme terminalTheme,
+  7: bool gaEnabled,
 }
 
 // cn.kuboard.systemconfig.config.ConfigCache
@@ -203,14 +203,14 @@ struct ConfigLogin {
   26: bool oidcRequireMfa,
   27: string oidcAcrValuesForMfa,
   28: i64 oidcAuthTimeMaxAgeSeconds,
-  29: i32 oidcRateLimitLoginStartPerMinute,
-  30: i32 oidcRateLimitCallbackPerMinute,
-  31: i32 oidcRateLimitLogoutPerMinute,
-  32: bool oidcBackchannelLogoutEnabled,
-  33: i32 oidcRateLimitBackchannelLogoutPerMinute,
-  34: bool oidcSilentRefreshEnabled,
-  35: i32 oidcSilentRefreshThresholdSeconds,
-  36: list<string> oidcAllowedOrigins,
+  29: list<string> oidcAllowedOrigins,
+  30: i32 oidcRateLimitLoginStartPerMinute,
+  31: i32 oidcRateLimitCallbackPerMinute,
+  32: i32 oidcRateLimitLogoutPerMinute,
+  33: bool oidcBackchannelLogoutEnabled,
+  34: i32 oidcRateLimitBackchannelLogoutPerMinute,
+  35: bool oidcSilentRefreshEnabled,
+  36: i32 oidcSilentRefreshThresholdSeconds,
   37: ConfigLoginPasswordPolicy passwordPolicy,
 }
 
@@ -230,22 +230,22 @@ struct ConfigLoginPasswordPolicy {
 // cn.kuboard.systemconfig.config.ConfigMcp
 struct ConfigMcp {
   1: bool enabled,
-  2: i64 maxRequestBodyBytes,
-  3: i32 rateLimitPerUser,
-  4: i32 rateLimitWindowSeconds,
-  5: i32 maxSubscriptionsPerUser,
-  6: bool requireApprovalForAgentWrites,
-  7: bool autoContinueAfterApproval,
-  8: i32 planBatchWaitMaxPlans,
-  9: i32 planBatchWaitMaxSeconds,
-  10: bool planEventStreamEnabled,
-  11: string planEventStreamDefaultScope,
-  12: i32 planEventRetentionDays,
-  13: i32 planEventMaxPayloadBytes,
-  14: bool planEventIncludeApplyProgress,
-  15: bool planTaskAffinityEnabled,
-  16: list<string> toolsWhiteList,
-  17: list<string> corsAllowedOrigins,
+  2: list<string> toolsWhiteList,
+  3: list<string> corsAllowedOrigins,
+  4: i64 maxRequestBodyBytes,
+  5: i32 rateLimitPerUser,
+  6: i32 rateLimitWindowSeconds,
+  7: i32 maxSubscriptionsPerUser,
+  8: bool requireApprovalForAgentWrites,
+  9: bool autoContinueAfterApproval,
+  10: i32 planBatchWaitMaxPlans,
+  11: i32 planBatchWaitMaxSeconds,
+  12: bool planEventStreamEnabled,
+  13: string planEventStreamDefaultScope,
+  14: i32 planEventRetentionDays,
+  15: i32 planEventMaxPayloadBytes,
+  16: bool planEventIncludeApplyProgress,
+  17: bool planTaskAffinityEnabled,
   18: PrometheusConfig prometheus,
   19: PodExecConfig podExec,
 }
@@ -262,10 +262,10 @@ struct PerClusterDiscovery {
 struct PodExecConfig {
   1: bool enabled,
   2: string policy,
-  3: i32 maxTimeoutSeconds,
-  4: i32 maxOutputBytes,
-  5: i32 maxConcurrentPerUser,
-  6: list<string> readOnlyCommands,
+  3: list<string> readOnlyCommands,
+  4: i32 maxTimeoutSeconds,
+  5: i32 maxOutputBytes,
+  6: i32 maxConcurrentPerUser,
 }
 
 // cn.kuboard.systemconfig.config.ConfigMcp.PrometheusConfig
@@ -318,25 +318,26 @@ struct TerminalTheme {
 
 // cn.kuboard.systemconfig.model.KuboardSystemConfig
 struct KubuddySystemConfig {
-  1: KubuddySystemConfigSpec spec,
-  2: KubuddySystemConfigStatus status,
-  3: model.KubuddyMetadata metadata,
-  4: string apiVersion,
-  5: string kind,
+  1: required model.KubuddyMetadata metadata,
+  2: required KubuddySystemConfigSpec spec,
+  3: required KubuddySystemConfigStatus status,
+  4: required string apiVersion,
+  5: required string kind,
+  6: required string apiVersion,
+  7: required string kind,
 }
 
 // cn.kuboard.systemconfig.model.KuboardSystemConfigSpec
 struct KubuddySystemConfigSpec {
-  1: string data (api.anyof = "ConfigAudit|ConfigAuthToken|ConfigBackup|ConfigBranding|ConfigCache|ConfigClusterSync|ConfigLogin|ConfigLogLevel|ConfigMcp|ConfigNodePools"),
+  1: string data (api.anyof = "ConfigAudit|ConfigAuthToken|ConfigBackup|ConfigBranding|ConfigCache|ConfigClusterSync|ConfigLogin|ConfigLogLevel|ConfigMcp|ConfigNodePools", api.any = "1"),
   2: string targetService,
   3: string targetType,
-  4: bool isInject,
-  5: bool inject,
+  4: bool inject,
 }
 
 // cn.kuboard.systemconfig.model.KuboardSystemConfigStatus
 struct KubuddySystemConfigStatus {
-  1: string status,
+  1: required string status,
   2: list<KubuddySystemConfigSpec> history,
 }
 
@@ -371,9 +372,9 @@ struct SystemConfigController_getSystemConfigsById_req {
 // cn/kuboard/systemconfig/SystemConfigController.java :: SystemConfigController.updateSystemConfigById
 struct SystemConfigController_updateSystemConfigById_req {
   1: string uid (api.path = "uid");
-  2: KubuddySystemConfigSpec spec (api.body = "spec");
-  3: KubuddySystemConfigStatus status (api.body = "status");
-  4: model.KubuddyMetadata metadata (api.body = "metadata");
+  2: model.KubuddyMetadata metadata (api.body = "metadata");
+  3: KubuddySystemConfigSpec spec (api.body = "spec");
+  4: KubuddySystemConfigStatus status (api.body = "status");
   5: string apiVersion (api.body = "apiVersion");
   6: string kind (api.body = "kind");
 }

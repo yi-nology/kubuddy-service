@@ -11,9 +11,9 @@ struct KubuddyBackupReminderStatus {
   1: bool enabled,
   2: i32 reminderIntervalDays,
   3: i32 criticalThresholdDays,
-  4: string lastExportTime,
+  4: string lastExportTime (api.format = "date-time"),
   5: i64 daysSinceLastExport,
-  6: string mutedUntil,
+  6: string mutedUntil (api.format = "date-time"),
   7: bool menuDisabled,
 }
 
@@ -108,7 +108,7 @@ struct KubuddyConfigSnapshotKeySecret {
   5: string secret,
   6: string description,
   7: string status,
-  8: string expiryDate,
+  8: string expiryDate (api.format = "date-time"),
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotLicense
@@ -116,14 +116,14 @@ struct KubuddyConfigSnapshotLicense {
   1: string name,
   2: string content,
   3: string signData,
-  4: string validUntil,
+  4: string validUntil (api.format = "date-time"),
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotMetadata
 struct KubuddyConfigSnapshotMetadata {
   1: string name,
   2: string snapshotId,
-  3: string createTime,
+  3: string createTime (api.format = "date-time"),
   4: string kuboardVersion,
   5: string dbDriver,
   6: list<string> sections,
@@ -137,8 +137,8 @@ struct KubuddyConfigSnapshotRole {
   1: string name,
   2: string description,
   3: string scopeType,
-  4: i64 resourceVersion,
-  5: list<auth.KubuddyRoleSpecRule> rules,
+  4: list<auth.KubuddyRoleSpecRule> rules,
+  5: i64 resourceVersion,
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotSpec
@@ -160,7 +160,7 @@ struct KubuddyConfigSnapshotSystemConfig {
   1: string uid,
   2: string name,
   3: string targetType,
-  4: map<string,string> data,
+  4: map<string,string> data (api.anyvalue = "1"),
 }
 
 // cn.kuboard.backup.model.KuboardConfigSnapshotUser
@@ -172,8 +172,8 @@ struct KubuddyConfigSnapshotUser {
   5: string status,
   6: string password,
   7: string terminalTheme,
-  8: string userExpiryDate,
-  9: string passwordExpiryDate,
+  8: string userExpiryDate (api.format = "date-time"),
+  9: string passwordExpiryDate (api.format = "date-time"),
   10: string mfaSecret,
   11: string mfaRecoveryCodes,
   12: string mfaEmergencyCodes,

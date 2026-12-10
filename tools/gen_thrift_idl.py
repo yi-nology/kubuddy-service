@@ -49,8 +49,11 @@ TYPE_RE = re.compile(
 # 类型部分必须**禁止跨行**：若字符集同时含 \w 与 \s，空白+单词的长串会有
 # 指数级切分方式，正则会灾难性回溯（实测单文件卡死数分钟）。
 # [^\n(;{}] 限定在单行、且不跨越语句边界，回溯次数线性。
+# 结尾既可能是 "{（有实现）也可能是 ";"（abstract 声明）。父类 KuboardObject 的
+# `@NotNull public abstract String getApiVersion();` 属于后者，只认 "{" 会漏掉
+# 所有子类（KuboardCluster/Group/Role/User）的 apiVersion/kind 必填。
 GETTER_RE = re.compile(
-    r"^[ \t]*public[ \t]+(?!class\b)([^\n(;{}]+?)[ \t]+(get|is)([A-Z]\w*)[ \t]*\([ \t]*\)[ \t]*\{",
+    r"^[ \t]*public[ \t]+(?!class\b)([^\n(;{}]+?)[ \t]+(get|is)([A-Z]\w*)[ \t]*\([ \t]*\)[ \t]*[;{]",
     re.M,
 )
 
@@ -58,10 +61,13 @@ GETTER_RE = re.compile(
 INJECTED = {
     "HttpServletRequest", "HttpServletResponse", "HttpMethod", "ModelMap",
     "ModelAndView", "HttpHeaders", "Principal", "Authentication",
-    "BindingResult", "MultipartFile", "ResponseBodyEmitter", "SseEmitter",
+    "BindingResult", "MultipartFile",
     "javax.servlet.http.HttpServletRequest", "jakarta.servlet.http.HttpServletRequest",
     "jakarta.servlet.http.HttpServletResponse",
 }
+# ⚠️ SseEmitter / ResponseBodyEmitter 不在 INJECTED 里：它们确实常作为**方法参数**
+# 出现（Spring 注入），但也经常是**响应类型**（/mcp-subscriptions、/helm/.../events、
+# /k8s-api），原版 springdoc 为它们生成了 schema ⇒ 必须走类型图（见 extra-dtos.json）。
 
 # Jackson 的默认可见性：字段 PUBLIC_ONLY ⇒ public 字段会被序列化，private 字段经 getter 也会
 MODIFIERS = ("public", "protected", "private", "static", "final", "transient", "volatile")
@@ -74,6 +80,10 @@ class JField:
     # @Schema(anyOf = {A.class, B.class}) 的候选类名（原版 springdoc 据此生成 anyOf）。
     # 丢了它，Object 字段在文档里只剩一个 string，调用方看不出实际是哪种配置。
     anyof: list = field(default_factory=list)
+    # @NotNull / @NotEmpty / @NotBlank（字段或对应 getter 上）⇒ OpenAPI 的 required。
+    required: bool = False
+    # 显式 format（@Email → "email"，@Schema(format=…) 同义）或日期推断出的 date-time。
+    format: str = ""
 
 
 @dataclass
@@ -144,6 +154,35 @@ def mask_nested(body: str) -> str:
     return "".join(out)
 
 
+# 字段/参数上的必填注解（jakarta.validation）。原版 springdoc 据此把字段标成 required。
+REQUIRED_ANNS = ("@NotNull", "@NotEmpty", "@NotBlank")
+
+
+def read_annotations(lines: list, i: int):
+    """从第 i 行起读取**连续的注解**（可能跨行），返回 (注解文本, 下一行下标)。
+
+    跨行合并是必需的：反编译出来的 `@Schema(` / `anyOf = {…}` / `)` 是分开的行，
+    逐行处理会漏掉整段注解。
+    """
+    buf = []
+    while i < len(lines):
+        s = lines[i].strip()
+        if not s.startswith("@"):
+            break
+        buf.append(s)
+        depth = sum(x.count("(") - x.count(")") for x in buf)
+        i += 1
+        while depth > 0 and i < len(lines):
+            buf.append(lines[i].strip())
+            depth += lines[i].count("(") - lines[i].count(")")
+            i += 1
+    return " ".join(buf), i
+
+
+def ann_required(ann: str) -> bool:
+    return any(a in ann for a in REQUIRED_ANNS)
+
+
 def parse_fields(body: str) -> list:
     """逐行解析字段声明，跳过方法、静态字段；保留 @Schema(anyOf=…) 的候选类。
 
@@ -154,30 +193,36 @@ def parse_fields(body: str) -> list:
     out = []
     lines = body.split("\n")
     pending_anyof = []
+    pending_required = False
+    pending_format = ""
     i = 0
     while i < len(lines):
         line = lines[i].strip()
-        if line.startswith("@Schema"):
-            buf = line
-            depth = buf.count("(") - buf.count(")")
-            while depth > 0 and i + 1 < len(lines):
-                i += 1
-                buf += " " + lines[i].strip()
-                depth += lines[i].count("(") - lines[i].count(")")
-            m = re.search(r"anyOf\s*=\s*\{([^}]*)\}", buf)
+        if line.startswith("@"):
+            ann, i = read_annotations(lines, i)
+            m = re.search(r"anyOf\s*=\s*\{([^}]*)\}", ann)
             if m:
                 pending_anyof = [
                     x.strip().replace(".class", "").strip().split(".")[-1]
                     for x in m.group(1).split(",") if x.strip()
                 ]
-            i += 1
+            if (ann_required(ann)
+                    or re.search(r"\brequired\s*=\s*true\b", ann)
+                    or "RequiredMode.REQUIRED" in ann):
+                pending_required = True
+            if "@Email" in ann:
+                pending_format = "email"
+            mfmt = re.search(r'\bformat\s*=\s*"([^"]*)"', ann)
+            if mfmt:
+                pending_format = mfmt.group(1)
             continue
         i += 1
         if not line.endswith(";"):
             continue
-        if line.startswith("@"):
-            continue
         decl = line[:-1].strip()
+        # 先去掉初始化表达式再判方法签名：`private X m = new X();` 含括号，
+        # 之前被当成方法跳过 ⇒ 字段只能由 getter 补出来，注解（@NotNull 等）全丢。
+        decl = decl.split("=")[0].strip()
         if "(" in decl or ")" in decl:      # 方法签名
             continue
         if decl.startswith("return ") or decl.startswith("new "):
@@ -189,18 +234,36 @@ def parse_fields(body: str) -> list:
             continue
         if re.search(r"\bstatic\b", m.group(1)):
             continue                          # Jackson 不序列化静态字段
-        rest = m.group(2)
-        rest = rest.split("=")[0].strip()
+        rest = m.group(2).strip()
         if not rest:
             continue
         parts = rest.rsplit(None, 1)
         if len(parts) != 2:
             continue
         jtype, name = parts[0].strip(), parts[1].strip()
+        # Jackson 的属性名来自 getter：`getFoo()` ⇒ `foo`。
+        #   · `boolean isFoo` + `isFoo()` ⇒ `foo`（is 前缀被剥离）
+        #   · 字段名首字母大写（`KuboardUserAuthority` + `getKuboardUserAuthority()`）
+        #     ⇒ `kuboardUserAuthority`
+        # 不归一会同时输出两份字段（实测 ConfigCache 8 个、SystemConfigSpec.isInject）。
+        if jtype.split(".")[-1] in ("boolean", "Boolean"):
+            m2 = re.match(r"^is([A-Z]\w*)$", name)
+            if m2 and re.search(r"\bis" + m2.group(1) + r"\s*\(\s*\)", body):
+                name = jackson_prop(m2.group(1))
+        # 属性名以 **getter** 为准：`private String xForwardedHost` 的 getter 是
+        # `getXForwardedHost()`，Jackson 推导出 xforwardedHost（连续大写前缀降小写），
+        # 直接用字段名会得到 xForwardedHost —— 与原版 JSON 键不符。
+        cap = name[:1].upper() + name[1:]
+        if re.search(r"\b(get|is)" + re.escape(cap) + r"\s*\(\s*\)", body):
+            name = jackson_prop(cap)
+        elif name[:1].isupper():
+            name = jackson_prop(name)
         if not re.match(r"^\w+$", name):
             continue
-        out.append(JField(name, jtype, pending_anyof))
+        out.append(JField(name, jtype, pending_anyof, pending_required, pending_format))
         pending_anyof = []
+        pending_required = False
+        pending_format = ""
     return out
 
 
@@ -223,17 +286,44 @@ def parse_enum_values(body: str) -> list:
     return [(c.split("(")[0].strip(), None) for c in consts if c]
 
 
-def computed_props(body: str, known_fields: set) -> list:
+def getter_required_names(body: str) -> set:
+    """getter 上带 @NotNull/@NotEmpty/@NotBlank 的属性名。
+
+    原版里必填经常标在 **getter** 而不是字段上（如 AuditEvent 覆写父类 getter），
+    只看字段会把这类必填全漏掉。
+    """
+    out = set()
+    lines = body.split("\n")
+    pending = ""
+    i = 0
+    while i < len(lines):
+        s = lines[i].strip()
+        if s.startswith("@"):
+            ann, i = read_annotations(lines, i)
+            pending += " " + ann
+            continue
+        m = re.match(
+            r"^public\s+(?!class\b)([^\n(;{}]+?)\s+(get|is)([A-Z]\w*)\s*\(\s*\)\s*[;{]", s
+        )
+        if m and ann_required(pending):
+            out.add(jackson_prop(m.group(3)))
+        pending = ""
+        i += 1
+    return out
+
+
+def computed_props(body: str, known_fields: set, req_names=None) -> list:
     """getter 推导出的「计算属性」——Jackson 会把它们序列化进 JSON。"""
+    req_names = req_names or set()
     out = []
     for m in GETTER_RE.finditer(body):
         ret, _pfx, name = m.group(1).strip(), m.group(2), m.group(3)
         if name == "Class":
             continue                              # Jackson 显式忽略 getClass()
-        prop = name[0].lower() + name[1:]
+        prop = jackson_prop(name)
         if prop in known_fields:
             continue
-        out.append(JField(prop, ret))
+        out.append(JField(prop, ret, [], prop in req_names, ""))
     return out
 
 
@@ -264,7 +354,11 @@ def parse_file(path: Path, root: Path) -> list:
             fields = parse_fields(masked) if kind == "class" else []
             evals = parse_enum_values(masked) if kind == "enum" else []
             known = {f.name for f in fields}
-            fields += computed_props(masked, known)
+            req_getters = getter_required_names(masked)
+            for f in fields:
+                if f.name in req_getters:
+                    f.required = True
+            fields += computed_props(masked, known, req_getters)
             classes.append(JClass(fqn, pkg, name, outer, kind, ext, tparams, fields, evals))
             walk(inner, pkg, simple)
 
@@ -310,6 +404,57 @@ PRIMITIVES = {
 }
 LISTY = {"List", "ArrayList", "Collection", "Set", "HashSet", "LinkedList", "Iterable"}
 MAPY = {"Map", "HashMap", "LinkedHashMap", "TreeMap", "ConcurrentHashMap"}
+
+# Java 里会被 Jackson 序列化成 ISO 时间串的类型（原版 springdoc 给 format: date-time）。
+DATE_TYPES = {
+    "Date", "LocalDateTime", "LocalDate", "LocalTime", "Timestamp",
+    "Instant", "ZonedDateTime", "OffsetDateTime",
+}
+# Java 的「任意类型」：JSON Schema 里是空 schema（原版 springdoc 记作 type 缺失）
+ANY_TYPES = {"Object", "?"}
+
+
+def java_simple(t: str) -> str:
+    return t.strip().split(".")[-1]
+
+
+def jackson_prop(name: str) -> str:
+    """Java 字段/getter 名 → Jackson 属性名（JSON 键）。
+
+    规则（对齐 Jackson 的 stdManglePropertyName）：
+      · 首字母大写、第二字母小写 ⇒ 只降首字母      （ApiVersion → apiVersion）
+      · 开头连续大写                ⇒ 整段前缀降小写（XForwardedHost → xforwardedHost）
+      · 全大写                      ⇒ 原样保留      （URL → URL）
+    不照这个走，`getXForwardedHost()` 会写成 xForwardedHost，与原版 JSON 键不符。
+    """
+    if not name:
+        return name
+    if not name[0].isupper():
+        return name
+    i = 1
+    while i < len(name) and name[i].isupper():
+        i += 1
+    if i == len(name):
+        return name
+    return name[:i].lower() + name[i:]
+
+
+def is_datetime(t: str) -> bool:
+    return java_simple(t) in DATE_TYPES
+
+
+def is_any(t: str) -> bool:
+    return java_simple(t) in ANY_TYPES
+
+
+def is_map_any_value(t: str) -> bool:
+    """类型树里是否出现 Map<*, Object>（可能是 list 里层的 map，如 taints）。"""
+    if not t:
+        return False
+    base, args = strip_generics(t)
+    if base in MAPY:
+        return len(args) > 1 and is_any(args[1])
+    return any(is_map_any_value(a) for a in args)
 
 
 class TypeResolver:
@@ -375,7 +520,7 @@ class TypeResolver:
                 child_map = dict(zip(sc.type_params, args))
                 out += self.flatten_fields(sc, child_map, depth + 1)
         for f in c.fields:
-            out.append(JField(f.name, self.substitute(f.jtype, mapping), list(f.anyof)))
+            out.append(JField(f.name, self.substitute(f.jtype, mapping), list(f.anyof), f.required, f.format))
         return out
 
 
@@ -452,6 +597,20 @@ class EmitCtx:
         return f"{idl_file_name(dep)}.{name}"
 
 
+# 分页包装由专门机制实例化（payload 归属、list/分页字段），不参与通用具体化，
+# 否则会生成同名重复 struct。
+PAGE_PACKS = {"KuboardPage", "KuboardContinuePage"}
+
+
+def concrete_name(cls, args) -> str:
+    """泛型实例化名：KuboardStatus<String> ⇒ KubuddyStatusString（品牌随仓改）。"""
+    suffix = ""
+    for a in args:
+        base, _ = strip_generics(a)
+        suffix += java_simple(base.split("<")[0])
+    return local_type_name(cls.name) + suffix
+
+
 def map_type(t: str, resolver: TypeResolver, cur_pkg: str, seen=None, ctx: EmitCtx | None = None) -> str:
     """Java 类型 → thrift 类型名。
 
@@ -477,6 +636,14 @@ def map_type(t: str, resolver: TypeResolver, cur_pkg: str, seen=None, ctx: EmitC
     if cls:
         if cls.kind == "enum":
             return "string"
+        # 泛型类被当作字段类型使用（KuboardStatus<String>）⇒ 需要**具体化**：
+        # 原版 springdoc 会生成 KuboardStatusString 这种实例化 schema。
+        # 无实参的泛型类无法表达，退化成 string（JSON 安全）。
+        if cls.type_params:
+            if not args:
+                return "string"
+            name = concrete_name(cls, args)
+            return ctx.qualify(cls.fqn, name) if ctx else name
         name = resolver.thrift_name(cls.fqn)
         return ctx.qualify(cls.fqn, name) if ctx else name
     if base in PRIMITIVES:
@@ -573,8 +740,12 @@ def main() -> int:
     # 字段来源在那里逐条注明（本仓实现 + 原版 /v3/api-docs 交叉核对）。
     extra_path = Path(__file__).resolve().parent / "extra-dtos.json"
     EXTRA = {}
+    EXTRA_FIELDS = {}
     if extra_path.exists():
-        EXTRA = (json.loads(extra_path.read_text()) or {}).get("types", {})
+        _doc = json.loads(extra_path.read_text()) or {}
+        EXTRA = _doc.get("types", {})
+        # 字段级补丁：类在源码里存在但个别字段缺失（反编译不全）时用
+        EXTRA_FIELDS = _doc.get("field_patches", {})
     extra_need = set()
 
     # ---- 1. 收集需要进 IDL 的类型 -------------------------------------
@@ -719,6 +890,10 @@ def main() -> int:
         if c.kind == "enum":
             # Java 枚举在 JSON 中是字符串，不需要结构体
             return
+        if c.type_params and c.name not in PAGE_PACKS:
+            # 泛型类本体不可实例化（原版 springdoc 也不生成），
+            # 只生成下面「具体化」那一批（KubuddyStatusString 等）
+            return
         domain = domain_of_fqn(c.fqn)
         ctx = EmitCtx(domain)
         emit(domain, f"// {c.fqn}")
@@ -729,12 +904,27 @@ def main() -> int:
             fname = re.sub(r"[^A-Za-z0-9_]", "_", f.name)
             if not fname or fname[0].isdigit():
                 fname = "f_" + fname
-            # anyOf 候选写进 thrift 注解：thrift 类型系统没有「多态」，
-            # 只有注解能把这层信息带到 OpenAPI 生成端
-            ann = ""
+            # thrift 的类型系统表达不了「多态 / 任意类型 / 时间语义」，
+            # 只能靠注解把这些信息带到 OpenAPI 生成端（swagger_thrift.go 读取）。
+            anns = []
             if f.anyof:
-                ann = ' (api.anyof = "%s")' % "|".join(local_type_name(x) for x in f.anyof)
-            emit(domain, f"  {i}: {tt} {fname}{ann},")
+                anns.append('api.anyof = "%s"' % "|".join(local_type_name(x) for x in f.anyof))
+            if f.format:
+                anns.append('api.format = "%s"' % f.format)
+            elif is_datetime(f.jtype):
+                anns.append('api.format = "date-time"')
+            if is_any(f.jtype):
+                anns.append('api.any = "1"')
+            elif is_map_any_value(f.jtype):
+                anns.append('api.anyvalue = "1"')
+            ann = (" (" + ", ".join(anns) + ")") if anns else ""
+            kw = "required " if f.required else ""
+            emit(domain, f"  {i}: {kw}{tt} {fname}{ann},")
+            i += 1
+        # 源码缺失的个别字段（反编译不全）在这里补，见 tools/extra-dtos.json 的 field_patches
+        patch = EXTRA_FIELDS.get(resolver.thrift_name(c.fqn)) or EXTRA_FIELDS.get(c.name)
+        for pair in patch or []:
+            emit(domain, f"  {i}: {pair[1]} {pair[0]},")
             i += 1
         emit(domain, "}")
         emit(domain, "")
@@ -766,10 +956,10 @@ def main() -> int:
         base, args = strip_generics(rt)
         if base == "KuboardResponse" and args:
             ibase, iargs = strip_generics(args[0])
-            if ibase in PAGE_LIKE and iargs:
+            if ibase in PAGE_LIKE and iargs and iargs[0].strip() not in ("?", "Object"):
                 page_specs.setdefault((ibase, iargs[0]),
                                       page_owner(ibase, iargs[0], resolver, domain_of_route(r)))
-        elif base in PAGE_LIKE and args:
+        elif base in PAGE_LIKE and args and args[0].strip() not in ("?", "Object"):
             page_specs.setdefault((base, args[0]),
                                   page_owner(base, args[0], resolver, domain_of_route(r)))
 
@@ -787,6 +977,60 @@ def main() -> int:
         else:
             emit(domain, "  2: string continueToken,")
             emit(domain, "  3: i64 limit,")
+        emit(domain, "}")
+        emit(domain, "")
+        deps_by[domain] |= ctx.deps
+
+    # 泛型具体化：字段/响应里出现的 <泛型类><实参> 各生成一个实例化结构
+    concrete = set()
+
+    def collect_concrete(t: str, pkg: str):
+        base, args = strip_generics(t.strip())
+        if not args:
+            return
+        cls = resolver.find(base, pkg)
+        if cls and cls.type_params and cls.name not in PAGE_PACKS:
+            key = (cls.fqn, tuple(a.strip() for a in args))
+            if key not in concrete:
+                concrete.add(key)
+                for f in resolver.flatten_fields(cls, dict(zip(cls.type_params, args))):
+                    collect_concrete(f.jtype, cls.pkg)
+            return
+        for a in args:
+            collect_concrete(a, pkg)
+
+    for fqn in sorted(need):
+        for f in resolver.flatten_fields(resolver.by_fqn[fqn]):
+            collect_concrete(f.jtype, resolver.by_fqn[fqn].pkg)
+
+    for (fqn, args) in sorted(concrete):
+        cls = resolver.by_fqn[fqn]
+        name = concrete_name(cls, list(args))
+        domain = domain_of_fqn(fqn)
+        ctx = EmitCtx(domain)
+        emit(domain, f"// {fqn}<{', '.join(args)}> 具体化")
+        emit(domain, f"struct {name} {{")
+        i = 1
+        for f in resolver.flatten_fields(cls, dict(zip(cls.type_params, args))):
+            tt = map_type(f.jtype, resolver, cls.pkg, ctx=ctx)
+            fname = re.sub(r"[^A-Za-z0-9_]", "_", f.name)
+            if not fname or fname[0].isdigit():
+                fname = "f_" + fname
+            anns = []
+            if f.anyof:
+                anns.append('api.anyof = "%s"' % "|".join(local_type_name(x) for x in f.anyof))
+            if f.format:
+                anns.append('api.format = "%s"' % f.format)
+            elif is_datetime(f.jtype):
+                anns.append('api.format = "date-time"')
+            if is_any(f.jtype):
+                anns.append('api.any = "1"')
+            elif is_map_any_value(f.jtype):
+                anns.append('api.anyvalue = "1"')
+            ann = (" (" + ", ".join(anns) + ")") if anns else ""
+            kw = "required " if f.required else ""
+            emit(domain, f"  {i}: {kw}{tt} {fname}{ann},")
+            i += 1
         emit(domain, "}")
         emit(domain, "")
         deps_by[domain] |= ctx.deps
@@ -817,6 +1061,9 @@ def main() -> int:
 
             path_vars = set(re.findall(r"\{([^}]+)\}", r["path"]))
             path_vars = {split_var(v)[0] for v in path_vars if not v.startswith("*")}
+            # 按出现顺序的路径变量名：@PathVariable 未写 value 时，Spring 用**模板里的名字**
+            path_var_order = [v for v in (split_var(x)[0] for x in re.findall(r"\{([^}]+)\}", r["path"])) if not v.startswith("*")]
+            used_path_wires = set()
 
             fields = []
             seen_names = set()
@@ -828,9 +1075,13 @@ def main() -> int:
             #   （@RequestHeader(value="X-User-Role")），thrift 字段名不允许 ⇒
             #   照抄会让 hz 解析报「parse error near Letter … "X"」。
             def add_field(name, jtype, ann, required=True, not_empty=False, wire=None):
-                if name in seen_names:
+                # 去重按 (name, binding)：同名参数可能既在请求体 DTO 里、又是显式
+                # @RequestParam（实测 CdController 的 dryRun），二者必须都保留 ——
+                # 一个进 body、一个进 query。thrift 结构体那边再按 name 去重。
+                key = (name, ann)
+                if key in seen_names:
                     return
-                seen_names.add(name)
+                seen_names.add(key)
                 fields.append((name, jtype, ann, required, not_empty, wire or name))
 
             # 合并段：整体作为一个 path 参数（其原始变量由它覆盖，不能再单独绑定）
@@ -850,6 +1101,11 @@ def main() -> int:
                 if ann == "PathVariable":
                     if p["name"] in merged_vars:
                         continue
+                    if wire not in path_vars:
+                        # `@PathVariable("ns") String namespace` 或未写 value 时，
+                        # 线上名取模板变量（ns），而不是 Java 变量名（namespace）
+                        wire = next((v for v in path_var_order if v not in used_path_wires), wire)
+                    used_path_wires.add(wire)
                     add_field(p["name"], t, "path", True, wire=wire)
                 elif ann == "RequestParam":
                     # 有 defaultValue 的参数**不会**因为缺失而报 400
@@ -878,16 +1134,23 @@ def main() -> int:
                 elif ann == "RequestHeader":
                     add_field(p["name"], t, "header", bool(p.get("required", True)), wire=wire)
 
-            # 路径变量即使没在参数表里显式声明（Spring 允许），也要绑定
+            # 路径变量即使没在参数表里显式声明（Spring 允许），也要绑定。
+            # 已绑定的判断看 **wire**（线上名），不是 Java 变量名：`namespace` 参数
+            # 绑的 wire 是 ns，若按 name 判会再补一个重复的 ns。
+            declared_path_wires = {w for (_n, _j, a, _r, _ne, w) in fields if a == "path"}
             for v in sorted(path_vars):
-                if v in merged_vars or v in seen_names:
+                if v in merged_vars or v in declared_path_wires:
                     continue
                 add_field(v, "String", "path")
 
             emit(domain, f"// {r['file']} :: {ctrl}.{method}")
             emit(domain, f"struct {req_name} {{")
             i = 1
+            seen_struct = set()
             for name, jtype, ann, _required, _not_empty, wire in fields:
+                if name in seen_struct:
+                    continue
+                seen_struct.add(name)
                 tt = map_type(jtype, resolver, "", ctx=ctx)
                 # 字段名 = name（thrift 标识符）；注解字面量 = wire（线上名）。
                 if ann == "path":
@@ -936,6 +1199,11 @@ def main() -> int:
                 "not_empty_query": [w for n, j, a, rq, ne, w in fields
                                     if a == "query" and ne],
                 "return_type": r["return_type"],
+                # 单个 @RequestBody 的 Java 类型（原版 springdoc 的 requestBody 是
+                # 对该 DTO 的 $ref；展开成字段后文档侧就只剩 inline object 了）
+                "request_body_type": next(
+                    (p2["type"] for p2 in r["params"] if p2.get("ann") == "RequestBody"), ""
+                ) if len([p2 for p2 in r["params"] if p2.get("ann") == "RequestBody"]) == 1 else "",
                 "file": r["file"],
             })
 

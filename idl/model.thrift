@@ -9,42 +9,35 @@ struct KubuddyAvailabilityResponse {
   1: bool available,
   2: string reason,
   3: KubuddyResourceAvailabilityHint hint,
-  4: string timestamp,
+  4: string timestamp (api.format = "date-time"),
 }
 
 // cn.kuboard.model.KuboardMetadata
 struct KubuddyMetadata {
   1: string cluster,
-  2: string name,
+  2: required string name,
   3: string uid,
   4: i64 resourceVersion,
-  5: string createTime,
-  6: string updateTime,
+  5: string createTime (api.format = "date-time"),
+  6: string updateTime (api.format = "date-time"),
   7: list<KubuddyReference> ownerReferences,
-}
-
-// cn.kuboard.model.KuboardObject
-struct KubuddyObject {
-  1: string spec,
-  2: string status,
-  3: KubuddyMetadata metadata,
 }
 
 // cn.kuboard.model.KuboardPage
 struct KubuddyPage {
-  1: i64 pageNum,
-  2: i64 pageSize,
-  3: i64 total,
-  4: list<string> list,
+  1: required list<string> list,
+  2: required i64 pageNum,
+  3: required i64 pageSize,
+  4: required i64 total,
 }
 
 // cn.kuboard.model.KuboardReference
 struct KubuddyReference {
-  1: string apiVersion,
-  2: string kind,
+  1: required string apiVersion,
+  2: required string kind,
   3: string cluster,
-  4: string name,
-  5: string uid,
+  4: required string name,
+  5: required string uid,
 }
 
 // cn.kuboard.model.KuboardResourceAvailabilityHint
@@ -65,7 +58,21 @@ struct AvailableCheck {
   3: i32 matchThreshold,
 }
 
-// cn.kuboard.model.KuboardStatus
-struct KubuddyStatus {
-  1: string status,
+// ResponseBodyEmitter（补充定义：反编译源码缺失，见 tools/extra-dtos.json）
+struct ResponseBodyEmitter {
+  1: i64 timeout,
+}
+
+// SseEmitter（补充定义：反编译源码缺失，见 tools/extra-dtos.json）
+struct SseEmitter {
+  1: i64 timeout,
+}
+
+// StreamingResponseBody（补充定义：反编译源码缺失，见 tools/extra-dtos.json）
+struct StreamingResponseBody {
+}
+
+// cn.kuboard.model.KuboardStatus<String> 具体化
+struct KubuddyStatusString {
+  1: required string status,
 }

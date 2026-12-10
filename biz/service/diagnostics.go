@@ -207,11 +207,16 @@ type diagnosticsLicenseOut struct {
 }
 
 // diagnosticsProxyOut 是 KuboardDiagnosticsProxy（字段序对齐 DTO 声明序）。
+//
+// ⚠️ JSON 键必须是 `xforwardedFor` 这种**全小写前缀**形态：Jackson 对
+// `getXForwardedFor()` 的推导规则会把连续大写前缀整体降为小写（原版实测输出
+// xforwardedHost / xforwardedProto / xforwardedFor）。写成 xForwardedFor 时
+// 客户端按原版契约取不到值（前端是两种都兜底，但对外契约应为原版形态）。
 type diagnosticsProxyOut struct {
 	Host           string `json:"host,omitempty"`
-	XForwardedHost string `json:"xForwardedHost,omitempty"`
-	XForwardedProt string `json:"xForwardedProto,omitempty"`
-	XForwardedFor  string `json:"xForwardedFor,omitempty"`
+	XForwardedHost string `json:"xforwardedHost,omitempty"`
+	XForwardedProt string `json:"xforwardedProto,omitempty"`
+	XForwardedFor  string `json:"xforwardedFor,omitempty"`
 	ClientIP       string `json:"clientIp,omitempty"`
 	RemoteAddr     string `json:"remoteAddr,omitempty"`
 	Scheme         string `json:"scheme,omitempty"`
@@ -1264,7 +1269,7 @@ func detectProxyHeaders(ctx *diagContext, findings *[]*diagnosticsFindingOut) {
 	if proxy.XForwardedProt == "" {
 		f := newFinding("proxy-forwarded-proto-missing", "warning")
 		putStr(f.Evidence, "host", strOrNil(proxy.Host))
-		putStr(f.Evidence, "xForwardedFor", strOrNil(proxy.XForwardedFor))
+		putStr(f.Evidence, "xforwardedFor", strOrNil(proxy.XForwardedFor))
 		putStr(f.Evidence, "clientIp", strOrNil(proxy.ClientIP))
 		putStr(f.Evidence, "scheme", strOrNil(proxy.Scheme))
 		*findings = append(*findings, f)
@@ -1272,7 +1277,7 @@ func detectProxyHeaders(ctx *diagContext, findings *[]*diagnosticsFindingOut) {
 	if isIPLiteral(proxy.Host) {
 		f := newFinding("proxy-host-rewritten", "warning")
 		putStr(f.Evidence, "host", strOrNil(proxy.Host))
-		putStr(f.Evidence, "xForwardedHost", strOrNil(proxy.XForwardedHost))
+		putStr(f.Evidence, "xforwardedHost", strOrNil(proxy.XForwardedHost))
 		putStr(f.Evidence, "clientIp", strOrNil(proxy.ClientIP))
 		*findings = append(*findings, f)
 	}

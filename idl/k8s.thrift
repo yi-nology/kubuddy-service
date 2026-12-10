@@ -6,42 +6,42 @@
 
 // cn.kuboard.k8s.cd.model.CdRequest
 struct CdRequest {
-  1: string cluster,
-  2: string kind,
-  3: string namespace,
-  4: string name,
+  1: required string cluster,
+  2: required string kind,
+  3: required string namespace,
+  4: required string name,
   5: bool dryRun,
 }
 
 // cn.kuboard.k8s.cd.model.RestartWorkloadRequest
 struct RestartWorkloadRequest {
-  1: string cluster,
-  2: string kind,
-  3: string namespace,
-  4: string name,
+  1: required string cluster,
+  2: required string kind,
+  3: required string namespace,
+  4: required string name,
   5: bool dryRun,
 }
 
 // cn.kuboard.k8s.cd.model.UpdateImageTagRequest
 struct UpdateImageTagRequest {
-  1: string cluster,
-  2: string kind,
-  3: string namespace,
-  4: string name,
+  1: required string cluster,
+  2: required string kind,
+  3: required string namespace,
+  4: required string name,
   5: bool dryRun,
   6: map<string,string> images,
 }
 
 // cn.kuboard.k8s.proxy.KuboardProxyDiscoveryResult
 struct KubuddyProxyDiscoveryResult {
-  1: string service,
-  2: string sign,
-  3: string cookieTTL,
-  4: string clusterIP,
-  5: string userHeader,
-  6: string groupsHeader,
-  7: string disableRebase,
-  8: string clusterName,
+  1: required string service (api.any = "1"),
+  2: required string sign,
+  3: required string cookieTTL,
+  4: required string clusterIP,
+  5: required string userHeader,
+  6: required string groupsHeader,
+  7: required string disableRebase,
+  8: required string clusterName,
 }
 
 // cn.kuboard.k8s.shell.model.DebugContainerRequest
@@ -52,7 +52,7 @@ struct DebugContainerRequest {
   4: string containerName,
   5: string image,
   6: list<string> command,
-  7: map<string,string> securityContext,
+  7: map<string,string> securityContext (api.anyvalue = "1"),
 }
 
 // cn.kuboard.k8s.shell.model.NodeShellListItem
@@ -213,7 +213,7 @@ struct KubuddyProxyController_get_req {
   2: string clusterIdOrName (api.path = "clusterIdOrName");
   3: string namespace (api.path = "namespace");
   4: string resource (api.path = "resource");
-  5: string path (api.path = "path");
+  5: string path (api.path = "protocol");
   6: binary body (api.body = "body");
 }
 
@@ -223,7 +223,7 @@ struct KubuddyProxyController_post_req {
   2: string clusterIdOrName (api.path = "clusterIdOrName");
   3: string namespace (api.path = "namespace");
   4: string resource (api.path = "resource");
-  5: string path (api.path = "path");
+  5: string path (api.path = "protocol");
   6: binary body (api.body = "body");
 }
 
@@ -233,7 +233,7 @@ struct KubuddyProxyController_patch_req {
   2: string clusterIdOrName (api.path = "clusterIdOrName");
   3: string namespace (api.path = "namespace");
   4: string resource (api.path = "resource");
-  5: string path (api.path = "path");
+  5: string path (api.path = "protocol");
   6: binary body (api.body = "body");
 }
 
@@ -243,7 +243,7 @@ struct KubuddyProxyController_delete_req {
   2: string clusterIdOrName (api.path = "clusterIdOrName");
   3: string namespace (api.path = "namespace");
   4: string resource (api.path = "resource");
-  5: string path (api.path = "path");
+  5: string path (api.path = "protocol");
   6: binary body (api.body = "body");
 }
 
@@ -253,7 +253,7 @@ struct KubuddyProxyController_put_req {
   2: string clusterIdOrName (api.path = "clusterIdOrName");
   3: string namespace (api.path = "namespace");
   4: string resource (api.path = "resource");
-  5: string path (api.path = "path");
+  5: string path (api.path = "protocol");
   6: binary body (api.body = "body");
 }
 

@@ -11,11 +11,11 @@ include "systemconfig.thrift"
 
 // cn.kuboard.login.KuboardMenu
 struct KubuddyMenu {
-  1: list<KubuddyMenuItem> menus,
-  2: list<auth.KubuddyAuthAccessRules> accessRules,
-  3: string authTimeAndSign,
-  4: KubuddyGlobalSettings globalSettings,
-  5: string extraData,
+  1: required list<KubuddyMenuItem> menus,
+  2: required list<auth.KubuddyAuthAccessRules> accessRules,
+  3: required string authTimeAndSign,
+  4: required KubuddyGlobalSettings globalSettings,
+  5: required string extraData,
 }
 
 // cn.kuboard.login.KuboardMenu.KuboardGlobalSettings
@@ -28,7 +28,7 @@ struct KubuddyGlobalSettings {
 
 // cn.kuboard.login.KuboardMenu.KuboardMenuAuth
 struct KubuddyMenuAuth {
-  1: string scopeType,
+  1: required string scopeType,
   2: string apiGroup,
   3: string resource,
   4: string verb,
@@ -36,12 +36,12 @@ struct KubuddyMenuAuth {
 
 // cn.kuboard.login.KuboardMenu.KuboardMenuItem
 struct KubuddyMenuItem {
-  1: string path,
-  2: string name,
+  1: required string path,
+  2: required string name,
   3: string component,
   4: string redirect,
   5: KubuddyMenuAuth auth,
-  6: KubuddyMenuMetaProps meta,
+  6: required KubuddyMenuMetaProps meta,
   7: list<KubuddyMenuItem> children,
 }
 
@@ -49,18 +49,18 @@ struct KubuddyMenuItem {
 struct KubuddyMenuMetaProps {
   1: string icon,
   2: string svgicon,
-  3: string title,
+  3: required string title,
   4: string titleEn,
   5: string activeMenu,
   6: string isLink,
-  7: bool isHide,
-  8: bool isFull,
-  9: bool isAffix,
-  10: bool isKeepAlive,
-  11: bool hasDetailsPage,
-  12: bool hasEditPage,
-  13: bool canCreateFromForm,
-  14: bool canCreateFromYaml,
+  7: required bool isHide,
+  8: required bool isFull,
+  9: required bool isAffix,
+  10: required bool isKeepAlive,
+  11: required bool hasDetailsPage,
+  12: required bool hasEditPage,
+  13: required bool canCreateFromForm,
+  14: required bool canCreateFromYaml,
   15: bool disableable,
   16: i32 level,
   17: string scope,
@@ -68,19 +68,19 @@ struct KubuddyMenuMetaProps {
 
 // cn.kuboard.login.LoginControllerMfa.MfaEnrollRequest
 struct MfaEnrollRequest {
-  1: string totpCode,
+  1: required string totpCode,
   2: string currentPassword,
 }
 
 // cn.kuboard.login.LoginControllerMfa.MfaUnbindRequest
 struct MfaUnbindRequest {
-  1: string currentPassword,
+  1: required string currentPassword,
 }
 
 // cn.kuboard.login.model.KuboardSyncFailedTodoStatus
 struct KubuddySyncFailedTodoStatus {
   1: bool enabled,
-  2: string mutedUntil,
+  2: string mutedUntil (api.format = "date-time"),
   3: bool muted,
   4: i32 failingResourceCount,
   5: bool todoVisible,
@@ -88,25 +88,27 @@ struct KubuddySyncFailedTodoStatus {
 
 // cn.kuboard.login.model.KuboardUserKeySecret
 struct KubuddyUserKeySecret {
-  1: KubuddyUserKeySecretSpec spec,
-  2: KubuddyUserKeySecretStatus status,
-  3: model.KubuddyMetadata metadata,
-  4: string apiVersion,
-  5: string kind,
+  1: required model.KubuddyMetadata metadata,
+  2: required KubuddyUserKeySecretSpec spec,
+  3: required KubuddyUserKeySecretStatus status,
+  4: required string apiVersion,
+  5: required string kind,
+  6: required string apiVersion,
+  7: required string kind,
 }
 
 // cn.kuboard.login.model.KuboardUserKeySecretSpec
 struct KubuddyUserKeySecretSpec {
-  1: string userId,
+  1: required string userId,
   2: string key,
   3: string secret,
-  4: string description,
-  5: string expiryDate,
+  4: required string description,
+  5: required string expiryDate (api.format = "date-time"),
 }
 
 // cn.kuboard.login.model.KuboardUserKeySecretStatus
 struct KubuddyUserKeySecretStatus {
-  1: string status,
+  1: required string status,
 }
 
 // KuboardPage<KuboardUserKeySecret> 具体化
@@ -148,9 +150,9 @@ struct LoginController_updateUserPassword_req {
 
 // cn/kuboard/login/LoginController.java :: LoginController.updateUserProfile
 struct LoginController_updateUserProfile_req {
-  1: auth.KubuddyUserSpec spec (api.body = "spec");
-  2: auth.KubuddyUserStatus status (api.body = "status");
-  3: model.KubuddyMetadata metadata (api.body = "metadata");
+  1: model.KubuddyMetadata metadata (api.body = "metadata");
+  2: auth.KubuddyUserSpec spec (api.body = "spec");
+  3: auth.KubuddyUserStatus status (api.body = "status");
   4: string apiVersion (api.body = "apiVersion");
   5: string kind (api.body = "kind");
 }
@@ -242,9 +244,9 @@ service LoginControllerMfa {
 
 // cn/kuboard/login/UserKeySecretController.java :: UserKeySecretController.createUserKeySecret
 struct UserKeySecretController_createUserKeySecret_req {
-  1: KubuddyUserKeySecretSpec spec (api.body = "spec");
-  2: KubuddyUserKeySecretStatus status (api.body = "status");
-  3: model.KubuddyMetadata metadata (api.body = "metadata");
+  1: model.KubuddyMetadata metadata (api.body = "metadata");
+  2: KubuddyUserKeySecretSpec spec (api.body = "spec");
+  3: KubuddyUserKeySecretStatus status (api.body = "status");
   4: string apiVersion (api.body = "apiVersion");
   5: string kind (api.body = "kind");
 }
@@ -268,9 +270,9 @@ struct UserKeySecretController_getUserKeySecretByUid_req {
 // cn/kuboard/login/UserKeySecretController.java :: UserKeySecretController.updateUserKeySecret
 struct UserKeySecretController_updateUserKeySecret_req {
   1: string uid (api.path = "uid");
-  2: KubuddyUserKeySecretSpec spec (api.body = "spec");
-  3: KubuddyUserKeySecretStatus status (api.body = "status");
-  4: model.KubuddyMetadata metadata (api.body = "metadata");
+  2: model.KubuddyMetadata metadata (api.body = "metadata");
+  3: KubuddyUserKeySecretSpec spec (api.body = "spec");
+  4: KubuddyUserKeySecretStatus status (api.body = "status");
   5: string apiVersion (api.body = "apiVersion");
   6: string kind (api.body = "kind");
 }

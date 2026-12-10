@@ -8,24 +8,24 @@ include "cluster.thrift"
 
 // cn.kuboard.diagnostics.model.KuboardDiagnostics
 struct KubuddyDiagnostics {
-  1: string timestamp,
+  1: string timestamp (api.format = "date-time"),
   2: KubuddyDiagnosticsPlatform platform,
-  3: KubuddyDiagnosticsLicense license,
-  4: KubuddyDiagnosticsProxy proxy,
-  5: KubuddyDiagnosticsWebSocket webSocket,
-  6: KubuddyDiagnosticsProxyProbe proxyProbe,
-  7: i64 maxRequestHeaderBytes,
-  8: KubuddyDiagnosticsRequestSizeFormula requestSizeFormula,
-  9: KubuddyDiagnosticsRequestSizeProbe requestSizeProbe,
-  10: list<KubuddyDiagnosticsCluster> clusters,
-  11: list<KubuddyDiagnosticsCacheResource> cacheResources,
+  3: list<KubuddyDiagnosticsCluster> clusters,
+  4: list<KubuddyDiagnosticsCacheResource> cacheResources,
+  5: KubuddyDiagnosticsLicense license,
+  6: KubuddyDiagnosticsProxy proxy,
+  7: KubuddyDiagnosticsWebSocket webSocket,
+  8: KubuddyDiagnosticsProxyProbe proxyProbe,
+  9: i64 maxRequestHeaderBytes,
+  10: KubuddyDiagnosticsRequestSizeFormula requestSizeFormula,
+  11: KubuddyDiagnosticsRequestSizeProbe requestSizeProbe,
   12: list<KubuddyDiagnosticsFinding> findings,
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsAction
 struct KubuddyDiagnosticsAction {
   1: string kind,
-  2: map<string,string> params,
+  2: map<string,string> params (api.anyvalue = "1"),
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsActionResult
@@ -34,7 +34,7 @@ struct KubuddyDiagnosticsActionResult {
   2: bool success,
   3: string message,
   4: string scope,
-  5: map<string,string> data,
+  5: map<string,string> data (api.anyvalue = "1"),
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsCacheResource
@@ -53,11 +53,11 @@ struct KubuddyDiagnosticsCluster {
   4: string importStatus,
   5: string healthStatus,
   6: string healthStatusReason,
-  7: string healthStatusLastCheckTime,
-  8: string cacheLastUpdateTime,
+  7: string healthStatusLastCheckTime (api.format = "date-time"),
+  8: string cacheLastUpdateTime (api.format = "date-time"),
   9: string apiServerHost,
   10: i64 cachedObjectCount,
-  11: string lastFullSyncEndTime,
+  11: string lastFullSyncEndTime (api.format = "date-time"),
   12: list<KubuddyDiagnosticsSyncTask> syncTasks,
 }
 
@@ -75,26 +75,26 @@ struct KubuddyDiagnosticsDatabase {
 struct KubuddyDiagnosticsFinding {
   1: string id,
   2: string severity,
-  3: KubuddyDiagnosticsAction action,
-  4: string message,
-  5: map<string,string> evidence,
+  3: map<string,string> evidence (api.anyvalue = "1"),
+  4: KubuddyDiagnosticsAction action,
+  5: string message,
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsLicense
 struct KubuddyDiagnosticsLicense {
   1: string status,
-  2: string validUntil,
-  3: string issueDate,
+  2: string validUntil (api.format = "date-time"),
+  3: string issueDate (api.format = "date-time"),
   4: i32 countPerSite,
-  5: i32 clusterCount,
-  6: string host,
-  7: map<string,i32> perSite,
+  5: map<string,i32> perSite,
+  6: i32 clusterCount,
+  7: string host,
 }
 
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsPlatform
 struct KubuddyDiagnosticsPlatform {
   1: string version,
-  2: string startedAt,
+  2: string startedAt (api.format = "date-time"),
   3: i64 uptimeSeconds,
   4: string cacheProvider,
   5: bool schedulerLeader,
@@ -116,9 +116,9 @@ struct KubuddyDiagnosticsPlatform {
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsProxy
 struct KubuddyDiagnosticsProxy {
   1: string host,
-  2: string xForwardedHost,
-  3: string xForwardedProto,
-  4: string xForwardedFor,
+  2: string xforwardedHost,
+  3: string xforwardedProto,
+  4: string xforwardedFor,
   5: string clientIp,
   6: string remoteAddr,
   7: string scheme,
@@ -133,7 +133,7 @@ struct KubuddyDiagnosticsProxyProbe {
   4: bool authForwarded,
   5: string path,
   6: string browserScheme,
-  7: string timestamp,
+  7: string timestamp (api.format = "date-time"),
   8: string message,
 }
 
@@ -152,7 +152,7 @@ struct KubuddyDiagnosticsRequestSizeProbe {
   4: bool authIncluded,
   5: string path,
   6: string browserHost,
-  7: string timestamp,
+  7: string timestamp (api.format = "date-time"),
   8: string message,
 }
 
@@ -164,20 +164,20 @@ struct KubuddyDiagnosticsSyncTask {
   4: string kind,
   5: string syncType,
   6: string fullSyncStatus,
-  7: string fullSyncStartTime,
-  8: string fullSyncEndTime,
+  7: string fullSyncStartTime (api.format = "date-time"),
+  8: string fullSyncEndTime (api.format = "date-time"),
   9: string incrementalSyncStatus,
-  10: string incrementalSyncStartTime,
-  11: string incrementalSyncEndTime,
+  10: string incrementalSyncStartTime (api.format = "date-time"),
+  11: string incrementalSyncEndTime (api.format = "date-time"),
   12: i64 incrementalSyncCycleCount,
   13: i64 objectCount,
   14: string k8sResourceVersion,
   15: bool degraded,
-  16: string degradedSince,
+  16: string degradedSince (api.format = "date-time"),
   17: string degradedReason,
   18: string lastFailureSyncType,
   19: i32 lastFailureResponseCode,
-  20: string lastFailureAt,
+  20: string lastFailureAt (api.format = "date-time"),
   21: cluster.KubuddySyncDegradedInfo degradedInfo,
   22: cluster.KubuddySyncFailureInfo failureInfo,
 }
@@ -185,13 +185,13 @@ struct KubuddyDiagnosticsSyncTask {
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsWebSocket
 struct KubuddyDiagnosticsWebSocket {
   1: i64 upgradeLostCount,
-  2: string upgradeLostLastTime,
+  2: string upgradeLostLastTime (api.format = "date-time"),
   3: string upgradeLostSamplePath,
-  4: i64 handshakeRejectedCount,
-  5: string handshakeRejectedLastTime,
-  6: i32 handshakeRejectedLastStatus,
-  7: i64 plainRequestCount,
-  8: map<string,string> upgradeLostSampleHeaders,
+  4: map<string,string> upgradeLostSampleHeaders,
+  5: i64 handshakeRejectedCount,
+  6: string handshakeRejectedLastTime (api.format = "date-time"),
+  7: i32 handshakeRejectedLastStatus,
+  8: i64 plainRequestCount,
 }
 
 // cn/kuboard/diagnostics/DiagnosticsController.java :: DiagnosticsController.getDiagnostics

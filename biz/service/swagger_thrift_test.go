@@ -156,20 +156,18 @@ func TestSwaggerDocsIncludeDTOSchemas(t *testing.T) {
 	schemas, _ := comps["schemas"].(map[string]any)
 	// 全量 IDL 里混着 185 个生成器造的 <Controller>_<method>_req（方法参数集合，
 	// 与 parameters/requestBody 重复且永不被 $ref）⇒ DTO 模型应正好是剩下的那批。
+	// components.schemas 是「从 paths 可达」的闭包（原版 springdoc 同样如此）：
+	// 泛型基类（KubuddyPage/KubuddyObject）与从未被引用的类会被裁掉，
+	// 所以这里只要求关键 DTO 在（见下方字面量锚点），不再要求 IDL 全量出现。
 	wantDTOs := 0
 	for name := range structs {
-		// 生成器造的「方法参数集合」与分页具体化副本都不属于 DTO 模型
 		if IsGeneratedReqStruct(name) || isGeneratedPageCopy(name) {
 			continue
 		}
 		wantDTOs++
-		if _, ok := schemas[name]; !ok {
-			t.Fatalf("IDL 结构体 %q 没进 components.schemas", name)
-		}
 	}
-	// 具名信封（KubuddyResponse<T>）会再加一批，所以只能断言「不少于 DTO 数」
-	if len(schemas) < wantDTOs {
-		t.Fatalf("components.schemas = %d，少于 IDL 的 %d 个 DTO", len(schemas), wantDTOs)
+	if len(schemas) == 0 || len(schemas) > wantDTOs+200 {
+		t.Fatalf("components.schemas = %d，与 IDL 的 %d 个 DTO 不成比例", len(schemas), wantDTOs)
 	}
 	for name := range schemas {
 		if IsGeneratedReqStruct(name) {
@@ -292,6 +290,14 @@ func TestSwaggerDocsIncludeDTOSchemas(t *testing.T) {
 		t.Fatal("文档里没有任何 $ref —— DTO 模型没有接到参数/请求体/响应上")
 	}
 
+	// 闭包封闭性：保留下来的每个 schema 都必须被引用，否则是白定义回归
+	// （原版 284 个全部从 paths 可达，白定义 0）。
+	for name := range schemas {
+		if !refSet[name] {
+			t.Fatalf("%s 未被任何 $ref 引用 —— 闭包裁剪失效", name)
+		}
+	}
+
 	// 回归护栏：ResponseEntity<...> 剥壳曾经整段缺失，导致 helm 的 HelmChart* 与
 	// node-shell 的 StartNodeShellResult 完全进不了 IDL（文档里那些接口响应是空壳）。
 	// 这里要求它们既在 components.schemas 里、也真的被 $ref 引用。
@@ -333,11 +339,15 @@ func TestSwaggerDocsIncludeDTOSchemas(t *testing.T) {
 			}
 			resps, _ := opm["responses"].(map[string]any)
 			ok200, _ := resps["200"].(map[string]any)
+			// content 的键是媒体类型（application/json;charset=UTF-8 等），不能写死
 			content, _ := ok200["content"].(map[string]any)
-			jm, _ := content["application/json"].(map[string]any)
-			sch, _ := jm["schema"].(map[string]any)
-			if r, ok := sch["$ref"].(string); ok && strings.HasPrefix(r, "#/components/schemas/KubuddyResponse") {
-				envRefs++
+			for _, mt := range content {
+				jm, _ := mt.(map[string]any)
+				sch, _ := jm["schema"].(map[string]any)
+				if r, ok := sch["$ref"].(string); ok && strings.HasPrefix(r, "#/components/schemas/KubuddyResponse") {
+					envRefs++
+					break
+				}
 			}
 		}
 	}

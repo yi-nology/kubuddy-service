@@ -14,6 +14,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<ConfigBranding>",
+      "request_body_type": "",
       "file": "cn/kuboard/anonymous/AnonymousController.java"
     },
     {
@@ -30,6 +31,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Map<String, Object>>",
+      "request_body_type": "",
       "file": "cn/kuboard/anonymous/AnonymousController.java"
     },
     {
@@ -225,6 +227,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<AuditResponse>",
+      "request_body_type": "",
       "file": "cn/kuboard/audit/AuditEventController.java"
     },
     {
@@ -340,6 +343,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<AuditResponse>",
+      "request_body_type": "",
       "file": "cn/kuboard/audit/AuditEventController.java"
     },
     {
@@ -375,6 +379,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<AuditEvent>",
+      "request_body_type": "",
       "file": "cn/kuboard/audit/AuditEventController.java"
     },
     {
@@ -554,6 +559,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardPage<AuditSessionSummary>>",
+      "request_body_type": "",
       "file": "cn/kuboard/audit/AuditEventController.java"
     },
     {
@@ -597,6 +603,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<List<KuboardAuthorityOption>>",
+      "request_body_type": "",
       "file": "cn/kuboard/auth/AuthorityOptionController.java"
     },
     {
@@ -640,6 +647,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<List<KuboardAuthorityCatalogNode>>",
+      "request_body_type": "",
       "file": "cn/kuboard/auth/AuthorityOptionController.java"
     },
     {
@@ -689,6 +697,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardConfigSnapshot>",
+      "request_body_type": "",
       "file": "cn/kuboard/backup/BackupController.java"
     },
     {
@@ -738,6 +747,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardConfigImportResult>",
+      "request_body_type": "KuboardConfigImportRequest",
       "file": "cn/kuboard/backup/BackupController.java"
     },
     {
@@ -798,11 +808,20 @@
           "required": false,
           "not_empty": false,
           "wire": "images"
+        },
+        {
+          "name": "dryRun",
+          "java_type": "Boolean",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "dryRun"
         }
       ],
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<?>",
+      "request_body_type": "UpdateImageTagRequest",
       "file": "cn/kuboard/k8s/cd/CdController.java"
     },
     {
@@ -855,11 +874,20 @@
           "required": false,
           "not_empty": false,
           "wire": "dryRun"
+        },
+        {
+          "name": "dryRun",
+          "java_type": "Boolean",
+          "binding": "query",
+          "required": false,
+          "not_empty": false,
+          "wire": "dryRun"
         }
       ],
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<?>",
+      "request_body_type": "RestartWorkloadRequest",
       "file": "cn/kuboard/k8s/cd/CdController.java"
     },
     {
@@ -981,6 +1009,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "Map<String, Object>",
+      "request_body_type": "",
       "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
     },
     {
@@ -1006,6 +1035,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "List<Map<String, Object>>",
+      "request_body_type": "",
       "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
     },
     {
@@ -1031,6 +1061,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "Map<String, Object>",
+      "request_body_type": "",
       "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
     },
     {
@@ -1064,6 +1095,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "Map<String, Object>",
+      "request_body_type": "ChangePlanController.ApproveRequest",
       "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
     },
     {
@@ -1097,6 +1129,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "Map<String, Object>",
+      "request_body_type": "ChangePlanController.RejectRequest",
       "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
     },
     {
@@ -1122,6 +1155,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "Map<String, Object>",
+      "request_body_type": "",
       "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
     },
     {
@@ -1147,6 +1181,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "Map<String, Object>",
+      "request_body_type": "",
       "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
     },
     {
@@ -1346,7 +1381,7 @@
         },
         {
           "name": "labelSelector",
-          "java_type": "/ key notin (a,b)\") String",
+          "java_type": "String",
           "binding": "query",
           "required": false,
           "not_empty": false,
@@ -1376,6 +1411,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardPage<ClusterCacheItem>>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
     },
     {
@@ -1441,6 +1477,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<LabelKeysResponse>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
     },
     {
@@ -1468,6 +1505,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Integer>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
     },
     {
@@ -1512,6 +1550,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<ClusterTree>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
     },
     {
@@ -1560,6 +1599,7 @@
         "resource"
       ],
       "return_type": "KuboardAvailabilityResponse",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
     },
     {
@@ -1615,6 +1655,7 @@
         "resource"
       ],
       "return_type": "KuboardResponse<List<CrdPrinterColumnItem>>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
     },
     {
@@ -1660,6 +1701,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KindToResourceNameItem>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
     },
     {
@@ -1705,6 +1747,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KindToResourceNameItem>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
     },
     {
@@ -1806,6 +1849,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardContinuePage<ClusterCacheItem>>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
     },
     {
@@ -1857,6 +1901,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<List<SelectNamespaceItem>>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
     },
     {
@@ -1922,6 +1967,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<List<SelectClusterItem>>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
     },
     {
@@ -1958,6 +2004,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<CacheStatus>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
     },
     {
@@ -1974,6 +2021,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<List<CachedResourceConfig>>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
     },
     {
@@ -1999,6 +2047,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<List<SearchableTypeItem>>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
     },
     {
@@ -2076,6 +2125,7 @@
         "keyword"
       ],
       "return_type": "KuboardResponse<KuboardSearchResult>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
     },
     {
@@ -2111,6 +2161,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<List<ClusterSyncDataCount>>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
     },
     {
@@ -2146,6 +2197,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<List<PodCountOnNode>>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
     },
     {
@@ -2181,6 +2233,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<List<NodeRequestOnNode>>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
     },
     {
@@ -2218,6 +2271,7 @@
         "clusterId"
       ],
       "return_type": "KuboardResponse<KuboardNodeSummary>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
     },
     {
@@ -2256,28 +2310,20 @@
           "wire": "namespaced"
         },
         {
-          "name": "clusterId",
-          "java_type": "String",
-          "binding": "json",
-          "required": false,
-          "not_empty": false,
-          "wire": "clusterId"
-        },
-        {
-          "name": "limit",
-          "java_type": "Integer",
-          "binding": "json",
-          "required": false,
-          "not_empty": false,
-          "wire": "limit"
-        },
-        {
           "name": "scopes",
           "java_type": "List<String>",
           "binding": "json",
           "required": false,
           "not_empty": false,
           "wire": "scopes"
+        },
+        {
+          "name": "clusterId",
+          "java_type": "String",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "clusterId"
         },
         {
           "name": "filters",
@@ -2294,11 +2340,20 @@
           "required": false,
           "not_empty": false,
           "wire": "columns"
+        },
+        {
+          "name": "limit",
+          "java_type": "Integer",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "limit"
         }
       ],
       "required_query": [],
       "not_empty_query": [],
       "return_type": "ResponseEntity<StreamingResponseBody>",
+      "request_body_type": "KuboardExportRequest",
       "file": "cn/kuboard/cluster/cache/export/ClusterCacheExportController.java"
     },
     {
@@ -2312,6 +2367,14 @@
       "regex_vars": {},
       "raw_body": false,
       "fields": [
+        {
+          "name": "metadata",
+          "java_type": "KuboardMetadata",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "metadata"
+        },
         {
           "name": "spec",
           "java_type": "KuboardClusterSpec",
@@ -2329,16 +2392,8 @@
           "wire": "status"
         },
         {
-          "name": "metadata",
-          "java_type": "KuboardMetadata",
-          "binding": "json",
-          "required": false,
-          "not_empty": false,
-          "wire": "metadata"
-        },
-        {
           "name": "apiVersion",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -2346,7 +2401,7 @@
         },
         {
           "name": "kind",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -2356,6 +2411,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<String>",
+      "request_body_type": "KuboardCluster",
       "file": "cn/kuboard/cluster/ClusterController.java"
     },
     {
@@ -2378,6 +2434,14 @@
           "wire": "uid"
         },
         {
+          "name": "metadata",
+          "java_type": "KuboardMetadata",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "metadata"
+        },
+        {
           "name": "spec",
           "java_type": "KuboardClusterSpec",
           "binding": "json",
@@ -2394,16 +2458,8 @@
           "wire": "status"
         },
         {
-          "name": "metadata",
-          "java_type": "KuboardMetadata",
-          "binding": "json",
-          "required": false,
-          "not_empty": false,
-          "wire": "metadata"
-        },
-        {
           "name": "apiVersion",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -2411,7 +2467,7 @@
         },
         {
           "name": "kind",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -2421,6 +2477,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<String>",
+      "request_body_type": "KuboardCluster",
       "file": "cn/kuboard/cluster/ClusterController.java"
     },
     {
@@ -2470,6 +2527,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<String>",
+      "request_body_type": "KuboardClusterConfigUpdate",
       "file": "cn/kuboard/cluster/ClusterController.java"
     },
     {
@@ -2575,6 +2633,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardPage<KuboardCluster>>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/ClusterController.java"
     },
     {
@@ -2600,6 +2659,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardCluster>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/ClusterController.java"
     },
     {
@@ -2627,6 +2687,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Integer>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/ClusterController.java"
     },
     {
@@ -2649,6 +2710,14 @@
           "wire": "uid"
         },
         {
+          "name": "metadata",
+          "java_type": "KuboardMetadata",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "metadata"
+        },
+        {
           "name": "spec",
           "java_type": "KuboardClusterSpec",
           "binding": "json",
@@ -2665,16 +2734,8 @@
           "wire": "status"
         },
         {
-          "name": "metadata",
-          "java_type": "KuboardMetadata",
-          "binding": "json",
-          "required": false,
-          "not_empty": false,
-          "wire": "metadata"
-        },
-        {
           "name": "apiVersion",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -2682,7 +2743,7 @@
         },
         {
           "name": "kind",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -2692,6 +2753,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Map<String, Object>>",
+      "request_body_type": "KuboardCluster",
       "file": "cn/kuboard/cluster/ClusterController.java"
     },
     {
@@ -2733,6 +2795,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardClusterRestartResult>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/ClusterController.java"
     },
     {
@@ -2784,6 +2847,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<List<KuboardClusterSyncTaskLog>>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/ClusterController.java"
     },
     {
@@ -2809,6 +2873,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardClusterCertificateReport>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/ClusterController.java"
     },
     {
@@ -2834,6 +2899,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardClusterCertificateReport>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/ClusterController.java"
     },
     {
@@ -2850,6 +2916,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardDiagnostics>",
+      "request_body_type": "",
       "file": "cn/kuboard/diagnostics/DiagnosticsController.java"
     },
     {
@@ -2875,6 +2942,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardDiagnosticsActionResult>",
+      "request_body_type": "Map<String, Object>",
       "file": "cn/kuboard/diagnostics/DiagnosticsController.java"
     },
     {
@@ -2956,6 +3024,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Map<String, Object>>",
+      "request_body_type": "KuboardDiagnosticsProxyProbe",
       "file": "cn/kuboard/diagnostics/DiagnosticsController.java"
     },
     {
@@ -3037,6 +3106,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Map<String, Object>>",
+      "request_body_type": "KuboardDiagnosticsRequestSizeProbe",
       "file": "cn/kuboard/diagnostics/DiagnosticsController.java"
     },
     {
@@ -3050,6 +3120,14 @@
       "regex_vars": {},
       "raw_body": false,
       "fields": [
+        {
+          "name": "metadata",
+          "java_type": "KuboardMetadata",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "metadata"
+        },
         {
           "name": "spec",
           "java_type": "KuboardGroupSpec",
@@ -3067,16 +3145,8 @@
           "wire": "status"
         },
         {
-          "name": "metadata",
-          "java_type": "KuboardMetadata",
-          "binding": "json",
-          "required": false,
-          "not_empty": false,
-          "wire": "metadata"
-        },
-        {
           "name": "apiVersion",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -3084,7 +3154,7 @@
         },
         {
           "name": "kind",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -3094,6 +3164,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<String>",
+      "request_body_type": "KuboardGroup",
       "file": "cn/kuboard/auth/GroupController.java"
     },
     {
@@ -3199,6 +3270,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardPage<KuboardGroup>>",
+      "request_body_type": "",
       "file": "cn/kuboard/auth/GroupController.java"
     },
     {
@@ -3224,6 +3296,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardGroup>",
+      "request_body_type": "",
       "file": "cn/kuboard/auth/GroupController.java"
     },
     {
@@ -3246,6 +3319,14 @@
           "wire": "uid"
         },
         {
+          "name": "metadata",
+          "java_type": "KuboardMetadata",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "metadata"
+        },
+        {
           "name": "spec",
           "java_type": "KuboardGroupSpec",
           "binding": "json",
@@ -3262,16 +3343,8 @@
           "wire": "status"
         },
         {
-          "name": "metadata",
-          "java_type": "KuboardMetadata",
-          "binding": "json",
-          "required": false,
-          "not_empty": false,
-          "wire": "metadata"
-        },
-        {
           "name": "apiVersion",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -3279,7 +3352,7 @@
         },
         {
           "name": "kind",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -3289,6 +3362,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<String>",
+      "request_body_type": "KuboardGroup",
       "file": "cn/kuboard/auth/GroupController.java"
     },
     {
@@ -3314,6 +3388,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<List<KuboardAuthAccessRules>>",
+      "request_body_type": "",
       "file": "cn/kuboard/auth/GroupController.java"
     },
     {
@@ -3343,6 +3418,7 @@
         "uid"
       ],
       "return_type": "KuboardResponse<Integer>",
+      "request_body_type": "",
       "file": "cn/kuboard/auth/GroupController.java"
     },
     {
@@ -3368,6 +3444,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Integer>",
+      "request_body_type": "List<KuboardGroupRoleCreate>",
       "file": "cn/kuboard/auth/GroupRoleController.java"
     },
     {
@@ -3441,6 +3518,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardPage<KuboardGroupRole>>",
+      "request_body_type": "",
       "file": "cn/kuboard/auth/GroupRoleController.java"
     },
     {
@@ -3468,6 +3546,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Integer>",
+      "request_body_type": "",
       "file": "cn/kuboard/auth/GroupRoleController.java"
     },
     {
@@ -3495,20 +3574,13 @@
           "binding": "path",
           "required": true,
           "not_empty": false,
-          "wire": "namespace"
-        },
-        {
-          "name": "ns",
-          "java_type": "String",
-          "binding": "path",
-          "required": true,
-          "not_empty": false,
           "wire": "ns"
         }
       ],
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<List<HelmReleaseSummary>>",
+      "request_body_type": "",
       "file": "cn/kuboard/helm/controller/HelmController.java"
     },
     {
@@ -3536,7 +3608,7 @@
           "binding": "path",
           "required": true,
           "not_empty": false,
-          "wire": "namespace"
+          "wire": "ns"
         },
         {
           "name": "name",
@@ -3545,19 +3617,12 @@
           "required": true,
           "not_empty": false,
           "wire": "name"
-        },
-        {
-          "name": "ns",
-          "java_type": "String",
-          "binding": "path",
-          "required": true,
-          "not_empty": false,
-          "wire": "ns"
         }
       ],
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<HelmReleaseDetail>",
+      "request_body_type": "",
       "file": "cn/kuboard/helm/controller/HelmController.java"
     },
     {
@@ -3585,7 +3650,7 @@
           "binding": "path",
           "required": true,
           "not_empty": false,
-          "wire": "namespace"
+          "wire": "ns"
         },
         {
           "name": "name",
@@ -3594,19 +3659,12 @@
           "required": true,
           "not_empty": false,
           "wire": "name"
-        },
-        {
-          "name": "ns",
-          "java_type": "String",
-          "binding": "path",
-          "required": true,
-          "not_empty": false,
-          "wire": "ns"
         }
       ],
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<List<HelmResourceStatus>>",
+      "request_body_type": "",
       "file": "cn/kuboard/helm/controller/HelmController.java"
     },
     {
@@ -3634,7 +3692,7 @@
           "binding": "path",
           "required": true,
           "not_empty": false,
-          "wire": "namespace"
+          "wire": "ns"
         },
         {
           "name": "name",
@@ -3643,19 +3701,12 @@
           "required": true,
           "not_empty": false,
           "wire": "name"
-        },
-        {
-          "name": "ns",
-          "java_type": "String",
-          "binding": "path",
-          "required": true,
-          "not_empty": false,
-          "wire": "ns"
         }
       ],
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<List<HelmManagedResource>>",
+      "request_body_type": "",
       "file": "cn/kuboard/helm/controller/HelmController.java"
     },
     {
@@ -3683,7 +3734,7 @@
           "binding": "path",
           "required": true,
           "not_empty": false,
-          "wire": "namespace"
+          "wire": "ns"
         },
         {
           "name": "name",
@@ -3692,19 +3743,12 @@
           "required": true,
           "not_empty": false,
           "wire": "name"
-        },
-        {
-          "name": "ns",
-          "java_type": "String",
-          "binding": "path",
-          "required": true,
-          "not_empty": false,
-          "wire": "ns"
         }
       ],
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<List<HelmReleaseRevision>>",
+      "request_body_type": "",
       "file": "cn/kuboard/helm/controller/HelmController.java"
     },
     {
@@ -3732,7 +3776,7 @@
           "binding": "path",
           "required": true,
           "not_empty": false,
-          "wire": "namespace"
+          "wire": "ns"
         },
         {
           "name": "name",
@@ -3749,19 +3793,12 @@
           "required": true,
           "not_empty": false,
           "wire": "revision"
-        },
-        {
-          "name": "ns",
-          "java_type": "String",
-          "binding": "path",
-          "required": true,
-          "not_empty": false,
-          "wire": "ns"
         }
       ],
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<String>",
+      "request_body_type": "",
       "file": "cn/kuboard/helm/controller/HelmController.java"
     },
     {
@@ -3789,7 +3826,7 @@
           "binding": "path",
           "required": true,
           "not_empty": false,
-          "wire": "namespace"
+          "wire": "ns"
         },
         {
           "name": "name",
@@ -3806,19 +3843,12 @@
           "required": true,
           "not_empty": false,
           "wire": "revision"
-        },
-        {
-          "name": "ns",
-          "java_type": "String",
-          "binding": "path",
-          "required": true,
-          "not_empty": false,
-          "wire": "ns"
         }
       ],
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<String>",
+      "request_body_type": "",
       "file": "cn/kuboard/helm/controller/HelmController.java"
     },
     {
@@ -3846,7 +3876,7 @@
           "binding": "path",
           "required": true,
           "not_empty": false,
-          "wire": "namespace"
+          "wire": "ns"
         },
         {
           "name": "name",
@@ -3863,19 +3893,12 @@
           "required": true,
           "not_empty": false,
           "wire": "revision"
-        },
-        {
-          "name": "ns",
-          "java_type": "String",
-          "binding": "path",
-          "required": true,
-          "not_empty": false,
-          "wire": "ns"
         }
       ],
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<String>",
+      "request_body_type": "",
       "file": "cn/kuboard/helm/controller/HelmController.java"
     },
     {
@@ -3903,7 +3926,7 @@
           "binding": "path",
           "required": true,
           "not_empty": false,
-          "wire": "namespace"
+          "wire": "ns"
         },
         {
           "name": "name",
@@ -3920,19 +3943,12 @@
           "required": false,
           "not_empty": false,
           "wire": "sessionId"
-        },
-        {
-          "name": "ns",
-          "java_type": "String",
-          "binding": "path",
-          "required": true,
-          "not_empty": false,
-          "wire": "ns"
         }
       ],
       "required_query": [],
       "not_empty_query": [],
       "return_type": "SseEmitter",
+      "request_body_type": "",
       "file": "cn/kuboard/helm/controller/HelmController.java"
     },
     {
@@ -3960,7 +3976,7 @@
           "binding": "path",
           "required": true,
           "not_empty": false,
-          "wire": "namespace"
+          "wire": "ns"
         },
         {
           "name": "name",
@@ -4033,19 +4049,12 @@
           "required": false,
           "not_empty": false,
           "wire": "chartUploadId"
-        },
-        {
-          "name": "ns",
-          "java_type": "String",
-          "binding": "path",
-          "required": true,
-          "not_empty": false,
-          "wire": "ns"
         }
       ],
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Map<String, String>>",
+      "request_body_type": "HelmInstallRequest",
       "file": "cn/kuboard/helm/controller/HelmController.java"
     },
     {
@@ -4073,20 +4082,13 @@
           "binding": "path",
           "required": true,
           "not_empty": false,
-          "wire": "namespace"
-        },
-        {
-          "name": "ns",
-          "java_type": "String",
-          "binding": "path",
-          "required": true,
-          "not_empty": false,
           "wire": "ns"
         }
       ],
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<HelmChartUploadService.UploadResult>",
+      "request_body_type": "",
       "file": "cn/kuboard/helm/controller/HelmController.java"
     },
     {
@@ -4114,13 +4116,21 @@
           "binding": "path",
           "required": true,
           "not_empty": false,
-          "wire": "namespace"
+          "wire": "ns"
         },
         {
           "name": "name",
           "java_type": "String",
           "binding": "path",
           "required": true,
+          "not_empty": false,
+          "wire": "name"
+        },
+        {
+          "name": "name",
+          "java_type": "String",
+          "binding": "json",
+          "required": false,
           "not_empty": false,
           "wire": "name"
         },
@@ -4187,19 +4197,12 @@
           "required": false,
           "not_empty": false,
           "wire": "chartUploadId"
-        },
-        {
-          "name": "ns",
-          "java_type": "String",
-          "binding": "path",
-          "required": true,
-          "not_empty": false,
-          "wire": "ns"
         }
       ],
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Map<String, String>>",
+      "request_body_type": "HelmInstallRequest",
       "file": "cn/kuboard/helm/controller/HelmController.java"
     },
     {
@@ -4227,7 +4230,7 @@
           "binding": "path",
           "required": true,
           "not_empty": false,
-          "wire": "namespace"
+          "wire": "ns"
         },
         {
           "name": "name",
@@ -4260,19 +4263,12 @@
           "required": false,
           "not_empty": false,
           "wire": "timeout"
-        },
-        {
-          "name": "ns",
-          "java_type": "String",
-          "binding": "path",
-          "required": true,
-          "not_empty": false,
-          "wire": "ns"
         }
       ],
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Map<String, String>>",
+      "request_body_type": "HelmRollbackRequest",
       "file": "cn/kuboard/helm/controller/HelmController.java"
     },
     {
@@ -4300,7 +4296,7 @@
           "binding": "path",
           "required": true,
           "not_empty": false,
-          "wire": "namespace"
+          "wire": "ns"
         },
         {
           "name": "name",
@@ -4309,19 +4305,12 @@
           "required": true,
           "not_empty": false,
           "wire": "name"
-        },
-        {
-          "name": "ns",
-          "java_type": "String",
-          "binding": "path",
-          "required": true,
-          "not_empty": false,
-          "wire": "ns"
         }
       ],
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Map<String, String>>",
+      "request_body_type": "",
       "file": "cn/kuboard/helm/controller/HelmController.java"
     },
     {
@@ -4349,7 +4338,7 @@
           "binding": "path",
           "required": true,
           "not_empty": false,
-          "wire": "namespace"
+          "wire": "ns"
         },
         {
           "name": "name",
@@ -4366,19 +4355,12 @@
           "required": true,
           "not_empty": false,
           "wire": "sessionId"
-        },
-        {
-          "name": "ns",
-          "java_type": "String",
-          "binding": "path",
-          "required": true,
-          "not_empty": false,
-          "wire": "ns"
         }
       ],
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<CancelResponse>",
+      "request_body_type": "",
       "file": "cn/kuboard/helm/controller/HelmController.java"
     },
     {
@@ -4396,7 +4378,7 @@
           "name": "userRole",
           "java_type": "String",
           "binding": "header",
-          "required": true,
+          "required": false,
           "not_empty": false,
           "wire": "X-User-Role"
         }
@@ -4404,6 +4386,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "ResponseEntity<KuboardResponse<List<HelmChartRepo>>>",
+      "request_body_type": "",
       "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
     },
     {
@@ -4469,6 +4452,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "ResponseEntity<KuboardResponse<HelmChartRepo>>",
+      "request_body_type": "HelmCreateRepoRequest",
       "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
     },
     {
@@ -4534,6 +4518,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "ResponseEntity<KuboardResponse<HelmChartRepo>>",
+      "request_body_type": "HelmUpdateRepoRequest",
       "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
     },
     {
@@ -4559,6 +4544,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "ResponseEntity<KuboardResponse<Object>>",
+      "request_body_type": "",
       "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
     },
     {
@@ -4584,6 +4570,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "ResponseEntity<KuboardResponse<HelmChartRepo>>",
+      "request_body_type": "",
       "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
     },
     {
@@ -4617,6 +4604,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "ResponseEntity<KuboardResponse<List<HelmChartSummary>>>",
+      "request_body_type": "",
       "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
     },
     {
@@ -4650,6 +4638,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "ResponseEntity<KuboardResponse<List<HelmChartVersion>>>",
+      "request_body_type": "",
       "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
     },
     {
@@ -4691,6 +4680,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "ResponseEntity<KuboardResponse<String>>",
+      "request_body_type": "",
       "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
     },
     {
@@ -4732,6 +4722,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "ResponseEntity<KuboardResponse<String>>",
+      "request_body_type": "",
       "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
     },
     {
@@ -4759,7 +4750,7 @@
           "binding": "path",
           "required": true,
           "not_empty": false,
-          "wire": "namespace"
+          "wire": "ns"
         },
         {
           "name": "repo",
@@ -4784,19 +4775,12 @@
           "required": false,
           "not_empty": false,
           "wire": "version"
-        },
-        {
-          "name": "ns",
-          "java_type": "String",
-          "binding": "path",
-          "required": true,
-          "not_empty": false,
-          "wire": "ns"
         }
       ],
       "required_query": [],
       "not_empty_query": [],
       "return_type": "ResponseEntity<KuboardResponse<String>>",
+      "request_body_type": "",
       "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
     },
     {
@@ -4838,6 +4822,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "ResponseEntity<KuboardResponse<HelmChartInfo>>",
+      "request_body_type": "",
       "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
     },
     {
@@ -4854,6 +4839,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<ListIngressControllersResponse>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/controller/IngressControllerRegistryController.java"
     },
     {
@@ -4889,6 +4875,7 @@
       ],
       "not_empty_query": [],
       "return_type": "ResponseEntity<KuboardResponse<K8sCapabilityResponse>>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/K8sCapabilityController.java"
     },
     {
@@ -4948,6 +4935,7 @@
       ],
       "not_empty_query": [],
       "return_type": "ResponseEntity<StreamingResponseBody>",
+      "request_body_type": "",
       "file": "cn/kuboard/k8s/download/K8sFileDownloadController.java"
     },
     {
@@ -4989,6 +4977,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "ResponseEntity<Void>",
+      "request_body_type": "",
       "file": "cn/kuboard/k8s/download/K8sFileDownloadController.java"
     },
     {
@@ -5064,6 +5053,7 @@
       ],
       "not_empty_query": [],
       "return_type": "ResponseEntity<Map<String, Object>>",
+      "request_body_type": "",
       "file": "cn/kuboard/k8s/upload/K8sFileUploadController.java"
     },
     {
@@ -5105,6 +5095,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "ResponseEntity<Void>",
+      "request_body_type": "",
       "file": "cn/kuboard/k8s/upload/K8sFileUploadController.java"
     },
     {
@@ -5121,6 +5112,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Map<String, Object>>",
+      "request_body_type": "",
       "file": "cn/kuboard/systemconfig/K8sResourceController.java"
     },
     {
@@ -5137,6 +5129,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<List<MenuTreeNode>>",
+      "request_body_type": "",
       "file": "cn/kuboard/systemconfig/K8sResourceController.java"
     },
     {
@@ -5162,6 +5155,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Map<String, Object>>",
+      "request_body_type": "Map<String, List<String>>",
       "file": "cn/kuboard/systemconfig/K8sResourceController.java"
     },
     {
@@ -5187,6 +5181,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "ResponseEntity<ResponseBodyEmitter>",
+      "request_body_type": "",
       "file": "cn/kuboard/k8s/api/KubeApiController.java"
     },
     {
@@ -5212,6 +5207,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "byte[]",
+      "request_body_type": "",
       "file": "cn/kuboard/k8s/api/KubeApiController.java"
     },
     {
@@ -5253,6 +5249,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "byte[]",
+      "request_body_type": "byte[]",
       "file": "cn/kuboard/k8s/api/KubeApiController.java"
     },
     {
@@ -5294,6 +5291,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "byte[]",
+      "request_body_type": "byte[]",
       "file": "cn/kuboard/k8s/api/KubeApiController.java"
     },
     {
@@ -5335,6 +5333,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "byte[]",
+      "request_body_type": "byte[]",
       "file": "cn/kuboard/k8s/api/KubeApiController.java"
     },
     {
@@ -5392,6 +5391,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardProxyDiscoveryResult",
+      "request_body_type": "",
       "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
     },
     {
@@ -5449,7 +5449,7 @@
           "binding": "path",
           "required": true,
           "not_empty": false,
-          "wire": "path"
+          "wire": "protocol"
         },
         {
           "name": "body",
@@ -5463,6 +5463,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "void",
+      "request_body_type": "byte[]",
       "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
     },
     {
@@ -5520,7 +5521,7 @@
           "binding": "path",
           "required": true,
           "not_empty": false,
-          "wire": "path"
+          "wire": "protocol"
         },
         {
           "name": "body",
@@ -5534,6 +5535,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "void",
+      "request_body_type": "byte[]",
       "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
     },
     {
@@ -5591,7 +5593,7 @@
           "binding": "path",
           "required": true,
           "not_empty": false,
-          "wire": "path"
+          "wire": "protocol"
         },
         {
           "name": "body",
@@ -5605,6 +5607,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "void",
+      "request_body_type": "byte[]",
       "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
     },
     {
@@ -5662,7 +5665,7 @@
           "binding": "path",
           "required": true,
           "not_empty": false,
-          "wire": "path"
+          "wire": "protocol"
         },
         {
           "name": "body",
@@ -5676,6 +5679,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "void",
+      "request_body_type": "byte[]",
       "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
     },
     {
@@ -5733,7 +5737,7 @@
           "binding": "path",
           "required": true,
           "not_empty": false,
-          "wire": "path"
+          "wire": "protocol"
         },
         {
           "name": "body",
@@ -5747,6 +5751,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "void",
+      "request_body_type": "byte[]",
       "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
     },
     {
@@ -5804,6 +5809,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardPage<KuboardLicense>>",
+      "request_body_type": "",
       "file": "cn/kuboard/license/LicenseController.java"
     },
     {
@@ -5829,6 +5835,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardLicense>",
+      "request_body_type": "",
       "file": "cn/kuboard/license/LicenseController.java"
     },
     {
@@ -5842,6 +5849,14 @@
       "regex_vars": {},
       "raw_body": false,
       "fields": [
+        {
+          "name": "metadata",
+          "java_type": "KuboardMetadata",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "metadata"
+        },
         {
           "name": "spec",
           "java_type": "KuboardLicenseSpec",
@@ -5859,16 +5874,8 @@
           "wire": "status"
         },
         {
-          "name": "metadata",
-          "java_type": "KuboardMetadata",
-          "binding": "json",
-          "required": false,
-          "not_empty": false,
-          "wire": "metadata"
-        },
-        {
           "name": "apiVersion",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -5876,7 +5883,7 @@
         },
         {
           "name": "kind",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -5886,6 +5893,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardLicense>",
+      "request_body_type": "KuboardLicense",
       "file": "cn/kuboard/license/LicenseController.java"
     },
     {
@@ -5911,6 +5919,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Void>",
+      "request_body_type": "",
       "file": "cn/kuboard/license/LicenseController.java"
     },
     {
@@ -5960,6 +5969,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardLoginResponse>",
+      "request_body_type": "KuboardLoginRequest",
       "file": "cn/kuboard/login/LoginController.java"
     },
     {
@@ -5976,6 +5986,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardLoginResponse>",
+      "request_body_type": "",
       "file": "cn/kuboard/login/LoginController.java"
     },
     {
@@ -5992,6 +6003,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "void",
+      "request_body_type": "",
       "file": "cn/kuboard/login/LoginController.java"
     },
     {
@@ -6008,6 +6020,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardMenu>",
+      "request_body_type": "",
       "file": "cn/kuboard/login/LoginController.java"
     },
     {
@@ -6024,6 +6037,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<ConfigLoginPasswordPolicy>",
+      "request_body_type": "",
       "file": "cn/kuboard/login/LoginController.java"
     },
     {
@@ -6051,6 +6065,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<String>",
+      "request_body_type": "",
       "file": "cn/kuboard/login/LoginController.java"
     },
     {
@@ -6064,6 +6079,14 @@
       "regex_vars": {},
       "raw_body": false,
       "fields": [
+        {
+          "name": "metadata",
+          "java_type": "KuboardMetadata",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "metadata"
+        },
         {
           "name": "spec",
           "java_type": "KuboardUserSpec",
@@ -6081,16 +6104,8 @@
           "wire": "status"
         },
         {
-          "name": "metadata",
-          "java_type": "KuboardMetadata",
-          "binding": "json",
-          "required": false,
-          "not_empty": false,
-          "wire": "metadata"
-        },
-        {
           "name": "apiVersion",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -6098,7 +6113,7 @@
         },
         {
           "name": "kind",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -6108,6 +6123,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<String>",
+      "request_body_type": "KuboardUser",
       "file": "cn/kuboard/login/LoginController.java"
     },
     {
@@ -6124,6 +6140,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardUser>",
+      "request_body_type": "",
       "file": "cn/kuboard/login/LoginController.java"
     },
     {
@@ -6205,6 +6222,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardPage<KuboardUserGroup>>",
+      "request_body_type": "",
       "file": "cn/kuboard/login/LoginController.java"
     },
     {
@@ -6221,6 +6239,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<List<KuboardTodo>>",
+      "request_body_type": "",
       "file": "cn/kuboard/login/LoginController.java"
     },
     {
@@ -6237,6 +6256,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Date>",
+      "request_body_type": "",
       "file": "cn/kuboard/login/LoginController.java"
     },
     {
@@ -6253,6 +6273,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardBackupReminderStatus>",
+      "request_body_type": "",
       "file": "cn/kuboard/login/LoginController.java"
     },
     {
@@ -6269,6 +6290,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Date>",
+      "request_body_type": "",
       "file": "cn/kuboard/login/LoginController.java"
     },
     {
@@ -6285,6 +6307,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Date>",
+      "request_body_type": "",
       "file": "cn/kuboard/login/LoginController.java"
     },
     {
@@ -6301,6 +6324,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardSyncFailedTodoStatus>",
+      "request_body_type": "",
       "file": "cn/kuboard/login/LoginController.java"
     },
     {
@@ -6317,6 +6341,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<MfaEnrollmentResponse>",
+      "request_body_type": "",
       "file": "cn/kuboard/login/LoginControllerMfa.java"
     },
     {
@@ -6350,6 +6375,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<MfaEnrollmentResponse>",
+      "request_body_type": "LoginControllerMfa.MfaEnrollRequest",
       "file": "cn/kuboard/login/LoginControllerMfa.java"
     },
     {
@@ -6375,6 +6401,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<String>",
+      "request_body_type": "LoginControllerMfa.MfaUnbindRequest",
       "file": "cn/kuboard/login/LoginControllerMfa.java"
     },
     {
@@ -6400,6 +6427,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<MfaRecoveryCodesResponse>",
+      "request_body_type": "RegenerateRecoveryCodesRequest",
       "file": "cn/kuboard/login/LoginControllerMfa.java"
     },
     {
@@ -6433,6 +6461,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "SseEmitter",
+      "request_body_type": "",
       "file": "cn/kuboard/mcp/resource/McpResourceSubscriptionSseController.java"
     },
     {
@@ -6460,6 +6489,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Map<String, Object>>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/MetricsServerController.java"
     },
     {
@@ -6504,6 +6534,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Map<String, Object>>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/MetricsServerController.java"
     },
     {
@@ -6565,6 +6596,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Map<String, Object>>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/MetricsServerController.java"
     },
     {
@@ -6627,6 +6659,7 @@
       ],
       "not_empty_query": [],
       "return_type": "Map<String, Object>",
+      "request_body_type": "",
       "file": "cn/kuboard/k8s/api/v1/node/NodeInfoController.java"
     },
     {
@@ -6684,6 +6717,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "ResponseEntity<KuboardResponse<StartNodeShellResult>>",
+      "request_body_type": "StartNodeShellRequest",
       "file": "cn/kuboard/k8s/shell/NodeShellController.java"
     },
     {
@@ -6728,6 +6762,7 @@
       ],
       "not_empty_query": [],
       "return_type": "ResponseEntity<KuboardResponse<Map<String, Object>>>",
+      "request_body_type": "",
       "file": "cn/kuboard/k8s/shell/NodeShellController.java"
     },
     {
@@ -6763,6 +6798,7 @@
       ],
       "not_empty_query": [],
       "return_type": "ResponseEntity<KuboardResponse<List<NodeShellListItem>>>",
+      "request_body_type": "",
       "file": "cn/kuboard/k8s/shell/NodeShellController.java"
     },
     {
@@ -6788,6 +6824,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<OidcBackchannelLogoutService.BackchannelLogoutResult>",
+      "request_body_type": "",
       "file": "cn/kuboard/auth/oidc/OidcBackchannelLogoutController.java"
     },
     {
@@ -6821,6 +6858,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "void",
+      "request_body_type": "",
       "file": "cn/kuboard/auth/oidc/OidcLoginController.java"
     },
     {
@@ -6862,6 +6900,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "void",
+      "request_body_type": "",
       "file": "cn/kuboard/auth/oidc/OidcLoginController.java"
     },
     {
@@ -6898,6 +6937,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardLoginResponse>",
+      "request_body_type": "",
       "file": "cn/kuboard/auth/oidc/OidcLoginController.java"
     },
     {
@@ -6914,6 +6954,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<OidcLoginController.OidcLogoutResult>",
+      "request_body_type": "",
       "file": "cn/kuboard/auth/oidc/OidcLoginController.java"
     },
     {
@@ -6930,6 +6971,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardLoginResponse>",
+      "request_body_type": "",
       "file": "cn/kuboard/auth/oidc/OidcSilentRefreshController.java"
     },
     {
@@ -6946,6 +6988,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<OidcLoginController.OidcLogoutResult>",
+      "request_body_type": "",
       "file": "cn/kuboard/auth/oidc/OidcSilentRefreshController.java"
     },
     {
@@ -7019,6 +7062,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "ResponseEntity<KuboardResponse<Map<String, Object>>>",
+      "request_body_type": "DebugContainerRequest",
       "file": "cn/kuboard/k8s/shell/PodDebugContainerController.java"
     },
     {
@@ -7046,6 +7090,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Map<String, Object>>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/PrometheusController.java"
     },
     {
@@ -7108,6 +7153,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Map<String, Object>>",
+      "request_body_type": "",
       "file": "cn/kuboard/cluster/cache/PrometheusController.java"
     },
     {
@@ -7124,6 +7170,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Map<String, Object>>",
+      "request_body_type": "",
       "file": "cn/kuboard/diagnostics/ProxyProbeController.java"
     },
     {
@@ -7140,6 +7187,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Map<String, Object>>",
+      "request_body_type": "",
       "file": "cn/kuboard/diagnostics/ProxyProbeController.java"
     },
     {
@@ -7153,6 +7201,14 @@
       "regex_vars": {},
       "raw_body": false,
       "fields": [
+        {
+          "name": "metadata",
+          "java_type": "KuboardMetadata",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "metadata"
+        },
         {
           "name": "spec",
           "java_type": "KuboardRoleSpec",
@@ -7170,16 +7226,8 @@
           "wire": "status"
         },
         {
-          "name": "metadata",
-          "java_type": "KuboardMetadata",
-          "binding": "json",
-          "required": false,
-          "not_empty": false,
-          "wire": "metadata"
-        },
-        {
           "name": "apiVersion",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -7187,7 +7235,7 @@
         },
         {
           "name": "kind",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -7197,6 +7245,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<String>",
+      "request_body_type": "KuboardRole",
       "file": "cn/kuboard/auth/RoleController.java"
     },
     {
@@ -7294,6 +7343,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardPage<KuboardRole>>",
+      "request_body_type": "",
       "file": "cn/kuboard/auth/RoleController.java"
     },
     {
@@ -7319,6 +7369,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardRole>",
+      "request_body_type": "",
       "file": "cn/kuboard/auth/RoleController.java"
     },
     {
@@ -7346,6 +7397,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Integer>",
+      "request_body_type": "",
       "file": "cn/kuboard/auth/RoleController.java"
     },
     {
@@ -7368,6 +7420,14 @@
           "wire": "uid"
         },
         {
+          "name": "metadata",
+          "java_type": "KuboardMetadata",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "metadata"
+        },
+        {
           "name": "spec",
           "java_type": "KuboardRoleSpec",
           "binding": "json",
@@ -7384,16 +7444,8 @@
           "wire": "status"
         },
         {
-          "name": "metadata",
-          "java_type": "KuboardMetadata",
-          "binding": "json",
-          "required": false,
-          "not_empty": false,
-          "wire": "metadata"
-        },
-        {
           "name": "apiVersion",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -7401,7 +7453,7 @@
         },
         {
           "name": "kind",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -7411,6 +7463,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<String>",
+      "request_body_type": "KuboardRole",
       "file": "cn/kuboard/auth/RoleController.java"
     },
     {
@@ -7438,6 +7491,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "String",
+      "request_body_type": "",
       "file": "cn/kuboard/config/SpaController.java"
     },
     {
@@ -7454,6 +7508,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "String",
+      "request_body_type": "",
       "file": "cn/kuboard/config/SpaController.java"
     },
     {
@@ -7470,6 +7525,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "String",
+      "request_body_type": "",
       "file": "cn/kuboard/config/SpaController.java"
     },
     {
@@ -7486,6 +7542,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<List<KuboardSystemConfig>>",
+      "request_body_type": "",
       "file": "cn/kuboard/systemconfig/SystemConfigController.java"
     },
     {
@@ -7511,6 +7568,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardSystemConfig>",
+      "request_body_type": "",
       "file": "cn/kuboard/systemconfig/SystemConfigController.java"
     },
     {
@@ -7533,6 +7591,14 @@
           "wire": "uid"
         },
         {
+          "name": "metadata",
+          "java_type": "KuboardMetadata",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "metadata"
+        },
+        {
           "name": "spec",
           "java_type": "KuboardSystemConfigSpec",
           "binding": "json",
@@ -7549,16 +7615,8 @@
           "wire": "status"
         },
         {
-          "name": "metadata",
-          "java_type": "KuboardMetadata",
-          "binding": "json",
-          "required": false,
-          "not_empty": false,
-          "wire": "metadata"
-        },
-        {
           "name": "apiVersion",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -7566,7 +7624,7 @@
         },
         {
           "name": "kind",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -7576,6 +7634,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<String>",
+      "request_body_type": "KuboardSystemConfig",
       "file": "cn/kuboard/systemconfig/SystemConfigController.java"
     },
     {
@@ -7617,6 +7676,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<AdminResetMfaResult>",
+      "request_body_type": "AdminResetMfaRequest",
       "file": "cn/kuboard/auth/UserController.java"
     },
     {
@@ -7630,6 +7690,14 @@
       "regex_vars": {},
       "raw_body": false,
       "fields": [
+        {
+          "name": "metadata",
+          "java_type": "KuboardMetadata",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "metadata"
+        },
         {
           "name": "spec",
           "java_type": "KuboardUserSpec",
@@ -7647,16 +7715,8 @@
           "wire": "status"
         },
         {
-          "name": "metadata",
-          "java_type": "KuboardMetadata",
-          "binding": "json",
-          "required": false,
-          "not_empty": false,
-          "wire": "metadata"
-        },
-        {
           "name": "apiVersion",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -7664,7 +7724,7 @@
         },
         {
           "name": "kind",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -7674,6 +7734,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<String>",
+      "request_body_type": "KuboardUser",
       "file": "cn/kuboard/auth/UserController.java"
     },
     {
@@ -7707,6 +7768,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardUser>",
+      "request_body_type": "KuboardOidcPrebindRequest",
       "file": "cn/kuboard/auth/UserController.java"
     },
     {
@@ -7820,6 +7882,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardPage<KuboardUser>>",
+      "request_body_type": "",
       "file": "cn/kuboard/auth/UserController.java"
     },
     {
@@ -7853,6 +7916,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardUser>",
+      "request_body_type": "",
       "file": "cn/kuboard/auth/UserController.java"
     },
     {
@@ -7875,6 +7939,14 @@
           "wire": "uid"
         },
         {
+          "name": "metadata",
+          "java_type": "KuboardMetadata",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "metadata"
+        },
+        {
           "name": "spec",
           "java_type": "KuboardUserSpec",
           "binding": "json",
@@ -7891,16 +7963,8 @@
           "wire": "status"
         },
         {
-          "name": "metadata",
-          "java_type": "KuboardMetadata",
-          "binding": "json",
-          "required": false,
-          "not_empty": false,
-          "wire": "metadata"
-        },
-        {
           "name": "apiVersion",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -7908,7 +7972,7 @@
         },
         {
           "name": "kind",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -7918,6 +7982,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<String>",
+      "request_body_type": "KuboardUser",
       "file": "cn/kuboard/auth/UserController.java"
     },
     {
@@ -7943,6 +8008,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<String>",
+      "request_body_type": "",
       "file": "cn/kuboard/auth/UserController.java"
     },
     {
@@ -7968,6 +8034,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<String>",
+      "request_body_type": "",
       "file": "cn/kuboard/auth/UserController.java"
     },
     {
@@ -7995,6 +8062,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Integer>",
+      "request_body_type": "",
       "file": "cn/kuboard/auth/UserController.java"
     },
     {
@@ -8028,6 +8096,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<List<KuboardAuthAccessRules>>",
+      "request_body_type": "",
       "file": "cn/kuboard/auth/UserController.java"
     },
     {
@@ -8053,6 +8122,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Integer>",
+      "request_body_type": "List<KuboardUserGroupCreate>",
       "file": "cn/kuboard/auth/UserGroupController.java"
     },
     {
@@ -8158,6 +8228,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardPage<KuboardUserGroup>>",
+      "request_body_type": "",
       "file": "cn/kuboard/auth/UserGroupController.java"
     },
     {
@@ -8303,6 +8374,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Integer>",
+      "request_body_type": "KuboardUserGroup",
       "file": "cn/kuboard/auth/UserGroupController.java"
     },
     {
@@ -8330,6 +8402,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Integer>",
+      "request_body_type": "",
       "file": "cn/kuboard/auth/UserGroupController.java"
     },
     {
@@ -8343,6 +8416,14 @@
       "regex_vars": {},
       "raw_body": false,
       "fields": [
+        {
+          "name": "metadata",
+          "java_type": "KuboardMetadata",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "metadata"
+        },
         {
           "name": "spec",
           "java_type": "KuboardUserKeySecretSpec",
@@ -8360,16 +8441,8 @@
           "wire": "status"
         },
         {
-          "name": "metadata",
-          "java_type": "KuboardMetadata",
-          "binding": "json",
-          "required": false,
-          "not_empty": false,
-          "wire": "metadata"
-        },
-        {
           "name": "apiVersion",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -8377,7 +8450,7 @@
         },
         {
           "name": "kind",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -8387,6 +8460,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<String>",
+      "request_body_type": "KuboardUserKeySecret",
       "file": "cn/kuboard/login/UserKeySecretController.java"
     },
     {
@@ -8460,6 +8534,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardPage<KuboardUserKeySecret>>",
+      "request_body_type": "",
       "file": "cn/kuboard/login/UserKeySecretController.java"
     },
     {
@@ -8485,6 +8560,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<KuboardUserKeySecret>",
+      "request_body_type": "",
       "file": "cn/kuboard/login/UserKeySecretController.java"
     },
     {
@@ -8507,6 +8583,14 @@
           "wire": "uid"
         },
         {
+          "name": "metadata",
+          "java_type": "KuboardMetadata",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "metadata"
+        },
+        {
           "name": "spec",
           "java_type": "KuboardUserKeySecretSpec",
           "binding": "json",
@@ -8523,16 +8607,8 @@
           "wire": "status"
         },
         {
-          "name": "metadata",
-          "java_type": "KuboardMetadata",
-          "binding": "json",
-          "required": false,
-          "not_empty": false,
-          "wire": "metadata"
-        },
-        {
           "name": "apiVersion",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -8540,7 +8616,7 @@
         },
         {
           "name": "kind",
-          "java_type": "String",
+          "java_type": "abstract String",
           "binding": "json",
           "required": false,
           "not_empty": false,
@@ -8550,6 +8626,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<String>",
+      "request_body_type": "KuboardUserKeySecret",
       "file": "cn/kuboard/login/UserKeySecretController.java"
     },
     {
@@ -8583,6 +8660,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<String>",
+      "request_body_type": "KuboardUserKeySecretStatus",
       "file": "cn/kuboard/login/UserKeySecretController.java"
     },
     {
@@ -8610,6 +8688,7 @@
       ],
       "not_empty_query": [],
       "return_type": "KuboardResponse<Integer>",
+      "request_body_type": "",
       "file": "cn/kuboard/login/UserKeySecretController.java"
     },
     {
@@ -8626,6 +8705,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "ModelAndView",
+      "request_body_type": "",
       "file": "cn/kuboard/k8s/vue/VueController.java"
     },
     {
@@ -8642,6 +8722,7 @@
       "required_query": [],
       "not_empty_query": [],
       "return_type": "ModelAndView",
+      "request_body_type": "",
       "file": "cn/kuboard/k8s/vue/VueController.java"
     }
   ]

@@ -46,6 +46,9 @@ type swaggerRoute struct {
 	RequiredQuery []string       `json:"required_query"`
 	NotEmptyQuery []string       `json:"not_empty_query"`
 	ReturnType    string         `json:"return_type"`
+	// RequestBodyType 是单个 @RequestBody 参数的 Java 类型（没有则为空）。
+	// 原版 springdoc 的 requestBody 就是对它的 $ref。
+	RequestBodyType string `json:"request_body_type"`
 }
 
 type swaggerMeta struct {
@@ -206,7 +209,10 @@ func javaSchemaKnown(javaType string, known map[string]bool) map[string]any {
 		return map[string]any{"type": "integer", "format": "int32"}
 	case "long", "Long", "int64":
 		return map[string]any{"type": "integer", "format": "int64"}
-	case "double", "Double", "float", "Float", "BigDecimal":
+	case "double", "Double":
+		// 原版 springdoc 对 double/Double 给 {"type":"number","format":"double"}
+		return map[string]any{"type": "number", "format": "double"}
+	case "float", "Float", "BigDecimal":
 		return map[string]any{"type": "number"}
 	case "boolean", "Boolean":
 		return map[string]any{"type": "boolean"}
@@ -443,7 +449,13 @@ func responseSchemaNamed(returnType string, known map[string]bool) (map[string]a
 		name := "KubuddyResponse" + flattenJavaTypeName(inner, known)
 		return map[string]any{"$ref": "#/components/schemas/" + name}, name, wrap
 	}
-	// 兜底：以类型名提示，不编造成员
+	// 兜底：非信封响应（流 / 字节 / Map 直出）。命中 DTO 时给 $ref
+	// （原版同样把 StreamingResponseBody、SseEmitter 引用成组件）。
+	if known != nil {
+		if sch := javaSchemaKnown(t, known); sch["$ref"] != nil {
+			return sch, "", nil
+		}
+	}
 	return map[string]any{"type": "object", "description": t}, "", nil
 }
 
@@ -504,6 +516,17 @@ func flattenSimpleName(name string) string {
 // requestBodySchema 由 binding=json 的字段生成请求体 schema。
 func requestBodySchema(fields []swaggerField) map[string]any {
 	return requestBodySchemaKnown(fields, nil)
+}
+
+// requestBodySchemaFor 优先用「单个 @RequestBody 的 DTO」直接 $ref，
+// 与原版 springdoc 一致；没有 DTO 类型时才回落到按字段拼 inline schema。
+func requestBodySchemaFor(r swaggerRoute, known map[string]bool) map[string]any {
+	if known != nil && r.RequestBodyType != "" {
+		if name, ok := resolveStructName(r.RequestBodyType, known); ok {
+			return map[string]any{"$ref": "#/components/schemas/" + name}
+		}
+	}
+	return requestBodySchemaKnown(r.Fields, known)
 }
 
 func requestBodySchemaKnown(fields []swaggerField, known map[string]bool) map[string]any {
@@ -603,7 +626,7 @@ func BuildSwaggerDocsWithSchemas(metaBytes []byte, structs map[string]thriftStru
 		if params := swaggerParamsKnown(r.Fields, requiredSet, known); len(params) > 0 {
 			op["parameters"] = params
 		}
-		if body := requestBodySchemaKnown(r.Fields, known); body != nil {
+		if body := requestBodySchemaFor(r, known); body != nil {
 			op["requestBody"] = map[string]any{
 				"required": true,
 				"content":  map[string]any{"application/json": map[string]any{"schema": body}},
@@ -616,7 +639,7 @@ func BuildSwaggerDocsWithSchemas(metaBytes []byte, structs map[string]thriftStru
 			op["responses"] = map[string]any{
 				"200": map[string]any{
 					"description": "OK",
-					"content":     map[string]any{"application/json": map[string]any{"schema": respSchema}},
+					"content":     swaggerContent(respSchema, wrapName != ""),
 				},
 			}
 		} else {
@@ -690,6 +713,11 @@ func BuildSwaggerDocsWithSchemas(metaBytes []byte, structs map[string]thriftStru
 				schemas[name] = sch
 			}
 		}
+		// 只保留「从 paths 可达」的 schema：原版 springdoc 的输出就是闭包封闭的
+		// （284 个全部可达）。IDL 里会混进泛型基类（KubuddyPage/KubuddyObject）与
+		// 从未被引用的类（CdRequest），不过滤就比原版多。
+		// 请求体现在都是 $ref，所以不存在「内联 DTO 被误裁」的问题。
+		schemas = pruneSchemasToClosure(schemas, pathsAll)
 	}
 
 	all := wrap(pathsAll)
@@ -698,6 +726,81 @@ func BuildSwaggerDocsWithSchemas(metaBytes []byte, structs map[string]thriftStru
 		byGroup[k] = wrap(v)
 	}
 	return all, byGroup, groups, nil
+}
+
+// pruneSchemasToClosure 只留下从 paths 的 $ref 出发、递归可达的 schema。
+//
+// 递归是必须的：DTO 常作为另一个 DTO 的字段出现（KubuddyRole.status → KubuddyStatusString）。
+func pruneSchemasToClosure(schemas map[string]any, paths map[string]any) map[string]any {
+	refsOf := func(v any, out map[string]bool) {
+		var walk func(any)
+		walk = func(x any) {
+			switch t := x.(type) {
+			case map[string]any:
+				if r, ok := t["$ref"].(string); ok && strings.HasPrefix(r, "#/components/schemas/") {
+					out[strings.TrimPrefix(r, "#/components/schemas/")] = true
+				}
+				for _, vv := range t {
+					walk(vv)
+				}
+			case []any:
+				for _, vv := range t {
+					walk(vv)
+				}
+			}
+		}
+		walk(v)
+	}
+
+	keep := map[string]bool{}
+	queue := []string{}
+	seed := map[string]bool{}
+	refsOf(paths, seed)
+	for n := range seed {
+		queue = append(queue, n)
+	}
+	for len(queue) > 0 {
+		n := queue[0]
+		queue = queue[1:]
+		if keep[n] {
+			continue
+		}
+		sch, ok := schemas[n]
+		if !ok {
+			continue
+		}
+		keep[n] = true
+		next := map[string]bool{}
+		refsOf(sch, next)
+		for m := range next {
+			if !keep[m] {
+				queue = append(queue, m)
+			}
+		}
+	}
+	out := make(map[string]any, len(keep))
+	for n := range keep {
+		out[n] = schemas[n]
+	}
+	return out
+}
+
+// swaggerContent 还原原版 springdoc 的 content 形态（实测）：
+//
+//   - 信封响应（KuboardResponse<T>）⇒ 两种 charset 写法各一份，内容相同
+//     （"application/json;charset=UTF-8" 与 "application/json; charset=UTF-8"）
+//   - 其余（流 / 字节 / Map 直出）  ⇒ "*/*"
+//
+// 统一写 application/json 时，按原版契约取文档的客户端会匹配不到。
+func swaggerContent(schema map[string]any, isEnvelope bool) map[string]any {
+	body := map[string]any{"schema": schema}
+	if !isEnvelope {
+		return map[string]any{"*/*": body}
+	}
+	return map[string]any{
+		"application/json;charset=UTF-8":  body,
+		"application/json; charset=UTF-8": body,
+	}
 }
 
 // swaggerParams 把字段清单转成 OpenAPI 参数数组（query / path / header）。

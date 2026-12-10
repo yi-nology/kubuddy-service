@@ -8,11 +8,13 @@ include "model.thrift"
 
 // cn.kuboard.license.model.KuboardLicense
 struct KubuddyLicense {
-  1: KubuddyLicenseSpec spec,
-  2: KubuddyLicenseStatus status,
-  3: model.KubuddyMetadata metadata,
-  4: string apiVersion,
-  5: string kind,
+  1: required model.KubuddyMetadata metadata,
+  2: required KubuddyLicenseSpec spec,
+  3: required KubuddyLicenseStatus status,
+  4: required string apiVersion,
+  5: required string kind,
+  6: required string apiVersion,
+  7: required string kind,
 }
 
 // cn.kuboard.license.model.KuboardLicenseContent
@@ -28,8 +30,8 @@ struct KubuddyLicenseContent {
   9: string productVersion,
   10: string companyIcpCode,
   11: string kuboardAccessEndpoint,
-  12: string validUntil,
-  13: string issueDate,
+  12: string validUntil (api.format = "date-time"),
+  13: string issueDate (api.format = "date-time"),
   14: string licenseId,
   15: map<string,list<KubuddyLicenseFeature>> metadata,
 }
@@ -48,7 +50,7 @@ struct KubuddyLicenseSpec {
 
 // cn.kuboard.license.model.KuboardLicenseStatus
 struct KubuddyLicenseStatus {
-  1: string status,
+  1: required string status,
   2: KubuddyLicenseContent content,
 }
 
@@ -76,9 +78,9 @@ struct LicenseController_getLicenseById_req {
 
 // cn/kuboard/license/LicenseController.java :: LicenseController.importLicense
 struct LicenseController_importLicense_req {
-  1: KubuddyLicenseSpec spec (api.body = "spec");
-  2: KubuddyLicenseStatus status (api.body = "status");
-  3: model.KubuddyMetadata metadata (api.body = "metadata");
+  1: model.KubuddyMetadata metadata (api.body = "metadata");
+  2: KubuddyLicenseSpec spec (api.body = "spec");
+  3: KubuddyLicenseStatus status (api.body = "status");
   4: string apiVersion (api.body = "apiVersion");
   5: string kind (api.body = "kind");
 }

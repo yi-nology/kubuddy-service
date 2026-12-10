@@ -8,16 +8,18 @@ include "model.thrift"
 
 // cn.kuboard.audit.model.AuditEvent
 struct AuditEvent {
-  1: AuditEventSpec spec,
-  2: AuditEventStatus status,
-  3: model.KubuddyMetadata metadata,
-  4: string apiVersion,
-  5: string kind,
+  1: required model.KubuddyMetadata metadata,
+  2: required AuditEventSpec spec,
+  3: required AuditEventStatus status,
+  4: required string apiVersion,
+  5: required string kind,
+  6: required string apiVersion,
+  7: required string kind,
 }
 
 // cn.kuboard.audit.model.AuditEventSpec
 struct AuditEventSpec {
-  1: string requestId,
+  1: required string requestId,
   2: string userId,
   3: string userName,
   4: string userSource,
@@ -31,7 +33,7 @@ struct AuditEventSpec {
   12: string resource,
   13: string method,
   14: string verb,
-  15: string reqTime,
+  15: string reqTime (api.format = "date-time"),
   16: i64 duration,
   17: string clientKind,
   18: string clientName,
@@ -45,7 +47,7 @@ struct AuditEventSpec {
 
 // cn.kuboard.audit.model.AuditEventStatus
 struct AuditEventStatus {
-  1: i32 status,
+  1: required i32 status,
   2: string appName,
   3: string hostName,
   4: string userAgent,
@@ -62,10 +64,10 @@ struct AuditEventStatus {
 
 // cn.kuboard.audit.model.AuditResponse
 struct AuditResponse {
-  1: i64 pageNum,
-  2: i64 pageSize,
-  3: i64 total,
-  4: list<AuditEvent> list,
+  1: required list<AuditEvent> list,
+  2: required i64 pageNum,
+  3: required i64 pageSize,
+  4: required i64 total,
   5: bool tableExists,
 }
 
@@ -78,8 +80,8 @@ struct AuditSessionSummary {
   5: string clientName,
   6: string clientVersion,
   7: string accessKeyId,
-  8: string startTime,
-  9: string endTime,
+  8: string startTime (api.format = "date-time"),
+  9: string endTime (api.format = "date-time"),
   10: i64 opCount,
   11: i64 successCount,
   12: i64 failCount,

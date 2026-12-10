@@ -137,4 +137,7 @@ UI（playwright）：14 个分组、284 个模型逐条渲染，展开 `AdminRes
 
 ## 6. 提交（本轮）
 
-待填 —— 见紧随其后的提交记录。
+| 提交 | 内容 |
+|---|---|
+| `81f873c` | 深度对齐：Jackson 命名 / required / format / any / 泛型具体化 / 媒体类型 / 请求体 $ref / 闭包裁剪 / 参数级 5 项 |
+| `986b1b6` | Merge origin/main（并入另一会话的 REPORT.md） |

@@ -154,7 +154,18 @@ HEAD 版本的 `mcpEvictPodOn` 是 4 参数旧签名，说明这两处属于工�
 | 「系统配置 → MCP Server」页签顶部提示 MCP 端点、默认关闭、审批口径、去哪复制 | `views/config/systemconfigs/index.vue` |
 | 单元测试：四种客户端形态、全部预设可解析、非法客户端返回空串 | `mcp-config.test.ts`（6 条） |
 
-验证：`vitest run` 6/6 通过；`vue-tsc --noEmit` 通过；`eslint` / `oxlint` 无告警。未做浏览器点击级验证（登录态+起前后端）。
+验证分三层：
+
+1. `vitest run` 6/6 通过；`vue-tsc --noEmit` 通过；`eslint` / `oxlint` 无告警。
+2. 内置浏览器实测（起后端 19090 + 前端 dev 5173，admin 登录；mcode-browser 需 Chrome，本机未装，改用应用内 Browser）：
+   - 「个人设置 → 访问密钥 → 查看密钥」对话框新增「MCP 配置」区正常渲染：客户端下拉 + JSON + 「复制 MCP 配置」+ 使用提示；
+   - 生成片段正确：`url = http://localhost:5173/mcp`，`Authorization: Bearer <编号>.<明文密钥>`；
+   - 切到 VS Code 后结构变为 `{ servers: { kubuddy: { type: "http", … } } }`；
+   - 点击「复制 MCP 配置」后按钮变为「已复制」；
+   - 「系统配置 → MCP Server」顶部提示显示 `端点：http://localhost:5173/mcp`、默认关闭与审批口径，下方通用字段编辑器列出 `enabled / toolsWhiteList / … / prometheus`。
+3. 造数提醒：查看对话框对 `spec.secret` 做一次 `atob`（后端输出时已 base64 一次）。用 SQL 造测试密钥时必须写**明文**，写 base64 会被二次编码，看起来像"密钥没解码"。
+
+验证后清理：测试访问密钥删除、前后端进程停止。
 
 未另做「专属设置页表单」：现有 `ConfigFieldEditor` 已按字段类型渲染 ConfigMcp 的全部键（含 `prometheus` / `podExec` 子对象），再手写一份专属表单只会与其漂移；本次只补端点提示与复制入口。
 
@@ -212,3 +223,65 @@ e2e 库 `ConfigMcp` 种子行缺 6 个键（P2，数据快照问题，代码侧 
 
 **现场清理**：`kubectl delete ns kb-mcp-verify`、停本地服务、`DROP DATABASE kb_mcp_live`、删临时目录；
 密钥与集群登记只存在于已删除的临时库中，既有 e2e 库与 k3s43 上无残留对象。
+
+## 十、第三轮：参考 Java 源码的 MCP 能力对齐（同日 18:40–19:10）
+
+参照物：仓库内原版源码 `kuboard-java-source/kuboard-v4.3.7.1-source/server/src/cn/kuboard/mcp/**`。
+
+| 能力缺口（Java 有、Go 无/错） | Java 依据 | 修复 |
+| --- | --- | --- |
+| **组版本写死 `/v1`**：`list_k8s` / `get_k8s` / `patch_k8s` / `delete_k8s` / `delete_k8s_collection` 一律打 `/apis/<group>/v1`。只有 v1 的组能用；`metrics.k8s.io`（仅 v1beta1）、`autoscaling/v2`、`gateway.networking.k8s.io` 等直接 404 或打错版本 | `K8sResourceTools.resolveGroupVersion` / `discoverGroupVersion`（读 `/apis/<group>.preferredVersion.groupVersion`，按 cluster\|group 缓存，失败回落 v1） | 新增 `mcpGroupVersion` + `mcpK8sPathV`（带缓存），5 个调用点改走版本感知路径 |
+| **`list_k8s` 忽略 `fieldSelector` / `labelSelector` / `limit` / `continueToken`**：schema 声明了四个参数却全部丢弃，结果固定截断 20 条、按名排序；文档主推的「按 Pod IP 定位」实际不过滤 | `K8sResourceTools.list_k8s`：limit 默认 50/上限 500、limit ≤ 0 报错、selector 走 query、continue 透传、meta 带 `scope/total/returned/truncated/continueToken/filters`、summary 带 `returned=N[, truncated]` | 按直查契约重写：真实下发 selector/limit/continue，返回上述 meta 与 summary；`namespace="*"` 等价于全部命名空间；集群级资源 `meta.scope=cluster` |
+| **core 组 RBAC 永久不匹配**：角色规则 `apiGroup=""` 在装配时存成 `->pods`，而鉴权查找归一成 `api->pods` ⇒ **所有 core 组资源（pods/configmaps/services…）的授权规则都是死规则** | 原版 `groupOf` / `GetAuthorizedClusterIdNamespace` 均把空组归一为 `api` | 新增 `authz.GroupKey`，装配与 `ApiResource.Key()` 共用；空组统一归一 |
+
+验证：
+
+- 新增单测：`TestMcpK8sPathVUsesPreferredGroupVersion`、`TestMcpGroupVersionFallsBackToV1`、`TestMcpListK8sAppliesSelectorsAndLimit`、`TestMcpListK8sRejectsNonPositiveLimit`、`TestGroupKeyNormalizesEmptyAPIGroup`（`go test ./biz/... ./pkg/...` 除下述在途用例外全绿）。
+- 真机（k3s43）：`list_k8s(apiGroup="metrics.k8s.io", resource="nodes")` 返回 3 条、`get_k8s` 同步成功 —— 该组**只有 v1beta1**，修复前必然 404，是版本发现的决定性证据；未知组 `example.com/foos` 仍按 404 报错。`list_k8s(autoscaling, …)` 亦正常。
+- 造数注意：同一包内多个用例复用用户名 `u1` 时，authority 会被其它用例的授权影响（串跑失败、单跑通过）⇒ 新用例改用独立用户名。
+
+遗留（非本轮改动）：`TestSwaggerDocsIncludeDTOSchemas` 红 —— 另一个会话正在做 swagger/IDL 的 DTO 落地（工作树里 `swagger_thrift.go`、`idl/*.thrift` 在改），与本轮无关。
+
+## 十一、第四轮：prometheus_* 与 diagnose_workload 契约对齐（同日 20:50–21:05）
+
+参照 `PrometheusTools.java`（79-760）与 `DiagnoseTools.java` + `diagnose/*`。
+
+### prometheus_*
+
+| 契约点 | Java | 修复前 Go | 修复 |
+| --- | --- | --- | --- |
+| 开关 | 每个工具**先**判 `prometheus.enabled`，false ⇒ 固定文案、**meta=null** | 无开关判断（忽略 disabled 配置） | 四个工具入口统一判，返回 `prometheusDisabledResult` |
+| data 形态 | `{raw: 原始响应, normalized: 归一化}` | 直接把原始响应当 data | 统一包 `{raw, normalized}`：query/range 用 `normalizePrometheusResponse`，label_values 用字符串列表，buildinfo 用保序 data 对象 |
+| 计数口径 | 瞬时 = series 条数；范围 = **采样点**数 ⇒ summary 用 “points” | 范围查询也写 “series”，且用 series 数 | 按 normalized 长度计数；范围 summary 改 “points” |
+| 限额 | 超 `maxSeriesPerQuery` / `maxPointsPerRangeQuery` ⇒ success=false + `errorCode=PROM_TOO_LARGE` + `actualSeries`/`actualPoints` | 无限额检查 | 补上，meta 顺序 = buildMeta + errorCode + actual* |
+| 错误码 | `PROM_UNREACHABLE` / `PROM_QUERY_ERROR`，summary 前缀 `Prometheus not reachable: ` / `Prometheus query error: ` | 统一 `Error: <底层错误>` | 按错误文案分类映射两类错误结果 |
+
+真机验证（真实 Prometheus）：query → `data={raw,normalized}`、477 series、meta `{timestamp,clusterId,promUrl}`；label_values → normalized 为字符串数组；buildinfo → normalized 为 buildinfo 对象；range → `Retrieved 5247 points …`；`maxSeriesPerQuery=10` ⇒ `Prometheus query exceeds max series: 477 > 10` + PROM_TOO_LARGE；`enabled=false` ⇒ 固定 disabled 文案且 meta 为 null。
+
+### diagnose_workload
+
+结构（target/state/findings/evidenceGaps、9 个检测器、severity 权重、summary 文案、每结论最多 5 条证据、lookback/maxFindings 归一化）本就逐字对齐；本轮修两处：
+
+1. **指标查询失败不记 evidence gap**：上游 `addMetricGap` 按 `PROM_NOT_FOUND` / disabled / `PROM_UNREACHABLE` / 其它 四类写 `source=metric` 的缺口（影响 `evidenceGaps`、`meta.degraded`、summary 的「部分证据缺失」）；Go 侧失败即静默返回空。已改为返回错误结果并记缺口。
+2. **findings 排序不稳定**：上游是 `List.sort(comparingInt(rank).reversed())`（稳定排序），Go 用选择排序会把同级别结论的相对顺序打乱 ⇒ 改 `sort.SliceStable`。
+
+新增单测：`TestMcpPromNormalizeVectorAndMatrix`、`TestMcpPromStringListAndDataMap`、`TestMcpPromLimitResultEnvelope`、`TestDiagnoseMetricGapReason`。`go test ./biz/... ./pkg/...` 全绿。
+
+## 十二、第五轮：prometheus_* 的 timeout 与聚合 meta（同日 21:10–21:20）
+
+补上上一轮记的两处已知差异。
+
+### 1. `timeout` 透传为 HTTP 超时
+
+- 新增 `mcpPromTimeoutMillis`（对齐 `PrometheusTools.parseTimeoutMillis:543-562`）：`500ms`→500、`2m`→120000、`30s`/`30`→30000；缺省或非法 ⇒ `ConfigMcp.prometheus.queryTimeoutSeconds`（默认 30s）。
+- 新增 `mcpPromGetWithTimeout`：用 `context.WithTimeout` 建请求，替代原来的无超时 `clusterGet`；`mcpPromGetLoc` 增加 `timeoutMs` 形参，四个工具各传自己的 `timeout`，diagnose 的内部查询传 0（取默认值）。
+
+### 2. 聚合查询成功响应回填 meta
+
+- 解析器补回原先「仅上游日志用、未搬」的两个字段：`aggregationTypes`（聚合器/函数名，小写去重、**按出现位置倒序**，对齐 `extractAggregationTypes:186-202`）与 `dimensionStrategy`（BROADENED/REDUCED/INHERITED/DROPPED，未聚合时默认 INHERITED、解析失败时 DROPPED）。
+- 成功分支（`executeQueryInternal:378-392`）在 `meta` 末尾追加 `aggregationTypes` / `aggregateScope`（四维集合 + `dimensionStrategy`）/ `policy`（缺省 `ALLOW_WITH_SCOPE_CHECK`），并把 `dangerLevel` 从 LOW 抬到 **MEDIUM**；非聚合查询保持 LOW 且不加这三项。
+
+验证：
+
+- 新增单测 `TestMcpPromTimeoutMillis`、`TestPromqlParseAggregationMeta`、`TestMcpPromApplyAggregationMeta`（含「非聚合不得改写 meta/dangerLevel」反向断言）。
+- 真机（真实 Prometheus）：`sum by (namespace) (rate(...))` ⇒ `dangerLevel=MEDIUM`，meta 追加 `aggregationTypes=["rate","sum"]`、`aggregateScope={"namespaces":["ALL"],…,"dimensionStrategy":"BROADENED"}`、`policy="ALLOW_WITH_SCOPE_CHECK"`；普通 `up` ⇒ LOW 且无这三项；`timeout="1ms"` ⇒ 0.09s 即失败，`PROM_QUERY_ERROR`（`context deadline exceeded`），证明超时确实作用到请求。

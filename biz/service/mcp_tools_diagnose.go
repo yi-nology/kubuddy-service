@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"math"
 	"net/url"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -594,7 +595,13 @@ func diagnoseLoadMetrics(user *auth.User, clusterID string, queries []string,
 			b := baselines[i]
 			baseline = &b
 		}
-		for _, series := range diagnoseQueryPrometheus(user, clusterID, query) {
+		series, promErr := diagnoseQueryPrometheus(user, clusterID, query)
+		if promErr != nil {
+			// 与上游 addMetricGap 一致：查询失败记一条 metric 缺口后继续下一条。
+			gaps.add("metric", diagnoseMetricGapReason(promErr), "无法确认资源占用趋势")
+			continue
+		}
+		for _, series := range series {
 			if len(samples) >= diagnoseMaxMetricSamples {
 				gaps.add("metric", "指标采样数量超过上限 100，已截断", "超出部分的指标未参与诊断")
 				return samples
@@ -704,13 +711,12 @@ func diagnoseMapFindings(facts diagnoseFacts, maxFindings int) []any {
 	findings = append(findings, diagnoseMapRecentChange(facts.audits)...)
 	findings = append(findings, diagnoseMapMetricAnomaly(facts.samples)...)
 
-	for i := 0; i < len(findings); i++ {
-		for j := i + 1; j < len(findings); j++ {
-			if diagnoseSeverityRank(findings[j].severity) > diagnoseSeverityRank(findings[i].severity) {
-				findings[i], findings[j] = findings[j], findings[i]
-			}
-		}
-	}
+	// 上游用 List.sort(Comparator.comparingInt(severity.rank()).reversed()) ——
+	// Java 的 List.sort 是**稳定**排序，同级别保持检测器添加顺序；
+	// 这里必须用 SliceStable，直接选择排序会把同级别条目顺序打乱。
+	sort.SliceStable(findings, func(i, j int) bool {
+		return diagnoseSeverityRank(findings[i].severity) > diagnoseSeverityRank(findings[j].severity)
+	})
 	limit := maxFindings
 	if limit <= 0 {
 		limit = diagnoseDefaultMaxFindings
@@ -1421,17 +1427,43 @@ type diagnosePromSeries struct {
 
 // diagnoseQueryPrometheus 查一次 PromQL 并归一化
 // （对应上游 DiagnoseEvidenceAssembler.loadMetrics 里的 prometheusTools.prometheus_query 调用）。
-func diagnoseQueryPrometheus(user *auth.User, clusterID, query string) []diagnosePromSeries {
+// diagnoseQueryPrometheus 执行一条指标查询。
+//
+// 失败时返回原版同形的错误结果（summary + meta.errorCode），由调用方转成
+// evidence gap —— 上游 DiagnoseEvidenceAssembler.addMetricGap 按错误码区分
+// 「Prometheus 未配置/不可达 / 不可达 / 查询失败」，此前 Go 侧静默返回空，
+// 导致 evidenceGaps / degraded / summary 的「部分证据缺失」全部丢失。
+func diagnoseQueryPrometheus(user *auth.User, clusterID, query string) ([]diagnosePromSeries, *mcpResult) {
 	gate, loc := mcpPromTrackedGates(user, clusterID, query)
 	if gate != nil {
-		return nil
+		return nil, gate
 	}
 	q := url.Values{"query": []string{query}}
-	body, _, err := mcpPromGetLoc(clusterID, loc, "/api/v1/query", q)
+	body, _, err := mcpPromGetLoc(clusterID, loc, "/api/v1/query", q, 0)
 	if err != nil {
-		return nil
+		return nil, mcpPromClassifyErr(clusterID, err)
 	}
-	return diagnoseNormalizePromSeries(body)
+	return diagnoseNormalizePromSeries(body), nil
+}
+
+// diagnoseMetricGapReason 对齐上游 addMetricGap 的三种 reason。
+func diagnoseMetricGapReason(res *mcpResult) string {
+	if res == nil {
+		return "Prometheus 未配置或不可达"
+	}
+	code := ""
+	if res.meta != nil {
+		if v, ok := res.meta.Get("errorCode"); ok {
+			code, _ = v.(string)
+		}
+	}
+	if code == "PROM_NOT_FOUND" || strings.Contains(strings.ToLower(res.summary), "disabled") {
+		return "Prometheus 未配置或不可达"
+	}
+	if code == "PROM_UNREACHABLE" {
+		return "Prometheus 不可达"
+	}
+	return "指标查询失败: " + res.summary
 }
 
 // diagnoseNormalizePromSeries 把 Prometheus instant query 响应归一化成序列点。

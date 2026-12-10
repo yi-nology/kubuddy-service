@@ -46,6 +46,30 @@ func init() {
 
 // mcpClusterScopedKinds 是 cluster-scoped 的内建 Kind 清单
 // （逐条照抄原版 K8sResourceTools.CLUSTER_SCOPED_KINDS）。
+// mcpClusterScopedResources 是常见的集群级资源（复数），用于 list_k8s 的
+// meta.scope 判定（原版 resolveNamespaced 走 discovery，这里用固定集合兜底）。
+var mcpClusterScopedResources = map[string]bool{
+	"nodes":                           true,
+	"namespaces":                      true,
+	"persistentvolumes":               true,
+	"clusterroles":                    true,
+	"clusterrolebindings":             true,
+	"customresourcedefinitions":       true,
+	"storageclasses":                  true,
+	"priorityclasses":                 true,
+	"runtimeclasses":                  true,
+	"volumeattachments":               true,
+	"ingressclasses":                  true,
+	"validatingwebhookconfigurations": true,
+	"mutatingwebhookconfigurations":   true,
+	"apiservices":                     true,
+	"componentstatuses":               true,
+	"flowschemas":                     true,
+	"prioritylevelconfigurations":     true,
+	"csidrivers":                      true,
+	"csinodes":                        true,
+}
+
 var mcpClusterScopedKinds = map[string]bool{
 	"Namespace": true, "Node": true, "PersistentVolume": true,
 	"StorageClass": true, "ClusterRole": true, "ClusterRoleBinding": true,
@@ -368,7 +392,7 @@ func mcpPatchK8s(c *app.RequestContext, user *auth.User, args map[string]any) (*
 		return mcpToolContent(mcpResultError("patch failed: "+err.Error(), nil)), nil
 	}
 	body, _ := json.Marshal(patches)
-	path := mcpK8sPath(apiGroup, resource, namespace, name)
+	path := mcpK8sPathV(cl, apiGroup, resource, namespace, name)
 	if dryRun {
 		path += "?dryRun=All"
 	}
@@ -436,7 +460,7 @@ func mcpDeleteK8s(c *app.RequestContext, user *auth.User, args map[string]any) (
 	if err != nil {
 		return mcpToolContent(mcpResultError("delete failed: "+err.Error(), nil)), nil
 	}
-	path := mcpK8sPath(apiGroup, resource, namespace, name)
+	path := mcpK8sPathV(cl, apiGroup, resource, namespace, name)
 	if dryRun {
 		path += "?dryRun=All"
 	}
@@ -521,7 +545,7 @@ func mcpDeleteK8sCollection(c *app.RequestContext, user *auth.User, args map[str
 	if err != nil {
 		return mcpToolContent(mcpResultError("delete collection failed: "+err.Error(), nil)), nil
 	}
-	path := mcpK8sPath(apiGroup, resource, namespace, "")
+	path := mcpK8sPathV(cl, apiGroup, resource, namespace, "")
 	query := make([]string, 0, 3)
 	if dryRun {
 		query = append(query, "dryRun=All")

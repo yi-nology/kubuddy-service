@@ -49,8 +49,10 @@ type promAggregateScope struct {
 	nodes       []string
 }
 
-// promParsedQuery 对齐原版 ParsedQuery record（只保留授权过滤器消费的字段；
-// metricName / aggregationTypes / dimensionStrategy 原版仅用于日志，不搬）。
+// promParsedQuery 对齐原版 ParsedQuery record。
+//
+// aggregationTypes / dimensionStrategy 原先未搬（上游仅用于日志），但
+// prometheus_query(_range) 的**成功响应 meta** 需要回填它们 ⇒ 现已保留。
 type promParsedQuery struct {
 	labels              map[string]string
 	namespaces          []string
@@ -59,6 +61,10 @@ type promParsedQuery struct {
 	nodes               []string
 	isAggregationOrFunc bool
 	aggregateScope      *promAggregateScope
+	// aggregationTypes 是命中的聚合器/函数名（小写、去重、按出现位置**倒序**）。
+	aggregationTypes []string
+	// dimensionStrategy 是聚合维度策略（BROADENED/REDUCED/INHERITED/DROPPED）。
+	dimensionStrategy string
 }
 
 // promPutIfPresent 对齐 putIfPresent：非空才进集合（LinkedHashSet 去重语义）。
@@ -114,15 +120,19 @@ func promqlParse(expression string) *promParsedQuery {
 
 	unparseable := metricName == ""
 	scope := &promAggregateScope{}
+	aggregationTypes := []string{}
+	strategy := "INHERITED" // 原版默认值（:118）
 	if isAgg {
 		byLabels := promExtractClauseLabels(trimmed, promByClausePat)
 		withoutLabels := promExtractClauseLabels(trimmed, promWithoutClausePat)
-		strategy := promResolveDimensionStrategy(byLabels, withoutLabels, trimmed)
+		strategy = promResolveDimensionStrategy(byLabels, withoutLabels, trimmed)
 		scope = promResolveAggregateScope(namespaces, pods, deployments, nodes, byLabels, withoutLabels, strategy)
+		aggregationTypes = promExtractAggregationTypes(trimmed)
 	} else if unparseable {
 		// 原版：converging to cluster-scope
 		isAgg = true
 		scope = &promAggregateScope{namespaces: []string{"ALL"}}
+		strategy = "DROPPED"
 	}
 
 	return &promParsedQuery{
@@ -133,7 +143,26 @@ func promqlParse(expression string) *promParsedQuery {
 		nodes:               nodes,
 		isAggregationOrFunc: isAgg,
 		aggregateScope:      scope,
+		aggregationTypes:    aggregationTypes,
+		dimensionStrategy:   strategy,
 	}
+}
+
+// promExtractAggregationTypes 对齐 extractAggregationTypes：
+// 收集聚合器 + 函数调用（排除 noop 构造器），**按位置倒序**、小写去重。
+func promExtractAggregationTypes(expr string) []string {
+	matches := promAllMatches(expr) // 已按 start 升序
+	out := make([]string, 0, len(matches))
+	seen := make(map[string]bool, len(matches))
+	for i := len(matches) - 1; i >= 0; i-- {
+		name := strings.ToLower(matches[i].name)
+		if seen[name] {
+			continue
+		}
+		seen[name] = true
+		out = append(out, name)
+	}
+	return out
 }
 
 // trimSpaceASCII 对齐 Java String.trim()（只剥 <= U+0020 的首尾字符，

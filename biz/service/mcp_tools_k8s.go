@@ -7,14 +7,15 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
-	"sort"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/cloudwego/hertz/pkg/app"
 
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/authz"
+	"github.com/yi-nology/kubuddy-service/pkg/cluster"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
 )
@@ -36,12 +37,27 @@ func mcpListK8s(c *app.RequestContext, user *auth.User, args map[string]any) (*o
 	apiGroup := mcpArg(args, "apiGroup")
 	resource := mcpArg(args, "resource")
 	namespace := mcpArg(args, "namespace")
+	fieldSelector := strings.TrimSpace(mcpArg(args, "fieldSelector"))
+	labelSelector := strings.TrimSpace(mcpArg(args, "labelSelector"))
+	continueToken := strings.TrimSpace(mcpArg(args, "continueToken"))
 
 	if clusterID == "" {
 		return mcpToolContent(mcpResultError("invalid argument: clusterId is required", nil)), nil
 	}
 	if resource == "" {
 		return mcpToolContent(mcpResultError("invalid argument: resource is required", nil)), nil
+	}
+	// limit：缺省 50；显式传入必须为正，超过 500 按 500 截断（原版同款）。
+	pageSize := 50
+	if _, provided := args["limit"]; provided {
+		limit := mcpArgInt(args, "limit", 0)
+		if limit <= 0 {
+			return mcpToolContent(mcpResultError("invalid argument: limit must be positive", nil)), nil
+		}
+		if limit > 500 {
+			limit = 500
+		}
+		pageSize = limit
 	}
 
 	// M4：按 namespace 动态选 cluster/namespace 作用域（原版 K8sResourceTools.java:992）。
@@ -55,24 +71,82 @@ func mcpListK8s(c *app.RequestContext, user *auth.User, args map[string]any) (*o
 	if err != nil {
 		return mcpToolContent(mcpResultError("list failed: "+err.Error(), nil)), nil
 	}
-	path := mcpK8sPath(apiGroup, resource, namespace, "")
-	body, err := mcpApiserverGetJSON(cl, path)
+	// 作用域：不传 / 传 "*" ⇒ 全部已授权命名空间（原版 allNamespaces 同款）。
+	allNamespaces := namespace == "" || strings.TrimSpace(namespace) == "*"
+	ns := namespace
+	if allNamespaces {
+		ns = ""
+	}
+	scope := "namespaces"
+	if ns != "" {
+		scope = "namespace"
+	} else if mcpClusterScopedResources[resource] {
+		scope = "cluster"
+	}
+
+	// 直查参数：limit（默认 50、上限 500）+ continue + 两个 selector。
+	path := mcpK8sPathV(cl, apiGroup, resource, ns, "")
+	query := url.Values{}
+	query.Set("limit", strconv.Itoa(pageSize))
+	if continueToken != "" {
+		query.Set("continue", continueToken)
+	}
+	if fieldSelector != "" {
+		query.Set("fieldSelector", fieldSelector)
+	}
+	if labelSelector != "" {
+		query.Set("labelSelector", labelSelector)
+	}
+	body, err := mcpApiserverGetJSON(cl, path+"?"+query.Encode())
 	if err != nil {
 		return mcpToolContent(mcpResultError("list failed: "+err.Error(), nil)), nil
 	}
 
-	// orig listFromCache/listFromDirect：data = **裸数组**（data 对象列表，
-	// ≤20 按 name 升序），meta = {timestamp, cacheable, clusterId}（ISSUE-011 对拍）。
+	// 契约（原版 K8sResourceTools.list_k8s 直查分支）：data = **裸数组**；
+	// meta = timestamp/cacheable/clusterId/scope/total/returned/truncated
+	//        /[continueToken]/[filters]；summary 带 returned 与 truncated。
 	items := mcpK8sItems(body)
-	sort.SliceStable(items, func(i, j int) bool {
-		return mcpItemName(items[i]) < mcpItemName(items[j])
-	})
-	if len(items) > 20 {
-		items = items[:20]
+	nextToken := ""
+	if m, ok := body.(map[string]any); ok {
+		if md, ok := m["metadata"].(map[string]any); ok {
+			nextToken, _ = md["continue"].(string)
+		}
 	}
-	r := mcpResultOK("Listed "+resource+" in "+clusterID, items)
-	r.meta.Put("cacheable", true)
+	truncated := nextToken != ""
+
+	summary := "Listed " + resource + " in " + clusterID
+	switch scope {
+	case "namespace":
+		summary += "/" + ns
+	case "namespaces":
+		summary += " (all authorized namespaces)"
+	}
+	summary += " (returned=" + strconv.Itoa(len(items))
+	if truncated {
+		summary += ", truncated"
+	}
+	summary += ")"
+
+	r := mcpResultOK(summary, items)
+	r.meta.Put("cacheable", false)
 	r.meta.Put("clusterId", clusterID)
+	r.meta.Put("scope", scope)
+	r.meta.Put("total", len(items))
+	r.meta.Put("returned", len(items))
+	r.meta.Put("truncated", truncated)
+	if truncated {
+		r.meta.Put("continueToken", nextToken)
+	}
+	if fieldSelector != "" || labelSelector != "" {
+		filters := orderedmap.New()
+		if fieldSelector != "" {
+			filters.Put("fieldSelector", fieldSelector)
+		}
+		if labelSelector != "" {
+			filters.Put("labelSelector", labelSelector)
+		}
+		r.meta.Put("filters", filters)
+	}
 	return mcpToolContent(r), nil
 }
 
@@ -122,7 +196,7 @@ func mcpGetK8s(c *app.RequestContext, user *auth.User, args map[string]any) (*or
 	if err != nil {
 		return mcpToolContent(mcpResultError("get failed: "+err.Error(), nil)), nil
 	}
-	body, err := mcpApiserverGetJSON(cl, mcpK8sPath(apiGroup, resource, namespace, name))
+	body, err := mcpApiserverGetJSON(cl, mcpK8sPathV(cl, apiGroup, resource, namespace, name))
 	if err != nil {
 		e := &apiServerError{}
 		if errors.As(err, &e) {
@@ -147,6 +221,65 @@ func mcpK8sPath(apiGroup, resource, namespace, name string) string {
 	} else {
 		b.WriteString("/apis/" + apiGroup + "/v1")
 	}
+	if namespace != "" {
+		b.WriteString("/namespaces/" + namespace)
+	}
+	b.WriteString("/" + resource)
+	if name != "" {
+		b.WriteString("/" + name)
+	}
+	return b.String()
+}
+
+// mcpGroupVersionCache 缓存 cluster|apiGroup → 组版本
+// （对齐原版 K8sResourceTools 的 groupVersionCache）。
+var mcpGroupVersionCache sync.Map
+
+// mcpGroupVersion 解析 apiGroup 的可用版本。
+//
+// 对齐原版 resolveGroupVersion / discoverGroupVersion：
+//   - core 组（apiGroup=""）恒 v1；
+//   - 其它组取 GET /apis/<group> 的 preferredVersion.groupVersion 的版本段
+//     （autoscaling ⇒ v2、gateway.networking.k8s.io ⇒ v1 …）；
+//   - 发现失败回落 v1（原版同款），并按 cluster|group 缓存。
+//
+// 不复刻这一步的后果：list_k8s / get_k8s / patch_k8s / delete_k8s 会把
+// 所有组都打到 /apis/<group>/v1 —— 只有 v1 的组能用，v2-only、v1beta1-only
+// 或没有 v1 的组直接 404。
+func mcpGroupVersion(cl *cluster.Client, apiGroup string) string {
+	if apiGroup == "" || cl == nil {
+		return "v1"
+	}
+	key := cl.Host + "|" + apiGroup
+	if v, ok := mcpGroupVersionCache.Load(key); ok {
+		return v.(string)
+	}
+	version := "v1"
+	if raw, err := mcpApiserverGetJSON(cl, "/apis/"+apiGroup); err == nil {
+		if m, ok := raw.(map[string]any); ok {
+			if pv, ok := m["preferredVersion"].(map[string]any); ok {
+				if gv, ok := pv["groupVersion"].(string); ok && gv != "" {
+					if i := strings.Index(gv, "/"); i >= 0 {
+						version = gv[i+1:]
+					} else {
+						version = gv
+					}
+				}
+			}
+		}
+	}
+	mcpGroupVersionCache.Store(key, version)
+	return version
+}
+
+// mcpK8sPathV 是组版本感知版的 mcpK8sPath
+// （对齐原版 "/apis/" + apiGroup + "/" + resolveGroupVersion(...)）。
+func mcpK8sPathV(cl *cluster.Client, apiGroup, resource, namespace, name string) string {
+	if apiGroup == "" {
+		return mcpK8sPath("", resource, namespace, name)
+	}
+	var b strings.Builder
+	b.WriteString("/apis/" + apiGroup + "/" + mcpGroupVersion(cl, apiGroup))
 	if namespace != "" {
 		b.WriteString("/namespaces/" + namespace)
 	}
@@ -795,6 +928,10 @@ func mcpNormalizePodMetrics(resp []byte, apiVersion string) []any {
 // mcpPrometheusQuery 实现 prometheus_query（/api/v1/query）。
 func mcpPrometheusQuery(c *app.RequestContext, user *auth.User, args map[string]any) (*orderedmap.Map, error) {
 	clusterID := mcpArg(args, "clusterId")
+	// 原版门序：enabled 最先判（早于参数校验）。
+	if mcpPromDisabled() {
+		return mcpToolContent(mcpPromDisabledResult()), nil
+	}
 	query := mcpArg(args, "query")
 	at := mcpArg(args, "time")
 	if query == "" {
@@ -810,15 +947,24 @@ func mcpPrometheusQuery(c *app.RequestContext, user *auth.User, args map[string]
 	if at != "" {
 		q.Set("time", at)
 	}
-	body, loc, err := mcpPromGetLoc(clusterID, loc, "/api/v1/query", q)
+	body, loc, err := mcpPromGetLoc(clusterID, loc, "/api/v1/query", q, mcpPromTimeoutMillis(mcpArg(args, "timeout")))
 	if err != nil {
-		return mcpToolContent(mcpResultError("Error: "+err.Error(), nil)), nil
+		return mcpToolContent(mcpPromClassifyErr(clusterID, err)), nil
 	}
-	// orig：summary="Retrieved N series from {proxyPath} (clusterId={id})"，meta={timestamp,clusterId,promUrl}
-	series := mcpPromSeriesCount(body)
-	r := mcpResultOK(fmt.Sprintf("Retrieved %d series from %s (clusterId=%s)", series, loc.proxyPath, clusterID), body)
+	// orig：data={raw,normalized}；summary="Retrieved N series from {proxyPath} (clusterId=…)"
+	normalized := mcpPromNormalize(body)
+	if cfg := mcpPromCfg(); cfg != nil && len(normalized) > cfg.MaxSeriesPerQuery {
+		return mcpToolContent(mcpPromLimitResult(clusterID, loc, len(normalized), cfg.MaxSeriesPerQuery, mcpPromSeriesCount(body), false)), nil
+	}
+	data := orderedmap.New()
+	data.Put("raw", body)
+	data.Put("normalized", normalized)
+	r := mcpResultOK(fmt.Sprintf("Retrieved %d series from %s (clusterId=%s)", len(normalized), loc.proxyPath, clusterID), data)
 	r.meta.Put("clusterId", clusterID)
 	r.meta.Put("promUrl", loc.proxyPath)
+	// 聚合/函数查询：回填 aggregationTypes / aggregateScope / policy，
+	// dangerLevel 抬到 MEDIUM（上游 executeQueryInternal:378-392）。
+	mcpPromApplyAggregationMeta(r, promqlParse(query))
 	return mcpToolContent(r), nil
 }
 
@@ -839,6 +985,9 @@ func mcpPromSeriesCount(body any) int {
 // mcpPrometheusQueryRange 实现 prometheus_query_range（/api/v1/query_range）。
 func mcpPrometheusQueryRange(c *app.RequestContext, user *auth.User, args map[string]any) (*orderedmap.Map, error) {
 	clusterID := mcpArg(args, "clusterId")
+	if mcpPromDisabled() {
+		return mcpToolContent(mcpPromDisabledResult()), nil
+	}
 	query := mcpArg(args, "query")
 	start := mcpArg(args, "start")
 	end := mcpArg(args, "end")
@@ -861,20 +1010,32 @@ func mcpPrometheusQueryRange(c *app.RequestContext, user *auth.User, args map[st
 	if step != "" {
 		q.Set("step", step)
 	}
-	body, loc, err := mcpPromGetLoc(clusterID, loc, "/api/v1/query_range", q)
+	body, loc, err := mcpPromGetLoc(clusterID, loc, "/api/v1/query_range", q, mcpPromTimeoutMillis(mcpArg(args, "timeout")))
 	if err != nil {
-		return mcpToolContent(mcpResultError("Error: "+err.Error(), nil)), nil
+		return mcpToolContent(mcpPromClassifyErr(clusterID, err)), nil
 	}
-	series := mcpPromSeriesCount(body)
-	r := mcpResultOK(fmt.Sprintf("Retrieved %d series from %s (clusterId=%s)", series, loc.proxyPath, clusterID), body)
+	// orig：范围查询的 normalized 是**采样点**列表 ⇒ summary 用 "points"，
+	// 上限判 maxPointsPerRangeQuery（meta 带 actualPoints + actualSeries）。
+	normalized := mcpPromNormalize(body)
+	if cfg := mcpPromCfg(); cfg != nil && len(normalized) > cfg.MaxPointsPerRangeQuery {
+		return mcpToolContent(mcpPromLimitResult(clusterID, loc, len(normalized), cfg.MaxPointsPerRangeQuery, mcpPromSeriesCount(body), true)), nil
+	}
+	data := orderedmap.New()
+	data.Put("raw", body)
+	data.Put("normalized", normalized)
+	r := mcpResultOK(fmt.Sprintf("Retrieved %d points from %s (clusterId=%s)", len(normalized), loc.proxyPath, clusterID), data)
 	r.meta.Put("clusterId", clusterID)
 	r.meta.Put("promUrl", loc.proxyPath)
+	mcpPromApplyAggregationMeta(r, promqlParse(query))
 	return mcpToolContent(r), nil
 }
 
 // mcpPrometheusLabelValues 实现 prometheus_label_values（/api/v1/label/<name>/values）。
 func mcpPrometheusLabelValues(c *app.RequestContext, user *auth.User, args map[string]any) (*orderedmap.Map, error) {
 	clusterID := mcpArg(args, "clusterId")
+	if mcpPromDisabled() {
+		return mcpToolContent(mcpPromDisabledResult()), nil
+	}
 	label := mcpArg(args, "label")
 	if label == "" {
 		return mcpToolContent(mcpResultError("invalid argument: label is required", nil)), nil
@@ -897,11 +1058,15 @@ func mcpPrometheusLabelValues(c *app.RequestContext, user *auth.User, args map[s
 	if ms != "" {
 		q.Set("match[]", ms)
 	}
-	body, loc, err := mcpPromGetLoc(clusterID, loc, "/api/v1/label/"+url.PathEscape(label)+"/values", q)
+	body, loc, err := mcpPromGetLoc(clusterID, loc, "/api/v1/label/"+url.PathEscape(label)+"/values", q, mcpPromTimeoutMillis(mcpArg(args, "timeout")))
 	if err != nil {
-		return mcpToolContent(mcpResultError("Error: "+err.Error(), nil)), nil
+		return mcpToolContent(mcpPromClassifyErr(clusterID, err)), nil
 	}
-	r := mcpResultOK("Retrieved label values for "+label+" from "+loc.proxyPath+" (clusterId="+clusterID+")", body)
+	// orig：data={raw, normalized: [取值列表]}（castToStringList）。
+	data := orderedmap.New()
+	data.Put("raw", body)
+	data.Put("normalized", mcpPromStringList(body))
+	r := mcpResultOK("Retrieved label values for "+label+" from "+loc.proxyPath+" (clusterId="+clusterID+")", data)
 	r.meta.Put("clusterId", clusterID)
 	r.meta.Put("promUrl", loc.proxyPath)
 	return mcpToolContent(r), nil
@@ -910,6 +1075,9 @@ func mcpPrometheusLabelValues(c *app.RequestContext, user *auth.User, args map[s
 // mcpPrometheusBuildinfo 实现 prometheus_buildinfo（/api/v1/status/buildinfo）。
 func mcpPrometheusBuildinfo(c *app.RequestContext, user *auth.User, args map[string]any) (*orderedmap.Map, error) {
 	clusterID := mcpArg(args, "clusterId")
+	if mcpPromDisabled() {
+		return mcpToolContent(mcpPromDisabledResult()), nil
+	}
 	// H4（buildInfoInternal:239-244 的原序）：先定位，再 checkAuthorities(nil)
 	// —— 过滤器对 parsed==nil 恒放行 ⇒ 该门在**原版也是空门**（照抄结构，
 	// 不额外加严）；权限加载失败按 fail-closed 拒绝（原版此处抛异常走
@@ -924,11 +1092,15 @@ func mcpPrometheusBuildinfo(c *app.RequestContext, user *auth.User, args map[str
 			return mcpToolContent(mcpPromAuthFailedResult(clusterID, "buildinfo")), nil
 		}
 	}
-	body, loc, err := mcpPromGetLoc(clusterID, loc, "/api/v1/status/buildinfo", url.Values{})
+	body, loc, err := mcpPromGetLoc(clusterID, loc, "/api/v1/status/buildinfo", url.Values{}, mcpPromTimeoutMillis(mcpArg(args, "timeout")))
 	if err != nil {
-		return mcpToolContent(mcpResultError("Error: "+err.Error(), nil)), nil
+		return mcpToolContent(mcpPromClassifyErr(clusterID, err)), nil
 	}
-	r := mcpResultOK("Retrieved buildinfo from "+loc.proxyPath+" (clusterId="+clusterID+")", body)
+	// orig：data={raw, normalized: <data 对象，缺失时为空对象>}。
+	data := orderedmap.New()
+	data.Put("raw", body)
+	data.Put("normalized", mcpPromNormalizedMap(body))
+	r := mcpResultOK("Retrieved buildinfo from "+loc.proxyPath+" (clusterId="+clusterID+")", data)
 	r.meta.Put("clusterId", clusterID)
 	r.meta.Put("promUrl", loc.proxyPath)
 	return mcpToolContent(r), nil
@@ -974,7 +1146,7 @@ func mcpPromNotFoundResult(clusterID string) *mcpResult {
 
 // mcpPromGetLoc 用**已解析**的 loc 取数——H4 门序要求「先定位（NOT_FOUND）
 // → scope 膨胀 → RBAC」都在取数之前，复用 loc 避免二次服务发现。
-func mcpPromGetLoc(clusterID string, loc *serviceLocation, path string, q url.Values) (any, *serviceLocation, error) {
+func mcpPromGetLoc(clusterID string, loc *serviceLocation, path string, q url.Values, timeoutMs int) (any, *serviceLocation, error) {
 	s := Current()
 	cli, err := s.clusterClient(clusterID)
 	if err != nil {
@@ -984,7 +1156,11 @@ func mcpPromGetLoc(clusterID string, loc *serviceLocation, path string, q url.Va
 	if len(q) > 0 {
 		u += "?" + q.Encode()
 	}
-	body, err := clusterGet(cli, u)
+	// timeout 透传（上游 parseTimeoutMillis ⇒ RestClient 超时）；<=0 ⇒ 取配置默认值。
+	if timeoutMs <= 0 {
+		timeoutMs = mcpPromTimeoutMillis("")
+	}
+	body, err := mcpPromGetWithTimeout(cli, u, timeoutMs)
 	if err != nil {
 		return nil, loc, err
 	}

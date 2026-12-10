@@ -80,7 +80,9 @@ func LoadAuthority(d *gorm.DB, userID string) (*Authority, error) {
 		gr := &rows[i]
 		rules := ParseRules(gr.RoleRules)
 		for _, rule := range rules {
-			key := rule.APIGroup + "->" + rule.Resource
+			// 空 apiGroup（core 组）必须按 "api" 归一 —— 与 Evaluate 的 Key() 同口径。
+			// 此前这里保留原样（"->pods"）而查找用 "api->pods" ⇒ core 组授权永不匹配。
+			key := GroupKey(rule.APIGroup, rule.Resource)
 			switch ScopeType(gr.RoleScopeType) {
 			case ScopeKubuddy:
 				setVerbs(a.Kubuddy, key, rule.Verbs)
@@ -267,6 +269,19 @@ func (a *Authority) Evaluate(r *ApiResource) bool {
 		return false
 	}
 	return false
+}
+
+// GroupKey 返回规则的存储/查找键 "{group}->{resource}"。
+//
+// 空 apiGroup 表示 core 组，统一归一到 "api"（对齐原版 groupOf 与
+// GetAuthorizedClusterIdNamespace 的口径）。存储与查找必须共用它：此前
+// 存侧保留空串（"->pods"）、查侧归一（"api->pods"）⇒ core 组规则永不命中。
+func GroupKey(apiGroup, resource string) string {
+	g := apiGroup
+	if g == "" {
+		g = "api"
+	}
+	return g + "->" + resource
 }
 
 // groupOf 返回规则的 apiGroup（空组按 "api" 处理，与原版一致）。

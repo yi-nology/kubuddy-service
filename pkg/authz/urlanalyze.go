@@ -60,13 +60,9 @@ type ApiResource struct {
 	GroupUnset bool
 }
 
-// Key 返回规则的查找键 "{group}->{resource}"。
+// Key 返回规则的查找键 "{group}->{resource}"（空组按 core 归一为 "api"）。
 func (r *ApiResource) Key() string {
-	g := r.Group
-	if g == "" {
-		g = "api"
-	}
-	return g + "->" + r.Resource
+	return GroupKey(r.Group, r.Resource)
 }
 
 // MapMethodToVerb 对齐原 mapKuboardMethodToVerb。

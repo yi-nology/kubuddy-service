@@ -1,0 +1,262 @@
+package service
+
+import (
+	"bufio"
+	"fmt"
+	"io/fs"
+	"regexp"
+	"sort"
+	"strings"
+)
+
+// Thrift IDL → JSON Schema（OpenAPI 的 components.schemas）。
+//
+// 为什么需要这层：路由元数据只给了「参数类型名」（如 KuboardUserSpec），
+// 文档里若不展开成员，Swagger UI 的请求体模型与响应示例都是空的（原版 springdoc
+// 会把 DTO 的每个字段都反射出来）。
+//
+// 解析范围**只覆盖本仓 IDL 实际用到的写法**（tools/gen_thrift_idl.py 产出，形态固定）：
+//
+//	struct Name {
+//	  1: string controllerName,
+//	  2: model.AvailableCheck availableCheck,     // 跨文件引用
+//	  3: list<string> resources (api.query = "resources");   // 尾随注解
+//	}
+//
+// 没有 enum 声明、没有 union/exception/service 块（已在 IDL 里核对过）。
+// 解析不了的行直接跳过并计数，由测试盯住「跳过数」，避免静默丢字段。
+
+// thriftField 是结构体字段。
+type thriftField struct {
+	Name     string
+	Type     string
+	Required bool
+}
+
+// thriftStruct 是解析出的结构体。
+type thriftStruct struct {
+	Fields []thriftField
+	Name   string
+}
+
+var (
+	thriftStructStart = regexp.MustCompile(`^struct\s+(\w+)\s*\{\s*$`)
+	thriftFieldLine   = regexp.MustCompile(`^(\d+):\s+(.*)$`)
+	thriftAnnotation  = regexp.MustCompile(`\s*\([^)]*\)\s*[,;]?\s*$`)
+	// 生成器会给每个路由造一个 <Controller>_<method>_req 结构体，内容是**方法参数集合**
+	// （query/path/header/json 混在一起，部分为空）。它不是 DTO：OpenAPI 里同一批字段
+	// 已经在 parameters / requestBody 里表达过，放进 components.schemas 只会得到
+	// 「永远不被引用」的空壳（实测 185 个、$ref 命中 0）⇒ 排除。
+	thriftGeneratedReq = regexp.MustCompile(`^\w+_req$`)
+)
+
+// IsGeneratedReqStruct 报告结构体名是否是生成器造出来的「方法参数集合」。
+func IsGeneratedReqStruct(name string) bool {
+	return thriftGeneratedReq.MatchString(name)
+}
+
+// thriftKnownSet 返回可被 $ref 引用的结构体名集合。
+//
+// 必须与 buildComponentSchemas 的口径一致：引用到未输出的 schema 会让 Swagger UI
+// 报 "Could not resolve reference"。
+func thriftKnownSet(structs map[string]thriftStruct) map[string]bool {
+	known := make(map[string]bool, len(structs))
+	for name := range structs {
+		if IsGeneratedReqStruct(name) {
+			continue
+		}
+		known[name] = true
+	}
+	return known
+}
+
+// ParseThriftStructs 解析 embed 进来的全部 .thrift，返回「结构体名 → 定义」。
+//
+// 结构体名在 14 个文件里**没有重名**（353 个，已核对），因此可以直接用裸名做 key，
+// 也就能让 components.schemas 用稳定名字引用。
+func ParseThriftStructs(fsys fs.FS) (map[string]thriftStruct, int, error) {
+	entries, err := fs.Glob(fsys, "*.thrift")
+	if err != nil {
+		return nil, 0, fmt.Errorf("枚举 IDL 文件失败: %w", err)
+	}
+	sort.Strings(entries)
+
+	out := map[string]thriftStruct{}
+	skipped := 0
+
+	for _, name := range entries {
+		data, err := fs.ReadFile(fsys, name)
+		if err != nil {
+			return nil, 0, fmt.Errorf("读取 %s 失败: %w", name, err)
+		}
+		var cur *thriftStruct
+		sc := bufio.NewScanner(strings.NewReader(string(data)))
+		sc.Buffer(make([]byte, 0, 64*1024), 1024*1024)
+		for sc.Scan() {
+			line := strings.TrimSpace(sc.Text())
+			if line == "" || strings.HasPrefix(line, "//") || strings.HasPrefix(line, "#") {
+				continue
+			}
+			if m := thriftStructStart.FindStringSubmatch(line); m != nil {
+				// 不能用 &out[name]（map 元素不可取址）⇒ 先建局部变量，遇到 `}` 再回写
+				cur = &thriftStruct{Name: m[1]}
+				continue
+			}
+			if cur == nil {
+				continue
+			}
+			if strings.HasPrefix(line, "}") {
+				out[cur.Name] = *cur
+				cur = nil
+				continue
+			}
+			if strings.HasPrefix(line, "include ") || strings.HasPrefix(line, "namespace ") {
+				continue
+			}
+			m := thriftFieldLine.FindStringSubmatch(line)
+			if m == nil {
+				skipped++
+				continue
+			}
+			body := thriftAnnotation.ReplaceAllString(m[2], "")
+			body = strings.TrimSuffix(strings.TrimSuffix(body, ","), ";")
+			body = strings.TrimSpace(body)
+
+			required := false
+			if strings.HasPrefix(body, "required ") {
+				required = true
+				body = strings.TrimSpace(strings.TrimPrefix(body, "required "))
+			} else if strings.HasPrefix(body, "optional ") {
+				body = strings.TrimSpace(strings.TrimPrefix(body, "optional "))
+			}
+			// 字段名是最后一个空白分隔的 token；其余整体是类型（类型里可能含空格，
+			// 例如 map<string, model.X>）
+			idx := strings.LastIndexAny(body, " \t")
+			if idx <= 0 {
+				skipped++
+				continue
+			}
+			typ := strings.TrimSpace(body[:idx])
+			fname := strings.TrimSpace(body[idx+1:])
+			if typ == "" || fname == "" {
+				skipped++
+				continue
+			}
+			cur.Fields = append(cur.Fields, thriftField{Name: fname, Type: typ, Required: required})
+		}
+		if err := sc.Err(); err != nil {
+			return nil, 0, fmt.Errorf("扫描 %s 失败: %w", name, err)
+		}
+		if cur != nil { // 文件末尾未闭合（不应发生）：仍然收下，别静默丢
+			out[cur.Name] = *cur
+		}
+	}
+	return out, skipped, nil
+}
+
+// thriftSchema 把 thrift 类型映射成 JSON Schema；struct 引用落成 $ref。
+//
+// known 是结构体名集合：命中才生成 $ref，避免引用到不存在的 schema（那会让
+// Swagger UI 报「Could not resolve reference」）。
+func thriftSchema(typ string, known map[string]bool) map[string]any {
+	t := strings.TrimSpace(typ)
+	switch t {
+	case "string", "binary", "uuid":
+		if t == "binary" {
+			return map[string]any{"type": "string", "format": "byte"}
+		}
+		return map[string]any{"type": "string"}
+	case "bool":
+		return map[string]any{"type": "boolean"}
+	case "byte", "i8", "i16", "i32":
+		return map[string]any{"type": "integer", "format": "int32"}
+	case "i64":
+		return map[string]any{"type": "integer", "format": "int64"}
+	case "double":
+		return map[string]any{"type": "number"}
+	}
+	if inner, ok := containerArg(t, "list"); ok {
+		return map[string]any{"type": "array", "items": thriftSchema(inner, known)}
+	}
+	if inner, ok := containerArg(t, "set"); ok {
+		return map[string]any{"type": "array", "items": thriftSchema(inner, known), "uniqueItems": true}
+	}
+	if t == "map" || strings.HasPrefix(t, "map<") {
+		return map[string]any{"type": "object", "additionalProperties": true}
+	}
+	// struct 引用：去掉 model. 这类包前缀
+	base := t
+	if i := strings.LastIndex(base, "."); i >= 0 {
+		base = base[i+1:]
+	}
+	if known[base] {
+		return map[string]any{"$ref": "#/components/schemas/" + base}
+	}
+	return map[string]any{"type": "object", "description": t}
+}
+
+func containerArg(t, outer string) (string, bool) {
+	prefix := outer + "<"
+	if !strings.HasPrefix(t, prefix) || !strings.HasSuffix(t, ">") {
+		return "", false
+	}
+	return strings.TrimSpace(strings.TrimSuffix(strings.TrimPrefix(t, prefix), ">")), true
+}
+
+// buildComponentSchemas 把全部结构体转成 components.schemas。
+func buildComponentSchemas(structs map[string]thriftStruct) map[string]any {
+	known := thriftKnownSet(structs)
+	names := make([]string, 0, len(known))
+	for name := range known {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+
+	schemas := make(map[string]any, len(names))
+	for _, name := range names {
+		st := structs[name]
+		props := make(map[string]any, len(st.Fields))
+		required := make([]string, 0)
+		for _, f := range st.Fields {
+			props[f.Name] = thriftSchema(f.Type, known)
+			if f.Required {
+				required = append(required, f.Name)
+			}
+		}
+		sch := map[string]any{"type": "object", "properties": props}
+		if len(required) > 0 {
+			sort.Strings(required)
+			sch["required"] = required
+		}
+		schemas[name] = sch
+	}
+	return schemas
+}
+
+// resolveStructName 把元数据里的 Java 类型名解析成 IDL 结构体名。
+//
+// 元数据来自反编译的 Java（Kuboard* 命名），IDL 生成器把品牌名换成了 Kubuddy*，
+// 另外还有内部类写法 `Outer.Inner`。三条候选按顺序试：
+//  1. 原名；2. 去掉包/内部类前缀后的末段；3. Kuboard→Kubuddy 的品牌替换。
+func resolveStructName(typ string, known map[string]bool) (string, bool) {
+	t := strings.TrimSpace(typ)
+	if t == "" {
+		return "", false
+	}
+	cands := []string{t}
+	if i := strings.LastIndex(t, "."); i >= 0 {
+		cands = append(cands, t[i+1:])
+	}
+	if strings.HasPrefix(t, "Kuboard") {
+		cands = append(cands, "Kubuddy"+strings.TrimPrefix(t, "Kuboard"))
+	}
+	if i := strings.LastIndex(t, "."); i >= 0 && strings.HasPrefix(t[i+1:], "Kuboard") {
+		cands = append(cands, "Kubuddy"+strings.TrimPrefix(t[i+1:], "Kuboard"))
+	}
+	for _, c := range cands {
+		if known[c] {
+			return c, true
+		}
+	}
+	return "", false
+}

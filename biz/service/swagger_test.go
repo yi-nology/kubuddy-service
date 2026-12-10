@@ -39,17 +39,12 @@ func TestBuildSwaggerDocsCoversEveryRoute(t *testing.T) {
 		ops += len(item.(map[string]any))
 	}
 
-	validMethods := map[string]bool{
-		"delete": true, "get": true, "head": true, "options": true,
-		"patch": true, "post": true, "put": true,
-	}
 	want := map[string]bool{}
 	for _, r := range meta.Routes {
-		if !strings.HasPrefix(r.HertzPath, "/api/") {
-			continue
-		}
 		m := strings.ToLower(r.HTTPMethod)
-		if !validMethods[m] {
+		// 与实现共用 includeRoute：测试若自带一份过滤条件，两边漂移就查不出
+		// 「接口被静默丢弃」（/api/ 与非 /api/ 的真实路由都要覆盖）。
+		if !includeRoute(r.HertzPath, m) {
 			continue
 		}
 		want[openAPIPath(r.HertzPath)+" "+m] = true
@@ -76,8 +71,18 @@ func TestBuildSwaggerPathsUseOpenAPIStyle(t *testing.T) {
 		if strings.Contains(p, ":") {
 			t.Fatalf("路径未转换（仍是 hertz 的 :param 形态）: %s", p)
 		}
-		if !strings.HasPrefix(p, "/api/") {
-			t.Fatalf("非 /api/ 路径混入文档: %s", p)
+		// 真实业务路由（/api/ 与 /k8s-*、/mcp-subscriptions/*）可以进文档，
+		// 但 SPA 兜底与通配转发不行 —— 那不是可枚举接口，且 ANY 方法会让文档非法。
+		if !includeRoute(strings.ReplaceAll(p, "{", ":"), "get") {
+			if !strings.HasPrefix(p, "/api/") && !strings.HasPrefix(p, "/k8s-") && !strings.HasPrefix(p, "/mcp-subscriptions/") {
+				t.Fatalf("Spa 兜底/无关路径混入文档: %s", p)
+			}
+		}
+		if strings.Contains(p, "*") {
+			// 唯一允许的通配是 /k8s-api/{clusterId}/**（原版同形）
+			if p != "/k8s-api/{clusterId}/**" {
+				t.Fatalf("通配路径混入文档: %s", p)
+			}
 		}
 		for m := range item.(map[string]any) {
 			if !validMethods[m] {
@@ -170,10 +175,16 @@ func TestSwaggerResponseUsesEnvelope(t *testing.T) {
 		t.Fatal("KuboardResponse 应生成 schema")
 	}
 	props, _ := sch["properties"].(map[string]any)
-	for _, k := range []string{"code", "data", "message", "timestamp"} {
+	// 信封字段必须与 pkg/response 的 json tag 全量对齐：曾漏掉 exception / warnings，
+	// 文档比真实响应少字段（原版 springdoc 反射出来是 6 个字段）。
+	for _, k := range []string{"code", "data", "message", "timestamp", "exception", "warnings"} {
 		if _, ok := props[k]; !ok {
 			t.Fatalf("信封缺少字段 %s", k)
 		}
+	}
+	req, _ := sch["required"].([]any)
+	if len(req) != 4 {
+		t.Fatalf("信封 required 应有 4 项（code/data/message/timestamp），实际 %v", req)
 	}
 	if data := props["data"].(map[string]any); data["type"] != "string" {
 		t.Fatalf("data 类型应来自泛型参数，实际 %v", data["type"])

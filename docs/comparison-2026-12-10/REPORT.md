@@ -376,7 +376,44 @@ SKIP_BACKEND=1 CHUNK_SIZE=1m CTX=prod-home bash deploy/k8s-home/deploy_vben.sh a
 复刻补 `#empty` 插槽 + `.kb-empty` 族样式（逐字对齐原版 CSS），图标三条 path
 逐字复刻自主 chunk。复验：复刻空态 DOM 与原版同构。
 
-##### 6.5.10 下一批（按页数排序）
+##### 6.5.11 第九轮：直连族 24 页移除「创建时间」排序控件（2026-12-10 16:10）
+
+**口径（新增 `cachedUi` computed）**：排序控件按**原版 UI 族**给 —— 缓存族有、直连族无；
+唯一例外 **namespaces**（原版页 chunk 带 `force-direct`：取数直连但挂缓存族组件 ⇒
+界面有排序与「创建时间」筛选）。证据 = r9 全量对拍：直连族 24 页全部 orig 无控件，
+而直连族里只有 namespaces 没有 sortDiff。与取数族 `directList` 分开表达，
+后续「namespaces 缺创建时间筛选」（6.5.10 第 3 项）可直接复用 `cachedUi`。
+
+**⚠️ 踩坑（TDZ 白屏，已修并注释）**：`buildColumns()` 在 `useVbenVxeGrid` 的
+`gridOptions` 初始化时就会被调用（setup 期间），而 `cachedUi` 声明在其后 ⇒
+TDZ ReferenceError ⇒ `K8sResourceList` 运行时错误、整页 main 空白
+（实测 console: Vue runtime error，th=0）。修复 = 把 `directList` + `cachedUi`
+声明前移到 `useVbenVxeGrid` 调用之前。**教训：script setup 里被 gridOptions
+初始化同步调用的函数所引用的 const，必须声明在 useVbenVxeGrid 之前。**
+
+**复验（线上 6 页探针 `tools/kb_probe_sort.mjs` vs r9-orig 基线）**：
+
+| 页面 | 族 | orig | 复刻（改后） |
+|---|---|---|---|
+| limitranges / storageclasses / gateways | 直连 | 无控件 | **无控件** ✓ |
+| namespaces | 直连取数 + 缓存 UI | 有控件 | 有控件 ✓ |
+| pods | 缓存 | 有控件 | 有控件 ✓ |
+| cluster/clusters | 集群页 | 有控件 | 有控件且渲染正常 ✓ |
+
+差异工具 `sortDiffByLabel` 只比 sortBtn/sortIcon/sortLabel（不比 ariaSort），
+`none` vs 空不判差 ⇒ 该 24 页的 sortDiff 全部消除。
+
+**跨会话合并说明（重要）**：推送时远端已被另一会话推进 8 个提交，其中两项是
+**产品决定**、与本会话按 20 环境原版得出的结论相反，已按产品决定保留、不再翻转：
+
+| 提交 | 内容 | 依据 |
+|---|---|---|
+| cf03b18 | 集群列表筛选**默认展开**（6 项常驻），收起机制保留在手动「合并」 | 43 原版实测（1600 视口 6 项全见）+ **按产品要求** |
+| cabbebb | 恢复「批量打标签」 | 产品要求（本会话第七轮曾按 20 环境移除） |
+
+合并后 HEAD（cfee1d6）已重新构建（EXIT=0）、600 单测全绿、部署 20 环境
+（sha `45c6d728…` 与线上一致），并按上表复验 6 页 —— 我的排序修复与上述产品决定共存无冲突。
+##### 6.5.10 下一批（按页数排序，第 1 项已于 6.5.11 完成）
 
 1. **直连族页面的「创建时间」排序控件**（24 页）：原版直连族不提供该列排序，复刻无条件给。
 2. **auth 三页 + audit/event 筛选区默认收起**（4 页 + labels）：原版 20 环境默认响应式收起（1440 视口 2 项），复刻默认展开。

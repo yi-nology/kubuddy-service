@@ -31,6 +31,12 @@ type thriftField struct {
 	Name     string
 	Type     string
 	Required bool
+	// AnyOf 是 `(api.anyof = "A|B")` 注解里的候选类型名。
+	//
+	// Java 侧 `@Schema(anyOf = {ConfigAudit.class, …})` 描述的是多态字段
+	// （同一个 data 可能是 10 种配置之一）；thrift 类型系统没有多态，只能靠注解
+	// 把这层信息带到 OpenAPI，否则字段会退化成 string，调用方看不出实际结构。
+	AnyOf []string
 }
 
 // thriftStruct 是解析出的结构体。
@@ -43,12 +49,25 @@ var (
 	thriftStructStart = regexp.MustCompile(`^struct\s+(\w+)\s*\{\s*$`)
 	thriftFieldLine   = regexp.MustCompile(`^(\d+):\s+(.*)$`)
 	thriftAnnotation  = regexp.MustCompile(`\s*\([^)]*\)\s*[,;]?\s*$`)
+	// 注解本体（用于取 api.anyof 等元信息）
+	thriftAnnotationBody = regexp.MustCompile(`\(([^)]*)\)\s*[,;]?\s*$`)
+	thriftAnyOf          = regexp.MustCompile(`api\.anyof\s*=\s*"([^"]*)"`)
 	// 生成器会给每个路由造一个 <Controller>_<method>_req 结构体，内容是**方法参数集合**
 	// （query/path/header/json 混在一起，部分为空）。它不是 DTO：OpenAPI 里同一批字段
 	// 已经在 parameters / requestBody 里表达过，放进 components.schemas 只会得到
 	// 「永远不被引用」的空壳（实测 185 个、$ref 命中 0）⇒ 排除。
 	thriftGeneratedReq = regexp.MustCompile(`^\w+_req$`)
+	// 分页具体化副本：生成器把 KuboardPage<T> 实例化成 KuboardPage_KuboardCluster。
+	// swagger 层已按原版命名另生成一份（KubuddyPageKubuddyCluster / 信封
+	// KubuddyResponseKubuddyPageKubuddyCluster），IDL 里的副本无人引用 ⇒ 排除，
+	// 否则 components.schemas 会比原版多 10 个重复模型。
+	thriftPageCopy = regexp.MustCompile(`^\w+Page_\w+$`)
 )
+
+// isGeneratedPageCopy 报告结构体是否是分页包装的具体化副本。
+func isGeneratedPageCopy(name string) bool {
+	return thriftPageCopy.MatchString(name)
+}
 
 // IsGeneratedReqStruct 报告结构体名是否是生成器造出来的「方法参数集合」。
 func IsGeneratedReqStruct(name string) bool {
@@ -62,7 +81,7 @@ func IsGeneratedReqStruct(name string) bool {
 func thriftKnownSet(structs map[string]thriftStruct) map[string]bool {
 	known := make(map[string]bool, len(structs))
 	for name := range structs {
-		if IsGeneratedReqStruct(name) {
+		if IsGeneratedReqStruct(name) || isGeneratedPageCopy(name) {
 			continue
 		}
 		known[name] = true
@@ -118,7 +137,12 @@ func ParseThriftStructs(fsys fs.FS) (map[string]thriftStruct, int, error) {
 				skipped++
 				continue
 			}
-			body := thriftAnnotation.ReplaceAllString(m[2], "")
+			rawField := m[2]
+			var annBody string
+			if am := thriftAnnotationBody.FindStringSubmatch(rawField); am != nil {
+				annBody = am[1]
+			}
+			body := thriftAnnotation.ReplaceAllString(rawField, "")
 			body = strings.TrimSuffix(strings.TrimSuffix(body, ","), ";")
 			body = strings.TrimSpace(body)
 
@@ -142,7 +166,12 @@ func ParseThriftStructs(fsys fs.FS) (map[string]thriftStruct, int, error) {
 				skipped++
 				continue
 			}
-			cur.Fields = append(cur.Fields, thriftField{Name: fname, Type: typ, Required: required})
+			cur.Fields = append(cur.Fields, thriftField{
+				Name:     fname,
+				Type:     typ,
+				Required: required,
+				AnyOf:    parseThriftAnyOf(annBody),
+			})
 		}
 		if err := sc.Err(); err != nil {
 			return nil, 0, fmt.Errorf("扫描 %s 失败: %w", name, err)
@@ -200,6 +229,42 @@ func thriftSchema(typ string, known map[string]bool) map[string]any {
 	return map[string]any{"type": "object", "description": t}
 }
 
+// anyOfSchema 把候选类型落成 OpenAPI 的 anyOf（与原版 springdoc 对
+// @Schema(anyOf=…) 的输出同形）。未在 components 里登记的类型退化成正文字描述，
+// 不生成悬空 $ref。
+func anyOfSchema(names []string, known map[string]bool) map[string]any {
+	refs := make([]any, 0, len(names))
+	for _, n := range names {
+		if name, ok := resolveStructName(n, known); ok {
+			refs = append(refs, map[string]any{"$ref": "#/components/schemas/" + name})
+		} else {
+			refs = append(refs, map[string]any{"type": "object", "description": n})
+		}
+	}
+	if len(refs) == 0 {
+		return map[string]any{}
+	}
+	return map[string]any{"anyOf": refs}
+}
+
+// parseThriftAnyOf 取出 `(api.anyof = "A|B")` 里的候选类型名。
+func parseThriftAnyOf(ann string) []string {
+	if ann == "" {
+		return nil
+	}
+	m := thriftAnyOf.FindStringSubmatch(ann)
+	if m == nil {
+		return nil
+	}
+	out := make([]string, 0, 4)
+	for _, p := range strings.Split(m[1], "|") {
+		if p = strings.TrimSpace(p); p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
 // thriftMapArgs 拆出 thrift 的 map<K,V>（小写 map，与 Java 的 Map 区分）。
 func thriftMapArgs(t string) (string, string, bool) {
 	inner, ok := genericBody(t, "map")
@@ -236,7 +301,11 @@ func buildComponentSchemas(structs map[string]thriftStruct) map[string]any {
 		props := make(map[string]any, len(st.Fields))
 		required := make([]string, 0)
 		for _, f := range st.Fields {
-			props[f.Name] = thriftSchema(f.Type, known)
+			if len(f.AnyOf) > 0 {
+				props[f.Name] = anyOfSchema(f.AnyOf, known)
+			} else {
+				props[f.Name] = thriftSchema(f.Type, known)
+			}
 			if f.Required {
 				required = append(required, f.Name)
 			}

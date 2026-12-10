@@ -71,6 +71,9 @@ MODIFIERS = ("public", "protected", "private", "static", "final", "transient", "
 class JField:
     name: str
     jtype: str
+    # @Schema(anyOf = {A.class, B.class}) 的候选类名（原版 springdoc 据此生成 anyOf）。
+    # 丢了它，Object 字段在文档里只剩一个 string，调用方看不出实际是哪种配置。
+    anyof: list = field(default_factory=list)
 
 
 @dataclass
@@ -142,10 +145,34 @@ def mask_nested(body: str) -> str:
 
 
 def parse_fields(body: str) -> list:
-    """逐行解析字段声明，跳过方法、静态字段、注解行。"""
+    """逐行解析字段声明，跳过方法、静态字段；保留 @Schema(anyOf=…) 的候选类。
+
+    注解必须**跟着字段走**：`@Schema(anyOf = {ConfigAudit.class, …})` 是原版
+    springdoc 生成 anyOf 的唯一来源，丢了解析就只剩 Object → thrift string。
+    注解可能跨行，所以这里按行游标读、并把括号累加到配平。
+    """
     out = []
-    for raw in body.split("\n"):
-        line = raw.strip()
+    lines = body.split("\n")
+    pending_anyof = []
+    i = 0
+    while i < len(lines):
+        line = lines[i].strip()
+        if line.startswith("@Schema"):
+            buf = line
+            depth = buf.count("(") - buf.count(")")
+            while depth > 0 and i + 1 < len(lines):
+                i += 1
+                buf += " " + lines[i].strip()
+                depth += lines[i].count("(") - lines[i].count(")")
+            m = re.search(r"anyOf\s*=\s*\{([^}]*)\}", buf)
+            if m:
+                pending_anyof = [
+                    x.strip().replace(".class", "").strip().split(".")[-1]
+                    for x in m.group(1).split(",") if x.strip()
+                ]
+            i += 1
+            continue
+        i += 1
         if not line.endswith(";"):
             continue
         if line.startswith("@"):
@@ -172,7 +199,8 @@ def parse_fields(body: str) -> list:
         jtype, name = parts[0].strip(), parts[1].strip()
         if not re.match(r"^\w+$", name):
             continue
-        out.append(JField(name, jtype))
+        out.append(JField(name, jtype, pending_anyof))
+        pending_anyof = []
     return out
 
 
@@ -347,7 +375,7 @@ class TypeResolver:
                 child_map = dict(zip(sc.type_params, args))
                 out += self.flatten_fields(sc, child_map, depth + 1)
         for f in c.fields:
-            out.append(JField(f.name, self.substitute(f.jtype, mapping)))
+            out.append(JField(f.name, self.substitute(f.jtype, mapping), list(f.anyof)))
         return out
 
 
@@ -664,6 +692,13 @@ def main() -> int:
                 add_type(f.jtype, c.pkg)
                 if len(need) != before:
                     changed = True
+                # @Schema(anyOf={A,B}) 的候选类也是真实的响应/字段结构，
+                # 必须一起进类型图（原版 springdoc 会为它们各自生成 schema）
+                for cand in f.anyof:
+                    before = len(need)
+                    add_type(cand, c.pkg)
+                    if len(need) != before:
+                        changed = True
 
     # ---- 4. 生成 thrift（按域拆成多个 IDL 文件） --------------------------
     #
@@ -694,7 +729,12 @@ def main() -> int:
             fname = re.sub(r"[^A-Za-z0-9_]", "_", f.name)
             if not fname or fname[0].isdigit():
                 fname = "f_" + fname
-            emit(domain, f"  {i}: {tt} {fname},")
+            # anyOf 候选写进 thrift 注解：thrift 类型系统没有「多态」，
+            # 只有注解能把这层信息带到 OpenAPI 生成端
+            ann = ""
+            if f.anyof:
+                ann = ' (api.anyof = "%s")' % "|".join(local_type_name(x) for x in f.anyof)
+            emit(domain, f"  {i}: {tt} {fname}{ann},")
             i += 1
         emit(domain, "}")
         emit(domain, "")

@@ -42,8 +42,14 @@ HTTP = {
 }
 
 # 形如 @PathVariable("uid") / @RequestParam(value = "x", required = false)
+#
+# ⚠️ 必须容忍**全限定名**：反编译源码里同一个注解有两种写法，
+#    `@RequestBody` 与 `@org.springframework.web.bind.annotation.RequestBody`。
+#    只匹配简单名时，后者整条参数会被丢掉 —— 实测
+#    ClusterController.updateClusterConfig 的 @RequestBody KuboardClusterConfigUpdate
+#    就是这样消失的（路由里只剩 uid），文档侧连带丢掉一个 DTO。
 PARAM_ANN = re.compile(
-    r"@(PathVariable|RequestParam|RequestBody|RequestHeader|ModelAttribute)\b"
+    r"@(?:[\w.]+\.)?(PathVariable|RequestParam|RequestBody|RequestHeader|ModelAttribute)\b"
 )
 SPRING_DEFAULT = "javax.annotation.Nullable"
 
@@ -225,7 +231,9 @@ def parse_method(tail: str):
         for am in PARAM_ANN.finditer(raw):
             anns.append((am.group(1), ann_args(raw, am.end())))
         # 去掉注解（连同实参一起去掉，否则会残留 '("protocol")' 这类碎片）
-        clean = re.sub(r"@\w+(\([^)]*\))?", " ", raw)
+        # 同样要容忍全限定注解名，否则 `@org.springframework…RequestBody` 会残留
+        # `.springframework…RequestBody` 并混进参数类型。
+        clean = re.sub(r"@[\w.]+(\([^)]*\))?", " ", raw)
         clean = clean.strip().rstrip(",")
         parts = clean.rsplit(None, 1)
         if len(parts) == 2:

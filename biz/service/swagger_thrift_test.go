@@ -158,7 +158,8 @@ func TestSwaggerDocsIncludeDTOSchemas(t *testing.T) {
 	// 与 parameters/requestBody 重复且永不被 $ref）⇒ DTO 模型应正好是剩下的那批。
 	wantDTOs := 0
 	for name := range structs {
-		if IsGeneratedReqStruct(name) {
+		// 生成器造的「方法参数集合」与分页具体化副本都不属于 DTO 模型
+		if IsGeneratedReqStruct(name) || isGeneratedPageCopy(name) {
 			continue
 		}
 		wantDTOs++

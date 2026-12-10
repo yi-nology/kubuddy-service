@@ -2311,7 +2311,48 @@
       "merged_segments": {},
       "regex_vars": {},
       "raw_body": false,
-      "fields": [],
+      "fields": [
+        {
+          "name": "spec",
+          "java_type": "KuboardClusterSpec",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "spec"
+        },
+        {
+          "name": "status",
+          "java_type": "KuboardClusterStatus",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "status"
+        },
+        {
+          "name": "metadata",
+          "java_type": "KuboardMetadata",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "metadata"
+        },
+        {
+          "name": "apiVersion",
+          "java_type": "String",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "apiVersion"
+        },
+        {
+          "name": "kind",
+          "java_type": "String",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "kind"
+        }
+      ],
       "required_query": [],
       "not_empty_query": [],
       "return_type": "KuboardResponse<String>",
@@ -2335,6 +2376,46 @@
           "required": true,
           "not_empty": false,
           "wire": "uid"
+        },
+        {
+          "name": "spec",
+          "java_type": "KuboardClusterSpec",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "spec"
+        },
+        {
+          "name": "status",
+          "java_type": "KuboardClusterStatus",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "status"
+        },
+        {
+          "name": "metadata",
+          "java_type": "KuboardMetadata",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "metadata"
+        },
+        {
+          "name": "apiVersion",
+          "java_type": "String",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "apiVersion"
+        },
+        {
+          "name": "kind",
+          "java_type": "String",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "kind"
         }
       ],
       "required_query": [],
@@ -2360,6 +2441,30 @@
           "required": true,
           "not_empty": false,
           "wire": "uid"
+        },
+        {
+          "name": "description",
+          "java_type": "String",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "description"
+        },
+        {
+          "name": "timeZone",
+          "java_type": "String",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "timeZone"
+        },
+        {
+          "name": "serviceNodePortRange",
+          "java_type": "String",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "serviceNodePortRange"
         }
       ],
       "required_query": [],
@@ -2542,6 +2647,46 @@
           "required": true,
           "not_empty": false,
           "wire": "uid"
+        },
+        {
+          "name": "spec",
+          "java_type": "KuboardClusterSpec",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "spec"
+        },
+        {
+          "name": "status",
+          "java_type": "KuboardClusterStatus",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "status"
+        },
+        {
+          "name": "metadata",
+          "java_type": "KuboardMetadata",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "metadata"
+        },
+        {
+          "name": "apiVersion",
+          "java_type": "String",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "apiVersion"
+        },
+        {
+          "name": "kind",
+          "java_type": "String",
+          "binding": "json",
+          "required": false,
+          "not_empty": false,
+          "wire": "kind"
         }
       ],
       "required_query": [],

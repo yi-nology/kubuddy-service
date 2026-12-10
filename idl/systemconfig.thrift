@@ -24,6 +24,59 @@ struct MenuTreeNode {
   14: list<MenuTreeNode> children,
 }
 
+// cn.kuboard.systemconfig.config.ConfigAudit
+struct ConfigAudit {
+  1: bool enableDatabaseLogger,
+  2: bool enableFileLogger,
+  3: i32 monthsToReserve,
+  4: i32 maxReqBodyLength,
+  5: i32 maxRespBodyLength,
+  6: list<ConfigAuditRuleNamespace> namespaceRules,
+  7: list<ConfigAuditRuleCluster> clusterRules,
+  8: list<ConfigAuditRuleKuboard> kuboardRules,
+}
+
+// cn.kuboard.systemconfig.config.ConfigAuditRuleCluster
+struct ConfigAuditRuleCluster {
+  1: string action,
+  2: list<string> verbs,
+  3: string apiGroup,
+  4: list<string> resources,
+  5: list<string> clusters,
+}
+
+// cn.kuboard.systemconfig.config.ConfigAuditRuleKuboard
+struct ConfigAuditRuleKuboard {
+  1: string action,
+  2: list<string> verbs,
+  3: string apiGroup,
+  4: list<string> resources,
+}
+
+// cn.kuboard.systemconfig.config.ConfigAuditRuleNamespace
+struct ConfigAuditRuleNamespace {
+  1: string action,
+  2: list<string> verbs,
+  3: string apiGroup,
+  4: list<string> resources,
+  5: string cluster,
+  6: list<string> namespaces,
+}
+
+// cn.kuboard.systemconfig.config.ConfigAuthToken
+struct ConfigAuthToken {
+  1: string authTimeSalt,
+  2: string jwtTokenPrivateKey,
+  3: string jwtTokenPublicKey,
+}
+
+// cn.kuboard.systemconfig.config.ConfigBackup
+struct ConfigBackup {
+  1: bool enabled,
+  2: i32 reminderIntervalDays,
+  3: i32 criticalThresholdDays,
+}
+
 // cn.kuboard.systemconfig.config.ConfigBranding
 struct ConfigBranding {
   1: string title,
@@ -33,6 +86,132 @@ struct ConfigBranding {
   5: string favicon,
   6: bool gaEnabled,
   7: TerminalTheme terminalTheme,
+}
+
+// cn.kuboard.systemconfig.config.ConfigCache
+struct ConfigCache {
+  1: ConfigCacheItem kuboardUserAuthority,
+  2: ConfigCacheItem clusterClientBuilder,
+  3: ConfigCacheItem clusterClientBuilderPerUser,
+  4: ConfigCacheItem systemConfig,
+  5: ConfigCacheItem clusterNameCache,
+  6: ConfigCacheItem clusterIdCache,
+  7: ConfigCacheItem kuboardMenu,
+  8: ConfigCacheItem groupsForUser,
+}
+
+// cn.kuboard.systemconfig.config.ConfigCache.ConfigCacheItem
+struct ConfigCacheItem {
+  1: i32 initialCapacity,
+  2: i32 maximumSize,
+  3: i32 expireAfterWrite,
+}
+
+// cn.kuboard.systemconfig.config.ConfigClusterSync
+struct ConfigClusterSync {
+  1: i32 threadCorePoolSize,
+  2: i32 threadMaxPoolSize,
+  3: i32 fsyncRestartProcessingTaskNotFinishedInMinutes,
+  4: i32 fsyncDelayFailedTaskInMinutes,
+  5: i32 fsyncMaxDelayFailedTaskInMinutes,
+  6: i32 isyncWatchTimeoutInSeconds,
+  7: i32 fsyncMaxPages,
+  8: i32 fsyncNoProgressPageThreshold,
+  9: i32 fsyncRestartOnNoProgressInMinutes,
+  10: i32 isyncWatchClientTimeoutInSeconds,
+  11: i32 fsyncWatchResyncTimeoutSeconds,
+  12: i32 fsyncWatchResyncGraceSeconds,
+  13: i32 fsyncWatchResyncPhaseMaxSeconds,
+  14: i32 fsyncWatchResyncIdleSeconds,
+  15: i32 isyncResyncWatchTimeoutSeconds,
+  16: i32 isyncReplayInitialPhaseMaxSeconds,
+  17: i32 isyncReconcileEtaThresholdSeconds,
+  18: i32 fsyncPeriodicHealHours,
+  19: bool isyncReconcileEnabled,
+  20: i32 fsyncSnapshotEtaThresholdSeconds,
+  21: bool fsyncStripManagedFields,
+  22: i64 isyncBookkeepMinIntervalMillis,
+  23: i64 isyncBufferFlushIntervalMillis,
+  24: i64 fsyncStaleCleanupMaxRowsPerRound,
+  25: i32 isyncWatchReconnectJitterSeconds,
+  26: bool isyncResumeBeforeFullSyncEnabled,
+  27: i32 isyncResumeAttemptsBeforeFullSync,
+  28: i32 isyncWathIntervalInSeconds,
+  29: i32 isyncRestartFullSyncForNotfinishedIncrementalSyncTaskInMinutes,
+  30: i32 isyncRestartFullSyncForFailedIncrementalSyncTaskInMinutes,
+  31: i32 isyncRestartFullSyncForSuccessIncrementalSyncTaskInMinutes,
+  32: list<ConfigClusterSyncCacheResource> cacheResources,
+  33: bool degradeEnabled,
+  34: i32 degradeWindowMinutes,
+  35: i32 degradeStableMinutes,
+  36: i32 fsyncWatchCacheWindowSeconds,
+  37: i32 degradeEtaRatio,
+  38: i32 degradeRetryBackoffSeconds,
+  39: bool degradeTodoEnabled,
+  40: i32 degradeTodoMuteDays,
+  41: bool syncFailedTodoEnabled,
+  42: i32 syncFailedTodoMuteDays,
+  43: i32 degradeCooldownMinutes,
+  44: i32 staleThresholdMinutes,
+}
+
+// cn.kuboard.systemconfig.config.ConfigClusterSyncCacheResource
+struct ConfigClusterSyncCacheResource {
+  1: string apiGroup,
+  2: string resource,
+  3: string syncType,
+  4: i32 poolingIntervalInMinutes,
+  5: i32 keepForHoursAfterDeletedInK8s,
+}
+
+// cn.kuboard.systemconfig.config.ConfigLogLevel
+struct ConfigLogLevel {
+  1: string normalLevel,
+  2: string allowedLowestLevel,
+  3: string syncTaskLogLevel,
+  4: bool logExceptionInStdout,
+  5: bool logExceptionInResponse,
+}
+
+// cn.kuboard.systemconfig.config.ConfigLogin
+struct ConfigLogin {
+  1: bool enableUserRepositoryWebhook,
+  2: string userRespositoryWebhookUrl,
+  3: bool hideUserNotFoundExceptions,
+  4: string webhookSharedSecret,
+  5: i32 initPasswordValidDays,
+  6: i32 modifyPasswordValidDays,
+  7: i32 sessionTimeoutInMinutes,
+  8: bool allowMultipleLogins,
+  9: i32 loginRateLimitPerIpPerMinute,
+  10: bool enableMfa,
+  11: bool mfaBindRequired,
+  12: bool mfaRecoveryCodesEnabled,
+  13: bool detailedLoginFailureMessages,
+  14: bool enableOidc,
+  15: string oidcIssuerUri,
+  16: string oidcIssuerExternalUri,
+  17: string oidcClientId,
+  18: string oidcClientSecret,
+  19: string oidcScopes,
+  20: string oidcUsernameClaim,
+  21: string oidcEmailClaim,
+  22: string oidcFullNameClaim,
+  23: bool oidcTrustEmail,
+  24: string oidcDisplayName,
+  25: bool oidcTrustIdpMfa,
+  26: bool oidcRequireMfa,
+  27: string oidcAcrValuesForMfa,
+  28: i64 oidcAuthTimeMaxAgeSeconds,
+  29: i32 oidcRateLimitLoginStartPerMinute,
+  30: i32 oidcRateLimitCallbackPerMinute,
+  31: i32 oidcRateLimitLogoutPerMinute,
+  32: bool oidcBackchannelLogoutEnabled,
+  33: i32 oidcRateLimitBackchannelLogoutPerMinute,
+  34: bool oidcSilentRefreshEnabled,
+  35: i32 oidcSilentRefreshThresholdSeconds,
+  36: list<string> oidcAllowedOrigins,
+  37: ConfigLoginPasswordPolicy passwordPolicy,
 }
 
 // cn.kuboard.systemconfig.config.ConfigLoginPasswordPolicy
@@ -46,6 +225,85 @@ struct ConfigLoginPasswordPolicy {
   7: i32 maxPasswordRetryCount,
   8: i32 lockIntervalAfterPasswordTryCountHit,
   9: i32 passwordHistoryCount,
+}
+
+// cn.kuboard.systemconfig.config.ConfigMcp
+struct ConfigMcp {
+  1: bool enabled,
+  2: i64 maxRequestBodyBytes,
+  3: i32 rateLimitPerUser,
+  4: i32 rateLimitWindowSeconds,
+  5: i32 maxSubscriptionsPerUser,
+  6: bool requireApprovalForAgentWrites,
+  7: bool autoContinueAfterApproval,
+  8: i32 planBatchWaitMaxPlans,
+  9: i32 planBatchWaitMaxSeconds,
+  10: bool planEventStreamEnabled,
+  11: string planEventStreamDefaultScope,
+  12: i32 planEventRetentionDays,
+  13: i32 planEventMaxPayloadBytes,
+  14: bool planEventIncludeApplyProgress,
+  15: bool planTaskAffinityEnabled,
+  16: list<string> toolsWhiteList,
+  17: list<string> corsAllowedOrigins,
+  18: PrometheusConfig prometheus,
+  19: PodExecConfig podExec,
+}
+
+// cn.kuboard.systemconfig.config.ConfigMcp.PerClusterDiscovery
+struct PerClusterDiscovery {
+  1: string labelSelector,
+  2: string serviceName,
+  3: string namespace,
+  4: i32 port,
+}
+
+// cn.kuboard.systemconfig.config.ConfigMcp.PodExecConfig
+struct PodExecConfig {
+  1: bool enabled,
+  2: string policy,
+  3: i32 maxTimeoutSeconds,
+  4: i32 maxOutputBytes,
+  5: i32 maxConcurrentPerUser,
+  6: list<string> readOnlyCommands,
+}
+
+// cn.kuboard.systemconfig.config.ConfigMcp.PrometheusConfig
+struct PrometheusConfig {
+  1: bool enabled,
+  2: i32 maxSeriesPerQuery,
+  3: i32 maxPointsPerRangeQuery,
+  4: i32 queryTimeoutSeconds,
+  5: bool rbacPerQuery,
+  6: string complexQueryPolicy,
+  7: i32 complexQueryMaxScopeExpansion,
+  8: i32 complexQueryRateMultiplier,
+  9: PrometheusDiscoveryConfig discovery,
+}
+
+// cn.kuboard.systemconfig.config.ConfigMcp.PrometheusDiscoveryConfig
+struct PrometheusDiscoveryConfig {
+  1: map<string,PerClusterDiscovery> perCluster,
+}
+
+// cn.kuboard.systemconfig.config.ConfigNodePools
+struct ConfigNodePools {
+  1: list<NodePoolGroup> groups,
+}
+
+// cn.kuboard.systemconfig.config.ConfigNodePools.NodePoolGroup
+struct NodePoolGroup {
+  1: string id,
+  2: string name,
+  3: list<string> clusterIds,
+  4: list<NodePoolRule> rules,
+}
+
+// cn.kuboard.systemconfig.config.ConfigNodePools.NodePoolRule
+struct NodePoolRule {
+  1: string id,
+  2: string name,
+  3: string selector,
 }
 
 // cn.kuboard.systemconfig.config.TerminalTheme
@@ -69,7 +327,7 @@ struct KubuddySystemConfig {
 
 // cn.kuboard.systemconfig.model.KuboardSystemConfigSpec
 struct KubuddySystemConfigSpec {
-  1: string data,
+  1: string data (api.anyof = "ConfigAudit|ConfigAuthToken|ConfigBackup|ConfigBranding|ConfigCache|ConfigClusterSync|ConfigLogin|ConfigLogLevel|ConfigMcp|ConfigNodePools"),
   2: string targetService,
   3: string targetType,
   4: bool isInject,

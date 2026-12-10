@@ -352,6 +352,13 @@ struct KubuddyClusterCacheK8sVersion {
   9: string platform,
 }
 
+// cn.kuboard.cluster.model.KuboardClusterConfigUpdate
+struct KubuddyClusterConfigUpdate {
+  1: string description,
+  2: string timeZone,
+  3: string serviceNodePortRange,
+}
+
 // cn.kuboard.cluster.model.KuboardClusterRestartResult
 struct KubuddyClusterRestartResult {
   1: string scope,
@@ -713,16 +720,29 @@ service ClusterCacheExportController {
 
 // cn/kuboard/cluster/ClusterController.java :: ClusterController.importCluster
 struct ClusterController_importCluster_req {
+  1: KubuddyClusterSpec spec (api.body = "spec");
+  2: KubuddyClusterStatus status (api.body = "status");
+  3: model.KubuddyMetadata metadata (api.body = "metadata");
+  4: string apiVersion (api.body = "apiVersion");
+  5: string kind (api.body = "kind");
 }
 
 // cn/kuboard/cluster/ClusterController.java :: ClusterController.updateCluster
 struct ClusterController_updateCluster_req {
   1: string uid (api.path = "uid");
+  2: KubuddyClusterSpec spec (api.body = "spec");
+  3: KubuddyClusterStatus status (api.body = "status");
+  4: model.KubuddyMetadata metadata (api.body = "metadata");
+  5: string apiVersion (api.body = "apiVersion");
+  6: string kind (api.body = "kind");
 }
 
 // cn/kuboard/cluster/ClusterController.java :: ClusterController.updateClusterConfig
 struct ClusterController_updateClusterConfig_req {
   1: string uid (api.path = "uid");
+  2: string description (api.body = "description");
+  3: string timeZone (api.body = "timeZone");
+  4: string serviceNodePortRange (api.body = "serviceNodePortRange");
 }
 
 // cn/kuboard/cluster/ClusterController.java :: ClusterController.listClusters
@@ -753,6 +773,11 @@ struct ClusterController_deleteClusterById_req {
 // cn/kuboard/cluster/ClusterController.java :: ClusterController.pingApiServer
 struct ClusterController_pingApiServer_req {
   1: string uid (api.path = "uid");
+  2: KubuddyClusterSpec spec (api.body = "spec");
+  3: KubuddyClusterStatus status (api.body = "status");
+  4: model.KubuddyMetadata metadata (api.body = "metadata");
+  5: string apiVersion (api.body = "apiVersion");
+  6: string kind (api.body = "kind");
 }
 
 // cn/kuboard/cluster/ClusterController.java :: ClusterController.restartFullSync

@@ -2059,8 +2059,8 @@
         {
           "name": "cluster",
           "wire": "cluster",
-          "type": ".springframework.web.bind.annotation.RequestBody KuboardCluster",
-          "ann": "",
+          "type": "KuboardCluster",
+          "ann": "RequestBody",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2090,8 +2090,8 @@
         {
           "name": "cluster",
           "wire": "cluster",
-          "type": ".springframework.web.bind.annotation.RequestBody KuboardCluster",
-          "ann": "",
+          "type": "KuboardCluster",
+          "ann": "RequestBody",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2121,8 +2121,8 @@
         {
           "name": "config",
           "wire": "config",
-          "type": ".springframework.web.bind.annotation.RequestBody KuboardClusterConfigUpdate",
-          "ann": "",
+          "type": "KuboardClusterConfigUpdate",
+          "ann": "RequestBody",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2308,8 +2308,8 @@
         {
           "name": "cluster",
           "wire": "cluster",
-          "type": ".springframework.web.bind.annotation.RequestBody KuboardCluster",
-          "ann": "",
+          "type": "KuboardCluster",
+          "ann": "RequestBody",
           "required": true,
           "default": null,
           "not_empty": false

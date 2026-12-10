@@ -344,14 +344,42 @@ SKIP_BACKEND=1 CHUNK_SIZE=1m CTX=prod-home bash deploy/k8s-home/deploy_vben.sh a
 - `cluster/clusters` 的**表头列集与原版一致**（剩余 cell 差异是两个环境纳管的集群不同所致，非结构差异）；
 - `nodes` 只剩原版占用条 title 文本被采集器算进工具条（元素语义差，非可见差异）。
 
-##### 6.5.8 当前剩余差异
+##### 6.5.9 第八轮：全量 A/B 重采集 + 集群列表两项收口（2026-12-10 14:45）
 
-节点页工具条、筛选表单、占用条已与原版逐项一致；全量逐页对拍里剩余的形态差异集中在
-其它页面（如集群列表的列设置圆钮与空态图标、行展开的额外字段），另见各轮记录。
+**全量重采集（当前版本）**：86 页 × 两侧（orig / mine），证据 `evidence/ab-diff-r9.{md,json}`。
 
-| # | 差异 | 复杂度 |
+⚠️ 采集纪律（本轮又踩了一次，已修复）：原版侧采集中途我跑了一个取证探针（登录原版），
+**单会话互踢**把采集后半段 21 页打成 `/login?to=...`。处置：定位被踢页清单
+（`evidence/r9-orig-kicked-pages.txt`），**补采这 21 页并合并**，重跑差异前校验
+「remaining kicked = 0」。教训：全量采集期间两侧都不得再登录。
+
+**重采集结果（修复后）**：86/86 页，37 页完全一致，49 页有差异。差异分类：
+
+| 类 | 页数 | 性质 |
 |---|---|---|
-| A | 复刻节点页的「可分配 CPU / 请求 / 已调度 Pods」汇总面板在原版没有（原版只有三条占用条） | 需要判断是保留（信息更全）还是收敛 |
-| C | HPA 状态标签的悬浮提示（列 conditions 明细）在复刻侧还没有 | 小 |
-| D | ServiceAccount 计数 0 在原版是次级色（text-color-secondary） | 小 |
+| sort（创建时间排序控件 orig 无 / mine 有） | 24 | **真实**：全部是直连族页面 + /cluster/modify-version；缓存族页（pods/services/deployments/nodes 等）无此差 |
+| cells | 13 | 大部分是**两套独立库的数据差**（集群 uid/版本、审计 ID、用户创建时间）；含 1 个待查映射差：集群列表 K8s 版本 orig=v1.37.2+k3s1 vs mine=v1.37.0+k3s1 |
+| toolbar | 12 | auth 三页 + audit/event：orig=展开 / mine=收起（**原版 20 环境筛选区默认响应式收起**）；其余为单侧按钮（helm 仓库管理、config/health 自动刷新、resource-map 缩放控件等） |
+| labels | 9 | 真实：namespaces 缺「创建时间」筛选、events 缺「失效时间」、config/backup 缺 5 个表单字段、cluster/export 标点（「， 名称空间：」）；cluster/clusters 的 4 项多出是**本轮已修**的响应式收起（r9-mine 采于修复前） |
+| pager/pagerText/rowCount | ~7 | 数据漂移（events 639→642、audit 41→66、首页 18→19）+ profile/profile-mfa 多渲染了分页器（orig 无） |
 
+**本轮两项收口（已完成 + 线上双视口复验）**：
+
+① **集群列表筛选区响应式收起**：原版 SearchForm collapsed 语义 —— 默认收起、按**筛选卡宽度**
+断点（searchCol {xs:1,sm:2,md:2,lg:3,xl:4}，收起显示 cols-1 项）裁可见项、表单「展开/合并」
+与工具条搜索圆钮控制同一状态；移除复刻多出的「行全部展开」按钮。
+同刻双视口复验：1920 → [编号,集群名称,导入方式]+展开；1280 → [编号,集群名称]+展开；
+展开后 6 项+合并 —— 与原版逐项一致。
+
+② **空态圆形图标**：原版 ProTable 默认 empty 槽 = KbEmptyState compact
+（48px 圆底 primary-soft + 24px glyph `#icon-empty-state` +「暂无数据」）。
+复刻补 `#empty` 插槽 + `.kb-empty` 族样式（逐字对齐原版 CSS），图标三条 path
+逐字复刻自主 chunk。复验：复刻空态 DOM 与原版同构。
+
+##### 6.5.10 下一批（按页数排序）
+
+1. **直连族页面的「创建时间」排序控件**（24 页）：原版直连族不提供该列排序，复刻无条件给。
+2. **auth 三页 + audit/event 筛选区默认收起**（4 页 + labels）：原版 20 环境默认响应式收起（1440 视口 2 项），复刻默认展开。
+3. namespaces 缺「创建时间」筛选、events 缺「失效时间」、config/backup 缺 5 个表单字段。
+4. 集群列表 K8s 版本映射（orig 记 v1.37.2+k3s1 / mine 记 v1.37.0+k3s1，同一集群）。
+5. profile / profile-mfa 多渲染分页器；cluster/export 标点；helm/resource-map/config-health 单侧控件。

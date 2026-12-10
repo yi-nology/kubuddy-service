@@ -1,0 +1,1 @@
+/profile/mfa/unbind,/home/index,/cluster/clusters,/cluster/modify-version,/cluster/import,/cluster/export,/k8s/resource-map,/audit/event,/auth/users,/auth/groups,/auth/roles,/config/systemconfigs,/config/license,/config/health,/config/backup,/profile/mfa,/,/agent-change-plans,/profile,/layout,/403

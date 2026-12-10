@@ -1,0 +1,4596 @@
+{
+ "origSide": "orig",
+ "mineSide": "mine",
+ "origBase": "http://10.10.10.22:30896",
+ "mineBase": "http://10.10.10.22:30893",
+ "capturedAt": {
+  "orig": "2026-12-10T05:36:29.552Z",
+  "mine": "2026-12-10T05:36:29.554Z"
+ },
+ "totals": {
+  "origPages": 86,
+  "minePages": 86,
+  "common": 86,
+  "onlyOrig": 0,
+  "onlyMine": 0,
+  "pagesWithDiff": 49,
+  "pagesIdentical": 37
+ },
+ "reasonCount": {
+  "toolbar": 12,
+  "labels": 9,
+  "sort": 25,
+  "cells": 13,
+  "cellLink": 3,
+  "pager": 5,
+  "pagerText": 3,
+  "rowCount": 3
+ },
+ "onlyOrig": [],
+ "onlyMine": [],
+ "differing": [
+  {
+   "path": "/helm/releases/list",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 1,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30214,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 1,
+     "waitedMs": 0,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": [
+    {
+     "field": "total",
+     "orig": -1,
+     "mine": 1
+    }
+   ],
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "仓库管理"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [
+     "命名空间",
+     "集群"
+    ],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "",
+    "mine": "共 1 条记录 1"
+   },
+   "reasons": [
+    "pager",
+    "pagerText",
+    "toolbar",
+    "labels",
+    "rowCount"
+   ],
+   "diffCount": 5
+  },
+  {
+   "path": "/k8s/api/events",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 20,
+   "rowCountMine": 20,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "名称",
+     "orig": "fuxi-git-sync .18efcf0e21c4550a",
+     "mine": "ap-dev-alert-platform-api-69d96bc46d-mq6lt .18efcd34e3c3de5b"
+    },
+    {
+     "row": 0,
+     "label": "名称空间",
+     "orig": "fuxi",
+     "mine": "alert-platform"
+    },
+    {
+     "row": 0,
+     "label": "类型",
+     "orig": "Normal",
+     "mine": "Warning"
+    },
+    {
+     "row": 0,
+     "label": "关联对象",
+     "orig": "CronJobfuxi-git-sync",
+     "mine": "Pod / ap-dev-alert-platform-api-69d96bc46d-mq6lt"
+    },
+    {
+     "row": 0,
+     "label": "原因",
+     "orig": "SuccessfulDelete",
+     "mine": "NodeNotReady"
+    },
+    {
+     "row": 0,
+     "label": "创建时间",
+     "orig": "几秒前",
+     "mine": "33 分钟前"
+    },
+    {
+     "row": 1,
+     "label": "名称",
+     "orig": "fuxi-git-sync-29948040 .18efcf0e214174b1",
+     "mine": "ap-dev-alert-platform-api-69d96bc46d-mq6lt .18efcd3618e8372d"
+    },
+    {
+     "row": 1,
+     "label": "名称空间",
+     "orig": "fuxi",
+     "mine": "alert-platform"
+    },
+    {
+     "row": 1,
+     "label": "关联对象",
+     "orig": "Jobfuxi-git-sync-29948040",
+     "mine": "Pod / ap-dev-alert-platform-api-69d96bc46d-mq6lt"
+    },
+    {
+     "row": 1,
+     "label": "原因",
+     "orig": "Completed",
+     "mine": "TaintManagerEviction"
+    },
+    {
+     "row": 1,
+     "label": "创建时间",
+     "orig": "几秒前",
+     "mine": "33 分钟前"
+    },
+    {
+     "row": 2,
+     "label": "名称",
+     "orig": "prometheus-alert-relay-29948040 .18efcf0783d52b78",
+     "mine": "ap-dev-alert-platform-api-69d96bc46d-mq6lt .18efcd3621b43c3f"
+    },
+    {
+     "row": 2,
+     "label": "名称空间",
+     "orig": "fuxi-monitoring",
+     "mine": "alert-platform"
+    },
+    {
+     "row": 2,
+     "label": "关联对象",
+     "orig": "Jobprometheus-alert-relay-29948040",
+     "mine": "Pod / ap-dev-alert-platform-api-69d96bc46d-mq6lt"
+    },
+    {
+     "row": 2,
+     "label": "原因",
+     "orig": "Completed",
+     "mine": "SandboxChanged"
+    },
+    {
+     "row": 2,
+     "label": "创建时间",
+     "orig": "几秒前",
+     "mine": "33 分钟前"
+    },
+    {
+     "row": 3,
+     "label": "名称",
+     "orig": "fuxi-alert-watcher .18efcf0682cf65b7",
+     "mine": "ap-dev-alert-platform-api-69d96bc46d-mq6lt .18efcd36e802a145"
+    },
+    {
+     "row": 3,
+     "label": "名称空间",
+     "orig": "fuxi",
+     "mine": "alert-platform"
+    },
+    {
+     "row": 3,
+     "label": "关联对象",
+     "orig": "CronJobfuxi-alert-watcher",
+     "mine": "Pod / ap-dev-alert-platform-api-69d96bc46d-mq6lt"
+    },
+    {
+     "row": 3,
+     "label": "原因",
+     "orig": "SuccessfulDelete",
+     "mine": "Pulled"
+    },
+    {
+     "row": 3,
+     "label": "创建时间",
+     "orig": "1 分钟前",
+     "mine": "33 分钟前"
+    },
+    {
+     "row": 4,
+     "label": "名称",
+     "orig": "fuxi-alert-watcher-29948040 .18efcf0682510ccf",
+     "mine": "ap-dev-alert-platform-api-69d96bc46d-mq6lt .18efcd3715fb6f72"
+    },
+    {
+     "row": 4,
+     "label": "名称空间",
+     "orig": "fuxi",
+     "mine": "alert-platform"
+    },
+    {
+     "row": 4,
+     "label": "关联对象",
+     "orig": "Jobfuxi-alert-watcher-29948040",
+     "mine": "Pod / ap-dev-alert-platform-api-69d96bc46d-mq6lt"
+    },
+    {
+     "row": 4,
+     "label": "原因",
+     "orig": "Completed",
+     "mine": "Created"
+    },
+    {
+     "row": 4,
+     "label": "创建时间",
+     "orig": "1 分钟前",
+     "mine": "33 分钟前"
+    },
+    {
+     "row": 5,
+     "label": "名称",
+     "orig": "fuxi-alert-watcher .18efcf0682cfba5a",
+     "mine": "ap-dev-alert-platform-api-69d96bc46d-mq6lt .18efcd3733d85816"
+    },
+    {
+     "row": 5,
+     "label": "名称空间",
+     "orig": "fuxi",
+     "mine": "alert-platform"
+    },
+    {
+     "row": 5,
+     "label": "关联对象",
+     "orig": "CronJobfuxi-alert-watcher",
+     "mine": "Pod / ap-dev-alert-platform-api-69d96bc46d-mq6lt"
+    },
+    {
+     "row": 5,
+     "label": "原因",
+     "orig": "SawCompletedJob",
+     "mine": "Started"
+    },
+    {
+     "row": 5,
+     "label": "创建时间",
+     "orig": "1 分钟前",
+     "mine": "33 分钟前"
+    },
+    {
+     "row": 6,
+     "label": "名称",
+     "orig": "fuxi-git-sync-29948040-svwrc .18efcf061b4ae785",
+     "mine": "ap-dev-alert-platform-api-69d96bc46d-mq6lt .18efcd38e2c4219f"
+    },
+    {
+     "row": 6,
+     "label": "名称空间",
+     "orig": "fuxi",
+     "mine": "alert-platform"
+    },
+    {
+     "row": 6,
+     "label": "类型",
+     "orig": "Normal",
+     "mine": "Warning"
+    },
+    {
+     "row": 6,
+     "label": "关联对象",
+     "orig": "Podfuxi-git-sync-29948040-svwrc",
+     "mine": "Pod / ap-dev-alert-platform-api-69d96bc46d-mq6lt"
+    },
+    {
+     "row": 6,
+     "label": "原因",
+     "orig": "Created",
+     "mine": "Unhealthy"
+    },
+    {
+     "row": 6,
+     "label": "创建时间",
+     "orig": "1 分钟前",
+     "mine": "33 分钟前"
+    },
+    {
+     "row": 7,
+     "label": "名称",
+     "orig": "fuxi-git-sync-29948040-svwrc .18efcf060ee0c973",
+     "mine": "ap-dev-alert-platform-edge-0 .18ef8856604190c1"
+    },
+    {
+     "row": 7,
+     "label": "名称空间",
+     "orig": "fuxi",
+     "mine": "alert-platform"
+    },
+    {
+     "row": 7,
+     "label": "关联对象",
+     "orig": "Podfuxi-git-sync-29948040-svwrc",
+     "mine": "Pod / ap-dev-alert-platform-edge-0"
+    },
+    {
+     "row": 7,
+     "label": "原因",
+     "orig": "Pulling",
+     "mine": "TaintManagerEviction"
+    },
+    {
+     "row": 7,
+     "label": "次数",
+     "orig": "1",
+     "mine": "2"
+    },
+    {
+     "row": 7,
+     "label": "创建时间",
+     "orig": "1 分钟前",
+     "mine": "33 分钟前"
+    },
+    {
+     "row": 8,
+     "label": "名称",
+     "orig": "prometheus-alert-relay-29948040-7s82f .18efcf060f31cf9a",
+     "mine": "ap-dev-alert-platform-edge-0 .18efcd34e5be4053"
+    },
+    {
+     "row": 8,
+     "label": "名称空间",
+     "orig": "fuxi-monitoring",
+     "mine": "alert-platform"
+    },
+    {
+     "row": 8,
+     "label": "类型",
+     "orig": "Normal",
+     "mine": "Warning"
+    },
+    {
+     "row": 8,
+     "label": "关联对象",
+     "orig": "Podprometheus-alert-relay-29948040-7s82f",
+     "mine": "Pod / ap-dev-alert-platform-edge-0"
+    },
+    {
+     "row": 8,
+     "label": "原因",
+     "orig": "Pulled",
+     "mine": "NodeNotReady"
+    },
+    {
+     "row": 8,
+     "label": "创建时间",
+     "orig": "1 分钟前",
+     "mine": "33 分钟前"
+    },
+    {
+     "row": 9,
+     "label": "名称",
+     "orig": "fuxi-git-sync-29948040-svwrc .18efcf062a3c787a",
+     "mine": "ap-dev-alert-platform-edge-0 .18efcd361e541033"
+    },
+    {
+     "row": 9,
+     "label": "名称空间",
+     "orig": "fuxi",
+     "mine": "alert-platform"
+    },
+    {
+     "row": 9,
+     "label": "关联对象",
+     "orig": "Podfuxi-git-sync-29948040-svwrc",
+     "mine": "Pod / ap-dev-alert-platform-edge-0"
+    },
+    {
+     "row": 9,
+     "label": "原因",
+     "orig": "Started",
+     "mine": "SandboxChanged"
+    },
+    {
+     "row": 9,
+     "label": "创建时间",
+     "orig": "1 分钟前",
+     "mine": "33 分钟前"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 20,
+    "countMine": 20,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [
+    {
+     "label": "名称",
+     "orig": false,
+     "mine": true,
+     "origText": "fuxi-git-sync .18efcf0e21c4550a",
+     "mineText": "ap-dev-alert-platform-api-69d96bc46d-mq6lt .18efcd34e3c3de5b"
+    },
+    {
+     "label": "关联对象",
+     "orig": true,
+     "mine": false,
+     "origText": "CronJobfuxi-git-sync",
+     "mineText": "Pod / ap-dev-alert-platform-api-69d96bc46d-mq6lt"
+    }
+   ],
+   "rowWait": {
+    "orig": {
+     "rows": 20,
+     "waitedMs": 504,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 40,
+     "waitedMs": 1,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": [
+    {
+     "field": "total",
+     "orig": 639,
+     "mine": 642
+    }
+   ],
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [
+     "失效时间"
+    ],
+    "onlyMine": [
+     "创建时间",
+     "名称"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 639 条 20条/页 1 2 3 4 5 6 32 前往 页 | 共 639 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 642 条 20条/页 1 2 3 4 5 6 33 前往 页 | 共 642 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "cellLink",
+    "cells",
+    "pager",
+    "pagerText",
+    "labels"
+   ],
+   "diffCount": 5
+  },
+  {
+   "path": "/audit/event",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 20,
+   "rowCountMine": 20,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "请求编号",
+     "orig": "a3c1x9fgzxfk",
+     "mine": "a3bxgup2mcqo"
+    },
+    {
+     "row": 0,
+     "label": "资源类型",
+     "orig": "224ms",
+     "mine": "129ms"
+    },
+    {
+     "row": 0,
+     "label": "ID/名称",
+     "orig": "2026-12-10 14:26:49+08:00",
+     "mine": "2026-12-10 13:36:52+08:00"
+    },
+    {
+     "row": 1,
+     "label": "请求编号",
+     "orig": "a3bzm1u1osn5",
+     "mine": "a3bu9b8rz56o"
+    },
+    {
+     "row": 1,
+     "label": "资源类型",
+     "orig": "196ms",
+     "mine": "109ms"
+    },
+    {
+     "row": 1,
+     "label": "ID/名称",
+     "orig": "2026-12-10 14:00:54+08:00",
+     "mine": "2026-12-10 13:00:53+08:00"
+    },
+    {
+     "row": 2,
+     "label": "请求编号",
+     "orig": "a3bxgm3p730g",
+     "mine": "a3bja0iixb0g"
+    },
+    {
+     "row": 2,
+     "label": "资源类型",
+     "orig": "208ms",
+     "mine": "140ms"
+    },
+    {
+     "row": 2,
+     "label": "ID/名称",
+     "orig": "2026-12-10 13:36:47+08:00",
+     "mine": "2026-12-10 10:57:48+08:00"
+    },
+    {
+     "row": 3,
+     "label": "请求编号",
+     "orig": "a3bucgx8mbk0",
+     "mine": "a3bj8040vls0"
+    },
+    {
+     "row": 3,
+     "label": "资源类型",
+     "orig": "210ms",
+     "mine": "103ms"
+    },
+    {
+     "row": 3,
+     "label": "ID/名称",
+     "orig": "2026-12-10 13:01:52+08:00",
+     "mine": "2026-12-10 10:57:10+08:00"
+    },
+    {
+     "row": 4,
+     "label": "请求编号",
+     "orig": "a3bja4qkqsqp",
+     "mine": "a3bj6xcnlk3k"
+    },
+    {
+     "row": 4,
+     "label": "资源类型",
+     "orig": "191ms",
+     "mine": "138ms"
+    },
+    {
+     "row": 4,
+     "label": "ID/名称",
+     "orig": "2026-12-10 10:57:50+08:00",
+     "mine": "2026-12-10 10:56:50+08:00"
+    },
+    {
+     "row": 5,
+     "label": "请求编号",
+     "orig": "a3bixmkpi4g0",
+     "mine": "a3bj60m4i70g"
+    },
+    {
+     "row": 5,
+     "label": "资源类型",
+     "orig": "203ms",
+     "mine": "107ms"
+    },
+    {
+     "row": 5,
+     "label": "ID/名称",
+     "orig": "2026-12-10 10:53:56+08:00",
+     "mine": "2026-12-10 10:56:33+08:00"
+    },
+    {
+     "row": 6,
+     "label": "请求编号",
+     "orig": "a3bgy0kq3da9",
+     "mine": "a3bixyiuio00"
+    },
+    {
+     "row": 6,
+     "label": "资源类型",
+     "orig": "185ms",
+     "mine": "141ms"
+    },
+    {
+     "row": 6,
+     "label": "ID/名称",
+     "orig": "2026-12-10 10:31:38+08:00",
+     "mine": "2026-12-10 10:54:02+08:00"
+    },
+    {
+     "row": 7,
+     "label": "请求编号",
+     "orig": "a3bglbxztgjl",
+     "mine": "a3bh279839q8"
+    },
+    {
+     "row": 7,
+     "label": "资源类型",
+     "orig": "200ms",
+     "mine": "106ms"
+    },
+    {
+     "row": 7,
+     "label": "ID/名称",
+     "orig": "2026-12-10 10:27:41+08:00",
+     "mine": "2026-12-10 10:32:56+08:00"
+    },
+    {
+     "row": 8,
+     "label": "请求编号",
+     "orig": "a3bg2vdrbojl",
+     "mine": "a3bg9ewv5jb4"
+    },
+    {
+     "row": 8,
+     "label": "资源类型",
+     "orig": "190ms",
+     "mine": "138ms"
+    },
+    {
+     "row": 8,
+     "label": "ID/名称",
+     "orig": "2026-12-10 10:21:56+08:00",
+     "mine": "2026-12-10 10:23:59+08:00"
+    },
+    {
+     "row": 9,
+     "label": "请求编号",
+     "orig": "a3bfuf028xz4",
+     "mine": "a3bdz746ygw0"
+    },
+    {
+     "row": 9,
+     "label": "资源类型",
+     "orig": "188ms",
+     "mine": "142ms"
+    },
+    {
+     "row": 9,
+     "label": "ID/名称",
+     "orig": "2026-12-10 10:19:18+08:00",
+     "mine": "2026-12-10 09:58:22+08:00"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [
+    {
+     "label": "请求编号",
+     "orig": true,
+     "mine": false,
+     "origText": "a3c1x9fgzxfk",
+     "mineText": "a3bxgup2mcqo"
+    }
+   ],
+   "rowWait": {
+    "orig": {
+     "rows": 20,
+     "waitedMs": 1,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 20,
+     "waitedMs": 1,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": [
+    {
+     "field": "total",
+     "orig": 41,
+     "mine": 66
+    }
+   ],
+   "toolbarDiff": {
+    "onlyOrig": [
+     "展开"
+    ],
+    "onlyMine": [
+     "收起"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": {
+    "orig": "共 41 条 20条/页 1 2 3 前往 页 | 共 41 条 | 20条/页 | 前往 页 | 前往 | 页",
+    "mine": "共 66 条 20条/页 1 2 3 4 前往 页 | 共 66 条 | 20条/页 | 前往 页 | 前往 | 页"
+   },
+   "reasons": [
+    "cellLink",
+    "cells",
+    "pager",
+    "pagerText",
+    "toolbar"
+   ],
+   "diffCount": 5
+  },
+  {
+   "path": "/auth/users",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 1,
+   "rowCountMine": 1,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "创建时间",
+     "orig": "2026-12-04 01:50:05+08:00",
+     "mine": "2026-11-21 03:59:38+08:00"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 1,
+    "countMine": 1,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 1,
+     "waitedMs": 1,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 1,
+     "waitedMs": 1,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "展开"
+    ],
+    "onlyMine": [
+     "收起"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "创建时间",
+     "用户状态"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "cells",
+    "toolbar",
+    "labels"
+   ],
+   "diffCount": 3
+  },
+  {
+   "path": "/auth/groups",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 1,
+   "rowCountMine": 1,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "创建时间",
+     "orig": "2026-12-04 01:50:05+08:00",
+     "mine": "2026-12-10 12:59:59+08:00"
+    },
+    {
+     "row": 0,
+     "label": "更新时间",
+     "orig": "2026-12-04 01:50:05+08:00",
+     "mine": "2026-12-10 12:59:59+08:00"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 1,
+    "countMine": 1,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 1,
+     "waitedMs": 0,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 1,
+     "waitedMs": 2,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "展开"
+    ],
+    "onlyMine": [
+     "收起"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "创建时间"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "cells",
+    "toolbar",
+    "labels"
+   ],
+   "diffCount": 3
+  },
+  {
+   "path": "/auth/roles",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 6,
+   "rowCountMine": 6,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "创建时间",
+     "orig": "2026-12-04 01:50:05+08:00",
+     "mine": "2026-12-10 12:59:59+08:00"
+    },
+    {
+     "row": 1,
+     "label": "创建时间",
+     "orig": "2026-12-04 01:50:05+08:00",
+     "mine": "2026-12-10 12:59:59+08:00"
+    },
+    {
+     "row": 2,
+     "label": "创建时间",
+     "orig": "2026-12-04 01:50:05+08:00",
+     "mine": "2026-12-10 12:59:59+08:00"
+    },
+    {
+     "row": 3,
+     "label": "创建时间",
+     "orig": "2026-12-04 01:50:05+08:00",
+     "mine": "2026-12-10 12:59:59+08:00"
+    },
+    {
+     "row": 4,
+     "label": "创建时间",
+     "orig": "2026-12-04 01:50:05+08:00",
+     "mine": "2026-12-10 12:59:59+08:00"
+    },
+    {
+     "row": 5,
+     "label": "创建时间",
+     "orig": "2026-12-04 01:50:05+08:00",
+     "mine": "2026-12-10 12:59:59+08:00"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 6,
+    "countMine": 6,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 6,
+     "waitedMs": 1,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 6,
+     "waitedMs": 1,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "展开"
+    ],
+    "onlyMine": [
+     "收起"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "创建时间"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "cells",
+    "toolbar",
+    "labels"
+   ],
+   "diffCount": 3
+  },
+  {
+   "path": "/config/health",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 34,
+   "rowCountMine": 33,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "集群名称",
+     "orig": "home-k8s a2os0vi1dzwg",
+     "mine": "home-k8s a1epkbpw0buo"
+    },
+    {
+     "row": 0,
+     "label": "K8s 版本",
+     "orig": "v1.37.2+k3s1",
+     "mine": "v1.37.0+k3s1"
+    },
+    {
+     "row": 0,
+     "label": "缓存对象",
+     "orig": "1668",
+     "mine": "1821"
+    },
+    {
+     "row": 0,
+     "label": "最近全量同步",
+     "orig": "5 分钟前",
+     "mine": "2 分钟前"
+    },
+    {
+     "row": 3,
+     "label": "集群名称",
+     "orig": "nodes",
+     "mine": "events"
+    },
+    {
+     "row": 3,
+     "label": "K8s 版本",
+     "orig": "轮询",
+     "mine": "监听"
+    },
+    {
+     "row": 3,
+     "label": "缓存健康",
+     "orig": "5 min",
+     "mine": "-"
+    },
+    {
+     "row": 3,
+     "label": "导入状态",
+     "orig": "成功 - 7",
+     "mine": "成功 处理中 633"
+    },
+    {
+     "row": 4,
+     "label": "集群名称",
+     "orig": "events",
+     "mine": "apps/deployments"
+    },
+    {
+     "row": 4,
+     "label": "导入状态",
+     "orig": "成功 处理中 481",
+     "mine": "成功 处理中 95"
+    },
+    {
+     "row": 5,
+     "label": "集群名称",
+     "orig": "apps/deployments",
+     "mine": "apps/daemonsets"
+    },
+    {
+     "row": 5,
+     "label": "导入状态",
+     "orig": "成功 处理中 95",
+     "mine": "成功 处理中 3"
+    },
+    {
+     "row": 6,
+     "label": "集群名称",
+     "orig": "apps/daemonsets",
+     "mine": "apps/statefulsets"
+    },
+    {
+     "row": 6,
+     "label": "导入状态",
+     "orig": "成功 处理中 3",
+     "mine": "成功 处理中 10"
+    },
+    {
+     "row": 7,
+     "label": "集群名称",
+     "orig": "apps/statefulsets",
+     "mine": "apiextensions.k8s.io/customresourcedefinitions"
+    },
+    {
+     "row": 7,
+     "label": "K8s 版本",
+     "orig": "监听",
+     "mine": "轮询"
+    },
+    {
+     "row": 7,
+     "label": "缓存健康",
+     "orig": "-",
+     "mine": "5 min"
+    },
+    {
+     "row": 7,
+     "label": "导入状态",
+     "orig": "成功 处理中 10",
+     "mine": "成功 - 66"
+    },
+    {
+     "row": 8,
+     "label": "集群名称",
+     "orig": "apiextensions.k8s.io/customresourcedefinitions",
+     "mine": "services"
+    },
+    {
+     "row": 8,
+     "label": "K8s 版本",
+     "orig": "轮询",
+     "mine": "监听"
+    },
+    {
+     "row": 8,
+     "label": "缓存健康",
+     "orig": "5 min",
+     "mine": "-"
+    },
+    {
+     "row": 8,
+     "label": "导入状态",
+     "orig": "成功 - 66",
+     "mine": "成功 处理中 112"
+    },
+    {
+     "row": 9,
+     "label": "集群名称",
+     "orig": "services",
+     "mine": "endpoints"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 34,
+     "waitedMs": 1,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 33,
+     "waitedMs": 1,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "自动刷新"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "cells",
+    "toolbar",
+    "rowCount"
+   ],
+   "diffCount": 3
+  },
+  {
+   "path": "/k8s/api/namespaces",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30174,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30065,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "展开"
+    ],
+    "onlyMine": [
+     "直接查询"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [
+     "创建时间"
+    ],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "toolbar",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/snapshot.storage.k8s.io/volumesnapshots",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30362,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30109,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "删除",
+     "批量创建副本",
+     "新增"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort",
+    "toolbar"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/cluster/clusters",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 1,
+   "rowCountMine": 1,
+   "cellDiff": [
+    {
+     "row": 0,
+     "label": "编号",
+     "orig": "a2os0vi1dzwg",
+     "mine": "a1epkbpw0buo"
+    },
+    {
+     "row": 0,
+     "label": "描述",
+     "orig": "home-k8s 对拍",
+     "mine": "--"
+    },
+    {
+     "row": 0,
+     "label": "集群版本",
+     "orig": "v1.37.2+k3s1",
+     "mine": "v1.37.0+k3s1"
+    },
+    {
+     "row": 0,
+     "label": "创建时间",
+     "orig": "7 天前",
+     "mine": "19 天前"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 1,
+    "countMine": 1,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 1,
+     "waitedMs": 2,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 1,
+     "waitedMs": 1,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "创建时间",
+     "导入方式",
+     "导入状态",
+     "集群状态"
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "cells",
+    "labels"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 18,
+   "rowCountMine": 19,
+   "cellDiff": [
+    {
+     "row": 1,
+     "label": "名称",
+     "orig": "node-debugger-rpi4-013-sppw9",
+     "mine": "prometheus-alert-relay-29946959-czrw5"
+    },
+    {
+     "row": 1,
+     "label": "命名空间",
+     "orig": "default",
+     "mine": "fuxi-monitoring"
+    },
+    {
+     "row": 2,
+     "label": "名称",
+     "orig": "prometheus-alert-relay-29946744",
+     "mine": "prometheus-alert-relay-29948044"
+    },
+    {
+     "row": 3,
+     "label": "名称",
+     "orig": "prometheus-alert-relay-29946959-czrw5",
+     "mine": "node-debugger-rpi4-013-sppw9"
+    },
+    {
+     "row": 3,
+     "label": "命名空间",
+     "orig": "fuxi-monitoring",
+     "mine": "default"
+    },
+    {
+     "row": 4,
+     "label": "名称",
+     "orig": "prometheus-alert-relay-29946959",
+     "mine": "prometheus-alert-relay-29948006"
+    },
+    {
+     "row": 5,
+     "label": "名称",
+     "orig": "prometheus-alert-relay-29948006",
+     "mine": "prometheus-alert-relay-29946959"
+    },
+    {
+     "row": 6,
+     "label": "名称",
+     "orig": "pg-backup-29925870",
+     "mine": "prometheus-alert-relay-29946744"
+    },
+    {
+     "row": 6,
+     "label": "命名空间",
+     "orig": "rental-platform",
+     "mine": "fuxi-monitoring"
+    },
+    {
+     "row": 8,
+     "label": "类型",
+     "orig": "Completed",
+     "mine": "Job"
+    },
+    {
+     "row": 8,
+     "label": "名称",
+     "orig": "Job completed",
+     "mine": "pg-backup-29925870"
+    },
+    {
+     "row": 8,
+     "label": "原因",
+     "orig": "2026-12-10 14:34:06",
+     "mine": "0/1"
+    },
+    {
+     "row": 8,
+     "label": "命名空间",
+     "orig": "",
+     "mine": "rental-platform"
+    },
+    {
+     "row": 9,
+     "label": "类型",
+     "orig": "Created",
+     "mine": "Completed"
+    },
+    {
+     "row": 9,
+     "label": "名称",
+     "orig": "Container created",
+     "mine": "Job completed"
+    },
+    {
+     "row": 9,
+     "label": "原因",
+     "orig": "2026-12-10 14:34:01",
+     "mine": "2026-12-10 14:08:07"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 18,
+     "waitedMs": 1,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 19,
+     "waitedMs": 2,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "cells",
+    "rowCount"
+   ],
+   "diffCount": 2
+  },
+  {
+   "path": "/k8s/api/nodes",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 7,
+   "rowCountMine": 7,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 7,
+    "countMine": 7,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 7,
+     "waitedMs": 1537,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 14,
+     "waitedMs": 2,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "CPU0% 内存0% 容器组24.3%"
+    ],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "toolbar"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/api/limitranges",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30372,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30282,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/api/resourcequotas",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30177,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30167,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/apps/daemonsets",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 3,
+   "rowCountMine": 3,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 3,
+    "countMine": 3,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 3,
+     "waitedMs": 1,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 3,
+     "waitedMs": 1,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "批量伸缩"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "toolbar"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/batch/cronjobs",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 8,
+   "rowCountMine": 8,
+   "cellDiff": [
+    {
+     "row": 4,
+     "label": "上次调度",
+     "orig": "5 分钟前",
+     "mine": "4 分钟前"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 8,
+    "countMine": 8,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 8,
+     "waitedMs": 1,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 16,
+     "waitedMs": 1,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "cells"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/networking.k8s.io/ingressclasses",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30026,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30063,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/gateway.networking.k8s.io/gatewayclasses",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30465,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30388,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/gateway.networking.k8s.io/gateways",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30267,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30263,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/gateway.networking.k8s.io/httproutes",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30396,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30022,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/gateway.networking.k8s.io/tlsroutes",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30215,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30292,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/gateway.networking.k8s.io/tcproutes",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30252,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30051,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/gateway.networking.k8s.io/udproutes",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30052,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30384,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/gateway.networking.k8s.io/grpcroutes",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30200,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30495,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/gateway.networking.k8s.io/referencegrants",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30031,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30401,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/api/configmaps",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 20,
+   "rowCountMine": 20,
+   "cellDiff": [
+    {
+     "row": 6,
+     "label": "大小",
+     "orig": "4.0 KB",
+     "mine": "4.1 KB"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 20,
+    "countMine": 20,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 20,
+     "waitedMs": 2,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 40,
+     "waitedMs": 3,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "cells"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/storage.k8s.io/storageclasses",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30237,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30136,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/api/persistentvolumes",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30212,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30258,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/api/persistentvolumeclaims",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 20,
+   "rowCountMine": 20,
+   "cellDiff": [
+    {
+     "row": 2,
+     "label": "存储类",
+     "orig": "(default)",
+     "mine": ""
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 20,
+    "countMine": 20,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 20,
+     "waitedMs": 2,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 40,
+     "waitedMs": 2,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "cells"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/snapshot.storage.k8s.io/volumesnapshotclasses",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30375,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30376,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/storage.k8s.io/csidrivers",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30202,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30483,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/storage.k8s.io/csinodes",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30285,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30150,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/storage.k8s.io/csistoragecapacities",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30200,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30034,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/storage.k8s.io/volumeattachments",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30396,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30200,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/rbac.authorization.k8s.io/clusterroles",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30202,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30182,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/rbac.authorization.k8s.io/clusterrolebindings",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30173,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30254,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/scheduling.k8s.io/priorityclasses",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30223,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30213,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/policy/poddisruptionbudgets",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30219,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30219,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/coordination.k8s.io/leases",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "创建时间",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortIcon",
+       "orig": false,
+       "mine": true
+      },
+      {
+       "field": "sortLabel",
+       "orig": "",
+       "mine": "按 创建时间 排序"
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30207,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30221,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/apiextensions.k8s.io/customresourcedefinitions",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 20,
+   "rowCountMine": 20,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 20,
+    "countMine": 20,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [
+    {
+     "label": "名称",
+     "orig": false,
+     "mine": true,
+     "origText": "accesscontrolpolicies.hub.traefik .io",
+     "mineText": "accesscontrolpolicies.hub.traefik .io"
+    }
+   ],
+   "rowWait": {
+    "orig": {
+     "rows": 20,
+     "waitedMs": 1,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 40,
+     "waitedMs": 504,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "cellLink"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/home/index",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 18,
+   "rowCountMine": 18,
+   "cellDiff": [
+    {
+     "row": 1,
+     "label": "名称",
+     "orig": "node-debugger-rpi4-013-sppw9",
+     "mine": "prometheus-alert-relay-29946959-czrw5"
+    },
+    {
+     "row": 1,
+     "label": "命名空间",
+     "orig": "default",
+     "mine": "fuxi-monitoring"
+    },
+    {
+     "row": 2,
+     "label": "名称",
+     "orig": "prometheus-alert-relay-29946744",
+     "mine": "prometheus-alert-relay-29948006"
+    },
+    {
+     "row": 3,
+     "label": "名称",
+     "orig": "prometheus-alert-relay-29946959-czrw5",
+     "mine": "node-debugger-rpi4-013-sppw9"
+    },
+    {
+     "row": 3,
+     "label": "命名空间",
+     "orig": "fuxi-monitoring",
+     "mine": "default"
+    },
+    {
+     "row": 5,
+     "label": "名称",
+     "orig": "prometheus-alert-relay-29948006",
+     "mine": "prometheus-alert-relay-29946744"
+    },
+    {
+     "row": 6,
+     "label": "名称",
+     "orig": "pg-backup-29925870",
+     "mine": "pg-backup-29927310"
+    },
+    {
+     "row": 7,
+     "label": "名称",
+     "orig": "pg-backup-29927310",
+     "mine": "pg-backup-29925870"
+    },
+    {
+     "row": 8,
+     "label": "类型",
+     "orig": "Completed",
+     "mine": "SuccessfulDelete"
+    },
+    {
+     "row": 8,
+     "label": "名称",
+     "orig": "Job completed",
+     "mine": "Deleted job fuxi-git-sync-29948020"
+    },
+    {
+     "row": 8,
+     "label": "原因",
+     "orig": "2026-12-10 14:27:06",
+     "mine": "2026-12-10 14:00:35"
+    },
+    {
+     "row": 9,
+     "label": "类型",
+     "orig": "Created",
+     "mine": "Completed"
+    },
+    {
+     "row": 9,
+     "label": "名称",
+     "orig": "Container created",
+     "mine": "Job completed"
+    },
+    {
+     "row": 9,
+     "label": "原因",
+     "orig": "2026-12-10 14:27:01",
+     "mine": "2026-12-10 14:00:35"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 18,
+     "waitedMs": 1,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 18,
+     "waitedMs": 0,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "cells"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/cluster/modify-version",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [
+    {
+     "label": "名称",
+     "parts": [
+      {
+       "field": "sortBtn",
+       "orig": true,
+       "mine": false
+      },
+      {
+       "field": "sortIcon",
+       "orig": true,
+       "mine": false
+      },
+      {
+       "field": "sortLabel",
+       "orig": "按 名称 排序",
+       "mine": ""
+      }
+     ]
+    }
+   ],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30227,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30185,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "sort"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/cluster/export",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30198,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30214,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [
+     "， 名称空间："
+    ],
+    "onlyMine": [
+     "名称空间："
+    ]
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "labels"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/k8s/resource-map",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30169,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30174,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": [
+     "+",
+     "«",
+     "−",
+     "小地图",
+     "适应屏幕",
+     "锁定"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "toolbar"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/config/backup",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30220,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30187,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [
+     "上次导出",
+     "包含内容",
+     "导出格式",
+     "敏感信息",
+     "选择文件"
+    ],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "labels"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/profile/mfa",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30213,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30209,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": [
+    {
+     "field": "total",
+     "orig": -1,
+     "mine": 0
+    },
+    {
+     "field": "pageSize",
+     "orig": -1,
+     "mine": 10
+    },
+    {
+     "field": "pageSizeOptions",
+     "orig": [],
+     "mine": [
+      10
+     ]
+    }
+   ],
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "pager"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/profile",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30193,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30200,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": [
+    {
+     "field": "total",
+     "orig": -1,
+     "mine": 0
+    },
+    {
+     "field": "pageSize",
+     "orig": -1,
+     "mine": 10
+    },
+    {
+     "field": "pageSizeOptions",
+     "orig": [],
+     "mine": [
+      10
+     ]
+    }
+   ],
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "pager"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/layout",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 18,
+   "rowCountMine": 18,
+   "cellDiff": [
+    {
+     "row": 1,
+     "label": "名称",
+     "orig": "node-debugger-rpi4-013-sppw9",
+     "mine": "prometheus-alert-relay-29946959-czrw5"
+    },
+    {
+     "row": 1,
+     "label": "命名空间",
+     "orig": "default",
+     "mine": "fuxi-monitoring"
+    },
+    {
+     "row": 2,
+     "label": "名称",
+     "orig": "prometheus-alert-relay-29946744",
+     "mine": "prometheus-alert-relay-29948006"
+    },
+    {
+     "row": 3,
+     "label": "名称",
+     "orig": "prometheus-alert-relay-29946959-czrw5",
+     "mine": "node-debugger-rpi4-013-sppw9"
+    },
+    {
+     "row": 3,
+     "label": "命名空间",
+     "orig": "fuxi-monitoring",
+     "mine": "default"
+    },
+    {
+     "row": 5,
+     "label": "名称",
+     "orig": "prometheus-alert-relay-29948006",
+     "mine": "prometheus-alert-relay-29946744"
+    },
+    {
+     "row": 6,
+     "label": "名称",
+     "orig": "pg-backup-29925870",
+     "mine": "pg-backup-29927310"
+    },
+    {
+     "row": 7,
+     "label": "名称",
+     "orig": "pg-backup-29927310",
+     "mine": "pg-backup-29925870"
+    },
+    {
+     "row": 8,
+     "label": "原因",
+     "orig": "2026-12-10 14:36:07",
+     "mine": "2026-12-10 14:09:06"
+    },
+    {
+     "row": 9,
+     "label": "类型",
+     "orig": "Created",
+     "mine": "Started"
+    },
+    {
+     "row": 9,
+     "label": "名称",
+     "orig": "Container created",
+     "mine": "Container started"
+    },
+    {
+     "row": 9,
+     "label": "原因",
+     "orig": "2026-12-10 14:36:01",
+     "mine": "2026-12-10 14:09:01"
+    }
+   ],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 18,
+     "waitedMs": 1,
+     "timedOut": false
+    },
+    "mine": {
+     "rows": 18,
+     "waitedMs": 2,
+     "timedOut": false
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "cells"
+   ],
+   "diffCount": 1
+  },
+  {
+   "path": "/500",
+   "oErr": "",
+   "mErr": "",
+   "headerDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "rowCountOrig": 0,
+   "rowCountMine": 0,
+   "cellDiff": [],
+   "actionDiff": [],
+   "sortDiff": [],
+   "expandDiff": {
+    "countOrig": 0,
+    "countMine": 0,
+    "countDiff": false,
+    "labelDiff": {
+     "onlyOrig": [],
+     "onlyMine": []
+    }
+   },
+   "cellLinkDiff": [],
+   "rowWait": {
+    "orig": {
+     "rows": 0,
+     "waitedMs": 30196,
+     "timedOut": true
+    },
+    "mine": {
+     "rows": 0,
+     "waitedMs": 30192,
+     "timedOut": true
+    }
+   },
+   "pagerDiff": null,
+   "toolbarDiff": {
+    "onlyOrig": [
+     "返回上一页"
+    ],
+    "onlyMine": [
+     "刷新"
+    ]
+   },
+   "tabDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "labelDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "emptyDiff": {
+    "onlyOrig": [],
+    "onlyMine": []
+   },
+   "pagerTextDiff": null,
+   "reasons": [
+    "toolbar"
+   ],
+   "diffCount": 1
+  }
+ ]
+}

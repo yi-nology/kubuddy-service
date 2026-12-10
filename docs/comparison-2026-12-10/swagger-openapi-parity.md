@@ -144,11 +144,20 @@ UI（playwright）：14 个分组、284 个模型逐条渲染，展开 `AdminRes
 | `securitySchemes` | 2 个：`bearerAuth`(JWT) + `apiKeyAuth`(`Kb-Access-Key`) | 补齐第二个与 `bearerFormat` |
 | `schema.description` | 12 个（类级 `@Schema(description)`） | 已输出（thrift struct 级注解传递） |
 
-解析 `@ApiResponses({@ApiResponse(…)})` 时踩了个坑：`@ApiResponses({…})` 里有 `}`，
-按「最后一个 `}`/`;`」切方法边界会把整个注解切掉 ⇒ 改为**括号深度感知**的边界查找。
+解析这三个注解时踩了四个坑，逐个修完才归零：
 
-剩余 10 处（summary 5、description +1、500 2）是提取器的边缘情况
-（同一方法多映射、注解写在非常规位置），占 175 个操作的 6%。
+| 坑 | 现象 | 修法 |
+|---|---|---|
+| `@ApiResponses({…})` 里有 `}` | 按「最后一个 `}`/`;`」切方法边界会把整个注解切掉，8 个 500 全丢 | 改为「剥离注解后只剩空白」判定边界 |
+| 注解块超长（`requestBody` 的示例带 kubeconfig 全文，几千字符） | 3000 字符窗口不够，`@Operation` 被截断 ⇒ summary 丢 | 窗口放到 20000 字符 |
+| `@Operation(requestBody = @RequestBody(description = "集群配置信息"))` | 正则取到嵌套的 description，操作级描述变成「集群配置信息」 | 先剔除 `requestBody = @RequestBody(...)` 段（括号配对） |
+| `@Operation` 紧跟在**类声明**或上一个方法之后 | 按语句边界取不到 | 改为「取最后一个 `@Operation` 之后、且其后无代码」的片段 |
+
+`@Deprecated` / `@ApiResponses` 也可能写在 `@Operation` 之前，所以归属判定统一用同一个
+「其后剥离注解只剩空白」的规则（`@ApiResponses` 还要取最外层注解起点，否则内层
+`@ApiResponse` 起剥会残留 `}, @ApiResponse(...)`）。
+
+修完后 summary 67/67、description 108/108、deprecated 1/1、500 8/8 —— 操作元信息层 100% 对齐。
 
 ## 5. 仍存在的差异
 

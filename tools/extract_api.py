@@ -361,10 +361,9 @@ def extract_routes(root: Path):
             #
             # 这些注解可能写在 @GetMapping **之前**也可能在之后 ⇒ 取「前一个语句边界之后」
             # 到「方法签名之前」的整段上下文，避免误抓上一个方法或漏掉。
-            before = text[max(0, m.start() - 2000): m.start()]
-            cut = last_stmt_boundary(before)
-            if cut >= 0:
-                before = before[cut + 1:]
+            # 窗口要够大：@Operation 里的 requestBody 示例可能上千字符
+            window = text[max(0, m.start() - 20000): m.start()]
+            before = trailing_operation(window)
             # 方法签名之前的整段（注解可能很长，固定 1200 字符足够覆盖）
             head_end = tail.find("public")
             head = before + tail[:(head_end if 0 < head_end < 3000 else 1200)]
@@ -372,14 +371,31 @@ def extract_routes(root: Path):
             opm = re.search(r"@(?:[\w.]+\.)?Operation\b", head)
             if opm:
                 oargs = ann_args(head, opm.end())
-                sm = re.search(r'\bsummary\s*=\s*"((?:[^"\\]|\\.)*)"', oargs)
-                dm = re.search(r'\bdescription\s*=\s*"((?:[^"\\]|\\.)*)"', oargs)
+                # 去掉嵌套的 requestBody 定义，只留本操作的 summary/description
+                flat = drop_nested_annotation(oargs, "requestBody")
+                sm = re.search(r'\bsummary\s*=\s*"((?:[^"\\]|\\.)*)"', flat)
+                dm = re.search(r'\bdescription\s*=\s*"((?:[^"\\]|\\.)*)"', flat)
                 summary = sm.group(1) if sm else ""
                 description = dm.group(1) if dm else ""
-            deprecated = "@Deprecated" in head
+            # @Deprecated / @ApiResponses 可能写在 @Operation 之前 ⇒ 在整个窗口里找，
+            # 并用「其后剥离注解只剩空白」确认属于本方法
+            deprecated = any(
+                strip_annotations(window[mm.start():]).strip() == ""
+                for mm in re.finditer(r"@Deprecated\b", window)
+            )
             # 500 响应常写成 @ApiResponses({@ApiResponse(responseCode = "500", …)})，
-            # 嵌套括号用 [^)]* 匹配不到 ⇒ 直接找 responseCode = "500"
-            has500 = bool(re.search(r'responseCode\s*=\s*"500"', head))
+            # 嵌套括号用 [^)]* 匹配不到 ⇒ 直接找 responseCode = "500"，同样要求归属本方法
+            has500 = False
+            for mm in re.finditer(r'responseCode\s*=\s*"500"', window):
+                # 取**最外层**注解起点（@ApiResponses 优先于内层 @ApiResponse），
+                # 否则从内层起剥会残留 "}, @ApiResponse(...)" 判不出归属
+                cands = [window.rfind(pat, 0, mm.start()) for pat in ("@ApiResponses", "@ApiResponse")]
+                cands = [c for c in cands if c >= 0]
+                if not cands:
+                    continue
+                if strip_annotations(window[min(cands):]).strip() == "":
+                    has500 = True
+                    break
 
             for verb in verbs:
                 for bp in (bases or [""]):
@@ -515,6 +531,61 @@ def ann_span(text: str, pos: int):
                 return j + 1, text[i + 1: j]
         j += 1
     return len(text), text[i + 1:]
+
+
+def drop_nested_annotation(s: str, key: str) -> str:
+    """删掉 `key = @Xxx(...)` 这段（括号配对），用于剔除 @Operation 里嵌套的
+    `requestBody = @RequestBody(description = …)` —— 否则会取到它的 description。"""
+    m = re.search(r"\b" + key + r"\s*=\s*@[\w.]+\s*\(", s)
+    if not m:
+        return s
+    start = s.rindex("(", m.start(), m.end())
+    depth, i, in_str = 0, start, False
+    end = len(s)
+    while i < len(s):
+        c = s[i]
+        if in_str:
+            if c == "\\":
+                i += 2
+                continue
+            if c == '"':
+                in_str = False
+        elif c == '"':
+            in_str = True
+        elif c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+            if depth == 0:
+                end = i + 1
+                break
+        i += 1
+    return s[:m.start()] + s[end:]
+
+
+def trailing_operation(seg: str) -> str:
+    """取 seg 里「最后一个 @Operation 之后」的部分，且要求其后剥离注解只剩空白。
+
+    为什么不用语句边界：@Operation/@ApiResponses 可能紧跟在类声明、上一个方法体、
+    或另一个注解块之后，按 '}' / ';' 找边界会把它们切掉（实测
+    IngressControllerRegistryController.listIngressControllers、ClusterController 的
+    ping-apiserver 都因此丢 summary）。「其后无代码」这一条同时能排除上一个方法的
+    @Operation。
+    """
+    for m in reversed(list(re.finditer(r"@(?:[\w.]+\.)?Operation\b", seg))):
+        tail = seg[m.start():]
+        if strip_annotations(tail).strip() == "":
+            return tail
+    return ""
+
+
+def annotations_only_tail(seg: str) -> str:
+    """取 seg 里「最后一个真语句边界之后」的部分（旧实现，保留给非 @Operation 场景）。"""
+    for cut in range(len(seg) - 1, -1, -1):
+        if seg[cut] in "};":
+            if strip_annotations(seg[cut + 1:]).strip() == "":
+                return seg[cut + 1:]
+    return seg if strip_annotations(seg).strip() == "" else ""
 
 
 def last_stmt_boundary(s: str) -> int:

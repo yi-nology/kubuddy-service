@@ -37,9 +37,26 @@ func TestBuildSwaggerDocsCoversEveryRoute(t *testing.T) {
 	for _, item := range paths {
 		ops += len(item.(map[string]any))
 	}
-	// 同一路径可能有多方法；至少要覆盖到「路由数 - 被合并掉的重复」条操作。
-	if ops < len(meta.Routes) {
-		t.Fatalf("操作数 %d 少于路由数 %d（有接口被静默丢弃）", ops, len(meta.Routes))
+
+	// 期望值按**同一套过滤口径**独立算一遍：只算 /api/ 前缀 + 标准 HTTP 方法
+	// （SPA 兜底 `/*path` 的 ANY、/ping、/k8s-* 不进文档），并按 (path, method) 去重。
+	validMethods := map[string]bool{
+		"delete": true, "get": true, "head": true, "options": true,
+		"patch": true, "post": true, "put": true,
+	}
+	want := map[string]bool{}
+	for _, r := range meta.Routes {
+		if !strings.HasPrefix(r.HertzPath, "/api/") {
+			continue
+		}
+		m := strings.ToLower(r.HTTPMethod)
+		if !validMethods[m] {
+			continue
+		}
+		want[openAPIPath(r.HertzPath)+" "+m] = true
+	}
+	if ops != len(want) {
+		t.Fatalf("操作数 %d ≠ 期望 %d（有 /api/ 接口被静默丢弃或重复）", ops, len(want))
 	}
 	if len(groups) == 0 || len(byGroup) != len(groups) {
 		t.Fatalf("分组数不一致: groups=%d byGroup=%d", len(groups), len(byGroup))
@@ -51,13 +68,26 @@ func TestBuildSwaggerPathsUseOpenAPIStyle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	validMethods := map[string]bool{
+		"delete": true, "get": true, "head": true, "options": true,
+		"patch": true, "post": true, "put": true,
+	}
 	paths := all["paths"].(map[string]any)
-	for p := range paths {
+	for p, item := range paths {
 		if strings.Contains(p, ":") {
 			t.Fatalf("路径未转换（仍是 hertz 的 :param 形态）: %s", p)
 		}
 		if !strings.HasPrefix(p, "/") {
 			t.Fatalf("路径必须以 / 开头: %s", p)
+		}
+		// 只收 /api/ 的接口：SPA 兜底 `/*path`、/ping、/k8s-* 不属于 OpenAPI 文档面
+		if !strings.HasPrefix(p, "/api/") {
+			t.Fatalf("非 /api/ 路径混入文档: %s", p)
+		}
+		for m := range item.(map[string]any) {
+			if !validMethods[m] {
+				t.Fatalf("非法 HTTP 方法键 %q（路径 %s）—— Swagger UI 会解析失败", m, p)
+			}
 		}
 	}
 }

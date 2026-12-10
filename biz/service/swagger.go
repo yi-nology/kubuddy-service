@@ -130,6 +130,19 @@ func BuildSwaggerDocs(metaBytes []byte) (map[string]any, map[string]map[string]a
 		if r.HertzPath == "" || r.HTTPMethod == "" {
 			continue
 		}
+		// ⚠️ 必须只收 /api/ 的**标准方法**：
+		//   元数据里还有 SPA 兜底路由 `/*path`（方法 ANY）与 /ping、/k8s-* 等非 API 路径。
+		//   把 `/*path` 写进 paths、把 `any` 当方法键，产出的文档不是合法 OpenAPI
+		//   ⇒ Swagger UI 解析失败、页面 0 个接口块（2026-12-10 实测踩到）。
+		if !strings.HasPrefix(r.HertzPath, "/api/") {
+			continue
+		}
+		method := strings.ToLower(r.HTTPMethod)
+		switch method {
+		case "delete", "get", "head", "options", "patch", "post", "put":
+		default:
+			continue
+		}
 		key := groupOf(r.HertzPath)
 		op := map[string]any{
 			"tags":        []string{key},
@@ -141,7 +154,6 @@ func BuildSwaggerDocs(metaBytes []byte) (map[string]any, map[string]map[string]a
 		if params := swaggerParams(r.Fields); len(params) > 0 {
 			op["parameters"] = params
 		}
-		method := strings.ToLower(r.HTTPMethod)
 		p := openAPIPath(r.HertzPath)
 
 		item, ok := pathsAll[p].(map[string]any)

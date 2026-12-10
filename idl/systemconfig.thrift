@@ -8,20 +8,20 @@ include "model.thrift"
 
 // cn.kuboard.systemconfig.MenuTreeNode
 struct MenuTreeNode {
-  1: string path,
-  2: string name,
-  3: string category,
-  4: string title,
-  5: string titleEn,
-  6: string icon,
-  7: string svgicon,
-  8: bool hidden,
-  9: bool coreResource,
-  10: bool disableable,
-  11: bool disabled,
-  12: string resourceKey,
-  13: i32 level,
-  14: list<MenuTreeNode> children,
+  1: string path (api.desc = "菜单 path"),
+  2: string name (api.desc = "路由 name"),
+  3: string category (api.desc = "节点分类", api.enum = "K8S_RESOURCE|K8S_PARENT|NON_K8S"),
+  4: string title (api.desc = "显示标题（中文）"),
+  5: string titleEn (api.desc = "显示标题（英文）"),
+  6: string icon (api.desc = "Element Plus 图标名"),
+  7: string svgicon (api.desc = "自定义 SVG 图标名"),
+  8: bool hidden (api.desc = "是否在左侧菜单栏被隐藏"),
+  9: bool coreResource (api.desc = "是否核心资源（不可禁用）"),
+  10: bool disableable (api.desc = "是否可被禁用"),
+  11: bool disabled (api.desc = "当前是否已被禁用"),
+  12: string resourceKey (api.desc = "K8s 资源 key (apiGroup/resource)，可禁用节点才有"),
+  13: i32 level (api.desc = "菜单层级（从 0 开始）"),
+  14: list<MenuTreeNode> children (api.desc = "子节点"),
 }
 
 // cn.kuboard.systemconfig.config.ConfigAudit
@@ -31,14 +31,14 @@ struct ConfigAudit {
   3: required list<ConfigAuditRuleKuboard> kuboardRules,
   4: bool enableDatabaseLogger,
   5: bool enableFileLogger,
-  6: i32 monthsToReserve,
-  7: i32 maxReqBodyLength,
-  8: i32 maxRespBodyLength,
+  6: i32 monthsToReserve (api.constraint_minimum = "0"),
+  7: i32 maxReqBodyLength (api.desc = "仅适用于 enableFileLogger 的情况下", api.constraint_maximum = "65535", api.constraint_minimum = "0"),
+  8: i32 maxRespBodyLength (api.desc = "仅适用于 enableFileLogger 的情况下", api.constraint_maximum = "65535", api.constraint_minimum = "0"),
 }
 
 // cn.kuboard.systemconfig.config.ConfigAuditRuleCluster
 struct ConfigAuditRuleCluster {
-  1: required string action,
+  1: required string action (api.enum = "block|pass"),
   2: required list<string> verbs,
   3: required string apiGroup,
   4: list<string> resources,
@@ -47,7 +47,7 @@ struct ConfigAuditRuleCluster {
 
 // cn.kuboard.systemconfig.config.ConfigAuditRuleKuboard
 struct ConfigAuditRuleKuboard {
-  1: required string action,
+  1: required string action (api.enum = "block|pass"),
   2: required list<string> verbs,
   3: required string apiGroup,
   4: list<string> resources,
@@ -55,7 +55,7 @@ struct ConfigAuditRuleKuboard {
 
 // cn.kuboard.systemconfig.config.ConfigAuditRuleNamespace
 struct ConfigAuditRuleNamespace {
-  1: required string action,
+  1: required string action (api.enum = "block|pass"),
   2: required list<string> verbs,
   3: required string apiGroup,
   4: list<string> resources,
@@ -72,20 +72,20 @@ struct ConfigAuthToken {
 
 // cn.kuboard.systemconfig.config.ConfigBackup
 struct ConfigBackup {
-  1: bool enabled,
-  2: i32 reminderIntervalDays,
-  3: i32 criticalThresholdDays,
+  1: bool enabled (api.desc = "是否启用配置备份提醒（关闭后既不产出待办、也不产出健康诊断 finding；默认 true）"),
+  2: i32 reminderIntervalDays (api.desc = "提醒周期（天）：距上次配置导出超过该天数即提醒；默认 7", api.constraint_maximum = "365", api.constraint_minimum = "1"),
+  3: i32 criticalThresholdDays (api.desc = "严重阈值（天）：距上次配置导出超过该天数，健康诊断页的 finding 升级为 critical；默认 30", api.constraint_maximum = "3650", api.constraint_minimum = "1"),
 }
 
 // cn.kuboard.systemconfig.config.ConfigBranding
 struct ConfigBranding {
-  1: string title,
-  2: string paletteId,
-  3: string productName,
-  4: string foot,
-  5: string favicon,
-  6: TerminalTheme terminalTheme,
-  7: bool gaEnabled,
+  1: string title (api.desc = "页面标题"),
+  2: string paletteId (api.desc = "默认调色板 id（前端内置调色板注册表里的 id，如 kuboard / slate / teal）"),
+  3: string productName (api.desc = "产品名称"),
+  4: string foot (api.desc = "页脚信息"),
+  5: string favicon (api.desc = "网站图标路径"),
+  6: TerminalTheme terminalTheme (api.desc = "全局终端主题配置"),
+  7: bool gaEnabled (api.desc = "是否启用 Google Analytics（测量 ID 在前端代码中硬编码）"),
 }
 
 // cn.kuboard.systemconfig.config.ConfigCache
@@ -159,16 +159,16 @@ struct ConfigClusterSync {
 struct ConfigClusterSyncCacheResource {
   1: string apiGroup,
   2: string resource,
-  3: string syncType,
+  3: string syncType (api.enum = "watch|polling|nocache"),
   4: i32 poolingIntervalInMinutes,
   5: i32 keepForHoursAfterDeletedInK8s,
 }
 
 // cn.kuboard.systemconfig.config.ConfigLogLevel
 struct ConfigLogLevel {
-  1: string normalLevel,
-  2: string allowedLowestLevel,
-  3: string syncTaskLogLevel,
+  1: string normalLevel (api.enum = "ERROR|WARN|INFO|DEBUG|TRACE"),
+  2: string allowedLowestLevel (api.enum = "ERROR|WARN|INFO|DEBUG|TRACE"),
+  3: string syncTaskLogLevel (api.enum = "ERROR|WARN|INFO|DEBUG|TRACE"),
   4: bool logExceptionInStdout,
   5: bool logExceptionInResponse,
 }
@@ -179,8 +179,8 @@ struct ConfigLogin {
   2: string userRespositoryWebhookUrl,
   3: bool hideUserNotFoundExceptions,
   4: string webhookSharedSecret,
-  5: i32 initPasswordValidDays,
-  6: i32 modifyPasswordValidDays,
+  5: i32 initPasswordValidDays (api.constraint_maximum = "36500", api.constraint_minimum = "1"),
+  6: i32 modifyPasswordValidDays (api.constraint_maximum = "36500", api.constraint_minimum = "1"),
   7: i32 sessionTimeoutInMinutes,
   8: bool allowMultipleLogins,
   9: i32 loginRateLimitPerIpPerMinute,
@@ -229,91 +229,91 @@ struct ConfigLoginPasswordPolicy {
 
 // cn.kuboard.systemconfig.config.ConfigMcp
 struct ConfigMcp {
-  1: bool enabled,
-  2: list<string> toolsWhiteList,
-  3: list<string> corsAllowedOrigins,
-  4: i64 maxRequestBodyBytes,
-  5: i32 rateLimitPerUser,
-  6: i32 rateLimitWindowSeconds,
-  7: i32 maxSubscriptionsPerUser,
-  8: bool requireApprovalForAgentWrites,
-  9: bool autoContinueAfterApproval,
-  10: i32 planBatchWaitMaxPlans,
-  11: i32 planBatchWaitMaxSeconds,
-  12: bool planEventStreamEnabled,
-  13: string planEventStreamDefaultScope,
-  14: i32 planEventRetentionDays,
-  15: i32 planEventMaxPayloadBytes,
-  16: bool planEventIncludeApplyProgress,
-  17: bool planTaskAffinityEnabled,
-  18: PrometheusConfig prometheus,
-  19: PodExecConfig podExec,
+  1: bool enabled (api.desc = "MCP Server 总开关"),
+  2: list<string> toolsWhiteList (api.desc = "工具白名单（叠加 RBAC 裁剪；空列表 = 不额外限制）"),
+  3: list<string> corsAllowedOrigins (api.desc = "CORS 允许的 Origin 列表（空列表 = 拒绝所有跨域；默认空）"),
+  4: i64 maxRequestBodyBytes (api.desc = "MCP 单个请求体最大字节数（默认 10MB）"),
+  5: i32 rateLimitPerUser (api.desc = "MCP 每用户限流：滑动窗口内最大请求数（默认 50）", api.constraint_maximum = "10000", api.constraint_minimum = "1"),
+  6: i32 rateLimitWindowSeconds (api.desc = "MCP 限流滑动窗口时长（秒，默认 60）", api.constraint_maximum = "3600", api.constraint_minimum = "1"),
+  7: i32 maxSubscriptionsPerUser (api.desc = "MCP 每用户并发 SSE 订阅数上限（默认 100）"),
+  8: bool requireApprovalForAgentWrites (api.desc = "是否启用 agent 操作强制审批（true 时所有 MCP 写操作需用户审批后才能 apply；默认 true）"),
+  9: bool autoContinueAfterApproval (api.desc = "审批通过后是否向 Agent 回传 approvalToken（支持自动继续 apply；默认 true）"),
+  10: i32 planBatchWaitMaxPlans (api.desc = "批量等待单次可传入的 planId 上限（默认 20）", api.constraint_maximum = "50", api.constraint_minimum = "1"),
+  11: i32 planBatchWaitMaxSeconds (api.desc = "批量等待单次阻塞上限（秒，默认 300）", api.constraint_maximum = "1800", api.constraint_minimum = "25"),
+  12: bool planEventStreamEnabled (api.desc = "是否启用计划事件流（list_plan_events / await_plan_events；默认 true）"),
+  13: string planEventStreamDefaultScope (api.desc = "事件流默认作用域：task（默认）| user"),
+  14: i32 planEventRetentionDays (api.desc = "计划事件保留天数（默认 7）", api.constraint_maximum = "30", api.constraint_minimum = "1"),
+  15: i32 planEventMaxPayloadBytes (api.desc = "单个计划事件的 payload 上限（字节，默认 16384）", api.constraint_maximum = "65535", api.constraint_minimum = "4096"),
+  16: bool planEventIncludeApplyProgress (api.desc = "事件流是否包含 apply_progress（默认 true；高频客户端可关）"),
+  17: bool planTaskAffinityEnabled (api.desc = "apply 时是否要求 taskId 与 plan 的 clientTaskId 匹配（默认 true）"),
+  18: PrometheusConfig prometheus (api.desc = "Prometheus MCP 工具配置"),
+  19: PodExecConfig podExec (api.desc = "Pod exec MCP 工具配置"),
 }
 
 // cn.kuboard.systemconfig.config.ConfigMcp.PerClusterDiscovery
 struct PerClusterDiscovery {
-  1: string labelSelector,
-  2: string serviceName,
-  3: string namespace,
-  4: i32 port,
+  1: string labelSelector (api.desc = "K8s Service labelSelector，如 operated-prometheus=true。与 serviceName 二选一，同时设置时优先"),
+  2: string serviceName (api.desc = "K8s Service 名称，如 prometheus-operated。与 labelSelector 二选一"),
+  3: string namespace (api.desc = "Service 所在命名空间（可选，仅 serviceName 模式生效，缺省跨命名空间查找）"),
+  4: i32 port (api.desc = "Service 端口（缺省 9090）"),
 }
 
 // cn.kuboard.systemconfig.config.ConfigMcp.PodExecConfig
 struct PodExecConfig {
-  1: bool enabled,
-  2: string policy,
-  3: list<string> readOnlyCommands,
-  4: i32 maxTimeoutSeconds,
-  5: i32 maxOutputBytes,
-  6: i32 maxConcurrentPerUser,
+  1: bool enabled (api.desc = "Pod exec 工具是否启用（默认 true）"),
+  2: string policy (api.desc = "Pod exec 策略：APPROVAL（只读直通 + 变更走审批，默认）| READONLY（仅只读）| DISABLED（关闭）"),
+  3: list<string> readOnlyCommands (api.desc = "只读命令白名单（可执行文件名，不含路径；空列表 = 使用内置默认清单）"),
+  4: i32 maxTimeoutSeconds (api.desc = "单次执行超时上限秒数（默认 120）", api.constraint_maximum = "600", api.constraint_minimum = "1"),
+  5: i32 maxOutputBytes (api.desc = "单次 stdout+stderr 合计字节上限（默认 256KB）", api.constraint_maximum = "1048576", api.constraint_minimum = "4096"),
+  6: i32 maxConcurrentPerUser (api.desc = "单用户并发 exec 上限（默认 4）", api.constraint_maximum = "32", api.constraint_minimum = "1"),
 }
 
 // cn.kuboard.systemconfig.config.ConfigMcp.PrometheusConfig
 struct PrometheusConfig {
-  1: bool enabled,
-  2: i32 maxSeriesPerQuery,
-  3: i32 maxPointsPerRangeQuery,
-  4: i32 queryTimeoutSeconds,
-  5: bool rbacPerQuery,
-  6: string complexQueryPolicy,
-  7: i32 complexQueryMaxScopeExpansion,
-  8: i32 complexQueryRateMultiplier,
-  9: PrometheusDiscoveryConfig discovery,
+  1: bool enabled (api.desc = "Prometheus 工具是否启用"),
+  2: i32 maxSeriesPerQuery (api.desc = "单次瞬时查询最多返回的 series 数（默认 10000）"),
+  3: i32 maxPointsPerRangeQuery (api.desc = "单次范围查询最多返回的 points 数（series × 时间点数，默认 100000）"),
+  4: i32 queryTimeoutSeconds (api.desc = "Prometheus HTTP 查询超时秒数（默认 30）"),
+  5: bool rbacPerQuery (api.desc = "是否对每个查询的资源做逐条 RBAC 鉴权（默认 true）"),
+  6: string complexQueryPolicy (api.desc = "聚合查询策略：REJECT / ALLOW_WITH_SCOPE_CHECK（默认）/ ALLOW_WITH_CLUSTER_SCOPE_ONLY", api.enum = "REJECT|ALLOW_WITH_SCOPE_CHECK|ALLOW_WITH_CLUSTER_SCOPE_ONLY"),
+  7: i32 complexQueryMaxScopeExpansion (api.desc = "聚合查询最大命名空间/节点展开维度数（默认 100）", api.constraint_maximum = "10000", api.constraint_minimum = "1"),
+  8: i32 complexQueryRateMultiplier (api.desc = "聚合查询限流倍率（默认 5x）", api.constraint_maximum = "100", api.constraint_minimum = "1"),
+  9: PrometheusDiscoveryConfig discovery (api.desc = "Prometheus 服务发现配置"),
 }
 
 // cn.kuboard.systemconfig.config.ConfigMcp.PrometheusDiscoveryConfig
 struct PrometheusDiscoveryConfig {
-  1: map<string,PerClusterDiscovery> perCluster,
+  1: map<string,PerClusterDiscovery> perCluster (api.desc = "按集群覆盖服务发现规则（key=clusterId, value={labelSelector/serviceName/namespace/port}）。labelSelector 与 serviceName 二选一，同时设置时 labelSelector 优先；port 缺省 9090。"),
 }
 
 // cn.kuboard.systemconfig.config.ConfigNodePools
 struct ConfigNodePools {
-  1: list<NodePoolGroup> groups,
+  1: list<NodePoolGroup> groups (api.desc = "池配置套数；为空表示未配置自定义池，前端回落内置角色分类"),
 }
 
 // cn.kuboard.systemconfig.config.ConfigNodePools.NodePoolGroup
 struct NodePoolGroup {
-  1: string id,
-  2: string name,
-  3: list<string> clusterIds,
-  4: list<NodePoolRule> rules,
+  1: string id (api.desc = "配置 id（前端 key / 拖拽用）"),
+  2: string name (api.desc = "配置名，如「生产集群分池」"),
+  3: list<string> clusterIds (api.desc = "生效的集群 id 列表（必填非空）"),
+  4: list<NodePoolRule> rules (api.desc = "池规则列表，数组顺序即优先级（首条命中）"),
 }
 
 // cn.kuboard.systemconfig.config.ConfigNodePools.NodePoolRule
 struct NodePoolRule {
-  1: string id,
-  2: string name,
-  3: string selector,
+  1: string id (api.desc = "规则 id"),
+  2: string name (api.desc = "池显示名（必填非空）"),
+  3: string selector (api.desc = "kubectl label selector 语法，如 tier=online"),
 }
 
 // cn.kuboard.systemconfig.config.TerminalTheme
 struct TerminalTheme {
-  1: i32 fontSize,
-  2: string fontColor,
-  3: double lineHeight,
-  4: string themeType,
-  5: string themeName,
-  6: i32 terminalTailLines,
+  1: i32 fontSize (api.desc = "字体大小"),
+  2: string fontColor (api.desc = "字体颜色"),
+  3: double lineHeight (api.desc = "行间距"),
+  4: string themeType (api.desc = "主题类型：dark 或 light"),
+  5: string themeName (api.desc = "主题名称"),
+  6: i32 terminalTailLines (api.desc = "终端日志行数"),
 }
 
 // cn.kuboard.systemconfig.model.KuboardSystemConfig

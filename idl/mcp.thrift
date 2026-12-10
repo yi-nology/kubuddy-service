@@ -11,7 +11,7 @@ struct ApproveRequest {
 
 // cn.kuboard.mcp.plan.ChangePlanController.RejectRequest
 struct RejectRequest {
-  1: required string reason,
+  1: required string reason (api.constraint_minLength = "1"),
 }
 
 // cn/kuboard/mcp/plan/ChangePlanController.java :: ChangePlanController.listPlans

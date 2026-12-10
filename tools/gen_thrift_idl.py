@@ -84,6 +84,12 @@ class JField:
     required: bool = False
     # 显式 format（@Email → "email"，@Schema(format=…) 同义）或日期推断出的 date-time。
     format: str = ""
+    # @Schema(description = "…") 的文案（原版文档里字段级 description）
+    desc: str = ""
+    # @Schema(allowableValues = {…})：String 字段上的枚举取值（原版输出 enum）
+    enum_vals: list = field(default_factory=list)
+    # 校验约束（原版 springdoc 会输出）：minLength/maxLength/minimum/maximum/example
+    cons: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -97,6 +103,9 @@ class JClass:
     type_params: list = field(default_factory=list)
     fields: list = field(default_factory=list)
     enum_values: list = field(default_factory=list)
+    # 类级 @Schema(description)：springdoc 会把它用于**引用该类型**的字段
+    # （例如 KuboardAuthScopeTypeEnum 上的「授权作用域，取值说明：…」）
+    desc: str = ""
 
     @property
     def simple(self) -> str:
@@ -104,10 +113,22 @@ class JClass:
 
 
 def strip_comments(text: str) -> str:
+    """删注释，但**不碰字符串字面量**。
+
+    反例：`@Schema(description = "otpauth:// URI（…）")` —— 直接按 `//` 删注释会把
+    引号与右括号一起吃掉，注解块不再配平，后面所有字段的解析都跟着错位
+    （实测 MfaEnrollmentResponse.otpauthUri 的 description 因此丢失）。
+    """
+    lits = []
+
+    def mask(m):
+        lits.append(m.group(0))
+        return "\x00%d\x00" % (len(lits) - 1)
+
+    text = re.sub(r'"(?:[^"\\]|\\.)*"', mask, text)
     text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
     text = re.sub(r"//[^\n]*", "", text)
-    # 字符串字面量里的 // 不该被当注释（简单处理：先占位）
-    return text
+    return re.sub(r"\x00(\d+)\x00", lambda m: lits[int(m.group(1))], text)
 
 
 def match_brace(text: str, open_at: int) -> int:
@@ -158,6 +179,31 @@ def mask_nested(body: str) -> str:
 REQUIRED_ANNS = ("@NotNull", "@NotEmpty", "@NotBlank")
 
 
+def paren_delta(s: str) -> int:
+    """括号净增量，**忽略字符串字面量里的括号**。
+
+    描述文本常含 `SHA1(userId|clientName)` 这类括号，朴素计数会被它们的配对
+    干扰（少读一行或多读一行），后续所有注解都会错位。
+    """
+    depth, in_str, i = 0, False, 0
+    while i < len(s):
+        c = s[i]
+        if in_str:
+            if c == "\\":
+                i += 2
+                continue
+            if c == '"':
+                in_str = False
+        elif c == '"':
+            in_str = True
+        elif c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+        i += 1
+    return depth
+
+
 def read_annotations(lines: list, i: int):
     """从第 i 行起读取**连续的注解**（可能跨行），返回 (注解文本, 下一行下标)。
 
@@ -170,11 +216,11 @@ def read_annotations(lines: list, i: int):
         if not s.startswith("@"):
             break
         buf.append(s)
-        depth = sum(x.count("(") - x.count(")") for x in buf)
+        depth = paren_delta(s)
         i += 1
         while depth > 0 and i < len(lines):
             buf.append(lines[i].strip())
-            depth += lines[i].count("(") - lines[i].count(")")
+            depth += paren_delta(lines[i])
             i += 1
     return " ".join(buf), i
 
@@ -195,11 +241,18 @@ def parse_fields(body: str) -> list:
     pending_anyof = []
     pending_required = False
     pending_format = ""
+    pending_desc = ""
+    pending_enum = []
+    pending_cons = {}
+    pending_ann = ""
     i = 0
     while i < len(lines):
         line = lines[i].strip()
         if line.startswith("@"):
             ann, i = read_annotations(lines, i)
+            # 同一个字段可能有多段注解块（@NotEmpty 与 @Schema 各占一段），必须累积，
+            # 否则后一段会覆盖前一段（@NotEmpty 的 minLength 因此丢过）
+            pending_ann += " " + ann
             m = re.search(r"anyOf\s*=\s*\{([^}]*)\}", ann)
             if m:
                 pending_anyof = [
@@ -215,6 +268,34 @@ def parse_fields(body: str) -> list:
             mfmt = re.search(r'\bformat\s*=\s*"([^"]*)"', ann)
             if mfmt:
                 pending_format = mfmt.group(1)
+            mdesc = re.search(r'\bdescription\s*=\s*"((?:[^"\\]|\\.)*)"', ann)
+            if mdesc:
+                pending_desc = clean_annot_text(mdesc.group(1))
+            mallow = re.search(r"allowableValues\s*=\s*\{([^}]*)\}", ann)
+            if mallow:
+                pending_enum = [x.strip().strip('"') for x in mallow.group(1).split(",") if x.strip()]
+            # 校验约束：@Size / @Min / @Max / @Schema(example=…)
+            smin = re.search(r"@Size\s*\([^)]*\bmin\s*=\s*(\d+)", ann)
+            smax = re.search(r"@Size\s*\([^)]*\bmax\s*=\s*(\d+)", ann)
+            nmin = re.search(r"@Min\s*\(\s*(-?\d+)", ann)
+            nmax = re.search(r"@Max\s*\(\s*(-?\d+)", ann)
+            if smin:
+                pending_cons["minLength"] = smin.group(1)
+            if smax:
+                pending_cons["maxLength"] = smax.group(1)
+            if nmin:
+                pending_cons["minimum"] = nmin.group(1)
+            if nmax:
+                pending_cons["maximum"] = nmax.group(1)
+            mdef = re.search(r'\bdefaultValue\s*=\s*"((?:[^"\\]|\\.)*)"', ann)
+            if mdef and mdef.group(1) != "":
+                pending_cons["default"] = mdef.group(1)
+            mexm = re.search(r'\bexample\s*=\s*(?:"((?:[^"\\]|\\.)*)"|(-?\d+(?:\.\d+)?|true|false))', ann)
+            if mexm:
+                val = mexm.group(1) if mexm.group(1) is not None else mexm.group(2)
+                # 空 example 原版不输出（example = "" 只是占位）
+                if val != "":
+                    pending_cons["example"] = val
             continue
         i += 1
         if not line.endswith(";"):
@@ -260,10 +341,21 @@ def parse_fields(body: str) -> list:
             name = jackson_prop(name)
         if not re.match(r"^\w+$", name):
             continue
-        out.append(JField(name, jtype, pending_anyof, pending_required, pending_format))
+        cons = dict(pending_cons)
+        # @NotEmpty 在 String 上等价于 minLength = 1（springdoc 就这么输出）
+        if jtype.split(".")[-1] in ("String", "CharSequence") and pending_required:
+            # @NotEmpty 与 @NotBlank 在 String 上都等于「不能为空串」⇒ minLength 1
+            if "@NotEmpty" in pending_ann or "@NotBlank" in pending_ann:
+                cons.setdefault("minLength", "1")
+        out.append(JField(name, jtype, pending_anyof, pending_required, pending_format,
+                          pending_desc, pending_enum, cons))
         pending_anyof = []
         pending_required = False
         pending_format = ""
+        pending_desc = ""
+        pending_enum = []
+        pending_cons = {}
+        pending_ann = ""
     return out
 
 
@@ -323,7 +415,7 @@ def computed_props(body: str, known_fields: set, req_names=None) -> list:
         prop = jackson_prop(name)
         if prop in known_fields:
             continue
-        out.append(JField(prop, ret, [], prop in req_names, ""))
+        out.append(JField(prop, ret, [], prop in req_names, "", ""))
     return out
 
 
@@ -351,6 +443,15 @@ def parse_file(path: Path, root: Path) -> list:
             masked = mask_nested(inner)
             simple = f"{outer}.{name}" if outer else name
             fqn = f"{pkg}.{simple}" if pkg else simple
+            # 类级注解：类声明之前紧邻的注解块（跨过上一个类的 "}" 就不算）
+            cls_desc = ""
+            at = body.rfind("@", 0, m.start())
+            if at >= 0:
+                seg = body[at:m.start()]
+                if "@" not in seg[1:] and "{" not in seg and "}" not in seg and ";" not in seg:
+                    dm = re.search(r'\bdescription\s*=\s*"((?:[^"\\]|\\.)*)"', seg)
+                    if dm:
+                        cls_desc = clean_annot_text(dm.group(1))
             fields = parse_fields(masked) if kind == "class" else []
             evals = parse_enum_values(masked) if kind == "enum" else []
             known = {f.name for f in fields}
@@ -359,7 +460,7 @@ def parse_file(path: Path, root: Path) -> list:
                 if f.name in req_getters:
                     f.required = True
             fields += computed_props(masked, known, req_getters)
-            classes.append(JClass(fqn, pkg, name, outer, kind, ext, tparams, fields, evals))
+            classes.append(JClass(fqn, pkg, name, outer, kind, ext, tparams, fields, evals, cls_desc))
             walk(inner, pkg, simple)
 
     walk(text, pkg, None)
@@ -447,6 +548,21 @@ def is_any(t: str) -> bool:
     return java_simple(t) in ANY_TYPES
 
 
+def clean_annot_text(s: str) -> str:
+    """注释值里不能有未转义的双引号/换行（thrift 注解是 `(key = "value")` 形式）。"""
+    s = (s or "").replace('"', "'").replace("\r", " ").replace("\n", " ")
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def enum_values_of(jtype: str, resolver, pkg: str) -> list:
+    """字段类型若是 Java 枚举，返回其常量名列表（Jackson 按 name() 序列化）。"""
+    base, _ = strip_generics(jtype)
+    cls = resolver.find(base, pkg)
+    if cls is not None and cls.kind == "enum" and cls.enum_values:
+        return [v[0] for v in cls.enum_values]
+    return []
+
+
 def is_map_any_value(t: str) -> bool:
     """类型树里是否出现 Map<*, Object>（可能是 list 里层的 map，如 taints）。"""
     if not t:
@@ -520,7 +636,8 @@ class TypeResolver:
                 child_map = dict(zip(sc.type_params, args))
                 out += self.flatten_fields(sc, child_map, depth + 1)
         for f in c.fields:
-            out.append(JField(f.name, self.substitute(f.jtype, mapping), list(f.anyof), f.required, f.format))
+            out.append(JField(f.name, self.substitute(f.jtype, mapping), list(f.anyof),
+                              f.required, f.format, f.desc, list(f.enum_vals), dict(f.cons)))
         return out
 
 
@@ -917,6 +1034,19 @@ def main() -> int:
                 anns.append('api.any = "1"')
             elif is_map_any_value(f.jtype):
                 anns.append('api.anyvalue = "1"')
+            desc_txt = f.desc
+            if not desc_txt:
+                # 字段自身没写描述时，用其类型的类级 @Schema(description)
+                rc = resolver.find(f.jtype, c.pkg)
+                if rc is not None:
+                    desc_txt = rc.desc
+            if desc_txt:
+                anns.append('api.desc = "%s"' % clean_annot_text(desc_txt))
+            evals = f.enum_vals or enum_values_of(f.jtype, resolver, c.pkg)
+            if evals:
+                anns.append('api.enum = "%s"' % "|".join(clean_annot_text(v) for v in evals))
+            for ck, cv in sorted((f.cons or {}).items()):
+                anns.append('api.constraint_%s = "%s"' % (ck, clean_annot_text(str(cv))))
             ann = (" (" + ", ".join(anns) + ")") if anns else ""
             kw = "required " if f.required else ""
             emit(domain, f"  {i}: {kw}{tt} {fname}{ann},")
@@ -924,7 +1054,11 @@ def main() -> int:
         # 源码缺失的个别字段（反编译不全）在这里补，见 tools/extra-dtos.json 的 field_patches
         patch = EXTRA_FIELDS.get(resolver.thrift_name(c.fqn)) or EXTRA_FIELDS.get(c.name)
         for pair in patch or []:
-            emit(domain, f"  {i}: {pair[1]} {pair[0]},")
+            # [name, type, description?]
+            ann2 = ""
+            if len(pair) > 2 and pair[2]:
+                ann2 = ' (api.desc = "%s")' % clean_annot_text(pair[2])
+            emit(domain, f"  {i}: {pair[1]} {pair[0]}{ann2},")
             i += 1
         emit(domain, "}")
         emit(domain, "")
@@ -1027,6 +1161,11 @@ def main() -> int:
                 anns.append('api.any = "1"')
             elif is_map_any_value(f.jtype):
                 anns.append('api.anyvalue = "1"')
+            if f.desc:
+                anns.append('api.desc = "%s"' % clean_annot_text(f.desc))
+            evals = enum_values_of(f.jtype, resolver, cls.pkg)
+            if evals:
+                anns.append('api.enum = "%s"' % "|".join(clean_annot_text(v) for v in evals))
             ann = (" (" + ", ".join(anns) + ")") if anns else ""
             kw = "required " if f.required else ""
             emit(domain, f"  {i}: {kw}{tt} {fname}{ann},")
@@ -1180,6 +1319,14 @@ def main() -> int:
         deps_by[domain] |= ctx.deps
 
         for req_name, r, hz_path, fields, merged, regex_vars, raw_body in req_structs:
+            # 参数描述（@Parameter/@RequestParam 的 description）按 name/wire 索引
+            desc_by_name = {}
+            for p2 in r["params"]:
+                d = (p2.get("description") or "").strip()
+                if d:
+                    desc_by_name[p2["name"]] = d
+                    if p2.get("wire"):
+                        desc_by_name[p2["wire"]] = d
             meta["routes"].append({
                 "controller": ctrl,
                 "java_method": r["java_method"],
@@ -1191,7 +1338,8 @@ def main() -> int:
                 "regex_vars": regex_vars,
                 "raw_body": raw_body,
                 "fields": [{"name": n, "java_type": j, "binding": a, "required": rq,
-                            "not_empty": ne, "wire": w}
+                            "not_empty": ne, "wire": w,
+                            "description": desc_by_name.get(w) or desc_by_name.get(n) or ""}
                            for n, j, a, rq, ne, w in fields],
                 "required_query": [w for n, j, a, rq, _ne, w in fields
                                    if a == "query" and rq],

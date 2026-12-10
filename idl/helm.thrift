@@ -80,8 +80,8 @@ struct HelmChartVersion {
 
 // cn.kuboard.helm.market.model.HelmCreateRepoRequest
 struct HelmCreateRepoRequest {
-  1: required string name,
-  2: required string url,
+  1: required string name (api.constraint_minLength = "1"),
+  2: required string url (api.constraint_minLength = "1"),
   3: string username,
   4: string password,
   5: bool insecureSkipTlsVerify,

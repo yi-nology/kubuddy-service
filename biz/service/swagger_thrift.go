@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 )
 
@@ -44,6 +45,13 @@ type thriftField struct {
 	Any bool
 	// AnyValue 表示 Map 的值是 Object（additionalProperties 为空 schema）。
 	AnyValue bool
+	// Desc 是 `(api.desc = "…")`：@Schema(description=…) 的文案。
+	Desc string
+	// Enum 是 `(api.enum = "a|b")`：Java 枚举的取值列表（Jackson 按 name() 序列化）。
+	Enum []string
+	// Cons 是 `(api.constraint_<key> = "<val>")` 收集到的校验约束
+	// （minLength/maxLength/minimum/maximum/example）。
+	Cons map[string]string
 }
 
 // thriftStruct 是解析出的结构体。
@@ -55,13 +63,18 @@ type thriftStruct struct {
 var (
 	thriftStructStart = regexp.MustCompile(`^struct\s+(\w+)\s*\{\s*$`)
 	thriftFieldLine   = regexp.MustCompile(`^(\d+):\s+(.*)$`)
-	thriftAnnotation  = regexp.MustCompile(`\s*\([^)]*\)\s*[,;]?\s*$`)
+	// 注解必须**贪婪**匹配到行尾的最后一个 ')'：`[^)]*` 会在注解值含括号时
+	// 提前截断（实测 api.desc = "…SHA1(userId|clientName)…" 把后半段留进了字段名）。
+	thriftAnnotation = regexp.MustCompile(`\s*\(.*\)\s*[,;]?\s*$`)
 	// 注解本体（用于取 api.anyof 等元信息）
-	thriftAnnotationBody = regexp.MustCompile(`\(([^)]*)\)\s*[,;]?\s*$`)
+	thriftAnnotationBody = regexp.MustCompile(`\((.*)\)\s*[,;]?\s*$`)
 	thriftAnyOf          = regexp.MustCompile(`api\.anyof\s*=\s*"([^"]*)"`)
 	thriftFormat         = regexp.MustCompile(`api\.format\s*=\s*"([^"]*)"`)
 	thriftAnyFlag        = regexp.MustCompile(`api\.any\s*=\s*"1"`)
 	thriftAnyValueFlag   = regexp.MustCompile(`api\.anyvalue\s*=\s*"1"`)
+	thriftDesc           = regexp.MustCompile(`api\.desc\s*=\s*"([^"]*)"`)
+	thriftEnum           = regexp.MustCompile(`api\.enum\s*=\s*"([^"]*)"`)
+	thriftConstraint     = regexp.MustCompile(`api\.constraint_(\w+)\s*=\s*"([^"]*)"`)
 	// 生成器会给每个路由造一个 <Controller>_<method>_req 结构体，内容是**方法参数集合**
 	// （query/path/header/json 混在一起，部分为空）。它不是 DTO：OpenAPI 里同一批字段
 	// 已经在 parameters / requestBody 里表达过，放进 components.schemas 只会得到
@@ -184,6 +197,9 @@ func ParseThriftStructs(fsys fs.FS) (map[string]thriftStruct, int, error) {
 				Format:   firstGroup(thriftFormat, annBody),
 				Any:      thriftAnyFlag.MatchString(annBody),
 				AnyValue: thriftAnyValueFlag.MatchString(annBody),
+				Desc:     firstGroup(thriftDesc, annBody),
+				Enum:     splitPipe(firstGroup(thriftEnum, annBody)),
+				Cons:     parseConstraints(annBody),
 			})
 		}
 		if err := sc.Err(); err != nil {
@@ -280,6 +296,78 @@ func anyOfSchema(names []string, known map[string]bool) map[string]any {
 	return map[string]any{"anyOf": refs}
 }
 
+// parseConstraints 收集 `(api.constraint_<key> = "<value>")`。
+func parseConstraints(ann string) map[string]string {
+	out := map[string]string{}
+	for _, m := range thriftConstraint.FindAllStringSubmatch(ann, -1) {
+		out[m[1]] = m[2]
+	}
+	return out
+}
+
+// applyConstraint 把约束值按 schema 的类型落到字段上（integer/number/boolean 要转成数字/布尔）。
+func applyConstraint(sch map[string]any, key, val string) {
+	if sch == nil {
+		return
+	}
+	switch key {
+	case "minLength", "maxLength", "minimum", "maximum":
+		if n, err := strconv.Atoi(val); err == nil {
+			sch[key] = n
+		} else if fv, err := strconv.ParseFloat(val, 64); err == nil {
+			sch[key] = fv
+		}
+	case "default":
+		switch sch["type"] {
+		case "integer":
+			if n, err := strconv.Atoi(val); err == nil {
+				sch[key] = n
+				return
+			}
+		case "number":
+			if fv, err := strconv.ParseFloat(val, 64); err == nil {
+				sch[key] = fv
+				return
+			}
+		case "boolean":
+			sch[key] = val == "true"
+			return
+		}
+		sch[key] = val
+	case "example":
+		switch sch["type"] {
+		case "integer":
+			if n, err := strconv.Atoi(val); err == nil {
+				sch[key] = n
+				return
+			}
+		case "number":
+			if fv, err := strconv.ParseFloat(val, 64); err == nil {
+				sch[key] = fv
+				return
+			}
+		case "boolean":
+			sch[key] = val == "true"
+			return
+		}
+		sch[key] = val
+	}
+}
+
+// splitPipe 拆 "a|b|c"（空串返回 nil）。
+func splitPipe(s string) []string {
+	if s == "" {
+		return nil
+	}
+	out := make([]string, 0, 4)
+	for _, p := range strings.Split(s, "|") {
+		if p = strings.TrimSpace(p); p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
 // parseThriftAnyOf 取出 `(api.anyof = "A|B")` 里的候选类型名。
 func parseThriftAnyOf(ann string) []string {
 	if ann == "" {
@@ -353,6 +441,23 @@ func buildComponentSchemas(structs map[string]thriftStruct) map[string]any {
 					sch["format"] = f.Format
 				}
 				props[f.Name] = sch
+			}
+			// 校验约束（来自 @Size/@Min/@Max/@Schema(example)）
+			if s, ok := props[f.Name].(map[string]any); ok {
+				for ck, cv := range f.Cons {
+					applyConstraint(s, ck, cv)
+				}
+			}
+			// 文案挂在字段 schema 上：$ref 也允许带兄弟键（原版 springdoc 对
+			// `@Schema(description) private X podExec` 就是 {$ref, description}）。
+			if s, ok := props[f.Name].(map[string]any); ok {
+				if f.Desc != "" {
+					s["description"] = f.Desc
+				}
+				// enum 只能跟着具体取值走，$ref 上不挂
+				if len(f.Enum) > 0 && s["$ref"] == nil {
+					s["enum"] = f.Enum
+				}
 			}
 			if f.Required {
 				required = append(required, f.Name)

@@ -8,38 +8,38 @@ include "model.thrift"
 
 // cn.kuboard.auth.AdminResetMfaRequest
 struct AdminResetMfaRequest {
-  1: required string reason,
-  2: required bool issueRecoveryCodes,
+  1: required string reason (api.desc = "重置原因（必填，≤500 字符）", api.constraint_maxLength = "500", api.constraint_minLength = "1"),
+  2: required bool issueRecoveryCodes (api.desc = "是否同时生成 10 个一次性紧急恢复码"),
 }
 
 // cn.kuboard.auth.AdminResetMfaResult
 struct AdminResetMfaResult {
-  1: list<string> emergencyCodes,
-  2: i32 emergencyCodesCount,
+  1: list<string> emergencyCodes (api.desc = "紧急恢复码列表（仅当 issueRecoveryCodes=true 时返回，明文一次性）"),
+  2: i32 emergencyCodesCount (api.desc = "紧急恢复码数量"),
 }
 
 // cn.kuboard.auth.mfa.MfaEnrollmentResponse
 struct MfaEnrollmentResponse {
-  1: string secret,
-  2: string otpauthUri,
-  3: list<string> recoveryCodes,
-  4: i32 recoveryCodesRemaining,
+  1: string secret (api.desc = "16 字符 Base32 secret（不含 padding）"),
+  2: string otpauthUri (api.desc = "otpauth:// URI（用于 Google Authenticator 等扫码）"),
+  3: list<string> recoveryCodes (api.desc = "10 个 16 字符 Base32 恢复码（仅当启用恢复码时返回）"),
+  4: i32 recoveryCodesRemaining (api.desc = "剩余恢复码数量"),
 }
 
 // cn.kuboard.auth.mfa.MfaRecoveryCodesResponse
 struct MfaRecoveryCodesResponse {
-  1: list<string> recoveryCodes,
-  2: i32 remaining,
+  1: list<string> recoveryCodes (api.desc = "10 个 16 字符 Base32 新恢复码"),
+  2: i32 remaining (api.desc = "剩余恢复码数量"),
 }
 
 // cn.kuboard.auth.mfa.RegenerateRecoveryCodesRequest
 struct RegenerateRecoveryCodesRequest {
-  1: required string authCode,
+  1: required string authCode (api.desc = "6 位 TOTP 码或 16 字符现有恢复码", api.constraint_minLength = "1"),
 }
 
 // cn.kuboard.auth.model.KuboardAuthAccessRules
 struct KubuddyAuthAccessRules {
-  1: required string scopeType,
+  1: required string scopeType (api.desc = "授权作用域，取值说明：kuboard - Kuboard 级别，cluster - Kubernetes 集群级别，namespace - Kubernetes 名称空间级别", api.enum = "kuboard|cluster|namespace"),
   2: string scopeCluster,
   3: string scopeClusterName,
   4: string scopeNamespace,
@@ -50,16 +50,16 @@ struct KubuddyAuthAccessRules {
 
 // cn.kuboard.auth.model.KuboardAuthorityCatalogNode
 struct KubuddyAuthorityCatalogNode {
-  1: string key,
-  2: string title,
-  3: string titleEn,
-  4: string icon,
-  5: string svgicon,
-  6: string scopeType,
-  7: string apiGroup,
-  8: string resource,
-  9: list<string> verbs,
-  10: list<KubuddyAuthorityCatalogNode> children,
+  1: string key (api.desc = "节点唯一 key：分组节点为菜单 path；资源节点为 scopeType->apiGroup->resource"),
+  2: string title (api.desc = "显示标题（中文）"),
+  3: string titleEn (api.desc = "显示标题（英文）"),
+  4: string icon (api.desc = "Element Plus 图标名"),
+  5: string svgicon (api.desc = "自定义 SVG 图标名"),
+  6: string scopeType (api.desc = "资源节点：作用域类型 kuboard/cluster/namespace；分组节点为 null"),
+  7: string apiGroup (api.desc = "资源节点：API group（core 组为 \'api\'）；分组节点为 null"),
+  8: string resource (api.desc = "资源节点：资源名；分组节点为 null"),
+  9: list<string> verbs (api.desc = "资源节点：可授权动词子集（list/get/create/update/delete 的子集，按此顺序）；分组节点为 null"),
+  10: list<KubuddyAuthorityCatalogNode> children (api.desc = "子节点"),
 }
 
 // cn.kuboard.auth.model.KuboardAuthorityOption
@@ -105,7 +105,7 @@ struct KubuddyGroupRole {
   8: string groupName,
   9: string groupStatus,
   10: string roleName,
-  11: string scopeType,
+  11: string scopeType (api.desc = "授权作用域，取值说明：kuboard - Kuboard 级别，cluster - Kubernetes 集群级别，namespace - Kubernetes 名称空间级别", api.enum = "kuboard|cluster|namespace"),
   12: string roleRules,
 }
 
@@ -119,36 +119,36 @@ struct KubuddyGroupRoleCreate {
 
 // cn.kuboard.auth.model.KuboardGroupSpec
 struct KubuddyGroupSpec {
-  1: string description,
+  1: string description (api.desc = "用户组描述信息，应该以描述性的文字说明该用户组包含的用户特点或者具备的权限范围"),
 }
 
 // cn.kuboard.auth.model.KuboardGroupStatus
 struct KubuddyGroupStatus {
-  1: required string status,
+  1: required string status (api.desc = "用户分组状态： enabled - 已启用，disabled - 已禁用", api.enum = "enabled|disabled"),
 }
 
 // cn.kuboard.auth.model.KuboardLoginRequest
 struct KubuddyLoginRequest {
-  1: required string password,
-  2: required string username,
-  3: string totpCode,
-  4: string userSource,
+  1: required string password (api.desc = "密码，不能为空，不能传递明文密码，必须为 base64 编码", api.constraint_minLength = "1"),
+  2: required string username (api.desc = "用户名", api.constraint_minLength = "1"),
+  3: string totpCode (api.desc = "TOTP 验证码（6 位数字），启用 MFA 时必填"),
+  4: string userSource (api.desc = "用户库来源", api.enum = "dao|webhook", api.constraint_default = "dao"),
 }
 
 // cn.kuboard.auth.model.KuboardLoginResponse
 struct KubuddyLoginResponse {
   1: required string accessToken,
-  2: string tokenId,
-  3: bool mfaRequired,
-  4: bool mfaBindRequired,
-  5: i32 mfaRecoveryCodesRemaining,
-  6: bool mfaVerified,
+  2: string tokenId (api.desc = "Kuboard JWT 的 jti（= OIDC 会话表主键，M2 silent refresh 用）"),
+  3: bool mfaRequired (api.desc = "是否需要 MFA 校验（true = 需要额外 TOTP 输入）"),
+  4: bool mfaBindRequired (api.desc = "是否强制绑定 MFA（true = 强制跳转到绑定页）"),
+  5: i32 mfaRecoveryCodesRemaining (api.desc = "剩余恢复码数量"),
+  6: bool mfaVerified (api.desc = "MFA 校验是否已通过（JWT claims 中写入）"),
 }
 
 // cn.kuboard.auth.model.KuboardOidcPrebindRequest
 struct KubuddyOidcPrebindRequest {
-  1: required string email (api.format = "email"),
-  2: string fullName,
+  1: required string email (api.format = "email", api.desc = "用户 email，必须与 IdP 中该用户的 email claim 完全一致（含大小写归一后）。后端会自动 trim + lower-case 归一化。", api.constraint_example = "user@example.com", api.constraint_maxLength = "180", api.constraint_minLength = "1"),
+  2: string fullName (api.desc = "可选显示名（fullName），仅用于 Kuboard 用户列表展示。用户首次 OIDC 登录后会被 IdP claims 中的 name 字段覆盖。", api.constraint_example = "Alice Wang", api.constraint_maxLength = "120"),
 }
 
 // cn.kuboard.auth.model.KuboardRole
@@ -165,7 +165,7 @@ struct KubuddyRole {
 // cn.kuboard.auth.model.KuboardRoleSpec
 struct KubuddyRoleSpec {
   1: required string description,
-  2: required string scopeType,
+  2: required string scopeType (api.desc = "授权作用域，取值说明：kuboard - Kuboard 级别，cluster - Kubernetes 集群级别，namespace - Kubernetes 名称空间级别", api.enum = "kuboard|cluster|namespace"),
   3: required list<KubuddyRoleSpecRule> rules,
 }
 
@@ -178,7 +178,7 @@ struct KubuddyRoleSpecRule {
 
 // cn.kuboard.auth.model.KuboardTodo
 struct KubuddyTodo {
-  1: string type,
+  1: string type (api.desc = "待办任务类型： modifyPassword - 修改密码, bindMfa - 绑定 MFA, configBackup - 执行配置备份, syncDegraded - 受限同步, syncFailed - 同步失败", api.enum = "modifyPassword|bindMfa|configBackup|syncDegraded|syncFailed"),
   2: string description,
   3: bool actionable,
   4: string actionPath,
@@ -207,10 +207,10 @@ struct KubuddyUserAccessStateDetail {
 // cn.kuboard.auth.model.KuboardUserGroup
 struct KubuddyUserGroup {
   1: required string id,
-  2: required string kbUserSource,
+  2: required string kbUserSource (api.desc = "* dao - 内建用户库 * webhook - Webhook 用户库 * oidc - OIDC SSO 用户库", api.enum = "dao|webhook|oidc"),
   3: required string kbUserId,
   4: required string kbGroupId,
-  5: required string status,
+  5: required string status (api.enum = "enabled|disabled"),
   6: required string createTime (api.format = "date-time"),
   7: required string updateTime (api.format = "date-time"),
   8: required string expiryDate (api.format = "date-time"),
@@ -219,13 +219,13 @@ struct KubuddyUserGroup {
   11: string userFullName,
   12: string userEmail,
   13: required string groupName,
-  14: required string userStatus,
-  15: required string groupStatus,
+  14: required string userStatus (api.enum = "enabled|disabled"),
+  15: required string groupStatus (api.desc = "用户分组状态： enabled - 已启用，disabled - 已禁用", api.enum = "enabled|disabled"),
 }
 
 // cn.kuboard.auth.model.KuboardUserGroupCreate
 struct KubuddyUserGroupCreate {
-  1: required string userSource,
+  1: required string userSource (api.desc = "* dao - 内建用户库 * webhook - Webhook 用户库 * oidc - OIDC SSO 用户库", api.enum = "dao|webhook|oidc"),
   2: required string userId,
   3: required string groupId,
   4: required string expiryDate (api.format = "date-time"),
@@ -236,14 +236,14 @@ struct KubuddyUserSpec {
   1: required string fullName,
   2: required string email,
   3: string password,
-  4: required string source,
+  4: required string source (api.desc = "* dao - 内建用户库 * webhook - Webhook 用户库 * oidc - OIDC SSO 用户库", api.enum = "dao|webhook|oidc"),
   5: required string userExpiryDate (api.format = "date-time"),
   6: string terminalTheme,
 }
 
 // cn.kuboard.auth.model.KuboardUserStatus
 struct KubuddyUserStatus {
-  1: required string status,
+  1: required string status (api.enum = "enabled|disabled"),
   2: list<string> externalGroups,
   3: string passwordExpiryDate (api.format = "date-time"),
   4: i32 passwordTryCount,
@@ -255,7 +255,7 @@ struct KubuddyUserStatus {
   10: string mfaBoundAt,
   11: i32 mfaRecoveryCodesRemaining,
   12: i32 mfaEmergencyCodesRemaining,
-  13: string accessState,
+  13: string accessState (api.enum = "enabled|disabled|expired|locked|passwordExpired"),
   14: KubuddyUserAccessStateDetail accessStateDetail,
 }
 

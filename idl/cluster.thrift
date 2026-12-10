@@ -10,7 +10,7 @@ include "model.thrift"
 struct K8sCapabilityEntry {
   1: string name,
   2: string value (api.any = "1"),
-  3: string decision,
+  3: string decision (api.enum = "STATIC_TABLE|PREFERRED_VERSION|CACHE_RESOURCES|L2_PROBE|FEATURE_GATE_UNKNOWN|FALLBACK_UNAVAILABLE"),
   4: string decisionLog,
 }
 
@@ -24,51 +24,51 @@ struct K8sCapabilityResponse {
 
 // cn.kuboard.cluster.cache.controller.IngressControllerOption
 struct IngressControllerOption {
-  1: string controllerName,
-  2: string displayName,
-  3: string installCommand,
-  4: string installDocUrl,
-  5: model.AvailableCheck availableCheck,
+  1: string controllerName (api.desc = "Controller 名称（如 k8s.io/nginx）"),
+  2: string displayName (api.desc = "Controller 显示名称（如 NGINX Ingress Controller）"),
+  3: string installCommand (api.desc = "安装命令"),
+  4: string installDocUrl (api.desc = "安装文档地址"),
+  5: model.AvailableCheck availableCheck (api.desc = "反向探测规则"),
 }
 
 // cn.kuboard.cluster.cache.controller.ListIngressControllersResponse
 struct ListIngressControllersResponse {
-  1: list<IngressControllerOption> controllers,
+  1: list<IngressControllerOption> controllers (api.desc = "Controller 可选条目列表"),
 }
 
 // cn.kuboard.cluster.cache.export.KuboardExportRequest
 struct KubuddyExportRequest {
-  1: required string apiGroup,
-  2: required string resource,
-  3: bool namespaced,
-  4: list<string> scopes,
-  5: string clusterId,
-  6: Filters filters,
-  7: required list<Column> columns,
-  8: i32 limit,
+  1: required string apiGroup (api.desc = "资源 apiGroup（core 组为空串）"),
+  2: required string resource (api.desc = "复数资源名（首版仅支持 nodes / pods / apps-deployments）", api.constraint_example = "nodes", api.constraint_minLength = "1"),
+  3: bool namespaced (api.desc = "是否命名空间级资源", api.constraint_example = "false"),
+  4: list<string> scopes (api.desc = "集群/名称空间 scope；空 = 授权范围内全部"),
+  5: string clusterId (api.desc = "单集群等值过滤（搜索模式「该集群全部名称空间」的口径）"),
+  6: Filters filters (api.desc = "筛选条件（与列表请求同名同义）"),
+  7: required list<Column> columns (api.desc = "导出列：key 走白名单，header 由前端按 UI 语言下发"),
+  8: i32 limit (api.desc = "行数上限（服务端夹到 [1, 10000]）", api.constraint_example = "10000"),
 }
 
 // cn.kuboard.cluster.cache.export.KuboardExportRequest.Column
 struct Column {
-  1: required string key,
+  1: required string key (api.constraint_minLength = "1"),
   2: string header,
 }
 
 // cn.kuboard.cluster.cache.export.KuboardExportRequest.Filters
 struct Filters {
-  1: string name,
-  2: string labelSelector,
-  3: string taintSelector,
-  4: string nodeStatus,
-  5: string createTimeStart (api.format = "date-time"),
-  6: string createTimeEnd (api.format = "date-time"),
-  7: string orderBy,
+  1: string name (api.desc = "名称（缓存态为 LIKE 模糊匹配；直查态为 fieldSelector 精确匹配）"),
+  2: string labelSelector (api.desc = "label 选择器（kubectl -l 语法，多条件 AND）"),
+  3: string taintSelector (api.desc = "taint 选择器（仅 nodes 生效）"),
+  4: string nodeStatus (api.desc = "节点状态（仅 nodes 生效）"),
+  5: string createTimeStart (api.format = "date-time", api.desc = "创建时间下界"),
+  6: string createTimeEnd (api.format = "date-time", api.desc = "创建时间上界"),
+  7: string orderBy (api.desc = "排序口径：name / creationTime"),
 }
 
 // cn.kuboard.cluster.cache.model.CacheStatus
 struct CacheStatus {
   1: list<CacheStatusItem> items,
-  2: string type,
+  2: string type (api.enum = "watch|polling|nocache"),
   3: i32 pollingIntervalInMinutes,
   4: string cachedRowsUpdatedAt (api.format = "date-time"),
   5: i32 staleThresholdMinutes,
@@ -84,17 +84,17 @@ struct CacheStatusItem {
   6: string k8sResourceName,
   7: string k8sResourceVersion,
   8: i64 objectCount,
-  9: string fullSyncStatus,
+  9: string fullSyncStatus (api.enum = "created|processing|failed|success|degraded"),
   10: string fullSyncStartTime (api.format = "date-time"),
   11: string fullSyncEndTime (api.format = "date-time"),
-  12: string incrementalSyncStatus,
+  12: string incrementalSyncStatus (api.enum = "created|processing|failed|success|degraded"),
   13: string incrementalSyncStartTime (api.format = "date-time"),
   14: string incrementalSyncEndTime (api.format = "date-time"),
   15: i64 incrementalSyncCycleCount,
   16: string createTime (api.format = "date-time"),
   17: i64 resourceVersion,
   18: string clusterName,
-  19: string healthStatus,
+  19: string healthStatus (api.enum = "error|ready|unknown"),
   20: string healthStatusReason,
   21: string healthStatusLastCheckTime (api.format = "date-time"),
   22: i64 progressObjectCount,
@@ -112,7 +112,7 @@ struct CacheStatusItem {
 struct CachedResourceConfig {
   1: string apiGroup,
   2: string resource,
-  3: string syncType,
+  3: string syncType (api.enum = "watch|polling|nocache"),
 }
 
 // cn.kuboard.cluster.cache.model.ClusterCacheItem
@@ -121,8 +121,8 @@ struct ClusterCacheItem {
   2: required string clusterId,
   3: required string clusterName,
   4: required map<string,string> data (api.anyvalue = "1"),
-  5: string deleteTime (api.format = "date-time"),
-  6: i32 healthValue,
+  5: string deleteTime (api.format = "date-time", api.desc = "如果不为空，则表明该条目在 Kubernetes 集群中已经被删除"),
+  6: i32 healthValue (api.desc = "健康程度（0：正常，1：异常）"),
 }
 
 // cn.kuboard.cluster.cache.model.ClusterTree
@@ -150,12 +150,12 @@ struct ClusterTreeItemNamespace {
 
 // cn.kuboard.cluster.cache.model.CrdPrinterColumnItem
 struct CrdPrinterColumnItem {
-  1: required string name,
-  2: required string type,
-  3: required string jsonPath,
-  4: string description,
-  5: i32 priority,
-  6: string format,
+  1: required string name (api.desc = "列名，取自 CRD additionalPrinterColumns[].name"),
+  2: required string type (api.desc = "列类型：integer / number / string / boolean / date", api.enum = "integer|number|string|boolean|date"),
+  3: required string jsonPath (api.desc = "取值路径，取自 CRD additionalPrinterColumns[].jsonPath，如 .status.phase"),
+  4: string description (api.desc = "列描述，取自 CRD additionalPrinterColumns[].description"),
+  5: i32 priority (api.desc = "优先级，取自 CRD additionalPrinterColumns[].priority；0 为默认列，>0 为宽列（kubectl 仅在 -o wide 时展示）"),
+  6: string format (api.desc = "格式，取自 CRD additionalPrinterColumns[].format"),
 }
 
 // cn.kuboard.cluster.cache.model.KindToResourceNameItem
@@ -248,14 +248,14 @@ struct SearchHit {
 struct SearchableTypeClusterState {
   1: string clusterId,
   2: string clusterName,
-  3: string state,
+  3: string state (api.enum = "supported|unsupported|noPermission|unknown"),
 }
 
 // cn.kuboard.cluster.cache.model.SearchableTypeItem
 struct SearchableTypeItem {
   1: string apiGroup,
   2: string resource,
-  3: string syncType,
+  3: string syncType (api.enum = "watch|polling|nocache"),
   4: list<SearchableTypeClusterState> clusters,
 }
 
@@ -265,11 +265,11 @@ struct SelectClusterItem {
   2: string name,
   3: string version,
   4: string timeZone,
-  5: string importStatus,
-  6: string healthStatus,
-  7: string healthStatusReason,
-  8: string healthStatusLastCheckTime (api.format = "date-time"),
-  9: string serviceNodePortRange,
+  5: string importStatus (api.desc = "集群导入状态。首页集群卡片据此区分「正在导入 / 导入失败」，失败 / 导入中的集群在 select-cluster 默认（includeAllImportStatus=false）结果里不出现", api.enum = "failed|importing|success"),
+  6: string healthStatus (api.desc = "集群健康状态（ready / error / unknown），为空时按 unknown 处理", api.enum = "error|ready|unknown"),
+  7: string healthStatusReason (api.desc = "集群健康状态原因。通常是最近一次健康检查抛出的异常消息，用于首页展示「该集群的问题是什么」"),
+  8: string healthStatusLastCheckTime (api.format = "date-time", api.desc = "最近一次健康检查时间"),
+  9: string serviceNodePortRange (api.desc = "集群配置的 NodePort 范围（如 '1-65535'）。空 = 使用 K8s 默认 30000-32767；Service 表单据此校验 NodePort"),
 }
 
 // cn.kuboard.cluster.cache.model.SelectNamespaceItem
@@ -377,7 +377,7 @@ struct KubuddyClusterRestartResult {
 // cn.kuboard.cluster.model.KuboardClusterSpec
 struct KubuddyClusterSpec {
   1: string description,
-  2: required string importType,
+  2: required string importType (api.enum = "kubeconfig|token"),
   3: required string importSecretInfo,
   4: required string apiServerUrl,
   5: required bool apiServerSkipVerifyHostname,
@@ -388,8 +388,8 @@ struct KubuddyClusterSpec {
 
 // cn.kuboard.cluster.model.KuboardClusterStatus
 struct KubuddyClusterStatus {
-  1: required string status,
-  2: string importStatus,
+  1: required string status (api.enum = "error|ready|unknown"),
+  2: string importStatus (api.enum = "failed|importing|success"),
   3: KubuddyClusterCacheK8sVersion k8sVersion,
   4: string cacheLastUpdateTime (api.format = "date-time"),
   5: list<KubuddyClusterStatusSync> synchronizeStatus,
@@ -413,10 +413,10 @@ struct KubuddyClusterStatusSync {
   6: string k8sResourceName,
   7: string k8sResourceVersion,
   8: i64 objectCount,
-  9: string fullSyncStatus,
+  9: string fullSyncStatus (api.enum = "created|processing|failed|success|degraded"),
   10: string fullSyncStartTime (api.format = "date-time"),
   11: string fullSyncEndTime (api.format = "date-time"),
-  12: string incrementalSyncStatus,
+  12: string incrementalSyncStatus (api.enum = "created|processing|failed|success|degraded"),
   13: string incrementalSyncStartTime (api.format = "date-time"),
   14: string incrementalSyncEndTime (api.format = "date-time"),
   15: i64 incrementalSyncCycleCount,
@@ -437,7 +437,7 @@ struct KubuddyClusterStatusSync {
 struct KubuddyClusterSyncTaskLog {
   1: string id,
   2: string clusterSyncTaskId,
-  3: string syncType,
+  3: string syncType (api.enum = "fullSync|incrementalSync"),
   4: string requestUrl,
   5: i32 responseCode,
   6: string response,

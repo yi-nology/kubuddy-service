@@ -8,20 +8,20 @@ include "auth.thrift"
 
 // cn.kuboard.backup.model.KuboardBackupReminderStatus
 struct KubuddyBackupReminderStatus {
-  1: bool enabled,
-  2: i32 reminderIntervalDays,
-  3: i32 criticalThresholdDays,
-  4: string lastExportTime (api.format = "date-time"),
-  5: i64 daysSinceLastExport,
-  6: string mutedUntil (api.format = "date-time"),
-  7: bool menuDisabled,
+  1: bool enabled (api.desc = "是否启用配置备份提醒"),
+  2: i32 reminderIntervalDays (api.desc = "提醒周期（天）"),
+  3: i32 criticalThresholdDays (api.desc = "严重阈值（天）"),
+  4: string lastExportTime (api.format = "date-time", api.desc = "最近一次配置导出的时刻；从未导出过时为 null"),
+  5: i64 daysSinceLastExport (api.desc = "距上次导出的天数；从未导出过时为 -1"),
+  6: string mutedUntil (api.format = "date-time", api.desc = "当前用户的提醒静音截止时间；未静音时为 null"),
+  7: bool menuDisabled (api.desc = "「配置备份」菜单项是否被禁用"),
 }
 
 // cn.kuboard.backup.model.KuboardConfigImportDiffItem
 struct KubuddyConfigImportDiffItem {
   1: string section,
   2: string key,
-  3: string action,
+  3: string action (api.enum = "create|update|unchanged|conflict|skipped|delete"),
   4: string reason,
 }
 

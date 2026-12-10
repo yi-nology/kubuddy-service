@@ -11,11 +11,11 @@ include "systemconfig.thrift"
 
 // cn.kuboard.login.KuboardMenu
 struct KubuddyMenu {
-  1: required list<KubuddyMenuItem> menus,
-  2: required list<auth.KubuddyAuthAccessRules> accessRules,
-  3: required string authTimeAndSign,
-  4: required KubuddyGlobalSettings globalSettings,
-  5: required string extraData,
+  1: required list<KubuddyMenuItem> menus (api.desc = "当前用户的菜单条目"),
+  2: required list<auth.KubuddyAuthAccessRules> accessRules (api.desc = "当前用户的授权规则，客户端使用此规则进行按钮授权"),
+  3: required string authTimeAndSign (api.desc = "当前用户在服务器端缓存的授权信息的创建时间，后续请求均应该在 Kb-Auth-Time 请求头中添加此参数（参数格式为： 2024-02-14T09:30:08.000+08:00#{signData}#{hash}），以便在集群环境下，用户始终可以以最新的授权信息进行接口调用。"),
+  4: required KubuddyGlobalSettings globalSettings (api.desc = "前端相关的系统设置"),
+  5: required string extraData (api.desc = "附属信息"),
 }
 
 // cn.kuboard.login.KuboardMenu.KuboardGlobalSettings
@@ -28,10 +28,10 @@ struct KubuddyGlobalSettings {
 
 // cn.kuboard.login.KuboardMenu.KuboardMenuAuth
 struct KubuddyMenuAuth {
-  1: required string scopeType,
+  1: required string scopeType (api.desc = "授权作用域，取值说明：kuboard - Kuboard 级别，cluster - Kubernetes 集群级别，namespace - Kubernetes 名称空间级别", api.enum = "kuboard|cluster|namespace"),
   2: string apiGroup,
   3: string resource,
-  4: string verb,
+  4: string verb (api.enum = "create|delete|get|list|patch|update|deletecollection|watch|install|upgrade|rollback|uninstall"),
 }
 
 // cn.kuboard.login.KuboardMenu.KuboardMenuItem
@@ -68,22 +68,22 @@ struct KubuddyMenuMetaProps {
 
 // cn.kuboard.login.LoginControllerMfa.MfaEnrollRequest
 struct MfaEnrollRequest {
-  1: required string totpCode,
+  1: required string totpCode (api.constraint_minLength = "1"),
   2: string currentPassword,
 }
 
 // cn.kuboard.login.LoginControllerMfa.MfaUnbindRequest
 struct MfaUnbindRequest {
-  1: required string currentPassword,
+  1: required string currentPassword (api.constraint_minLength = "1"),
 }
 
 // cn.kuboard.login.model.KuboardSyncFailedTodoStatus
 struct KubuddySyncFailedTodoStatus {
-  1: bool enabled,
-  2: string mutedUntil (api.format = "date-time"),
-  3: bool muted,
-  4: i32 failingResourceCount,
-  5: bool todoVisible,
+  1: bool enabled (api.desc = "是否启用「同步失败」待办（配置 syncFailedTodoEnabled）"),
+  2: string mutedUntil (api.format = "date-time", api.desc = "当前用户的静音截止时间；未静音时为 null"),
+  3: bool muted (api.desc = "当前是否处于静音期内"),
+  4: i32 failingResourceCount (api.desc = "当前用户可见的同步失败资源数（已过平台自愈窗口、不含受限同步）"),
+  5: bool todoVisible (api.desc = "此刻是否会产出「同步失败」待办（enabled && !muted && count > 0）"),
 }
 
 // cn.kuboard.login.model.KuboardUserKeySecret
@@ -99,16 +99,16 @@ struct KubuddyUserKeySecret {
 
 // cn.kuboard.login.model.KuboardUserKeySecretSpec
 struct KubuddyUserKeySecretSpec {
-  1: required string userId,
+  1: required string userId (api.constraint_minLength = "1"),
   2: string key,
   3: string secret,
-  4: required string description,
+  4: required string description (api.constraint_minLength = "1"),
   5: required string expiryDate (api.format = "date-time"),
 }
 
 // cn.kuboard.login.model.KuboardUserKeySecretStatus
 struct KubuddyUserKeySecretStatus {
-  1: required string status,
+  1: required string status (api.enum = "expired|active|disabled"),
 }
 
 // KuboardPage<KuboardUserKeySecret> 具体化

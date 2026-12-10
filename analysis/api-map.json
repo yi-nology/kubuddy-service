@@ -36,6 +36,7 @@
           "wire": "pageNum",
           "type": "int",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "1",
           "not_empty": false
@@ -45,6 +46,7 @@
           "wire": "pageSize",
           "type": "int",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "10",
           "not_empty": false
@@ -54,6 +56,7 @@
           "wire": "userId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -63,6 +66,7 @@
           "wire": "scopeType",
           "type": "KuboardAuthScopeTypeEnum",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -72,6 +76,7 @@
           "wire": "scopeCluster",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -81,6 +86,7 @@
           "wire": "scopeNamespace",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -90,6 +96,7 @@
           "wire": "apiGroup",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -99,6 +106,7 @@
           "wire": "resource",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -108,6 +116,7 @@
           "wire": "resources",
           "type": "List<String>",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -117,6 +126,7 @@
           "wire": "name",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -126,6 +136,7 @@
           "wire": "clientKind",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -135,6 +146,7 @@
           "wire": "clientName",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -144,6 +156,7 @@
           "wire": "planId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -153,6 +166,7 @@
           "wire": "sessionId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -162,6 +176,7 @@
           "wire": "accessKeyId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -171,6 +186,7 @@
           "wire": "verb",
           "type": "KuboardRoleSpecRuleVerbEnum",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -180,6 +196,7 @@
           "wire": "verbs",
           "type": "List<KuboardRoleSpecRuleVerbEnum>",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -189,6 +206,7 @@
           "wire": "status",
           "type": "Integer",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -198,6 +216,7 @@
           "wire": "startTime",
           "type": "Date",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -207,6 +226,7 @@
           "wire": "endTime",
           "type": "Date",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -216,6 +236,7 @@
           "wire": "sortBy",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -225,6 +246,7 @@
           "wire": "sortOrder",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -247,6 +269,7 @@
           "wire": "pageNum",
           "type": "int",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "1",
           "not_empty": false
@@ -256,6 +279,7 @@
           "wire": "pageSize",
           "type": "int",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "10",
           "not_empty": false
@@ -265,6 +289,7 @@
           "wire": "scopeType",
           "type": "KuboardAuthScopeTypeEnum",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -274,6 +299,7 @@
           "wire": "scopeCluster",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -283,6 +309,7 @@
           "wire": "scopeNamespace",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -292,6 +319,7 @@
           "wire": "apiGroup",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -301,6 +329,7 @@
           "wire": "resource",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -310,6 +339,7 @@
           "wire": "name",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -319,6 +349,7 @@
           "wire": "verbs",
           "type": "List<KuboardRoleSpecRuleVerbEnum>",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -328,6 +359,7 @@
           "wire": "status",
           "type": "Integer",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -337,6 +369,7 @@
           "wire": "startTime",
           "type": "Date",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -346,6 +379,7 @@
           "wire": "endTime",
           "type": "Date",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -368,6 +402,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -377,6 +412,7 @@
           "wire": "requestTime",
           "type": "Date",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -399,6 +435,7 @@
           "wire": "pageNum",
           "type": "int",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "1",
           "not_empty": false
@@ -408,6 +445,7 @@
           "wire": "pageSize",
           "type": "int",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "10",
           "not_empty": false
@@ -417,6 +455,7 @@
           "wire": "userId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -426,6 +465,7 @@
           "wire": "scopeType",
           "type": "KuboardAuthScopeTypeEnum",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -435,6 +475,7 @@
           "wire": "scopeCluster",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -444,6 +485,7 @@
           "wire": "scopeNamespace",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -453,6 +495,7 @@
           "wire": "apiGroup",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -462,6 +505,7 @@
           "wire": "resource",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -471,6 +515,7 @@
           "wire": "resources",
           "type": "List<String>",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -480,6 +525,7 @@
           "wire": "name",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -489,6 +535,7 @@
           "wire": "clientKind",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -498,6 +545,7 @@
           "wire": "clientName",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -507,6 +555,7 @@
           "wire": "planId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -516,6 +565,7 @@
           "wire": "sessionId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -525,6 +575,7 @@
           "wire": "accessKeyId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -534,6 +585,7 @@
           "wire": "verb",
           "type": "KuboardRoleSpecRuleVerbEnum",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -543,6 +595,7 @@
           "wire": "verbs",
           "type": "List<KuboardRoleSpecRuleVerbEnum>",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -552,6 +605,7 @@
           "wire": "status",
           "type": "Integer",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -561,6 +615,7 @@
           "wire": "startTime",
           "type": "Date",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -570,6 +625,7 @@
           "wire": "endTime",
           "type": "Date",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -592,6 +648,7 @@
           "wire": "type",
           "type": "KuboardAuthScopeTypeEnum",
           "ann": "RequestParam",
+          "description": "作用域类型",
           "required": true,
           "default": null,
           "not_empty": false
@@ -601,6 +658,7 @@
           "wire": "clusterIds",
           "type": "List<String>",
           "ann": "RequestParam",
+          "description": "对于集群、名称空间类型的角色，需要以某个或多个 K8S 集群作为模板，如果不指定，则依次尝试最多 3 个可用的 K8S 集群作为模板",
           "required": false,
           "default": null,
           "not_empty": false
@@ -610,6 +668,7 @@
           "wire": "hideItemsForAllUser",
           "type": "Boolean",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "true",
           "not_empty": false
@@ -632,6 +691,7 @@
           "wire": "type",
           "type": "KuboardAuthScopeTypeEnum",
           "ann": "RequestParam",
+          "description": "作用域类型",
           "required": true,
           "default": null,
           "not_empty": false
@@ -641,6 +701,7 @@
           "wire": "clusterIds",
           "type": "List<String>",
           "ann": "RequestParam",
+          "description": "对于集群、名称空间类型的角色，需要以某个或多个 K8S 集群作为模板",
           "required": false,
           "default": null,
           "not_empty": false
@@ -650,6 +711,7 @@
           "wire": "hideItemsForAllUser",
           "type": "Boolean",
           "ann": "RequestParam",
+          "description": "是否隐藏全员可见项",
           "required": false,
           "default": "true",
           "not_empty": false
@@ -672,6 +734,7 @@
           "wire": "group",
           "type": "KuboardGroup",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -694,6 +757,7 @@
           "wire": "pageNum",
           "type": "int",
           "ann": "RequestParam",
+          "description": "分页页码",
           "required": false,
           "default": "1",
           "not_empty": false
@@ -703,6 +767,7 @@
           "wire": "pageSize",
           "type": "int",
           "ann": "RequestParam",
+          "description": "分页大小",
           "required": false,
           "default": "10",
           "not_empty": false
@@ -712,6 +777,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "RequestParam",
+          "description": "用户分组唯一编号",
           "required": false,
           "default": null,
           "not_empty": false
@@ -721,6 +787,7 @@
           "wire": "name",
           "type": "String",
           "ann": "RequestParam",
+          "description": "用户分组名称",
           "required": false,
           "default": null,
           "not_empty": false
@@ -730,6 +797,7 @@
           "wire": "status",
           "type": "KuboardGroupStatusEnum",
           "ann": "RequestParam",
+          "description": "用户分组状态",
           "required": false,
           "default": null,
           "not_empty": false
@@ -739,6 +807,7 @@
           "wire": "excludeUser",
           "type": "String",
           "ann": "RequestParam",
+          "description": "排除已与 excludeUser 关联的用户分组，此处 excludeUser 应为用户唯一编号",
           "required": false,
           "default": null,
           "not_empty": false
@@ -748,6 +817,7 @@
           "wire": "excludeRole",
           "type": "String",
           "ann": "RequestParam",
+          "description": "排除已与 excludeRole 关联的用户分组，此处 excludeRole 应为角色唯一编号",
           "required": false,
           "default": null,
           "not_empty": false
@@ -757,6 +827,7 @@
           "wire": "startTime",
           "type": "Date",
           "ann": "RequestParam",
+          "description": "创建时间大于 startTime，日期时间格式为 2024-02-05T09:08:03.320+08:00",
           "required": false,
           "default": null,
           "not_empty": false
@@ -766,6 +837,7 @@
           "wire": "endTime",
           "type": "Date",
           "ann": "RequestParam",
+          "description": "创建时间小于 endTime，日期时间格式为 2024-02-05T09:08:03.320+08:00",
           "required": false,
           "default": null,
           "not_empty": false
@@ -775,6 +847,7 @@
           "wire": "sortBy",
           "type": "String",
           "ann": "RequestParam",
+          "description": "排序字段：name / description / status / createTime / updateTime（白名单外忽略）",
           "required": false,
           "default": null,
           "not_empty": false
@@ -784,6 +857,7 @@
           "wire": "sortOrder",
           "type": "String",
           "ann": "RequestParam",
+          "description": "排序方向：asc / desc（缺省 asc）",
           "required": false,
           "default": null,
           "not_empty": false
@@ -806,6 +880,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -828,6 +903,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "用户分组的唯一编号",
           "required": true,
           "default": null,
           "not_empty": false
@@ -837,6 +913,7 @@
           "wire": "group",
           "type": "KuboardGroup",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -859,6 +936,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "用户分组的唯一编号",
           "required": true,
           "default": null,
           "not_empty": false
@@ -881,6 +959,7 @@
           "wire": "uid",
           "type": "List<String>",
           "ann": "RequestParam",
+          "description": "用户分组的唯一编号列表，一次可以删除多个用户分组",
           "required": true,
           "default": null,
           "not_empty": true
@@ -903,6 +982,7 @@
           "wire": "groupRole",
           "type": "List<KuboardGroupRoleCreate>",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -925,6 +1005,7 @@
           "wire": "pageNum",
           "type": "int",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "1",
           "not_empty": false
@@ -934,6 +1015,7 @@
           "wire": "pageSize",
           "type": "int",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "10",
           "not_empty": false
@@ -943,6 +1025,7 @@
           "wire": "groupUid",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -952,6 +1035,7 @@
           "wire": "roleUid",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -961,6 +1045,7 @@
           "wire": "groupStatus",
           "type": "KuboardGroupStatusEnum",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -970,6 +1055,7 @@
           "wire": "sortBy",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -979,6 +1065,7 @@
           "wire": "sortOrder",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1001,6 +1088,7 @@
           "wire": "uid",
           "type": "List<String>",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1023,6 +1111,7 @@
           "wire": "group",
           "type": "KuboardRole",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1045,6 +1134,7 @@
           "wire": "pageNum",
           "type": "int",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "1",
           "not_empty": false
@@ -1054,6 +1144,7 @@
           "wire": "pageSize",
           "type": "int",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "10",
           "not_empty": false
@@ -1063,6 +1154,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1072,6 +1164,7 @@
           "wire": "name",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1081,6 +1174,7 @@
           "wire": "excludeGroup",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1090,6 +1184,7 @@
           "wire": "scopeType",
           "type": "KuboardAuthScopeTypeEnum",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1099,6 +1194,7 @@
           "wire": "startTime",
           "type": "Date",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1108,6 +1204,7 @@
           "wire": "endTime",
           "type": "Date",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1117,6 +1214,7 @@
           "wire": "sortBy",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1126,6 +1224,7 @@
           "wire": "sortOrder",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1148,6 +1247,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1170,6 +1270,7 @@
           "wire": "uid",
           "type": "List<String>",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1192,6 +1293,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "待更新角色的 uid",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1201,6 +1303,7 @@
           "wire": "role",
           "type": "KuboardRole",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1223,6 +1326,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1232,6 +1336,7 @@
           "wire": "body",
           "type": "AdminResetMfaRequest",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1254,6 +1359,7 @@
           "wire": "user",
           "type": "KuboardUser",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1276,6 +1382,7 @@
           "wire": "req",
           "type": "KuboardOidcPrebindRequest",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1298,6 +1405,7 @@
           "wire": "pageNum",
           "type": "int",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "1",
           "not_empty": false
@@ -1307,6 +1415,7 @@
           "wire": "pageSize",
           "type": "int",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "10",
           "not_empty": false
@@ -1316,6 +1425,7 @@
           "wire": "source",
           "type": "KuboardAuthenticationReader.KuboardUserSourceEnum",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "dao",
           "not_empty": false
@@ -1325,6 +1435,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "RequestParam",
+          "description": "仅在 source = dao 时有效",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1334,6 +1445,7 @@
           "wire": "name",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1343,6 +1455,7 @@
           "wire": "excludeGroup",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1352,6 +1465,7 @@
           "wire": "status",
           "type": "KuboardUserStatusEnum",
           "ann": "RequestParam",
+          "description": "仅在 source = dao 时有效",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1361,6 +1475,7 @@
           "wire": "startTime",
           "type": "Date",
           "ann": "RequestParam",
+          "description": "仅在 source = dao 时有效",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1370,6 +1485,7 @@
           "wire": "endTime",
           "type": "Date",
           "ann": "RequestParam",
+          "description": "仅在 source = dao 时有效",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1379,6 +1495,7 @@
           "wire": "accessState",
           "type": "String",
           "ann": "RequestParam",
+          "description": "按可访问状态筛选（仅支持 unavailable = 任一不可用；仅 source=dao 有效）",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1388,6 +1505,7 @@
           "wire": "sortBy",
           "type": "String",
           "ann": "RequestParam",
+          "description": "排序字段：createTime / username / fullName / email / status / lastLoginTime / userExpiryDate（仅本地库来源生效；未命中白名单时忽略）",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1397,6 +1515,7 @@
           "wire": "sortOrder",
           "type": "String",
           "ann": "RequestParam",
+          "description": "排序方向：asc / desc（缺省 desc）",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1419,6 +1538,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1428,6 +1548,7 @@
           "wire": "source",
           "type": "KuboardAuthenticationReader.KuboardUserSourceEnum",
           "ann": "RequestParam",
+          "description": "用户信息来源",
           "required": false,
           "default": "dao",
           "not_empty": false
@@ -1450,6 +1571,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1459,6 +1581,7 @@
           "wire": "user",
           "type": "KuboardUser",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1481,6 +1604,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1503,6 +1627,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1525,6 +1650,7 @@
           "wire": "uid",
           "type": "List<String>",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1547,6 +1673,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1556,6 +1683,7 @@
           "wire": "userSource",
           "type": "KuboardAuthenticationReader.KuboardUserSourceEnum",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "dao",
           "not_empty": false
@@ -1578,6 +1706,7 @@
           "wire": "userGroups",
           "type": "List<KuboardUserGroupCreate>",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1600,6 +1729,7 @@
           "wire": "pageNum",
           "type": "int",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "1",
           "not_empty": false
@@ -1609,6 +1739,7 @@
           "wire": "pageSize",
           "type": "int",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "10",
           "not_empty": false
@@ -1618,6 +1749,7 @@
           "wire": "groupUid",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1627,6 +1759,7 @@
           "wire": "userUid",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1636,6 +1769,7 @@
           "wire": "status",
           "type": "KuboardUserGroupStatusEnum",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1645,6 +1779,7 @@
           "wire": "userStatus",
           "type": "KuboardUserStatusEnum",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1654,6 +1789,7 @@
           "wire": "groupStatus",
           "type": "KuboardGroupStatusEnum",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1663,6 +1799,7 @@
           "wire": "expiryStartDate",
           "type": "Date",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1672,6 +1809,7 @@
           "wire": "expiryEndDate",
           "type": "Date",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1681,6 +1819,7 @@
           "wire": "sortBy",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1690,6 +1829,7 @@
           "wire": "sortOrder",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1712,6 +1852,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1721,6 +1862,7 @@
           "wire": "userGroup",
           "type": "KuboardUserGroup",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1743,6 +1885,7 @@
           "wire": "uid",
           "type": "List<String>",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1765,6 +1908,7 @@
           "wire": "logout_token",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1787,6 +1931,7 @@
           "wire": "origin",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1796,6 +1941,7 @@
           "wire": "requireMfa",
           "type": "boolean",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "false",
           "not_empty": false
@@ -1805,6 +1951,7 @@
           "wire": "request",
           "type": "HttpServletRequest",
           "ann": "",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1814,6 +1961,7 @@
           "wire": "response",
           "type": "HttpServletResponse",
           "ann": "",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1836,6 +1984,7 @@
           "wire": "code",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1845,6 +1994,7 @@
           "wire": "state",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1854,6 +2004,7 @@
           "wire": "error",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1863,6 +2014,7 @@
           "wire": "request",
           "type": "HttpServletRequest",
           "ann": "",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1872,6 +2024,7 @@
           "wire": "response",
           "type": "HttpServletResponse",
           "ann": "",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1894,6 +2047,7 @@
           "wire": "code",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1903,6 +2057,7 @@
           "wire": "state",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1912,6 +2067,7 @@
           "wire": "request",
           "type": "HttpServletRequest",
           "ann": "",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1934,6 +2090,7 @@
           "wire": "request",
           "type": "HttpServletRequest",
           "ann": "",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1968,6 +2125,7 @@
           "wire": "request",
           "type": "HttpServletRequest",
           "ann": "",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -1990,6 +2148,7 @@
           "wire": "sections",
           "type": "String",
           "ann": "RequestParam",
+          "description": "要导出的 section，逗号分隔。默认：roles,groups,groupRoles,userGroups,systemConfigs,users,clusters,helmRepos,licenses；keySecrets 需显式列入才导出",
           "required": false,
           "default": null,
           "not_empty": false
@@ -1999,6 +2158,7 @@
           "wire": "includeMfa",
           "type": "boolean",
           "ann": "RequestParam",
+          "description": "是否包含用户的 MFA 绑定信息（mfa_secret / 恢复码 / 应急码）",
           "required": false,
           "default": "false",
           "not_empty": false
@@ -2008,6 +2168,7 @@
           "wire": "includeClusterSecret",
           "type": "boolean",
           "ann": "RequestParam",
+          "description": "是否包含集群访问凭据（import_secret_info，明文 kubeconfig / token）",
           "required": false,
           "default": "false",
           "not_empty": false
@@ -2017,6 +2178,7 @@
           "wire": "includeHelmPassword",
           "type": "boolean",
           "ann": "RequestParam",
+          "description": "是否包含 Helm 仓库密码",
           "required": false,
           "default": "false",
           "not_empty": false
@@ -2039,6 +2201,7 @@
           "wire": "request",
           "type": "KuboardConfigImportRequest",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2061,6 +2224,7 @@
           "wire": "cluster",
           "type": "KuboardCluster",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2083,6 +2247,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2092,6 +2257,7 @@
           "wire": "cluster",
           "type": "KuboardCluster",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2114,6 +2280,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2123,6 +2290,7 @@
           "wire": "config",
           "type": "KuboardClusterConfigUpdate",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2145,6 +2313,7 @@
           "wire": "pageNum",
           "type": "int",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "1",
           "not_empty": false
@@ -2154,6 +2323,7 @@
           "wire": "pageSize",
           "type": "int",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "10",
           "not_empty": false
@@ -2163,6 +2333,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2172,6 +2343,7 @@
           "wire": "name",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2181,6 +2353,7 @@
           "wire": "importType",
           "type": "KuboardClusterImportTypeEnum",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2190,6 +2363,7 @@
           "wire": "importStatus",
           "type": "KuboardClusterImportStatusEnum",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2199,6 +2373,7 @@
           "wire": "healthStatus",
           "type": "KuboardClusterHealthStatusEnum",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2208,6 +2383,7 @@
           "wire": "startTime",
           "type": "Date",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2217,6 +2393,7 @@
           "wire": "endTime",
           "type": "Date",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2226,6 +2403,7 @@
           "wire": "sortBy",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2235,6 +2413,7 @@
           "wire": "sortOrder",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2257,6 +2436,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2279,6 +2459,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2301,6 +2482,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "如果集群尚未创建，则 uid 填写 0",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2310,6 +2492,7 @@
           "wire": "cluster",
           "type": "KuboardCluster",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2332,6 +2515,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "集群 uid",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2341,6 +2525,7 @@
           "wire": "scope",
           "type": "String",
           "ann": "RequestParam",
+          "description": "作用域：retryFailed（默认）/ selected / all",
           "required": false,
           "default": "retryFailed",
           "not_empty": false
@@ -2350,6 +2535,7 @@
           "wire": "taskIds",
           "type": "List<String>",
           "ann": "RequestParam",
+          "description": "scope=selected 时必填：要重建的任务 id（KuboardClusterStatusSync.id，可重复传参或逗号分隔）",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2372,6 +2558,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "集群 uid",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2381,6 +2568,7 @@
           "wire": "clusterSyncTaskId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "同步任务 id，取自集群详情 status.synchronizeStatus[].id",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2390,6 +2578,7 @@
           "wire": "limit",
           "type": "Integer",
           "ann": "RequestParam",
+          "description": "最多返回条数，默认 20",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2399,6 +2588,7 @@
           "wire": "stack",
           "type": "Boolean",
           "ann": "RequestParam",
+          "description": "是否返回异常堆栈，默认 false",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2421,6 +2611,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "集群 uid",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2443,6 +2634,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "集群 uid",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2465,6 +2657,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "集群 ID",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2474,6 +2667,7 @@
           "wire": "features",
           "type": "String",
           "ann": "RequestParam",
+          "description": "逗号分隔的 capability 名称列表，如 policy.eviction,flowcontrol.flowschemas",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2496,6 +2690,7 @@
           "wire": "pageNum",
           "type": "int",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "1",
           "not_empty": false
@@ -2505,6 +2700,7 @@
           "wire": "pageSize",
           "type": "int",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "10",
           "not_empty": false
@@ -2514,6 +2710,7 @@
           "wire": "apiGroup",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2523,6 +2720,7 @@
           "wire": "resource",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2532,6 +2730,7 @@
           "wire": "namespaced",
           "type": "boolean",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2541,6 +2740,7 @@
           "wire": "name",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2550,6 +2750,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2559,6 +2760,7 @@
           "wire": "clusterIdNamespaces",
           "type": "List<String>",
           "ann": "RequestParam",
+          "description": "集群/命名空间 scope 集合。支持逗号分隔的单个值（c1/ns1,c1/ns2，推荐）或重复参数名（clusterIdNamespaces=c1/ns1&clusterIdNamespaces=c1/ns2）",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2568,6 +2770,7 @@
           "wire": "ownerUid1",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2577,6 +2780,7 @@
           "wire": "ownerUid2",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2586,6 +2790,7 @@
           "wire": "ownerUid3",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2595,6 +2800,7 @@
           "wire": "column1",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2604,6 +2810,7 @@
           "wire": "column2",
           "type": "String",
           "ann": "RequestParam",
+          "description": "column_2 模糊过滤列，如 Pod IP",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2613,6 +2820,7 @@
           "wire": "column3",
           "type": "String",
           "ann": "RequestParam",
+          "description": "column_3 等值过滤列，如 Pod 状态分桶",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2622,6 +2830,7 @@
           "wire": "createTimeStart",
           "type": "Date",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2631,6 +2840,7 @@
           "wire": "createTimeEnd",
           "type": "Date",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2640,6 +2850,7 @@
           "wire": "aliveType",
           "type": "CacheAliveTypeEnum",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "alive",
           "not_empty": false
@@ -2649,6 +2860,7 @@
           "wire": "deleteTimeStart",
           "type": "Date",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2658,6 +2870,7 @@
           "wire": "deleteTimeEnd",
           "type": "Date",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2667,6 +2880,7 @@
           "wire": "orderBy",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "name",
           "not_empty": false
@@ -2676,6 +2890,7 @@
           "wire": "sortOrder",
           "type": "String",
           "ann": "RequestParam",
+          "description": "排序方向（issue #721）：asc / desc。仅对 orderBy=creationTime 生效；缺省 desc（最新在前），asc = 最早在前。orderBy=name 恒为升序",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2685,6 +2900,7 @@
           "wire": "abnormalWorkloadFirst",
           "type": "boolean",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "false",
           "not_empty": false
@@ -2694,6 +2910,7 @@
           "wire": "onlyAbnormal",
           "type": "boolean",
           "ann": "RequestParam",
+          "description": "仅返回 health_value=1 的异常对象；首页「异常工作负载」使用（过滤下沉到 SQL，避免客户端取一页再过滤导致漏报）",
           "required": false,
           "default": "false",
           "not_empty": false
@@ -2703,6 +2920,7 @@
           "wire": "labelSelector",
           "type": "String",
           "ann": "RequestParam",
+          "description": "label 选择器（仅 resource=nodes 生效；语义与 kubectl -l 一致，多条件 AND）：key / !key / key=value / key!=value / key in (a,b) / key notin (a,b)",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2712,6 +2930,7 @@
           "wire": "taintSelector",
           "type": "String",
           "ann": "RequestParam",
+          "description": "taint 选择器（仅 resource=nodes 生效）：key / key=value / key:effect / key=value:effect，多个条件用 ';' 分隔（条件之间 AND，同一条件必须由同一条 taint 满足）",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2721,6 +2940,7 @@
           "wire": "nodeStatus",
           "type": "String",
           "ann": "RequestParam",
+          "description": "节点状态筛选（仅 resource=nodes 生效）：ready / notready / cordoned / schedulable",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2743,6 +2963,7 @@
           "wire": "clusterIds",
           "type": "List<String>",
           "ann": "RequestParam",
+          "description": "关注的集群 id 列表（csv）；不传 = 当前用户授权的全部 ready 集群",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2752,6 +2973,7 @@
           "wire": "apiGroup",
           "type": "String",
           "ann": "RequestParam",
+          "description": "资源 apiGroup（nodes 为空串）",
           "required": false,
           "default": "",
           "not_empty": false
@@ -2761,6 +2983,7 @@
           "wire": "resource",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "nodes",
           "not_empty": false
@@ -2770,6 +2993,7 @@
           "wire": "namespaced",
           "type": "boolean",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "false",
           "not_empty": false
@@ -2779,6 +3003,7 @@
           "wire": "prefix",
           "type": "String",
           "ann": "RequestParam",
+          "description": "key 前缀过滤",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2788,6 +3013,7 @@
           "wire": "limit",
           "type": "int",
           "ann": "RequestParam",
+          "description": "返回上限（默认 200，最大 500）",
           "required": false,
           "default": "200",
           "not_empty": false
@@ -2810,6 +3036,7 @@
           "wire": "ids",
           "type": "List<String>",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2832,6 +3059,7 @@
           "wire": "apiGroupName",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2841,6 +3069,7 @@
           "wire": "resource",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2850,6 +3079,7 @@
           "wire": "namespaced",
           "type": "boolean",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "true",
           "not_empty": false
@@ -2872,6 +3102,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": true
@@ -2881,6 +3112,7 @@
           "wire": "apiGroup",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2890,6 +3122,7 @@
           "wire": "resource",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": true
@@ -2912,6 +3145,7 @@
           "wire": "apiGroup",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": true
@@ -2921,6 +3155,7 @@
           "wire": "resource",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": true
@@ -2930,6 +3165,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2939,6 +3175,7 @@
           "wire": "apiVersion",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2961,6 +3198,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2970,6 +3208,7 @@
           "wire": "apiVersion",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -2979,6 +3218,7 @@
           "wire": "kind",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3001,6 +3241,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3010,6 +3251,7 @@
           "wire": "apiGroup",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3019,6 +3261,7 @@
           "wire": "resource",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3041,6 +3284,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "集群 id",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3050,6 +3294,7 @@
           "wire": "apiVersion",
           "type": "String",
           "ann": "RequestParam",
+          "description": "apiVersion",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3059,6 +3304,7 @@
           "wire": "resource",
           "type": "String",
           "ann": "RequestParam",
+          "description": "resource",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3068,6 +3314,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "RequestParam",
+          "description": "名称空间，如果为 *，则代表查询所有名称空间的信息，用户必须具备查询该集群任意名称空间中指定资源类型的权限",
           "required": false,
           "default": null,
           "not_empty": false
@@ -3077,6 +3324,7 @@
           "wire": "name",
           "type": "String",
           "ann": "RequestParam",
+          "description": "对 apiServer 返回结果的 metadata.name 字段进行过滤，包含 name 的对象将被放到结果列表中",
           "required": false,
           "default": null,
           "not_empty": false
@@ -3086,6 +3334,7 @@
           "wire": "ownerUid",
           "type": "String",
           "ann": "RequestParam",
+          "description": "对 apiServer 返回结果的 metadata.ownerReferences[*].uid 字段进行过滤，与 ownerUid 匹配的对象将被放到结果列表中",
           "required": false,
           "default": null,
           "not_empty": false
@@ -3095,6 +3344,7 @@
           "wire": "limit",
           "type": "Integer",
           "ann": "RequestParam",
+          "description": "分块大小（1-2000），不传则全量拉取",
           "required": false,
           "default": null,
           "not_empty": false
@@ -3104,6 +3354,7 @@
           "wire": "continueToken",
           "type": "String",
           "ann": "RequestParam",
+          "description": "上一块响应透出的 continue token，配合 limit 继续拉取下一块",
           "required": false,
           "default": null,
           "not_empty": false
@@ -3113,6 +3364,7 @@
           "wire": "fieldSelector",
           "type": "String",
           "ann": "RequestParam",
+          "description": "apiserver fieldSelector（服务端过滤），如 metadata.name=node-1",
           "required": false,
           "default": null,
           "not_empty": false
@@ -3122,6 +3374,7 @@
           "wire": "labelSelector",
           "type": "String",
           "ann": "RequestParam",
+          "description": "apiserver labelSelector（服务端过滤）",
           "required": false,
           "default": null,
           "not_empty": false
@@ -3144,6 +3397,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3153,6 +3407,7 @@
           "wire": "authApiGroup",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -3162,6 +3417,7 @@
           "wire": "authResource",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -3171,6 +3427,7 @@
           "wire": "authVerb",
           "type": "KuboardRoleSpecRuleVerbEnum",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -3193,6 +3450,7 @@
           "wire": "authScopeType",
           "type": "KuboardAuthScopeTypeEnum",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -3202,6 +3460,7 @@
           "wire": "authApiGroup",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -3211,6 +3470,7 @@
           "wire": "authResource",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -3220,6 +3480,7 @@
           "wire": "authVerb",
           "type": "KuboardRoleSpecRuleVerbEnum",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -3229,6 +3490,7 @@
           "wire": "readyStatusOnly",
           "type": "boolean",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "false",
           "not_empty": false
@@ -3238,6 +3500,7 @@
           "wire": "includeAllImportStatus",
           "type": "boolean",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "false",
           "not_empty": false
@@ -3260,6 +3523,7 @@
           "wire": "apiGroup",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3269,6 +3533,7 @@
           "wire": "resource",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3303,6 +3568,7 @@
           "wire": "clusterIds",
           "type": "List<String>",
           "ann": "RequestParam",
+          "description": "集群 id csv；不传 = 当前用户有权的全部 ready 集群",
           "required": false,
           "default": null,
           "not_empty": false
@@ -3325,6 +3591,7 @@
           "wire": "keyword",
           "type": "String",
           "ann": "RequestParam",
+          "description": "名称关键词（按名称包含匹配），长度 1~128，服务端 trim",
           "required": true,
           "default": null,
           "not_empty": true
@@ -3334,6 +3601,7 @@
           "wire": "clusterIds",
           "type": "List<String>",
           "ann": "RequestParam",
+          "description": "集群 id csv；不传 = 当前用户有权的全部 ready 集群",
           "required": false,
           "default": null,
           "not_empty": false
@@ -3343,6 +3611,7 @@
           "wire": "clusterIdNamespaces",
           "type": "List<String>",
           "ann": "RequestParam",
+          "description": "集群/命名空间 csv，形如 c1/ns1,c1/ns2；不传 = 授权范围内的全部命名空间",
           "required": false,
           "default": null,
           "not_empty": false
@@ -3352,6 +3621,7 @@
           "wire": "apiGroups",
           "type": "List<String>",
           "ann": "RequestParam",
+          "description": "apiGroup csv，形如 apps,,batch（空段 = core 组）；不传 = 全部已缓存类型",
           "required": false,
           "default": null,
           "not_empty": false
@@ -3361,6 +3631,7 @@
           "wire": "resources",
           "type": "List<String>",
           "ann": "RequestParam",
+          "description": "资源类型 csv，key 形如 apps/deployments 或 /pods（core 组省略前缀）；不传 = 全部已缓存类型",
           "required": false,
           "default": null,
           "not_empty": false
@@ -3370,6 +3641,7 @@
           "wire": "limit",
           "type": "int",
           "ann": "RequestParam",
+          "description": "每个 Kind 的返回条数（1-20），默认 5",
           "required": false,
           "default": "5",
           "not_empty": false
@@ -3379,6 +3651,7 @@
           "wire": "globalLimit",
           "type": "int",
           "ann": "RequestParam",
+          "description": "全局返回条数上限（1-100），默认 30",
           "required": false,
           "default": "30",
           "not_empty": false
@@ -3401,6 +3674,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3410,6 +3684,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -3432,6 +3707,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3441,6 +3717,7 @@
           "wire": "nodeName",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -3463,6 +3740,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3472,6 +3750,7 @@
           "wire": "nodeName",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -3494,6 +3773,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "集群 uid，必填",
           "required": true,
           "default": null,
           "not_empty": true
@@ -3503,6 +3783,7 @@
           "wire": "includeNodes",
           "type": "boolean",
           "ann": "RequestParam",
+          "description": "是否附带 slim 节点投影（池视图用）；表头 KPI 传 false",
           "required": false,
           "default": "false",
           "not_empty": false
@@ -3525,6 +3806,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3547,6 +3829,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3556,6 +3839,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3565,6 +3849,7 @@
           "wire": "name",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -3587,6 +3872,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3596,6 +3882,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3605,6 +3892,7 @@
           "wire": "name",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3614,6 +3902,7 @@
           "wire": "targetType",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "pod",
           "not_empty": false
@@ -3623,6 +3912,7 @@
           "wire": "metric",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "cpu",
           "not_empty": false
@@ -3645,6 +3935,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3667,6 +3958,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3676,6 +3968,7 @@
           "wire": "query",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3685,6 +3978,7 @@
           "wire": "start",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3694,6 +3988,7 @@
           "wire": "end",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3703,6 +3998,7 @@
           "wire": "step",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "60s",
           "not_empty": false
@@ -3737,6 +4033,7 @@
           "wire": "request",
           "type": "KuboardExportRequest",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3799,6 +4096,7 @@
           "wire": "body",
           "type": "Map<String, Object>",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3821,6 +4119,7 @@
           "wire": "probe",
           "type": "KuboardDiagnosticsProxyProbe",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3843,6 +4142,7 @@
           "wire": "probe",
           "type": "KuboardDiagnosticsRequestSizeProbe",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3885,6 +4185,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3894,6 +4195,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3916,6 +4218,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3925,6 +4228,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3934,6 +4238,7 @@
           "wire": "name",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3956,6 +4261,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3965,6 +4271,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3974,6 +4281,7 @@
           "wire": "name",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -3996,6 +4304,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4005,6 +4314,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4014,6 +4324,7 @@
           "wire": "name",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4036,6 +4347,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4045,6 +4357,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4054,6 +4367,7 @@
           "wire": "name",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4076,6 +4390,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4085,6 +4400,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4094,6 +4410,7 @@
           "wire": "name",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4103,6 +4420,7 @@
           "wire": "revision",
           "type": "int",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4125,6 +4443,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4134,6 +4453,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4143,6 +4463,7 @@
           "wire": "name",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4152,6 +4473,7 @@
           "wire": "revision",
           "type": "int",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4174,6 +4496,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4183,6 +4506,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4192,6 +4516,7 @@
           "wire": "name",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4201,6 +4526,7 @@
           "wire": "revision",
           "type": "int",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4223,6 +4549,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4232,6 +4559,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4241,6 +4569,7 @@
           "wire": "name",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4250,6 +4579,7 @@
           "wire": "sessionId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -4272,6 +4602,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4281,6 +4612,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4290,6 +4622,7 @@
           "wire": "request",
           "type": "HelmInstallRequest",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4312,6 +4645,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4321,6 +4655,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4330,6 +4665,7 @@
           "wire": "file",
           "type": "MultipartFile",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4352,6 +4688,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4361,6 +4698,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4370,6 +4708,7 @@
           "wire": "name",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4379,6 +4718,7 @@
           "wire": "request",
           "type": "HelmInstallRequest",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4401,6 +4741,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4410,6 +4751,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4419,6 +4761,7 @@
           "wire": "name",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4428,6 +4771,7 @@
           "wire": "request",
           "type": "HelmRollbackRequest",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4450,6 +4794,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4459,6 +4804,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4468,6 +4814,7 @@
           "wire": "name",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4490,6 +4837,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4499,6 +4847,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4508,6 +4857,7 @@
           "wire": "name",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4517,6 +4867,7 @@
           "wire": "sessionId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4539,6 +4890,7 @@
           "wire": "X-User-Role",
           "type": "String",
           "ann": "RequestHeader",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -4561,6 +4913,7 @@
           "wire": "request",
           "type": "HelmCreateRepoRequest",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4583,6 +4936,7 @@
           "wire": "id",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4592,6 +4946,7 @@
           "wire": "request",
           "type": "HelmUpdateRepoRequest",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4614,6 +4969,7 @@
           "wire": "id",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4636,6 +4992,7 @@
           "wire": "id",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4658,6 +5015,7 @@
           "wire": "keyword",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -4667,6 +5025,7 @@
           "wire": "repoName",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -4689,6 +5048,7 @@
           "wire": "repo",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4698,6 +5058,7 @@
           "wire": "name",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4720,6 +5081,7 @@
           "wire": "repo",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4729,6 +5091,7 @@
           "wire": "name",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4738,6 +5101,7 @@
           "wire": "version",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -4760,6 +5124,7 @@
           "wire": "repo",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4769,6 +5134,7 @@
           "wire": "name",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4778,6 +5144,7 @@
           "wire": "version",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -4800,6 +5167,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4809,6 +5177,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4818,6 +5187,7 @@
           "wire": "repo",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4827,6 +5197,7 @@
           "wire": "name",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4836,6 +5207,7 @@
           "wire": "version",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -4858,6 +5230,7 @@
           "wire": "repo",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4867,6 +5240,7 @@
           "wire": "name",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4876,6 +5250,7 @@
           "wire": "version",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -4898,6 +5273,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4918,6 +5294,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4938,6 +5315,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4947,6 +5325,7 @@
           "wire": "body",
           "type": "byte[]",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4956,6 +5335,7 @@
           "wire": "Content-Type",
           "type": "String",
           "ann": "RequestHeader",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4976,6 +5356,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4985,6 +5366,7 @@
           "wire": "body",
           "type": "byte[]",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -4994,6 +5376,7 @@
           "wire": "Content-Type",
           "type": "String",
           "ann": "RequestHeader",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5014,6 +5397,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5023,6 +5407,7 @@
           "wire": "body",
           "type": "byte[]",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5032,6 +5417,7 @@
           "wire": "Content-Type",
           "type": "String",
           "ann": "RequestHeader",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5052,6 +5438,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5061,6 +5448,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5070,6 +5458,7 @@
           "wire": "apiGroup",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "apps",
           "not_empty": false
@@ -5079,6 +5468,7 @@
           "wire": "resource",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5088,6 +5478,7 @@
           "wire": "resourceName",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5108,6 +5499,7 @@
           "wire": "req",
           "type": "UpdateImageTagRequest",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5117,6 +5509,7 @@
           "wire": "dryRun",
           "type": "Boolean",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -5137,6 +5530,7 @@
           "wire": "req",
           "type": "RestartWorkloadRequest",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5146,6 +5540,7 @@
           "wire": "dryRun",
           "type": "Boolean",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -5166,6 +5561,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5175,6 +5571,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5184,6 +5581,7 @@
           "wire": "pod",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5193,6 +5591,7 @@
           "wire": "container",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -5202,6 +5601,7 @@
           "wire": "path",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5211,6 +5611,7 @@
           "wire": "request",
           "type": "HttpServletRequest",
           "ann": "",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5231,6 +5632,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5240,6 +5642,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5249,6 +5652,7 @@
           "wire": "pod",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5269,6 +5673,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5278,6 +5683,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5287,6 +5693,7 @@
           "wire": "resource",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5296,6 +5703,7 @@
           "wire": "name",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5305,6 +5713,7 @@
           "wire": "port",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5325,6 +5734,7 @@
           "wire": "clusterIdOrName",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5334,6 +5744,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5343,6 +5754,7 @@
           "wire": "resource",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5352,6 +5764,7 @@
           "wire": "name",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5361,6 +5774,7 @@
           "wire": "protocol",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5370,6 +5784,7 @@
           "wire": "port",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5379,6 +5794,7 @@
           "wire": "path",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5388,6 +5804,7 @@
           "wire": "method",
           "type": "HttpMethod",
           "ann": "",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5397,6 +5814,7 @@
           "wire": "requestBody",
           "type": "byte[]",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5417,6 +5835,7 @@
           "wire": "clusterIdOrName",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5426,6 +5845,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5435,6 +5855,7 @@
           "wire": "resource",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5444,6 +5865,7 @@
           "wire": "name",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5453,6 +5875,7 @@
           "wire": "protocol",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5462,6 +5885,7 @@
           "wire": "port",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5471,6 +5895,7 @@
           "wire": "path",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5480,6 +5905,7 @@
           "wire": "method",
           "type": "HttpMethod",
           "ann": "",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5489,6 +5915,7 @@
           "wire": "requestBody",
           "type": "byte[]",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5509,6 +5936,7 @@
           "wire": "clusterIdOrName",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5518,6 +5946,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5527,6 +5956,7 @@
           "wire": "resource",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5536,6 +5966,7 @@
           "wire": "name",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5545,6 +5976,7 @@
           "wire": "protocol",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5554,6 +5986,7 @@
           "wire": "port",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5563,6 +5996,7 @@
           "wire": "path",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5572,6 +6006,7 @@
           "wire": "method",
           "type": "HttpMethod",
           "ann": "",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5581,6 +6016,7 @@
           "wire": "requestBody",
           "type": "byte[]",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5601,6 +6037,7 @@
           "wire": "clusterIdOrName",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5610,6 +6047,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5619,6 +6057,7 @@
           "wire": "resource",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5628,6 +6067,7 @@
           "wire": "name",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5637,6 +6077,7 @@
           "wire": "protocol",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5646,6 +6087,7 @@
           "wire": "port",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5655,6 +6097,7 @@
           "wire": "path",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5664,6 +6107,7 @@
           "wire": "method",
           "type": "HttpMethod",
           "ann": "",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5673,6 +6117,7 @@
           "wire": "requestBody",
           "type": "byte[]",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5693,6 +6138,7 @@
           "wire": "clusterIdOrName",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5702,6 +6148,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5711,6 +6158,7 @@
           "wire": "resource",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5720,6 +6168,7 @@
           "wire": "name",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5729,6 +6178,7 @@
           "wire": "protocol",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5738,6 +6188,7 @@
           "wire": "port",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5747,6 +6198,7 @@
           "wire": "path",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5756,6 +6208,7 @@
           "wire": "method",
           "type": "HttpMethod",
           "ann": "",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5765,6 +6218,7 @@
           "wire": "requestBody",
           "type": "byte[]",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5785,6 +6239,7 @@
           "wire": "request",
           "type": "StartNodeShellRequest",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5807,6 +6262,7 @@
           "wire": "podName",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5816,6 +6272,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5825,6 +6282,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5847,6 +6305,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5856,6 +6315,7 @@
           "wire": "node",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -5878,6 +6338,7 @@
           "wire": "request",
           "type": "DebugContainerRequest",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5900,6 +6361,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5909,6 +6371,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5918,6 +6381,7 @@
           "wire": "pod",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5927,6 +6391,7 @@
           "wire": "container",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -5936,6 +6401,7 @@
           "wire": "path",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5945,6 +6411,7 @@
           "wire": "offset",
           "type": "long",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": "0",
           "not_empty": false
@@ -5954,6 +6421,7 @@
           "wire": "resumePath",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -5963,6 +6431,7 @@
           "wire": "request",
           "type": "HttpServletRequest",
           "ann": "",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5983,6 +6452,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -5992,6 +6462,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -6001,6 +6472,7 @@
           "wire": "pod",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -6021,6 +6493,7 @@
           "wire": "model",
           "type": "ModelMap",
           "ann": "",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -6041,6 +6514,7 @@
           "wire": "model",
           "type": "ModelMap",
           "ann": "",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -6061,6 +6535,7 @@
           "wire": "pageNum",
           "type": "int",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "1",
           "not_empty": false
@@ -6070,6 +6545,7 @@
           "wire": "pageSize",
           "type": "int",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "10",
           "not_empty": false
@@ -6079,6 +6555,7 @@
           "wire": "statuses",
           "type": "List<KuboardLicenseStatusEnum>",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -6088,6 +6565,7 @@
           "wire": "sortBy",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -6097,6 +6575,7 @@
           "wire": "sortOrder",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -6119,6 +6598,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -6141,6 +6621,7 @@
           "wire": "license",
           "type": "KuboardLicense",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -6163,6 +6644,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -6185,6 +6667,7 @@
           "wire": "loginRequest",
           "type": "KuboardLoginRequest",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -6219,6 +6702,7 @@
           "wire": "authentication",
           "type": "Authentication",
           "ann": "",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -6228,6 +6712,7 @@
           "wire": "request",
           "type": "HttpServletRequest",
           "ann": "",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -6237,6 +6722,7 @@
           "wire": "response",
           "type": "HttpServletResponse",
           "ann": "",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -6259,6 +6745,7 @@
           "wire": "authentication",
           "type": "Authentication",
           "ann": "",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -6293,6 +6780,7 @@
           "wire": "password",
           "type": "String",
           "ann": "RequestParam",
+          "description": "新密码，base64 编码",
           "required": true,
           "default": null,
           "not_empty": false
@@ -6315,6 +6803,7 @@
           "wire": "user",
           "type": "KuboardUser",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -6349,6 +6838,7 @@
           "wire": "pageNum",
           "type": "int",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "1",
           "not_empty": false
@@ -6358,6 +6848,7 @@
           "wire": "pageSize",
           "type": "int",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "10",
           "not_empty": false
@@ -6367,6 +6858,7 @@
           "wire": "status",
           "type": "KuboardUserGroupStatusEnum",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -6376,6 +6868,7 @@
           "wire": "groupStatus",
           "type": "KuboardGroupStatusEnum",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -6385,6 +6878,7 @@
           "wire": "expiryStartDate",
           "type": "Date",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -6394,6 +6888,7 @@
           "wire": "expiryEndDate",
           "type": "Date",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -6403,6 +6898,7 @@
           "wire": "sortBy",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -6412,6 +6908,7 @@
           "wire": "sortOrder",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -6518,6 +7015,7 @@
           "wire": "request",
           "type": "LoginControllerMfa.MfaEnrollRequest",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -6540,6 +7038,7 @@
           "wire": "request",
           "type": "LoginControllerMfa.MfaUnbindRequest",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -6562,6 +7061,7 @@
           "wire": "request",
           "type": "RegenerateRecoveryCodesRequest",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -6584,6 +7084,7 @@
           "wire": "userKeySecret",
           "type": "KuboardUserKeySecret",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -6606,6 +7107,7 @@
           "wire": "pageNum",
           "type": "int",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "1",
           "not_empty": false
@@ -6615,6 +7117,7 @@
           "wire": "pageSize",
           "type": "int",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": "10",
           "not_empty": false
@@ -6624,6 +7127,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -6633,6 +7137,7 @@
           "wire": "description",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -6642,6 +7147,7 @@
           "wire": "status",
           "type": "KuboardUserKeySecretStatusEnum",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -6651,6 +7157,7 @@
           "wire": "sortBy",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -6660,6 +7167,7 @@
           "wire": "sortOrder",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -6682,6 +7190,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -6704,6 +7213,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -6713,6 +7223,7 @@
           "wire": "userKeySecret",
           "type": "KuboardUserKeySecret",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -6735,6 +7246,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -6744,6 +7256,7 @@
           "wire": "status",
           "type": "KuboardUserKeySecretStatus",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -6766,6 +7279,7 @@
           "wire": "uid",
           "type": "List<String>",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -6788,6 +7302,7 @@
           "wire": "status",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -6797,6 +7312,7 @@
           "wire": "planId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -6806,6 +7322,7 @@
           "wire": "clientName",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -6815,6 +7332,7 @@
           "wire": "taskId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -6824,6 +7342,7 @@
           "wire": "clusterId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -6833,6 +7352,7 @@
           "wire": "namespace",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -6842,6 +7362,7 @@
           "wire": "dangerLevel",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -6851,6 +7372,7 @@
           "wire": "keyword",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -6860,6 +7382,7 @@
           "wire": "expiresWithinMinutes",
           "type": "Integer",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -6869,6 +7392,7 @@
           "wire": "pageNum",
           "type": "int",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": "1",
           "not_empty": false
@@ -6878,6 +7402,7 @@
           "wire": "pageSize",
           "type": "int",
           "ann": "RequestParam",
+          "description": "",
           "required": true,
           "default": "20",
           "not_empty": false
@@ -6887,6 +7412,7 @@
           "wire": "sortBy",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -6896,6 +7422,7 @@
           "wire": "sortOrder",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -6918,6 +7445,7 @@
           "wire": "status",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -6940,6 +7468,7 @@
           "wire": "planId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -6962,6 +7491,7 @@
           "wire": "planId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -6971,6 +7501,7 @@
           "wire": "body",
           "type": "ChangePlanController.ApproveRequest",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -6993,6 +7524,7 @@
           "wire": "planId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -7002,6 +7534,7 @@
           "wire": "body",
           "type": "ChangePlanController.RejectRequest",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -7024,6 +7557,7 @@
           "wire": "planId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -7046,6 +7580,7 @@
           "wire": "planId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -7068,6 +7603,7 @@
           "wire": "subscriptionId",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -7077,6 +7613,7 @@
           "wire": "sessionId",
           "type": "String",
           "ann": "RequestParam",
+          "description": "",
           "required": false,
           "default": null,
           "not_empty": false
@@ -7121,6 +7658,7 @@
           "wire": "body",
           "type": "Map<String, List<String>>",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -7155,6 +7693,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -7177,6 +7716,7 @@
           "wire": "uid",
           "type": "String",
           "ann": "PathVariable",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false
@@ -7186,6 +7726,7 @@
           "wire": "config",
           "type": "KuboardSystemConfig",
           "ann": "RequestBody",
+          "description": "",
           "required": true,
           "default": null,
           "not_empty": false

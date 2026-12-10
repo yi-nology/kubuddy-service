@@ -74,7 +74,7 @@ struct KubuddyDiagnosticsDatabase {
 // cn.kuboard.diagnostics.model.KuboardDiagnosticsFinding
 struct KubuddyDiagnosticsFinding {
   1: string id,
-  2: string severity,
+  2: string severity (api.enum = "critical|warning|info|ok"),
   3: map<string,string> evidence (api.anyvalue = "1"),
   4: KubuddyDiagnosticsAction action,
   5: string message,

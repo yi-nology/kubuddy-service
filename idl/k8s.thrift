@@ -6,28 +6,28 @@
 
 // cn.kuboard.k8s.cd.model.CdRequest
 struct CdRequest {
-  1: required string cluster,
-  2: required string kind,
-  3: required string namespace,
-  4: required string name,
+  1: required string cluster (api.constraint_minLength = "1"),
+  2: required string kind (api.enum = "deployments|statefulsets|daemonsets"),
+  3: required string namespace (api.constraint_minLength = "1"),
+  4: required string name (api.constraint_minLength = "1"),
   5: bool dryRun,
 }
 
 // cn.kuboard.k8s.cd.model.RestartWorkloadRequest
 struct RestartWorkloadRequest {
-  1: required string cluster,
-  2: required string kind,
-  3: required string namespace,
-  4: required string name,
+  1: required string cluster (api.constraint_minLength = "1"),
+  2: required string kind (api.enum = "deployments|statefulsets|daemonsets"),
+  3: required string namespace (api.constraint_minLength = "1"),
+  4: required string name (api.constraint_minLength = "1"),
   5: bool dryRun,
 }
 
 // cn.kuboard.k8s.cd.model.UpdateImageTagRequest
 struct UpdateImageTagRequest {
-  1: required string cluster,
-  2: required string kind,
-  3: required string namespace,
-  4: required string name,
+  1: required string cluster (api.constraint_minLength = "1"),
+  2: required string kind (api.enum = "deployments|statefulsets|daemonsets"),
+  3: required string namespace (api.constraint_minLength = "1"),
+  4: required string name (api.constraint_minLength = "1"),
   5: bool dryRun,
   6: map<string,string> images,
 }

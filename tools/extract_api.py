@@ -275,6 +275,26 @@ def parse_method(tail: str):
         else:
             wire_name_out = java_name
 
+        # 参数描述：@Parameter(description=…) 或 @RequestParam(description=…)
+        desc = ""
+        for _kind, _aargs in anns:
+            dm2 = re.search(r'\bdescription\s*=\s*"((?:[^"\\]|\\.)*)"', _aargs)
+            if dm2:
+                desc = dm2.group(1)
+                break
+        # 描述可能写在 @Parameter(description=…) 或参数上的 @Schema(description=…)
+        # （实测 UserController 用的是后者）。两者都要看，实参用括号配对解析。
+        if not desc:
+            for ann_name in ("Parameter", "Schema"):
+                am = re.search(r"@(?:[\w.]+\.)?" + ann_name + r"\b", raw)
+                if not am:
+                    continue
+                aargs = ann_args(raw, am.end())
+                dm2 = re.search(r'\bdescription\s*=\s*"((?:[^"\\]|\\.)*)"', aargs)
+                if dm2:
+                    desc = dm2.group(1)
+                    break
+
         required, default = True, None
         ann_kind = ""
         for kind, aargs in anns:
@@ -302,6 +322,7 @@ def parse_method(tail: str):
                 "wire": wire_name_out,
                 "type": ptype,
                 "ann": ann_kind,
+                "description": desc,
                 "required": required,
                 "default": default,
                 # @NotEmpty ⇒ **空串也非法**（Spring 方法级校验）

@@ -50,7 +50,7 @@ struct KubuddyLicenseSpec {
 
 // cn.kuboard.license.model.KuboardLicenseStatus
 struct KubuddyLicenseStatus {
-  1: required string status,
+  1: required string status (api.enum = "valid|expired|invalid"),
   2: KubuddyLicenseContent content,
 }
 

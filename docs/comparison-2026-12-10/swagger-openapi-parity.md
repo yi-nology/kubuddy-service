@@ -11,6 +11,8 @@
 | 字段 | 每个同名 schema 的字段集合 + 字段类型 + required | **284 个全部相同（0 差异）** |
 | 操作 | 每个 path+method 的 parameters / requestBody / responses.200 | **175 个操作全部相同（0 差异）** |
 | 完整性 | 悬空 `$ref` | **0** |
+| 文案 | 字段 description / example / enum / 参数 description | **226/226、5/5、51/51、77/77 全部一致** |
+| 约束 | minLength / maxLength / minimum / maximum / default | **20/21、3/3、18/18、17/17、1/1**（1 处见 §5） |
 
 `/v3/api-docs` 243384B（原版 316096B，差在 description/example 等文案字段，见 §5）。
 
@@ -125,15 +127,15 @@ UI（playwright）：14 个分组、284 个模型逐条渲染，展开 `AdminRes
 * 悬空 `$ref` = 0
 * `_req` 参数集合与分页副本不得混进 DTO 模型
 
-## 5. 仍存在的（非结构性）差异
+## 5. 仍存在的差异
 
-* `/v3/api-docs` 体积 243KB vs 316KB：原版每个字段带 `description`/`example`（来自
-  `@Schema(description=…)` 与 `@Parameter(description=…)` 文案）。我们目前只输出结构与类型，
-  不搬文案 —— 这是有意的：文案来自反编译源码字符串，搬进来收益低且易与实现漂移。
+* **1 处 minLength**：`KuboardOidcPrebindRequest.fullName` 原版是 `minLength: 1`，我们没输出。
+  反编译源码在该字段上只有 `@Size(max = 120)`，没有 `@NotBlank`/`@NotEmpty` —— 属源码缺失，
+  不编造。
 * 分组名与 tag 文案：原版用 Controller 名（`ClusterKubernetesApiProxy` 等），
   我们用中文分组名（`集群管理接口`…），属品牌/文案层，早前已确认为可接受差异。
-* `KuboardDiagnosticsProxy` 的 3 个 header 字段名：本轮已把实现（Go json tag）与文档一起
-  对齐到原版 `xforwardedFor`/`xforwardedHost`/`xforwardedProto`，前端本就双键兼容。
+* 文档体积 251KB vs 316KB：剩下的差值来自 schema 级的 description/example、字段顺序与
+  空白格式等展示细节，结构层已全对齐（见 §1 表）。
 
 ## 6. 提交（本轮）
 

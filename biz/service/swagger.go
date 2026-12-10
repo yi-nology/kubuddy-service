@@ -29,6 +29,8 @@ import (
 // **/swagger/index.html 在原版同样是 404**。
 
 type swaggerField struct {
+	// Description 是参数描述（原版来自 @Parameter/@RequestParam(description=…)）
+	Description string `json:"description"`
 	Name     string `json:"name"`
 	JavaType string `json:"java_type"`
 	Binding  string `json:"binding"`
@@ -837,6 +839,9 @@ func swaggerParamsKnown(fields []swaggerField, required map[string]bool, known m
 			"name":   name,
 			"in":     in,
 			"schema": javaSchemaKnown(f.JavaType, known),
+		}
+		if f.Description != "" {
+			p["description"] = f.Description
 		}
 		// in=path 必填是 OpenAPI 的硬性要求
 		p["required"] = in == "path" || required[name] || f.NotEmpty || f.Required

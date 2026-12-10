@@ -6,10 +6,10 @@
 
 // cn.kuboard.model.KuboardAvailabilityResponse
 struct KubuddyAvailabilityResponse {
-  1: bool available,
-  2: string reason,
-  3: KubuddyResourceAvailabilityHint hint,
-  4: string timestamp (api.format = "date-time"),
+  1: bool available (api.desc = "资源是否在集群中可用"),
+  2: string reason (api.desc = "不可用原因枚举值：API_GROUP_NOT_FOUND / RESOURCE_NOT_FOUND / API_SERVER_UNREACHABLE"),
+  3: KubuddyResourceAvailabilityHint hint (api.desc = "资源安装引导提示，仅在 available=false 时非空"),
+  4: string timestamp (api.format = "date-time", api.desc = "探测时间戳"),
 }
 
 // cn.kuboard.model.KuboardMetadata
@@ -42,20 +42,20 @@ struct KubuddyReference {
 
 // cn.kuboard.model.KuboardResourceAvailabilityHint
 struct KubuddyResourceAvailabilityHint {
-  1: string resourceKey,
-  2: string componentName,
-  3: string description,
-  4: string homepage,
-  5: string installCommand,
-  6: string installDocUrl,
-  7: AvailableCheck availableCheck,
+  1: string resourceKey (api.desc = "资源标识，格式为 {apiGroup}/{resource}（如 gateway.networking.k8s.io/gatewayclasses）"),
+  2: string componentName (api.desc = "K8s 扩展组件名称（如 Kubernetes Gateway API、cert-manager）"),
+  3: string description (api.desc = "组件功能描述，1-2 句中文说明"),
+  4: string homepage (api.desc = "组件官网地址"),
+  5: string installCommand (api.desc = "组件安装命令（kubectl apply 命令）"),
+  6: string installDocUrl (api.desc = "组件安装文档地址"),
+  7: AvailableCheck availableCheck (api.desc = "反向探测规则，用于按 kinds + namePatterns 检测组件是否已部署"),
 }
 
 // cn.kuboard.model.KuboardResourceAvailabilityHint.AvailableCheck
 struct AvailableCheck {
-  1: list<string> kinds,
-  2: list<string> namePatterns,
-  3: i32 matchThreshold,
+  1: list<string> kinds (api.desc = "探测的 kind 列表（Deployment / DaemonSet / StatefulSet / Pod / CustomResource）"),
+  2: list<string> namePatterns (api.desc = "名称 glob 匹配模式（如 *ingress-nginx*, *traefik*）"),
+  3: i32 matchThreshold (api.desc = "至少命中 N 条（默认 1）"),
 }
 
 // ResponseBodyEmitter（补充定义：反编译源码缺失，见 tools/extra-dtos.json）

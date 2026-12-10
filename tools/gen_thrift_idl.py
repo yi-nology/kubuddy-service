@@ -270,7 +270,7 @@ def parse_fields(body: str) -> list:
                 pending_format = mfmt.group(1)
             mdesc = re.search(r'\bdescription\s*=\s*"((?:[^"\\]|\\.)*)"', ann)
             if mdesc:
-                pending_desc = clean_annot_text(mdesc.group(1))
+                pending_desc = clean_ws(unescape_java(mdesc.group(1)))
             mallow = re.search(r"allowableValues\s*=\s*\{([^}]*)\}", ann)
             if mallow:
                 pending_enum = [x.strip().strip('"') for x in mallow.group(1).split(",") if x.strip()]
@@ -279,8 +279,12 @@ def parse_fields(body: str) -> list:
             smax = re.search(r"@Size\s*\([^)]*\bmax\s*=\s*(\d+)", ann)
             nmin = re.search(r"@Min\s*\(\s*(-?\d+)", ann)
             nmax = re.search(r"@Max\s*\(\s*(-?\d+)", ann)
-            if smin:
-                pending_cons["minLength"] = smin.group(1)
+            if smin or smax:
+                # springdoc 对 @Size 会**总是**输出 minLength（没写 min 时是 0），
+                # 且 @NotBlank/@NotEmpty 不会额外产生 minLength 1 —— 实测原版
+                # KuboardOidcPrebindRequest.email（@NotBlank + @Size(max=180)）是
+                # minLength: 0，AdminResetMfaRequest.reason（@NotEmpty + @Size(max=500)）也是 0。
+                pending_cons["minLength"] = smin.group(1) if smin else "0"
             if smax:
                 pending_cons["maxLength"] = smax.group(1)
             if nmin:
@@ -342,11 +346,14 @@ def parse_fields(body: str) -> list:
         if not re.match(r"^\w+$", name):
             continue
         cons = dict(pending_cons)
-        # @NotEmpty 在 String 上等价于 minLength = 1（springdoc 就这么输出）
-        if jtype.split(".")[-1] in ("String", "CharSequence") and pending_required:
-            # @NotEmpty 与 @NotBlank 在 String 上都等于「不能为空串」⇒ minLength 1
-            if "@NotEmpty" in pending_ann or "@NotBlank" in pending_ann:
-                cons.setdefault("minLength", "1")
+        # minLength 的来源优先级（实测原版）：
+        #   1) @Size 存在 ⇒ 用它（没写 min 时是 0）
+        #      —— KuboardOidcPrebindRequest.email 有 @NotBlank + @Size(max=180)，原版是 0
+        #   2) 否则 @NotBlank / @NotEmpty ⇒ 1
+        #      —— HelmCreateRepoRequest.name 只有 @NotBlank，原版是 1
+        if "minLength" not in cons and jtype.split(".")[-1] in ("String", "CharSequence"):
+            if "@NotBlank" in pending_ann or "@NotEmpty" in pending_ann:
+                cons["minLength"] = "1"
         out.append(JField(name, jtype, pending_anyof, pending_required, pending_format,
                           pending_desc, pending_enum, cons))
         pending_anyof = []
@@ -451,7 +458,7 @@ def parse_file(path: Path, root: Path) -> list:
                 if "@" not in seg[1:] and "{" not in seg and "}" not in seg and ";" not in seg:
                     dm = re.search(r'\bdescription\s*=\s*"((?:[^"\\]|\\.)*)"', seg)
                     if dm:
-                        cls_desc = clean_annot_text(dm.group(1))
+                        cls_desc = clean_ws(unescape_java(dm.group(1)))
             fields = parse_fields(masked) if kind == "class" else []
             evals = parse_enum_values(masked) if kind == "enum" else []
             known = {f.name for f in fields}
@@ -549,9 +556,51 @@ def is_any(t: str) -> bool:
 
 
 def clean_annot_text(s: str) -> str:
-    """注释值里不能有未转义的双引号/换行（thrift 注解是 `(key = "value")` 形式）。"""
-    s = (s or "").replace('"', "'").replace("\r", " ").replace("\n", " ")
+    """把任意文本变成 thrift 注解值能用的单行字面量内容。
+
+    换行压成空格；双引号**转义成 \\"**（不再替换成单引号 —— 那会篡改原文，
+    例如原版 `（core 组为 "api"）` 曾被写成 `\'api\'`）。
+    """
+    return escape_annot(clean_ws(s))
+
+
+def unescape_java(s: str) -> str:
+    """还原 Java 字符串字面量里的转义（\\" → "、\\n → 空格、\\\\ → \\）。
+
+    反编译源码里的 description 是 Java 字面量，本就带 \\"，不还原的话
+    输出时再转义一次就会变成 \\\\\\"（实测出现过）。
+    """
+    out = []
+    i = 0
+    while i < len(s):
+        c = s[i]
+        if c == "\\" and i + 1 < len(s):
+            nxt = s[i + 1]
+            if nxt == '"':
+                out.append('"')
+            elif nxt in "ntr":
+                out.append(" ")
+            elif nxt == "\\":
+                out.append("\\")
+            else:
+                out.append(nxt)
+            i += 2
+            continue
+        out.append(c)
+        i += 1
+    return "".join(out)
+
+
+def clean_ws(s: str) -> str:
+    """只把换行/连续空白压成单空格（解析阶段用，不转义）。"""
+    s = (s or "").replace("\r", " ").replace("\n", " ")
     return re.sub(r"\s+", " ", s).strip()
+
+
+def escape_annot(s: str) -> str:
+    """把文本转成 thrift 注解字面量内容（转义反斜杠与双引号）。只在**输出**时调用，
+    解析阶段若也转义就会双重转义（实测出现过 7 层反斜杠）。"""
+    return s.replace("\\", "\\\\").replace('"', '\\"')
 
 
 def enum_values_of(jtype: str, resolver, pkg: str) -> list:

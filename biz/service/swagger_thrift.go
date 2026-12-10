@@ -74,7 +74,8 @@ var (
 	thriftFormat         = regexp.MustCompile(`api\.format\s*=\s*"([^"]*)"`)
 	thriftAnyFlag        = regexp.MustCompile(`api\.any\s*=\s*"1"`)
 	thriftAnyValueFlag   = regexp.MustCompile(`api\.anyvalue\s*=\s*"1"`)
-	thriftDesc           = regexp.MustCompile(`api\.desc\s*=\s*"([^"]*)"`)
+	// 描述里可能有转义的双引号（原版文案里就有 "api" 这种），正则要容忍 \"
+	thriftDesc           = regexp.MustCompile(`api\.desc\s*=\s*"((?:[^"\\]|\\.)*)"`)
 	thriftEnum           = regexp.MustCompile(`api\.enum\s*=\s*"([^"]*)"`)
 	thriftConstraint     = regexp.MustCompile(`api\.constraint_(\w+)\s*=\s*"([^"]*)"`)
 	// 生成器会给每个路由造一个 <Controller>_<method>_req 结构体，内容是**方法参数集合**
@@ -152,7 +153,7 @@ func ParseThriftStructs(fsys fs.FS) (map[string]thriftStruct, int, error) {
 			if strings.HasPrefix(line, "}") {
 				// 结构体注解写在右花括号后：`} (api.desc = "…")`
 				if am := thriftAnnotationBody.FindStringSubmatch(line[1:]); am != nil {
-					cur.Desc = firstGroup(thriftDesc, am[1])
+					cur.Desc = unescapeAnnot(firstGroup(thriftDesc, am[1]))
 				}
 				out[cur.Name] = *cur
 				cur = nil
@@ -203,7 +204,7 @@ func ParseThriftStructs(fsys fs.FS) (map[string]thriftStruct, int, error) {
 				Format:   firstGroup(thriftFormat, annBody),
 				Any:      thriftAnyFlag.MatchString(annBody),
 				AnyValue: thriftAnyValueFlag.MatchString(annBody),
-				Desc:     firstGroup(thriftDesc, annBody),
+				Desc:     unescapeAnnot(firstGroup(thriftDesc, annBody)),
 				Enum:     splitPipe(firstGroup(thriftEnum, annBody)),
 				Cons:     parseConstraints(annBody),
 			})
@@ -358,6 +359,14 @@ func applyConstraint(sch map[string]any, key, val string) {
 		}
 		sch[key] = val
 	}
+}
+
+// unescapeAnnot 还原 thrift 注解字面量里的转义（\\" 与 \\\\）。
+func unescapeAnnot(s string) string {
+	// 顺序：先还原反斜杠对，再还原转义引号 —— 否则两段式转义还原不干净
+	s = strings.ReplaceAll(s, `\\`, `\`)
+	s = strings.ReplaceAll(s, `\"`, `"`)
+	return s
 }
 
 // splitPipe 拆 "a|b|c"（空串返回 nil）。

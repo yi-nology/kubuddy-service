@@ -99,7 +99,7 @@
       [
         "serviceNodePortRange",
         "string",
-        "集群配置的 NodePort 范围（如 \"1-65535\"）。空 = 使用 K8s 默认 30000-32767；Service 表单据此校验 NodePort"
+        "集群配置的 NodePort 范围（如 \"1-65535\"）。空 = 使用 K8s 默认 30000-32767；Service 表单据此校验 NodePort。随 select-cluster 下发，避免 namespace 用户再去请求集群详情（kuboard 作用域）被 403"
       ]
     ]
   }

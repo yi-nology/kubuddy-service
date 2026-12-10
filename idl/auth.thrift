@@ -8,7 +8,7 @@ include "model.thrift"
 
 // cn.kuboard.auth.AdminResetMfaRequest
 struct AdminResetMfaRequest {
-  1: required string reason (api.desc = "重置原因（必填，≤500 字符）", api.constraint_maxLength = "500", api.constraint_minLength = "1"),
+  1: required string reason (api.desc = "重置原因（必填，≤500 字符）", api.constraint_maxLength = "500", api.constraint_minLength = "0"),
   2: required bool issueRecoveryCodes (api.desc = "是否同时生成 10 个一次性紧急恢复码"),
 }
 
@@ -56,7 +56,7 @@ struct KubuddyAuthorityCatalogNode {
   4: string icon (api.desc = "Element Plus 图标名"),
   5: string svgicon (api.desc = "自定义 SVG 图标名"),
   6: string scopeType (api.desc = "资源节点：作用域类型 kuboard/cluster/namespace；分组节点为 null"),
-  7: string apiGroup (api.desc = "资源节点：API group（core 组为 \'api\'）；分组节点为 null"),
+  7: string apiGroup (api.desc = "资源节点：API group（core 组为 \"api\"）；分组节点为 null"),
   8: string resource (api.desc = "资源节点：资源名；分组节点为 null"),
   9: list<string> verbs (api.desc = "资源节点：可授权动词子集（list/get/create/update/delete 的子集，按此顺序）；分组节点为 null"),
   10: list<KubuddyAuthorityCatalogNode> children (api.desc = "子节点"),
@@ -147,8 +147,8 @@ struct KubuddyLoginResponse {
 
 // cn.kuboard.auth.model.KuboardOidcPrebindRequest
 struct KubuddyOidcPrebindRequest {
-  1: required string email (api.format = "email", api.desc = "用户 email，必须与 IdP 中该用户的 email claim 完全一致（含大小写归一后）。后端会自动 trim + lower-case 归一化。", api.constraint_example = "user@example.com", api.constraint_maxLength = "180", api.constraint_minLength = "1"),
-  2: string fullName (api.desc = "可选显示名（fullName），仅用于 Kuboard 用户列表展示。用户首次 OIDC 登录后会被 IdP claims 中的 name 字段覆盖。", api.constraint_example = "Alice Wang", api.constraint_maxLength = "120"),
+  1: required string email (api.format = "email", api.desc = "用户 email，必须与 IdP 中该用户的 email claim 完全一致（含大小写归一后）。后端会自动 trim + lower-case 归一化。", api.constraint_example = "user@example.com", api.constraint_maxLength = "180", api.constraint_minLength = "0"),
+  2: string fullName (api.desc = "可选显示名（fullName），仅用于 Kuboard 用户列表展示。用户首次 OIDC 登录后会被 IdP claims 中的 name 字段覆盖。", api.constraint_example = "Alice Wang", api.constraint_maxLength = "120", api.constraint_minLength = "0"),
 } (api.desc = "预创建 OIDC 占位用户请求体。admin 在 OIDC 用户首次登录前录入与 IdP email claim 一致的 email，Kuboard 在 kb_u_user 提前创建占位行（source='oidc', username=NULL, status='enabled'）。用户首次 OIDC 登录后由 OidcUserProvisioningService 按 email 合并规则命中占位行，KbUid 不变，已绑定的 kb_u_user_group 关系无缝生效。")
 
 // cn.kuboard.auth.model.KuboardRole

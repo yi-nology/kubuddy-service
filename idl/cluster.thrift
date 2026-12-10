@@ -269,7 +269,7 @@ struct SelectClusterItem {
   6: string healthStatus (api.desc = "集群健康状态（ready / error / unknown），为空时按 unknown 处理", api.enum = "error|ready|unknown"),
   7: string healthStatusReason (api.desc = "集群健康状态原因。通常是最近一次健康检查抛出的异常消息，用于首页展示「该集群的问题是什么」"),
   8: string healthStatusLastCheckTime (api.format = "date-time", api.desc = "最近一次健康检查时间"),
-  9: string serviceNodePortRange (api.desc = "集群配置的 NodePort 范围（如 '1-65535'）。空 = 使用 K8s 默认 30000-32767；Service 表单据此校验 NodePort"),
+  9: string serviceNodePortRange (api.desc = "集群配置的 NodePort 范围（如 \"1-65535\"）。空 = 使用 K8s 默认 30000-32767；Service 表单据此校验 NodePort。随 select-cluster 下发，避免 namespace 用户再去请求集群详情（kuboard 作用域）被 403"),
 }
 
 // cn.kuboard.cluster.cache.model.SelectNamespaceItem

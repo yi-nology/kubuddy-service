@@ -12,7 +12,7 @@
 | 操作 | 每个 path+method 的 parameters / requestBody / responses.200 | **175 个操作全部相同（0 差异）** |
 | 完整性 | 悬空 `$ref` | **0** |
 | 文案 | 字段 description / example / enum / 参数 description | **226/226、5/5、51/51、77/77 全部一致** |
-| 约束 | minLength / maxLength / minimum / maximum / default | **20/21、3/3、18/18、17/17、1/1**（1 处见 §5） |
+| 约束 | minLength / maxLength / minimum / maximum / default / example | **21/21、3/3、18/18、17/17、1/1、5/5（值也一致）** |
 | 操作元信息 | operationId / summary / description / deprecated / 500 响应 | **175 唯一、62/67、109/108、1/1、6/8** |
 | 组件元信息 | schema.description / securitySchemes | **12/12、2/2** |
 
@@ -177,6 +177,34 @@ UI（playwright）：14 个分组、284 个模型逐条渲染，展开 `AdminRes
 tag 是文档内的分节标题，现在是英文 Controller 名。
 
 结果：tags 34/34（集合、描述、顺序全一致）、`operation.tags` 175/175 一致。
+
+## 4quater. minLength 的真实来源（一次判断错误的更正）
+
+此前记录「`KuboardOidcPrebindRequest.fullName` 缺 `minLength: 1`，因为反编译缺 `@NotBlank`」——
+核对后发现这个判断是错的：
+
+1. 原版该字段的 `minLength` 是 **0**，不是 1；
+2. 反编译源码（4.3.7.1）里它确实只有 `@Size(max = 120)`、没有 `@NotBlank`，**但这不是缺陷**；
+3. 原版 `email` 字段有 `@NotBlank` + `@Size(max = 180)`，`minLength` 也是 **0** —— 说明
+   `@NotBlank`/`@NotEmpty` 本身不产生 `minLength`。
+
+真正的规律：
+
+| Java 注解 | 原版输出 |
+|---|---|
+| `@Size(min=x, max=y)` | `minLength: x` + `maxLength: y` |
+| `@Size(max=y)` | `minLength: 0` + `maxLength: y`（min 缺省 0） |
+| 只有 `@NotBlank`/`@NotEmpty`（没有 @Size） | `minLength: 1` |
+
+之前实现里把 `@NotBlank`/`@NotEmpty` 直接映射成 `minLength 1`，且 `@Size` 不输出缺省 0，
+导致 3 个字段的值是错的（`AdminResetMfaRequest.reason`、`KuboardOidcPrebindRequest.email`
+我们给 1、原版 0；`fullName` 我们缺、原版 0）—— 而「20/21」的数量碰巧接近，掩盖了值错误。
+
+修正后按**值**比对：`minLength` 21/21、`maxLength` 3/3、`minimum` 18/18、`maximum` 17/17、
+`default` 1/1、`example` 5/5，全部一致。
+
+顺带修掉描述里双引号的转义链（三处叠加导致输出 `\\\\\\"`）：
+Java 源码里的 `\"` 先还原成 `"`，输出时再统一转义一次；Go 侧按转义规则还原。
 
 ## 5. 仍存在的差异
 

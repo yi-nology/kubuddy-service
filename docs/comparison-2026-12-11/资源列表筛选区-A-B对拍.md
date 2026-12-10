@@ -103,3 +103,51 @@ KB_PASS=<replica> node kuboard-web-vben/tools/kb_filter_ab.mjs \
 docker cp kb-orig-real:/app/public/assets/js/index.vue_vue_type_script_setup_true_name_ProTable_lang-*.js /tmp/protable.js
 docker cp kb-orig-real:/app/public/assets/js/index-SI1CU9pZ.js /tmp/respage.js
 ```
+
+## 7. 续修（2026-12-11 下午）：events 页搜索项补齐 + 折叠规则升级
+
+### 7.1 新发现：原版 events 页的搜索项比复刻多 2 项
+
+原版 events 组件（`index-DONro0ie.js`）反查：
+
+- 传 `show-delete-time` ⇒ 搜索区多一项**「失效时间」**（`deleteTime` 列
+  `search.span=2` + 原版 `DeleteTimePicker`：存活 / 已失效 单选 + 失效时间区间 +
+  「过去一周 / 过去一个月 / 过去三个月 / 过去半年」快捷区间，选「存活」时区间禁用）；
+- 类型列带 `search.el='select'`（enum `Normal`/`Warning`）⇒ 搜索区多一项**「类型」**；
+- `search.order` 覆盖（name=300 / create-time=2 / delete-time=1）⇒ 项序为
+  **失效时间 → 创建时间 → 时区 → 类型 → 名称**（复刻原为 名称 → 创建时间 → 时区）。
+
+### 7.2 折叠规则升级：按**累计 span**，不是按序号计数
+
+原版 Grid 的隐藏下标 = 第一个「累计 span ≥ cols[断点]」的项 ⇒ 跨列项占多格。
+实测：events 页 lg 只露「失效时间」（它跨 2 列：3−2=1）、xl 露「失效时间 + 创建时间」。
+复刻此前按「序号 < cols−1」计数 ⇒ 对 span=2 的项算错（会多露一项）。
+本轮把搜索项模型改成累计 span，项序用 flex `order` 对齐原版 `search.order`。
+
+### 7.3 实现与验证
+
+- 新增 `apps/web-ele/src/views/k8s/resource/components/KbDeleteTimePicker.vue`（按原版
+  `DeleteTimePicker` 复刻：单选 + 区间 + 快捷区间 + 禁用态 + tooltip 文案）；
+- 参数接线：`aliveType=dead` + `deleteTimeStart/End` + `column1`
+  （后端 `biz/service/cluster_cache_list.go:69/93` 已支持：`column_1` 等值、`delete_time` 区间）；
+- 资源上下文未就绪时**不渲染任何搜索项**（避免先闪一版「通用资源页」形态）；
+- 实测（20 环境，复刻 dev 5175 → 现网后端 30893，四步走）：
+  初始 `abnormalWorkloadFirst=true` → 点「已失效」`aliveType=dead` →
+  填区间 `deleteTimeStart/End` → 选类型 `column1=Warning`，请求参数逐项对上；
+- 折叠态项集与原版一致（1440：失效时间；1920：失效时间 + 创建时间；展开后 5 项齐）。
+
+### 7.4 更正：L2「auth/集群页缺『展开』按钮」是**探针假象**
+
+本轮探针只认 `.search-isOpen` 类，而 auth/集群页的开关用的是别的类名 ⇒ 采不到。
+实测两侧 auth/users 工具栏均为 `['查询','重置','展开','新增用户','批量删除用户']`；
+项集也一致（1440：编号 + 用户名；1920：编号 + 用户名 + 用户状态）。
+**L2 撤销**，不是缺陷。
+
+### 7.5 仍未修（登记）
+
+| 编号 | 现象 | 判定 |
+|---|---|---|
+| L1 | 原版 events 页多「失效时间」+「类型」两项 | **本轮已修**（见 §7.1–7.3） |
+| L3 | 集群列表页：原版默认**收起**（1440 露 2 项 / 1920 露 3 项），复刻按产品要求 6 项常驻 | 有意差异（43 报告 §4.4），改口径需产品拍板 |
+| L4 | 主色：原版深藏蓝 vs 复刻亮蓝 | 全局品牌差异，非筛选区问题 |
+| L5 | 现网前端仍是旧构建（`v0.3.1-7ab6efb6`），本轮改动只在 dev 实例验过 | 未部署 |

@@ -1,0 +1,594 @@
+{
+ "base": "http://10.10.10.22:30896",
+ "pages": {
+  "1440 /auth/users": {
+   "before": {
+    "formLabels": [
+     "编号",
+     "用户名"
+    ],
+    "inputs": [
+     {
+      "ph": "请输入编号",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "请输入用户名",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": "展开",
+    "toggleVisible": true,
+    "toolbar": [
+     "查询",
+     "重置",
+     "展开",
+     "新增用户",
+     "批量删除用户"
+    ],
+    "blank": [],
+    "title": "用户 - Kuboard",
+    "url": "/auth/users"
+   },
+   "after": {
+    "formLabels": [
+     "编号",
+     "用户名",
+     "用户状态",
+     "创建时间"
+    ],
+    "inputs": [
+     {
+      "ph": "请输入编号",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "请输入用户名",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "开始时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "结束时间",
+      "type": "input",
+      "value": ""
+     }
+    ],
+    "toggle": "合并",
+    "toggleVisible": true,
+    "toolbar": [
+     "查询",
+     "重置",
+     "合并",
+     "新增用户",
+     "批量删除用户"
+    ],
+    "blank": [],
+    "title": "用户 - Kuboard",
+    "url": "/auth/users"
+   }
+  },
+  "1440 /cluster/clusters": {
+   "before": {
+    "formLabels": [
+     "编号",
+     "集群名称"
+    ],
+    "inputs": [
+     {
+      "ph": "请输入编号",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "请输入集群名称",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": "展开",
+    "toggleVisible": true,
+    "toolbar": [
+     "查询",
+     "重置",
+     "展开",
+     "导入集群"
+    ],
+    "blank": [],
+    "title": "Kubernetes 集群 - Kuboard",
+    "url": "/cluster/clusters"
+   },
+   "after": {
+    "formLabels": [
+     "编号",
+     "集群名称",
+     "导入方式",
+     "导入状态",
+     "集群状态",
+     "创建时间"
+    ],
+    "inputs": [
+     {
+      "ph": "请输入编号",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "请输入集群名称",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "开始时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "结束时间",
+      "type": "input",
+      "value": ""
+     }
+    ],
+    "toggle": "合并",
+    "toggleVisible": true,
+    "toolbar": [
+     "查询",
+     "重置",
+     "合并",
+     "导入集群"
+    ],
+    "blank": [],
+    "title": "Kubernetes 集群 - Kuboard",
+    "url": "/cluster/clusters"
+   }
+  },
+  "1440 /k8s/api/events": {
+   "before": {
+    "formLabels": [
+     "失效时间"
+    ],
+    "inputs": [
+     {
+      "ph": "",
+      "type": "radio",
+      "value": "alive"
+     },
+     {
+      "ph": "",
+      "type": "radio",
+      "value": "dead"
+     },
+     {
+      "ph": "",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "input",
+      "value": ""
+     }
+    ],
+    "toggle": "展开",
+    "toggleVisible": true,
+    "toolbar": [
+     "缓存生效",
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "展开",
+     "删除",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "事件 - Kuboard",
+    "url": "/k8s/api/events"
+   },
+   "after": {
+    "formLabels": [
+     "失效时间",
+     "创建时间",
+     "时区",
+     "类型",
+     "名称"
+    ],
+    "inputs": [
+     {
+      "ph": "",
+      "type": "radio",
+      "value": "alive"
+     },
+     {
+      "ph": "",
+      "type": "radio",
+      "value": "dead"
+     },
+     {
+      "ph": "",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "开始时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "结束时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "名称（模糊匹配）",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": "合并",
+    "toggleVisible": true,
+    "toolbar": [
+     "缓存生效",
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "合并",
+     "删除",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "事件 - Kuboard",
+    "url": "/k8s/api/events"
+   }
+  },
+  "1920 /auth/users": {
+   "before": {
+    "formLabels": [
+     "编号",
+     "用户名",
+     "用户状态"
+    ],
+    "inputs": [
+     {
+      "ph": "请输入编号",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "请输入用户名",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": "展开",
+    "toggleVisible": true,
+    "toolbar": [
+     "查询",
+     "重置",
+     "展开",
+     "新增用户",
+     "批量删除用户"
+    ],
+    "blank": [],
+    "title": "用户 - Kuboard",
+    "url": "/auth/users"
+   },
+   "after": {
+    "formLabels": [
+     "编号",
+     "用户名",
+     "用户状态",
+     "创建时间"
+    ],
+    "inputs": [
+     {
+      "ph": "请输入编号",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "请输入用户名",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "开始时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "结束时间",
+      "type": "input",
+      "value": ""
+     }
+    ],
+    "toggle": "合并",
+    "toggleVisible": true,
+    "toolbar": [
+     "查询",
+     "重置",
+     "合并",
+     "新增用户",
+     "批量删除用户"
+    ],
+    "blank": [],
+    "title": "用户 - Kuboard",
+    "url": "/auth/users"
+   }
+  },
+  "1920 /cluster/clusters": {
+   "before": {
+    "formLabels": [
+     "编号",
+     "集群名称",
+     "导入方式"
+    ],
+    "inputs": [
+     {
+      "ph": "请输入编号",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "请输入集群名称",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": "展开",
+    "toggleVisible": true,
+    "toolbar": [
+     "查询",
+     "重置",
+     "展开",
+     "导入集群"
+    ],
+    "blank": [],
+    "title": "Kubernetes 集群 - Kuboard",
+    "url": "/cluster/clusters"
+   },
+   "after": {
+    "formLabels": [
+     "编号",
+     "集群名称",
+     "导入方式",
+     "导入状态",
+     "集群状态",
+     "创建时间"
+    ],
+    "inputs": [
+     {
+      "ph": "请输入编号",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "请输入集群名称",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "开始时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "结束时间",
+      "type": "input",
+      "value": ""
+     }
+    ],
+    "toggle": "合并",
+    "toggleVisible": true,
+    "toolbar": [
+     "查询",
+     "重置",
+     "合并",
+     "导入集群"
+    ],
+    "blank": [],
+    "title": "Kubernetes 集群 - Kuboard",
+    "url": "/cluster/clusters"
+   }
+  },
+  "1920 /k8s/api/events": {
+   "before": {
+    "formLabels": [
+     "失效时间",
+     "创建时间"
+    ],
+    "inputs": [
+     {
+      "ph": "",
+      "type": "radio",
+      "value": "alive"
+     },
+     {
+      "ph": "",
+      "type": "radio",
+      "value": "dead"
+     },
+     {
+      "ph": "",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "开始时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "结束时间",
+      "type": "input",
+      "value": ""
+     }
+    ],
+    "toggle": "展开",
+    "toggleVisible": true,
+    "toolbar": [
+     "缓存生效",
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "展开",
+     "删除",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "事件 - Kuboard",
+    "url": "/k8s/api/events"
+   },
+   "after": {
+    "formLabels": [
+     "失效时间",
+     "创建时间",
+     "时区",
+     "类型",
+     "名称"
+    ],
+    "inputs": [
+     {
+      "ph": "",
+      "type": "radio",
+      "value": "alive"
+     },
+     {
+      "ph": "",
+      "type": "radio",
+      "value": "dead"
+     },
+     {
+      "ph": "",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "开始时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "结束时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "名称（模糊匹配）",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": "合并",
+    "toggleVisible": true,
+    "toolbar": [
+     "缓存生效",
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "合并",
+     "删除",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "事件 - Kuboard",
+    "url": "/k8s/api/events"
+   }
+  }
+ }
+}

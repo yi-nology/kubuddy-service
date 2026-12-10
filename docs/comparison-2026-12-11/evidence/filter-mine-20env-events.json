@@ -1,0 +1,246 @@
+{
+ "base": "http://127.0.0.1:5175",
+ "pages": {
+  "1440 /k8s/api/events": {
+   "before": {
+    "formLabels": [
+     "失效时间"
+    ],
+    "inputs": [
+     {
+      "ph": "",
+      "type": "radio",
+      "value": "alive"
+     },
+     {
+      "ph": "",
+      "type": "radio",
+      "value": "dead"
+     },
+     {
+      "ph": "",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "input",
+      "value": ""
+     }
+    ],
+    "toggle": "展开",
+    "toggleVisible": true,
+    "toolbar": [
+     "缓存生效",
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "展开",
+     "删除",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "事件 - KuBuddy",
+    "url": "/k8s/api/events"
+   },
+   "after": {
+    "formLabels": [
+     "失效时间",
+     "创建时间",
+     "时区",
+     "类型",
+     "名称"
+    ],
+    "inputs": [
+     {
+      "ph": "名称（模糊匹配）",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "开始时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "结束时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "radio",
+      "value": "alive"
+     },
+     {
+      "ph": "",
+      "type": "radio",
+      "value": "dead"
+     },
+     {
+      "ph": "",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": "合并",
+    "toggleVisible": true,
+    "toolbar": [
+     "缓存生效",
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "合并",
+     "删除",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "事件 - KuBuddy",
+    "url": "/k8s/api/events"
+   }
+  },
+  "1920 /k8s/api/events": {
+   "before": {
+    "formLabels": [
+     "失效时间",
+     "创建时间"
+    ],
+    "inputs": [
+     {
+      "ph": "开始时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "结束时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "radio",
+      "value": "alive"
+     },
+     {
+      "ph": "",
+      "type": "radio",
+      "value": "dead"
+     },
+     {
+      "ph": "",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "input",
+      "value": ""
+     }
+    ],
+    "toggle": "展开",
+    "toggleVisible": true,
+    "toolbar": [
+     "缓存生效",
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "展开",
+     "删除",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "事件 - KuBuddy",
+    "url": "/k8s/api/events"
+   },
+   "after": {
+    "formLabels": [
+     "失效时间",
+     "创建时间",
+     "时区",
+     "类型",
+     "名称"
+    ],
+    "inputs": [
+     {
+      "ph": "名称（模糊匹配）",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "开始时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "结束时间",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "radio",
+      "value": "alive"
+     },
+     {
+      "ph": "",
+      "type": "radio",
+      "value": "dead"
+     },
+     {
+      "ph": "",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "input",
+      "value": ""
+     },
+     {
+      "ph": "",
+      "type": "text",
+      "value": ""
+     }
+    ],
+    "toggle": "合并",
+    "toggleVisible": true,
+    "toolbar": [
+     "缓存生效",
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "合并",
+     "删除",
+     "导出 CSV"
+    ],
+    "blank": [],
+    "title": "事件 - KuBuddy",
+    "url": "/k8s/api/events"
+   }
+  }
+ }
+}

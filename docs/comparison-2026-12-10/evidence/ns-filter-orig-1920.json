@@ -1,0 +1,27 @@
+{
+ "/k8s/api/namespaces": {
+  "width": 1920,
+  "before": {
+   "formLabels": [
+    "名称",
+    "创建时间",
+    "时区"
+   ],
+   "toolbar": [
+    "多范围",
+    "单范围",
+    "查询",
+    "重置",
+    "新增",
+    "删除",
+    "导出 CSV"
+   ],
+   "bodyTextLen": 500,
+   "mainChildren": 1
+  },
+  "after": null,
+  "pageErrors": [
+   "[console] Failed to load resource: the server responded with a status of 404 ()"
+  ]
+ }
+}

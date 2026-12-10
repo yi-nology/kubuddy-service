@@ -1,0 +1,57 @@
+{
+ "/k8s/api/namespaces": {
+  "width": 1440,
+  "before": {
+   "formLabels": [
+    "名称",
+    "创建时间"
+   ],
+   "toolbar": [
+    "多范围",
+    "单范围",
+    "查询",
+    "重置",
+    "展开",
+    "新增",
+    "删除",
+    "导出 CSV"
+   ],
+   "inputPlaceholders": [
+    "输入关键字进行过滤",
+    "名称（模糊匹配）",
+    "开始时间",
+    "结束时间"
+   ],
+   "bodyTextLen": 460,
+   "mainChildren": 1
+  },
+  "after": {
+   "formLabels": [
+    "名称",
+    "创建时间",
+    "时区"
+   ],
+   "toolbar": [
+    "多范围",
+    "单范围",
+    "查询",
+    "重置",
+    "合并",
+    "新增",
+    "删除",
+    "导出 CSV"
+   ],
+   "inputPlaceholders": [
+    "输入关键字进行过滤",
+    "名称（模糊匹配）",
+    "开始时间",
+    "结束时间"
+   ],
+   "bodyTextLen": 476,
+   "mainChildren": 1
+  },
+  "pageErrors": [
+   "[console] Failed to load resource: the server responded with a status of 404 ()"
+  ]
+ }
+}

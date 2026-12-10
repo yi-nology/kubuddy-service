@@ -489,10 +489,74 @@ TDZ ReferenceError ⇒ `K8sResourceList` 运行时错误、整页 main 空白
 | 按钮文案 | 展开 / 合并 | 展开 / 合并 **MATCH** |
 
 回归：vue-tsc exit=0；600 单测全绿；build EXIT=0；合并远端 2 个新提交后重建部署并复验。
-##### 6.5.10 下一批（按页数排序；第 1、2 项已分别于 6.5.11、6.5.12 完成，第 3 项的 audit 部分于 6.5.13 完成，剩 namespaces/events/config-backup 筛选字段）
+##### 6.5.14 第十二轮：namespaces 补「创建时间」筛选 + 筛选区按原版 ProTable 折叠口径收口（2026-12-11 03:20）
+
+对应 6.5.10 第 3 项的 namespaces 部分（events 缺「失效时间」、config/backup 缺 5 个表单字段仍待做）。
+
+**取证（三层，全部指向同一套口径）**
+
+- r9 原始采集（/tmp/r9-orig.json / r9-mine.json）：原版 namespaces @1440 = labels
+  [名称, 创建时间] + 工具栏有「展开」、无缓存/直查横幅；复刻 = [名称] + 「直接查询」
+  无「展开」⇒ labels/toolbar 双差（ab-diff-r9 的 /k8s/api/namespaces 行）。
+- 原版前端产物反编译（index-BQlyqNJs.js + ProTable chunk）：
+  · 创建时间 / 时区 / 异常负载的筛选门控是 `u.isCached`（服务端 resourceCached），
+    **与 forceDirect 取数方式无关** ⇒ namespaces（force-direct + 缓存族组件）也有这些字段；
+  · ProTable SearchForm 折叠：收起态可见 = cols[断点] − 1（操作区占第一行最后一格），
+    cols={xs:1,sm:2,md:2,lg:3,xl:4}、断点按窗口宽（xl=1920）；
+  · 「展开/合并」按钮出现 ⟺ 搜索列数 ≥ cols[断点]（3 项页 lg 有 / xl 无）；
+  · 横幅条件 `!forceDirect && isCached != null` ⇒ namespaces 两个横幅分支都不渲染；
+  · 名称占位符按 isCached：模糊 vs 精确（namespaces = 模糊匹配）。
+- 原版 Java 源码（ClusterCacheController GET /direct）只声明
+  name/ownerUid/labelSelector/fieldSelector 等，**无 createTimeStart/End** ⇒ 原版
+  namespaces 的创建时间筛选是「不生效的空壳」（前端 searchParams 传了也被 Spring 按
+  未声明参数忽略）；复刻直连接口（listK8sObjectDirectly）同样不带该参数 ⇒ 行为等价，无需后端改动。
+- 并行会话同轮用 kuboard:v4.3.7.2 的 ProTable chunk 复核同一套口径，并做了
+  namespaces/pods × 1100/1440/1910/1920 共 8 格活体实测（kubuddy-service 64d8c85）。
+
+**实现（两段，跨会话协作）**
+
+- 63d0706：创建时间 / 时区 / 展开按钮改按 `cachedUi` 门控；新增 `forceDirect`
+  横幅门控（namespaces 不渲染「直接查询」）；advancedOpen 换资源归零；新增探针
+  tools/kb_probe_ns_filter.mjs（两态 labels+工具栏+占位符，支持 --width/--wait/--retries）。
+- 2f81906（按 ProTable 口径收口）：`searchItemCount` / `searchToggleVisible` /
+  `searchItemVisible` 统一折叠模型 —— 缓存族时区/异常负载改回原版折叠口径、
+  按钮出现条件改为「搜索列数 ≥ cols[断点]」、名称占位符改按 cachedUi、
+  折叠态只在「换资源」归零（修慢链路首屏晚到把用户刚点开的「展开」抹掉的回弹）、
+  searchCollapse md 断点 3→2。
+- 门禁（对 2f81906）：vue-tsc exit=0；vitest 71 文件 / 610 例全绿；oxlint 0 错；
+  pnpm build EXIT=0；**重建 sha 与线上一致**（确定性构建验证）。
+
+**部署**：10.10.10.x 通道退化到有效吞吐 ~8.5KB/s ⇒ 1MB 分块在 kubectl cp 120s
+硬超时下连败 6 次（EXIT=1）；根因定位（128KB 手测 19.6s 成功）后改
+`CHUNK_SIZE=256k` 重跑成功。线上 /app/public/index.html sha
+`be88b43f…` 与本地 dist 一致，/ping 200。
+
+**线上同刻复验（两侧成对并行采集，vs 原版 30896）**：
+
+| 检查点 | 原版 | 复刻（线上 be88b43f） |
+|---|---|---|
+| @1440 收起 labels | [名称, 创建时间] | 同 **MATCH** |
+| @1440 收起工具栏 | 多范围/单范围/查询/重置/展开/新增/删除/导出 CSV | 同 **MATCH**（无「直接查询」横幅） |
+| @1440 点展开后 labels | [名称, 创建时间, 时区] | 同 **MATCH** |
+| @1440 点展开后按钮 | 合并 | 合并 **MATCH** |
+| @1920 收起 labels | [名称, 创建时间, 时区]（3 项） | 同 **MATCH** |
+| @1920 「展开」按钮 | 无（无溢出不渲染） | 无 **MATCH** |
+| 占位符 | 名称（模糊匹配）/ 开始时间 / 结束时间 | 同 **MATCH** |
+
+**过程踩坑（复用价值）**
+
+- 探针连报「请输入密码」5 轮的根因是 **KB_PASS 没映射**（source 凭据文件给的是
+  KUBUDDY_ADMIN_PASSWORD），fill('') 后空值对空值校验自「通过」——不是页面问题。
+- 慢链路下完整重载挂载 >150s（branding/login-menu 单请求 10–91s，失败则 #app 空壳、
+  body innerText=0）⇒ 探针加「空白重载重试」+「填充→校验→重填」循环。
+- 30893 与并行会话互踢（StaleLogin「已在其他窗口登录」）⇒ 复验改为两侧成对并行、
+  失败即重跑；单会话互踢期间的空白结果一律作废重采。
+- 全局面包头搜索框占位「搜索 K8s 对象」原版侧无对应输入项（非本页筛选区，本轮未动，待查）。
+
+##### 6.5.10 下一批（按页数排序；第 1、2 项已分别于 6.5.11、6.5.12 完成，第 3 项的 audit 部分于 6.5.13 完成、namespaces 部分于 6.5.14 完成，剩 events/config-backup 筛选字段）
 
 1. **直连族页面的「创建时间」排序控件**（24 页）：原版直连族不提供该列排序，复刻无条件给。
 2. **auth 三页 + audit/event 筛选区默认收起**（4 页 + labels）：原版 20 环境默认响应式收起（1440 视口 2 项），复刻默认展开。
-3. namespaces 缺「创建时间」筛选、events 缺「失效时间」、config/backup 缺 5 个表单字段。
+3. ~~namespaces 缺「创建时间」筛选~~（6.5.14 完成）、events 缺「失效时间」、config/backup 缺 5 个表单字段。
 4. 集群列表 K8s 版本映射（orig 记 v1.37.2+k3s1 / mine 记 v1.37.0+k3s1，同一集群）。
 5. profile / profile-mfa 多渲染分页器；cluster/export 标点；helm/resource-map/config-health 单侧控件。

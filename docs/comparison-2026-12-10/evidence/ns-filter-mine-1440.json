@@ -1,0 +1,43 @@
+{
+ "/k8s/api/namespaces": {
+  "width": 1440,
+  "before": {
+   "formLabels": [
+    "名称",
+    "创建时间"
+   ],
+   "toolbar": [
+    "多范围",
+    "单范围",
+    "查询",
+    "重置",
+    "展开",
+    "新增",
+    "删除",
+    "导出 CSV"
+   ],
+   "bodyTextLen": 561,
+   "mainChildren": 1
+  },
+  "after": {
+   "formLabels": [
+    "名称",
+    "创建时间",
+    "时区"
+   ],
+   "toolbar": [
+    "多范围",
+    "单范围",
+    "查询",
+    "重置",
+    "合并",
+    "新增",
+    "删除",
+    "导出 CSV"
+   ],
+   "bodyTextLen": 577,
+   "mainChildren": 1
+  },
+  "pageErrors": []
+ }
+}

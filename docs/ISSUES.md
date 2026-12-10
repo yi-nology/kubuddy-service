@@ -165,6 +165,7 @@
 | ISSUE-134 | P1 | 前端 | **深入分析后又发现 3 类真实差异（均按活体原版实测）**：① **6 条 namespaced 资源缺「名称空间」列**（tcproutes/tlsroutes/udproutes/volumesnapshots/resourceclaims/resourceclaimtemplates）——`resource-name-to-kind` 在两侧对这些都返回 400，复刻按「查不到即集群级」统一处理，而原版是**每资源一个页面组件、列集写死**（同一情形下 resourceslices/podschedulingreadiness 又确为集群级）⇒ 只能逐资源登记；② **筛选卡默认折叠**导致「查询/重置/展开」全藏（复刻注释「原版 display:none」是错的：实测原版 `.table-search` computed display=**block**、三颗按钮常驻，全量对拍里横扫 170 页）；③ **首页「异常工作负载」面板取错集群**——首页默认取 `accessibleClusters[0]`，页头/资源页用全站「当前集群」⇒ 页头写 A、首页显示 B（同一台异常 Pod 在原版首页可见、复刻看不到），且 `watch(accessibleClusters, immediate)` 在 store 初始化前触发，只读 localStorage 不够 | ✅ 已收口（2026-12-07：① `helpers.ts` 新增 `NAMESPACED_WHEN_KIND_UNKNOWN`（正好这 6 条）+ `resolveNamespaced` 收 `resourceKey`，只在「kind 问过但无答案」这档生效；② `filterOpen` 初值改 `true` 并更正注释；③ 新增 `pickDefaultClusterId()`（当前集群优先）供 watcher 与 onMounted 共用，watcher 内先 `await ensureClusterId()`。各带回归测试与变异验证：`namespacedOverride.test.ts`(3)/`filterPanel.test.ts`(2)/`homeCluster.test.ts`(2)。**已部署 43 并活体复验**：6 条 `namespaced=true` 且有名称空间列、resourceslices/podschedulingreadiness 仍 false 无列；`.table-search` display=flex 且查询/重置可见；首页 6 个异常查询全部 `clusterId=a1nexfdjki68`，面板渲染 `类型\|名称\|原因\|命名空间` + 与原版逐字相同的 1 行） |
 | ISSUE-133 | P1 | 前端 | **多集群下「本页属于哪个集群」取值分叉（内部一致性缺陷）**：CR 路由 `/k8s/cr/{group}/{resource}` 没有集群段 ⇒ 页面的 `ctx.clusterId` 回落成 `clusterStore.currentId`（当前集群），而**列表取数走的是作用域**（可从 `?clusterId=` 恢复）⇒ 同一次进入页面，列表查 A 集群、`resource-name-to-kind` 与 `crd-printer-columns` 查 B 集群 ⇒ **CR 列表页整组打印列消失**（原版同页有 repo/workspace/appType/State 四列）；连锁发现两个同类取值缺陷：节点行「内部 IP」把所有 `status.addresses` 用**空串 join** ⇒ 渲染成 `10.60.226.43ubuntu-2404-k3s-master01`；列表页脚判据 `totalRows > 0 && directList` ⇒ 直连族 **0 行**时掉进缓存族那支，渲染 `共 0 条 20条/页` 而原版是 `已加载 0 条` | ✅ 已收口（2026-12-07：① 新增 `views/k8s/resource/pageCluster.ts::resolvePageCluster`（路由 → 作用域 → 全局）并让 `loadItems` 用它，kind 查询/打印列/列表取数从此同源；② `internalIP` 只取 InternalIP，角色改为 `roleTags` 数组 + `el-tag` 徽章（原版形态）；③ 页脚判据改 `v-if="directList"`。各带回归测试与变异验证：`pageCluster.test.ts`（5 例）/`nodeRow.test.ts`（2 例）/`listFooter.test.ts`（2 例），去掉修复即变红。**已部署 43 并活体复验**：CR 页表头 = `名称\|集群\|repo\|workspace\|appType\|State\|创建时间\|操作`（与原版逐字相同）、nodes 行 = `10.60.226.43` / `control-plane etcd master`、三条路由页脚 `已加载 0 条` / `共 0 条 20条/页 1 前往 页` / `共 174 条 20条/页 … 9 前往 页` 均与原版逐字相同） |
 | ISSUE-132 | P1 | 前端 | **43 集群活体原版（v4.3.7.1，2026-12-05 重建后）逐页语义对拍暴露的 3 类真差异**：① **列表每页条数**——原版是 20 条/页（请求 `pageSize=20`、渲染 20 行、档位 10/20/50/100），复刻是 10 条/页且无 100 档（复刻代码里那段「原版默认 10」的注释是把**复刻自己的请求**当成了原版的：两侧路径只差品牌域名 `cluster.kuboard.cn` vs `cluster.kubuddy.cn`）；② **auth 三页**（用户/用户组/角色）——角色列表多一列「更新时间」（活体原版的角色列表没有、用户组才有）、时间戳直接显示 ISO 原始串（原版渲染成 `2026-12-07 16:14:20+08:00`；两侧 API 契约其实**同形** ⇒ 差在前端不在后端）、分页器用 vxe 的（原版是 `el-pagination`，文案「共 6 条 20条/页 1 前往 页」）；③ **行内动作配色**——原版按语义分色（删除=danger 红、日志/终端·访问=success 绿、其余=primary 蓝），复刻全蓝（连「删除」也是蓝的） | ✅ 已收口（2026-12-07：①②③ 均按**活体原版**修好，各带回归测试 + 变异验证——新增 `views/k8s/resource/listPageSize.ts`（`LIST_PAGE_SIZE=20` / `LIST_PAGE_SIZES=[10,20,50,100]`）、`views/auth/time.ts`（`formatAuthTime`，dayjs `YYYY-MM-DD HH:mm:ssZ`）、`__tests__/listPageSize.test.ts`、`views/auth/__tests__/authListParity.test.ts`、`__tests__/rowActionTone.test.ts`；③ 走 CSS 语义修饰类，**不移植原版调色板**（调色板是既定设计面）。**已部署到 43 并活体复验**：复刻请求 `pageSize=20`、渲染 20 行、pods 总数两侧同为 167、分页器文案与原版逐字相同、角色列表列头与原版一致、时间戳同格式、行内动作 删除=红/日志终端=绿/YAML=蓝。**同时修了两个测量侧缺陷**：对拍采集器 v4 改为语义口径（列按表头标签建索引、逐行比值、动作逐元素比、分页数值化 + 作用域钉到 k3s43），比对器的 `onlyMine` 统计 bug（把自己当全集 ⇒ 52 条路由被吃掉）已修。**未做**：原版 auth 三页表格的**展开列**（原版行内有展开箭头、复刻是常驻右侧详情面板）与表头右侧 3 个**纯图标按钮**（刷新/滑块/放大镜）属结构/视觉面，另行立项） |
+| ISSUE-140 | P0 | 行为 | **MCP 写路径 5 类缺陷**（apply_k8s 新建不可用 / PATCH 415 / delete_collection 忽略 propagationPolicy / evict·drain 的 force·grace·dryRun 全丢 / restart 注解键与 UI 不一致） | ✅ 已修（2026-12-10，单测钉住请求形态 + k3s43 活体验证 8 项全通过） |
 | ISSUE-139 | P1 | 前端 | **资源详情页是此前对拍的空白层，实测比原版少整块功能**：12-08 的「逐页逐按钮点击对拍」只覆盖 50 个**列表/配置页**，详情页从未对拍。43 活体（`tools/kb_detail_probe.mjs`，两侧各跑 Pods + Deployments 详情）实测：① Deployment 详情原版 **4 个页签（详情/网络/YAML/关联资源）**，复刻只有 3 个（代码注释写了 network、`DETAIL_TABS` 里没有）；② 原版有**发布进度**块（0/1、期望/就绪/可用/最新/不可用 + 原因 + 信息 + 查看事件），复刻整块不存在；③ 原版有**发布版本历史**（#17… #7，每条 查看副本集 YAML / 删除副本集 / **回滚到 #N**），复刻只有「变更历史」对话框；④ 原版有**副本集与容器组列表**（未就绪·失败 / 时间 / 节点 + 删除容器组），复刻不存在；⑤ Pod 详情缺**容器级 bash 终端**、**下载日志**、**追踪日志** 三个入口（复刻容器行只有「日志」）；⑥ 事件区缺「全部事件 / 仅看告警」档位与「已显示 N 条，共 M 条」总数；⑦ 缺 编辑 / 创建副本 / CI/CD 集成 / 更多 等头部动作（复刻详情页只有删除 + 变更历史 + 重启工作负载 + 修改镜像 tag） | 🟢 fixed（2026-12-09 复验：D1–D10 全部修复；同对象对拍（两侧同指 k3s43 的 `alert-platform/alert-platform-api`，uid `5bd23420-e872-4458-b4e4-3dd7f49282b6`）又暴露并修掉 7 处口径缺陷 N1–N7——发布进度指标集与「最新/当前」标签错位、DaemonSet 已调度口径、阶段文案、事件分页、事件相对时间、头部独立 YAML 按钮、更多细节默认收起、容器块批量执行。证据 `docs/comparison-2026-12-08/detail-workload-gap.md` ＋ `docs/evidence/detail-2026-12-08/{before,after}/`。**残留差异如实记档**：事件分页原版走服务端缓存分页（本仓前端切片）、CI/CD 无 AccessKey、下载日志无时间窗聚合、网络面板无写操作、YAML 保存无 diff 确认；StatefulSet/DaemonSet 仅有单测未做同对象活体对拍） |
 
 ---
@@ -7624,4 +7625,47 @@ Status + 关键词猜，本仓改成「channel 3 非 `"status":"Success"` 即失
 **未验证**：StatefulSet / DaemonSet 的指标集分支只有单测，没做同对象活体对拍；
 回滚 / 删除副本集 / 删除容器组等**有副作用动作未在活体触发**（回滚 PUT 体由单测覆盖）；
 YAML 保存的 resourceVersion 冲突合并未实现。
+
+
+### ISSUE-140 MCP 写路径 5 类缺陷（P0 · 行为）—— ✅ 已修（2026-12-10）
+
+**来源**：`docs/mcp-parity-test-2026-12-10.md` 的原版对打（同参数、同集群）。本轮以
+`kuboard-v4.3.7.1-source` 的 `cn.kuboard.mcp.tool.*` 为唯一判据逐函数比对，把「能跑」
+提升到「与原版同请求、同返回」。
+
+| # | 缺陷 | 根因 | 修法 |
+| --- | --- | --- | --- |
+| 1 | `apply_k8s` 新建对象整体不可用 | 存在性探测 GET 打的是**集合路径**（恒 200）⇒ 永远走 PUT ⇒ 对不存在的对象 404 | 改按名 GET；404 走 POST 集合路径（`mcp_tools_write.go` `mcpWriteApplyK8s`） |
+| 2 | PATCH 系列一律 415 | `mcpDo` 对所有请求固定 `application/json` | 新增 `mcpDoPatch`，按语义分 `json-patch` / `merge-patch` / `strategic-merge-patch`；scale 与 cordon 用 merge、restart 用 strategic | 
+| 3 | `delete_k8s_collection` 的 `propagationPolicy` 不生效 | 只写进 summary，**请求体是空的**（DeleteOptions 从未发出） | 按原版发 `DeleteOptions{apiVersion,kind,propagationPolicy,dryRun}`；补 `labelSelector` / `fieldSelector` 透传 |
+| 4 | `evict_pod` / `drain_node` 的 `force`、`gracePeriodSeconds`、dryRun 全丢 | eviction body 只有 `{apiVersion,kind}`；dryRun 在本地跳过请求 | body 补 `metadata{name,namespace}` + `deleteOptions{propagationPolicy=Orphan,gracePeriodSeconds}`；dryRun 真打 `?dryRun=All`（本地跳过会把 PDB/准入整段绕过去） |
+| 5 | `restart_workload` 改出来的对象与 UI 不一致 | 注解键写成 `kubectl.kuboard.cn/restartedAt` | 改为 `kubectl.kubernetes.io/restartedAt`（与 `cd.go restartWorkload` 同键），并支持 daemonset、data/summary/danger 对齐原版 |
+
+**顺带对齐的返回形态**（原版信封逐字段）：`apply_k8s` / `patch_k8s` / `delete_k8s` 的 `data`
+改为 `applied` / `action(created|updated)` / `deleted` / `alreadyDeleted` / `metadata`，去掉复刻侧
+自造的 `statusCode` / `response`；`delete_k8s` 404 走**幂等成功**（`not found (already deleted)`）而不是错误；
+集群不支持 dryRun 时统一返回 `success=false + dryRunUnsupported=true + data.dryRunUnsupported`，
+不再当普通失败。
+
+**apply_k8s 补齐的本地判据**（此前完全没有，参数错了要等 apiserver 报错）：多文档 YAML 拒绝、
+`metadata.uid/resourceVersion/generation/creationTimestamp/selfLink/managedFields` 拒绝、
+`apiGroup` / `resource` / `namespace` 与 YAML 的一致性校验（`apply_param_yaml_mismatch`，data 回带
+`field/paramValue/yamlValue`）、namespaced 资源必须给 namespace、create 与 update **分两次授权**、
+路径按 YAML 的 apiVersion 拼（否则 `autoscaling/v2` 会被打到 `/v1`）。
+
+**判据**：`biz/service/mcp_write_parity_test.go`（apply 五类拒绝、新建走 POST、集合删除的
+DeleteOptions 与 selector、scale 的 `/scale` + merge-patch）+ 修订后的
+`mcp_evict_apiversion_test.go`（body 带 metadata、dryRun 真发请求）。
+`go build ./...`、`go vet`、`go test ./biz/service/ ./pkg/...` 全绿。
+
+**活体验证（2026-12-10 16:2x，真实 k3s43，独立库 `kb_mcp_live` + 一次性命名空间 `kb-mcp-verify`）**：
+`apply_k8s` 新建 ConfigMap / Deployment（含 containers 列表）均 `created`；`patch_k8s` 的 JSON Patch 落地；
+`scale_workload` 到 1 副本、`restart_workload` 的 `kubectl.kubernetes.io/restartedAt` 落地；
+`evict_pod` 先 dryRun（Pod 不动）后真驱逐（Pod 消失并补新 Pod）；`delete_k8s_collection` 按
+`labelSelector=app=live` + `Foreground` 只删掉带标签的 ConfigMap（`kube-root-ca.crt` 保留）；
+另跑 `scale`/`apply` 的 dryRun：集群侧副本数仍为 1、dry 的 ConfigMap 不存在 ⇒ dryRun 是真打
+apiserver 而非本地假绿。现场已清理（ns 删除 / 服务停止 / 库 DROP / 临时目录删除）。
+
+**本轮同时修掉**：`apply_k8s` 的自写简化 YAML 解析器**不认列表**（Deployment 的 `containers`
+被静默丢弃，对象打到 apiserver 才报 400）⇒ 换 `gopkg.in/yaml.v3` 真解析，新增列表解析回归用例。
 

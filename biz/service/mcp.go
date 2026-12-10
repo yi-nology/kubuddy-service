@@ -27,8 +27,11 @@ import (
 // MCP 协议常量（对齐原 Spring AI 的 STREAMABLE 传输）。
 const (
 	mcpProtocolVersion = "2025-03-26"
-	mcpServerName      = "kuboard-mcp-server"
-	mcpServerVersion   = "1.0.0"
+	// mcpServerName 是 initialize 响应里 serverInfo.name 的取值。
+	// 品牌面：KuBuddy 用自己的名字（原版为 kuboard-mcp-server）。
+	// 该字段仅用于客户端展示，不参与任何协议断言。
+	mcpServerName    = "kubuddy"
+	mcpServerVersion = "1.0.0"
 	// mcpJSONRPCErrorDisabled 是 MCP 未启用时的错误码（对齐原 -32001）。
 	mcpJSONRPCErrorDisabled = -32001
 )

@@ -1033,9 +1033,13 @@ func mcpApplyPlanAfterApproval(c *app.RequestContext, user *auth.User, args map[
 	if !ok {
 		return mcpPlanErrorText("apply_plan is not available"), nil
 	}
+	// taskId 必须透传：内层 apply_plan 自己也会做一次亲和性校验，
+	// 漏传会让「带 taskId 的计划」在续跑时被误判为 task-mismatch
+	//（外层校验已通过，错误却由内层抛出）。
 	content, herr := handler(c, user, map[string]any{
 		"planId":        planID,
 		"approvalToken": token,
+		"taskId":        taskID,
 	})
 	if herr != nil {
 		return nil, herr

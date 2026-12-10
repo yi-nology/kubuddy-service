@@ -6,8 +6,10 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/cloudwego/hertz/pkg/app"
 
@@ -205,8 +207,36 @@ func mcpApiserverGetJSON(cl *cluster.Client, path string) (any, error) {
 	return v, nil
 }
 
+// MCP 写操作 PATCH 时使用的内容类型。
+//
+// apiserver 按 Content-Type 判定补丁语义，**不接受** application/json：
+// 一律 415 Unsupported Media Type（实测：patch_k8s / scale_workload /
+// restart_workload / drain_node 全部 415）。故 PATCH 必须显式带上补丁类型。
+const (
+	// mcpPatchTypeJSON 是 RFC 6902 JSON Patch（[{op,path,value}] 数组）。
+	mcpPatchTypeJSON = "application/json-patch+json"
+	// mcpPatchTypeStrategic 是 strategic merge patch（内建类型按字段语义合并）。
+	mcpPatchTypeStrategic = "application/strategic-merge-patch+json"
+	// mcpPatchTypeMerge 是 JSON merge patch（RFC 7386）。原版对 Node 的 cordon 与
+	// /scale 子资源都用它；strategic 对这两处语义不同，不混用。
+	mcpPatchTypeMerge = "application/merge-patch+json"
+)
+
 // mcpDo 向 apiserver 发一个带 body 的请求（返回 body / 状态码）。
+//
+// Content-Type 默认 application/json；PATCH 一律用 mcpDoPatch。
 func mcpDo(cl *cluster.Client, method, path string, body []byte) ([]byte, int, error) {
+	return mcpDoWithContentType(cl, method, path, body, "application/json")
+}
+
+// mcpDoPatch 向 apiserver 发 PATCH，contentType 决定补丁语义
+// （mcpPatchTypeJSON / mcpPatchTypeStrategic）。
+func mcpDoPatch(cl *cluster.Client, path string, body []byte, contentType string) ([]byte, int, error) {
+	return mcpDoWithContentType(cl, http.MethodPatch, path, body, contentType)
+}
+
+// mcpDoWithContentType 是 mcpDo / mcpDoPatch 的共同实现。
+func mcpDoWithContentType(cl *cluster.Client, method, path string, body []byte, contentType string) ([]byte, int, error) {
 	var rdr io.Reader
 	if len(body) > 0 {
 		rdr = strings.NewReader(string(body))
@@ -217,7 +247,7 @@ func mcpDo(cl *cluster.Client, method, path string, body []byte) ([]byte, int, e
 	}
 	req.Header.Set("Accept", "application/json")
 	if len(body) > 0 {
-		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Content-Type", contentType)
 	}
 	if cl.BearerToken != "" {
 		req.Header.Set("Authorization", "Bearer "+cl.BearerToken)
@@ -502,6 +532,10 @@ func mcpGetWorkloadHistory(c *app.RequestContext, user *auth.User, args map[stri
 	clusterID := mcpArg(args, "clusterId")
 	namespace := mcpArg(args, "namespace")
 	name := mcpArg(args, "name")
+	kind := strings.ToLower(strings.TrimSpace(mcpArg(args, "kind")))
+	if kind == "" {
+		kind = "deployment"
+	}
 
 	// 执行期 RBAC（对齐原版 WorkloadExtTools.java:409-410：
 	// checkAuthority("apps","replicasets","list",clusterId,namespace)）。
@@ -511,54 +545,134 @@ func mcpGetWorkloadHistory(c *app.RequestContext, user *auth.User, args map[stri
 		return mcpToolContent(mcpResultError("forbidden: user lacks list permission on apps/replicasets", nil)), nil
 	}
 
-	var owners []db.TableClusterSyncData
-	ownerUID := ""
-	err = Current().DB.
-		Where("cluster_id = ? AND k8s_api_group = ? AND k8s_resource_name = ? AND k8s_name = ?",
-			clusterID, "apps", "deployments", name).
-		Where("k8s_namespace = ?", namespace).
-		Limit(1).Find(&owners).Error
-	if err == nil && len(owners) > 0 && owners[0].K8sUID != "" {
-		ownerUID = owners[0].K8sUID
+	apiGroup, resource := mcpWorkloadResource(kind)
+	if resource == "" {
+		return mcpToolContent(mcpResultError("KIND_NOT_SUPPORTED: "+kind, nil)), nil
+	}
+	cl, err := mcpClusterClient(clusterID)
+	if err != nil {
+		return mcpToolContent(mcpResultError(err.Error(), nil)), nil
+	}
+	// workload 不存在 ⇒ 原版文案 "<kind> <ns>/<name> not found"
+	if _, gerr := mcpApiserverGetJSON(cl, mcpK8sPath(apiGroup, resource, namespace, name)); gerr != nil {
+		return mcpToolContent(mcpResultError(kind+" "+namespace+"/"+name+" not found", nil)), nil
 	}
 
-	revisions := []any{}
-	if ownerUID != "" {
-		var rs []db.TableClusterSyncData
-		if err := Current().DB.
-			Where("cluster_id = ? AND k8s_api_group = ? AND k8s_resource_name = ?", clusterID, "apps", "replicasets").
-			Where("k8s_owner_uid_1 = ?", ownerUID).
-			Order("k8s_name ASC").Find(&rs).Error; err == nil {
-			for i := range rs {
-				item := orderedmap.New()
-				item.Put("name", rs[i].K8sName)
-				item.Put("revision", mcpRevisionOf(rs[i].K8sName))
-				revisions = append(revisions, item)
-			}
+	// 只有 Deployment 有 ReplicaSet 历史；StatefulSet 等原版同样返回空 history。
+	history := []any{}
+	if resource == "deployments" {
+		for _, row := range mcpReplicaSetHistory(cl, namespace, name) {
+			item := orderedmap.New()
+			item.Put("revision", row.revision)
+			item.Put("replicas", row.replicas)
+			item.Put("image", row.image)
+			item.Put("createdAt", row.createdAt)
+			history = append(history, item)
 		}
 	}
 
 	data := orderedmap.New()
-	data.Put("clusterId", clusterID)
-	data.Put("namespace", namespace)
+	data.Put("kind", mcpKindTitle(kind))
 	data.Put("name", name)
-	data.Put("revisions", revisions)
+	data.Put("history", history)
 
-	summary := fmt.Sprintf("Found %d revisions for %s in %s/%s", len(revisions), name, clusterID, namespace)
+	summary := fmt.Sprintf("Found %d revisions for %s %s/%s", len(history), kind, namespace, name)
 	return mcpToolContent(mcpResultOK(summary, data)), nil
 }
 
-// mcpRevisionOf 从 ReplicaSet 名里取 revision 序号（nginx-abc123-4 ⇒ 4）。
-func mcpRevisionOf(name string) int {
-	i := strings.LastIndex(name, "-")
-	if i < 0 || i+1 >= len(name) {
-		return 0
-	}
-	n, err := strconv.Atoi(name[i+1:])
+// mcpHistoryRow 是 get_workload_history 里 history 数组的一项。
+type mcpHistoryRow struct {
+	revision int
+	replicas int
+	image    string
+	// createdAt 用 json.Number 保留 "1796888512.0" 这种一位小数形态，
+	// 与原版 Jackson 输出的 epoch 秒保持一致（float64 会被 Go 省略 .0）。
+	createdAt json.Number
+}
+
+// mcpReplicaSetHistory 列 Deployment 的 ReplicaSet 历史（按 revision 倒序）。
+//
+// 直查 apiserver：ClusterSync 的资源清单里没有 replicasets，
+// 读同步缓存永远得到 0 条（原实现即因此恒返回空）。
+func mcpReplicaSetHistory(cl *cluster.Client, namespace, name string) []mcpHistoryRow {
+	listRaw, err := mcpApiserverGetJSON(cl, mcpK8sPath("apps", "replicasets", namespace, ""))
 	if err != nil {
-		return 0
+		return nil
 	}
-	return n
+	rows := make([]mcpHistoryRow, 0, 8)
+	for _, item := range mcpK8sItems(listRaw) {
+		m, _ := item.(map[string]any)
+		meta, _ := m["metadata"].(map[string]any)
+		rsName, _ := meta["name"].(string)
+		// 归属判定：优先 ownerReferences（kind=Deployment 且 name 相同），
+		// 缺失时退回名字前缀（<deploy>-<hash>）。
+		if !mcpOwnedByKind(m, "Deployment", name) && !strings.HasPrefix(rsName, name+"-") {
+			continue
+		}
+		revision := mcpObjectRevision(item)
+		if revision <= 0 {
+			continue
+		}
+		spec, _ := m["spec"].(map[string]any)
+		replicas := 0
+		if v, ok := spec["replicas"].(float64); ok {
+			replicas = int(v)
+		}
+		rows = append(rows, mcpHistoryRow{
+			revision:  revision,
+			replicas:  replicas,
+			image:     mcpTemplateImage(spec),
+			createdAt: mcpEpochSeconds(meta),
+		})
+	}
+	sort.Slice(rows, func(i, j int) bool { return rows[i].revision > rows[j].revision })
+	return rows
+}
+
+// mcpOwnedByKind 判断对象的 ownerReferences 是否含指定 kind+name。
+func mcpOwnedByKind(obj map[string]any, kind, name string) bool {
+	meta, _ := obj["metadata"].(map[string]any)
+	owners, _ := meta["ownerReferences"].([]any)
+	for _, o := range owners {
+		om, _ := o.(map[string]any)
+		if k, _ := om["kind"].(string); k == kind {
+			if n, _ := om["name"].(string); n == name {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// mcpTemplateImage 取 pod template 第一个容器的 image。
+func mcpTemplateImage(spec map[string]any) string {
+	tmpl, _ := spec["template"].(map[string]any)
+	pspec, _ := tmpl["spec"].(map[string]any)
+	containers, _ := pspec["containers"].([]any)
+	if len(containers) == 0 {
+		return ""
+	}
+	c0, _ := containers[0].(map[string]any)
+	image, _ := c0["image"].(string)
+	return image
+}
+
+// mcpEpochSeconds 把 creationTimestamp 转成 epoch 秒（一位小数，对齐原版输出）。
+func mcpEpochSeconds(meta map[string]any) json.Number {
+	raw, _ := meta["creationTimestamp"].(string)
+	if t, err := time.Parse(time.RFC3339, raw); err == nil {
+		return json.Number(strconv.FormatFloat(float64(t.Unix()), 'f', 1, 64))
+	}
+	return json.Number("0")
+}
+
+// mcpKindTitle 把资源 kind 的首字母大写（deployment ⇒ Deployment），
+// 用于 data.kind（与原版一致）。
+func mcpKindTitle(kind string) string {
+	if kind == "" {
+		return ""
+	}
+	return strings.ToUpper(kind[:1]) + kind[1:]
 }
 
 // ---------- get_pod / get_pod_logs ----------

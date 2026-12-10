@@ -77,7 +77,10 @@ func TestMcpEvictApiVersionFromGate(t *testing.T) {
 			if gotURI != "/api/v1/namespaces/default/pods/nginx-1/eviction" {
 				t.Errorf("URL = %q, want /api/v1/namespaces/default/pods/nginx-1/eviction", gotURI)
 			}
-			wantBody := "{\"apiVersion\":\"" + tc.wantVer + "\",\"kind\":\"Eviction\"}"
+			// body 必须带 metadata（原版 NodeTools.evictPodInternal:266-270）：
+			// 只带 apiVersion+kind 时对象归属丢失，审计里查不到是哪个 Pod。
+			wantBody := "{\"apiVersion\":\"" + tc.wantVer + "\",\"kind\":\"Eviction\"," +
+				"\"metadata\":{\"name\":\"nginx-1\",\"namespace\":\"default\"}}"
 			if gotBody != wantBody {
 				t.Errorf("eviction body = %q, want %q", gotBody, wantBody)
 			}
@@ -85,9 +88,12 @@ func TestMcpEvictApiVersionFromGate(t *testing.T) {
 	}
 }
 
-// TestMcpEvictApiVersionDryRunProbesGate 钉住 dryRun：原版 NodeTools:217 在
-// evictPodInternal 之前探测（dryRun 也进 summary/data），但 Go 侧 dryRun 不发
-// eviction 请求（既有口径）——门必须被问、假集群零请求。
+// TestMcpEvictApiVersionDryRunProbesGate 钉住 dryRun：门要被问，**eviction 请求
+// 也必须真打**（带 ?dryRun=All）。
+//
+// 早前 Go 侧 dryRun 在本地跳过请求 —— 那会让 PDB 拒绝、准入 webhook 拒绝全部
+// 漏检，「预演」变成假绿。原版 NodeTools.evictPodInternal:281 是照发并挂
+// ?dryRun=All，这里按原版钉住。
 func TestMcpEvictApiVersionDryRunProbesGate(t *testing.T) {
 	s := newPlanSecServices(t)
 	if err := s.DB.AutoMigrate(
@@ -97,8 +103,10 @@ func TestMcpEvictApiVersionDryRunProbesGate(t *testing.T) {
 		t.Fatalf("补建表失败: %v", err)
 	}
 	reqs := 0
+	var gotQuery string
 	fake := newFakeAPIServer(t, func(w http.ResponseWriter, r *http.Request) {
 		reqs++
+		gotQuery = r.URL.RawQuery
 		w.WriteHeader(http.StatusCreated)
 	})
 	fixInsertCluster(t, s.DB, "c1", "c1", fake.URL)
@@ -118,7 +126,10 @@ func TestMcpEvictApiVersionDryRunProbesGate(t *testing.T) {
 	if !strings.Contains(text, "evicted (apiVersion policy/v1) (dryRun)") {
 		t.Errorf("dryRun summary 应带门探测出的 apiVersion: %s", text)
 	}
-	if reqs != 0 {
-		t.Errorf("dryRun 不应发 eviction 请求, got %d", reqs)
+	if reqs != 1 {
+		t.Errorf("dryRun 必须真发一次 eviction 请求, got %d", reqs)
+	}
+	if !strings.Contains(gotQuery, "dryRun=All") {
+		t.Errorf("dryRun 请求必须带 ?dryRun=All, got %q", gotQuery)
 	}
 }

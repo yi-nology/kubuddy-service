@@ -20,6 +20,7 @@ package middleware
 // ⇒ 本用例必红。
 
 import (
+	"regexp"
 	"strings"
 	"testing"
 
@@ -94,7 +95,13 @@ func TestPermissionDeniedNoUsername(t *testing.T) {
 	named := denyCtx("POST", p)
 	deniedRender(named, p, "POST", "zhangyi")
 
-	if a, b := string(anon.Response.Body()), string(named.Response.Body()); a != b {
+	// timestamp 每次渲染取当前时间（毫秒级），两次渲染必然可能相差 1ms ⇒
+	// 比较前归一化，否则该用例在毫秒边界上随机失败（CI 抖动源）。
+	stripTs := regexp.MustCompile(`"timestamp":"[^"]*"`)
+	norm := func(raw []byte) string {
+		return stripTs.ReplaceAllString(string(raw), `"timestamp":""`)
+	}
+	if a, b := norm(anon.Response.Body()), norm(named.Response.Body()); a != b {
 		t.Fatalf("匿名与具名请求的 403 体应一致：\n%s\n%s", a, b)
 	}
 	if strings.Contains(string(anon.Response.Body()), "unkownUser") {

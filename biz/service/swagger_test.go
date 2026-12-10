@@ -11,10 +11,11 @@ import (
 // Swagger/OpenAPI 生成器的契约 —— 对齐原版 springdoc 的三个端点（见 swagger.go 顶部注释）。
 //
 // 关键不变式：
-//   - 元数据里每条路由都要进文档（不静默丢接口）；
-//   - 路径必须转成 OpenAPI 形态（:id ⇒ {id}），否则 Swagger UI 渲染成畸形路径；
-//   - 分组文档只含本组路径（下拉切换才有意义）；
-//   - 分组顺序稳定（否则每次重启 swagger-config 的 urls 顺序都在变）。
+//   - 元数据里每条 /api/ 标准方法路由都要进文档（不静默丢接口）；
+//   - 路径必须转成 OpenAPI 形态（:id ⇒ {id}）；
+//   - 参数要带**类型与必填性**（Swagger UI 的输入框与「Try it out」都依赖它）；
+//   - json 绑定进 requestBody、不进 parameters；
+//   - 分组文档只含本组路径、分组顺序稳定。
 
 func decodeMeta(t *testing.T) swaggerMeta {
 	t.Helper()
@@ -38,8 +39,6 @@ func TestBuildSwaggerDocsCoversEveryRoute(t *testing.T) {
 		ops += len(item.(map[string]any))
 	}
 
-	// 期望值按**同一套过滤口径**独立算一遍：只算 /api/ 前缀 + 标准 HTTP 方法
-	// （SPA 兜底 `/*path` 的 ANY、/ping、/k8s-* 不进文档），并按 (path, method) 去重。
 	validMethods := map[string]bool{
 		"delete": true, "get": true, "head": true, "options": true,
 		"patch": true, "post": true, "put": true,
@@ -77,10 +76,6 @@ func TestBuildSwaggerPathsUseOpenAPIStyle(t *testing.T) {
 		if strings.Contains(p, ":") {
 			t.Fatalf("路径未转换（仍是 hertz 的 :param 形态）: %s", p)
 		}
-		if !strings.HasPrefix(p, "/") {
-			t.Fatalf("路径必须以 / 开头: %s", p)
-		}
-		// 只收 /api/ 的接口：SPA 兜底 `/*path`、/ping、/k8s-* 不属于 OpenAPI 文档面
 		if !strings.HasPrefix(p, "/api/") {
 			t.Fatalf("非 /api/ 路径混入文档: %s", p)
 		}
@@ -89,6 +84,126 @@ func TestBuildSwaggerPathsUseOpenAPIStyle(t *testing.T) {
 				t.Fatalf("非法 HTTP 方法键 %q（路径 %s）—— Swagger UI 会解析失败", m, p)
 			}
 		}
+	}
+}
+
+// 参数必须带类型与必填性 —— 否则 Swagger UI 里全是 string 输入框、且不知道哪个必填。
+func TestSwaggerParametersCarryTypesAndRequired(t *testing.T) {
+	meta := decodeMeta(t)
+	all, _, _, err := BuildSwaggerDocs(idl.RoutesMeta)
+	if err != nil {
+		t.Fatal(err)
+	}
+	paths := all["paths"].(map[string]any)
+
+	// 以 audit-event 列表为例：pageNum 是 int（非必填）、startTime 在 required_query 里（必填）
+	var target map[string]any
+	var src swaggerRoute
+	for _, r := range meta.Routes {
+		if r.HertzPath == "/api/audit.kuboard.cn/v4/audit-event" && strings.EqualFold(r.HTTPMethod, "GET") {
+			src = r
+			target, _ = paths["/api/audit.kuboard.cn/v4/audit-event"].(map[string]any)
+			break
+		}
+	}
+	if target == nil {
+		t.Fatal("找不到 audit-event 列表接口，元数据可能变了")
+	}
+	op := target["get"].(map[string]any)
+	params, _ := op["parameters"].([]any)
+	if len(params) == 0 {
+		t.Fatal("列表接口没有 parameters，文档不可用")
+	}
+	seen := map[string]map[string]any{}
+	for _, p := range params {
+		pm := p.(map[string]any)
+		seen[pm["name"].(string)] = pm
+	}
+	pageNum, ok := seen["pageNum"]
+	if !ok {
+		t.Fatalf("缺少 pageNum 参数（现有 %v）", keysOf(seen))
+	}
+	if sch := pageNum["schema"].(map[string]any); sch["type"] != "integer" {
+		t.Fatalf("pageNum 类型应为 integer，实际 %v", sch["type"])
+	}
+	if pageNum["required"] == true {
+		t.Fatal("pageNum 不应是必填")
+	}
+	if strings.Contains(strings.Join(src.RequiredQuery, ","), "startTime") {
+		st, ok := seen["startTime"]
+		if !ok {
+			t.Fatal("required_query 里的 startTime 没进 parameters")
+		}
+		if st["required"] != true {
+			t.Fatal("startTime 应标记为 required")
+		}
+	}
+}
+
+// json 绑定进 requestBody，不能混进 parameters（否则 Swagger UI 会出现错误的查询框）。
+func TestSwaggerJSONBindingGoesToRequestBody(t *testing.T) {
+	all, _, _, err := BuildSwaggerDocs(idl.RoutesMeta)
+	if err != nil {
+		t.Fatal(err)
+	}
+	paths := all["paths"].(map[string]any)
+	item, ok := paths["/api/health.kuboard.cn/v4/diagnostics/actions"].(map[string]any)
+	if !ok {
+		t.Skip("该接口不在元数据里")
+	}
+	op := item["post"].(map[string]any)
+	if _, ok := op["requestBody"]; !ok {
+		t.Fatal("带 @RequestBody 的 POST 没有 requestBody")
+	}
+	if params, ok := op["parameters"].([]any); ok {
+		for _, p := range params {
+			if p.(map[string]any)["name"] == "body" {
+				t.Fatal("json 绑定的 body 混进了 parameters")
+			}
+		}
+	}
+}
+
+func TestSwaggerResponseUsesEnvelope(t *testing.T) {
+	sch := responseSchema("KuboardResponse<String>")
+	if sch == nil {
+		t.Fatal("KuboardResponse 应生成 schema")
+	}
+	props, _ := sch["properties"].(map[string]any)
+	for _, k := range []string{"code", "data", "message", "timestamp"} {
+		if _, ok := props[k]; !ok {
+			t.Fatalf("信封缺少字段 %s", k)
+		}
+	}
+	if data := props["data"].(map[string]any); data["type"] != "string" {
+		t.Fatalf("data 类型应来自泛型参数，实际 %v", data["type"])
+	}
+	if responseSchema("void") != nil {
+		t.Fatal("void 不应产出响应体")
+	}
+}
+
+func TestJavaSchemaMapping(t *testing.T) {
+	cases := map[string]string{
+		"String":              "string",
+		"int":                 "integer",
+		"Integer":             "integer",
+		"boolean":             "boolean",
+		"Date":                "string",
+		"byte[]":              "string",
+		"List<String>":        "array",
+		"Set<String>":         "array",
+		"Map<String, Object>": "object",
+		"KuboardUserSpec":     "object",
+		"WorkloadKindEnum":    "string",
+	}
+	for in, want := range cases {
+		if got := javaSchema(in)["type"]; got != want {
+			t.Fatalf("javaSchema(%q).type = %v, 期望 %v", in, got, want)
+		}
+	}
+	if items, ok := javaSchema("List<int>")["items"].(map[string]any); !ok || items["type"] != "integer" {
+		t.Fatal("List<int> 的元素类型没递归映射")
 	}
 }
 
@@ -131,7 +246,6 @@ func TestBuildSwaggerGroupsAreSortedAndNamed(t *testing.T) {
 			t.Fatalf("分组未按 key 排序: %v", keys)
 		}
 	}
-	// 原版 swagger-config 里存在的 5 组，复刻至少要覆盖其中 4 组（cd 组可能没有路由）
 	for _, want := range []string{"auth", "cluster", "config", "login"} {
 		if !seen[want] {
 			t.Fatalf("缺少分组 %s（现有 %v）", want, keys)
@@ -164,4 +278,12 @@ func TestOpenAPIPathAndGroupOf(t *testing.T) {
 	if got := groupOf("/ping"); got != "misc" {
 		t.Fatalf("非 /api/ 路径应归 misc: %q", got)
 	}
+}
+
+func keysOf(m map[string]map[string]any) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	return out
 }

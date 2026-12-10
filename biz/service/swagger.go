@@ -16,27 +16,36 @@ import (
 
 // Swagger / OpenAPI —— 对齐原版（Java springdoc）暴露的三个端点：
 //
-//	GET /swagger-ui/index.html    静态页（随前端 public 打包，见 apps/web-ele/public/swagger-ui）
-//	GET /v3/api-docs              合并后的 OpenAPI 3.1 文档
+//	GET /swagger-ui/index.html       静态页（随前端 public 打包，见 apps/web-ele/public/swagger-ui）
+//	GET /v3/api-docs                 合并后的 OpenAPI 3.1 文档
 //	GET /v3/api-docs/swagger-config  分组配置（urls 指向各分组文档）
 //
 // 原版由 springdoc 反射注解生成；复刻没有注解体系，改由 **IDL 路由元数据**生成
-// （idl/routes.meta.json，185 条，tools/gen_thrift_idl.py 产出）——两者都覆盖「全部
-// 公开接口 + 方法 + 路径 + 查询参数」，对 Swagger UI 的可用性等价。
+// （idl/routes.meta.json，185 条，tools/gen_thrift_idl.py 产出）。元数据里带了
+// java_type / binding(query|path|header|json) / required_query / return_type，
+// 足以把「参数类型、必填性、请求体、响应信封」都表达出来。
 //
-// ⚠️ 路径口径差异（记档，不臆造）：原版的 Swagger UI 在 /swagger-ui/index.html，
-// **/swagger/index.html 在原版同样是 404**（2026-12-10 实测两侧一致）。
+// ⚠️ 路径口径（实测，别按印象改）：原版的 Swagger UI 在 /swagger-ui/index.html，
+// **/swagger/index.html 在原版同样是 404**。
 
 type swaggerField struct {
-	Name string `json:"name"`
+	Name     string `json:"name"`
+	JavaType string `json:"java_type"`
+	Binding  string `json:"binding"`
+	Required bool   `json:"required"`
+	NotEmpty bool   `json:"not_empty"`
+	Wire     string `json:"wire"`
 }
 
 type swaggerRoute struct {
-	Controller string         `json:"controller"`
-	JavaMethod string         `json:"java_method"`
-	HTTPMethod string         `json:"http_method"`
-	HertzPath  string         `json:"hertz_path"`
-	Fields     []swaggerField `json:"fields"`
+	Controller    string         `json:"controller"`
+	JavaMethod    string         `json:"java_method"`
+	HTTPMethod    string         `json:"http_method"`
+	HertzPath     string         `json:"hertz_path"`
+	Fields        []swaggerField `json:"fields"`
+	RequiredQuery []string       `json:"required_query"`
+	NotEmptyQuery []string       `json:"not_empty_query"`
+	ReturnType    string         `json:"return_type"`
 }
 
 type swaggerMeta struct {
@@ -47,12 +56,10 @@ type swaggerMeta struct {
 type swaggerGroup struct {
 	// Key 是分组标识（域名首段，如 cluster）——出现在 /v3/api-docs/{key}。
 	Key string
-	// Name 是 Swagger UI 下拉里显示的名字（对齐原版「中文名 + 接口」的写法）。
+	// Name 是 Swagger UI 下拉里显示的名字（对齐原版「…接口」的写法）。
 	Name string
 }
 
-// swaggerGroupNames 分组显示名。原版只暴露 5 组（cd/auth/login/config/cluster），
-// 复刻的路由面更大 ⇒ 按域名首段分组，名字沿用「…接口」的写法，风格一致。
 var swaggerGroupNames = map[string]string{
 	"anonymous":    "匿名接口",
 	"audit":        "审计接口",
@@ -62,6 +69,7 @@ var swaggerGroupNames = map[string]string{
 	"cluster":      "集群管理接口",
 	"config":       "系统配置接口",
 	"diagnostics":  "平台诊断接口",
+	"health":       "平台健康接口",
 	"helm":         "Helm 接口",
 	"k8s":          "K8s 接口",
 	"license":      "授权文件接口",
@@ -81,7 +89,7 @@ var (
 // groupOf 从 hertz 路径里取分组键：/api/<domain>/v4/... ⇒ <domain 首段>。
 func groupOf(path string) string {
 	rest := strings.TrimPrefix(path, "/api/")
-	if rest == path { // 非 /api/ 前缀（/ping、/k8s-api/…）⇒ 归入 misc
+	if rest == path {
 		return "misc"
 	}
 	domain, _, found := strings.Cut(rest, "/")
@@ -113,9 +121,119 @@ func groupNameOf(key string) string {
 	return key + " 接口"
 }
 
-// BuildSwaggerDocs 由路由元数据生成 OpenAPI 文档。
+// javaSchema 把 Java 类型映射成 JSON Schema（只表达**能确定**的部分）。
 //
-// 返回值：合并文档、按分组的文档、分组清单（按 key 排序，保证输出稳定）。
+// 刻意不猜 DTO 的内部字段：元数据里没有成员定义，编造 properties 会让文档撒谎。
+// 未知类型退化成 {"type":"object","description":<原类型名>}，提示调用方看源码。
+func javaSchema(javaType string) map[string]any {
+	t := strings.TrimSpace(javaType)
+	switch t {
+	case "":
+		return map[string]any{"type": "string"}
+	case "int", "Integer", "short", "Short", "int32":
+		return map[string]any{"type": "integer", "format": "int32"}
+	case "long", "Long", "int64":
+		return map[string]any{"type": "integer", "format": "int64"}
+	case "double", "Double", "float", "Float", "BigDecimal":
+		return map[string]any{"type": "number"}
+	case "boolean", "Boolean":
+		return map[string]any{"type": "boolean"}
+	case "Date", "LocalDateTime", "Timestamp":
+		return map[string]any{"type": "string", "format": "date-time"}
+	case "byte[]":
+		return map[string]any{"type": "string", "format": "byte"}
+	case "String", "string", "char", "Character", "UUID":
+		return map[string]any{"type": "string"}
+	}
+	if inner, ok := typeArg(t, "List"); ok {
+		return map[string]any{"type": "array", "items": javaSchema(inner)}
+	}
+	if inner, ok := typeArg(t, "Set"); ok {
+		return map[string]any{"type": "array", "items": javaSchema(inner), "uniqueItems": true}
+	}
+	if _, ok := typeArg(t, "Map"); ok {
+		return map[string]any{"type": "object", "additionalProperties": true}
+	}
+	// 枚举：取值未知，但形态一定是字符串
+	if strings.HasSuffix(t, "Enum") {
+		return map[string]any{"type": "string", "description": t}
+	}
+	return map[string]any{"type": "object", "description": t}
+}
+
+// typeArg 解析 List<X> / Set<X> / Map<K,V> 的首个类型参数。
+func typeArg(t, outer string) (string, bool) {
+	prefix := outer + "<"
+	if !strings.HasPrefix(t, prefix) || !strings.HasSuffix(t, ">") {
+		return "", false
+	}
+	inner := strings.TrimSuffix(strings.TrimPrefix(t, prefix), ">")
+	if outer == "Map" {
+		k, _, _ := strings.Cut(inner, ",")
+		return strings.TrimSpace(k), true
+	}
+	return strings.TrimSpace(inner), true
+}
+
+// responseSchema 由 return_type 生成响应体 schema。
+//
+// 本仓所有接口都走统一信封 {message, code, data, timestamp}（见 pkg/response），
+// 原版 springdoc 也是按 KuboardResponse<T> 生成同形结构 ⇒ 这里按信封展开并带上 data 类型。
+func responseSchema(returnType string) map[string]any {
+	t := strings.TrimSpace(returnType)
+	if t == "" || t == "void" {
+		return nil
+	}
+	envelope := func(dataSchema map[string]any) map[string]any {
+		props := map[string]any{
+			"code":      map[string]any{"type": "integer", "format": "int32"},
+			"message":   map[string]any{"type": "string"},
+			"timestamp": map[string]any{"type": "string"},
+		}
+		if dataSchema != nil {
+			props["data"] = dataSchema
+		}
+		return map[string]any{"type": "object", "properties": props}
+	}
+	if inner, ok := typeArg(t, "KuboardResponse"); ok {
+		return envelope(javaSchema(inner))
+	}
+	// 兜底：以类型名提示，不编造成员
+	return map[string]any{"type": "object", "description": t}
+}
+
+// requestBodySchema 由 binding=json 的字段生成请求体 schema。
+func requestBodySchema(fields []swaggerField) map[string]any {
+	jsonFields := make([]swaggerField, 0, len(fields))
+	for _, f := range fields {
+		if f.Binding == "json" {
+			jsonFields = append(jsonFields, f)
+		}
+	}
+	if len(jsonFields) == 0 {
+		return nil
+	}
+	// 单个 @RequestBody 参数（绝大多数情况）：直接用它自身的类型
+	if len(jsonFields) == 1 {
+		f := jsonFields[0]
+		sch := javaSchema(f.JavaType)
+		if _, ok := sch["type"]; !ok {
+			sch["type"] = "object"
+		}
+		return sch
+	}
+	props := map[string]any{}
+	for _, f := range jsonFields {
+		name := f.Wire
+		if name == "" {
+			name = f.Name
+		}
+		props[name] = javaSchema(f.JavaType)
+	}
+	return map[string]any{"type": "object", "properties": props}
+}
+
+// BuildSwaggerDocs 由路由元数据生成 OpenAPI 文档。
 func BuildSwaggerDocs(metaBytes []byte) (map[string]any, map[string]map[string]any, []swaggerGroup, error) {
 	var meta swaggerMeta
 	if err := json.Unmarshal(metaBytes, &meta); err != nil {
@@ -130,10 +248,9 @@ func BuildSwaggerDocs(metaBytes []byte) (map[string]any, map[string]map[string]a
 		if r.HertzPath == "" || r.HTTPMethod == "" {
 			continue
 		}
-		// ⚠️ 必须只收 /api/ 的**标准方法**：
-		//   元数据里还有 SPA 兜底路由 `/*path`（方法 ANY）与 /ping、/k8s-* 等非 API 路径。
-		//   把 `/*path` 写进 paths、把 `any` 当方法键，产出的文档不是合法 OpenAPI
-		//   ⇒ Swagger UI 解析失败、页面 0 个接口块（2026-12-10 实测踩到）。
+		// ⚠️ 只收 /api/ 的**标准方法**：元数据里还有 SPA 兜底路由 /*path（方法 ANY）
+		//   与 /ping、/k8s-* 等非 API 路径；写进 paths 会产出非法 OpenAPI
+		//   ⇒ Swagger UI 解析失败（2026-12-10 实测踩到）。
 		if !strings.HasPrefix(r.HertzPath, "/api/") {
 			continue
 		}
@@ -143,19 +260,43 @@ func BuildSwaggerDocs(metaBytes []byte) (map[string]any, map[string]map[string]a
 		default:
 			continue
 		}
+
 		key := groupOf(r.HertzPath)
+		requiredSet := map[string]bool{}
+		for _, q := range r.RequiredQuery {
+			requiredSet[q] = true
+		}
+		for _, q := range r.NotEmptyQuery {
+			requiredSet[q] = true
+		}
+
 		op := map[string]any{
 			"tags":        []string{key},
 			"summary":     r.Controller + "." + r.JavaMethod,
 			"operationId": r.Controller + "_" + r.JavaMethod,
-			"responses":   map[string]any{"200": map[string]any{"description": "OK"}},
 			"security":    []any{map[string]any{"bearerAuth": []any{}}},
 		}
-		if params := swaggerParams(r.Fields); len(params) > 0 {
+		if params := swaggerParams(r.Fields, requiredSet); len(params) > 0 {
 			op["parameters"] = params
 		}
-		p := openAPIPath(r.HertzPath)
+		if body := requestBodySchema(r.Fields); body != nil {
+			op["requestBody"] = map[string]any{
+				"required": true,
+				"content":  map[string]any{"application/json": map[string]any{"schema": body}},
+			}
+		}
+		if respSchema := responseSchema(r.ReturnType); respSchema != nil {
+			op["responses"] = map[string]any{
+				"200": map[string]any{
+					"description": "OK",
+					"content":     map[string]any{"application/json": map[string]any{"schema": respSchema}},
+				},
+			}
+		} else {
+			op["responses"] = map[string]any{"200": map[string]any{"description": "OK"}}
+		}
 
+		p := openAPIPath(r.HertzPath)
 		item, ok := pathsAll[p].(map[string]any)
 		if !ok {
 			item = map[string]any{}
@@ -214,20 +355,40 @@ func BuildSwaggerDocs(metaBytes []byte) (map[string]any, map[string]map[string]a
 	return all, byGroup, groups, nil
 }
 
-func swaggerParams(fields []swaggerField) []any {
+// swaggerParams 把字段清单转成 OpenAPI 参数数组（query / path / header）。
+//
+// json 绑定不进参数（它属于 requestBody）；同一 in+name 只保留一次。
+func swaggerParams(fields []swaggerField, required map[string]bool) []any {
 	params := make([]any, 0, len(fields))
 	seen := map[string]bool{}
 	for _, f := range fields {
-		if f.Name == "" || seen[f.Name] {
+		var in string
+		switch f.Binding {
+		case "query":
+			in = "query"
+		case "path":
+			in = "path"
+		case "header":
+			in = "header"
+		default:
 			continue
 		}
-		seen[f.Name] = true
-		params = append(params, map[string]any{
-			"name":     f.Name,
-			"in":       "query",
-			"required": false,
-			"schema":   map[string]any{"type": "string"},
-		})
+		name := f.Wire
+		if name == "" {
+			name = f.Name
+		}
+		if name == "" || seen[in+"|"+name] {
+			continue
+		}
+		seen[in+"|"+name] = true
+		p := map[string]any{
+			"name":   name,
+			"in":     in,
+			"schema": javaSchema(f.JavaType),
+		}
+		// in=path 必填是 OpenAPI 的硬性要求
+		p["required"] = in == "path" || required[name] || f.NotEmpty || f.Required
+		params = append(params, p)
 	}
 	return params
 }
@@ -267,8 +428,6 @@ func (s *Services) SwaggerConfig(_ context.Context, c *app.RequestContext) {
 			"name": g.Name,
 		})
 	}
-	// 反代后面用 X-Forwarded-Proto 判断；直连默认 http（与监听方式一致，
-	// 服务本身不做 TLS 终止）。
 	scheme := "http"
 	if string(c.GetHeader("X-Forwarded-Proto")) == "https" {
 		scheme = "https"

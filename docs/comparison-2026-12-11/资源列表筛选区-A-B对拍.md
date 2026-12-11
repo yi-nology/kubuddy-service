@@ -403,3 +403,71 @@ tar -xzf /tmp/$FILE && ( [ -f /app/bin/kubuddy-service ] && chmod +x /app/bin/ku
 与 4 个 node-debugger Pod ⇒ 删节点对象会孤儿化他方负载，**不在本轮处置范围**。
 该节点是 control-plane/etcd 成员，2/3 存活仍满足 quorum，但已无容错余量 ⇒
 **需机房侧恢复该机器**（硬件/网络故障，代码侧无法处理）。
+
+
+## 12. 续修三轮（2026-12-11 21:00）：新构建上线 + 资源全景图对拍（链路塌陷下的结论）
+
+### 12.1 构建与部署
+
+- 构建：`pnpm build:ele`（11 tasks 成功），新入口 `/jse/index-index-DU_OR0kh.js`；
+  含本轮拉下来的并行会话改动：资源全景图全量对齐原版（连通分量分组 + 真实 Kind 图标 +
+  整卡状态着色）、面包屑 onlyCurrent、顶部导航对齐原版、集群代理失败收敛等 5 个提交；
+- 部署（home-k8s / prod-home）：组包 4.0MB（sha256 `1bf78876…`）→ 跳板机 HTTP 直投 →
+  Pod 内 sha256 对账 → 解包 → rollout restart → 节点侧 /ping ⇒ **DEPLOY_VBEN_OK 21:06:30**；
+- 产物核验：现网 30893 入口 chunk 与本地 dist **逐字节一致**（`DU_OR0kh`）。
+
+### 12.2 API 层数据对拍（已完成，不受带宽影响）
+
+两侧 `/api/cluster.kuboard.cn/v4/cluster-cache` 逐资源取总数（`pageSize=1`）：
+
+| 资源 | 原版 30896 | 复刻 30893 |
+|---|---|---|
+| pods | 189 | 185 |
+| services | 110 | 110 |
+| configmaps | 112 | 112 |
+| secrets | 75 | 75 |
+| deployments | 93 | 93 |
+| statefulsets | 10 | 10 |
+| daemonsets | 3 | 3 |
+| replicasets | 0 | 0 |
+| persistentvolumeclaims | 48 | 48 |
+| ingresses | 3 | 3 |
+
+**10 项里 9 项完全一致**；唯一差异 pods 189 vs 185 与原版报告 §5.3 记录的归因同因
+（两侧各自系统的自家人 Pod：原版看 kuboard 应用、复刻看 kubuddy 应用）。
+
+### 12.3 复刻侧 DOM 实测（已取到）
+
+`tools/kb_rm_probe.mjs` 复刻侧：**登录成功**，工具栏渲染完整 ——
+数据源 10 项、关系类别 7/8、刷新、100%、居中；**控制台 0 错误**。
+
+### 12.4 DOM 级对拍被**链路带宽塌陷**阻塞（非页面问题）
+
+同一时刻对两侧大 JS 包的实测速率：
+
+| 对象 | 体积 | 实测 |
+|---|---|---|
+| 原版 `assets/js/index-BKoGh5c-.js` | 417KB | **3 次全部 60s 超时**（3.7 / 4.8 / 2.5 KB/s） |
+| 复刻 `jse/index-index-DU_OR0kh.js` | 入口 | 7.4s 才 776 B/s |
+
+浏览器内实测更悲观：每个 chunk **22~88 秒**（同一时刻 curl 单连接只要 0.5~1.8s）⇒
+hydration 被拖到分钟级。原版前端依赖入口 JS + 数十个 chunk，在当前链路上根本加载不完
+（Chrome 进程被拖挂，探针报 `Target page, context or browser has been closed`）。
+
+⇒ **原版侧 DOM 指纹本轮未取到**，DOM 级对拍待链路恢复后补跑（已设 40 分钟后的自动复查）。
+
+### 12.5 过程中排掉的四个「非页面问题」
+
+1. 探针登录用固定 3s 判断跳转 ⇒ 慢链路误判失败，重开 `/login` 被重定向到首页 ⇒
+   永远等不到密码框。已改 `waitForURL` 180s + 重试前先判断是否已登录；
+2. `SETTLE` 默认 9s ⇒ 原版 JS 没下完、画布没渲染。已按侧加长（原版 180s / 复刻 90s）；
+3. 复刻画布 0 节点 ⇒ 现网 **MySQL 21:49:21 被杀重启**（`exitCode 255 / reason Unknown`，
+   12-07 以来第 4 次）撞上取数窗口；DB 恢复后 API 连测 3 次 200（1.6~2.3s）；
+4. 一串 `column1=Warning` 的 events 请求 ⇒ **首页最近事件小组件**的（切页时 abort，
+   正常），不是图页参数问题。
+
+### 12.6 遗留（现网隐患，需另立单）
+
+- **MySQL 容器 4 天重启 4 次**（`exitCode 255 / reason Unknown`，运行时层终止、无崩溃栈，
+  pod 在 rpi5-023）⇒ 会随机打断 API，值得查节点侧内存/运行时；
+- 链路带宽塌陷（两侧大文件均 3~5 KB/s）⇒ 浏览器级对拍与远端操作都受影响，需查网络。

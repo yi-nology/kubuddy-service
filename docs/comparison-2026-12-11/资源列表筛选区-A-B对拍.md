@@ -218,3 +218,75 @@ gh api repos/yi-nology/kubuddy-service/check-runs/<id>/annotations --jq '.[].mes
 
 （`gh run view --log-failed` / `actions/jobs/<id>/logs` 在本仓一律返回 BlobNotFound
 或空数组 —— 私有仓 + job 未真正启动，压根没有日志可下。）
+
+
+## 9. 续修收口（2026-12-11 上午）：集群页默认态 + 主色 + 现网部署
+
+### 9.1 集群列表页：默认收起 + 「导入集群」位置
+
+原版活体实测（20 环境 30896 与本机 19082 两次一致）：
+
+| 视口宽 | 原版可见项 | 原版工具条 |
+|---|---|---|
+| 1100 | 编号 | 查询 / 重置 / 展开 → 导入集群 |
+| 1440 | 编号 / 集群名称 | 同上 |
+| 1920 | 编号 / 集群名称 / 导入方式 | 同上 |
+
+复刻此前是**默认展开 + 6 项常驻**，「导入集群」还在筛选卡**之前** ⇒ 两处都改回原版：
+默认收起（按 cols−1 显隐），「导入集群」连同三个圆形图标按钮移到筛选卡之后。
+复测三档项集与工具条次序两侧逐格一致。
+
+⚠️ 此前记的「43 环境 1600 视口 6 项常驻」与原版活体不符，已作废。
+
+### 9.2 主色：#006BE6 → #395A8F
+
+原版主题主色直接来自其产物 CSS（`--kb-color-primary` 的 fallback 即 rgb(57 90 143)）
+= **#395A8F**；复刻此前是 hsl(212 100% 45%) = #006BE6 ⇒ 所有 primary 按钮/链接/
+焦点环差一整个色相。已把三处来源一并对齐：
+
+- `packages/@core/preferences/src/constants.ts`（built-in default 主题）
+- `packages/@core/preferences/src/config.ts`（默认偏好 colorPrimary）
+- `packages/@core/base/design/src/design-tokens/default.css`（`--primary` token）
+
+注意：Element Plus 的 `--el-color-primary` 是**运行时**由 preferences 写进样式的，
+只改 CSS token 不生效 ⇒ 必须同时改运行时那份（实测按钮像素复刻 rgb(57 89 142)
+≈ 原版 rgb(57 90 143)）。
+
+### 9.3 现网部署（home-k8s / prod-home）
+
+- 通道：`kubectl --context prod-home` 直连可用；脚本默认的 `prod-home-tunnel` 上下文**已失效**
+  （ssh 隧道没起，127.0.0.1:16444 拒绝连接）⇒ 部署时用 `CTX=prod-home` 覆盖；
+- 产物：`kuboard-web-vben/apps/web-ele/dist`（`pnpm build:ele`，4m24s / 14MB）⇒
+  组包 `/tmp/kuboard-bundle-vben.tgz`（4.0MB，sha256 d9a8f4c0…）；
+- 只投前端（`SKIP_BACKEND=1`）：自上次部署以来后端源码只有 lint/格式类改动（无行为变化），
+  且 76MB 二进制按 `28KB/s` 通道要 45 分钟；
+- 投递：1MB 分块 + 逐块 sha256 对账 → Pod 内拼包整包校验 → 解包进 PVC → rollout restart；
+- 结果：`kubuddy-service-6dc4858679-p7rv2` Running，节点侧 `/ping` → pong，前端指纹已是新产物。
+
+### 9.4 现网浏览器复验（http://10.10.10.22:30893）
+
+| 页面 | 收起态 | 工具条 | 点「展开」后 |
+|---|---|---|---|
+| /cluster/clusters 1440 | 编号 / 集群名称 | 查询 / 重置 / 展开 → 导入集群 | — |
+| /cluster/clusters 1920 | 编号 / 集群名称 / 导入方式 | 同上 | — |
+| /k8s/api/events 1440 | 失效时间 | 缓存生效…/ 查询 / 重置 / 展开 | 失效时间 / 创建时间 / 时区 / 类型 / 名称（合并） |
+| /k8s/api/events 1920 | 失效时间 / 创建时间 | 同上 | 同上 |
+
+主色：现网「导入集群」按钮像素 rgb(57 89 142) ≈ 原版 rgb(57 90 143) ✅
+
+### 9.5 仍未修（只剩账号侧）
+
+| 编号 | 现象 | 判定 |
+|---|---|---|
+| L3 | 集群列表页默认态 | **本轮已修**（§9.1） |
+| L4 | 主色品牌差异 | **本轮已修**（§9.2） |
+| L5 | 现网未部署本轮改动 | **本轮已部署并复验**（§9.3–9.4） |
+| L6 | kubuddy-service 的 CI 红灯 | 根因是**账号账单/额度**（§8），仓库侧无法修 |
+
+### 9.6 遗留（已登记，未动）
+
+- 集群页 6 项常驻的旧产品口径已按原版改回（若产品侧仍要常驻，回退点是
+  `cluster/clusters/index.vue` 的 `filterCollapsed` 初值）；
+- 主色同理（回退点：preferences constants.ts / config.ts 的 colorPrimary 与
+  design-tokens/default.css 的 `--primary`，三处要一起改）；
+- 原版 events 页类型列的其它细节（列宽 / 枚举文案）仍以本轮复刻为准，未逐字对拍。

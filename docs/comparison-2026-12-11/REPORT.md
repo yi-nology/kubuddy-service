@@ -127,7 +127,7 @@ deploy 目录下的 md 不在站点发布目录内 ⇒ 本轮**不需要**重建
 | kuboard-web-vben | `vue-tsc --noEmit --skipLibCheck` | **0 错**（EXIT=0） |
 | kuboard-web-vben | `vitest run --dom` | **109 文件 / 934 例全绿**（EXIT=0） |
 | kuboard-web-vben | `oxlint --type-aware apps/web-ele/src packages` | **0 错**（EXIT=0） |
-| kuboard-web-vben | `pnpm build:ele` | **EXIT=0**，产物 `dist/index.html` sha256 `6be10765…` |
+| kuboard-web-vben | `pnpm build:ele` | **EXIT=0**，产物 `dist/index.html` sha256 `a525837f…` |
 | kubuddy-service | `go build ./...` / `go vet ./...` / `go test ./...` | 全部通过（EXIT=0） |
 | kubuddy-service | `gofmt -l` | 无输出（干净） |
 
@@ -148,9 +148,9 @@ deploy 目录下的 md 不在站点发布目录内 ⇒ 本轮**不需要**重建
 |---|---|
 | 前端投递 | `deploy/k8s-home/deploy_vben.sh`（本次用只改 `FE_DIST` 指向本分支 worktree 的副本，**脚本本体未改**） |
 | 分块 | **256KB**（`CHUNK_SIZE=256k`），逐块 sha256 对账 + 容器内拼包整包 sha256 对账 |
-| 包 | `/tmp/kuboard-bundle-vben.tgz`，4.0MB，sha256 `4526a67b…` |
+| 包 | `/tmp/kuboard-bundle-vben.tgz`，4.0MB，整包 sha256 逐块 + 容器内拼包后**双重对账**通过 |
 | 后端投递 | 跳板机 HTTP 直投（`deploy/k8s-home/deliver_vben.sh`）：77MB 二进制经 kubectl cp 只有 ~12KB/s（实测 1MB/83s）⇒ 107 分钟，不可行；跳板机 scp 约 1MB/s，Pod 集群内 wget 数秒完成 |
-| 线上校验 | `sha256(/app/public/index.html)` == 本地 dist == `6be10765d5e6efe0beb7a31b675a04f1feb775c6f3499389b7d977f6ef789e42`；`/ping` 200（`{"message":"pong"}`）；`/app/public/assets/png/500.png` 在位（8069 字节） |
+| 线上校验 | `sha256(/app/public/index.html)` == 本地 dist == `a525837fc35e028f8763ade983ea658f08ca6443f0156858295adf03ff88f6c0`（**逐字节一致**）；`/ping` 200（`{"message":"pong"}`）；`/app/public/assets/png/500.png` 在位（8069 字节） |
 
 ### 4.2 关键态复验（本机对照台，20 环境链路中断时的等效复验）
 
@@ -164,6 +164,16 @@ deploy 目录下的 md 不在站点发布目录内 ⇒ 本轮**不需要**重建
 | `/500` 页插图 | 原版 `500-*.png`（422×193） | 同款插图（sha256 与原版逐字节一致） | **MATCH** |
 | `/403` 匿名访问 | 跳登录页（按钮 `['重置','登录']`） | 跳登录页（同） | **MATCH** |
 | `/404` 匿名访问 | 跳登录页 | 跳登录页（同） | **MATCH** |
+
+| 检查点（**线上 20 环境**，部署后同刻复验） | 原版 | 复刻（改后） | 结论 |
+|---|---|---|---|
+| 线上 `sha256(/app/public/index.html)` | — | 与本地 dist **逐字节一致**（`a525837f…`） | **MATCH** |
+| 线上 `/ping` | — | 200 pong | **PASS** |
+| 线上匿名访问 `/404` | 跳登录页 | 跳登录页，URL = `/login?to=/404`（**单次编码**） | **MATCH** |
+| 线上 `/app/public/assets/png/500.png` | — | 在位（8069 字节，与原版逐字节一致） | **PASS** |
+
+> 注：线上原版（:30896）在同一时刻的活体采集因链路抖动只拿到空快照（页面未在预算内加载完），
+> 故「原版侧」的逐项 DOM 比对以**本机对照台**（本机原版容器，链路 0.2s）为准，线上做复刻侧的行为核对。
 
 复验时发现并修掉的两个问题：
 

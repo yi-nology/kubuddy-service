@@ -151,3 +151,63 @@ docker cp kb-orig-real:/app/public/assets/js/index-SI1CU9pZ.js /tmp/respage.js
 | L3 | 集群列表页：原版默认**收起**（1440 露 2 项 / 1920 露 3 项），复刻按产品要求 6 项常驻 | 有意差异（43 报告 §4.4），改口径需产品拍板 |
 | L4 | 主色：原版深藏蓝 vs 复刻亮蓝 | 全局品牌差异，非筛选区问题 |
 | L5 | 现网前端仍是旧构建（`v0.3.1-7ab6efb6`），本轮改动只在 dev 实例验过 | 未部署 |
+
+## 8. kubuddy-service CI 红灯：根因是**账号账单/额度**，不是代码（2026-12-11 定位）
+
+### 8.1 现象
+
+CI 与 CodeQL 两个工作流、最近 20+ 次运行**全部**失败，且历史可回溯到 2026-12-10 13:38
+（早于本轮任何改动）。
+
+### 8.2 证据链
+
+| 观测 | 值 | 含义 |
+|---|---|---|
+| job 的 `steps` 数组 | **空**（0 步） | job 没有真正执行任何 step |
+| `runner_name` | **空** | 没有分配到 runner |
+| started_at → completed_at | **2–3 秒** | 秒退，不是跑完门禁后失败 |
+| check-run 注解原文 | "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings" | **账号级账单/消费额度**问题 |
+| Actions 权限 | `enabled: true`、`allowed_actions: all` | 仓库侧 Actions 未被禁用/限制 |
+| setup-go 所需版本 | go.mod `go 1.27.4` ⇒ actions/go-versions 清单里有 1.27.4 | 版本可解析，不是失败原因 |
+| golangci-lint 安装源 | v2.14.0 的 install.sh HTTP 200 | 安装步骤可跑通，不是失败原因 |
+
+⇒ **红灯与代码无关**：仓库侧无法修复，需要在 GitHub「Settings → Billing & plans」
+处理付款失败或提高 spending limit。
+
+### 8.3 仓库侧已就绪（额度恢复后即可变绿）
+
+本机按 CI 的同款口径全跑过：
+
+- `make check`（vet + test + fmt + lint + version-check + diff-gate + gates）**exit=0**
+  —— 本轮修掉的 18 项 lint 与 router.go 模板漂移就在其中；
+- `./scripts/gen-changelog.sh --check` ⇒ 「CHANGELOG.md 与 git 历史一致」；
+- `make build` ⇒ 通过（bin/kubuddy）；
+- `golangci-lint run` ⇒ **0 issues**；
+- 提交：`681654f`（CI 门禁修复）、`22d0415`（本报告与证据）。
+
+**Linux 侧复现（CI 的同款环境）**：把 `golang:1.27.4` 镜像里跑 CI 的每一步
+（安装 golangci-lint v2.14.0 → `make check` → `gen-changelog.sh --check` →
+`make build`），对着 `681654f` 的工作树：
+
+```
+0 issues.
+✓ 版本一致：v0.3.1（CHANGELOG=v0.3.1；最新 tag=v0.3.1）
+Ran 9 tests ... OK
+gates: 生成物一致性 OK
+✓ CHANGELOG.md 与 git 历史一致
+CGO_ENABLED=0 go build ... -o bin/kubuddy .
+ALL_CI_STEPS_OK rc=0
+```
+
+⇒ 额度/账单恢复后，`681654f` 的 CI 可直接转绿（工具链、门禁、生成物一致性、
+CHANGELOG、构建全部具备）。
+
+### 8.4 取证入口（本机 token 读不到 job 日志时的绕法）
+
+```bash
+gh api repos/yi-nology/kubuddy-service/commits/<sha>/check-runs --jq '.check_runs[].id'
+gh api repos/yi-nology/kubuddy-service/check-runs/<id>/annotations --jq '.[].message'
+```
+
+（`gh run view --log-failed` / `actions/jobs/<id>/logs` 在本仓一律返回 BlobNotFound
+或空数组 —— 私有仓 + job 未真正启动，压根没有日志可下。）

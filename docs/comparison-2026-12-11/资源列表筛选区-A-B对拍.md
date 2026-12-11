@@ -365,3 +365,41 @@ tar -xzf /tmp/$FILE && ( [ -f /app/bin/kubuddy-service ] && chmod +x /app/bin/ku
   `pnpm install`（锁文件随远端变更）后重新 `pnpm build:ele`；
 - 部署：跳板机直投（sha256 `7f28c4a2…`）⇒ 现网 30893 的入口 chunk 与本地 dist 一致
   （`/jse/index-index-BBJ9htcY.js`），节点页容量条浏览器复验通过。
+
+
+## 11. 深测第三轮（2026-12-11 13:00）：行内操作 / a11y / 分页维度复扫
+
+### 11.1 新增对拍维度与结论
+
+在 14 页「筛选项集合」之外，补扫了此前没对拍过的维度（双侧同脚本）：
+
+| 维度 | 页面 | 结论 |
+|---|---|---|
+| 行内操作按钮 | 10 个 K8s 资源页（pods/nodes/namespaces/events/configmaps/services/pvc/deployments/jobs/ingresses） | **逐项一致** ✅（例：pods=日志/终端·YAML·删除；configmaps=创建副本·编辑·YAML·删除） |
+| 行内操作按钮 | auth/users·auth/groups·auth/roles·cluster/clusters | **一致** ✅ |
+| 行展开控件 a11y | auth/users | 两侧都有 `aria-label="展开当前行"`（原版 `button.el-table__expand-icon`；复刻 `span.vxe-table--expand-btn` + 宿主 `div.vxe-table--expanded` 带 aria-expanded）✅ |
+| 分页文案 / 空态文案 | 14 页 | 无差异 ✅ |
+
+### 11.2 两处「假差异」的成因（探针口径，代码无问题）
+
+1. **auth/cluster 页原版行内操作采成空**：探针按「可见 button 数最少的容器」选行容器，
+   结果选中了筛选卡（查询/重置/展开，3 个）而不是数据行 ⇒ 误判为「原版缺操作」。
+   改用 `[class*="op-actions"]` 容器后两侧完全一致。
+2. **复刻 auth 页「缺展开当前行」**：同类的容器选择偏差（选中了筛选卡按钮组）；
+   改成直接找 `class` 含 expand 的控件后，确认复刻**已带** aria-label ⇒
+   差异 C1（12-09 轮登记的可访问性项）**早已修复**，本轮复核通过。
+
+⚠️ 教训：行内操作/表头这类「同义不同构」的维度，探针必须**按业务语义锚点**选容器
+（行内用 op-actions / expand 类名），不能按「元素数最少」猜。
+
+### 11.3 故障节点 rpi5-022：只做隔离，不删节点
+
+节点 4h+ 失联（心跳停 09:18、ping 100% 丢包）。本轮已做的隔离：
+
+- 应用迁到 rpi5-021（清单 nodeSelector + PVC 重建），现网已恢复；
+- 强删了失联节点上残留的**本项目**僵尸 Pod（kubuddy-service-…-p7rv2）。
+
+⚠️ **未删节点对象**：rpi5-022 上还挂着 `fuxi/gitea-act-runner`（Running，9d，属 fuxi 项目）
+与 4 个 node-debugger Pod ⇒ 删节点对象会孤儿化他方负载，**不在本轮处置范围**。
+该节点是 control-plane/etcd 成员，2/3 存活仍满足 quorum，但已无容错余量 ⇒
+**需机房侧恢复该机器**（硬件/网络故障，代码侧无法处理）。

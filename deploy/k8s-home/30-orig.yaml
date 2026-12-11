@@ -1,0 +1,51 @@
+# 原版 Kuboard v4（Java）在 home-k8s（10.10.10.20）上的对照实例。
+#
+# 与 deploy/k3s43/30-orig.yaml 的差异（本集群实测口径）：
+#   - NodePort 30895 已被 fuxi-woodpecker 占用 ⇒ 用 30896；
+#   - 节点用 rpi4-012（8G arm64 工作节点），不占 control-plane；
+#   - 数据库复用同命名空间的 MySQL（库 kuboard_orig，由 00-mysql.yaml 的 kuboard 用户授权）。
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kb-orig
+  namespace: kuboard
+  labels: { app: kb-orig }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: kb-orig }
+  template:
+    metadata:
+      labels: { app: kb-orig }
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: rpi4-012
+      containers:
+        - name: kuboard
+          image: swr.cn-east-2.myhuaweicloud.com/kuboard/kuboard:v4
+          imagePullPolicy: IfNotPresent
+          env:
+            - { name: TZ, value: Asia/Shanghai }
+            - { name: SERVER_PORT, value: "80" }
+            - { name: STATIC_LOCATIONS, value: /app/public }
+            - { name: JVM_XMX, value: 1024M }
+            - { name: DB_DRIVER, value: com.mysql.cj.jdbc.Driver }
+            - { name: DB_URL, value: "jdbc:mysql://mysql.kuboard.svc.cluster.local:3306/kuboard_orig?serverTimezone=GMT%2B8&characterEncoding=UTF-8&allowPublicKeyRetrieval=true&useSSL=false" }
+            - { name: DB_USERNAME, value: kuboard }
+            - { name: DB_PASSWORD, value: "Kuboard@App123" }
+          ports:
+            - { name: http, containerPort: 80 }
+          resources:
+            requests: { cpu: 200m, memory: 512Mi }
+            limits: { cpu: "2", memory: 2Gi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kb-orig
+  namespace: kuboard
+spec:
+  type: NodePort
+  selector: { app: kb-orig }
+  ports:
+    - { name: http, port: 80, targetPort: 80, nodePort: 30896 }

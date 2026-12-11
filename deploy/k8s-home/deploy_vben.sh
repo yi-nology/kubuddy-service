@@ -1,0 +1,147 @@
+#!/usr/bin/env bash
+# 把**最新版本**（kubuddy-service 后端 + kuboard-web-vben 重写前端）部署到 home-k8s 集群（10.10.10.20）。
+#
+# 与 deploy.sh 的差异：
+#   1. 前端产物源 = kuboard-web-vben/apps/web-ele/dist（vben 重写版；旧脚本打的是 legacy kuboard-web/dist）；
+#   2. 走 ssh 隧道 context（prod-home-tunnel）——本机 VPN 直连 10.10.10.x 已断；
+#   3. 所有 kubectl 调用带重试（隧道首握手常 TLS handshake timeout）；
+#   4. 分块投递 + 逐块 sha256 对账（整包 cp 在抖动的隧道上会断流）；
+#   5. 换前端**整目录替换**（legacy assets/ 布局与 vben js/+css/+jse/ 布局不可混搭）。
+#
+# 用法：bash deploy_vben.sh [bundle|apply|status]
+set -uo pipefail
+
+ROOT=/Users/zhangyi/kuboard
+K="$ROOT/deploy/k8s-home/k.sh"
+NS=kuboard
+CTX="${CTX:-prod-home-tunnel}"
+BIN=/tmp/kubuddy-service-linux-arm64
+FE_DIST="$ROOT/kuboard-web-vben/apps/web-ele/dist"
+STAGE=/tmp/kuboard-bundle-vben
+TGZ=/tmp/kuboard-bundle-vben.tgz
+CHUNK_DIR=/tmp/kb-bundle-parts-vben
+# 分块大小：**必须 ≤1m**（实测 3m 分块会被通道截断——本地 3145728 字节到 Pod 只剩
+# 1671168 字节，kubectl cp 却返回成功 ⇒ 必须逐块 sha256 对账 + 小块重传）。
+CHUNK_SIZE="${CHUNK_SIZE:-1m}"
+RETRIES=6
+STAMP=$(date +%Y%m%d-%H%M%S)
+
+k()  { bash "$K" -n "$NS" "$@"; }
+kc() { bash "$K" "$@"; }
+
+bundle() {
+  echo "==> 组包（前端：vben ⇒ $FE_DIST）"
+  # SKIP_BACKEND=1：只发前端（后端二进制未变时用）。
+  # 依据：本机→集群通道实测只有 ~28KB/s（1MB 分块一次 36s），76MB 后端二进制要 ~45min；
+  # 后端源码未变时重发纯属浪费 ⇒ 只投前端产物。
+  if [ "${SKIP_BACKEND:-0}" != "1" ]; then
+    [ -x "$BIN" ] || { echo "!! 缺少后端二进制 $BIN" >&2; exit 1; }
+  fi
+  [ -f "$FE_DIST/index.html" ] || { echo "!! 缺少前端产物 $FE_DIST/index.html" >&2; exit 1; }
+  rm -rf "$STAGE"; mkdir -p "$STAGE"/{bin,conf,certs}
+  if [ "${SKIP_BACKEND:-0}" != "1" ]; then
+    cp "$BIN" "$STAGE/bin/kubuddy-service"
+    chmod +x "$STAGE/bin/kubuddy-service"
+  fi
+  cp -R "$FE_DIST" "$STAGE/public"
+  cp "$ROOT/kubuddy-service/conf/config.yaml" "$STAGE/conf/config.yaml"
+  cp /etc/ssl/cert.pem "$STAGE/certs/ca-certificates.crt"
+  # macOS 下 tar 会把扩展属性打成 ._* 伴生文件（线上 public 曾被灌进 374 个垃圾文件）⇒ 禁掉并校验
+  COPYFILE_DISABLE=1 tar -czf "$TGZ" -C "$STAGE" .
+  if tar tzf "$TGZ" | grep -qE '(^|/)\._|(^|/)\.DS_Store'; then
+    echo "!! 包内含 macOS 元数据文件（._*/.DS_Store），拒绝投递" >&2
+    exit 1
+  fi
+  echo "    $(du -h "$TGZ" | cut -f1)  $TGZ"
+  shasum -a 256 "$TGZ"
+}
+
+push() {
+  local LOCAL_SHA f base part_sha remote_sha ok attempt i N
+  LOCAL_SHA=$(shasum -a 256 "$TGZ" | awk '{print $1}')
+  echo "==> 分块投递（本地 sha256=$LOCAL_SHA）"
+  rm -rf "$CHUNK_DIR"; mkdir -p "$CHUNK_DIR"
+  split -b "$CHUNK_SIZE" "$TGZ" "$CHUNK_DIR/part-"
+  N=$(ls "$CHUNK_DIR" | wc -l | tr -d ' ')
+  echo "    切成 $N 块（每块 $CHUNK_SIZE）"
+
+  k exec kb-seed -- sh -c 'mkdir -p /tmp/kbparts && rm -f /tmp/kbparts/*' >/dev/null
+
+  i=0
+  for f in "$CHUNK_DIR"/part-*; do
+    i=$((i+1))
+    base=$(basename "$f")
+    part_sha=$(shasum -a 256 "$f" | awk '{print $1}')
+    ok=0
+    for attempt in $(seq 1 "$RETRIES"); do
+      # 必须带超时：kubectl cp 在抖动的通道上会**永久挂起**（不报错、也不传数据），
+      # 无超时的重试循环等于死锁 ⇒ 每块给 120s 硬上限，超时后进入下一次重试。
+      # ⚠ 不能写成 `timeout 120 k cp ...`：k 是 shell 函数，timeout 只能执行外部程序
+      #    ⇒ 每次都秒失败（failed to run command 'k'）。必须显式展开成 bash k.sh。
+      if timeout 120 bash "$K" -n "$NS" cp "$f" "kb-seed:/tmp/kbparts/$base" >/dev/null 2>&1; then
+        remote_sha=$(k exec kb-seed -- sha256sum "/tmp/kbparts/$base" 2>/dev/null | awk '{print $1}' || true)
+        if [ "$remote_sha" = "$part_sha" ]; then ok=1; break; fi
+        echo "    [$base] 校验不一致，重传…"
+      else
+        echo "    [$base] 第 $attempt 次传输失败，重试…"
+      fi
+      sleep 3
+    done
+    if [ "$ok" != "1" ]; then echo "!! $base 连续 $RETRIES 次失败" >&2; exit 1; fi
+    echo "    [$i/$N] $base ok"
+  done
+
+  echo "==> 容器内拼包 + 整体校验"
+  k exec kb-seed -- sh -c 'cat /tmp/kbparts/part-* > /tmp/kb-bundle.tgz && sha256sum /tmp/kb-bundle.tgz'
+  remote_sha=$(k exec kb-seed -- sha256sum /tmp/kb-bundle.tgz | awk '{print $1}')
+  [ "$remote_sha" = "$LOCAL_SHA" ] || { echo "!! 整包校验不一致（本地 $LOCAL_SHA / 远端 $remote_sha）" >&2; exit 1; }
+  echo "==> 解包进 /app（覆盖式换装：只增不删 + 留存旧 index.html）"
+  # 为什么不再「整目录替换」：公开的 index.html 是 no-cache，但已经加载过站点的浏览器
+  # 仍持有旧 index.html，它按旧哈希去取懒加载分包（jse/xxx-<hash>.js）。整目录替换会把这些
+  # 旧分包一起删掉 ⇒ 客户端动态导入 404（43 环境实测踩过）。覆盖式换装把新文件铺上去、
+  # 旧哈希分包留在原地，两种 index.html 都能取到各自的分包。
+  # 代价是 public 会缓慢累积历史分包，需要时按 mtime 清理（见 cleanup_vben.sh）。
+  k exec kb-seed -- sh -c "cd /app && \
+    ( [ -f public/index.html ] && cp public/index.html public/index.html.bak-$STAMP || true ) && \
+    tar -xzf /tmp/kb-bundle.tgz && chmod +x /app/bin/kubuddy-service && \
+    ls -l /app && ls /app/public | head"
+}
+
+apply() {
+  echo "==> [1/6] 起播种 Pod（RWO PVC 与应用同节点 rpi5-022）"
+  k delete pod kb-seed --ignore-not-found --wait=true
+  k apply -f "$ROOT/deploy/k8s-home/05-seed.yaml"
+  k wait --for=condition=Ready pod/kb-seed --timeout=180s
+  echo "==> [2/6] 投递应用包"
+  push
+  echo "==> [3/6] 删播种 Pod + 重启应用"
+  k delete pod kb-seed --wait=false
+  k rollout restart deploy/kubuddy-service
+  k rollout status deploy/kubuddy-service --timeout=300s
+  echo "==> [4/6] 节点侧自检"
+  local i out ok=0
+  for i in $(seq 1 15); do
+    out=$(k exec deploy/kubuddy-service -- sh -c 'wget -qO- http://127.0.0.1:9090/ping 2>/dev/null' 2>/dev/null || true)
+    case "$out" in *pong*) echo "    /ping → pong（第 $i 次探测）"; ok=1; break ;; esac
+    sleep 4
+  done
+  [ "$ok" = "1" ] || { echo "!! 节点侧 /ping 自检失败" >&2; exit 1; }
+  echo "==> [5/6] 前端指纹（确认 vben 布局已生效）"
+  k exec deploy/kubuddy-service -- sh -c 'ls /app/public; grep -o "js/[A-Za-z0-9_-]*\.js" /app/public/index.html | head -3'
+  echo "==> [6/6] Pod 状态"
+  k get pods,svc -o wide
+  echo "完成。访问入口：集群内 NodePort http://10.10.10.22:30893"
+}
+
+status() {
+  k get pods,svc,deploy,pvc
+  k logs deploy/kubuddy-service --tail=30
+}
+
+case "${1:-apply}" in
+  bundle) bundle ;;
+  apply) bundle; apply ;;
+  push) push ;;
+  status) status ;;
+  *) echo "用法: $0 {bundle|apply|push|status}" >&2; exit 2 ;;
+esac

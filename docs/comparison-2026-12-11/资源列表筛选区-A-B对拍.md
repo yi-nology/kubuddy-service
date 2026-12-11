@@ -290,3 +290,78 @@ gh api repos/yi-nology/kubuddy-service/check-runs/<id>/annotations --jq '.[].mes
 - 主色同理（回退点：preferences constants.ts / config.ts 的 colorPrimary 与
   design-tokens/default.css 的 `--primary`，三处要一起改）；
 - 原版 events 页类型列的其它细节（列宽 / 枚举文案）仍以本轮复刻为准，未逐字对拍。
+
+
+## 10. 续修二轮（2026-12-11 下午）：14 页结构指纹对拍 + 现网故障恢复
+
+### 10.1 批量页面对拍（现网双侧，14 页）
+
+同一批页面在**原版 30896** 与**复刻现网 30893** 各采一份结构指纹
+（可见筛选项 + 工具条 + 表头 + 行数 + 控制台错误），逐页 diff：
+
+| 维度 | 结论 |
+|---|---|
+| 可见筛选项集合与顺序 | **14 页全部一致** ✅ |
+| 工具条 | 仅节点页有差异（见 §10.2） |
+| 表头列集合 | 本次探针取不到（复刻侧是 vxe 结构，与原版 div 网格不同源）⇒ 沿用 12-09/12-10 轮结论「逐页一致」 |
+| 行数 | 探针口径问题（vxe 固定列会另渲染一份 body，重复计数），非真差异 |
+| title 后缀 | 原版 `- Kuboard` / 复刻 `- KuBuddy` ⇒ **品牌差异，登记保留** |
+
+### 10.2 节点页：资源占用汇总条（本轮已修）
+
+原版活体 DOM（.header-button-lf > .kb-table-info-group > .node-list-indicators + 文本「全集群口径」）：
+表头工具条左侧区有三条 el-progress —— CPU / 内存 / 容器组 + 「全集群口径」标注。
+复刻此前：没有这条；同名组件挂在**表格上方**且是**单集群**口径（不选集群就不渲染）。
+
+本轮改动（前端仓 `22ab9d7`）：挪进表头工具条左侧区 + 改成**全集群汇总** + 补口径标注；
+取数失败不再吞掉整条（原版无 metrics 时也显示 0%）。
+
+现网复验（复刻 30893）：
+
+```
+CPU11.8% 内存40.5% 容器组24.4% 全集群口径
+title: CPU 11.8% [3.31/28] / 内存 40.5% [22/54.4] / 容器组 24.4% [188/770]
+位置：.header-button-lf（排在 导出 CSV 之后）
+```
+
+★ 遗留（按「复刻更强，保留」惯例登记，不删）：复刻节点页另有「批量打标签」按钮，
+现网原版 v4.3.7.2 无此按钮（43 环境 v4.3.7.1 实测有）。
+
+### 10.3 现网故障与恢复（节点掉线 + 投递脚本自伤）
+
+**故障一：节点 rpi5-022 下线**（心跳停在 09:18、ping 100% 丢包）。
+复刻应用的 Deployment 与 PVC 都钉在该节点（nodeSelector + local-path 节点本地卷）
+⇒ 新 Pod 无法调度，现网 30893 下线；`10.10.10.22` 既是节点 IP 也是两个 NodePort 的
+入口 ⇒ 原版 30896 一并不可达（换节点 IP 10.10.10.21/23/12 即可访问原版）。
+
+处置：
+
+1. 把 `10-kuboard.yaml` + `05-seed.yaml` 的 nodeSelector 改到存活节点 **rpi5-021**；
+2. 旧 PVC 卡在 Terminating（PV 在故障节点、finalizer 无法完成）⇒ 摘掉
+   `kubernetes.io/pvc-protection` 后删除，PVC 在 rpi5-021 重新绑定 local-path；
+3. 跳板机（ssh 别名 `301` → 10.10.30.1 root，经 40 跳板）HTTP 直投 25MB 包 →
+   Pod 内 wget → sha256 对账 → 解包 → rollout restart → 节点侧 /ping 自检通过；
+4. 结果：`kubuddy-service-656b4d9fcf-bghgq` 等新 Pod 在 rpi5-021 Running，两端 /ping 均 200。
+
+**故障二：投递脚本自伤（本轮引入，已修）**。
+`deploy/k8s-home/deliver_vben.sh` 的解包步骤原本无条件 `rm -rf bin conf certs`，
+而本次用 `SKIP_BACKEND=1`（包里只有前端）⇒ **把 PVC 里的后端二进制删了** ⇒
+应用重启后 `/app/bin/kubuddy-service: not found` ⇒ 现网再次下线。
+
+修法（脚本已改）：改成「先看包里有没有 `bin/`，有才清」：
+
+```sh
+( tar -tzf /tmp/$FILE | grep -q '(^|/)bin/' && rm -rf bin conf certs || true ) && \
+tar -xzf /tmp/$FILE && ( [ -f /app/bin/kubuddy-service ] && chmod +x /app/bin/kubuddy-service )
+```
+
+⚠️ 另记：`deploy/` 目录**不是 git 仓** ⇒ 上述脚本修改只在工作区，未入库。
+
+### 10.4 拉取与部署（最新代码）
+
+- 远端在并行会话推进（前端 `ff808d5e` stylelint 18 / archiver 8 适配、
+  `5dd0e608`、`eee46a98`），本机 SSH 链路一度不可用、HTTPS 报 HTTP2 framing ⇒
+  先 `git fetch` + `git rebase origin/main`（本机提交 `615e1b0` → rebase 后 `22ab9d7`），
+  `pnpm install`（锁文件随远端变更）后重新 `pnpm build:ele`；
+- 部署：跳板机直投（sha256 `7f28c4a2…`）⇒ 现网 30893 的入口 chunk 与本地 dist 一致
+  （`/jse/index-index-BBJ9htcY.js`），节点页容量条浏览器复验通过。

@@ -187,16 +187,23 @@ CI 与 CodeQL 两个工作流、最近 20+ 次运行**全部**失败，且历史
 
 **Linux 侧复现（CI 的同款环境）**：把 `golang:1.27.4` 镜像里跑 CI 的每一步
 （安装 golangci-lint v2.14.0 → `make check` → `gen-changelog.sh --check` →
-`make build`），对着 `681654f` 的工作树：
+`make build`），对着 `681654f` 的**独立 clone**（与 CI 的 fresh checkout 同构；
+注意不能用 git worktree —— 它的 .git 指针是宿主机绝对路径，进容器后 git 直接
+报 "not a git repository"，会让 version-check/changelog 假红）：
 
 ```
+go version go1.27.4 linux/arm64
+golangci-lint 2.14.0 installed
+== make check ==            make_check_rc=0
 0 issues.
 ✓ 版本一致：v0.3.1（CHANGELOG=v0.3.1；最新 tag=v0.3.1）
 Ran 9 tests ... OK
 gates: 生成物一致性 OK
+== gen-changelog --check ==  changelog_rc=0
 ✓ CHANGELOG.md 与 git 历史一致
-CGO_ENABLED=0 go build ... -o bin/kubuddy .
-ALL_CI_STEPS_OK rc=0
+== make build ==            build_rc=0
+... -X ...version=v0.3.1-100-g681654f -X ...commit=681654f ... -o bin/kubuddy .
+ALL_CI_STEPS_DONE
 ```
 
 ⇒ 额度/账单恢复后，`681654f` 的 CI 可直接转绿（工具链、门禁、生成物一致性、

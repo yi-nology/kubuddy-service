@@ -1,0 +1,85 @@
+{
+ "side": "orig",
+ "nodeCards": 5,
+ "byStatus": {
+  "warning": 2,
+  "success": 3
+ },
+ "groups": 5,
+ "groupsHead": [
+  {
+   "label": "argus",
+   "badge": "9",
+   "chips": [],
+   "cc": false,
+   "collapsed": false,
+   "subtitle": "命名空间"
+  },
+  {
+   "label": "argus",
+   "badge": "17",
+   "chips": [
+    "ReplicaSet ×11",
+    "Pod ×2",
+    "ConfigMap ×1",
+    "Deployment ×1",
+    "PersistentVolumeClaim ×1",
+    "Service ×1"
+   ],
+   "cc": false,
+   "collapsed": false,
+   "subtitle": "ReplicaSet ×11Pod ×2ConfigMap ×1Deployment ×1PersistentVolumeClaim ×1Service ×1"
+  },
+  {
+   "label": "argus-frontend",
+   "badge": "15",
+   "chips": [
+    "ReplicaSet ×11",
+    "Pod ×2",
+    "Deployment ×1",
+    "Service ×1"
+   ],
+   "cc": false,
+   "collapsed": false,
+   "subtitle": "ReplicaSet ×11Pod ×2Deployment ×1Service ×1"
+  },
+  {
+   "label": "argus-pg",
+   "badge": "9",
+   "chips": [
+    "Pod ×3",
+    "PersistentVolumeClaim ×2",
+    "Deployment ×1",
+    "ReplicaSet ×1",
+    "Secret ×1",
+    "Service ×1"
+   ],
+   "cc": false,
+   "collapsed": false,
+   "subtitle": "Pod ×3PersistentVolumeClaim ×2Deployment ×1ReplicaSet ×1Secret ×1Service ×1"
+  },
+  {
+   "label": "argus-pg-standby",
+   "badge": "7",
+   "chips": [
+    "ReplicaSet ×3",
+    "Deployment ×1",
+    "PersistentVolumeClaim ×1",
+    "Pod ×1",
+    "Secret ×1"
+   ],
+   "cc": false,
+   "collapsed": false,
+   "subtitle": "ReplicaSet ×3Deployment ×1PersistentVolumeClaim ×1Pod ×1Secret ×1"
+  }
+ ],
+ "zoom": [
+  "100%"
+ ],
+ "iconCount": 3,
+ "icons": [
+  "/assets/svg/pod-D_gBuA37.svg",
+  "/assets/svg/cm-BTQtW9S1.svg",
+  "/assets/svg/secret-CFlkg_0C.svg"
+ ]
+}

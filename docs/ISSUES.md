@@ -29,7 +29,7 @@
 | ISSUE-014 | P2 | 行为 | 熔断双套 → 统一到 breaker.go 滑动窗口（消息两形态 `: null`/`fast-fail` 契约保留；单测钉住） | ✅ 已根治（2026-11-10） |
 | ISSUE-015 | P3 | 技术债 | 372 个"建设中"生成器死代码文件待甄别清理 | ✅ 已清理（2026-11-11，仅剩 154 个有效 .go 文件） |
 | ISSUE-016 | P3 | 技术债 | fe_full_dump Chrome 路径硬编码（CHROME_PATH 环境变量兜底） | ✅ 已固化 |
-| ISSUE-017 | P3 | 技术债 | resource-map 分量划分与 orig 深层语义差异（mine 超集渲染，覆盖率已满分） | ✅ 已定性（2026-11-11：边规则 71 对完全一致，差异在连通分量算法层面；DOM 100% 对齐） |
+| ISSUE-017 | P3 | 技术债 | resource-map 分量划分与 orig 深层语义差异（mine 超集渲染，覆盖率已满分） | ✅ 已根治（2026-12-11：按原版 `St()`/`Ra()`/`Ut()`/`Fr()` 口径全量对齐；窄口径逐项一致，全量 82 组仅剩 2 处非算法差异） |
 | ISSUE-018 | P3 | 监控 | log 页 orig WS 失败相位（98.1%）——自动化值守收敛中 | monitor |
 | ISSUE-019 | P3 | 测试台 | diffuser 专用测试用户管理（保留但需文档化） | ✅ 已文档化（2026-11-11） |
 | ISSUE-020 | P3 | 技术债 | 长文件写入退化坑（deploy_fe.sh 构建门+分段写入纪律） | ✅ 已固化 |
@@ -532,9 +532,15 @@ name="provider", havingValue="redis")`）：`kuboard.cache.provider=redis`
 
 ### ISSUE-017 resource-map 分量划分深层语义（P3 · 技术债）
 
-**现状**：mine 的分量划分与 orig 不同（orig 大分量 ReplicaSet ×66，mine 拆成 9/16/17 小分量）——mine 渲染为 orig 超集（覆盖率 100%，onlyM 692）。深层是边规则集合差异（orig 抓包源清单含 jobs/cronjobs 直连、关系推导的额外直连）。
+**现状（2026-12-11 已根治）**：原版的分组模型是**连通分量（`cc:<ns>:<uid>`）**，代表节点取「Kind 权重最大者、同权重取列表首个」（`Ut()`），边只声明在 cc 组上。本仓此前按「owner/selector 语义类目」分组，因而分量口径与原版不同。现已按原版线上产物（`GraphCanvas-*.js` 的 `St()`/`Ra()`/`Ut()`、`KubeObjectNode-*.js` 的 `Fr()`、`KubeIcon-*.js` 的图标表、`resourceMapSources-*.js` 的 Kind 权重表）逐条重写，并在窄口径（namespaces=argus）与全量口径（42 命名空间）实拍对拍：窄口径下分组数 / 标签 / 徽标 / chips / 节点卡状态分布 / 图标资源 / 缩放读数**逐项一致**；全量口径两侧 82 组、命名空间计数 +39 一致，组的多重集 80/82 相同。
 
-**建议**：低优先。若做：逐条对拍 buildEdges 规则与 orig bundle 的 Ra()/关系推导；先补 DEFAULT_SOURCES 的 jobs/cronjobs 源（orig 抓包实证）再观察分量收敛度。
+**残余（2 处，均非算法）**：
+1. 1/82 个 cc 组标题不同（`alert-platform-worker-processor` vs `alert-platform-api`）—— 代表节点规则一致（同权重取列表首个），差别是同权成员的数组顺序（DFS 发现顺序）。
+2. `kubuddy-service` 组徽标 15 vs 16 —— 该组落在 `kuboard` 命名空间，原版看到的是 kuboard 应用自己的 Pod、复刻看到的是 kubuddy 应用自己的 Pod。
+
+**另修两个前端真缺陷**：折叠组 chips 溢出组框（`clipPath` 引用少了前缀 ⇒ 指向不存在的元素）、状态徽标配色做反（应为彩色实心盘 + 白字，位置在卡角）。
+
+**建议**：如仍见差异，先核对两侧 `cluster-cache` 接口同一时刻的条目顺序与条数，再判定是否仍属数据侧。详见 `docs/comparison-2026-12-11/资源全景图-画布结构全量对齐.md`。
 
 ---
 

@@ -1,0 +1,746 @@
+{
+ "side": "orig",
+ "nodeCards": 66,
+ "byStatus": {
+  "success": 55,
+  "warning": 11
+ },
+ "groups": 82,
+ "groupsHead": [
+  {
+   "label": "kuboard",
+   "badge": "7",
+   "chips": []
+  },
+  {
+   "label": "kubuddy-service",
+   "badge": "15",
+   "chips": [
+    "ReplicaSet ×11",
+    "Deployment ×1",
+    "PersistentVolumeClaim ×1",
+    "Pod ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "kb-orig",
+   "badge": "11",
+   "chips": [
+    "ReplicaSet ×7",
+    "Pod ×2",
+    "Deployment ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "mysql",
+   "badge": "6",
+   "chips": [
+    "Pod ×2",
+    "Deployment ×1",
+    "PersistentVolumeClaim ×1",
+    "ReplicaSet ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "kb-chartrepo",
+   "badge": "3",
+   "chips": [
+    "ConfigMap ×1",
+    "Pod ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "kb-browser",
+   "badge": "2",
+   "chips": [
+    "Pod ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "kynet-press",
+   "badge": "27",
+   "chips": [
+    "ConfigMap ×24",
+    "Deployment ×3"
+   ]
+  },
+  {
+   "label": "manage",
+   "badge": "10",
+   "chips": []
+  },
+  {
+   "label": "manage-service",
+   "badge": "34",
+   "chips": [
+    "ReplicaSet ×22",
+    "ConfigMap ×3",
+    "Deployment ×2",
+    "PersistentVolumeClaim ×2",
+    "Pod ×2",
+    "Service ×2",
+    "Secret ×1"
+   ]
+  },
+  {
+   "label": "manage-frontend",
+   "badge": "15",
+   "chips": [
+    "ReplicaSet ×11",
+    "ConfigMap ×1",
+    "Deployment ×1",
+    "Pod ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "manage-agent",
+   "badge": "5",
+   "chips": [
+    "Pod ×3",
+    "DaemonSet ×1",
+    "Secret ×1"
+   ]
+  },
+  {
+   "label": "bianque",
+   "badge": "14",
+   "chips": [
+    "Secret ×11",
+    "Deployment ×2",
+    "ConfigMap ×1"
+   ]
+  },
+  {
+   "label": "argus",
+   "badge": "9",
+   "chips": []
+  },
+  {
+   "label": "argus",
+   "badge": "17",
+   "chips": [
+    "ReplicaSet ×11",
+    "Pod ×2",
+    "ConfigMap ×1",
+    "Deployment ×1",
+    "PersistentVolumeClaim ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "argus-frontend",
+   "badge": "15",
+   "chips": [
+    "ReplicaSet ×11",
+    "Pod ×2",
+    "Deployment ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "argus-pg",
+   "badge": "9",
+   "chips": [
+    "Pod ×3",
+    "PersistentVolumeClaim ×2",
+    "Deployment ×1",
+    "ReplicaSet ×1",
+    "Secret ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "argus-pg-standby",
+   "badge": "7",
+   "chips": [
+    "ReplicaSet ×3",
+    "Deployment ×1",
+    "PersistentVolumeClaim ×1",
+    "Pod ×1",
+    "Secret ×1"
+   ]
+  },
+  {
+   "label": "zeus",
+   "badge": "11",
+   "chips": [
+    "Deployment ×9",
+    "ConfigMap ×1",
+    "Secret ×1"
+   ]
+  },
+  {
+   "label": "fuxi",
+   "badge": "15",
+   "chips": [
+    "Deployment ×13",
+    "ConfigMap ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "default",
+   "badge": "5",
+   "chips": []
+  },
+  {
+   "label": "audit-probe",
+   "badge": "5",
+   "chips": [
+    "ReplicaSet ×4",
+    "Deployment ×1"
+   ]
+  },
+  {
+   "label": "kylin-delivery-copilot-dev",
+   "badge": "3",
+   "chips": []
+  },
+  {
+   "label": "kylin-delivery-copilot",
+   "badge": "18",
+   "chips": [
+    "ReplicaSet ×11",
+    "Secret ×3",
+    "Deployment ×1",
+    "Ingress ×1",
+    "Pod ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "devops-ai-server",
+   "badge": "15",
+   "chips": [
+    "ReplicaSet ×11",
+    "Deployment ×1",
+    "Pod ×1",
+    "Secret ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "oekit-docs",
+   "badge": "2",
+   "chips": []
+  },
+  {
+   "label": "oekit-docs",
+   "badge": "8",
+   "chips": [
+    "ReplicaSet ×4",
+    "ConfigMap ×1",
+    "Deployment ×1",
+    "Pod ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "kylin-delivery-copilot",
+   "badge": "3",
+   "chips": []
+  },
+  {
+   "label": "kylin-delivery-copilot",
+   "badge": "18",
+   "chips": [
+    "ReplicaSet ×11",
+    "Secret ×3",
+    "Deployment ×1",
+    "Ingress ×1",
+    "Pod ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "devops-ai-server",
+   "badge": "14",
+   "chips": [
+    "ReplicaSet ×10",
+    "Deployment ×1",
+    "Pod ×1",
+    "Secret ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "alert-platform",
+   "badge": "4",
+   "chips": []
+  },
+  {
+   "label": "alert-platform-worker-processor",
+   "badge": "45",
+   "chips": [
+    "ReplicaSet ×33",
+    "Pod ×5",
+    "Deployment ×3",
+    "Service ×2",
+    "ConfigMap ×1",
+    "Secret ×1"
+   ]
+  },
+  {
+   "label": "notify-sink",
+   "badge": "4",
+   "chips": [
+    "Deployment ×1",
+    "Pod ×1",
+    "ReplicaSet ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "monitoring",
+   "badge": "56",
+   "chips": [
+    "Deployment ×26",
+    "Secret ×25",
+    "StatefulSet ×2",
+    "ConfigMap ×1",
+    "DaemonSet ×1",
+    "Pod ×1"
+   ]
+  },
+  {
+   "label": "kylin-insights",
+   "badge": "2",
+   "chips": []
+  },
+  {
+   "label": "kylin-insights-agent",
+   "badge": "6",
+   "chips": [
+    "Pod ×3",
+    "ConfigMap ×1",
+    "DaemonSet ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "deepflow",
+   "badge": "11",
+   "chips": [
+    "Secret ×5",
+    "Deployment ×3",
+    "ConfigMap ×1",
+    "DaemonSet ×1",
+    "StatefulSet ×1"
+   ]
+  },
+  {
+   "label": "open-telemetry",
+   "badge": "3",
+   "chips": []
+  },
+  {
+   "label": "otel-agent",
+   "badge": "6",
+   "chips": [
+    "Pod ×3",
+    "ConfigMap ×1",
+    "DaemonSet ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "jaeger",
+   "badge": "5",
+   "chips": [
+    "Service ×2",
+    "Deployment ×1",
+    "Pod ×1",
+    "ReplicaSet ×1"
+   ]
+  },
+  {
+   "label": "deepflow-ingress-demo",
+   "badge": "3",
+   "chips": []
+  },
+  {
+   "label": "loadgenerator",
+   "badge": "4",
+   "chips": [
+    "Pod ×2",
+    "Deployment ×1",
+    "ReplicaSet ×1"
+   ]
+  },
+  {
+   "label": "demo-web",
+   "badge": "8",
+   "chips": [
+    "Pod ×3",
+    "ConfigMap ×1",
+    "Deployment ×1",
+    "Ingress ×1",
+    "ReplicaSet ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "ingress-nginx",
+   "badge": "4",
+   "chips": []
+  },
+  {
+   "label": "ingress-nginx-controller",
+   "badge": "5",
+   "chips": [
+    "Pod ×2",
+    "Deployment ×1",
+    "ReplicaSet ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "octopus",
+   "badge": "4",
+   "chips": []
+  },
+  {
+   "label": "octopus-redis",
+   "badge": "6",
+   "chips": [
+    "Pod ×2",
+    "ReplicaSet ×2",
+    "Deployment ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "octopus-mysql",
+   "badge": "23",
+   "chips": [
+    "ReplicaSet ×13",
+    "Pod ×4",
+    "Deployment ×2",
+    "Service ×2",
+    "PersistentVolumeClaim ×1",
+    "Secret ×1"
+   ]
+  },
+  {
+   "label": "n8n-dev",
+   "badge": "2",
+   "chips": []
+  },
+  {
+   "label": "n8n",
+   "badge": "27",
+   "chips": [
+    "ReplicaSet ×11",
+    "Pod ×4",
+    "PersistentVolumeClaim ×3",
+    "Secret ×3",
+    "Service ×3",
+    "StatefulSet ×2",
+    "Deployment ×1"
+   ]
+  },
+  {
+   "label": "filecodebox",
+   "badge": "16",
+   "chips": [
+    "Secret ×11",
+    "Deployment ×4",
+    "ConfigMap ×1"
+   ]
+  },
+  {
+   "label": "kafka",
+   "badge": "3",
+   "chips": []
+  },
+  {
+   "label": "kafka",
+   "badge": "13",
+   "chips": [
+    "Service ×5",
+    "PersistentVolumeClaim ×3",
+    "Pod ×3",
+    "ConfigMap ×1",
+    "StatefulSet ×1"
+   ]
+  },
+  {
+   "label": "kafka-ui",
+   "badge": "4",
+   "chips": [
+    "Deployment ×1",
+    "Pod ×1",
+    "ReplicaSet ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "n8n-prod",
+   "badge": "2",
+   "chips": []
+  },
+  {
+   "label": "n8n",
+   "badge": "27",
+   "chips": [
+    "ReplicaSet ×11",
+    "Pod ×4",
+    "PersistentVolumeClaim ×3",
+    "Secret ×3",
+    "Service ×3",
+    "StatefulSet ×2",
+    "Deployment ×1"
+   ]
+  },
+  {
+   "label": "iam",
+   "badge": "3",
+   "chips": []
+  },
+  {
+   "label": "iam-server",
+   "badge": "19",
+   "chips": [
+    "Pod ×4",
+    "ReplicaSet ×4",
+    "Service ×3",
+    "ConfigMap ×2",
+    "PersistentVolumeClaim ×2",
+    "StatefulSet ×2",
+    "Deployment ×1",
+    "Secret ×1"
+   ]
+  },
+  {
+   "label": "iam-web",
+   "badge": "5",
+   "chips": [
+    "ConfigMap ×1",
+    "Deployment ×1",
+    "Pod ×1",
+    "ReplicaSet ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "review-service",
+   "badge": "6",
+   "chips": []
+  },
+  {
+   "label": "review-frontend",
+   "badge": "8",
+   "chips": [
+    "ReplicaSet ×4",
+    "Pod ×2",
+    "Deployment ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "mcp-server",
+   "badge": "19",
+   "chips": [
+    "ReplicaSet ×12",
+    "Deployment ×2",
+    "Pod ×2",
+    "Service ×2",
+    "ConfigMap ×1"
+   ]
+  },
+  {
+   "label": "postgres",
+   "badge": "4",
+   "chips": [
+    "PersistentVolumeClaim ×1",
+    "Pod ×1",
+    "Service ×1",
+    "StatefulSet ×1"
+   ]
+  },
+  {
+   "label": "rainbow-bridge",
+   "badge": "12",
+   "chips": [
+    "Secret ×6",
+    "Deployment ×2",
+    "Service ×2",
+    "ConfigMap ×1",
+    "StatefulSet ×1"
+   ]
+  },
+  {
+   "label": "ework",
+   "badge": "2",
+   "chips": []
+  },
+  {
+   "label": "ework",
+   "badge": "6",
+   "chips": [
+    "Pod ×2",
+    "ConfigMap ×1",
+    "Deployment ×1",
+    "ReplicaSet ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "mysql",
+   "badge": "2",
+   "chips": []
+  },
+  {
+   "label": "mysql",
+   "badge": "5",
+   "chips": [
+    "PersistentVolumeClaim ×1",
+    "Pod ×1",
+    "Secret ×1",
+    "Service ×1",
+    "StatefulSet ×1"
+   ]
+  },
+  {
+   "label": "kube-system",
+   "badge": "24",
+   "chips": [
+    "Secret ×9",
+    "ConfigMap ×5",
+    "Deployment ×5",
+    "DaemonSet ×2",
+    "Pod ×2",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "rb-sidecar-20261101-01",
+   "badge": "10",
+   "chips": []
+  },
+  {
+   "label": "lab-app",
+   "badge": "10",
+   "chips": [
+    "Secret ×4",
+    "Pod ×2",
+    "ReplicaSet ×2",
+    "Deployment ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "rb-web-20261030-01",
+   "badge": "21",
+   "chips": [
+    "Secret ×13",
+    "Deployment ×4",
+    "Pod ×2",
+    "ConfigMap ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "insights-catalog",
+   "badge": "3",
+   "chips": []
+  },
+  {
+   "label": "catalog-api",
+   "badge": "10",
+   "chips": [
+    "Pod ×2",
+    "Service ×2",
+    "ConfigMap ×1",
+    "Deployment ×1",
+    "PersistentVolumeClaim ×1",
+    "ReplicaSet ×1",
+    "Secret ×1",
+    "StatefulSet ×1"
+   ]
+  },
+  {
+   "label": "argocd",
+   "badge": "18",
+   "chips": [
+    "Secret ×11",
+    "ConfigMap ×5",
+    "Deployment ×2"
+   ]
+  },
+  {
+   "label": "kubesphere-system",
+   "badge": "89",
+   "chips": [
+    "Secret ×81",
+    "Deployment ×5",
+    "ConfigMap ×3"
+   ]
+  },
+  {
+   "label": "kubesphere-devops-system",
+   "badge": "10",
+   "chips": []
+  },
+  {
+   "label": "devops-frontend",
+   "badge": "4",
+   "chips": [
+    "Deployment ×1",
+    "Pod ×1",
+    "ReplicaSet ×1",
+    "Service ×1"
+   ]
+  },
+  {
+   "label": "devops-controller",
+   "badge": "17",
+   "chips": [
+    "ConfigMap ×3",
+    "Deployment ×3",
+    "Pod ×3",
+    "ReplicaSet ×3",
+    "Service ×3",
+    "PersistentVolumeClaim ×1",
+    "Secret ×1"
+   ]
+  },
+  {
+   "label": "kubesphere-devops-worker",
+   "badge": "4",
+   "chips": []
+  },
+  {
+   "label": "kubesphere-controls-system",
+   "badge": "1",
+   "chips": []
+  },
+  {
+   "label": "kube-public",
+   "badge": "1",
+   "chips": []
+  },
+  {
+   "label": "kube-node-lease",
+   "badge": "1",
+   "chips": []
+  }
+ ],
+ "zoom": [
+  "100%"
+ ],
+ "iconCount": 5,
+ "icons": [
+  "/assets/svg/cm-BTQtW9S1.svg",
+  "/assets/svg/secret-CFlkg_0C.svg",
+  "/assets/svg/pod-D_gBuA37.svg",
+  "/assets/svg/svc-C0_AWBXK.svg",
+  "/assets/svg/pvc-IaULoke_.svg"
+ ]
+}

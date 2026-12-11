@@ -63,3 +63,12 @@ dumped_hertz_remote_config.json
 # Python 字节码（编译产物，不入库）
 __pycache__/
 *.pyc
+
+# 本地 git 工作树（按约定在仓内 .worktrees/ 下开工作树，不入库）
+.worktrees/
+
+# 逐页对拍的**采集产物**（原始 JSON，体积大且可按脚本重新生成）
+# ⇒ 不入库；仓内只留结论报告与 evidence/ 里的小样本。
+docs/comparison-2026-12-05/diff*.json
+docs/comparison-2026-12-05/mine_*.json
+docs/comparison-2026-12-05/orig_full.json

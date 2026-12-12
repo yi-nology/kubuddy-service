@@ -8,11 +8,16 @@
 #   4. 分块投递 + 逐块 sha256 对账（整包 cp 在抖动的隧道上会断流）；
 #   5. 换前端**整目录替换**（legacy assets/ 布局与 vben js/+css/+jse/ 布局不可混搭）。
 #
+# ⚠️ 本脚本会改现网，2026-12-12 审计后收紧为三条硬纪律：
+#   1. 任何一步失败立即退出（set -euo pipefail；旧实现把 tar / rollout status 的返回码丢掉）。
+#   2. 先解到 staging、自证落地完整，再换装 ⇒ 解包失败不会把现网搞成半截产物。
+#   3. 验收必须比对「实际生效的指纹」：/ping 只证明有东西在应答，旧 Pod 也会 pong。
+#
 # 用法：bash deploy_vben.sh [bundle|apply|status]
-set -uo pipefail
+set -euo pipefail
 
 ROOT=/Users/zhangyi/kuboard
-K="$ROOT/deploy/k8s-home/k.sh"
+K="${K:-$ROOT/deploy/k8s-home/k.sh}"
 NS=kuboard
 CTX="${CTX:-prod-home-tunnel}"
 BIN=/tmp/kubuddy-service-linux-arm64
@@ -25,6 +30,12 @@ CHUNK_DIR=/tmp/kb-bundle-parts-vben
 CHUNK_SIZE="${CHUNK_SIZE:-1m}"
 RETRIES=6
 STAMP=$(date +%Y%m%d-%H%M%S)
+# PVC 内的解包暂存目录（与 /app 同盘 ⇒ rename 原子）
+POD_STAGE="/app/.stage-$STAMP"
+MANIFEST=/app/.release-manifest.json
+EXPECT_VERSION="${EXPECT_VERSION:-}"
+EXPECT_COMMIT="${EXPECT_COMMIT:-}"
+EXPECT_BINARY_SHA256="${EXPECT_BINARY_SHA256:-}"
 
 k()  { bash "$K" -n "$NS" "$@"; }
 kc() { bash "$K" "$@"; }
@@ -76,7 +87,7 @@ push() {
     for attempt in $(seq 1 "$RETRIES"); do
       # 必须带超时：kubectl cp 在抖动的通道上会**永久挂起**（不报错、也不传数据），
       # 无超时的重试循环等于死锁 ⇒ 每块给 120s 硬上限，超时后进入下一次重试。
-      # ⚠ 不能写成 `timeout 120 k cp ...`：k 是 shell 函数，timeout 只能执行外部程序
+      # ⚠ 不能写成 timeout 120 k cp ...：k 是 shell 函数，timeout 只能执行外部程序
       #    ⇒ 每次都秒失败（failed to run command 'k'）。必须显式展开成 bash k.sh。
       if timeout 120 bash "$K" -n "$NS" cp "$f" "kb-seed:/tmp/kbparts/$base" >/dev/null 2>&1; then
         remote_sha=$(k exec kb-seed -- sha256sum "/tmp/kbparts/$base" 2>/dev/null | awk '{print $1}' || true)
@@ -95,16 +106,66 @@ push() {
   k exec kb-seed -- sh -c 'cat /tmp/kbparts/part-* > /tmp/kb-bundle.tgz && sha256sum /tmp/kb-bundle.tgz'
   remote_sha=$(k exec kb-seed -- sha256sum /tmp/kb-bundle.tgz | awk '{print $1}')
   [ "$remote_sha" = "$LOCAL_SHA" ] || { echo "!! 整包校验不一致（本地 $LOCAL_SHA / 远端 $remote_sha）" >&2; exit 1; }
-  echo "==> 解包进 /app（覆盖式换装：只增不删 + 留存旧 index.html）"
+
+  echo "==> 解包到 staging + 落地自证（失败不动现网）"
   # 为什么不再「整目录替换」：公开的 index.html 是 no-cache，但已经加载过站点的浏览器
   # 仍持有旧 index.html，它按旧哈希去取懒加载分包（jse/xxx-<hash>.js）。整目录替换会把这些
-  # 旧分包一起删掉 ⇒ 客户端动态导入 404（43 环境实测踩过）。覆盖式换装把新文件铺上去、
+  # 旧分包一起删掉 ⇒ 客户端动态导入 404（43 环境实测踩过）。换装阶段做「覆盖式铺开」，
   # 旧哈希分包留在原地，两种 index.html 都能取到各自的分包。
-  # 代价是 public 会缓慢累积历史分包，需要时按 mtime 清理（见 cleanup_vben.sh）。
-  k exec kb-seed -- sh -c "cd /app && \
-    ( [ -f public/index.html ] && cp public/index.html public/index.html.bak-$STAMP || true ) && \
-    tar -xzf /tmp/kb-bundle.tgz && chmod +x /app/bin/kubuddy-service && \
-    ls -l /app && ls /app/public | head"
+  # 代价是 public 会缓慢累积历史分包，需要时按引用图清理（见 prune_public.sh）。
+  #
+  # ⚠️ bin/conf/certs 只在**包里确实带对应文件**时才换：SKIP_BACKEND=1 时包里的 bin/ 是空目录，
+  #    无条件 rm -rf bin 会把现网后端二进制删掉 ⇒ 重启后 not found ⇒ 现网下线（2026-12-11 实测）。
+  INNER=$(cat <<EOF
+set -e
+rm -rf '$POD_STAGE'
+mkdir -p '$POD_STAGE'
+tar -xzf /tmp/kb-bundle.tgz -C '$POD_STAGE'
+[ -f '$POD_STAGE/public/index.html' ] || { echo 'FAIL: 包内缺 public/index.html' >&2; exit 11; }
+if [ -f '$POD_STAGE/bin/kubuddy-service' ]; then
+  sz=\$(wc -c < '$POD_STAGE/bin/kubuddy-service')
+  [ "\$sz" -gt 1000000 ] || { echo "FAIL: 包内后端二进制过小（\$sz 字节）" >&2; exit 12; }
+fi
+echo STAGE_OK
+EOF
+)
+  k exec kb-seed -- sh -c "$INNER" || { echo "!! 解包/落地自证失败，现网未被改动" >&2; exit 1; }
+
+  STAGED_HTML_SHA=$(k exec kb-seed -- sha256sum "$POD_STAGE/public/index.html" | awk '{print $1}')
+  STAGED_BIN_SHA=$(k exec kb-seed -- sha256sum "$POD_STAGE/bin/kubuddy-service" 2>/dev/null | awk '{print $1}' | tr -d '\r' || true)
+  echo "    staging index.html sha256 = $STAGED_HTML_SHA"
+  [ -n "$STAGED_BIN_SHA" ] && echo "    staging 二进制 sha256   = $STAGED_BIN_SHA"
+  if [ -n "$EXPECT_BINARY_SHA256" ] && [ -n "$STAGED_BIN_SHA" ] && [ "$STAGED_BIN_SHA" != "$EXPECT_BINARY_SHA256" ]; then
+    echo "!! 包内二进制 sha256 与期望不符（期望 $EXPECT_BINARY_SHA256 / 实得 $STAGED_BIN_SHA）" >&2
+    exit 1
+  fi
+
+  echo "==> 换装（前端覆盖式铺开 + 后端/配置/证书 rename 原子替换）"
+  INNER=$(cat <<EOF
+set -e
+if [ -d '$POD_STAGE/public' ]; then
+  mkdir -p /app/public
+  cp -a '$POD_STAGE/public/.' /app/public/
+  [ -f /app/public/index.html ] && cp /app/public/index.html /app/public/index.html.bak-$STAMP
+fi
+for d in bin conf certs; do
+  if [ -d '$POD_STAGE/'"\$d" ]; then
+    if [ -d "/app/\$d" ]; then mv "/app/\$d" "/app/\$d.legacy.bak-$STAMP"; fi
+    mv '$POD_STAGE/'"\$d" "/app/\$d"
+  fi
+done
+chmod +x /app/bin/kubuddy-service 2>/dev/null || true
+rm -rf '$POD_STAGE'
+echo SWAP_OK
+EOF
+)
+  k exec kb-seed -- sh -c "$INNER" || { echo "!! 换装失败" >&2; exit 1; }
+
+  DELIVERED_AT=$(date -u +%FT%TZ)
+MANIFEST_JSON=$(printf '{"version":"%s","commit":"%s","bundleSha256":"%s","frontendIndexSha256":"%s","backendBinarySha256":"%s","deliveredAt":"%s","deliveryScript":"deploy_vben.sh"}' \
+  "$EXPECT_VERSION" "$EXPECT_COMMIT" "$LOCAL_SHA" "$STAGED_HTML_SHA" "$STAGED_BIN_SHA" "$DELIVERED_AT")
+  k exec kb-seed -- sh -c "printf '%s' '$MANIFEST_JSON' > $MANIFEST" || { echo "!! 写发布清单失败" >&2; exit 1; }
+  echo "==> 投递完成（清单已写入 $MANIFEST）"
 }
 
 apply() {
@@ -117,17 +178,33 @@ apply() {
   echo "==> [3/6] 删播种 Pod + 重启应用"
   k delete pod kb-seed --wait=false
   k rollout restart deploy/kubuddy-service
-  k rollout status deploy/kubuddy-service --timeout=300s
-  echo "==> [4/6] 节点侧自检"
-  local i out ok=0
+  k rollout status deploy/kubuddy-service --timeout=300s || { echo "!! rollout 失败：新版本未上线（旧 Pod 可能仍在服务）" >&2; exit 1; }
+  echo "==> [4/6] 节点侧自检（/ping + 实际生效指纹比对）"
+  local i out ok=0 live_html live_bin
   for i in $(seq 1 15); do
     out=$(k exec deploy/kubuddy-service -- sh -c 'wget -qO- http://127.0.0.1:9090/ping 2>/dev/null' 2>/dev/null || true)
-    case "$out" in *pong*) echo "    /ping → pong（第 $i 次探测）"; ok=1; break ;; esac
+    case "$out" in
+      *pong*)
+        live_html=$(k exec deploy/kubuddy-service -- sha256sum /app/public/index.html 2>/dev/null | awk '{print $1}' || true)
+        if [ "$live_html" != "$STAGED_HTML_SHA" ]; then
+          echo "    第 $i 次：/ping 已 pong，但线上 index.html 指纹不符（线上 $live_html / 期望 $STAGED_HTML_SHA）"
+          sleep 4; continue
+        fi
+        if [ -n "$STAGED_BIN_SHA" ]; then
+          live_bin=$(k exec deploy/kubuddy-service -- sha256sum /app/bin/kubuddy-service 2>/dev/null | awk '{print $1}' || true)
+          if [ "$live_bin" != "$STAGED_BIN_SHA" ]; then
+            echo "    第 $i 次：后端二进制指纹不符（线上 $live_bin / 期望 $STAGED_BIN_SHA）"
+            sleep 4; continue
+          fi
+        fi
+        echo "    /ping → pong 且指纹一致（第 $i 次探测）"
+        ok=1; break ;;
+    esac
     sleep 4
   done
-  [ "$ok" = "1" ] || { echo "!! 节点侧 /ping 自检失败" >&2; exit 1; }
+  [ "$ok" = "1" ] || { echo "!! 节点侧自检失败（/ping 或指纹不匹配）" >&2; exit 1; }
   echo "==> [5/6] 前端指纹（确认 vben 布局已生效）"
-  k exec deploy/kubuddy-service -- sh -c 'ls /app/public; grep -o "js/[A-Za-z0-9_-]*\.js" /app/public/index.html | head -3'
+  k exec deploy/kubuddy-service -- sh -c 'ls /app/public | head; grep -o "js/[A-Za-z0-9_-]*\.js" /app/public/index.html | head -3'
   echo "==> [6/6] Pod 状态"
   k get pods,svc -o wide
   echo "完成。访问入口：集群内 NodePort http://10.10.10.22:30893"

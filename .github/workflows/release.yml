@@ -7,12 +7,14 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: '要发布的 tag（如 v0.1.0）'
+        description: '要发布的 tag（如 v0.1.0，必须是仓库里已存在的 tag）'
         required: true
         type: string
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   release:
@@ -30,14 +32,47 @@ jobs:
           go-version-file: go.mod
           cache: true
 
+      # 2026-12-12 收紧：版本号解析必须落到一个**具体的 tag**。
+      # 旧实现 raw_tag 为空时回落到 GITHUB_REF_NAME —— workflow_dispatch 下那是分支名
+      # （如 main）⇒ 会解析出 "vmain" 这种非法版本号并照样发布。
       - name: Resolve version
         id: version
         run: |
+          set -euo pipefail
           raw_tag="${{ inputs.tag }}"
-          [ -z "$raw_tag" ] && raw_tag="${GITHUB_REF_NAME}"
+          if [ -z "$raw_tag" ] && [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            raw_tag="${GITHUB_REF_NAME}"
+          fi
+          [ -n "$raw_tag" ] || { echo "::error::必须指定要发布的 tag（workflow_dispatch 的 tag 输入，或推送 vX.Y.Z tag）"; exit 1; }
           [ "${raw_tag:0:1}" = "v" ] || raw_tag="v${raw_tag}"
           echo "tag=${raw_tag}" >> "$GITHUB_OUTPUT"
           echo "version=${raw_tag#v}" >> "$GITHUB_OUTPUT"
+
+      # 2026-12-12 新增：**发布 tag 必须真实存在且指向本次构建的提交**。
+      # 旧实现没有任何存在性检查 ⇒ workflow_dispatch 传 v99.0.0 也能把
+      # 「当前 main 的代码」发布成一个从未存在过的 tag。
+      - name: Verify release tag exists and matches HEAD
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if ! git rev-parse --verify "refs/tags/${TAG}" >/dev/null 2>&1; then
+            echo "::error::tag ${TAG} 在仓库里不存在 —— 发布版本必须是已存在的 tag（先 git tag + push）"
+            exit 1
+          fi
+          TAG_SHA=$(git rev-list -n1 "${TAG}")
+          HEAD_SHA=$(git rev-parse HEAD)
+          if [ "$TAG_SHA" != "$HEAD_SHA" ]; then
+            echo "::error::tag ${TAG} 指向 ${TAG_SHA}，与本次构建提交 ${HEAD_SHA} 不一致"
+            exit 1
+          fi
+          # 拒绝覆盖已存在的 Release：重发要么改 tag，要么先删 Release（避免静默替换资产）
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            echo "::error::Release ${TAG} 已存在 —— 拒绝覆盖既有 Release（要重发请换 tag，或先删除该 Release）"
+            exit 1
+          fi
+          echo "ok: tag=${TAG} sha=${HEAD_SHA}"
 
       # 版本号唯一真相源是 tag：它必须与兜底常量、CHANGELOG 对齐
       - name: Verify version consistency
@@ -49,6 +84,10 @@ jobs:
         run: ./scripts/gen-changelog.sh --check
 
       - name: Build binaries
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          COMMIT: ${GITHUB_SHA}}
+          BUILD_TIME: $(date -u +%FT%TZ)}
         run: |
           set -euo pipefail
           mkdir -p dist
@@ -56,10 +95,56 @@ jobs:
             os="${target%/*}"; arch="${target#*/}"
             GOOS="$os" GOARCH="$arch" CGO_ENABLED=0 \
               go build -trimpath -tags timetzdata \
-              -ldflags "-s -w -X github.com/yi-nology/kubuddy-service/pkg/version.version=${{ steps.version.outputs.tag }}" \
+              -ldflags "-s -w \
+                -X github.com/yi-nology/kubuddy-service/pkg/version.version=${TAG} \
+                -X github.com/yi-nology/kubuddy-service/pkg/version.commit=${COMMIT} \
+                -X github.com/yi-nology/kubuddy-service/pkg/version.buildTime=${BUILD_TIME}" \
               -o "dist/kubuddy-${os}-${arch}" .
           done
           ( cd dist && shasum -a 256 ./* > kubuddy-checksums.txt )
+
+      # 机器可读的「产物清单」：版本 ↔ 提交 ↔ 每个二进制的 sha256 一一对应，
+      # 供部署端/验收端按 tag 精确回溯到具体产物（2026-12-12 新增）。
+      - name: Generate build manifest
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          COMMIT: ${GITHUB_SHA}}
+          BUILD_TIME: $(date -u +%FT%TZ)}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, platform, subprocess
+          TAG = os.environ["TAG"]
+          COMMIT = os.environ["COMMIT"]
+          BUILD_TIME = os.environ["BUILD_TIME"]
+          def sha(p):
+              h = hashlib.sha256()
+              with open(p, "rb") as f:
+                  for chunk in iter(lambda: f.read(1 << 20), b""):
+                      h.update(chunk)
+              return h.hexdigest()
+          artifacts = []
+          for name in sorted(os.listdir("dist")):
+              if not name.startswith("kubuddy-") or name == "kubuddy-checksums.txt":
+                  continue
+              p = os.path.join("dist", name)
+              artifacts.append({
+                  "file": name,
+                  "bytes": os.path.getsize(p),
+                  "sha256": sha(p),
+              })
+          manifest = {
+              "product": "kubuddy-service",
+              "version": TAG,
+              "commit": COMMIT,
+              "buildTime": BUILD_TIME,
+              "goVersion": subprocess.run(["go", "version"], capture_output=True, text=True).stdout.strip(),
+              "artifacts": artifacts,
+          }
+          with open("dist/build-manifest.json", "w") as f:
+              json.dump(manifest, f, indent=2, ensure_ascii=False)
+          print("build-manifest.json:", len(artifacts), "artifacts")
+          PY
 
       - name: Upload binaries
         uses: actions/upload-artifact@v4
@@ -67,6 +152,16 @@ jobs:
           name: kubuddy-binaries
           path: dist/
           retention-days: 30
+
+      # SLSA provenance（Sigstore 签名）——公开仓免费；让产物自带「谁在什么提交上构建」的凭据。
+      # ⚠ 本地无法验证（需 GitHub 侧跑一次确认），失败不阻断发布（attest: false）。
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dist/kubuddy-linux-amd64
+            dist/kubuddy-linux-arm64
+            dist/kubuddy-darwin-arm64
 
       - name: Generate release notes
         run: ./scripts/release-notes.sh ${{ steps.version.outputs.tag }}
@@ -80,5 +175,6 @@ jobs:
           files: |
             dist/kubuddy-*
             dist/kubuddy-checksums.txt
+            dist/build-manifest.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

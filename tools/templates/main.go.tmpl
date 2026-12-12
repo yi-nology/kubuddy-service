@@ -29,6 +29,7 @@ import (
 	"github.com/yi-nology/kubuddy-service/pkg/middleware"
 	"github.com/yi-nology/kubuddy-service/pkg/static"
 	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/yi-nology/kubuddy-service/pkg/version"
 )
 
 var (
@@ -185,7 +186,18 @@ func main() {
 	// 无路由命中（POST/PUT/… 页面域、未注册路径）⇒ 静态资源处理器（404nost / 405spa）
 	h.NoRoute(func(ctx context.Context, c *app.RequestContext) { static.NotFound(c) })
 
-	logx.Info("KuBuddy 服务启动", "addr", ":"+strconv.Itoa(cfg.Port), "version", service.Version())
+	// ⚠️ 这行必须引用 version.Commit()/version.BuildTime()：
+	//   pkg/version 里的 commit/buildTime 是**没有任何业务代码引用的包级变量**，
+	//   链接器把它们当死代码删掉 ⇒ ldflags 的
+	//   -X .../pkg/version.commit=... 与 -X .../pkg/version.buildTime=...
+	//   目标符号不存在 ⇒ **静默失效**（2026-12-12 实测：发布产物里既没有 commit
+	//   也没有 buildTime，只有 version；go tool nm 里也只有 version 一个符号）。
+	//   ⇒ 产物无法回溯到构建提交。引用一次即可让符号存活，注入值才会进二进制。
+	logx.Info("KuBuddy 服务启动",
+		"addr", ":"+strconv.Itoa(cfg.Port),
+		"version", service.Version(),
+		"commit", version.Commit(),
+		"buildTime", version.BuildTime())
 
 	// ---- 生命周期（oekit bootstrap + hertz RunServer）----
 	// bootstrap.Run 阻塞到 SIGINT/SIGTERM 后执行优雅关闭序列；

@@ -1,0 +1,840 @@
+{
+  "summary": {
+    "pages": 3,
+    "findings": 34,
+    "byKind": {
+      "base:toolbar": 3,
+      "base:pageButtons": 3,
+      "dialog:body": 4,
+      "requests": 6,
+      "action-availability": 6,
+      "dialog-count": 3,
+      "dialog:title": 3,
+      "dialog:fields": 3,
+      "dialog:buttons": 3
+    }
+  },
+  "findings": [
+    {
+      "page": "/auth/users",
+      "kind": "base:toolbar",
+      "onlyOrig": [],
+      "onlyMine": [
+        "新增用户",
+        "批量删除用户"
+      ]
+    },
+    {
+      "page": "/auth/users",
+      "kind": "base:pageButtons",
+      "onlyOrig": [
+        "按 用户名 排序",
+        "按 姓名 排序",
+        "按 邮箱 排序",
+        "按 用户状态 排序",
+        "按 创建时间 排序"
+      ],
+      "onlyMine": []
+    },
+    {
+      "page": "/auth/users",
+      "kind": "dialog:body",
+      "action": "row-action-first",
+      "onlyOrig": [
+        "编号 用户名 姓名 邮箱 失效日期 用户状态 启用 最近登录时间 <ts> 密码尝试时间 <ts> 尝试次数 0 最近登录时间 <ts> 创建时间 <ts> 更新时间 <ts>"
+      ],
+      "onlyMine": [
+        "编号 用户名 姓名 邮箱 失效日期 用户状态 最近登录时间 <ts> 密码尝试时间 <ts> 尝试次数 0 创建时间 <ts> 更新时间 <ts>"
+      ]
+    },
+    {
+      "page": "/auth/users",
+      "kind": "requests",
+      "action": "row-action-first",
+      "onlyOrig": [],
+      "onlyMine": [
+        "GET /api/auth.BRAND.cn/v4/users/00000000001?source=dao"
+      ]
+    },
+    {
+      "page": "/auth/users",
+      "kind": "action-availability",
+      "action": "toolbar-first",
+      "detail": "原版：无工具条按钮 / 复刻可执行"
+    },
+    {
+      "page": "/auth/users",
+      "kind": "dialog-count",
+      "action": "toolbar-first",
+      "detail": "原版 0 个弹窗 / 复刻 1 个"
+    },
+    {
+      "page": "/auth/users",
+      "kind": "dialog:title",
+      "action": "toolbar-first",
+      "onlyOrig": [],
+      "onlyMine": [
+        "新",
+        "增",
+        "用",
+        "户"
+      ]
+    },
+    {
+      "page": "/auth/users",
+      "kind": "dialog:fields",
+      "action": "toolbar-first",
+      "onlyOrig": [],
+      "onlyMine": [
+        "编号",
+        "用户名",
+        "姓名",
+        "邮箱",
+        "失效日期"
+      ]
+    },
+    {
+      "page": "/auth/users",
+      "kind": "dialog:buttons",
+      "action": "toolbar-first",
+      "onlyOrig": [],
+      "onlyMine": [
+        "取消",
+        "确认"
+      ]
+    },
+    {
+      "page": "/auth/users",
+      "kind": "dialog:body",
+      "action": "toolbar-first",
+      "onlyOrig": [],
+      "onlyMine": [
+        "编号 用户名 姓名 邮箱 失效日期"
+      ]
+    },
+    {
+      "page": "/auth/users",
+      "kind": "action-availability",
+      "action": "sort-first-header",
+      "detail": "原版可执行 / 复刻：无可排序表头"
+    },
+    {
+      "page": "/auth/users",
+      "kind": "requests",
+      "action": "sort-first-header",
+      "onlyOrig": [
+        "GET /api/auth.BRAND.cn/v4/users?pageNum=1&pageSize=20&source=dao&sortBy=username&sortOrder=asc"
+      ],
+      "onlyMine": []
+    },
+    {
+      "page": "/auth/roles",
+      "kind": "base:toolbar",
+      "onlyOrig": [],
+      "onlyMine": [
+        "新增角色",
+        "批量删除角色"
+      ]
+    },
+    {
+      "page": "/auth/roles",
+      "kind": "base:pageButtons",
+      "onlyOrig": [
+        "按 名称 排序",
+        "按 描述 排序",
+        "按 作用域类型 排序",
+        "按 创建时间 排序"
+      ],
+      "onlyMine": []
+    },
+    {
+      "page": "/auth/roles",
+      "kind": "dialog-count",
+      "action": "row-action-first",
+      "detail": "原版 1 个弹窗 / 复刻 0 个"
+    },
+    {
+      "page": "/auth/roles",
+      "kind": "dialog:title",
+      "action": "row-action-first",
+      "onlyOrig": [
+        "编",
+        "辑",
+        "角",
+        "色"
+      ],
+      "onlyMine": []
+    },
+    {
+      "page": "/auth/roles",
+      "kind": "dialog:fields",
+      "action": "row-action-first",
+      "onlyOrig": [
+        "ID",
+        "名称",
+        "描述",
+        "作用域类型",
+        "创建时间",
+        "updateTime"
+      ],
+      "onlyMine": []
+    },
+    {
+      "page": "/auth/roles",
+      "kind": "dialog:buttons",
+      "action": "row-action-first",
+      "onlyOrig": [
+        "取消",
+        "确认"
+      ],
+      "onlyMine": []
+    },
+    {
+      "page": "/auth/roles",
+      "kind": "dialog:body",
+      "action": "row-action-first",
+      "onlyOrig": [
+        "ID 名称 描述 作用域类型 集群 创建时间 <ts> updateTime <ts>"
+      ],
+      "onlyMine": []
+    },
+    {
+      "page": "/auth/roles",
+      "kind": "requests",
+      "action": "row-action-first",
+      "onlyOrig": [],
+      "onlyMine": [
+        "GET /api/auth.BRAND.cn/v4/role/00000000002",
+        "GET /api/auth.BRAND.cn/v4/authority-option/catalog?type=BRAND",
+        "GET /api/auth.BRAND.cn/v4/authority-option/catalog?type=cluster",
+        "GET /api/auth.BRAND.cn/v4/authority-option/catalog?type=namespace",
+        "GET /api/auth.BRAND.cn/v4/group-role?pageNum=1&pageSize=100&roleUid=00000000002"
+      ]
+    },
+    {
+      "page": "/auth/roles",
+      "kind": "action-availability",
+      "action": "sort-first-header",
+      "detail": "原版可执行 / 复刻：无可排序表头"
+    },
+    {
+      "page": "/auth/roles",
+      "kind": "requests",
+      "action": "sort-first-header",
+      "onlyOrig": [
+        "GET /api/auth.BRAND.cn/v4/role?pageNum=1&pageSize=20&sortBy=name&sortOrder=asc"
+      ],
+      "onlyMine": []
+    },
+    {
+      "page": "/auth/roles",
+      "kind": "action-availability",
+      "action": "pager-size",
+      "detail": "原版可执行 / 复刻：无分页条数选择器"
+    },
+    {
+      "page": "/auth/groups",
+      "kind": "base:toolbar",
+      "onlyOrig": [],
+      "onlyMine": [
+        "新增用户组",
+        "批量删除用户组"
+      ]
+    },
+    {
+      "page": "/auth/groups",
+      "kind": "base:pageButtons",
+      "onlyOrig": [
+        "按 名称 排序",
+        "按 描述 排序",
+        "按 状态 排序",
+        "按 创建时间 排序",
+        "按 更新时间 排序"
+      ],
+      "onlyMine": []
+    },
+    {
+      "page": "/auth/groups",
+      "kind": "dialog-count",
+      "action": "row-action-first",
+      "detail": "原版 1 个弹窗 / 复刻 0 个"
+    },
+    {
+      "page": "/auth/groups",
+      "kind": "dialog:title",
+      "action": "row-action-first",
+      "onlyOrig": [
+        "编",
+        "辑",
+        "用",
+        "户",
+        "组"
+      ],
+      "onlyMine": []
+    },
+    {
+      "page": "/auth/groups",
+      "kind": "dialog:fields",
+      "action": "row-action-first",
+      "onlyOrig": [
+        "ID",
+        "名称",
+        "描述",
+        "状态",
+        "创建时间",
+        "更新时间"
+      ],
+      "onlyMine": []
+    },
+    {
+      "page": "/auth/groups",
+      "kind": "dialog:buttons",
+      "action": "row-action-first",
+      "onlyOrig": [
+        "取消",
+        "确认"
+      ],
+      "onlyMine": []
+    },
+    {
+      "page": "/auth/groups",
+      "kind": "dialog:body",
+      "action": "row-action-first",
+      "onlyOrig": [
+        "ID 名称 描述 状态 启用 创建时间 <ts> 更新时间 <ts>"
+      ],
+      "onlyMine": []
+    },
+    {
+      "page": "/auth/groups",
+      "kind": "requests",
+      "action": "row-action-first",
+      "onlyOrig": [],
+      "onlyMine": [
+        "GET /api/auth.BRAND.cn/v4/group/00000000001/review-access-rule",
+        "GET /api/auth.BRAND.cn/v4/group/00000000001",
+        "GET /api/auth.BRAND.cn/v4/user-group?groupUid=00000000001&pageNum=1&pageSize=100",
+        "GET /api/auth.BRAND.cn/v4/group-role?groupUid=00000000001&pageNum=1&pageSize=100",
+        "GET /api/auth.BRAND.cn/v4/group?pageNum=1&pageSize=100"
+      ]
+    },
+    {
+      "page": "/auth/groups",
+      "kind": "action-availability",
+      "action": "sort-first-header",
+      "detail": "原版可执行 / 复刻：无可排序表头"
+    },
+    {
+      "page": "/auth/groups",
+      "kind": "requests",
+      "action": "sort-first-header",
+      "onlyOrig": [
+        "POST /api/login.BRAND.cn/v4/login-refresh-token",
+        "GET /api/auth.BRAND.cn/v4/group?pageNum=1&pageSize=20&sortBy=name&sortOrder=asc"
+      ],
+      "onlyMine": []
+    },
+    {
+      "page": "/auth/groups",
+      "kind": "action-availability",
+      "action": "pager-size",
+      "detail": "原版可执行 / 复刻：无分页条数选择器"
+    }
+  ],
+  "pages": [
+    {
+      "page": "/auth/users",
+      "findings": [
+        {
+          "kind": "base:toolbar",
+          "onlyOrig": [],
+          "onlyMine": [
+            "新增用户",
+            "批量删除用户"
+          ]
+        },
+        {
+          "kind": "base:pageButtons",
+          "onlyOrig": [
+            "按 用户名 排序",
+            "按 姓名 排序",
+            "按 邮箱 排序",
+            "按 用户状态 排序",
+            "按 创建时间 排序"
+          ],
+          "onlyMine": []
+        },
+        {
+          "kind": "dialog:body",
+          "action": "row-action-first",
+          "onlyOrig": [
+            "编号 用户名 姓名 邮箱 失效日期 用户状态 启用 最近登录时间 <ts> 密码尝试时间 <ts> 尝试次数 0 最近登录时间 <ts> 创建时间 <ts> 更新时间 <ts>"
+          ],
+          "onlyMine": [
+            "编号 用户名 姓名 邮箱 失效日期 用户状态 最近登录时间 <ts> 密码尝试时间 <ts> 尝试次数 0 创建时间 <ts> 更新时间 <ts>"
+          ]
+        },
+        {
+          "kind": "requests",
+          "action": "row-action-first",
+          "onlyOrig": [],
+          "onlyMine": [
+            "GET /api/auth.BRAND.cn/v4/users/00000000001?source=dao"
+          ]
+        },
+        {
+          "kind": "action-availability",
+          "action": "toolbar-first",
+          "detail": "原版：无工具条按钮 / 复刻可执行"
+        },
+        {
+          "kind": "dialog-count",
+          "action": "toolbar-first",
+          "detail": "原版 0 个弹窗 / 复刻 1 个"
+        },
+        {
+          "kind": "dialog:title",
+          "action": "toolbar-first",
+          "onlyOrig": [],
+          "onlyMine": [
+            "新",
+            "增",
+            "用",
+            "户"
+          ]
+        },
+        {
+          "kind": "dialog:fields",
+          "action": "toolbar-first",
+          "onlyOrig": [],
+          "onlyMine": [
+            "编号",
+            "用户名",
+            "姓名",
+            "邮箱",
+            "失效日期"
+          ]
+        },
+        {
+          "kind": "dialog:buttons",
+          "action": "toolbar-first",
+          "onlyOrig": [],
+          "onlyMine": [
+            "取消",
+            "确认"
+          ]
+        },
+        {
+          "kind": "dialog:body",
+          "action": "toolbar-first",
+          "onlyOrig": [],
+          "onlyMine": [
+            "编号 用户名 姓名 邮箱 失效日期"
+          ]
+        },
+        {
+          "kind": "action-availability",
+          "action": "sort-first-header",
+          "detail": "原版可执行 / 复刻：无可排序表头"
+        },
+        {
+          "kind": "requests",
+          "action": "sort-first-header",
+          "onlyOrig": [
+            "GET /api/auth.BRAND.cn/v4/users?pageNum=1&pageSize=20&source=dao&sortBy=username&sortOrder=asc"
+          ],
+          "onlyMine": []
+        }
+      ],
+      "actions": {
+        "orig": {
+          "entry-buttons": "ok",
+          "filter-expand": "skip:无「展开」按钮",
+          "column-settings": "skip:未找到列设置入口",
+          "row-action-first": "ok",
+          "toolbar-first": "skip:无工具条按钮",
+          "sort-first-header": "ok",
+          "pager-size": "ok"
+        },
+        "mine": {
+          "entry-buttons": "ok",
+          "filter-expand": "skip:无「展开」按钮",
+          "column-settings": "skip:未找到列设置入口",
+          "row-action-first": "ok",
+          "toolbar-first": "ok",
+          "sort-first-header": "skip:无可排序表头",
+          "pager-size": "ok"
+        }
+      }
+    },
+    {
+      "page": "/auth/roles",
+      "findings": [
+        {
+          "kind": "base:toolbar",
+          "onlyOrig": [],
+          "onlyMine": [
+            "新增角色",
+            "批量删除角色"
+          ]
+        },
+        {
+          "kind": "base:pageButtons",
+          "onlyOrig": [
+            "按 名称 排序",
+            "按 描述 排序",
+            "按 作用域类型 排序",
+            "按 创建时间 排序"
+          ],
+          "onlyMine": []
+        },
+        {
+          "kind": "dialog-count",
+          "action": "row-action-first",
+          "detail": "原版 1 个弹窗 / 复刻 0 个"
+        },
+        {
+          "kind": "dialog:title",
+          "action": "row-action-first",
+          "onlyOrig": [
+            "编",
+            "辑",
+            "角",
+            "色"
+          ],
+          "onlyMine": []
+        },
+        {
+          "kind": "dialog:fields",
+          "action": "row-action-first",
+          "onlyOrig": [
+            "ID",
+            "名称",
+            "描述",
+            "作用域类型",
+            "创建时间",
+            "updateTime"
+          ],
+          "onlyMine": []
+        },
+        {
+          "kind": "dialog:buttons",
+          "action": "row-action-first",
+          "onlyOrig": [
+            "取消",
+            "确认"
+          ],
+          "onlyMine": []
+        },
+        {
+          "kind": "dialog:body",
+          "action": "row-action-first",
+          "onlyOrig": [
+            "ID 名称 描述 作用域类型 集群 创建时间 <ts> updateTime <ts>"
+          ],
+          "onlyMine": []
+        },
+        {
+          "kind": "requests",
+          "action": "row-action-first",
+          "onlyOrig": [],
+          "onlyMine": [
+            "GET /api/auth.BRAND.cn/v4/role/00000000002",
+            "GET /api/auth.BRAND.cn/v4/authority-option/catalog?type=BRAND",
+            "GET /api/auth.BRAND.cn/v4/authority-option/catalog?type=cluster",
+            "GET /api/auth.BRAND.cn/v4/authority-option/catalog?type=namespace",
+            "GET /api/auth.BRAND.cn/v4/group-role?pageNum=1&pageSize=100&roleUid=00000000002"
+          ]
+        },
+        {
+          "kind": "action-availability",
+          "action": "sort-first-header",
+          "detail": "原版可执行 / 复刻：无可排序表头"
+        },
+        {
+          "kind": "requests",
+          "action": "sort-first-header",
+          "onlyOrig": [
+            "GET /api/auth.BRAND.cn/v4/role?pageNum=1&pageSize=20&sortBy=name&sortOrder=asc"
+          ],
+          "onlyMine": []
+        },
+        {
+          "kind": "action-availability",
+          "action": "pager-size",
+          "detail": "原版可执行 / 复刻：无分页条数选择器"
+        }
+      ],
+      "actions": {
+        "orig": {
+          "entry-buttons": "ok",
+          "filter-expand": "skip:无「展开」按钮",
+          "column-settings": "skip:未找到列设置入口",
+          "row-action-first": "ok",
+          "toolbar-first": "skip:无工具条按钮",
+          "sort-first-header": "ok",
+          "pager-size": "ok"
+        },
+        "mine": {
+          "entry-buttons": "ok",
+          "filter-expand": "skip:无「展开」按钮",
+          "column-settings": "skip:未找到列设置入口",
+          "row-action-first": "ok",
+          "toolbar-first": "skip:无工具条按钮",
+          "sort-first-header": "skip:无可排序表头",
+          "pager-size": "skip:无分页条数选择器"
+        }
+      }
+    },
+    {
+      "page": "/auth/groups",
+      "findings": [
+        {
+          "kind": "base:toolbar",
+          "onlyOrig": [],
+          "onlyMine": [
+            "新增用户组",
+            "批量删除用户组"
+          ]
+        },
+        {
+          "kind": "base:pageButtons",
+          "onlyOrig": [
+            "按 名称 排序",
+            "按 描述 排序",
+            "按 状态 排序",
+            "按 创建时间 排序",
+            "按 更新时间 排序"
+          ],
+          "onlyMine": []
+        },
+        {
+          "kind": "dialog-count",
+          "action": "row-action-first",
+          "detail": "原版 1 个弹窗 / 复刻 0 个"
+        },
+        {
+          "kind": "dialog:title",
+          "action": "row-action-first",
+          "onlyOrig": [
+            "编",
+            "辑",
+            "用",
+            "户",
+            "组"
+          ],
+          "onlyMine": []
+        },
+        {
+          "kind": "dialog:fields",
+          "action": "row-action-first",
+          "onlyOrig": [
+            "ID",
+            "名称",
+            "描述",
+            "状态",
+            "创建时间",
+            "更新时间"
+          ],
+          "onlyMine": []
+        },
+        {
+          "kind": "dialog:buttons",
+          "action": "row-action-first",
+          "onlyOrig": [
+            "取消",
+            "确认"
+          ],
+          "onlyMine": []
+        },
+        {
+          "kind": "dialog:body",
+          "action": "row-action-first",
+          "onlyOrig": [
+            "ID 名称 描述 状态 启用 创建时间 <ts> 更新时间 <ts>"
+          ],
+          "onlyMine": []
+        },
+        {
+          "kind": "requests",
+          "action": "row-action-first",
+          "onlyOrig": [],
+          "onlyMine": [
+            "GET /api/auth.BRAND.cn/v4/group/00000000001/review-access-rule",
+            "GET /api/auth.BRAND.cn/v4/group/00000000001",
+            "GET /api/auth.BRAND.cn/v4/user-group?groupUid=00000000001&pageNum=1&pageSize=100",
+            "GET /api/auth.BRAND.cn/v4/group-role?groupUid=00000000001&pageNum=1&pageSize=100",
+            "GET /api/auth.BRAND.cn/v4/group?pageNum=1&pageSize=100"
+          ]
+        },
+        {
+          "kind": "action-availability",
+          "action": "sort-first-header",
+          "detail": "原版可执行 / 复刻：无可排序表头"
+        },
+        {
+          "kind": "requests",
+          "action": "sort-first-header",
+          "onlyOrig": [
+            "POST /api/login.BRAND.cn/v4/login-refresh-token",
+            "GET /api/auth.BRAND.cn/v4/group?pageNum=1&pageSize=20&sortBy=name&sortOrder=asc"
+          ],
+          "onlyMine": []
+        },
+        {
+          "kind": "action-availability",
+          "action": "pager-size",
+          "detail": "原版可执行 / 复刻：无分页条数选择器"
+        }
+      ],
+      "actions": {
+        "orig": {
+          "entry-buttons": "ok",
+          "filter-expand": "skip:无「展开」按钮",
+          "column-settings": "skip:未找到列设置入口",
+          "row-action-first": "ok",
+          "toolbar-first": "skip:无工具条按钮",
+          "sort-first-header": "ok",
+          "pager-size": "ok"
+        },
+        "mine": {
+          "entry-buttons": "ok",
+          "filter-expand": "skip:无「展开」按钮",
+          "column-settings": "skip:未找到列设置入口",
+          "row-action-first": "ok",
+          "toolbar-first": "skip:无工具条按钮",
+          "sort-first-header": "skip:无可排序表头",
+          "pager-size": "skip:无分页条数选择器"
+        }
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "page": "/auth/users",
+      "action": "entry-buttons",
+      "orig": "ok",
+      "mine": "ok"
+    },
+    {
+      "page": "/auth/users",
+      "action": "filter-expand",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/auth/users",
+      "action": "column-settings",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/auth/users",
+      "action": "row-action-first",
+      "orig": "ok",
+      "mine": "ok"
+    },
+    {
+      "page": "/auth/users",
+      "action": "toolbar-first",
+      "orig": "skip",
+      "mine": "ok"
+    },
+    {
+      "page": "/auth/users",
+      "action": "sort-first-header",
+      "orig": "ok",
+      "mine": "skip"
+    },
+    {
+      "page": "/auth/users",
+      "action": "pager-size",
+      "orig": "ok",
+      "mine": "ok"
+    },
+    {
+      "page": "/auth/roles",
+      "action": "entry-buttons",
+      "orig": "ok",
+      "mine": "ok"
+    },
+    {
+      "page": "/auth/roles",
+      "action": "filter-expand",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/auth/roles",
+      "action": "column-settings",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/auth/roles",
+      "action": "row-action-first",
+      "orig": "ok",
+      "mine": "ok"
+    },
+    {
+      "page": "/auth/roles",
+      "action": "toolbar-first",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/auth/roles",
+      "action": "sort-first-header",
+      "orig": "ok",
+      "mine": "skip"
+    },
+    {
+      "page": "/auth/roles",
+      "action": "pager-size",
+      "orig": "ok",
+      "mine": "skip"
+    },
+    {
+      "page": "/auth/groups",
+      "action": "entry-buttons",
+      "orig": "ok",
+      "mine": "ok"
+    },
+    {
+      "page": "/auth/groups",
+      "action": "filter-expand",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/auth/groups",
+      "action": "column-settings",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/auth/groups",
+      "action": "row-action-first",
+      "orig": "ok",
+      "mine": "ok"
+    },
+    {
+      "page": "/auth/groups",
+      "action": "toolbar-first",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/auth/groups",
+      "action": "sort-first-header",
+      "orig": "ok",
+      "mine": "skip"
+    },
+    {
+      "page": "/auth/groups",
+      "action": "pager-size",
+      "orig": "ok",
+      "mine": "skip"
+    }
+  ]
+}

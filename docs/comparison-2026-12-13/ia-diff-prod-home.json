@@ -1,0 +1,1550 @@
+{
+  "summary": {
+    "pages": 6,
+    "findings": 47,
+    "byKind": {
+      "base:headers": 2,
+      "base:pageButtons": 4,
+      "base:rows": 2,
+      "base:pager": 1,
+      "entry-dialog-fields": 2,
+      "entry-dialog-buttons": 2,
+      "entry-columns": 2,
+      "requests": 7,
+      "toast": 8,
+      "base:toolbar": 2,
+      "dialog:fields": 2,
+      "dialog:buttons": 2,
+      "dialog:body": 2,
+      "action-availability": 4,
+      "dialog-count": 1,
+      "dialog:title": 1,
+      "base:empty": 1,
+      "entry-extra": 1,
+      "entry-dialog-title": 1
+    }
+  },
+  "findings": [
+    {
+      "page": "/k8s/api/pods",
+      "kind": "base:headers",
+      "onlyOrig": [
+        "已缓存对象数",
+        "最近更新"
+      ],
+      "onlyMine": [
+        "已缓存对象",
+        "最近同步"
+      ]
+    },
+    {
+      "page": "/k8s/api/pods",
+      "kind": "base:pageButtons",
+      "onlyOrig": [],
+      "onlyMine": [
+        "收起筛选",
+        "展开分组",
+        "列设置",
+        "刷新"
+      ]
+    },
+    {
+      "page": "/k8s/api/pods",
+      "kind": "base:rows",
+      "onlyOrig": [
+        "21"
+      ],
+      "onlyMine": [
+        "41"
+      ]
+    },
+    {
+      "page": "/k8s/api/pods",
+      "kind": "base:pager",
+      "onlyOrig": [
+        "共 121 条 20条/页 1 2 3 4 5 6 <rel>往 页"
+      ],
+      "onlyMine": [
+        "共 120 条 20条/页 1 2 3 4 5 <rel>往 页"
+      ]
+    },
+    {
+      "page": "/k8s/api/pods",
+      "kind": "entry-dialog-fields",
+      "action": "entry-buttons",
+      "detail": "入口「导出 CSV」",
+      "onlyOrig": [
+        "已选 0 项",
+        "当前页 20 行",
+        "全部",
+        "名称空间",
+        "容器组 IP"
+      ],
+      "onlyMine": [
+        "全部（忽略筛选条件）",
+        "命名空间",
+        "Pod IP"
+      ]
+    },
+    {
+      "page": "/k8s/api/pods",
+      "kind": "entry-dialog-buttons",
+      "action": "entry-buttons",
+      "detail": "入口「导出 CSV」",
+      "onlyOrig": [
+        "确认"
+      ],
+      "onlyMine": [
+        "导出"
+      ]
+    },
+    {
+      "page": "/k8s/api/pods",
+      "kind": "entry-columns",
+      "action": "entry-buttons",
+      "detail": "入口「导出 CSV」",
+      "onlyOrig": [
+        "名称空间",
+        "容器组 IP"
+      ],
+      "onlyMine": [
+        "命名空间",
+        "Pod IP"
+      ]
+    },
+    {
+      "page": "/k8s/api/pods",
+      "kind": "requests",
+      "action": "row-action-first",
+      "onlyOrig": [
+        "GET /api/cluster.BRAND.cn/v4/cluster-cache/resource-name-to-kind?clusterId=a2os0vi1dzwg&apiGroup=&resource=pods",
+        "GET /k8s-api/a2os0vi1dzwg/api/v1/namespaces/alert-platform/pods/ap-dev-alert-platform-api-69d96bc46d-mq6lt",
+        "GET /k8s-api/a2os0vi1dzwg/apis/BRAND.cn/v1/BRANDaddons",
+        "GET /api/cluster.BRAND.cn/v4/cluster-cache/prometheus/location?clusterId=a2os0vi1dzwg",
+        "GET /api/cluster.BRAND.cn/v4/k8s-capability?clusterId=a2os0vi1dzwg&features=admission.psa%2Capiextensions.crd.v1%2Ccronjob.timeZone%2Cdaemonset.maxSurge%2Cflowcontrol.flowschemas%2Chelm.binary%2Cjob.backoffLimitPerIndex%2Cjob.podFailurePolicy%2Cjob.podReplacementPolicy%2Cmetrics.server.installed%2Cpod.ephemeralContainer%2Cpolicy.eviction%2Cportforward.protocol%2Cprometheus.installed%2Cservice.allocateLoadBalancerNodePorts%2Cservice.appProtocol%2Cservice.healthCheckNodePort%2Cservice.internalTrafficPolicy%2Cservice.ipFamilyPolicy%2Cservice.loadBalancerClass%2Cservice.publishNotReadyAddresses%2Cservice.sessionAffinityConfig%2Cservice.trafficDistribution%2Cstatefulset.ordinals%2Cstatefulset.pvcRetentionPolicy%2Cstorage.readWriteOncePod",
+        "GET /api/cluster.BRAND.cn/v4/cluster-cache/kind-to-resource-name?clusterId=a2os0vi1dzwg&apiVersion=v1&kind=Pod",
+        "GET /api/cluster.BRAND.cn/v4/cluster-cache?pageNum=1&pageSize=10&apiGroup=&resource=events&namespaced=true&clusterIdNamespaces=a2os0vi1dzwg%2Falert-platform&ownerUid1=a01ea815-4882-4159-bd41-<id>&orderBy=creationTimestamp",
+        "GET /api/cluster.BRAND.cn/v4/cluster-cache/metrics-server/dashboard?clusterId=a2os0vi1dzwg&namespace=alert-platform&name=ap-dev-alert-platform-api-69d96bc46d-mq6lt&targetType=pod&metric=cpu",
+        "GET /api/cluster.BRAND.cn/v4/cluster-cache/metrics-server/dashboard?clusterId=a2os0vi1dzwg&namespace=alert-platform&name=ap-dev-alert-platform-api-69d96bc46d-mq6lt&targetType=pod&metric=memory",
+        "GET /api/cluster.BRAND.cn/v4/cluster-cache/metrics-server/pods?clusterId=a2os0vi1dzwg&namespace=alert-platform&name=ap-dev-alert-platform-api-69d96bc46d-mq6lt"
+      ],
+      "onlyMine": [
+        "GET /k8s-api/a1epkbpw0buo/api/v1/namespaces/alert-platform/pods/ap-dev-alert-platform-api-69d96bc46d-mq6lt",
+        "GET /api/cluster.BRAND.cn/v4/cluster/a1epkbpw0buo",
+        "GET /k8s-api/a1epkbpw0buo/api/v1/namespaces/alert-platform/events?fieldSelector=involvedObject.uid%3Da01ea815-4882-4159-bd41-<id>",
+        "GET /k8s-api/a1epkbpw0buo/apis/apps/v1/namespaces/alert-platform/replicasets/ap-dev-alert-platform-api-69d96bc46d",
+        "GET /api/cluster.BRAND.cn/v4/cluster-cache/prometheus/location?clusterId=a1epkbpw0buo",
+        "GET /k8s-api/a1epkbpw0buo/apis/apps/v1/namespaces/alert-platform/deployments/ap-dev-alert-platform-api",
+        "GET /api/cluster.BRAND.cn/v4/cluster-cache/metrics-server/dashboard?clusterId=a1epkbpw0buo&metric=cpu&name=ap-dev-alert-platform-api-69d96bc46d-mq6lt&namespace=alert-platform&targetType=pod",
+        "GET /api/cluster.BRAND.cn/v4/cluster-cache/metrics-server/dashboard?clusterId=a1epkbpw0buo&metric=memory&name=ap-dev-alert-platform-api-69d96bc46d-mq6lt&namespace=alert-platform&targetType=pod",
+        "GET /api/cluster.BRAND.cn/v4/cluster-cache/metrics-server/pods?clusterId=a1epkbpw0buo&name=ap-dev-alert-platform-api-69d96bc46d-mq6lt&namespace=alert-platform"
+      ]
+    },
+    {
+      "page": "/k8s/api/pods",
+      "kind": "toast",
+      "action": "row-action-first",
+      "onlyOrig": [
+        "信息"
+      ],
+      "onlyMine": []
+    },
+    {
+      "page": "/k8s/api/pods",
+      "kind": "toast",
+      "action": "toolbar-first",
+      "onlyOrig": [
+        "信息"
+      ],
+      "onlyMine": []
+    },
+    {
+      "page": "/k8s/api/pods",
+      "kind": "toast",
+      "action": "sort-first-header",
+      "onlyOrig": [
+        "信息"
+      ],
+      "onlyMine": []
+    },
+    {
+      "page": "/k8s/api/pods",
+      "kind": "toast",
+      "action": "pager-size",
+      "onlyOrig": [
+        "信息"
+      ],
+      "onlyMine": []
+    },
+    {
+      "page": "/cluster/clusters",
+      "kind": "base:toolbar",
+      "onlyOrig": [],
+      "onlyMine": [
+        "导入集群"
+      ]
+    },
+    {
+      "page": "/cluster/clusters",
+      "kind": "base:pageButtons",
+      "onlyOrig": [
+        "按 集群名称 排序",
+        "按 集群版本 排序",
+        "按 导入状态 排序",
+        "按 集群状态 排序",
+        "按 创建时间 排序"
+      ],
+      "onlyMine": []
+    },
+    {
+      "page": "/cluster/clusters",
+      "kind": "requests",
+      "action": "row-action-first",
+      "onlyOrig": [
+        "GET /api/cluster.BRAND.cn/v4/cluster/a2os0vi1dzwg"
+      ],
+      "onlyMine": [
+        "GET /api/cluster.BRAND.cn/v4/cluster/a1epkbpw0buo"
+      ]
+    },
+    {
+      "page": "/auth/users",
+      "kind": "base:toolbar",
+      "onlyOrig": [],
+      "onlyMine": [
+        "新增用户",
+        "批量删除用户"
+      ]
+    },
+    {
+      "page": "/auth/users",
+      "kind": "base:pageButtons",
+      "onlyOrig": [
+        "按 用户名 排序",
+        "按 姓名 排序",
+        "按 邮箱 排序",
+        "按 用户状态 排序",
+        "按 创建时间 排序"
+      ],
+      "onlyMine": []
+    },
+    {
+      "page": "/auth/users",
+      "kind": "dialog:fields",
+      "action": "row-action-first",
+      "onlyOrig": [
+        "编号",
+        "用户名",
+        "姓名",
+        "邮箱",
+        "失效日期",
+        "用户状态",
+        "最近登录时间",
+        "密码尝试时间",
+        "尝试次数",
+        "创建时间",
+        "更新时间"
+      ],
+      "onlyMine": [
+        "编号 :",
+        "用户名 :",
+        "姓名 :",
+        "邮箱 :",
+        "失效日期 :",
+        "用户状态 :",
+        "最近登录时间 :",
+        "密码尝试时间 :",
+        "尝试次数 :",
+        "创建时间 :",
+        "更新时间 :"
+      ]
+    },
+    {
+      "page": "/auth/users",
+      "kind": "dialog:buttons",
+      "action": "row-action-first",
+      "onlyOrig": [
+        "取消",
+        "确认"
+      ],
+      "onlyMine": [
+        "取 消",
+        "确 定"
+      ]
+    },
+    {
+      "page": "/auth/users",
+      "kind": "dialog:body",
+      "action": "row-action-first",
+      "onlyOrig": [
+        "编号 用户名 姓名 邮箱 失效日期 用户状态 启用 最近登录时间 <ts> 密码尝试时间 <ts> 尝试次数 0 最近登录时间 <ts> 创建时间 <ts> 更新时间 <ts>"
+      ],
+      "onlyMine": [
+        "编号 : 用户名 : 姓名 : 邮箱 : 失效日期 : 用户状态 : 最近登录时间 : <ts> 密码尝试时间 : <ts> 尝试次数 : 0 创建时间 : <ts> 更新时间 : <ts>"
+      ]
+    },
+    {
+      "page": "/auth/users",
+      "kind": "requests",
+      "action": "row-action-first",
+      "onlyOrig": [],
+      "onlyMine": [
+        "GET /api/auth.BRAND.cn/v4/users/00000000001?source=dao"
+      ]
+    },
+    {
+      "page": "/auth/users",
+      "kind": "action-availability",
+      "action": "toolbar-first",
+      "detail": "原版：无工具条按钮 / 复刻可执行"
+    },
+    {
+      "page": "/auth/users",
+      "kind": "dialog-count",
+      "action": "toolbar-first",
+      "detail": "原版 0 个弹窗 / 复刻 1 个"
+    },
+    {
+      "page": "/auth/users",
+      "kind": "dialog:title",
+      "action": "toolbar-first",
+      "onlyOrig": [],
+      "onlyMine": [
+        "新",
+        "增",
+        "用",
+        "户"
+      ]
+    },
+    {
+      "page": "/auth/users",
+      "kind": "dialog:fields",
+      "action": "toolbar-first",
+      "onlyOrig": [],
+      "onlyMine": [
+        "编号 :",
+        "用户名 :",
+        "姓名 :",
+        "邮箱 :",
+        "失效日期 :"
+      ]
+    },
+    {
+      "page": "/auth/users",
+      "kind": "dialog:buttons",
+      "action": "toolbar-first",
+      "onlyOrig": [],
+      "onlyMine": [
+        "取 消",
+        "确 定"
+      ]
+    },
+    {
+      "page": "/auth/users",
+      "kind": "dialog:body",
+      "action": "toolbar-first",
+      "onlyOrig": [],
+      "onlyMine": [
+        "编号 : 用户名 : 姓名 : 邮箱 : 失效日期 :"
+      ]
+    },
+    {
+      "page": "/auth/users",
+      "kind": "action-availability",
+      "action": "sort-first-header",
+      "detail": "原版可执行 / 复刻：无可排序表头"
+    },
+    {
+      "page": "/auth/users",
+      "kind": "requests",
+      "action": "sort-first-header",
+      "onlyOrig": [
+        "GET /api/auth.BRAND.cn/v4/users?pageNum=1&pageSize=20&source=dao&sortBy=username&sortOrder=asc"
+      ],
+      "onlyMine": []
+    },
+    {
+      "page": "/config/backup",
+      "kind": "base:empty",
+      "onlyOrig": [
+        "尚无预检结果 选择快照文件后点击「差异预检」，这里会列出逐条差异。",
+        "尚无预检结果",
+        "选择快照文件后点击「差异预检」，这里会列出逐条差异。"
+      ],
+      "onlyMine": []
+    },
+    {
+      "page": "/config/backup",
+      "kind": "requests",
+      "action": "entry-buttons",
+      "onlyOrig": [
+        "GET /api/config.BRAND.cn/v4/backup?sections=roles%2Cgroups%2CgroupRoles%2CuserGroups%2CsystemConfigs%2Cusers%2Cclusters%2ChelmRepos%2Clicenses&includeMfa=false&includeClusterSecret=false&includeHelmPassword=false"
+      ],
+      "onlyMine": [
+        "GET /api/config.BRAND.cn/v4/backup?sections=roles%2Cgroups%2CgroupRoles%2CuserGroups%2CsystemConfigs%2Cusers%2Cclusters%2ChelmRepos%2Clicenses%2CuserKeySecrets&includeMfa=false&includeClusterSecret=false&includeHelmPassword=false"
+      ]
+    },
+    {
+      "page": "/k8s/api/nodes",
+      "kind": "base:headers",
+      "onlyOrig": [
+        "已缓存对象数",
+        "最近更新"
+      ],
+      "onlyMine": [
+        "已缓存对象",
+        "最近同步"
+      ]
+    },
+    {
+      "page": "/k8s/api/nodes",
+      "kind": "base:pageButtons",
+      "onlyOrig": [
+        "CPU7.9% 内存26.2% 容器组15.6%"
+      ],
+      "onlyMine": [
+        "批量打标签",
+        "收起筛选",
+        "展开分组",
+        "列设置",
+        "刷新"
+      ]
+    },
+    {
+      "page": "/k8s/api/nodes",
+      "kind": "base:rows",
+      "onlyOrig": [
+        "8"
+      ],
+      "onlyMine": [
+        "15"
+      ]
+    },
+    {
+      "page": "/k8s/api/nodes",
+      "kind": "entry-dialog-fields",
+      "action": "entry-buttons",
+      "detail": "入口「导出 CSV」",
+      "onlyOrig": [
+        "已选 0 项",
+        "当前页 7 行",
+        "全部",
+        "调度",
+        "版本",
+        "操作系统镜像",
+        "CPU 容量（核）",
+        "CPU 可分配（核）",
+        "内存容量（GiB）",
+        "内存可分配（GiB）",
+        "容器组容量（个）",
+        "容器组可分配（个）"
+      ],
+      "onlyMine": [
+        "全部（忽略筛选条件）",
+        "调度状态",
+        "Kubelet 版本",
+        "操作系统",
+        "CPU 容量",
+        "CPU 可分配",
+        "内存容量",
+        "内存可分配",
+        "Pods 容量",
+        "Pods 可分配"
+      ]
+    },
+    {
+      "page": "/k8s/api/nodes",
+      "kind": "entry-dialog-buttons",
+      "action": "entry-buttons",
+      "detail": "入口「导出 CSV」",
+      "onlyOrig": [
+        "确认"
+      ],
+      "onlyMine": [
+        "导出"
+      ]
+    },
+    {
+      "page": "/k8s/api/nodes",
+      "kind": "entry-columns",
+      "action": "entry-buttons",
+      "detail": "入口「导出 CSV」",
+      "onlyOrig": [
+        "调度",
+        "版本",
+        "操作系统镜像",
+        "CPU 容量（核）",
+        "CPU 可分配（核）",
+        "内存容量（GiB）",
+        "内存可分配（GiB）",
+        "容器组容量（个）",
+        "容器组可分配（个）"
+      ],
+      "onlyMine": [
+        "调度状态",
+        "Kubelet 版本",
+        "操作系统",
+        "CPU 容量",
+        "CPU 可分配",
+        "内存容量",
+        "内存可分配",
+        "Pods 容量",
+        "Pods 可分配"
+      ]
+    },
+    {
+      "page": "/k8s/api/nodes",
+      "kind": "entry-extra",
+      "action": "entry-buttons",
+      "detail": "复刻侧多出「批量打标签」入口",
+      "onlyMine": [
+        "批量打标签"
+      ]
+    },
+    {
+      "page": "/k8s/api/nodes",
+      "kind": "requests",
+      "action": "row-action-first",
+      "onlyOrig": [
+        "GET /api/cluster.BRAND.cn/v4/cluster-cache/resource-name-to-kind?clusterId=a2os0vi1dzwg&apiGroup=&resource=nodes",
+        "GET /k8s-api/a2os0vi1dzwg/api/v1/nodes/rk3566-032",
+        "GET /api/cluster.BRAND.cn/v4/cluster-cache/resource-name-to-kind?clusterId=a2os0vi1dzwg&apiGroup=&resource=pods",
+        "GET /api/cluster.BRAND.cn/v4/node-shell?clusterId=a2os0vi1dzwg&node=rk3566-032",
+        "GET /api/cluster.BRAND.cn/v4/cluster-cache/prometheus/location?clusterId=a2os0vi1dzwg",
+        "GET /api/cluster.BRAND.cn/v4/k8s-capability?clusterId=a2os0vi1dzwg&features=admission.psa%2Capiextensions.crd.v1%2Ccronjob.timeZone%2Cdaemonset.maxSurge%2Cflowcontrol.flowschemas%2Chelm.binary%2Cjob.backoffLimitPerIndex%2Cjob.podFailurePolicy%2Cjob.podReplacementPolicy%2Cmetrics.server.installed%2Cpod.ephemeralContainer%2Cpolicy.eviction%2Cportforward.protocol%2Cprometheus.installed%2Cservice.allocateLoadBalancerNodePorts%2Cservice.appProtocol%2Cservice.healthCheckNodePort%2Cservice.internalTrafficPolicy%2Cservice.ipFamilyPolicy%2Cservice.loadBalancerClass%2Cservice.publishNotReadyAddresses%2Cservice.sessionAffinityConfig%2Cservice.trafficDistribution%2Cstatefulset.ordinals%2Cstatefulset.pvcRetentionPolicy%2Cstorage.readWriteOncePod",
+        "GET /api/cluster.BRAND.cn/v4/cluster-cache/kind-to-resource-name?clusterId=a2os0vi1dzwg&apiVersion=v1&kind=Node",
+        "GET /api/cluster.BRAND.cn/v4/cluster-cache?pageNum=1&pageSize=10&apiGroup=&resource=events&namespaced=true&clusterIdNamespaces=a2os0vi1dzwg%2Fdefault&ownerUid1=c2b5c744-2f32-4f17-8df6-<id>&orderBy=creationTimestamp",
+        "GET /k8s-api/a2os0vi1dzwg/api/v1/pods?fieldSelector=spec.nodeName%3Drk3566-032",
+        "GET /api/cluster.BRAND.cn/v4/cluster-cache/metrics-server/dashboard?clusterId=a2os0vi1dzwg&namespace=&name=rk3566-032&targetType=node&metric=cpu",
+        "GET /api/cluster.BRAND.cn/v4/cluster-cache/metrics-server/dashboard?clusterId=a2os0vi1dzwg&namespace=&name=rk3566-032&targetType=node&metric=memory",
+        "GET /api/cluster.BRAND.cn/v4/cluster-cache/metrics-server/nodes?clusterId=a2os0vi1dzwg"
+      ],
+      "onlyMine": [
+        "POST /api/login.BRAND.cn/v4/login-refresh-token",
+        "GET /k8s-api/a1epkbpw0buo/api/v1/nodes/rk3566-032",
+        "GET /api/cluster.BRAND.cn/v4/cluster/a1epkbpw0buo",
+        "GET /k8s-api/a1epkbpw0buo/api/v1/events?fieldSelector=involvedObject.uid%3Dc2b5c744-2f32-4f17-8df6-<id>",
+        "GET /api/cluster.BRAND.cn/v4/cluster-cache/prometheus/location?clusterId=a1epkbpw0buo",
+        "GET /api/cluster.BRAND.cn/v4/cluster-cache/metrics-server/dashboard?clusterId=a1epkbpw0buo&metric=cpu&name=rk3566-032&namespace=&targetType=node",
+        "GET /api/cluster.BRAND.cn/v4/cluster-cache/metrics-server/dashboard?clusterId=a1epkbpw0buo&metric=memory&name=rk3566-032&namespace=&targetType=node",
+        "GET /api/cluster.BRAND.cn/v4/cluster-cache/metrics-server/nodes?clusterId=a1epkbpw0buo"
+      ]
+    },
+    {
+      "page": "/k8s/api/nodes",
+      "kind": "toast",
+      "action": "row-action-first",
+      "onlyOrig": [
+        "信息"
+      ],
+      "onlyMine": []
+    },
+    {
+      "page": "/k8s/api/nodes",
+      "kind": "action-availability",
+      "action": "toolbar-first",
+      "detail": "原版可执行 / 复刻：无工具条按钮"
+    },
+    {
+      "page": "/k8s/api/nodes",
+      "kind": "toast",
+      "action": "toolbar-first",
+      "onlyOrig": [
+        "信息"
+      ],
+      "onlyMine": []
+    },
+    {
+      "page": "/k8s/api/nodes",
+      "kind": "action-availability",
+      "action": "sort-first-header",
+      "detail": "原版可执行 / 复刻：无可排序表头"
+    },
+    {
+      "page": "/k8s/api/nodes",
+      "kind": "toast",
+      "action": "sort-first-header",
+      "onlyOrig": [
+        "信息"
+      ],
+      "onlyMine": []
+    },
+    {
+      "page": "/k8s/api/nodes",
+      "kind": "toast",
+      "action": "pager-size",
+      "onlyOrig": [
+        "信息"
+      ],
+      "onlyMine": []
+    },
+    {
+      "page": "/config/systemconfigs",
+      "kind": "entry-dialog-title",
+      "action": "entry-buttons",
+      "detail": "入口「重新生成」",
+      "onlyOrig": [
+        "温馨提示"
+      ],
+      "onlyMine": [
+        "重新生成 JWT Token 参数"
+      ]
+    },
+    {
+      "page": "/config/systemconfigs",
+      "kind": "requests",
+      "action": "entry-buttons",
+      "onlyOrig": [
+        "GET /api/anonymous.BRAND.cn/v4/branding",
+        "GET /api/login.BRAND.cn/v4/login-menu",
+        "GET /api/login.BRAND.cn/v4/login-get-profile",
+        "GET /api/cluster.BRAND.cn/v4/cluster-cache/select-cluster",
+        "GET /api/config.BRAND.cn/v4/system-config/00000000200",
+        "GET /api/login.BRAND.cn/v4/login-todo-list",
+        "GET /api/config.BRAND.cn/v4/system-config",
+        "GET /api/config.BRAND.cn/v4/system-config/00000000100"
+      ],
+      "onlyMine": []
+    }
+  ],
+  "pages": [
+    {
+      "page": "/k8s/api/pods",
+      "findings": [
+        {
+          "kind": "base:headers",
+          "onlyOrig": [
+            "已缓存对象数",
+            "最近更新"
+          ],
+          "onlyMine": [
+            "已缓存对象",
+            "最近同步"
+          ]
+        },
+        {
+          "kind": "base:pageButtons",
+          "onlyOrig": [],
+          "onlyMine": [
+            "收起筛选",
+            "展开分组",
+            "列设置",
+            "刷新"
+          ]
+        },
+        {
+          "kind": "base:rows",
+          "onlyOrig": [
+            "21"
+          ],
+          "onlyMine": [
+            "41"
+          ]
+        },
+        {
+          "kind": "base:pager",
+          "onlyOrig": [
+            "共 121 条 20条/页 1 2 3 4 5 6 <rel>往 页"
+          ],
+          "onlyMine": [
+            "共 120 条 20条/页 1 2 3 4 5 <rel>往 页"
+          ]
+        },
+        {
+          "kind": "entry-dialog-fields",
+          "action": "entry-buttons",
+          "detail": "入口「导出 CSV」",
+          "onlyOrig": [
+            "已选 0 项",
+            "当前页 20 行",
+            "全部",
+            "名称空间",
+            "容器组 IP"
+          ],
+          "onlyMine": [
+            "全部（忽略筛选条件）",
+            "命名空间",
+            "Pod IP"
+          ]
+        },
+        {
+          "kind": "entry-dialog-buttons",
+          "action": "entry-buttons",
+          "detail": "入口「导出 CSV」",
+          "onlyOrig": [
+            "确认"
+          ],
+          "onlyMine": [
+            "导出"
+          ]
+        },
+        {
+          "kind": "entry-columns",
+          "action": "entry-buttons",
+          "detail": "入口「导出 CSV」",
+          "onlyOrig": [
+            "名称空间",
+            "容器组 IP"
+          ],
+          "onlyMine": [
+            "命名空间",
+            "Pod IP"
+          ]
+        },
+        {
+          "kind": "requests",
+          "action": "row-action-first",
+          "onlyOrig": [
+            "GET /api/cluster.BRAND.cn/v4/cluster-cache/resource-name-to-kind?clusterId=a2os0vi1dzwg&apiGroup=&resource=pods",
+            "GET /k8s-api/a2os0vi1dzwg/api/v1/namespaces/alert-platform/pods/ap-dev-alert-platform-api-69d96bc46d-mq6lt",
+            "GET /k8s-api/a2os0vi1dzwg/apis/BRAND.cn/v1/BRANDaddons",
+            "GET /api/cluster.BRAND.cn/v4/cluster-cache/prometheus/location?clusterId=a2os0vi1dzwg",
+            "GET /api/cluster.BRAND.cn/v4/k8s-capability?clusterId=a2os0vi1dzwg&features=admission.psa%2Capiextensions.crd.v1%2Ccronjob.timeZone%2Cdaemonset.maxSurge%2Cflowcontrol.flowschemas%2Chelm.binary%2Cjob.backoffLimitPerIndex%2Cjob.podFailurePolicy%2Cjob.podReplacementPolicy%2Cmetrics.server.installed%2Cpod.ephemeralContainer%2Cpolicy.eviction%2Cportforward.protocol%2Cprometheus.installed%2Cservice.allocateLoadBalancerNodePorts%2Cservice.appProtocol%2Cservice.healthCheckNodePort%2Cservice.internalTrafficPolicy%2Cservice.ipFamilyPolicy%2Cservice.loadBalancerClass%2Cservice.publishNotReadyAddresses%2Cservice.sessionAffinityConfig%2Cservice.trafficDistribution%2Cstatefulset.ordinals%2Cstatefulset.pvcRetentionPolicy%2Cstorage.readWriteOncePod",
+            "GET /api/cluster.BRAND.cn/v4/cluster-cache/kind-to-resource-name?clusterId=a2os0vi1dzwg&apiVersion=v1&kind=Pod",
+            "GET /api/cluster.BRAND.cn/v4/cluster-cache?pageNum=1&pageSize=10&apiGroup=&resource=events&namespaced=true&clusterIdNamespaces=a2os0vi1dzwg%2Falert-platform&ownerUid1=a01ea815-4882-4159-bd41-<id>&orderBy=creationTimestamp",
+            "GET /api/cluster.BRAND.cn/v4/cluster-cache/metrics-server/dashboard?clusterId=a2os0vi1dzwg&namespace=alert-platform&name=ap-dev-alert-platform-api-69d96bc46d-mq6lt&targetType=pod&metric=cpu",
+            "GET /api/cluster.BRAND.cn/v4/cluster-cache/metrics-server/dashboard?clusterId=a2os0vi1dzwg&namespace=alert-platform&name=ap-dev-alert-platform-api-69d96bc46d-mq6lt&targetType=pod&metric=memory",
+            "GET /api/cluster.BRAND.cn/v4/cluster-cache/metrics-server/pods?clusterId=a2os0vi1dzwg&namespace=alert-platform&name=ap-dev-alert-platform-api-69d96bc46d-mq6lt"
+          ],
+          "onlyMine": [
+            "GET /k8s-api/a1epkbpw0buo/api/v1/namespaces/alert-platform/pods/ap-dev-alert-platform-api-69d96bc46d-mq6lt",
+            "GET /api/cluster.BRAND.cn/v4/cluster/a1epkbpw0buo",
+            "GET /k8s-api/a1epkbpw0buo/api/v1/namespaces/alert-platform/events?fieldSelector=involvedObject.uid%3Da01ea815-4882-4159-bd41-<id>",
+            "GET /k8s-api/a1epkbpw0buo/apis/apps/v1/namespaces/alert-platform/replicasets/ap-dev-alert-platform-api-69d96bc46d",
+            "GET /api/cluster.BRAND.cn/v4/cluster-cache/prometheus/location?clusterId=a1epkbpw0buo",
+            "GET /k8s-api/a1epkbpw0buo/apis/apps/v1/namespaces/alert-platform/deployments/ap-dev-alert-platform-api",
+            "GET /api/cluster.BRAND.cn/v4/cluster-cache/metrics-server/dashboard?clusterId=a1epkbpw0buo&metric=cpu&name=ap-dev-alert-platform-api-69d96bc46d-mq6lt&namespace=alert-platform&targetType=pod",
+            "GET /api/cluster.BRAND.cn/v4/cluster-cache/metrics-server/dashboard?clusterId=a1epkbpw0buo&metric=memory&name=ap-dev-alert-platform-api-69d96bc46d-mq6lt&namespace=alert-platform&targetType=pod",
+            "GET /api/cluster.BRAND.cn/v4/cluster-cache/metrics-server/pods?clusterId=a1epkbpw0buo&name=ap-dev-alert-platform-api-69d96bc46d-mq6lt&namespace=alert-platform"
+          ]
+        },
+        {
+          "kind": "toast",
+          "action": "row-action-first",
+          "onlyOrig": [
+            "信息"
+          ],
+          "onlyMine": []
+        },
+        {
+          "kind": "toast",
+          "action": "toolbar-first",
+          "onlyOrig": [
+            "信息"
+          ],
+          "onlyMine": []
+        },
+        {
+          "kind": "toast",
+          "action": "sort-first-header",
+          "onlyOrig": [
+            "信息"
+          ],
+          "onlyMine": []
+        },
+        {
+          "kind": "toast",
+          "action": "pager-size",
+          "onlyOrig": [
+            "信息"
+          ],
+          "onlyMine": []
+        }
+      ],
+      "actions": {
+        "orig": {
+          "entry-buttons": "ok",
+          "filter-expand": "skip:无「展开」按钮",
+          "column-settings": "skip:未找到列设置入口",
+          "row-action-first": "ok",
+          "toolbar-first": "skip:无工具条按钮",
+          "sort-first-header": "skip:无可排序表头",
+          "pager-size": "skip:无分页条数选择器"
+        },
+        "mine": {
+          "entry-buttons": "ok",
+          "filter-expand": "skip:无「展开」按钮",
+          "column-settings": "skip:未找到列设置入口",
+          "row-action-first": "ok",
+          "toolbar-first": "skip:无工具条按钮",
+          "sort-first-header": "skip:无可排序表头",
+          "pager-size": "skip:无分页条数选择器"
+        }
+      }
+    },
+    {
+      "page": "/cluster/clusters",
+      "findings": [
+        {
+          "kind": "base:toolbar",
+          "onlyOrig": [],
+          "onlyMine": [
+            "导入集群"
+          ]
+        },
+        {
+          "kind": "base:pageButtons",
+          "onlyOrig": [
+            "按 集群名称 排序",
+            "按 集群版本 排序",
+            "按 导入状态 排序",
+            "按 集群状态 排序",
+            "按 创建时间 排序"
+          ],
+          "onlyMine": []
+        },
+        {
+          "kind": "requests",
+          "action": "row-action-first",
+          "onlyOrig": [
+            "GET /api/cluster.BRAND.cn/v4/cluster/a2os0vi1dzwg"
+          ],
+          "onlyMine": [
+            "GET /api/cluster.BRAND.cn/v4/cluster/a1epkbpw0buo"
+          ]
+        }
+      ],
+      "actions": {
+        "orig": {
+          "entry-buttons": "ok",
+          "filter-expand": "skip:无「展开」按钮",
+          "column-settings": "skip:未找到列设置入口",
+          "row-action-first": "ok",
+          "toolbar-first": "skip:无工具条按钮",
+          "sort-first-header": "skip:无可排序表头",
+          "pager-size": "skip:无分页条数选择器"
+        },
+        "mine": {
+          "entry-buttons": "ok",
+          "filter-expand": "skip:无「展开」按钮",
+          "column-settings": "skip:未找到列设置入口",
+          "row-action-first": "ok",
+          "toolbar-first": "skip:无工具条按钮",
+          "sort-first-header": "skip:无可排序表头",
+          "pager-size": "skip:无分页条数选择器"
+        }
+      }
+    },
+    {
+      "page": "/auth/users",
+      "findings": [
+        {
+          "kind": "base:toolbar",
+          "onlyOrig": [],
+          "onlyMine": [
+            "新增用户",
+            "批量删除用户"
+          ]
+        },
+        {
+          "kind": "base:pageButtons",
+          "onlyOrig": [
+            "按 用户名 排序",
+            "按 姓名 排序",
+            "按 邮箱 排序",
+            "按 用户状态 排序",
+            "按 创建时间 排序"
+          ],
+          "onlyMine": []
+        },
+        {
+          "kind": "dialog:fields",
+          "action": "row-action-first",
+          "onlyOrig": [
+            "编号",
+            "用户名",
+            "姓名",
+            "邮箱",
+            "失效日期",
+            "用户状态",
+            "最近登录时间",
+            "密码尝试时间",
+            "尝试次数",
+            "创建时间",
+            "更新时间"
+          ],
+          "onlyMine": [
+            "编号 :",
+            "用户名 :",
+            "姓名 :",
+            "邮箱 :",
+            "失效日期 :",
+            "用户状态 :",
+            "最近登录时间 :",
+            "密码尝试时间 :",
+            "尝试次数 :",
+            "创建时间 :",
+            "更新时间 :"
+          ]
+        },
+        {
+          "kind": "dialog:buttons",
+          "action": "row-action-first",
+          "onlyOrig": [
+            "取消",
+            "确认"
+          ],
+          "onlyMine": [
+            "取 消",
+            "确 定"
+          ]
+        },
+        {
+          "kind": "dialog:body",
+          "action": "row-action-first",
+          "onlyOrig": [
+            "编号 用户名 姓名 邮箱 失效日期 用户状态 启用 最近登录时间 <ts> 密码尝试时间 <ts> 尝试次数 0 最近登录时间 <ts> 创建时间 <ts> 更新时间 <ts>"
+          ],
+          "onlyMine": [
+            "编号 : 用户名 : 姓名 : 邮箱 : 失效日期 : 用户状态 : 最近登录时间 : <ts> 密码尝试时间 : <ts> 尝试次数 : 0 创建时间 : <ts> 更新时间 : <ts>"
+          ]
+        },
+        {
+          "kind": "requests",
+          "action": "row-action-first",
+          "onlyOrig": [],
+          "onlyMine": [
+            "GET /api/auth.BRAND.cn/v4/users/00000000001?source=dao"
+          ]
+        },
+        {
+          "kind": "action-availability",
+          "action": "toolbar-first",
+          "detail": "原版：无工具条按钮 / 复刻可执行"
+        },
+        {
+          "kind": "dialog-count",
+          "action": "toolbar-first",
+          "detail": "原版 0 个弹窗 / 复刻 1 个"
+        },
+        {
+          "kind": "dialog:title",
+          "action": "toolbar-first",
+          "onlyOrig": [],
+          "onlyMine": [
+            "新",
+            "增",
+            "用",
+            "户"
+          ]
+        },
+        {
+          "kind": "dialog:fields",
+          "action": "toolbar-first",
+          "onlyOrig": [],
+          "onlyMine": [
+            "编号 :",
+            "用户名 :",
+            "姓名 :",
+            "邮箱 :",
+            "失效日期 :"
+          ]
+        },
+        {
+          "kind": "dialog:buttons",
+          "action": "toolbar-first",
+          "onlyOrig": [],
+          "onlyMine": [
+            "取 消",
+            "确 定"
+          ]
+        },
+        {
+          "kind": "dialog:body",
+          "action": "toolbar-first",
+          "onlyOrig": [],
+          "onlyMine": [
+            "编号 : 用户名 : 姓名 : 邮箱 : 失效日期 :"
+          ]
+        },
+        {
+          "kind": "action-availability",
+          "action": "sort-first-header",
+          "detail": "原版可执行 / 复刻：无可排序表头"
+        },
+        {
+          "kind": "requests",
+          "action": "sort-first-header",
+          "onlyOrig": [
+            "GET /api/auth.BRAND.cn/v4/users?pageNum=1&pageSize=20&source=dao&sortBy=username&sortOrder=asc"
+          ],
+          "onlyMine": []
+        }
+      ],
+      "actions": {
+        "orig": {
+          "entry-buttons": "ok",
+          "filter-expand": "skip:无「展开」按钮",
+          "column-settings": "skip:未找到列设置入口",
+          "row-action-first": "ok",
+          "toolbar-first": "skip:无工具条按钮",
+          "sort-first-header": "ok",
+          "pager-size": "ok"
+        },
+        "mine": {
+          "entry-buttons": "ok",
+          "filter-expand": "skip:无「展开」按钮",
+          "column-settings": "skip:未找到列设置入口",
+          "row-action-first": "ok",
+          "toolbar-first": "ok",
+          "sort-first-header": "skip:无可排序表头",
+          "pager-size": "ok"
+        }
+      }
+    },
+    {
+      "page": "/config/backup",
+      "findings": [
+        {
+          "kind": "base:empty",
+          "onlyOrig": [
+            "尚无预检结果 选择快照文件后点击「差异预检」，这里会列出逐条差异。",
+            "尚无预检结果",
+            "选择快照文件后点击「差异预检」，这里会列出逐条差异。"
+          ],
+          "onlyMine": []
+        },
+        {
+          "kind": "requests",
+          "action": "entry-buttons",
+          "onlyOrig": [
+            "GET /api/config.BRAND.cn/v4/backup?sections=roles%2Cgroups%2CgroupRoles%2CuserGroups%2CsystemConfigs%2Cusers%2Cclusters%2ChelmRepos%2Clicenses&includeMfa=false&includeClusterSecret=false&includeHelmPassword=false"
+          ],
+          "onlyMine": [
+            "GET /api/config.BRAND.cn/v4/backup?sections=roles%2Cgroups%2CgroupRoles%2CuserGroups%2CsystemConfigs%2Cusers%2Cclusters%2ChelmRepos%2Clicenses%2CuserKeySecrets&includeMfa=false&includeClusterSecret=false&includeHelmPassword=false"
+          ]
+        }
+      ],
+      "actions": {
+        "orig": {
+          "entry-buttons": "ok",
+          "filter-expand": "skip:无「展开」按钮",
+          "column-settings": "skip:未找到列设置入口",
+          "row-action-first": "skip:无行内操作按钮",
+          "toolbar-first": "skip:无工具条按钮",
+          "sort-first-header": "skip:无可排序表头",
+          "pager-size": "skip:无分页条数选择器"
+        },
+        "mine": {
+          "entry-buttons": "ok",
+          "filter-expand": "skip:无「展开」按钮",
+          "column-settings": "skip:未找到列设置入口",
+          "row-action-first": "skip:无行内操作按钮",
+          "toolbar-first": "skip:无工具条按钮",
+          "sort-first-header": "skip:无可排序表头",
+          "pager-size": "skip:无分页条数选择器"
+        }
+      }
+    },
+    {
+      "page": "/k8s/api/nodes",
+      "findings": [
+        {
+          "kind": "base:headers",
+          "onlyOrig": [
+            "已缓存对象数",
+            "最近更新"
+          ],
+          "onlyMine": [
+            "已缓存对象",
+            "最近同步"
+          ]
+        },
+        {
+          "kind": "base:pageButtons",
+          "onlyOrig": [
+            "CPU7.9% 内存26.2% 容器组15.6%"
+          ],
+          "onlyMine": [
+            "批量打标签",
+            "收起筛选",
+            "展开分组",
+            "列设置",
+            "刷新"
+          ]
+        },
+        {
+          "kind": "base:rows",
+          "onlyOrig": [
+            "8"
+          ],
+          "onlyMine": [
+            "15"
+          ]
+        },
+        {
+          "kind": "entry-dialog-fields",
+          "action": "entry-buttons",
+          "detail": "入口「导出 CSV」",
+          "onlyOrig": [
+            "已选 0 项",
+            "当前页 7 行",
+            "全部",
+            "调度",
+            "版本",
+            "操作系统镜像",
+            "CPU 容量（核）",
+            "CPU 可分配（核）",
+            "内存容量（GiB）",
+            "内存可分配（GiB）",
+            "容器组容量（个）",
+            "容器组可分配（个）"
+          ],
+          "onlyMine": [
+            "全部（忽略筛选条件）",
+            "调度状态",
+            "Kubelet 版本",
+            "操作系统",
+            "CPU 容量",
+            "CPU 可分配",
+            "内存容量",
+            "内存可分配",
+            "Pods 容量",
+            "Pods 可分配"
+          ]
+        },
+        {
+          "kind": "entry-dialog-buttons",
+          "action": "entry-buttons",
+          "detail": "入口「导出 CSV」",
+          "onlyOrig": [
+            "确认"
+          ],
+          "onlyMine": [
+            "导出"
+          ]
+        },
+        {
+          "kind": "entry-columns",
+          "action": "entry-buttons",
+          "detail": "入口「导出 CSV」",
+          "onlyOrig": [
+            "调度",
+            "版本",
+            "操作系统镜像",
+            "CPU 容量（核）",
+            "CPU 可分配（核）",
+            "内存容量（GiB）",
+            "内存可分配（GiB）",
+            "容器组容量（个）",
+            "容器组可分配（个）"
+          ],
+          "onlyMine": [
+            "调度状态",
+            "Kubelet 版本",
+            "操作系统",
+            "CPU 容量",
+            "CPU 可分配",
+            "内存容量",
+            "内存可分配",
+            "Pods 容量",
+            "Pods 可分配"
+          ]
+        },
+        {
+          "kind": "entry-extra",
+          "action": "entry-buttons",
+          "detail": "复刻侧多出「批量打标签」入口",
+          "onlyMine": [
+            "批量打标签"
+          ]
+        },
+        {
+          "kind": "requests",
+          "action": "row-action-first",
+          "onlyOrig": [
+            "GET /api/cluster.BRAND.cn/v4/cluster-cache/resource-name-to-kind?clusterId=a2os0vi1dzwg&apiGroup=&resource=nodes",
+            "GET /k8s-api/a2os0vi1dzwg/api/v1/nodes/rk3566-032",
+            "GET /api/cluster.BRAND.cn/v4/cluster-cache/resource-name-to-kind?clusterId=a2os0vi1dzwg&apiGroup=&resource=pods",
+            "GET /api/cluster.BRAND.cn/v4/node-shell?clusterId=a2os0vi1dzwg&node=rk3566-032",
+            "GET /api/cluster.BRAND.cn/v4/cluster-cache/prometheus/location?clusterId=a2os0vi1dzwg",
+            "GET /api/cluster.BRAND.cn/v4/k8s-capability?clusterId=a2os0vi1dzwg&features=admission.psa%2Capiextensions.crd.v1%2Ccronjob.timeZone%2Cdaemonset.maxSurge%2Cflowcontrol.flowschemas%2Chelm.binary%2Cjob.backoffLimitPerIndex%2Cjob.podFailurePolicy%2Cjob.podReplacementPolicy%2Cmetrics.server.installed%2Cpod.ephemeralContainer%2Cpolicy.eviction%2Cportforward.protocol%2Cprometheus.installed%2Cservice.allocateLoadBalancerNodePorts%2Cservice.appProtocol%2Cservice.healthCheckNodePort%2Cservice.internalTrafficPolicy%2Cservice.ipFamilyPolicy%2Cservice.loadBalancerClass%2Cservice.publishNotReadyAddresses%2Cservice.sessionAffinityConfig%2Cservice.trafficDistribution%2Cstatefulset.ordinals%2Cstatefulset.pvcRetentionPolicy%2Cstorage.readWriteOncePod",
+            "GET /api/cluster.BRAND.cn/v4/cluster-cache/kind-to-resource-name?clusterId=a2os0vi1dzwg&apiVersion=v1&kind=Node",
+            "GET /api/cluster.BRAND.cn/v4/cluster-cache?pageNum=1&pageSize=10&apiGroup=&resource=events&namespaced=true&clusterIdNamespaces=a2os0vi1dzwg%2Fdefault&ownerUid1=c2b5c744-2f32-4f17-8df6-<id>&orderBy=creationTimestamp",
+            "GET /k8s-api/a2os0vi1dzwg/api/v1/pods?fieldSelector=spec.nodeName%3Drk3566-032",
+            "GET /api/cluster.BRAND.cn/v4/cluster-cache/metrics-server/dashboard?clusterId=a2os0vi1dzwg&namespace=&name=rk3566-032&targetType=node&metric=cpu",
+            "GET /api/cluster.BRAND.cn/v4/cluster-cache/metrics-server/dashboard?clusterId=a2os0vi1dzwg&namespace=&name=rk3566-032&targetType=node&metric=memory",
+            "GET /api/cluster.BRAND.cn/v4/cluster-cache/metrics-server/nodes?clusterId=a2os0vi1dzwg"
+          ],
+          "onlyMine": [
+            "POST /api/login.BRAND.cn/v4/login-refresh-token",
+            "GET /k8s-api/a1epkbpw0buo/api/v1/nodes/rk3566-032",
+            "GET /api/cluster.BRAND.cn/v4/cluster/a1epkbpw0buo",
+            "GET /k8s-api/a1epkbpw0buo/api/v1/events?fieldSelector=involvedObject.uid%3Dc2b5c744-2f32-4f17-8df6-<id>",
+            "GET /api/cluster.BRAND.cn/v4/cluster-cache/prometheus/location?clusterId=a1epkbpw0buo",
+            "GET /api/cluster.BRAND.cn/v4/cluster-cache/metrics-server/dashboard?clusterId=a1epkbpw0buo&metric=cpu&name=rk3566-032&namespace=&targetType=node",
+            "GET /api/cluster.BRAND.cn/v4/cluster-cache/metrics-server/dashboard?clusterId=a1epkbpw0buo&metric=memory&name=rk3566-032&namespace=&targetType=node",
+            "GET /api/cluster.BRAND.cn/v4/cluster-cache/metrics-server/nodes?clusterId=a1epkbpw0buo"
+          ]
+        },
+        {
+          "kind": "toast",
+          "action": "row-action-first",
+          "onlyOrig": [
+            "信息"
+          ],
+          "onlyMine": []
+        },
+        {
+          "kind": "action-availability",
+          "action": "toolbar-first",
+          "detail": "原版可执行 / 复刻：无工具条按钮"
+        },
+        {
+          "kind": "toast",
+          "action": "toolbar-first",
+          "onlyOrig": [
+            "信息"
+          ],
+          "onlyMine": []
+        },
+        {
+          "kind": "action-availability",
+          "action": "sort-first-header",
+          "detail": "原版可执行 / 复刻：无可排序表头"
+        },
+        {
+          "kind": "toast",
+          "action": "sort-first-header",
+          "onlyOrig": [
+            "信息"
+          ],
+          "onlyMine": []
+        },
+        {
+          "kind": "toast",
+          "action": "pager-size",
+          "onlyOrig": [
+            "信息"
+          ],
+          "onlyMine": []
+        }
+      ],
+      "actions": {
+        "orig": {
+          "entry-buttons": "ok",
+          "filter-expand": "skip:无「展开」按钮",
+          "column-settings": "skip:未找到列设置入口",
+          "row-action-first": "ok",
+          "toolbar-first": "ok",
+          "sort-first-header": "ok",
+          "pager-size": "skip:无分页条数选择器"
+        },
+        "mine": {
+          "entry-buttons": "ok",
+          "filter-expand": "skip:无「展开」按钮",
+          "column-settings": "skip:未找到列设置入口",
+          "row-action-first": "ok",
+          "toolbar-first": "skip:无工具条按钮",
+          "sort-first-header": "skip:无可排序表头",
+          "pager-size": "skip:无分页条数选择器"
+        }
+      }
+    },
+    {
+      "page": "/config/systemconfigs",
+      "findings": [
+        {
+          "kind": "entry-dialog-title",
+          "action": "entry-buttons",
+          "detail": "入口「重新生成」",
+          "onlyOrig": [
+            "温馨提示"
+          ],
+          "onlyMine": [
+            "重新生成 JWT Token 参数"
+          ]
+        },
+        {
+          "kind": "requests",
+          "action": "entry-buttons",
+          "onlyOrig": [
+            "GET /api/anonymous.BRAND.cn/v4/branding",
+            "GET /api/login.BRAND.cn/v4/login-menu",
+            "GET /api/login.BRAND.cn/v4/login-get-profile",
+            "GET /api/cluster.BRAND.cn/v4/cluster-cache/select-cluster",
+            "GET /api/config.BRAND.cn/v4/system-config/00000000200",
+            "GET /api/login.BRAND.cn/v4/login-todo-list",
+            "GET /api/config.BRAND.cn/v4/system-config",
+            "GET /api/config.BRAND.cn/v4/system-config/00000000100"
+          ],
+          "onlyMine": []
+        }
+      ],
+      "actions": {
+        "orig": {
+          "entry-buttons": "ok",
+          "filter-expand": "skip:无「展开」按钮",
+          "column-settings": "skip:未找到列设置入口",
+          "row-action-first": "skip:无行内操作按钮",
+          "toolbar-first": "skip:无工具条按钮",
+          "sort-first-header": "skip:无可排序表头",
+          "pager-size": "skip:无分页条数选择器"
+        },
+        "mine": {
+          "entry-buttons": "ok",
+          "filter-expand": "skip:无「展开」按钮",
+          "column-settings": "skip:未找到列设置入口",
+          "row-action-first": "skip:无行内操作按钮",
+          "toolbar-first": "skip:无工具条按钮",
+          "sort-first-header": "skip:无可排序表头",
+          "pager-size": "skip:无分页条数选择器"
+        }
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "page": "/k8s/api/pods",
+      "action": "entry-buttons",
+      "orig": "ok",
+      "mine": "ok"
+    },
+    {
+      "page": "/k8s/api/pods",
+      "action": "filter-expand",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/k8s/api/pods",
+      "action": "column-settings",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/k8s/api/pods",
+      "action": "row-action-first",
+      "orig": "ok",
+      "mine": "ok"
+    },
+    {
+      "page": "/k8s/api/pods",
+      "action": "toolbar-first",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/k8s/api/pods",
+      "action": "sort-first-header",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/k8s/api/pods",
+      "action": "pager-size",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/cluster/clusters",
+      "action": "entry-buttons",
+      "orig": "ok",
+      "mine": "ok"
+    },
+    {
+      "page": "/cluster/clusters",
+      "action": "filter-expand",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/cluster/clusters",
+      "action": "column-settings",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/cluster/clusters",
+      "action": "row-action-first",
+      "orig": "ok",
+      "mine": "ok"
+    },
+    {
+      "page": "/cluster/clusters",
+      "action": "toolbar-first",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/cluster/clusters",
+      "action": "sort-first-header",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/cluster/clusters",
+      "action": "pager-size",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/auth/users",
+      "action": "entry-buttons",
+      "orig": "ok",
+      "mine": "ok"
+    },
+    {
+      "page": "/auth/users",
+      "action": "filter-expand",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/auth/users",
+      "action": "column-settings",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/auth/users",
+      "action": "row-action-first",
+      "orig": "ok",
+      "mine": "ok"
+    },
+    {
+      "page": "/auth/users",
+      "action": "toolbar-first",
+      "orig": "skip",
+      "mine": "ok"
+    },
+    {
+      "page": "/auth/users",
+      "action": "sort-first-header",
+      "orig": "ok",
+      "mine": "skip"
+    },
+    {
+      "page": "/auth/users",
+      "action": "pager-size",
+      "orig": "ok",
+      "mine": "ok"
+    },
+    {
+      "page": "/config/backup",
+      "action": "entry-buttons",
+      "orig": "ok",
+      "mine": "ok"
+    },
+    {
+      "page": "/config/backup",
+      "action": "filter-expand",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/config/backup",
+      "action": "column-settings",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/config/backup",
+      "action": "row-action-first",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/config/backup",
+      "action": "toolbar-first",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/config/backup",
+      "action": "sort-first-header",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/config/backup",
+      "action": "pager-size",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/k8s/api/nodes",
+      "action": "entry-buttons",
+      "orig": "ok",
+      "mine": "ok"
+    },
+    {
+      "page": "/k8s/api/nodes",
+      "action": "filter-expand",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/k8s/api/nodes",
+      "action": "column-settings",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/k8s/api/nodes",
+      "action": "row-action-first",
+      "orig": "ok",
+      "mine": "ok"
+    },
+    {
+      "page": "/k8s/api/nodes",
+      "action": "toolbar-first",
+      "orig": "ok",
+      "mine": "skip"
+    },
+    {
+      "page": "/k8s/api/nodes",
+      "action": "sort-first-header",
+      "orig": "ok",
+      "mine": "skip"
+    },
+    {
+      "page": "/k8s/api/nodes",
+      "action": "pager-size",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/config/systemconfigs",
+      "action": "entry-buttons",
+      "orig": "ok",
+      "mine": "ok"
+    },
+    {
+      "page": "/config/systemconfigs",
+      "action": "filter-expand",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/config/systemconfigs",
+      "action": "column-settings",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/config/systemconfigs",
+      "action": "row-action-first",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/config/systemconfigs",
+      "action": "toolbar-first",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/config/systemconfigs",
+      "action": "sort-first-header",
+      "orig": "skip",
+      "mine": "skip"
+    },
+    {
+      "page": "/config/systemconfigs",
+      "action": "pager-size",
+      "orig": "skip",
+      "mine": "skip"
+    }
+  ]
+}

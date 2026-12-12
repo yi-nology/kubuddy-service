@@ -20,6 +20,10 @@
 > **第 1 条已在本轮修复并上线复验**：改为启动期幂等回填（只补缺失键、用户值原文透传），
 > 43 环境行键数 11 → 43、备份快照同步恢复 `degrade*` 字段、二次启动零写入。详见 §4.1「修复」。
 
+> **第 3 条也已修复并上线复验**：诊断 `syncTasks[]` 的 `degraded` / `k8sResourceVersion` 已按上游
+> `KuboardSyncDegradedInfoAdvisor` 语义补齐（并附带 `degradedSince` / `degradedReason` /
+> `degradedInfo` / `lastFailure*`），43 环境与原版键集零差异。详见 §4.3。
+
 ## 1. 部署事实
 
 | 项 | 结果 |
@@ -134,11 +138,30 @@ Go 多出的 `GET /api/mcp.kuboard.cn/v4/change-plans` 是原版同类能力的�
   **§4.1 回填上线后已随之修复**：`/config/backup` 的 `systemConfigs[].data` 已含 43 键、`degradeEnabled` 存在。
 - `spec.helmRepos[]`：我们是数组（name/url/insecureSkipTlsVerify/passCredentialsAll），原版该段为空 —— 属数据差异，不是结构缺陷。
 
-### 4.3 【代码】诊断接口少输出两个零值字段
+### 4.3 【已修复】诊断接口少输出两个零值字段
 
-- `clusters[].syncTasks[]` 在原版永远带 `degraded:false` 与 `k8sResourceVersion:"<rv>"`；我们健康任务上这两个键**整条消失**（模型 `model/diagnostics/diagnostics.go:832-833` 有字段且无 omitempty，故是构造侧未赋值/被裁剪）。
-- 反向：我们的 `findings[]` 多出 `action{kind,params}` 与 `evidence{clusterUid,clusterName,failedSince,…}` —— 属扩展，原版没有，前端若按原版读不到也不报错。
-- 影响：按原版契约做严格校验的客户端（或 MCP 诊断消费方）会判定字段缺失。
+- 现象：`clusters[].syncTasks[]` 在原版永远带 `degraded:false` 与 `k8sResourceVersion:"<rv>"`；我们健康任务上这两个键**整条消失**。
+- 根因（源码 + 活体双向取证）：
+  - 复刻端 `biz/service/diagnostics.go` 用的是**裁剪过的 `diagSyncTask` 结构体**（字段到 `objectCount` 为止），`K8sResourceVersion` / `Degraded` **根本没有字段** ⇒ 序列化时整条键消失；
+  - 原版 `cn/kuboard/diagnostics/DiagnosticsService.java:646-661`（`buildClusters`）每次都 `setK8sResourceVersion(task.getK8sResourceVersion())` 与 `setDegraded(degradedInfo != null)`；
+  - 活体取证：原版 `:30895` 的 task 键集止于 `k8sResourceVersion, degraded`，复刻端 `:30893` 停在 `objectCount`。
+- 修复（对齐上游 `KuboardSyncDegradedInfoAdvisor` 的 Go 移植）：
+
+| 字段 | 上游语义 | 复刻实现 |
+|---|---|---|
+| `k8sResourceVersion` | 可空 String ⇒ NULL 时**不出现**（Jackson NON_NULL） | `K8sResourceVersion *string` |
+| `degraded` | 布尔 ⇒ **恒出现**（false 也输出） | `setDegraded(degradedInfo != null)` 同构 |
+| `degradedSince` / `degradedReason` / `degradedInfo` | 只在受限同步时出现 | advisor 判据 `sync_degraded != 0` |
+| `lastFailureSyncType` / `lastFailureResponseCode` / `lastFailureAt` | 最近一条失败日志存在时出现 | 移植 `resolveIncrementalReplayLogs` / `selectLatestFailedLogsByTaskIds` 语义 |
+
+- 新增文件：`biz/service/diagnostics_degraded.go`（advisor 移植）、`diagnostics_task_rows.go`（显式列集 + 受限同步四列的**列探测降级**：旧库缺列时回落基本列集，不让整条查询失败）、`diagnostics_failed_log.go`（最近失败日志）。
+- 回归用例 8 例（`diagnostics_sync_task_fields_test.go`），含「旧库无受限同步四列 ⇒ 按非受限处理」与「新库列齐全 ⇒ 读全列」两条路径；另有变异验证（删 `degraded` 输出 / 把判据改成恒 nil ⇒ 用例转红）。
+- 43 环境复验（重新部署后 `GET /api/health.kuboard.cn/v4/diagnostics`）：
+  - 23 集群 / 625 条 task，**键集与原版逐项一致**（`apiGroup, degraded, fullSyncEndTime, fullSyncStartTime, fullSyncStatus, id, incrementalSyncCycleCount, incrementalSyncEndTime, incrementalSyncStartTime, incrementalSyncStatus, k8sResourceVersion, kind, objectCount, resource, syncType`）；
+  - `degraded` 625/625 恒有；`k8sResourceVersion` 599/625 有值（其余 26 条 DB 为 NULL ⇒ 键不出现，与 Jackson NON_NULL 同构）；
+  - 时序一致性：两次 API 采样夹一次 DB 采样，「API 缺键但 DB 非 NULL」「API 有键但 DB 为 NULL」各 **0** 条（此前一轮 265 处「不一致」是同步引擎持续刷 `k8s_resource_version` 造成的读取竞态，非缺陷）。
+- 仍未移植（与 ISSUE-123 记录一致）：上游 `failureInfo`（`SyncFailureAdvisor` 的 371 行启发式分类）。
+- 反向差异仍在：我们的 `findings[]` 多出 `action{kind,params}` 与 `evidence{clusterUid,clusterName,failedSince,…}` —— 属扩展，原版没有。
 
 ### 4.4 【代码·有意】集群页筛选区默认态与原版相反
 

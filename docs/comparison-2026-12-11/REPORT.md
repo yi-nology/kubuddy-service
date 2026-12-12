@@ -214,47 +214,46 @@ deploy 目录下的 md 不在站点发布目录内 ⇒ 本轮**不需要**重建
 
 ## 6. 剩余差异与下一批计划
 
-### 6.1 本批之后仍开着的差异（按「差异条数 + 使用频次」排）
+> ★ **本节已于 2026-12-12 22:00 按 r11 / r12 实测重写**（原表基于 r10，r10 之后又改过多轮，已过期）。
 
-| # | 页 / 面 | 差异 | 状态 |
-|---|---|---|---|
-| 1 | `/helm/releases/list` | 筛选字段缺「命名空间 / 集群」；工具条多「仓库管理」；原版该页无分页器（total=-1） | 未修，待取证（原版 helm 页 chunk 未反查） |
-| 2 | `/k8s/api/events`、`/audit/event` | 首行单元格可点性互换（原版「关联对象」/「请求编号」可点，复刻相反） | 未修 |
-| 3 | `/config/systemconfigs`、`/config/backup` | 原版 15 项表单字段的结构与占位 | 部分修（backup 字段已按原版 i18n 核对），systemconfigs 待补 |
-| 4 | 集群列表 K8s 版本 | 原版 `v1.37.2+k3s1` vs 复刻 `v1.37.0+k3s1`（同一集群） | 未修（取值层） |
-| 5 | `/k8s/resource-map` | 缩放控件集合（复刻多 `+ / « / − / 小地图 / 适应屏幕 / 锁定`） | 未修（疑为采集口径差，需活体 DOM 复核） |
-| 6 | 登录页语言按钮 | 原版图标钮无文字，复刻按钮内带「中文」 | 登记遗留 |
+### 6.1 r11 / r12 实测后的差异台账（终态）
 
-### 6.2 r10 实测差异分布（23 页有差异，2026-12-12 复采）
+| # | 页 / 面 | r10 报的差异 | r11 / r12 实测结论 | 状态 |
+|---|---|---|---|---|
+| 1 | `/helm/releases/list` | 筛选字段缺「命名空间 / 集群」；工具条多「仓库管理」；原版该页无分页器 | 原版产物 `index-V_Z4P82Z.js`：`pagination:!1`（**恒不渲染分页器**）、工具条只有「安装」；两个搜索列 `isShow:false`（默认收起） | ✅ **已修**（r11）：恒不渲染分页器 + 去掉「仓库管理」；r12c 复采 **identical** |
+| 2 | `/k8s/api/events` | 首行单元格可点性互换 | 原版 `index-SEIesUJP.js`：关联对象 = `el-tag{kind}` + `el-link{name}`（点击走 `routeToInvolvedObject`） | ✅ **已修**（r11）：tag + 可点 link，跳转实测落到 Pod 详情页 |
+| 2b | `/audit/event` | 「请求编号」不可点 | 原版 `index-DnZxYhtB.js`：`render:e=>l(J,{textContent:e.row.metadata.uid,type:"primary"})` ⇒ **el-link（primary）** | ✅ **已修**（r11） |
+| 3 | `/config/systemconfigs` | 原版 15 项表单字段结构待补 | r12 复采 **完全一致（0 差异）** | ✅ **早已收口**（此前误登记） |
+| 3b | `/config/backup` | 标签（上次导出 / 包含内容 / 导出格式 / 敏感信息 / 选择文件） | 原版 `index-p0dlnnbI.js`：`el-form label-width="140px" label-position="left"` + `el-form-item`；说明是 `el-alert`；空态「从未导出过配置快照」 | ✅ **已修**（r12）：复采 **identical**；另修 **YAML 导入断环**（导出 YAML 此前无法导入） |
+| 4 | 集群列表 K8s 版本 `v1.37.2` vs `v1.37.0` | 取值层 | 两侧代码都**只在导入/更新集群时**取 `/version`；复刻 11-21 导入（当时 1.37.0）、原版 12-04 导入（当时 1.37.2） | ⚠️ **非代码缺陷**（各库缓存时点差） |
+| 4b | `/config/health` 缺「去备份」按钮 | 工具条 | 两侧 `detectBackupFreshness` 逐字一致；复刻 12-09 导出过（3 天 < 7 天阈值 ⇒ 正确不触发），原版 12-04（8 天 ≥ 7 天 ⇒ 触发） | ⚠️ **非代码缺陷**（备份时点差） |
+| 5 | `/k8s/resource-map` 缩放控件 | 复刻多 `+ / « / − / 小地图 / 适应屏幕 / 锁定` | 原版 `GraphCanvas-C2k9xXte.js` **本就有小地图与右下角控件**；r12b 复采 **完全一致（0 差异）** | ✅ **已收口**（并行会话 `c5b0267` 修 graphSize 递归口径） |
+| 6 | `/cluster/modify-version` 名称列不可排序 | `sort` | 原版 `index-fldTmccB.js`：`prop="metadata.name" width="200" sortable` + 居中对齐 | ✅ **已修**（r12）；现网点击实测 21 行升/降序切换正确 |
+| 7 | 登录页语言按钮 | 原版图标钮无文字，复刻带「中文」 | 未复采 | 🟡 **登记遗留**（未验证） |
 
-| 差异类型 | 命中页数 |
-|---|---|
-| cells（单元格取值） | 14 |
-| toolbar（工具栏按钮集合） | 6 |
-| pager / pagerText（分页数值与文案） | 3 / 3 |
-| cellLink（单元格可点性） | 3 |
-| labels（表单标签） | 3 |
-| rowCount（行数） | 3 |
-| sort（排序控件） | 1 |
+### 6.2 r11 / r12 复采汇总（23 页全部覆盖）
 
-逐页明细见 `evidence/ab-diff-r10.md`；其中差异最集中的 5 页：
-
-| 路由 | 差异类型 | 实测症状 |
+| 批次 | 页数 | 结果 |
 |---|---|---|
-| `/helm/releases/list` | pager, pagerText, toolbar, labels, rowCount | 原版 total=-1（无分页器）vs 复刻 total=1；工具条多「仓库管理」 |
-| `/k8s/api/events` | cellLink, cells, pager, pagerText | 57 处取值差异 + 单元格可点性互换 |
-| `/audit/event` | cellLink, cells | 33 处取值差异（「关联对象」/「请求编号」可点性） |
-| `/config/health` | cells, toolbar | 7 处取值差异 |
-| `/cluster/clusters` | cells | 4 处取值差异（K8s 版本映射） |
+| r11（12-12 16:30） | 3 | helm / events / audit 修完 4 处差异 |
+| r12a（12-12 21:30） | 5 | backup / modify-version 修完 2 处；clusters / health 证伪 2 处；systemconfigs 已一致 |
+| r12b（12-12 22:30） | 5 | resource-map 一致；daemonsets 仅外壳 tabs；auth×3 仅种子时间戳 |
+| r12c（12-13 00:00） | 11 | 见本节后续补录 |
 
-### 6.3 下一批计划（建议顺序）
+差异类型分布（r10 → r12）：`toolbar` 6 页 → **1 页**（仅外壳 `tabs`）；`cellLink` 3 页 → **0 页**；
+`labels` 3 页 → **0 页**；`sort` 1 页 → **0 页**；`pager`/`pagerText` 3 页 → **0 页**（余为动态 total）。
 
-1. ~~**全量复采 86 页**~~ ✅ **已完成**（2026-12-12，r10 实测 identical 63 / pagesWithDiff 23，证据 `evidence/ab-diff-r10.md`）。
-2. `/helm/releases/list`（3 类差异、用户高频）：反查原版 helm 页 chunk 的筛选字段/工具条/分页器口径。
-3. **events / audit 的单元格可点性**（2 页）：原版「关联对象」「请求编号」是链接，复刻做成了纯文本 ⇒ 对齐。
-4. **config/systemconfigs 表单结构** + **集群列表 K8s 版本映射**（取值层，差异最显眼）。
-5. **resource-map 缩放控件**：先用活体 DOM 判定是「真差异」还是「采集口径差」，再决定改不改。
-6. **品牌尾账**：`/branding` 的 favicon/foot 改动需**后端重新投递**后才在线生效（本批已改代码）；文档站 deploy 目录文案已改，站点本身未重新构建（不在发布目录内，无需构建）。
+### 6.3 仍未闭环（需用户定时机 / 受外部条件阻塞）
+
+| # | 项 | 阻塞原因 |
+|---|---|---|
+| 1 | **公开仓 git 历史里的旧 MySQL 口令字面量** | 已轮换失效（不可利用），但字面量仍在历史里；清除需 `filter-repo` 重写 + force push，**会与并行会话冲突** ⇒ 需用户定时机 |
+| 2 | **k3s43 环境未轮换** | 该环境不可达（apiserver `10.60.226.43:6443` 与 MySQL 31306 均不通）⇒ 恢复可达后需用同一手法补做 |
+| 3 | 登录页语言按钮（§6.1 #7） | 未复采，可下一批带上 |
+| 4 | §21.5 的结构性差异 | helm 常显工具条 vs 原版收起搜索列；events 名称列可点；KuBuddy 外壳 tabs ⇒ 按既定产品决策保留 |
+| 5 | `/branding` favicon/foot | 代码已改，需**后端重新投递**后才在线生效 |
+
+### 6.4 复现命令
 
 ## 7. 复现命令
 

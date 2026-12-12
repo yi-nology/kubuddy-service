@@ -250,7 +250,7 @@ cd ../kubuddy-frontend && pnpm dev:ele     # :5173，已配 /api 等代理
 > 数据库名/账号是**部署事实**不是品牌面：本地换个别名也能跑，但要与部署清单、
 > `pkg/config/config.go` 的默认值对得上，否则「本地能起、部署起不来」。
 > 口令同理 —— 上面的 `Kuboard123` 是**本地默认**（config.go 默认值），
-> 部署清单里用的是 `Kuboard@App123`。
+> 部署清单里用的是 `<SET-AT-DEPLOY-TIME>`。
 
 ---
 

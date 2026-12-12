@@ -39,7 +39,7 @@ i18n 字典），与实拍结论互相印证 —— 见 §2 各条的 chunk 级�
 | 复刻 admin 登录 | **已解决**：用你给的 admin 口令登录成功（2026-12-07 16:32 实测 200 + accessToken），复刻侧实拍已完成（见 §8） |
 | 原版 admin 登录 | **已解决**：原版用的是 **DDL 公开默认口令**（与复刻不同），2026-12-07 17:30 实测 200 + accessToken ⇒ 原版侧实拍完成 |
 | ⚠️ 安全项 | **原版实例仍跑在公开默认口令上**（该口令在仓内 `rotate_admin_password.py` 里以常量形式存在，任何能访问 30895 的人都能登进去）⇒ 建议按 `tools/rotate_admin_password.py` 轮换掉，与复刻侧口径对齐 |
-| 43 的 MySQL（NodePort 30306） | `root` / `kuboard` 均 `Access denied`（仓内清单里的 `Kuboard@Root123` / `Kuboard@App123` 在 43 上已不是现值） |
+| 43 的 MySQL（NodePort 30306） | `root` / `kuboard` 均 `Access denied`（仓内清单里的 `<SET-AT-DEPLOY-TIME>` / `<SET-AT-DEPLOY-TIME>` 在 43 上已不是现值） |
 | 复刻侧 MySQL | `k3s43/00-mysql.yaml` 里**只有 ClusterIP**，无 NodePort ⇒ 外部不可直连 |
 | 集群通道 | 本机 `kubectl config get-contexts` **为空**；`ssh` 到 43 三种用户均 `Permission denied` |
 

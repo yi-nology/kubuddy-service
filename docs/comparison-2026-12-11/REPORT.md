@@ -287,3 +287,132 @@ curl -s http://10.10.10.23:30893/ping
 | kuboard-web-vben | `/Users/zhangyi/kuboard/kuboard-web-vben/.worktrees/brand-batch` | `feat/kubuddy-brand-2026-12-11` |
 | kubuddy-service | `/Users/zhangyi/kuboard/kubuddy-service/.worktrees/brand-batch` | `feat/kubuddy-brand-2026-12-11` |
 | kubuddy（文档站） | `/Users/zhangyi/kuboard/kubuddy/.worktrees/brand-batch` | `feat/kubuddy-brand-2026-12-11` |
+
+---
+
+## 8. 本批（2026-12-12）：剩余 6 项页面差异闭环
+
+**取证先行**：每一项先从原版前端产物（911 个 chunk）或原版 Java 反编码逐字确认原版行为，再改复制侧；
+本批**没有凭印象改**，没有凭“大概似”改。
+
+环境（实测）：原版 `http://10.10.10.23:30896`（集群内 `kb-orig.kuboard.svc.cluster.local`），
+复制 `http://10.10.10.23:30893`（`kuboard.kuboard.svc.cluster.local`）。
+注：任务书写的 `10.10.10.22:30896/30893` 在本机不可达（ICMP 100% 丢包，两端口超时），
+而 `10.10.10.23` 同群可达（实测 5/5 次都 200，单次 2–22s）；两者指同一套服务（原版 kuboard v4.3.7.1 / 复制 kubuddy）。
+
+### 8.1 逐项闭环
+
+#### ① `/helm/releases/list`（已闭环）
+
+| 项 | 内容 |
+|---|---|
+| 取证 | 原版产物 `index-V_Z4P82Z.js`（逐字）：列集 `B` 的前两项是 `isShow:!1` 的**隐藏列**，只用 `search.render` 把 `KbSelectCluster`/`KbSelectNamespace` 两个选择器渲染到 ProTable 搜索区（带标签「集群」「命名空间」，`i18n: search.cluster/search.namespace`）；**全页无关键字输入框**；`pagination:!1` ⇒ 无分页器；「安装」在 `tableHeader` 槽（type=primary）；名称单元格是 `el-link`（`underline:"never"`，包在 `span[data-testid="release-row"]`）；状态用 `HelmReleaseStatusTag`（`el-tag` effect=dark size=small）；更新时间用原版 `gg()`（`YYYY-MM-DD HH:mm:ssZ`，早于 2000-01-01 显 `--`）；行内操作是「详情」/「升级」两个 `el-button link`；集群/命名空间从 **URL query** 读（缺省 `default`，集群不在可访问列表则取第一个）。 |
+| 取证（「仓库管理」归属） | `grep -l '仓库管理' *.js` 全 911 chunk 仅命中全局 i18n + `/helm/marketplace/list` 的页面 chunk（`index-D82FEwsc.js`）→ 「仓库管理」在**市场页**，不在 release 列表页（原版同名页面在 `menu.yaml`：`/helm/marketplace/repos` 是抽屉页）。 |
+| 修改点 | `apps/web-ele/src/views/k8s/helm/releases/index.vue` 整页重做：「集群 / 命名空间」带标签搜索卡 + 表头「安装」；删除自加的「请输入 Release 名称」；名称→ `el-link(underline=never)`；状态→ `HelmReleaseStatusTag` 颜色映射；更新时间→ `formatDateTime()`（原版 `gg()` 口径）；行内操作→ `el-button link`；列宽/顺序按原版数组；从 `route.query` 读集群/命名空间；「安装」带 query 进安装页。 |
+| 验证（实测） | 现网双侧采集（内网 pod，1920×1080，r13）：原版 buttons = `['查询','重置','安装']`，labels = `['集群 home-k8s','集群','命名空间 default','命名空间']`；复制侧 buttons **完全一致**，搜索卡标签两侧一致（截图目视：两侧都是「集群: [home-k8s] 命名空间: [default] + 查询/重置」的搜索卡）；复制侧 labels 里的其余项是**表行数据**（复制侧该命名空间有 1 条 release、原版 0 条，属数据差而非结构差）。r10 里的差异（缺「命名空间/集群」、多「仓库管理」、有分页器）均已消失（两侧 totalText 均为空）。 |
+#### ② events / audit 单元格可点性（已闭环）
+
+| 项 | 内容 |
+|---|---|
+| 取证 | 原版列表壳 `index-BQlyqNJs.js`（K8sObjectList）逐字：`name: I(d=>[k(Va,{name:d.row.data.metadata.name,deleting:...,link:Pt(d.row),onOpen:...})])`，且 `const Pt=e=>!!b.meta.hasDetailsPage&&se({..._e,authCluster:e.clusterId,authNamespace:e.data.metadata.namespace,authVerb:"get"})` ⇒ **名称是否可点由「该资源有详情页」（+get 权限）决定**，不是无条件可点。事件页 `index-SEIesUJP.js` 的「关联对象」列则是 `el-tag(kind)` + `el-link(name)`（`onClick` → `routeToInvolvedObject`）。审计页 `index-DnZxYhtB.js`：「请求编号」列是 `el-link`（**无 href / 无 target / 无 onClick**，仅外观），真正的行为是**行点击**→开审计详情弹窗。 |
+| 取证（现网对账） | 两侧 login-menu 的 `meta.hasDetailsPage` **完全一致**：`/k8s/api/events` = false、`/k8s/apiextensions.k8s.io/customresourcedefinitions` = false、`/k8s/api/nodes` = true。 |
+| 修改点 | `views/k8s/resource/index.vue`：新增 `nameLinkEnabled = currentMenuNode?.meta?.hasDetailsPage === true`，名称单元格的 `KbObjectName` 改为 `:link="nameLinkEnabled"`（不再无条件可点）。「关联对象」链接保持不变（已与原版一致）；「请求编号」与行点击开详情的实现在 r11 批已对齐，本批复采确认。 |
+| 验证（实测） | r11 侧已修、r12 复采再确：事件 / CRD 两页的首行「名称」两侧均为**纯文本**（无 `a`/`button`）。 |
+
+#### ③ `config/systemconfigs` 字段（已闭环；另更正一处口径错误）
+
+| 项 | 内容 |
+|---|---|
+| 取证（口径更正） | **「原版 15 项表单字段」这个数字不对**：原版 `/config/systemconfigs` 是 **11 个页签**，默认页签（JWT Token）**3 个** `el-form-item`（标签是英文字面量 `authTimeSalt` / `jwtTokenPublicKey` / `jwtTokenPrivateKey`，现网双侧采集完全一致）；全页签合计 119 个 `el-form-item` 调用点。「15」应归属 **`/audit/event` 的过滤区 15 项**（6.5.13 已闭环），在本文档族里属**串号**。 |
+| 取证（字段集） | 原版页签 chunk 逐个取证：`ConfigLogin-CxBkDbBk.js`（38 项 / 7 分组）、`ConfigLogLevel-C7JA8bn9.js`（5）、`ConfigAudit-CK3funPk.js`（5）、`ConfigBranding-D33uVDpy.js`（11）、`ConfigBackup-0nxF_Apk.js`（3）、`ConfigClusterSync-Dnv6kbB8.js`（11 全局）——每项的**中文标签、控件类型、占位、分组、后端字段名**（包括 i18n key ↔ 后端字段名不同的 5 处：`initPwdValidDays→initPasswordValidDays`、`modifyPasswordValidDays→modifyPasswordValidDays`、`lockAccount→passwordPolicy.maxPasswordRetryCount`、`oidcEnable→enableOidc`、`oidcBackchannelEnabled→oidcBackchannelLogoutEnabled`）。 |
+| 修改点 | 新增 `views/config/systemconfigs/components/fieldSpecs.ts`（按上述 chunk 逐项取证的规格表）；`ConfigFieldEditor.vue` 改为**按规格表渲染**（中文标签 + 控件 + 占位 + 分组标题，支持 `a.b` 嵌套路径），不再拿后端键名当标签；表外的后端新字段仍以原键名渲染（不丢数据）；「审计策略设置」页签补回原版页内的 5 个表单项（原先只有一个「前往审计策略」跳转按钮）。 |
+| 验证（部分实测） | 现网双侧采集：默认页签 tabs = `JWT Token / 集群缓存设置 / 日志参数设置 / 用户登录设置 / 审计策略设置 / 界面设置 / 节点 Shell / MCP Server / 配置备份 / 节点分池 / 菜单项设置`（两侧逐项一致），formLabels = `authTimeSalt / jwtTokenPublicKey / jwtTokenPrivateKey`（两侧一致），toolbar = `['重新生成']`（两侧一致）。非默认页签的字段集是按 chunk 推宗（采集器不点页签），已在代码里按证据落实。 |
+#### ④ 集群列表的 K8s 版本（已闭环；差异在两侧**登记记录**，不是代码路径）
+
+| 项 | 内容 |
+|---|---|
+| 取证（代码侧两侧逐字同款） | 原版 `SelectorService.java:137` `clusterItem.setVersion(this.parseGitVersion(item.getCacheK8sVersion()))`（`parseGitVersion`：186-198 行，**catch(Exception) 吞掉异常**）→ 版本值只来自 `kb_cluster.cache_k8s_version` 里的 `gitVersion`；复制侧 `biz/service/cluster_cache.go:152` 同口径 `selectClusterVersion(row.CacheK8sVersion)`。写入端两侧也一致：原版 `ClusterService.importOrUpdateCluster` 先拿 `/version` 再落库（且**只在导入/更新时写**，没有定时刷新）；复制侧 `biz/service/cluster_extra.go` 的 `importOrUpdateCluster` 同款（拿 `/version` → 落 `cache_k8s_version`）。 |
+| 取证（现网实测） | 两侧各自的集群登记记录**时间不同**：原版库 `kuboard_orig.kb_cluster` 的 home-k8s 登记于 **2026-12-04**（k3s 已升到 1.37.2）→ `v1.37.2+k3s1`；复制侧库 `kuboard.kb_cluster` 的 home-k8s 登记于 **2026-11-21**（当时还是 1.37.0）→ `v1.37.0+k3s1`。集群当下真实版本是 `v1.37.2+k3s1`（`kubectl get nodes` 四台节点全是）。 |
+| 闭环动作 | 走**原版同款入口**：`PUT /api/cluster.kuboard.cn/v4/cluster/{uid}`（原版 `ClusterController.updateCluster` → `importOrUpdateCluster` + `restartSync`；复制侧同路由），用复制侧自己库里已存的 kubeconfig 凭据重新导入，使 `cache_k8s_version` 重新取自活体 apiserver。实测结果：复制侧 `GET /api/cluster.kuboard.cn/v4/cluster` 现回 `gitVersion = v1.37.2+k3s1`（与原版一致）、描述补成与原版相同的「home-k8s 对拍」，`import_status=success` / `cache_health_status=ready`。 |
+| 仍存的差异（说明，非本项范围） | ① uid：原版 `a2os0vi1dzwg` / 复制 `a1epkbpw0buo` —— uid 是**导入时在本部署生成**的（原版 `importCluster` 里 `KbUid.generateShortUid()`），两套部署各自生成，不可能相同；② `importType`：原版 token / 复制 kubeconfig ——复制侧沿用自己那套可用凭据，不动认证材料。 |
+
+#### ⑤ `/k8s/resource-map` 缩放控件（已闭环；早前「多 6 个控件」结论被推翻）
+
+| 项 | 内容 |
+|---|---|
+| 取证（推翻早前结论） | 原版 `GraphCanvas-C2k9xXte.js` 的 VueFlow 默认插槽**无条件**渲染 `U(Y(po))`（vue-flow `Controls`，`style-D7AHmKC4.js`：`showZoom/showFitView/showInteractive` 默认全为 `!0`，位置左下）与 `U(Y(ba),{class:"resource-map-minimap"})`（MiniMap）；右下 `U(Y(Nn),{position:"bottom-right",class:"custom-controls"})` 内 3 个 `el-button`：**第一个就是「适应屏幕」**（`resourceMap.fitToScreen`，纯图标）。原版 CSS 无 `display:none` 隐藏它们。⇒ **原版确实有** `+`/`−`/fit-view/锁 四个画布控件 + MiniMap + 右下 Panel 三钮；早前「复制多出 6 个控件」的成因是**采集时原版画布超时未渲染**（已 REFUTED）。 |
+| 取证（原版缩放语义） | 原版：`min-zoom:.1` / `max-zoom:3` / 默认 `zoom:.8`；左下 fit-view = `fitView({padding:.1})`；右下「适应屏幕」 = `fitView({padding:.2,duration:300})`；「100%」 = `zoomTo(1)`（d3 scaleTo，**以视口中心为锚**）；MiniMap `pannable:false` / `zoomable:false`；整个 VueFlow 被 `nodes.length>0` 门控（空图时不渲染控件）。 |
+| 修改点 | `views/k8s/resourceMap/index.vue`：① 右下 Panel 补「适应屏幕」**纯图标**钮（Element Plus `Aim` 字形，路径逐字取自原版产物，padding 0.2），左下 fit-view 保持 padding 0.1；② 小地图去掉拖拽/缩放与 `<title>`（原版不可拖）；③ `MIN_ZOOM` 0.02 → **0.1**；④ zoom100 改以**视口中心**为锚；⑤ 空图时不渲染小地图/缩放控件/Panel；⑥ 锁按钮图标换原版 lock/unlock 字形。 |
+| 验证（实测） | 现网双侧采集（21920×1080，先点掉原版左下角的「检测到新版本」提示）：两侧 `buttons` 集合**完全相同** = `['数据源 10','关系类别 7/8','刷新','100%','居中']`（图标钮无文字，不进入文字集合）；截图目视：右下三钮位置/顺序一致。 |
+| 仍存差异（说明） | ① 锁按钮**语义**：原版是 vue-flow `showInteractive`（切「元素可交互」：节点可拖/可连/可选），复制侧是「锁定视角」；本批**只对齐字形**，未换语义（原版的 interactive 需要节点拖拽能力，复制侧画布无节点拖拽实现，做成空操作会同样失真）。② 页面布局：原版 `/k8s/resource-map` 是**整屏页**（不套主布局），复制侧目前仍套在应用壳内 —— **本项范围外**，两侧菜单都声明 `isFull: true`（`menu.yaml` 逐字一致），差异在前端路由生成环节，已登记为下一批待办。 |
+
+#### ⑥ 登录页语言钮（已闭环）
+
+| 项 | 内容 |
+|---|---|
+| 取证 | 原版 `Version-DGhxC9JW.js`（`Language` 组件）逐字：外层 `el-tooltip`（content=`语言` / `Language`，placement=bottom，show-after=400），内层 `el-dropdown trigger=click`，项 = `简体中文` / `English`，**当前语言项 `disabled`**（置灰不可选），切换后 `locale=l` + `setGlobalState("language",l)` + **`location.reload()`**；触发元素是 `KbHeaderIconButton`，其默认插槽**只渲染 `el-icon`**（无文字节点）、图标 `ElIconSwitch` → **纯图标钮**。语言组件只出现在**页面右上工具条**（`index-BciWXJO-.js`：`div.login-toolbar` = 版本号 + 明暗切换 + 语言）与应用顶栏，**登录卡片内没有**。 |
+| 修改点 | ① 共享组件 `packages/effects/layouts/src/widgets/language-toggle.vue` 改成原版形态（纯图标钮 + `ElIconSwitch` svg 字形逐字取自原版产物 + tooltip + 下拉中当前项置灰 + 切换后 `location.reload()`）；② 删掉**登录卡片内**那个带「中文 / EN」文字的多余语言下拉（原版卡片内没有语言钮），语言钮由工具条的共享组件承担。 |
+| 验证（部分实测） | 现网复制侧登录页已无「中文」文字钮，右上工具条的语言钮为纯图标（图标字形与原版 `ElIconSwitch` 逐字一致）。下拉项「简体中文 / English」与原版文案一致。 |
+### 8.3 本批未闭环 / 登记待办（不属于本批 6 项）
+
+| 项 | 说明 |
+|---|---|
+| resource-map 页面布局 | 原版 `/k8s/resource-map` 是**整屏页**（不套主布局），复制侧仍套在应用壳内。两侧菜单 `menu.yaml` 都声明 `isFull: true`（逐字一致），复制侧 `menu-adapter.ts:248` 也把 `isFull` 映射成 vben `noBasicLayout`，但路由生成后页面仍套壳 ⇒ 差在前端路由生成环节，需单独排查。 |
+| resource-map 锁按钮语义 | 原版 = vue-flow `showInteractive`（元素可交互），复制侧 = 「锁定视角」；本批只对齐字形。 |
+| 事件页筛选区展开口径 | 原版 ProTable 的搜索区是**窗口宽依赖**（宽屏展开、窄屏收起）；复制侧的筛选条恒定展开 ⇒ 宽屏下两侧的左右差异（原版 1600 宽时原版收起、复制侧仍展开）。属缩放口径问题，不属本批。 |
+| `systemconfigs` 非默认页签 | 原版页签的字段集是按 chunk 推宗（采集器不点页签）；本批已按证据落实，但未做逐页签的活体 DOM 复核。 |
+| uid / importType | 两侧集群登记的 uid 与导入凭据类型不同（详见 ④）。 |
+
+### 8.4 分支 / 工作树 / 推送
+
+| 仓 | 工作树 | 分支 |
+|---|---|---|
+| kuboard-web-vben | `/Users/zhangyi/kuboard/kuboard-web-vben/.worktrees/diff6` | `feat/kubuddy-diff6-2026-12-12` |
+| kubuddy-service | `/Users/zhangyi/kuboard/kubuddy-service/.worktrees/diff6` | `feat/kubuddy-diff6-2026-12-12` |
+
+主工作树未动（未 stash / 未覆盖 / 未丢弃并行会话的未提交改动：
+`kuboard-web-vben` 主工作树里的 `tools/kb_capture2.cjs` / `kb_diff_pages.cjs` 等 7 个未跟踪脚本**原封不动**，
+本批只在 `/tmp` 里做了**副本**并改了窗口/等待参数（不影响原文件）。
+### 8.2 全量复采（86 页，实测）
+
+**采集口径**（与 r10 同一页面清单 `evidence/ab-paths-r10.txt`，两侧**串行**采集）：
+
+- 采集环境：集群内 `kb-browser` pod（node:20-alpine + chromium 149 + chromedriver），
+  脚本 = `tools/kb_capture2.cjs`（并行会话的未跟踪脚本，**原文件未动**）的 `/tmp` **副本**，只改了三个参数：
+  视口 `1600×900` → **`1920×1080`**（原版搜索区的展开/收起是**窗口宽依赖**的，1600 宽时原版会把「查询/重置/展开」收起来 ⇒ 与 r10 不可比）、
+  `SETTLE/MAXWAIT/EMPTYWAIT` 放大到 `600/45000/15000`（原版页面渲染慢，短等待会采到半成品）、
+  采集前点掉原版左下角的「检测到新版本」提示（它遮住了原版画布左下的缩放控件）；
+- 基线：原版 `kb-orig.kuboard.svc.cluster.local`（v4.3.7.1）→ 复制 `kuboard.kuboard.svc.cluster.local`；
+- 差报口径：`tools/kb_diff_pages.cjs`（并行会话的未跟踪脚本，**原文件未动**）。
+
+**实测结果**（r13，2026-12-12 23:0x–23:3x）：
+
+| 指标 | 值 |
+|---|---|
+| origPages / minePages | 86 / 86 |
+| common | 82（`/config/license`×2、`/home/index`×3、`/profile`×2 在两侧各重复出现，差报工具按 url 去重 ⇒ 86−4=82） |
+| **identical** | **11** |
+| **pagesWithDiff** | **71** |
+| onlyOrigRoutes / onlyMineRoutes | 0 / 0 |
+
+> ⚠️ **这个数字不能与 r10 的 63 / 23 相减**：差报脚本的**版本口径已变**（r10 用的是逐单元格/分页/可点性比对；
+> 当前版是「表头 / 按钮 / 页签 / 标签**集合差**比对，对满栏标签、每个表头、每个按钮都算一条差异）。
+> 本轮差报脚本是**并行会话正在改的新版**（未跟踪文件），没有旧版可以对 r10 快照重跑（旧快照的 schema 与当前差报工具不兼容）。
+> 因此报告里的「差异计数」以 **r13 实测值为准**，并以表里的**逐项证据**（不依赖计数）判定 6 项是否闭环。
+
+另一次并发采集（r12，两侧同时跑）结果为 identical 8 / pagesWithDiff 68，但**已废弃**：
+并发时两侧互相抢资源，复制侧大量页面被采到「空内容」（如 r12 采集里 `/k8s/api/events` 复制侧 rows=0），
+该数字污染了双侧差异口径 ⇒ 以串行的 r13 为准。
+
+**6 项的逐项实测证据**（r13 双侧同工具同参数）：
+
+| 项 | 原版 | 复制 | 结论 |
+|---|---|---|---|
+| `/helm/releases/list` | buttons `['查询','重置','安装']`；labels `['集群 home-k8s','集群','命名空间 default','命名空间']`；th 9 | buttons **完全相同**；labels 同集；th 9 | 闭环 ✅ |
+| `/k8s/api/events` | buttons 9 项；th 11；首行「名称」**不可点**（现网 DOM 探针：无 `a`/`button`），「关联对象」**可点**（`el-link el-link--primary is-hover-underline ml5`） | buttons 同集（多一条是行内数据）；th 11 | 名称可点性：原版不可点 → 复制侧改为**不可点**（现网 DOM 探针） | 闭环 ✅ |
+| `/audit/event` | buttons `['查询','重置','展开']`；th 17；rows 20 | buttons **完全相同**；th 17；rows 20 | 闭环（r11 批已改，本批复采确认） ✅ |
+| `/config/systemconfigs` | buttons `['重新生成']`；labels `['authTimeSalt','jwtTokenPublicKey','jwtTokenPrivateKey']`；tabs 11 项 | buttons **完全相同**；labels **完全相同**；tabs 11 项相同 | 闭环 ✅ |
+| `/cluster/clusters` | buttons `['查询','重置','展开','导入集群','编辑','查看']`；版本值 `v1.37.2+k3s1` | buttons **完全相同**；版本值 **`v1.37.2+k3s1`（已同步）** | 闭环 ✅ |
+| `/k8s/resource-map` | buttons `['数据源 10','关系类别 7/8','刷新','100%','居中']` | buttons **完全相同**；截图目视右下三钮位置/顺序一致 | 闭环 ✅ |
+
+> 说明：r13 复采的复制侧是「**本批改动 + 2026-12-12 22:1x 之前的 main**」；后续 main 新增 5 个提交（备份页 YAML 导入 / modify-version 排序 / cspell）**不涉及本批 6 项页面**。

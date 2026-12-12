@@ -28,6 +28,7 @@ package service
 
 import (
 	"encoding/json"
+	"maps"
 	"math"
 	"strconv"
 	"strings"
@@ -162,9 +163,7 @@ func diagSyncDegradedAdvices(
 
 	if hasRPS && rowsPerSecond > 0 && count > 0 && window > 0 {
 		requiredRps := int64(math.Ceil(float64(count) / float64(window)))
-		if requiredRps < 1 {
-			requiredRps = 1
-		}
+		requiredRps = max(requiredRps, 1)
 		capacity := newOrderedMap().
 			Put("code", "raiseDbCapacity").
 			Put("level", "optional")
@@ -178,9 +177,7 @@ func diagSyncDegradedAdvices(
 
 	if count > 0 && fullSyncMillis > 0 {
 		suggested := int64(math.Ceil(float64(fullSyncMillis) * 2.0 / 60000.0))
-		if suggested < 5 {
-			suggested = 5
-		}
+		suggested = max(suggested, 5)
 		polling := newOrderedMap().
 			Put("code", "switchToPolling").
 			Put("level", "optional").
@@ -212,9 +209,7 @@ func diagParseDegradedEvidence(raw *string) map[string]any {
 	if err := json.Unmarshal([]byte(text), &parsed); err != nil {
 		return out
 	}
-	for k, v := range parsed {
-		out[k] = v
-	}
+	maps.Copy(out, parsed)
 	return out
 }
 

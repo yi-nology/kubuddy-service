@@ -10,7 +10,9 @@
 - 门禁全绿：`vue-tsc` 0 错、`vitest` **109 文件 / 934 例**全绿、`oxlint` **0 错**、`build` EXIT=0；后端 `go build / go vet / go test` 全绿。
 - 部署：前端 **256KB 分块**（逐块 sha256 + 整包 sha256）投递，线上 `sha256(/app/public/index.html)` 与本地 dist **逐字节一致**、`/ping` 200。
 - 关键态复验：**`/500` 页两侧按钮同为「返回上一页」MATCH**；**`/403`、`/404` 匿名访问两侧同为跳登录页 MATCH**。
-- 未推送远端、未建 PR、未改基线目录、未动他人未提交改动。
+- 已推送远端（2026-12-12：kubuddy-service / kuboard-web-vben / kubuddy 三仓 main 均已合入本批，
+  本批分支 `feat/kubuddy-brand-2026-12-11` 亦已推作留痕）；**未建 PR/MR**、未改基线目录、未动他人未提交改动。
+- 差异计数已由推算值落成 **r10 实测值**：全量 86 页复采 ⇒ identical **63** / pagesWithDiff **23**（详见 §5）。
 
 ## 1. 本批改了什么（主线 A：逐页深度对齐）
 
@@ -192,17 +194,23 @@ deploy 目录下的 md 不在站点发布目录内 ⇒ 本轮**不需要**重建
 
 ## 5. 差异计数更新
 
-本轮**未做新的全量 86 页复采**（链路中断 + 时间预算）⇒ 差异计数按「最近一次全量基线 + 本批已验证增量」更新，
-并标注各自出处，不把旧数当新数：
+本轮**已完成 86 页全量复采**（2026-12-12 链路恢复后实采，原版 `10.10.10.22:30896` ↔ 复刻 `10.10.10.22:30893`）
+⇒ 差异计数已由「推算值」落成**实测值**，证据见 `evidence/ab-diff-r10.md` / `evidence/ab-diff-r10.json`，
+原始采集见 `evidence/ab-r10-orig.json` / `evidence/ab-r10-mine.json`，页面清单见 `evidence/ab-paths-r10.txt`。
 
 | 口径 | origPages | minePages | common | identical | pagesWithDiff | 出处 |
 |---|---|---|---|---|---|---|
 | 12-05 全量结构采集（历史基线，未变） | 152 | 238 | 147 | 1 | 146 | `docs/comparison-2026-12-05/REPORT.md` |
-| 12-10 r9 语义对拍（最近一次全量） | 86 | 86 | 86 | 37 | 49 | `docs/comparison-2026-12-10/evidence/ab-diff-r9.md` |
-| **本批收口后（推算）** | 86 | 86 | 86 | **39** | **47** | 本批 §1 关闭 2 个有差异页（`/500`、`/profile`）+ `/profile/mfa` 同源收口；`/cluster/export`、`/config/health`、`/k8s/apps/daemonsets` 三页按取证收口（待全量复采确认） |
+| 12-10 r9 语义对拍（上一次全量） | 86 | 86 | 86 | 37 | 49 | `docs/comparison-2026-12-10/evidence/ab-diff-r9.md` |
+| **本批收口后（r10 实测值）** | 86 | 86 | 86 | **63** | **23** | `docs/comparison-2026-12-11/evidence/ab-diff-r10.md` |
 
-⚠️ 标注：上一行 **identical 39 / pagesWithDiff 47 是推算值**（r9 的 49 页有差异 − 本批已闭环项），
-必须等一次链路恢复后的全量复采才能落成实测值 —— 下一批的第一件事就是重采 86 页。
+✅ 标注：上一行 **identical 63 / pagesWithDiff 23 是实测值**（r10 全量 86 页实采 + 逐页语义比对）。
+较 r9（37/49）净收口 **26 页**：比此前推算值（39/47）**更优 4 页**（推算只按「已验证增量」外推，
+实测还额外收口了 6.5.11~6.5.15 各批的页面改动）。
+
+采集口径说明：复采时原版侧与复刻侧**并发**跑，同一 admin 账号触发单会话互踢（`StaleLogin`），
+导致复刻侧 4 页（`/`、`/layout`、`/profile`、`/agent-change-plans`）首采为空 —— 这是**采集侧假差**，
+已单独复采该 4 页后合并再比对（复采后 `/` 与 `/layout` 恢复 19 行，无 `StaleLogin`）；原版侧无互踢。
 
 ## 6. 剩余差异与下一批计划
 
@@ -217,10 +225,32 @@ deploy 目录下的 md 不在站点发布目录内 ⇒ 本轮**不需要**重建
 | 5 | `/k8s/resource-map` | 缩放控件集合（复刻多 `+ / « / − / 小地图 / 适应屏幕 / 锁定`） | 未修（疑为采集口径差，需活体 DOM 复核） |
 | 6 | 登录页语言按钮 | 原版图标钮无文字，复刻按钮内带「中文」 | 登记遗留 |
 
-### 6.2 下一批计划（建议顺序）
+### 6.2 r10 实测差异分布（23 页有差异，2026-12-12 复采）
 
-1. **全量复采 86 页**（链路恢复后）⇒ 把 §5 的推算值落成实测值，并刷新 r9 同级证据。
-2. **`/helm/releases/list`**（3 类差异、用户高频）：反查原版 helm 页 chunk 的筛选字段/工具条/分页器口径。
+| 差异类型 | 命中页数 |
+|---|---|
+| cells（单元格取值） | 14 |
+| toolbar（工具栏按钮集合） | 6 |
+| pager / pagerText（分页数值与文案） | 3 / 3 |
+| cellLink（单元格可点性） | 3 |
+| labels（表单标签） | 3 |
+| rowCount（行数） | 3 |
+| sort（排序控件） | 1 |
+
+逐页明细见 `evidence/ab-diff-r10.md`；其中差异最集中的 5 页：
+
+| 路由 | 差异类型 | 实测症状 |
+|---|---|---|
+| `/helm/releases/list` | pager, pagerText, toolbar, labels, rowCount | 原版 total=-1（无分页器）vs 复刻 total=1；工具条多「仓库管理」 |
+| `/k8s/api/events` | cellLink, cells, pager, pagerText | 57 处取值差异 + 单元格可点性互换 |
+| `/audit/event` | cellLink, cells | 33 处取值差异（「关联对象」/「请求编号」可点性） |
+| `/config/health` | cells, toolbar | 7 处取值差异 |
+| `/cluster/clusters` | cells | 4 处取值差异（K8s 版本映射） |
+
+### 6.3 下一批计划（建议顺序）
+
+1. ~~**全量复采 86 页**~~ ✅ **已完成**（2026-12-12，r10 实测 identical 63 / pagesWithDiff 23，证据 `evidence/ab-diff-r10.md`）。
+2. `/helm/releases/list`（3 类差异、用户高频）：反查原版 helm 页 chunk 的筛选字段/工具条/分页器口径。
 3. **events / audit 的单元格可点性**（2 页）：原版「关联对象」「请求编号」是链接，复刻做成了纯文本 ⇒ 对齐。
 4. **config/systemconfigs 表单结构** + **集群列表 K8s 版本映射**（取值层，差异最显眼）。
 5. **resource-map 缩放控件**：先用活体 DOM 判定是「真差异」还是「采集口径差」，再决定改不改。

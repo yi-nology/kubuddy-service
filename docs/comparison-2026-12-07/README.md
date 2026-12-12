@@ -535,14 +535,14 @@
 ```bash
 # MySQL（Docker Hub 直连超时，须用 daocloud 镜像源）
 docker run -d --name kbmysql -p 13306:3306 \
-  -e MYSQL_ROOT_PASSWORD=Kuboard@Root123 -e MYSQL_DATABASE=kuboard \
-  -e MYSQL_USER=kuboard -e MYSQL_PASSWORD=Kuboard@App123 -e TZ=Asia/Shanghai \
+  -e MYSQL_ROOT_PASSWORD=<SET-AT-DEPLOY-TIME> -e MYSQL_DATABASE=kuboard \
+  -e MYSQL_USER=kuboard -e MYSQL_PASSWORD=<SET-AT-DEPLOY-TIME> -e TZ=Asia/Shanghai \
   docker.m.daocloud.io/library/mysql:8.0
 
 # 构建 + 运行（本地）
 cd kubuddy-service && go build -tags timetzdata -ldflags='-s -w' -o /tmp/kubuddy-local .
 cd kubuddy-service && DB_URL='jdbc:mysql://127.0.0.1:13306/kuboard' DB_USERNAME=kuboard \
-  DB_PASSWORD=Kuboard@App123 SERVER_PORT=19090 TZ=Asia/Shanghai \
+  DB_PASSWORD=<SET-AT-DEPLOY-TIME> SERVER_PORT=19090 TZ=Asia/Shanghai \
   STATIC_LOCATIONS=/Users/zhangyi/project/kubuddy-project/kubuddy-frontend/apps/web-ele/dist /tmp/kubuddy-local
 ```
 

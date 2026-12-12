@@ -159,7 +159,7 @@ Go 多出的 `GET /api/mcp.kuboard.cn/v4/change-plans` 是原版同类能力的�
 - 43 环境复验（重新部署后 `GET /api/health.kuboard.cn/v4/diagnostics`）：
   - 23 集群 / 625 条 task，**键集与原版逐项一致**（`apiGroup, degraded, fullSyncEndTime, fullSyncStartTime, fullSyncStatus, id, incrementalSyncCycleCount, incrementalSyncEndTime, incrementalSyncStartTime, incrementalSyncStatus, k8sResourceVersion, kind, objectCount, resource, syncType`）；
   - `degraded` 625/625 恒有；`k8sResourceVersion` 599/625 有值（其余 26 条 DB 为 NULL ⇒ 键不出现，与 Jackson NON_NULL 同构）；
-  - 时序一致性：两次 API 采样夹一次 DB 采样，「API 缺键但 DB 非 NULL」「API 有键但 DB 为 NULL」各 **0** 条（此前一轮 265 处「不一致」是同步引擎持续刷 `k8s_resource_version` 造成的读取竞态，非缺陷）。
+  - 时序一致性（**重新部署后复采样**：API → DB → API）：「API 有键但 DB 为 NULL」**0** 条；「API 缺键但 DB 非 NULL」**1** 条 —— 复核后确认是**引擎写列竞态**（同一 task 在第二次 API 采样已带上该键、值与 DB 一致），非字段缺陷（此前一轮 265 处「不一致」同源）。
 - 仍未移植（与 ISSUE-123 记录一致）：上游 `failureInfo`（`SyncFailureAdvisor` 的 371 行启发式分类）。
 - 反向差异仍在：我们的 `findings[]` 多出 `action{kind,params}` 与 `evidence{clusterUid,clusterName,failedSince,…}` —— 属扩展，原版没有。
 

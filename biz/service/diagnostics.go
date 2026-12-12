@@ -589,6 +589,18 @@ type diagSyncTask struct {
 	IncrementalSyncEndTime    *time.Time
 	IncrementalSyncCycleCount int64
 	ObjectCount               int64
+	// k8sResourceVersion / degraded / degradedSince / degradedReason / degradedInfo
+	// 对齐上游 KuboardDiagnosticsSyncTask 的第 14~21 个字段（thrift tag 14/15/16/17/21）。
+	K8sResourceVersion *string
+	Degraded           bool
+	DegradedSince      *time.Time
+	DegradedReason     *string
+	DegradedInfo       *orderedmap.Map
+	// lastFailureSyncType / lastFailureResponseCode / lastFailureAt
+	// 对齐上游 KuboardDiagnosticsSyncTask 的第 18~20 个字段（thrift tag 18/19/20）。
+	LastFailureSyncType     *string
+	LastFailureResponseCode *int32
+	LastFailureAt           *time.Time
 }
 
 // serializeDiagClusters 按 DTO 声明序序列化集群（null 字段不出现）。
@@ -633,6 +645,20 @@ func serializeDiagSyncTask(t *diagSyncTask) *orderedmap.Map {
 	putAny(item, "incrementalSyncEndTime", instantPtrFormat(t.IncrementalSyncEndTime))
 	item.Put("incrementalSyncCycleCount", t.IncrementalSyncCycleCount).
 		Put("objectCount", t.ObjectCount)
+	// k8sResourceVersion（可空 ⇒ NULL 时字段不出现，对齐 Jackson NON_NULL）
+	putStr(item, "k8sResourceVersion", t.K8sResourceVersion)
+	// degraded 是布尔 ⇒ 恒出现（false 也输出，对齐上游 setDegraded(degradedInfo != null)）
+	item.Put("degraded", t.Degraded)
+	putAny(item, "degradedSince", instantPtrFormat(t.DegradedSince))
+	putStr(item, "degradedReason", t.DegradedReason)
+	putStr(item, "lastFailureSyncType", t.LastFailureSyncType)
+	if t.LastFailureResponseCode != nil {
+		item.Put("lastFailureResponseCode", *t.LastFailureResponseCode)
+	}
+	putAny(item, "lastFailureAt", instantPtrFormat(t.LastFailureAt))
+	if t.DegradedInfo != nil {
+		item.Put("degradedInfo", t.DegradedInfo)
+	}
 	return item
 }
 
@@ -652,14 +678,30 @@ func (s *Services) buildDiagnosticsClusters() []*diagCluster {
 		return nil
 	}
 
-	var taskRows []db.TableClusterSyncTask
-	s.DB.Order("create_time asc").Find(&taskRows)
+	taskRows, err := s.diagSyncTaskRows()
+	if err != nil {
+		taskRows = nil
+	}
 	tasksByCluster := map[string][]*db.TableClusterSyncTask{}
 	for i := range taskRows {
 		t := &taskRows[i]
 		tasksByCluster[t.ClusterID] = append(tasksByCluster[t.ClusterID], t)
 	}
 	syncCfg := s.loadDiagSyncCacheResources()
+
+	// 上游 resolveIncrementalReplayLogs：只对 incremental_sync_status == processing
+	// 的任务取「最近一条失败日志」⇒ lastFailureSyncType / lastFailureResponseCode /
+	// lastFailureAt（DiagnosticsService.java:706-748）。
+	processingIDs := make([]string, 0, len(taskRows))
+	for i := range taskRows {
+		if taskRows[i].IncrementalSyncStatus != nil && *taskRows[i].IncrementalSyncStatus == "processing" {
+			processingIDs = append(processingIDs, taskRows[i].ID)
+		}
+	}
+	failedLogs := s.diagLatestFailedLogs(processingIDs)
+
+	// 上游 advisor.of(task, syncConfig.getFsyncWatchCacheWindowSeconds()) 的缓存窗口。
+	cacheWindowSeconds := s.Conf.ClusterSyncFsyncWatchCacheWindowSeconds()
 
 	// 缓存对象数合并为一条 GROUP BY（原为每集群一次 COUNT，全打在最大的
 	// kb_cluster_sync_data 上）；合并查询失败 ⇒ nil ⇒ 回落逐集群 COUNT，
@@ -699,6 +741,24 @@ func (s *Services) buildDiagnosticsClusters() []*diagCluster {
 				IncrementalSyncEndTime:    dbInstantPtr(t.IncrementalSyncEndTime),
 				IncrementalSyncCycleCount: t.IncrementalSyncCycleCount,
 				ObjectCount:               t.ObjectCount,
+				K8sResourceVersion:        t.K8sResourceVersion,
+				Degraded:                  t.SyncDegraded != 0,
+			}
+			// degradedSince / degradedReason / degradedInfo 只在**受限同步**时出现
+			// （上游 degradedInfo 为 null ⇒ degradedSince/degradedReason 也不设值）。
+			if st.Degraded {
+				st.DegradedSince = dbInstantPtr(t.SyncDegradedSince)
+				st.DegradedReason = t.SyncDegradedReason
+				st.DegradedInfo = diagSyncDegradedInfo(t, cacheWindowSeconds)
+			}
+			// lastFailure* 取自「最近一条失败日志」（上游 replayLogs）。
+			if log, ok := failedLogs[t.ID]; ok {
+				st.LastFailureSyncType = &log.SyncType
+				if log.ResponseCode != nil {
+					code := int32(*log.ResponseCode)
+					st.LastFailureResponseCode = &code
+				}
+				st.LastFailureAt = dbInstantPtr(&log.CreateTime)
 			}
 			cl.SyncTasks = append(cl.SyncTasks, st)
 			if t.FullSyncEndTime != nil && t.FullSyncEndTime.UnixMilli() >= 946684800000 {

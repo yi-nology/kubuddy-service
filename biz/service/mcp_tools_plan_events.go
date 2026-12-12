@@ -198,7 +198,7 @@ func planAwaitHint(status string) string {
 	case "APPLYING":
 		return "applying: call await_plan_result again to wait for apply to finish"
 	case "PENDING":
-		return "still pending: ask the user to approve in Kuboard UI, then call await_plan_result again"
+		return "still pending: ask the user to approve in KuBuddy UI, then call await_plan_result again"
 	case "CREATED":
 		return "plan not finalized yet: append steps and call finalize_plan first"
 	default:
@@ -475,7 +475,7 @@ func planBatchNextActions(ids []string, plans map[string]*db.TableMCPChangePlan,
 		reason := "all plans reached terminal status"
 		if len(approved) > 0 {
 			reason = "plans approved but auto-continue is disabled — ask the user to copy " +
-				"the approvalToken from the Kuboard UI and call apply_plan for each approved plan"
+				"the approvalToken from the KuBuddy UI and call apply_plan for each approved plan"
 		}
 		actions = append(actions, planStopNextAction(reason))
 	}

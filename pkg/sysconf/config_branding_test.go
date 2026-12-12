@@ -29,8 +29,8 @@ func TestDefaultBrandingMatchesUpstream(t *testing.T) {
 	if cfg.ProductName != "Kubernetes 多集群管理" {
 		t.Errorf("productName = %q", cfg.ProductName)
 	}
-	if cfg.Foot != "https://kuboard.cn" {
-		t.Errorf("foot = %q", cfg.Foot)
+	if cfg.Foot != "https://yi-nology.github.io/kubuddy/" {
+		t.Errorf("foot = %q, want kubuddy 官网地址（品牌统一：页脚不得指向上游 kuboard.cn）", cfg.Foot)
 	}
 	if cfg.Favicon != "" {
 		t.Errorf("favicon = %q, want 空串（由前端回落本地 logo）", cfg.Favicon)

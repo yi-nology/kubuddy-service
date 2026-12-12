@@ -164,17 +164,17 @@ type ConfigBranding struct {
 	Title         string         `json:"title" default:"KuBuddy"`
 	PaletteID     string         `json:"paletteId" default:"kuboard"`
 	ProductName   string         `json:"productName" default:"Kubernetes 多集群管理"`
-	Foot          string         `json:"foot" default:"https://kuboard.cn"`
+	Foot          string         `json:"foot" default:"https://yi-nology.github.io/kubuddy/"`
 	Favicon       string         `json:"favicon"`
 	TerminalTheme *TerminalTheme `json:"terminalTheme"`
 	GaEnabled     *bool          `json:"gaEnabled"`
 }
 
-// DefaultBranding 返回原实现的默认品牌配置。
+// DefaultBranding 返回默认品牌配置（本项目品牌口径）。
 //
-// Title 取 KuBuddy（本项目改名口径）；ProductName / Foot / PaletteID 与上游默认一致
-// ⇒ 侧栏与页脚渲染结果不变（foot 不等于字面量 "kuboard.cn" ⇒ 原版 SPA 渲染纯文本，
-// 见 app-extracted/public/assets/js/index-B2288723.js @25637）。
+// Title = KuBuddy；Foot = kubuddy 官网地址（上游默认是 kuboard.cn ⇒ 本轮按品牌统一改掉，
+// 否则页脚链接会把用户带到上游站点）；PaletteID 是调色板标识（协议字段，保持 kuboard）；
+// Favicon 留空 ⇒ 前端回落本地 KuBuddy 静态图标（store/branding.ts）。
 // Favicon 保持空串：原版由安装器把 data URI 写进 DB，复刻端不预置图片
 // ⇒ 前端在 favicon 为空时回落本地静态 logo（store/branding.ts 注释）。
 func DefaultBranding() *ConfigBranding {

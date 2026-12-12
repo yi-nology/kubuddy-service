@@ -23,6 +23,10 @@ URL="http://10.10.10.22:${NODEPORT}"
 
 k() { kubectl --context "$CTX" "$@"; }
 
+# 部署期口令注入（公开仓不落真口令）：清单里是占位符，真值从本机取。
+# shellcheck source=../secret-render.sh
+. "$(cd "$(dirname "$0")/.." && pwd)/secret-render.sh"
+
 bundle() {
   echo "==> 组包"
   [ -x "$BIN" ] || { echo "!! 缺少后端二进制 $BIN（先跑 GOOS=linux GOARCH=arm64 go build -tags timetzdata）" >&2; exit 1; }
@@ -64,10 +68,15 @@ preflight_legacy() {
 apply() {
   preflight_legacy
   echo "==> [1/6] 建命名空间 + MySQL"
-  k apply -f "$ROOT/deploy/k8s-home/00-mysql.yaml"
+  # 口令占位符 → 本机真值：缺口令就直接中止，别把占位符发下去（应用会 1045）。
+  kb_load_secrets
+  KB_RENDER_DIR="$(mktemp -d "${TMPDIR:-/tmp}/kb-render.XXXXXX")"
+  trap 'rm -rf "$KB_RENDER_DIR"' EXIT
+  kb_render_dir "$ROOT/deploy/k8s-home" "$KB_RENDER_DIR"
+  k apply -f "$KB_RENDER_DIR/00-mysql.yaml"
   k -n "$NS" rollout status deploy/mysql --timeout=300s
   echo "==> [2/6] 建应用 PVC / 播种 Pod / Deployment"
-  k apply -f "$ROOT/deploy/k8s-home/10-kuboard.yaml"
+  k apply -f "$KB_RENDER_DIR/10-kuboard.yaml"
   k apply -f "$ROOT/deploy/k8s-home/05-seed.yaml"
   k -n "$NS" wait --for=condition=Ready pod/kb-seed --timeout=180s
   echo "==> [3/6] 投递应用包到 PVC"

@@ -32,7 +32,7 @@ spec:
             - { name: DB_DRIVER, value: com.mysql.cj.jdbc.Driver }
             - { name: DB_URL, value: "jdbc:mysql://mysql.kuboard.svc.cluster.local:3306/kuboard_orig?serverTimezone=GMT%2B8&characterEncoding=UTF-8&allowPublicKeyRetrieval=true&useSSL=false" }
             - { name: DB_USERNAME, value: kuboard }
-            - { name: DB_PASSWORD, value: "<SET-AT-DEPLOY-TIME>" }
+            - { name: DB_PASSWORD, value: "__KB_MYSQL_APP_PASSWORD__" }
           ports:
             - { name: http, containerPort: 80 }
           resources:

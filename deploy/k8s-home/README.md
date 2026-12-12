@@ -744,3 +744,42 @@ tar -xzf /tmp/$FILE && ( [ -f /app/bin/kubuddy-service ] && chmod +x /app/bin/ku
 4. `PATCH /git/refs/heads/main`（force 仅在 amend 覆盖自己那条时用）。
 
 注意：树上要有 blob 才能建 tree（API 不自动建 blob）。
+
+## 部署期口令注入（公开仓改造后必读）
+
+本仓已转公开，**清单里不落真口令**：
+`deploy/k8s-home/00-mysql.yaml` 用 `__KB_MYSQL_ROOT_PASSWORD__` / `__KB_MYSQL_APP_PASSWORD__`，
+`10-kuboard.yaml` 的 `DB_PASSWORD` 与 `30-orig.yaml`（原版 Kuboard）用 `__KB_MYSQL_APP_PASSWORD__`。
+
+真值只在本机，取值顺序：**环境变量 → 本机文件** `~/.kb-local/mysql.env`
+（`KB_MYSQL_ROOT_PASSWORD=...` / `KB_MYSQL_APP_PASSWORD=...`）。
+
+`deploy.sh apply` 会调 `../secret-render.sh` 渲染占位符后再 apply；
+**取不到口令直接中止**，绝不把占位符原样下发（应用会拿占位符当口令连库 ⇒
+MySQL 1045，而 rollout 仍是绿的，报错现场与故障完全不搭 —— 2026-12-12 实测踩到）。
+
+### 口令轮换（2026-12-12 已执行一次）
+
+旧口令曾出现在**公开** git 历史里 ⇒ 已整组轮换（`kuboard` 应用账号 + `root`）。
+**kb-orig（原版 Kuboard）与 KuBuddy 共用同一个 `kuboard` 账号**
+（库名不同：`kuboard_orig` / `kuboard`）⇒ 轮换必须两边同步，否则一边会 1045：
+
+```bash
+# 1) 库内改口令（root 用新口令连）
+kubectl --context k3s43 -n kuboard exec <mysql-pod> -- \
+  mysql -u root -p'<new-root>' -e "ALTER USER 'kuboard'@'%' IDENTIFIED BY '<new-app>'"
+
+# 2) 更新本机凭据文件（deploy.sh 从这里注入）
+#    ~/.kb-local/mysql.env: KB_MYSQL_ROOT_PASSWORD / KB_MYSQL_APP_PASSWORD
+
+# 3) 原版 kb-orig 也要换（口令不过 argv）
+printf 'DB_PASSWORD=%s\n' '<new-app>' | \
+  kubectl --context k3s43 -n kuboard set env --env - deployment/kb-orig
+kubectl --context k3s43 -n kuboard rollout restart deployment/kb-orig
+
+# 4) 复刻侧重新部署（注入新口令）
+bash deploy/k3s43/deploy.sh apply
+```
+
+⚠️ 改完口令**必须重启原版 Pod**：老连接池里的连接在重建前仍能继续用，
+表现为「改完还能跑」，等连接回收后才会突然 1045（2026-12-12 实测）。

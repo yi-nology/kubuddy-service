@@ -3,6 +3,16 @@
 > 本文件由 `scripts/gen-changelog.sh` 从 git tag + 提交信息自动生成，请勿手工编辑。
 > 发布流程：`git tag vX.Y.Z && git push origin vX.Y.Z && ./scripts/gen-changelog.sh`。
 
+## [v0.3.7] - 2026-12-14
+
+### 性能
+
+- 用 oekit 缓存原语收口热路径 + 修 kindMap 清扫误删正命中的缺陷 (#41) (0955a0f)
+
+### 其他
+
+- Merge pull request #49 from yi-nology/release/v0.3.6 (ad81a7e)
+
 ## [v0.3.6] - 2026-12-14
 
 ### 修复

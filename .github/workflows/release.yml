@@ -25,6 +25,15 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          # workflow_dispatch 时按**输入的 tag** 检出（而不是默认分支）：
+          #   ① 下一道守卫「Verify release tag exists and matches HEAD」成立的前提
+          #      是 HEAD 就是那个 tag 的提交 —— dispatch 默认检出 main ⇒ 守卫恒红
+          #      （2026-12-13 v0.3.2 实测：tag 指向 663b096、HEAD 是 main 的
+          #      f14630a8 ⇒ “tag 与本次构建提交不一致” ⇒ Release 建不出来）；
+          #   ② 产物必须与 tag 指向的代码一致 —— 拿 main 的代码打成某个 tag 的
+          #      产物 = 版本与产物对不上。
+          # tag push 时 inputs.tag 为空 ⇒ 回落 github.ref（即被推的那个 tag）。
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: Setup Go
         uses: actions/setup-go@v5

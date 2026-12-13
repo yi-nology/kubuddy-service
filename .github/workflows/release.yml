@@ -101,10 +101,19 @@ jobs:
         id: buildtime
         run: echo "value=$(date -u +%FT%TZ)" >> "$GITHUB_OUTPUT"
 
+      # ⚠️ commit 必须取**实际检出**的 HEAD（= tag 指向的提交，上一步的守卫已断言过），
+      #    不能用 ${{ github.sha }}：workflow_dispatch 时 github.sha 是「触发 dispatch
+      #    的 ref 的 HEAD」（默认分支 main），而代码是按 inputs.tag 检出的 ⇒ 两者可能
+      #    不同（2026-12-14 v0.3.5 实测：manifest 与二进制都记 a86bd98，实际构建的
+      #    是 tag 的 c68d6c3）⇒ 产物 provenance 记错提交。
+      - name: Resolve build commit
+        id: buildcommit
+        run: echo "value=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
       - name: Build binaries
         env:
           TAG: ${{ steps.version.outputs.tag }}
-          COMMIT: ${{ github.sha }}
+          COMMIT: ${{ steps.buildcommit.outputs.value }}
           BUILD_TIME: ${{ steps.buildtime.outputs.value }}
         run: |
           set -euo pipefail
@@ -126,7 +135,7 @@ jobs:
       - name: Generate build manifest
         env:
           TAG: ${{ steps.version.outputs.tag }}
-          COMMIT: ${{ github.sha }}
+          COMMIT: ${{ steps.buildcommit.outputs.value }}
           BUILD_TIME: ${{ steps.buildtime.outputs.value }}
         run: |
           set -euo pipefail

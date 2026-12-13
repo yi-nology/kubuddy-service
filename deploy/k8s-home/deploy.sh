@@ -81,12 +81,27 @@ apply() {
   k -n "$NS" wait --for=condition=Ready pod/kb-seed --timeout=180s
   echo "==> [3/6] 投递应用包到 PVC"
   k -n "$NS" cp "$TGZ" kb-seed:/tmp/kuboard-bundle.tgz
-  k -n "$NS" exec kb-seed -- sh -c 'cd /app && tar -xzf /tmp/kuboard-bundle.tgz && chmod +x /app/bin/kubuddy-service && ls -l /app/bin /app/public/index.html'
+  # 落地自证（2026-12-12 收紧）：解包失败必须立刻停。
+  # 旧实现只 ls 一下就往下走 ⇒ 半截产物会被"自检通过 + 报告完成"掩盖。
+  k -n "$NS" exec kb-seed -- sh -c 'cd /app && tar -xzf /tmp/kuboard-bundle.tgz && chmod +x /app/bin/kubuddy-service && test -f /app/public/index.html && test -s /app/bin/kubuddy-service && echo LANDED_OK'
+  # 指纹：解包后与重启后各取一次，用来证明"跑着的确实是刚投的那份"
+  LANDED_HTML_SHA=$(k -n "$NS" exec kb-seed -- sha256sum /app/public/index.html | awk '{print $1}')
+  LANDED_BIN_SHA=$(k -n "$NS" exec kb-seed -- sha256sum /app/bin/kubuddy-service | awk '{print $1}')
+  echo "    落地 index.html sha256 = $LANDED_HTML_SHA"
   k -n "$NS" delete pod kb-seed --wait=false
-  echo "==> [4/6] 等后端就绪"
+  echo "==> [4/6] 重启应用并等就绪"
+  # ⚠️ 必须显式 rollout restart：只换文件不重启 = 静默空操作（进程仍持旧 inode），
+  #    而旧实现恰恰没有 restart ⇒ 同版本重投"看起来成功、其实没生效"。
+  k -n "$NS" rollout restart deploy/kubuddy-service
   k -n "$NS" rollout status deploy/kubuddy-service --timeout=300s
   echo "==> [5/6] 节点侧自检（/ping 免鉴权；用带鉴权的接口会返回 401 误判为失败）"
   k -n "$NS" exec deploy/kubuddy-service -- sh -c 'wget -qO- http://127.0.0.1:9090/ping; echo'
+  # 验收判据：**比对实际生效的文件指纹**，不能只看 /ping（旧 Pod 也会 pong）
+  LIVE_HTML_SHA=$(k -n "$NS" exec deploy/kubuddy-service -- sha256sum /app/public/index.html | awk '{print $1}')
+  LIVE_BIN_SHA=$(k -n "$NS" exec deploy/kubuddy-service -- sha256sum /app/bin/kubuddy-service | awk '{print $1}')
+  [ "$LIVE_HTML_SHA" = "$LANDED_HTML_SHA" ] || { echo "!! 前端指纹不符（线上 $LIVE_HTML_SHA / 落地 $LANDED_HTML_SHA）" >&2; exit 1; }
+  [ "$LIVE_BIN_SHA" = "$LANDED_BIN_SHA" ] || { echo "!! 后端二进制指纹不符（线上 $LIVE_BIN_SHA / 落地 $LANDED_BIN_SHA）" >&2; exit 1; }
+  echo "    指纹一致（前端 $LIVE_HTML_SHA / 后端 $LIVE_BIN_SHA）"
   echo "==> [6/6] 本机可达性"
   curl -s -o /dev/null -w "    http://10.10.10.22:${NODEPORT}/ping → %{http_code}\n" "http://10.10.10.22:${NODEPORT}/ping"
   curl -s -o /dev/null -w "    http://10.10.10.22:${NODEPORT}/ (首页) → %{http_code}\n" "http://10.10.10.22:${NODEPORT}/"

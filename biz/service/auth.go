@@ -1305,6 +1305,30 @@ func (s *Services) authAccountLocked(u *db.TableUser, now time.Time) bool {
 	return locked
 }
 
+// authAccessStateScanLimit 是「仅看不可用」扫描的候选行上限（用户量级小，够用）。
+const authAccessStateScanLimit = 5000
+
+// authAccessStateMatches 判断该行是否命中请求的 accessState。
+//
+// 「unavailable」= 当前**无法登录**的账号：被禁用 / 账号已过期 / 口令已过期 / 被锁定
+// （原版 i18n：Show only accounts that cannot sign in now
+//
+//	(disabled / expired / password expired / locked)）。
+//
+// 其余取值按 accessState 精确匹配（locked / expired / passwordExpired / enabled）。
+func authAccessStateMatches(u *db.TableUser, state, want string) bool {
+	if want == "" {
+		return true
+	}
+	if want == "unavailable" {
+		if u.Status == authStatusDisabled {
+			return true
+		}
+		return state != "enabled"
+	}
+	return state == want
+}
+
 // authAccessStateOf 对齐原版 status.accessState / status.accessStateDetail。
 //
 // 优先级（2026-12-08 在 30896 用真实账号实测）：
@@ -1548,6 +1572,42 @@ func (s *Services) listUser(ctx context.Context, c *app.RequestContext, req any)
 	}
 	if endTime != nil {
 		q = q.Where("create_time <= ?", authDBTimeParam(*endTime))
+	}
+
+	// 「仅看不可用」（原版 accessState=unavailable，原版实现在服务端）：
+	// accessState 是**逐行算出来**的（authAccessStateOf：locked > expired > passwordExpired > enabled），
+	// 不是 DB 列 ⇒ 取出候选行后在 Go 里过滤 + 分页（用户量级小，可接受）。
+	if accessState := authQueryString(c, "accessState"); accessState != "" {
+		var candidates []db.TableUser
+		if err := listSortOrder(q, authQueryString(c, "sortBy"), authQueryString(c, "sortOrder"),
+			"id", usersListSortableColumns).
+			Limit(authAccessStateScanLimit).Find(&candidates).Error; err != nil {
+			response.Fail(c, http.StatusInternalServerError, "查询用户失败")
+			return
+		}
+		now := time.Now()
+		filtered := make([]db.TableUser, 0, len(candidates))
+		for i := range candidates {
+			state, _ := s.authAccessStateOf(&candidates[i], now)
+			if authAccessStateMatches(&candidates[i], state, accessState) {
+				filtered = append(filtered, candidates[i])
+			}
+		}
+		total := int64(len(filtered))
+		start := (pageNum - 1) * pageSize
+		if start > len(filtered) {
+			start = len(filtered)
+		}
+		end := start + pageSize
+		if end > len(filtered) {
+			end = len(filtered)
+		}
+		list := make([]any, 0, end-start)
+		for i := start; i < end; i++ {
+			list = append(list, s.authUserOut(&filtered[i]))
+		}
+		response.OK(c, authPageOut(list, int64(pageNum), int64(pageSize), total))
+		return
 	}
 
 	var total int64

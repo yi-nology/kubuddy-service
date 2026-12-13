@@ -3,6 +3,20 @@
 > 本文件由 `scripts/gen-changelog.sh` 从 git tag + 提交信息自动生成，请勿手工编辑。
 > 发布流程：`git tag vX.Y.Z && git push origin vX.Y.Z && ./scripts/gen-changelog.sh`。
 
+## [v0.3.5] - 2026-12-14
+
+### 修复
+
+- 列表排序追加唯一 tiebreaker + 声明平台侧增量拉取语义（kubuddy#25） (a969fc2)
+
+### 文档
+
+- 补 §3.17 现网全量 86 页对拍 + CSV 导出入口对齐；并更正 §3.14 的错误结论 (99d74e3)
+
+### 其他
+
+- Merge pull request #43 from yi-nology/fix/paging-tiebreaker (e5d0eaa)
+
 ## [v0.3.4] - 2026-12-14
 
 ### 修复

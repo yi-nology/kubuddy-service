@@ -183,7 +183,7 @@ jobs:
       # SLSA provenance（Sigstore 签名）——公开仓免费；让产物自带「谁在什么提交上构建」的凭据。
       # ⚠ 本地无法验证（需 GitHub 侧跑一次确认），失败不阻断发布（attest: false）。
       - name: Attest build provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
             dist/kubuddy-linux-amd64

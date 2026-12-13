@@ -44,8 +44,8 @@ func (s *Services) dependencyReadiness(ctx context.Context) (map[string]string, 
 
 	dbCtx, cancel := context.WithTimeout(ctx, readinessTimeout)
 	defer cancel()
-	switch {
-	case s.DB == nil:
+	switch s.DB {
+	case nil:
 		checks["database"] = "missing"
 		ok = false
 	default:

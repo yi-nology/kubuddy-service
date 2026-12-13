@@ -799,6 +799,28 @@ var auditPGIndexCols = []string{
 	"cluster_id", "namespace", "instance", "status", "req_time", "session_id",
 }
 
+// auditMonthTableExists 判断月表是否已存在（ISSUE-25：只给新建月表加复合索引）。
+//
+// ⚠ 与 audit.go 的 auditTableExists 的区别：后者是 MySQL 口径
+// （table_schema = DATABASE()），在 PG/openGauss 上恒为 false；这里按驱动选方言，
+// **只**用于「新建月表」判定，不改动既有调用点的行为。
+//
+// 探测失败（方言不支持 information_schema 等）时按「不存在」处理 —— 后果只是
+// 多建一条复合索引（幂等），不会造成数据或启动问题。
+func (s *Services) auditMonthTableExists(table string) bool {
+	var count int64
+	var err error
+	if strings.Contains(s.Cfg.DBDriver, "postgres") || strings.Contains(s.Cfg.DBDriver, "opengauss") {
+		err = s.DB.Raw("SELECT COUNT(*) FROM information_schema.tables WHERE table_name = ?", table).Scan(&count).Error
+	} else {
+		err = s.DB.Raw("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?", table).Scan(&count).Error
+	}
+	if err != nil {
+		return false
+	}
+	return count > 0
+}
+
 // ensureAuditTable 幂等建月表（DDL 与 AuditEventTableOperator 同款）。
 //
 // 两处对齐原版的关键语义：
@@ -840,8 +862,15 @@ func (s *Services) ensureAuditTable(table string) error {
 			"INDEX kb_audit_event_resource_IDX (resource), INDEX kb_audit_event_cluster_id_IDX (cluster_id), " +
 			"INDEX kb_audit_event_namespace_IDX (namespace), INDEX kb_audit_event_instance_IDX (instance(191)), " +
 			"INDEX kb_audit_event_status_IDX (status), INDEX kb_audit_event_req_time_IDX (req_time), " +
+			// ISSUE-25：排序键 + 唯一 tiebreaker 同进索引（MySQL 内联 INDEX 只给新建表）
+			"INDEX kb_audit_event_req_time_id_IDX (req_time, id), " +
 			"INDEX kb_audit_event_access_key_id_IDX (access_key_id), INDEX kb_audit_event_session_id_IDX (session_id))"
 	}
+	// ISSUE-25：(req_time, id) 复合索引只给**新建**的月表加 ——
+	// 存量月表数据量大，PG 的 CREATE INDEX 会持 SHARE 锁挡住审计写入，
+	// 不值得为排序性能冒这个风险（正确性不依赖索引：全序由 ORDER BY 保证，
+	// 存量月表靠 req_time 单列索引 + 主键 tie-breaker 兜底）。
+	fresh := !s.auditMonthTableExists(table)
 	if err := s.DB.Exec(stmt).Error; err != nil && (!pg || !auditTableAlreadyExists(err)) {
 		// 非「已存在」错误（或 MySQL 分支）⇒ 原样上抛，且**不写缓存**（下次重试）
 		return err
@@ -852,6 +881,15 @@ func (s *Services) ensureAuditTable(table string) error {
 		for _, col := range auditPGIndexCols {
 			idxSQL := "CREATE INDEX IF NOT EXISTS " + table + "_" + col + "_IDX ON " +
 				table + " (" + col + ")"
+			if err := s.DB.Exec(idxSQL).Error; err != nil && !auditTableAlreadyExists(err) {
+				return err
+			}
+		}
+		if fresh {
+			// ISSUE-25：审计列表按 req_time DESC, id ASC 排序 ⇒ 排序键与唯一
+			// tiebreaker 同进一个复合索引，避免同 req_time 的行再走文件排序。
+			idxSQL := "CREATE INDEX IF NOT EXISTS " + table + "_req_time_id_IDX ON " +
+				table + " (req_time, id)"
 			if err := s.DB.Exec(idxSQL).Error; err != nil && !auditTableAlreadyExists(err) {
 				return err
 			}

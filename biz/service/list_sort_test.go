@@ -22,10 +22,12 @@ func TestListSortClauses(t *testing.T) {
 		{"users 未知键 ⇒ 缺省排序", usersListSortableColumns, "password", "desc", "id", []string{"id"}},
 		{"groups 更新时间 desc", groupsListSortableColumns, "updateTime", "DESC", "id", []string{"update_time DESC", "id ASC"}},
 		{"clusters 健康态 → cache_health_status", clusterListSortableColumns, "healthStatus", "asc", "name ASC", []string{"cache_health_status ASC", "id ASC"}},
-		{"clusters 未知键 ⇒ name 升序", clusterListSortableColumns, "", "", "name ASC", []string{"name ASC"}},
+		// ISSUE-25：缺省排序也要带唯一 tiebreaker，否则同值行的相对次序未定义
+		// ⇒ 并发写入下 offset 翻页会漏记录 / 重复记录。
+		{"clusters 未知键 ⇒ name 升序", clusterListSortableColumns, "", "", "name ASC", []string{"name ASC", "id ASC"}},
 		{"license 到期日期 desc", licenseListSortableColumns, "validUntil", " desc ", "valid_until DESC", []string{"valid_until DESC", "id ASC"}},
 		{"audit 耗时 asc", auditListSortableColumns, "duration", "asc", "req_time DESC", []string{"duration ASC", "id ASC"}},
-		{"audit 未知键 ⇒ req_time DESC", auditListSortableColumns, "verbX", "asc", "req_time DESC", []string{"req_time DESC"}},
+		{"audit 未知键 ⇒ req_time DESC", auditListSortableColumns, "verbX", "asc", "req_time DESC", []string{"req_time DESC", "id ASC"}},
 	}
 	for _, tc := range cases {
 		got := listSortClauses(tc.sortBy, tc.sortOrder, tc.def, tc.cols)

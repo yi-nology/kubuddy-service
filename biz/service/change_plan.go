@@ -142,7 +142,9 @@ func (s *Services) listPlans(ctx context.Context, c *app.RequestContext, req any
 	}
 
 	var rows []db.TableMCPChangePlan
-	if err := q.Order("create_time DESC").
+	// ISSUE-25：create_time DESC 后补唯一 tiebreaker（id ASC）⇒ 全序；
+	// 并发写入下 offset 翻页不漏不重（平台侧协议见 README §8）。
+	if err := orderStable(q, "create_time DESC").
 		Offset(int((pageNum - 1) * pageSize)).Limit(int(pageSize)).
 		Find(&rows).Error; err != nil {
 		response.Fail(c, http.StatusInternalServerError, "查询变更计划失败")

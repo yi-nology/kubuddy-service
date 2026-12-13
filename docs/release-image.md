@@ -50,8 +50,9 @@ digest 与渲染好的部署清单在 workflow `Release Image` 的 artifact `kub
 
 ## 已知限制（如实记录）
 
-- 本机未做端到端镜像构建验证（Docker 构建需拉 `golang:1.27-alpine` + 全量依赖，
-  本机对 `proxy.golang.org` 的 IPv6 出口极慢）⇒ 镜像构建由 CI 首次实跑验证；
+- 本机已实跑镜像构建（`docker build` 成功：builder 阶段 `go build` 21.1s，镜像导出完成），
+  并核对镜像内 `/app/conf/config.yaml` 存在、`ENTRYPOINT`/`CMD`/`USER` 正确 ⇒ 容器可起；
+  未验证：GHCR 推送与多架构 manifest list 合并（需 CI 首次实跑）；
 - `conf/config.yaml` 随镜像走（只含端口与 swagger 开关，无敏感值）；DB/Redis 口令仍走 env 注入；
 - 镜像不含前端 dist（前端是独立仓 `kubuddy-frontend` 的发布面），
   ⇒ 部署时前端 dist 仍需经 PVC 挂载（与现网形态一致）。

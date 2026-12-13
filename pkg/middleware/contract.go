@@ -165,7 +165,7 @@ func Contract(keys *auth.KeyManager, staticDir string, d *gorm.DB) app.HandlerFu
 		//     的调用时机 —— 真路由命中且走授权评估（非 permitAll、非 login 域）。
 		//     缓存命中放行（缓存盾）；未命中跑判定。失败渲染
 		//     CustomAccessDeniedHandler「[」分支：401 + body code 403（无 at、无 WA）。
-		if authState == authToken && user != nil && gateClass(path) {
+		if (authState == authToken || authState == authAccessKey) && user != nil && gateClass(path) {
 			if err := auth.CheckAuthority(d, user); err != nil {
 				logx.Warn("授权闸拒绝", "user", user.ID, "path", path, "family", authorityErrorFamily(err))
 				renderCheckAuthorityError(c, path, err)
@@ -215,6 +215,8 @@ const (
 	authNone authStateT = iota
 	authToken
 	authGarbage
+	// authAccessKey：显式开关下用 <AK>.<SK> 机器凭据通过认证（只读面）。
+	authAccessKey
 )
 
 func resolveAuth(keys *auth.KeyManager, d *gorm.DB, c *app.RequestContext) (authStateT, *auth.User) {
@@ -233,7 +235,17 @@ func resolveAuth(keys *auth.KeyManager, d *gorm.DB, c *app.RequestContext) (auth
 		// 对齐 orig：普通 API 路径的 Bearer 只认 JWT（orig 对 AK.SK 打普通 API 一律
 		// 401 Malformed——AK.SK 仅 MCP 过滤器组认（Kb-Access-Key/Bearer 均可，见 mcp.go）。
 		// 2026-11-09 对照实验：orig 三路径组（login-todo-list/k8s-api/auth users）AK.SK 全 401。
-		_ = d
+		//
+		// ⚠️ 上面这段是**默认形态**（开关关闭 ⇒ 逐字节不变）。开关打开后额外放行：
+		// <AK>.<SK> 机器凭据走 REST 只读面（平台侧无人值守调用，见 accesskey_rest.go）。
+		if accessKeyRESTEnabled() &&
+			accessKeyRESTAllowedMethod(string(c.Request.Method())) &&
+			accessKeyRESTAllowedPath(string(c.Request.URI().Path())) {
+			if u, akID, ok := resolveAccessKeyUser(d, token); ok {
+				c.Set(accessKeyIDKey, akID)
+				return authAccessKey, u
+			}
+		}
 		return authGarbage, nil
 	}
 	u := &auth.User{

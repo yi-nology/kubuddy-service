@@ -51,6 +51,12 @@ func (a *Auth) Handler() app.HandlerFunc {
 			c.Next(ctx)
 			return
 		}
+		// 机器凭据路径：Contract 闸已用 <AK>.<SK> 完成认证并把用户写进 ctx。
+		// 这里绝不能拿 AK 当 JWT 再解析一次（必然失败 ⇒ 会误出 401 invalid_token）。
+		if v, ok := c.Get(accessKeyIDKey); ok && v != nil {
+			c.Next(ctx)
+			return
+		}
 		var claims *auth.Claims
 		if v, ok := c.Get("kb-jwt-claims"); ok && v != nil {
 			// Contract 已对同一 token 完成解析（同 keys 同入参 ⇒ 同结果），

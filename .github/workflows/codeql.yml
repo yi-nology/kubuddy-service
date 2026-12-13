@@ -34,13 +34,13 @@ jobs:
           cache: true
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@v3
+        uses: github/codeql-action/init@v4
         with:
           languages: go
           queries: security-and-quality
 
       - name: Autobuild
-        uses: github/codeql-action/autobuild@v3
+        uses: github/codeql-action/autobuild@v4
 
       # ⚠️ upload: never —— 不是图省事，是本仓上传 code scanning 必然被拒。
       #
@@ -63,7 +63,7 @@ jobs:
       #   · 每周与每次 PR 都有静态分析结果可下载；
       #   · 组织一旦买了 GHAS，去掉 upload: never 即可恢复告警能力。
       - name: Perform CodeQL analysis
-        uses: github/codeql-action/analyze@v3
+        uses: github/codeql-action/analyze@v4
         with:
           upload: never
           # analyze 的 output 默认是 "../results"（相对 action 目录）⇒ SARIF 落在
@@ -71,7 +71,7 @@ jobs:
           output: ${{ github.workspace }}/results
 
       - name: 留存 SARIF 报告（code scanning 不可用时的替代出口）
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: codeql-sarif
           path: results/go.sarif

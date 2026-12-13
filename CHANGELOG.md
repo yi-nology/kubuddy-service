@@ -3,6 +3,30 @@
 > 本文件由 `scripts/gen-changelog.sh` 从 git tag + 提交信息自动生成，请勿手工编辑。
 > 发布流程：`git tag vX.Y.Z && git push origin vX.Y.Z && ./scripts/gen-changelog.sh`。
 
+## [v0.3.7] - 2026-12-14
+
+### 性能
+
+- 用 oekit 缓存原语收口热路径 + 修 kindMap 清扫误删正命中的缺陷 (#41) (0955a0f)
+
+### 其他
+
+- Merge pull request #49 from yi-nology/release/v0.3.6 (ad81a7e)
+
+## [v0.3.6] - 2026-12-14
+
+### 修复
+
+- 分表存在性探测按方言分流 —— PG/openGauss 上审计面不再恒空 (67b7bce)
+- 发版产物的 commit 取实际检出 HEAD，不再用 github.sha（provenance 记错提交） (14db65c)
+- 发布资产清单去重 + 交付验收 fail-closed（v0.3.5 发版踩坑） (94a2b59)
+
+### 其他
+
+- Merge pull request #48 from yi-nology/fix/kubuddy-service-44-audit-pg-exists (a1f0a7f)
+- Merge pull request #46 from yi-nology/fix/release-build-commit (b553d63)
+- Merge pull request #45 from yi-nology/fix/release-asset-duplicate (a86bd98)
+
 ## [v0.3.5] - 2026-12-14
 
 ### 修复

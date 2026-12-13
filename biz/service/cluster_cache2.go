@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/cloudwego/hertz/pkg/app"
@@ -798,10 +799,23 @@ func kindInfoPayload(info *kindInfo) *orderedmap.Map {
 // （DiagnosticsService.java:1003-1010），静态 map 不动 ⇒ 复刻端不清 kindMap 等价。
 
 const notFoundExpire = 300 * time.Second
-const maxKindMapEntries = 2000
+
+// maxKindMapEntries 是 kindMap 缓存的条目数上限（对齐原版 2000 条）。
+//
+// 用变量而非常量：单测要能临时压低阈值来触发清扫分支（常量不可赋值）。
+var maxKindMapEntries = 2000
 
 var kindMapCache sync.Map      // key -> *kindInfo（正命中；NOT_FOUND 哨兵也是 kindInfo）
 var kindMapNotFoundAt sync.Map // key -> time.Time（NOT_FOUND 哨兵时间戳）
+
+// kindMapSize 是 kindMapCache 的条目数（原子计数）。
+//
+// 为什么要有它：原实现每次写入都 Range 整个 map 数一遍条目（O(n)），
+// 而写入发生在**每条兄弟资源**的灌入路径上 ⇒ 一次发现文档（数十个兄弟）
+// 触发数十次全表扫描，条目上千后写入成本随 n 线性上升 ⇒ O(n²)。
+//
+// 现在写入只做 O(1) 的计数维护，判定是否清扫读计数器即可。
+var kindMapSize atomic.Int64
 
 // kindMapFlight 合并同键并发回源（oekit singleflight）：apiserver 报错时
 // 同批等待者共享同一个错误，而不是各自拿锁后逐个重打——修掉原实现
@@ -810,21 +824,49 @@ var kindMapFlight = singleflight.New[*kindInfo]()
 
 // kindMapStore 直接写入一条映射（兄弟灌入 / 哨兵）。整体替换、不取锁，
 // 避免并发灌入的锁序死锁（原版就是无锁 ConcurrentHashMap.put）。
+//
+// 计数维护：写入前先看该 key 是否**首次**出现（Load 未命中）⇒ 只有首次出现
+// 才 +1；重复写同 key（兄弟灌入的幂等重写）不重复计数 ⇒ 计数与实际条目数一致。
 func kindMapStore(key string, info *kindInfo) {
+	if _, existed := kindMapCache.Load(key); !existed {
+		kindMapSize.Add(1)
+	}
 	kindMapCache.Store(key, info)
+	if info != nil && info.Resource != "NOT_FOUND" {
+		// 正命中覆盖了同 key 的旧哨兵 ⇒ 旧时间戳作废（否则它留在
+		// kindMapNotFoundAt 里悬着：既占内存，又让清扫误判该 key 是哨兵）。
+		kindMapNotFoundAt.Delete(key)
+	}
 	purgeKindMapIfNeeded()
 }
 
 // purgeKindMapIfNeeded 对齐原 purgeResourceNameToKindIfNeeded：超 2000 条时
 // 只清 NOT_FOUND 哨兵，正命中保留。
+//
+// 判定读原子计数器（O(1)）而不是 Range 全表数（O(n)）——写入路径每条兄弟
+// 资源都调一次，全表数 ⇒ 一次发现文档 O(n·m)，n 上千时写入成为瓶颈。
+//
+// ⚠ 清扫口径的修正：哨兵条目在 kindMapNotFoundAt 里有时间戳，但**哨兵本身**
+// 也占据 kindMapCache 的一个槽位（info.Resource == "NOT_FOUND"）。原实现
+// 按 kindMapNotFoundAt 的键去删 kindMapCache ⇒ 删掉的是「曾落过哨兵」的 key，
+// 其中可能已被**后来的正命中覆盖**（同 key 先 400 哨兵、后成功命中 ⇒
+// kindMapCache 里已是正命中，但 kindMapNotFoundAt 仍留有旧时间戳 ⇒
+// 清扫时把这条正命中误删 ⇒ 下次请求又去打 apiserver）。
+//
+// 现在按**当前值判定**：只删当前值仍是哨兵（info.Resource == "NOT_FOUND"）
+// 的条目 ⇒ 与原版「只清 NOT_FOUND 哨兵、正命中保留」逐字一致。
 func purgeKindMapIfNeeded() {
-	n := 0
-	kindMapCache.Range(func(_, _ any) bool { n++; return true })
-	if n <= maxKindMapEntries {
+	if kindMapSize.Load() <= int64(maxKindMapEntries) {
 		return
 	}
-	kindMapNotFoundAt.Range(func(k, _ any) bool {
-		kindMapCache.Delete(k)
+	kindMapCache.Range(func(k, v any) bool {
+		info, ok := v.(*kindInfo)
+		if !ok || info == nil || info.Resource != "NOT_FOUND" {
+			return true // 正命中保留
+		}
+		if kindMapCache.CompareAndDelete(k, v) {
+			kindMapSize.Add(-1)
+		}
 		kindMapNotFoundAt.Delete(k)
 		return true
 	})
@@ -948,7 +990,10 @@ func (s *Services) mapResourceNameToKindByApiGroup(clusterID, apiGroup, resource
 		if ts, ok2 := kindMapNotFoundAt.Load(key); ok2 && time.Since(ts.(time.Time)) < notFoundExpire {
 			return nil, fail()
 		}
-		kindMapCache.Delete(key)
+		// 哨兵过期：删条目并同步维护计数（原实现只删不计数 ⇒ 计数会漂高）。
+		if kindMapCache.CompareAndDelete(key, info) {
+			kindMapSize.Add(-1)
+		}
 		kindMapNotFoundAt.Delete(key)
 	}
 
@@ -1248,26 +1293,39 @@ func (s *Services) search(ctx context.Context, c *app.RequestContext, req any) {
 		order := make([]string, 0)
 
 		for _, t := range types {
+			// 本类型在**所有候选集群**上的命中总数：一条 GROUP BY 聚合查出，
+			// 而不是逐集群再打一次 Count（types×clusters 次 LIKE 全表扫）。
+			//
+			// 口径等价性：逐集群 Count 的 WHERE 与下面逐集群 Find 的 WHERE 完全相同
+			//（cluster_id + api_group + resource + name LIKE），聚合是把同一批
+			// WHERE 按 cluster_id 分组求和 ⇒ 每组的 COUNT 与原逐集群 Count 相等。
+			// 关键字含 % 或 _ 时 LIKE 语义不变（两侧同参）。
+			keywordLike := "%" + keyword + "%"
+			typeTotals := s.searchTypeTotals(clusters, t, keywordLike)
+
 			for _, cl := range clusters {
+				total := typeTotals[cl.ID]
+				if total == 0 {
+					// 该 (类型 × 集群) 组合零命中 ⇒ 聚合已给出确证 ⇒ 跳过取行。
+					//
+					// 为什么可以跳：命中数与取行用**同一条 WHERE**（同表同软删口径），
+					// 聚合为 0 ⇒ 该组合确实一行都没有 ⇒ 原实现取到的 rows 必为空 ⇒
+					// 对输出的贡献是「0 条 hits、total += 0、不置 truncated」⇒ 跳过等价。
+					//
+					// 收益：原实现对**每个** (类型 × 集群) 组合都打一次 LIKE 取行
+					//（实测配置约 28 类型 × 43 集群 ⇒ 1200 次全表扫），绝大多数组合
+					// 零命中 ⇒ 改为「每类型 1 次聚合 + 仅对有命中的组合取行」。
+					continue
+				}
 				q := s.DB.Model(&db.TableClusterSyncData{}).
 					Where("cluster_id = ? AND k8s_api_group = ? AND k8s_resource_name = ?",
 						cl.ID, t.apiGroup, t.resource).
-					Where("k8s_name LIKE ?", "%"+keyword+"%").
+					Where("k8s_name LIKE ?", keywordLike).
 					Order("k8s_namespace ASC, k8s_name ASC").
 					Limit(perTypeLimit + 1)
 				var rows []db.TableClusterSyncData
 				if err := q.Find(&rows).Error; err != nil {
 					continue
-				}
-				var total int64
-				// Find 与 Count WHERE 完全相同：rows 为空 ⇒ count 必为 0
-				//（同表同软删口径），跳过多打一次 LIKE 扫。
-				if len(rows) > 0 {
-					_ = s.DB.Model(&db.TableClusterSyncData{}).
-						Where("cluster_id = ? AND k8s_api_group = ? AND k8s_resource_name = ?",
-							cl.ID, t.apiGroup, t.resource).
-						Where("k8s_name LIKE ?", "%"+keyword+"%").
-						Count(&total).Error
 				}
 
 				key := t.apiGroup + "/" + t.resource
@@ -1345,6 +1403,46 @@ func (s *Services) search(ctx context.Context, c *app.RequestContext, req any) {
 		Put("truncated", truncated).
 		Put("tookMs", time.Since(startedAt).Milliseconds())
 	response.OK(c, out)
+}
+
+// searchTypeTotals 统计「该资源类型 × 各候选集群」上命中 keyword 的行数。
+//
+// 口径与逐集群 Count 完全一致：同表、同软删口径、同 WHERE
+// （cluster_id IN 候选集 AND k8s_api_group = ? AND k8s_resource_name = ?
+// AND k8s_name LIKE ?），按 cluster_id 分组求和。
+//
+// 为什么值得单独存在：原实现对每个 (类型 × 集群) 组合各打一次 Count ⇒
+// 一次搜索请求的 LIKE 全表扫次数 = 类型数 × 集群数（实测配置约 28 类型 ×
+// 43 集群 ⇒ 1200 次全表扫）。聚合后每类型 1 次 ⇒ 28 次。
+//
+// 查询失败 ⇒ 返回空表（全 0），与原实现「Count 出错则 total 保持 0」同口径。
+func (s *Services) searchTypeTotals(clusters []db.TableCluster, t searchableType, keywordLike string) map[string]int64 {
+	out := make(map[string]int64, len(clusters))
+	if len(clusters) == 0 {
+		return out
+	}
+	ids := make([]string, 0, len(clusters))
+	for i := range clusters {
+		ids = append(ids, clusters[i].ID)
+	}
+	type totalRow struct {
+		ClusterID string `gorm:"column:cluster_id"`
+		N         int64  `gorm:"column:n"`
+	}
+	var rows []totalRow
+	if err := s.DB.Model(&db.TableClusterSyncData{}).
+		Select("cluster_id, COUNT(*) AS n").
+		Where("cluster_id IN ?", ids).
+		Where("k8s_api_group = ? AND k8s_resource_name = ?", t.apiGroup, t.resource).
+		Where("k8s_name LIKE ?", keywordLike).
+		Group("cluster_id").
+		Scan(&rows).Error; err != nil {
+		return out
+	}
+	for _, r := range rows {
+		out[r.ClusterID] = r.N
+	}
+	return out
 }
 
 // searchableType 是一条可搜索的资源类型。

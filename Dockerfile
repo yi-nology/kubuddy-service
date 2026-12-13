@@ -34,7 +34,7 @@ RUN CGO_ENABLED=0 go build -trimpath -tags timetzdata \
         -X github.com/yi-nology/kubuddy-service/pkg/version.buildTime=${BUILD_TIME}" \
       -o /out/kubuddy .
 
-FROM alpine:3.20
+FROM alpine:3.25
 
 RUN apk add --no-cache ca-certificates tzdata \
     && adduser -D -u 10001 kubuddy

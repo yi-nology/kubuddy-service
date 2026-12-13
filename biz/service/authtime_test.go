@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	"strings"
 	"testing"
 	"time"
@@ -164,7 +165,7 @@ func TestAuthTimeEntryTTL(t *testing.T) {
 	if got := loadAuthTimeEntry(uid); got != nil {
 		t.Fatalf("过期条目应视作未命中: got %v", got)
 	}
-	if _, ok := authTimeEntryStore.Load(uid); ok {
+	if e, err := authTimeEntryStore.Get(context.Background(), uid); err == nil && e != nil {
 		t.Fatal("过期条目应被顺手清除")
 	}
 }

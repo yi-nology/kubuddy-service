@@ -22,7 +22,7 @@ require (
 	github.com/oekit/logx v0.15.1
 	github.com/oekit/pkg v0.82.0
 	github.com/oekit/timertask v0.6.4
-	github.com/redis/go-redis/v9 v9.23.0
+	github.com/redis/go-redis/v9 v9.24.1
 	golang.org/x/crypto v0.61.0
 	golang.org/x/text v0.45.0
 	gopkg.in/yaml.v3 v3.0.1

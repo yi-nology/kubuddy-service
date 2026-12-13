@@ -1,6 +1,9 @@
 package service
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // applyExportSlice 的行为钉住（对应原版导出的「已选 N 项 / 当前页 N 行」两档）。
 func TestApplyExportSlice(t *testing.T) {
@@ -67,4 +70,26 @@ func TestApplyExportSlice(t *testing.T) {
 			t.Fatalf("want [e], got %+v", got)
 		}
 	})
+}
+
+func TestExportCSVTrailingNewline(t *testing.T) {
+	rows := []*exportRow{
+		{cells: []string{"a", "b"}},
+		{cells: []string{"c", "d"}},
+	}
+
+	// 服务端口径（原版服务端导出）：末行后**有** CRLF。
+	withTail := string(exportCSV([]string{"h1", "h2"}, rows, false))
+	if !strings.HasSuffix(withTail, "d\r\n") {
+		t.Fatalf("服务端口径应以 CRLF 结尾：%q", withTail)
+	}
+
+	// 前端口径（原版「已选 / 当前页」两档前端拼 CSV）：末行后**没有**换行。
+	noTail := string(exportCSV([]string{"h1", "h2"}, rows, true))
+	if strings.HasSuffix(noTail, "\r\n") {
+		t.Fatalf("前端口径不应有尾部换行：%q", noTail)
+	}
+	if noTail != "\uFEFFh1,h2\r\na,b\r\nc,d" {
+		t.Fatalf("前端口径内容不符：%q", noTail)
+	}
 }

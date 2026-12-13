@@ -245,7 +245,7 @@ func TestExportCSVEscape(t *testing.T) {
 // TestExportCSVBody 钉住 CSV 整体形态：BOM 开头 + CRLF 行尾。
 func TestExportCSVBody(t *testing.T) {
 	rows := []*exportRow{{cells: []string{"a", "b"}}}
-	out := string(exportCSV([]string{"h1", "h2"}, rows))
+	out := string(exportCSV([]string{"h1", "h2"}, rows, false))
 	if !strings.HasPrefix(out, "\ufeffh1,h2\r\n") {
 		t.Fatalf("CSV = %q, want 以 BOM + 表头 + CRLN 开头", out)
 	}

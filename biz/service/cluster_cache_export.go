@@ -354,7 +354,7 @@ func (s *Services) doExport(ctx context.Context, c *app.RequestContext, r *model
 	}
 
 	return &exportResult{
-		csv:           exportCSV(headers, rows),
+		csv:           exportCSV(headers, rows, len(r.RowIds) > 0 || r.PageSize > 0),
 		rowCount:      len(rows),
 		truncated:     truncated,
 		skippedScopes: len(skipped),
@@ -1311,14 +1311,24 @@ func sortExportRows(rows []*exportRow, orderBy string) {
 // exportCSV 生成 CSV 字节（对齐原 CsvWriter.writeBom/writeHeader/writeRow）。
 //
 // BOM（U+FEFF）开头、行尾 CRLF、含逗号/引号/换行的单元格加引号（引号翻倍）。
-func exportCSV(headers []string, rows []*exportRow) []byte {
+//
+// ⚠️ trimTrailing：原版有两套 CSV 产出方式，**文件尾字节不同**（实测 2026-12-13）：
+//   - 服务端导出（原版 ExportCsvController）⇒ 末行后**有** CRLF；
+//   - 前端拼 CSV（原版「已选 N 项 / 当前页 N 行」两档）⇒ 末行后**没有**换行。
+//
+// 复刻端这两档改走服务端 ⇒ 要按原版去掉尾部 CRLF（rowIds / pageSize 命中时）。
+func exportCSV(headers []string, rows []*exportRow, trimTrailing bool) []byte {
 	var b strings.Builder
 	b.WriteRune('\uFEFF')
 	appendExportCSVLine(&b, headers)
 	for _, row := range rows {
 		appendExportCSVLine(&b, row.cells)
 	}
-	return []byte(b.String())
+	out := b.String()
+	if trimTrailing {
+		out = strings.TrimSuffix(out, "\r\n")
+	}
+	return []byte(out)
 }
 
 // appendExportCSVLine 写一行 CSV。

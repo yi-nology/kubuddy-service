@@ -46,6 +46,9 @@ struct KubuddyExportRequest {
   6: Filters filters (api.desc = "筛选条件（与列表请求同名同义）"),
   7: required list<Column> columns (api.desc = "导出列：key 走白名单，header 由前端按 UI 语言下发"),
   8: i32 limit (api.desc = "行数上限（服务端夹到 [1, 10000]）", api.constraint_example = "10000"),
+  9: i32 pageNum (api.desc = "页码（对应原版导出范围「当前页 N 行」；0/缺省 = 不分页）", api.constraint_example = "1"),
+  10: i32 pageSize (api.desc = "每页行数（对应原版导出范围「当前页 N 行」；0/缺省 = 不分页）", api.constraint_example = "20"),
+  11: list<string> rowIds (api.desc = "指定导出的缓存行 id（对应原版导出范围「已选 N 项」；空 = 不按 id 过滤）"),
 }
 
 // cn.kuboard.cluster.cache.export.KuboardExportRequest.Column
@@ -715,6 +718,9 @@ struct ClusterCacheExportController_export_req {
   6: Filters filters (api.body = "filters");
   7: list<Column> columns (api.body = "columns");
   8: i32 limit (api.body = "limit");
+  9: i32 pageNum (api.body = "pageNum");
+  10: i32 pageSize (api.body = "pageSize");
+  11: list<string> rowIds (api.body = "rowIds");
 }
 
 service ClusterCacheExportController {

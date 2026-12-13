@@ -331,6 +331,10 @@ func (s *Services) doExport(ctx context.Context, c *app.RequestContext, r *model
 	}
 
 	sortExportRows(rows, orderBy)
+	// 原版导出的四个范围里，「已选 N 项」「当前页 N 行」两档是**前端拼 CSV**。
+	// 复刻端改成**服务端**按 id / 页码切片：列序与取值仍走服务端白名单投影，
+	// 取数口径与原版一致（同 scope + 同 filters + 同 orderBy）⇒ CSV 结果等价。
+	rows = applyExportSlice(rows, r.RowIds, r.PageNum, r.PageSize)
 	truncated := len(rows) > limit
 	if truncated {
 		rows = rows[:limit]
@@ -1204,6 +1208,50 @@ type exportRow struct {
 	name              string
 	creationTimestamp string
 	cells             []string
+}
+
+// applyExportSlice 按「已选 N 项 / 当前页 N 行」两档裁剪导出行。
+//
+// 语义（对齐原版导出的前两档，原版是前端拼 CSV）：
+//   - rowIds 非空 ⇒ 只保留这些缓存行 id（保持取数顺序）；
+//   - 否则 pageSize > 0 ⇒ 取第 pageNum 页（pageNum 从 1 起，越界返回空）。
+//
+// 两档都缺省（rowIds 空且 pageSize <= 0）⇒ 原样返回（当前筛选结果 / 全部）。
+func applyExportSlice(rows []*exportRow, rowIds []string, pageNum, pageSize int32) []*exportRow {
+	if len(rowIds) > 0 {
+		keep := make(map[string]bool, len(rowIds))
+		for _, id := range rowIds {
+			if id != "" {
+				keep[id] = true
+			}
+		}
+		// ⚠️ 不要复用 rows 的底层数组（rows[:0] + append 会把原数组前段覆盖掉
+		//    ⇒ 后续再按页切片时拿到的是被改写过的行）。这里另起新切片。
+		picked := make([]*exportRow, 0, len(rows))
+		for _, row := range rows {
+			if keep[row.id] {
+				picked = append(picked, row)
+			}
+		}
+		return picked
+	}
+	if pageSize <= 0 {
+		return rows
+	}
+	page := int(pageNum)
+	if page <= 0 {
+		page = 1
+	}
+	size := int(pageSize)
+	start := (page - 1) * size
+	if start > len(rows) {
+		start = len(rows)
+	}
+	end := start + size
+	if end > len(rows) {
+		end = len(rows)
+	}
+	return rows[start:end]
 }
 
 // exportRowOf 把取到的一行投影成导出行（对齐原 toRow:332-360）。

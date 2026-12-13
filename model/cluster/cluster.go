@@ -94,6 +94,9 @@ type KubuddyExportRequest struct {
 	Scopes     []string  `thrift:"scopes,6,default,list<string>" form:"scopes" json:"scopes" query:"scopes"`
 	Filters    *Filters  `thrift:"filters,7" form:"filters" json:"filters" query:"filters"`
 	Columns    []*Column `thrift:"columns,8,default,list<Column>" form:"columns" json:"columns" query:"columns"`
+	PageNum    int32     `thrift:"pageNum,9" form:"pageNum" json:"pageNum" query:"pageNum"`
+	PageSize   int32     `thrift:"pageSize,10" form:"pageSize" json:"pageSize" query:"pageSize"`
+	RowIds     []string  `thrift:"rowIds,11,default,list<string>" form:"rowIds" json:"rowIds" query:"rowIds"`
 }
 
 func NewKubuddyExportRequest() *KubuddyExportRequest {
@@ -134,6 +137,18 @@ func (p *KubuddyExportRequest) GetFilters() (v *Filters) {
 		return KubuddyExportRequest_Filters_DEFAULT
 	}
 	return p.Filters
+}
+
+func (p *KubuddyExportRequest) GetPageNum() (v int32) {
+	return p.PageNum
+}
+
+func (p *KubuddyExportRequest) GetPageSize() (v int32) {
+	return p.PageSize
+}
+
+func (p *KubuddyExportRequest) GetRowIds() (v []string) {
+	return p.RowIds
 }
 
 func (p *KubuddyExportRequest) GetColumns() (v []*Column) {
@@ -3261,6 +3276,9 @@ type ClusterCacheExportControllerExportReq struct {
 	Scopes     []string  `thrift:"scopes,6,default,list<string>" form:"scopes" json:"scopes"`
 	Filters    *Filters  `thrift:"filters,7" form:"filters" json:"filters"`
 	Columns    []*Column `thrift:"columns,8,default,list<Column>" form:"columns" json:"columns"`
+	PageNum    int32     `thrift:"pageNum,9" form:"pageNum" json:"pageNum" query:"pageNum"`
+	PageSize   int32     `thrift:"pageSize,10" form:"pageSize" json:"pageSize" query:"pageSize"`
+	RowIds     []string  `thrift:"rowIds,11,default,list<string>" form:"rowIds" json:"rowIds" query:"rowIds"`
 }
 
 func NewClusterCacheExportControllerExportReq() *ClusterCacheExportControllerExportReq {
@@ -3305,6 +3323,18 @@ func (p *ClusterCacheExportControllerExportReq) GetFilters() (v *Filters) {
 
 func (p *ClusterCacheExportControllerExportReq) GetColumns() (v []*Column) {
 	return p.Columns
+}
+
+func (p *ClusterCacheExportControllerExportReq) GetPageNum() (v int32) {
+	return p.PageNum
+}
+
+func (p *ClusterCacheExportControllerExportReq) GetPageSize() (v int32) {
+	return p.PageSize
+}
+
+func (p *ClusterCacheExportControllerExportReq) GetRowIds() (v []string) {
+	return p.RowIds
 }
 
 func (p *ClusterCacheExportControllerExportReq) IsSetFilters() bool {

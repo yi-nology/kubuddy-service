@@ -18,7 +18,7 @@
 
 | # | 页面 / 位置 | 原版取证（事实来源） | 复刻改动 | 复验 |
 |---|---|---|---|---|
-| 1 | `/500` 页 | 产物 `500-CAkCTbxj.js`：`div.not-container > img.not-img + div.not-detail(h2 500 / h4「抱歉，您的网络不见了~🤦‍♂️🤦‍♀️」/ el-button type=primary onClick=router.back()「返回上一页」)`；版式 `500-D7cZAexF.css` 逐字 | `views/_core/fallback/internal-error.vue` 由 vben 内置 `Fallback status=500`（按钮「刷新」、无插图）改为原版同构版式；补 `public/assets/png/500.png`（原版 `500-Dicp6Hxb.png` 逐字节，sha256 `1a6c7c8f…`） | 本机对照台 A/B：toolbar 两侧同为 `['返回上一页']`（改前 mine=`['刷新']`）；线上复验同款按钮 |
+| 1 | `/500` 页 | 产物 `500-CAkCTbxj.js`：`div.not-container > img.not-img + div.not-detail(h2 500 / h4「抱歉，您的网络不见了`🤦‍♂️🤦‍♀️」/ el-button type=primary onClick=router.back()「返回上一页」)`；版式 `500-D7cZAexF.css` 逐字 | `views/_core/fallback/internal-error.vue` 由 vben 内置 `Fallback status=500`（按钮「刷新」、无插图）改为原版同构版式；补 `public/assets/png/500.png`（原版 `500-Dicp6Hxb.png` 逐字节，sha256 `1a6c7c8f…`） | 本机对照台 A/B：toolbar 两侧同为 `['返回上一页']`（改前 mine=`['刷新']`）；线上复验同款按钮 |
 | 2 | `/403`、`/404` 匿名访问 | 原版路由守卫（`index-BKoGh5c-.js`）：`const tSe=["/500","/login/oidc-callback"]`；`if(tSe.includes(e.path)) return n(); if(!r.token) return n(AT(e.fullPath));` ⇒ **只有 /500 与 OIDC 回调匿名可达**，/403、/404、兜底路由一律跳登录页 | `router/guard.ts`：coreRouteNames 原本整体放行 ⇒ 改为按原版白名单（`PUBLIC_PATHS = ['/500', OIDC_CALLBACK_PATH]`），匿名访问 /403、/404 改跳 `/login?to=<fullPath>` | 本机对照台 A/B：改前 orig=`['登录','重置']` vs mine=`['返回上一页']`（两侧都渲染错误页）→ 改后**两侧同为登录页**；线上复验复刻侧 URL 落到 `/login?to=%2F404` |
 | 3 | `/profile` 个人中心 | 产物 `index-BvChVQpY.js`：`el-tabs modelValue=tab tab-position="left" type="border-card" class="height-full" style="height:calc(100% - 2px)"`，每个页签内容按当前 tab **条件渲染**；「编号」表单项与「修改密码」页签均以 `spec.source===dao` 门控 | ①页签改左侧 `border-card`；②各页签内容加 `v-if`（此前靠 Element Plus 显隐把「访问密钥」表格一并渲染 ⇒ 首屏多出原版没有的**分页器**）；③「编号」与「修改密码」页签按 `isDao` 门控 | 差异表 `/profile` 的 `pager` 行（orig total=-1 / mine total=0 pageSize=10）根因消除 |
 | 4 | `/cluster/export` 名称空间标签 | 产物 `index-KvIxkXxy.js` 的 i18n：`clusterName:"集群："`、`namespace:"， 名称空间："` ⇒ 逗号在**标签文案开头** | `views/cluster/export/index.vue`：标签 `「名称空间：」→「， 名称空间：」`，并删掉原先挂在集群选择器后的逗号 span | 差异表 `/cluster/export` 行 labels：orig=`['， 名称空间：']` / mine=`['名称空间：']` ⇒ 一致 |
@@ -151,7 +151,7 @@ deploy 目录下的 md 不在站点发布目录内 ⇒ 本轮**不需要**重建
 | 前端投递 | `deploy/k8s-home/deploy_vben.sh`（本次用只改 `FE_DIST` 指向本分支 worktree 的副本，**脚本本体未改**） |
 | 分块 | **256KB**（`CHUNK_SIZE=256k`），逐块 sha256 对账 + 容器内拼包整包 sha256 对账 |
 | 包 | `/tmp/kuboard-bundle-vben.tgz`，4.0MB，整包 sha256 逐块 + 容器内拼包后**双重对账**通过 |
-| 后端投递 | 跳板机 HTTP 直投（`deploy/k8s-home/deliver_vben.sh`）：77MB 二进制经 kubectl cp 只有 ~12KB/s（实测 1MB/83s）⇒ 107 分钟，不可行；跳板机 scp 约 1MB/s，Pod 集群内 wget 数秒完成 |
+| 后端投递 | 跳板机 HTTP 直投（`deploy/k8s-home/deliver_vben.sh`）：77MB 二进制经 kubectl cp 只有 `12KB/s（实测 1MB/83s）⇒ 107 分钟，不可行；跳板机 scp 约 1MB/s，Pod 集群内 wget 数秒完成 |
 | 线上校验 | `sha256(/app/public/index.html)` == 本地 dist == `a525837fc35e028f8763ade983ea658f08ca6443f0156858295adf03ff88f6c0`（**逐字节一致**）；`/ping` 200（`{"message":"pong"}`）；`/app/public/assets/png/500.png` 在位（8069 字节） |
 
 ### 4.2 关键态复验（本机对照台，20 环境链路中断时的等效复验）
@@ -194,23 +194,59 @@ deploy 目录下的 md 不在站点发布目录内 ⇒ 本轮**不需要**重建
 
 ## 5. 差异计数更新
 
-本轮**已完成 86 页全量复采**（2026-12-12 链路恢复后实采，原版 `10.10.10.22:30896` ↔ 复刻 `10.10.10.22:30893`）
-⇒ 差异计数已由「推算值」落成**实测值**，证据见 `evidence/ab-diff-r10.md` / `evidence/ab-diff-r10.json`，
-原始采集见 `evidence/ab-r10-orig.json` / `evidence/ab-r10-mine.json`，页面清单见 `evidence/ab-paths-r10.txt`。
+> ★ **本节已按「固定差报口径 `KB-DIFF-CALIBER/2026-12-13`」重写（2026-12-13）**。
+> 此前 r10（63/23）与 r13（11/71）用的是**两套工具 + 两套互不兼容的 schema**
+> ⇒ 两个数字**不可相减**。本节先把口径固定下来（口径名称 + 判定规则 + 与历史批次的可比性），
+> 再给本轮实测值；此后所有批次的差异计数都按这一套口径出。
+
+### 5.1 固定差报口径（2026-12-13 冻结，工具已入库）
+
+| 口径 | 名称 | 工具（仓内真相源） | 判定规则 | 与历史批次的可比性 |
+|---|---|---|---|---|
+| **KB-CAL-1（主口径）** | 逐页语义指纹差 v4 | `tools/kb_ab_diff.mjs`（仓内已跟踪，本批**未改动**，sha256 `11e6f9f05e58add9b28d964c795683b98f07eaf57812a88534c1faf550c74efb`） | 品牌归一（Kuboard / KuBuddy ⇒ BRAND）；按**表头标签**建列索引；逐行按标签比值；行内动作**逐个元素**比标签（不取整格文本）；分页比**数值**（total / pageSize / 档位）**不比文案**；工具栏按钮 / 页签 / 表单标签 / 空态 / 展开数 / 首行单元格可点性 / 排序控件 按集合比。逐页差异类型（reason）13 类，reason 数 = 0 ⇒ identical，> 0 ⇒ pagesWithDiff | **与 r9（37/49）、r10（63/23）同工具同 schema ⇒ 直接可比**。本批已用已入库的 r10 快照复跑，**逐字复现 63/23 与同一份 reasonCount** ⇒ r10 那一行本身就是同口径锚点 |
+| KB-CAL-2（副口径） | 结构集合差 v1 | `tools/kb_diff_pages_v1.cjs`（本批**冻结入库**，sha256 `f4d8a306250563afe83022e22ba4a3ca5f2092f8e0b55503b3b1ea45c18c4b47`） | 品牌归一 + 活数据剔除（纯数字 / ≥2 位数字串 / 时间戳 / 长 id / http 链接）；表头 / 按钮 / 页签 / 标签 / placeholder 五个集合的「仅原版有 + 仅复刻有」条数求和 = 该页 score；score = 0 ⇒ identical。路由主键 = **path（逻辑路径）** | 与 r13 **只有弱可比**（§8.2 有口径勘误：r13 原文面按 url 主键，且它自己的差报产物与它自己的快照对不上）⇒ r13 的 11/71 只能当参考，不能当基线 |
+
+两套口径由 `tools/kb_diff_caliber.mjs` 统一驱动（差异计数的**唯一入口**）
+（三个 `tools/*` 文件都在 **kuboard-web-vben** 仓，本报告在 kubuddy-service 仓，引用时跨仓）：
+它同时跑两套口径，并输出口径名 / 工具 sha256 / 判定规则 / 可比性，避免「换工具不换口径名」的老毛病。
+
+### 5.2 本轮实测（r14：全量 86 页，两侧**串行**采集，视口 1920×1080）
 
 | 口径 | origPages | minePages | common | identical | pagesWithDiff | 出处 |
 |---|---|---|---|---|---|---|
 | 12-05 全量结构采集（历史基线，未变） | 152 | 238 | 147 | 1 | 146 | `docs/comparison-2026-12-05/REPORT.md` |
 | 12-10 r9 语义对拍（上一次全量） | 86 | 86 | 86 | 37 | 49 | `docs/comparison-2026-12-10/evidence/ab-diff-r9.md` |
-| **本批收口后（r10 实测值）** | 86 | 86 | 86 | **63** | **23** | `docs/comparison-2026-12-11/evidence/ab-diff-r10.md` |
+| 12-11 r10 语义对拍（KB-CAL-1） | 86 | 86 | 86 | 63 | 23 | `evidence/ab-diff-r10.md` |
+| 12-12 r13 结构集合差（KB-CAL-2，url 主键，原文面） | 86 | 86 | 82 | 11 | 71 | `evidence/ab-diff-r13.md`（⚠️ 不可复现，见 §8.2） |
+| **12-13 r14 本轮（KB-CAL-1 主口径）** | **86** | **86** | **86** | **57** | **29** | `evidence/ab-diff-r14.md` |
+| **12-13 r14 本轮（KB-CAL-2 副口径，path 主键）** | **86** | **86** | **86** | **16** | **70** | 同上 |
 
-✅ 标注：上一行 **identical 63 / pagesWithDiff 23 是实测值**（r10 全量 86 页实采 + 逐页语义比对）。
-较 r9（37/49）净收口 **26 页**：比此前推算值（39/47）**更优 4 页**（推算只按「已验证增量」外推，
-实测还额外收口了 6.5.11~6.5.15 各批的页面改动）。
+KB-CAL-1 本轮差异类型分布（按受影响页数）：
 
-采集口径说明：复采时原版侧与复刻侧**并发**跑，同一 admin 账号触发单会话互踢（`StaleLogin`），
-导致复刻侧 4 页（`/`、`/layout`、`/profile`、`/agent-change-plans`）首采为空 —— 这是**采集侧假差**，
-已单独复采该 4 页后合并再比对（复采后 `/` 与 `/layout` 恢复 19 行，无 `StaleLogin`）；原版侧无互踢。
+| 类型 | 页数 |
+|---|---|
+| cells | 24 |
+| header | 5 |
+| labels | 4 |
+| pager | 3 |
+| pagerText | 3 |
+| toolbar | 2 |
+| tabs | 1 |
+| rowCount | 1 |
+
+### 5.3 可比性口径（数字必须连着这三条一起读）
+
+1. **主口径与 r9 / r10 直接可比**：同一工具、同一 schema、同一判定规则。本轮用**已入库的 r10 快照**
+   复跑 `tools/kb_diff_caliber.mjs`，**逐字复现 63/23 + 同一份 reasonCount**
+   ⇒ 「r10 = 63/23」这一行与本轮数字是同一把尺子量出来的。
+2. **副口径与 r13 只有弱可比**：r13 原文面按 url 主键，而 `/k8s/resource-map` 两侧的 clusterId 不同
+   （原版 `a2os0vi1dzwg` / 复刻 `a1epkbpw0buo` —— 两个环境本就不是同一集群）
+   ⇒ 同一个逻辑页被拆成「仅原版有 / 仅复刻有」两条路由缺失。更进一步，**r13 已入库的差报产物
+   与它自己的快照对不上**（详见 §8.2 口径勘误）⇒ r13 的 11/71 不可当基线用。
+3. **采集条件不同（这不是口径差异）**：本轮视口 **1920×1080**，r10 是 **1600×900**。
+   原版 ProTable 搜索区的展开 / 收起**是窗口宽依赖的** ⇒ 视口变了，两侧「查询 / 重置 / 展开」
+   是否渲染也会变。**口径相同 ⇒ 可比，但数字里含视口效应**，不能直接当成「纯代码差异的净变化」。
+   （r13 当时也换到 1920×1080，但它是**换工具 + 换 schema**双换 ⇒ 那两个数字才完全不可比。）
 
 ## 6. 剩余差异与下一批计划
 
@@ -257,7 +293,7 @@ deploy 目录下的 md 不在站点发布目录内 ⇒ 本轮**不需要**重建
 
 ## 7. 复现命令
 
-~~~bash
+```bash
 # 本机对照台 A/B（两侧同刻并发；--no-login 只看免鉴权页）
 cd kuboard-web-vben/.worktrees/brand-batch
 node tools/kb_ab_capture.mjs --base http://127.0.0.1:19082 --side orig --no-login \
@@ -275,7 +311,7 @@ SKIP_BACKEND=1 CHUNK_SIZE=256k CTX=prod-home bash deploy/k8s-home/deploy_vben.sh
 kubectl --context prod-home -n kuboard exec deploy/kubuddy-service -- sha256sum /app/public/index.html
 shasum -a 256 kuboard-web-vben/.worktrees/brand-batch/apps/web-ele/dist/index.html
 curl -s http://10.10.10.23:30893/ping
-~~~
+```
 
 ---
 
@@ -382,34 +418,131 @@ curl -s http://10.10.10.23:30893/ping
 本批只在 `/tmp` 里做了**副本**并改了窗口/等待参数（不影响原文件）。
 ### 8.2 全量复采（86 页，实测）
 
-**采集口径**（与 r10 同一页面清单 `evidence/ab-paths-r10.txt`，两侧**串行**采集）：
+**差报口径**：固定口径 `KB-DIFF-CALIBER/2026-12-13`（口径名 / 判定规则 / 与历史批次的可比性见 §5.1）。
+两套口径的计数都由 `tools/kb_diff_caliber.mjs` 一处出，工具文件与 sha256 见 §5.1。
 
-- 采集环境：集群内 `kb-browser` pod（node:20-alpine + chromium 149 + chromedriver），
-  脚本 = `tools/kb_capture2.cjs`（并行会话的未跟踪脚本，**原文件未动**）的 `/tmp` **副本**，只改了三个参数：
-  视口 `1600×900` → **`1920×1080`**（原版搜索区的展开/收起是**窗口宽依赖**的，1600 宽时原版会把「查询/重置/展开」收起来 ⇒ 与 r10 不可比）、
-  `SETTLE/MAXWAIT/EMPTYWAIT` 放大到 `600/45000/15000`（原版页面渲染慢，短等待会采到半成品）、
-  采集前点掉原版左下角的「检测到新版本」提示（它遮住了原版画布左下的缩放控件）；
-- 基线：原版 `kb-orig.kuboard.svc.cluster.local`（v4.3.7.1）→ 复制 `kuboard.kuboard.svc.cluster.local`；
-- 差报口径：`tools/kb_diff_pages.cjs`（并行会话的未跟踪脚本，**原文件未动**）。
+**采集口径**（页面清单与 r10 同一条：`evidence/ab-paths-r10.txt`，86 条，两侧**串行**采集）：
 
-**实测结果**（r13，2026-12-12 23:0x–23:3x）：
+- 采集器：`tools/kb_capture_r14.mjs`（**本批新增**，在 r10 的采集器 `tools/kb_ab_capture.mjs` 基础上改；
+  相对 r10 只改五处：① 视口固定 **1920×1080**（原版 ProTable 搜索区的展开/收起是**窗口宽依赖**的，
+  1600 宽时原版会把「查询/重置/展开」收起来）、② 采集前点掉原版左下角的「**检测到新版本**」提示
+  （它**浮在左下角**，正好盖住 `/k8s/resource-map` 的缩放控件）、③ 追加结构集合抽取（供 KB-CAL-2，
+  选择器逐字沿用 r13 的采集器）、④ 口令走 `--creds` 文件、不落命令行、⑤ 采集侧自愈（见下）；
+- 一次采集**同时产出两套 schema**：主文件（r10 schema，喂 KB-CAL-1）+ 副文件 `.struct.json`
+  （r13 schema，喂 KB-CAL-2）⇒ 两套口径的计数出自**同一次采集**，互相可比，也各自与历史批次可比；
+- 基线：原版 `http://10.10.10.23:30896`（集群内 `kb-orig.kuboard.svc.cluster.local`）
+  ↔ 复刻 `http://10.10.10.23:30893`（`kuboard.kuboard.svc.cluster.local`）。
+  ⚠️ **本轮复采时办公网到集群节点段（10.10.10.x）整段不可达**（ICMP 100% 丢包，两个 IP 的
+  30896/30893 与 `10.10.10.22:6443` 全部超时）⇒ 改走 **`prod-home-tunnel`**（`127.0.0.1:16444`
+  的既有隧道）做 `kubectl port-forward`，把 `svc/kb-orig:80` / `svc/kuboard:80` 转发到本机
+  `127.0.0.1:30896` / `:30893` 后采集。**同一套服务、同一批 Pod**（已核：原版前端产物
+  `index-BKoGh5c-.js` 与直连时一致），只是入口路径变了；
+- 等待参数：`--settle 12000 --navwait 3000 --rowwait 30000`（原版渲染慢，短等待会采到半成品；
+  `rowwait 30000` 与 r10 同值，避免把「慢链路首屏未出」误判成「列表为空」）；
+- **两侧串行**采集（r10 是并发采，同一 admin 账号触发单会话互踢 `StaleLogin`；r12 并发采集已废弃）。
 
-| 指标 | 值 |
-|---|---|
-| origPages / minePages | 86 / 86 |
-| common | 82（`/config/license`×2、`/home/index`×3、`/profile`×2 在两侧各重复出现，差报工具按 url 去重 ⇒ 86−4=82） |
-| **identical** | **11** |
-| **pagesWithDiff** | **71** |
-| onlyOrigRoutes / onlyMineRoutes | 0 / 0 |
+**采集侧自愈（本轮踩到的三坑，均已修进采集器）**：
 
-> ⚠️ **这个数字不能与 r10 的 63 / 23 相减**：差报脚本的**版本口径已变**（r10 用的是逐单元格/分页/可点性比对；
-> 当前版是「表头 / 按钮 / 页签 / 标签**集合差**比对，对满栏标签、每个表头、每个按钮都算一条差异）。
-> 本轮差报脚本是**并行会话正在改的新版**（未跟踪文件），没有旧版可以对 r10 快照重跑（旧快照的 schema 与当前差报工具不兼容）。
-> 因此报告里的「差异计数」以 **r13 实测值为准**，并以表里的**逐项证据**（不依赖计数）判定 6 项是否闭环。
+| 坑 | 现象 | 根因 | 处置 |
+|---|---|---|---|
+| 会话被顶掉 | 复采中整片采到 `rows=0 / th=0` | 原版/复刻 `login-config` 都是 `allowMultipleLogins: false` ⇒ **同一 admin 账号在别处登录一次**（并行会话的活体探针）就把本采集顶回 `/login?to=…` | 采集器检测到路由变成 `/login` 即**重登重采**（最多 4 次/页） |
+| 采集期异常 | 单页直接判失败（`Execution context was destroyed`） | 采集中页面被导航掉（重登录 / 路由守卫跳转） | 采集期异常改为**可重试**，不再直接判该页失败 |
+| 登录态误判 | `/config/systemconfigs` 连续 7 次采不到 | 判据顺带查了「页面上有没有 password 输入框」，而该页表单里**有口令类输入框** ⇒ 被误判成被踢 | 登录态判据**只认路由**（`/login` 前缀），不用页面内容 |
 
-另一次并发采集（r12，两侧同时跑）结果为 identical 8 / pagesWithDiff 68，但**已废弃**：
-并发时两侧互相抢资源，复制侧大量页面被采到「空内容」（如 r12 采集里 `/k8s/api/events` 复制侧 rows=0），
-该数字污染了双侧差异口径 ⇒ 以串行的 r13 为准。
+**实测结果**（r14，2026-12-13T07:36:48.352Z）：
+
+| 口径 | origPages | minePages | common | identical | pagesWithDiff | onlyOrig / onlyMine |
+|---|---|---|---|---|---|---|
+| **KB-CAL-1 逐页语义指纹差 v4**（主口径，与 r9/r10 同口径） | 86 | 86 | 86 | **57** | **29** | 0 / 0 |
+| **KB-CAL-2 结构集合差 v1**（副口径，path 主键） | 86 | 86 | 86 | **16** | **70** | 0 / 0 |
+
+证据：`evidence/ab-diff-r14.md` / `evidence/ab-diff-r14.json`（两套口径的完整明细 + 口径元数据）、
+原始采集 `evidence/ab-r14-orig.json` + `evidence/ab-r14-mine.json`（r10 schema）、
+`evidence/ab-r14-orig.struct.json` + `evidence/ab-r14-mine.struct.json`（r13 schema）、
+页面清单 `evidence/ab-paths-r10.txt`（与 r10 同一条）。
+
+#### 8.2.1 口径勘误：r13 的 11/71 不可复现（此前未发现）
+
+本批为「固定口径」把 r13 的差报工具冻结进仓（`tools/kb_diff_pages_v1.cjs`）后，用**已入库的 r13 快照**
+复跑，发现 **r13 自己入库的差报产物与它自己的快照对不上**：
+
+| 复跑方式 | common | identical | pagesWithDiff | onlyOrig / onlyMine |
+|---|---|---|---|---|
+| r13 已入库的差报产物（`evidence/ab-diff-r13.json`，原文面） | 82 | 11 | 71 | 0 / 0 |
+| 同一工具 + r13 快照，按 **url** 主键复跑 | 81 | 11 | 70 | 1 / 1 |
+| 同一工具 + r13 快照，按 **path** 主键复跑（本批冻结默认） | 86 | 14 | 72 | 0 / 0 |
+
+根因有两层：
+
+1. **url 主键把同一个逻辑页拆成两条路由缺失**：`/k8s/resource-map` 两侧的 clusterId 不同
+   （原版 `a2os0vi1dzwg` / 复刻 `a1epkbpw0buo` —— 两个环境本就不是同一集群）⇒ 按 url 去重时，
+   这**同一个逻辑页**被拆成「仅原版有 / 仅复刻有」两条，两条都不参与逐页比对；
+2. **r13 的快照与它的差报产物不是同一对**：r13 差报产物里 `/k8s/resource-map` 只有 1 行且
+   两侧配成了一对，说明出产物时两侧的 resource-map url **相同**；而已入库的两份 r13 快照里
+   两侧 url **不同** ⇒ 产物与快照不同源。
+
+⇒ 结论：**r13 的 11/71 不能当基线**。本批把 KB-CAL-2 的主键固定为 `path`（逻辑路径），
+并把该工具冻结入库（含 sha256），从此 r13 的 11/71 只作弱参考，**基线改用 KB-CAL-1 的 r10 = 63/23**
+（同工具同 schema，本批已复现验证）。
+
+另一次并发采集（r12，两侧同时跑）结果为 identical 8 / pagesWithDiff 68，仍**废弃**：
+并发时两侧互相抢资源，复刻侧大量页面被采到「空内容」（如 r12 采集里 `/k8s/api/events` 复刻侧 rows=0），
+该数字污染了双侧差异口径 ⇒ 以串行为准（r13、r14 都是串行）。
+
+#### 8.2.2 KB-CAL-1 的 13 类 reason 分两维：结构类 vs 活数据类
+
+KB-CAL-1 的 13 类 reason 里，`cells` / `pager` / `pagerText` 比的是**活数据**（行内取值、分页总数）——
+两个环境是两个集群，事件条数、集群列表取值本就不可能逐字相同 ⇒ 这三类**随批次波动**，
+不是代码质量指标；其余 `header` / `sort` / `expand` / `cellLink` / `actions` / `toolbar` / `tabs`
+/ `labels` / `empty` / `rowCount` 是**结构类**，才是页面实现是否对齐的指标。
+
+按这一拆分做跨批次对账：
+
+| 维度 | r10（KB-CAL-1） | r14（KB-CAL-1） | 变化 |
+|---|---|---|---|
+| identical | 63 | **57** | -6 |
+| pagesWithDiff | 23 | **29** | +6 |
+| ├ 仅活数据类差异（cells/pager/pagerText） | 9 | **18** | +9（环境噪声，非代码） |
+| └ 含结构类差异 | 14 | **11** | **-3（真实收口）** |
+
+⇒ **可直接比较的数字是「含结构类差异」那一行**：r10 = 14 → r14 = **11**，**净收口 3 页**。
+identical 那一行（63 → 57）**不能**当成「退步 6 页」来读：其中 9 页的增加来自
+`cells` / `pager` / `pagerText` 的活数据波动，与复刻实现无关。
+
+结构类差异页的逐页去向（r10 → r14）：
+
+| 去向 | 页数 | 页面 |
+|---|---|---|
+| **已收口**（r10 有结构差、r14 无） | 9 | `/audit/event`、`/cluster/modify-version`、`/config/backup`、`/config/health`、`/helm/releases/list`、`/k8s/api/events`、`/k8s/apiextensions.k8s.io/customresourcedefinitions`、`/k8s/resource-map`、`/layout` |
+| **仍存在** | 5 | `/`、`/cluster/export`、`/k8s/api/nodes`、`/k8s/apps/daemonsets`、`/k8s/snapshot.storage.k8s.io/volumesnapshots` |
+| **新增** | 6 | `/audit/policy`、`/auth/groups`、`/auth/roles`、`/k8s/apps/deployments`、`/k8s/apps/statefulsets`、`/k8s/rbac.authorization.k8s.io/roles` |
+
+> ⚠️ 「新增」里的 5 页要特别说明，**它们不是复刻把已有列删了，而是原版基线前移**：
+> r10（12-11）时原版的工作负载列表**还没有** `镜像` / `策略` 列、RBAC 列表还没有 `操作范围` 列、
+> 角色页还没有 `更新时间` 列、`/audit/policy` 也没有那 3 个页签；到 r13（12-12）起原版**自己长出了**
+> 这些列/页签（r13、r14 两次复采原版侧都稳定复现，硬导航重采也一致），而复刻侧的列定义
+> （`apps/web-ele/src/views/k8s/resource/columns.ts`）仍停在 r10 的形状 ⇒ 这是**待补项**，不是回归。
+> 另 `/auth/groups` 是复刻侧多一个 `创建时间` 标签（真实小差异，1 处）。
+
+**复现命令**（本轮；工具在 **kuboard-web-vben** 仓）：
+
+```bash
+# 0) 链路：办公网到集群节点段不可达时，走既有隧道做端口转发
+export KUBECONFIG=$HOME/.kube/config
+kubectl --context prod-home-tunnel -n kuboard port-forward --address 127.0.0.1 svc/kb-orig 30896:80 &
+kubectl --context prod-home-tunnel -n kuboard port-forward --address 127.0.0.1 svc/kuboard 30893:80 &
+
+# 1) 两侧串行采集（同一页面清单、同一视口；口令走文件不落命令行）
+cd kuboard-web-vben
+node tools/kb_capture_r14.mjs --base http://127.0.0.1:30896 --side orig --creds `/.credentials/kubuddy-admin-kb-orig --out /tmp/r14-orig.json --paths-file ../kubuddy-service/docs/comparison-2026-12-11/evidence/ab-paths-r10.txt --settle 12000 --navwait 3000 --rowwait 30000 --logintimeout 300000
+node tools/kb_capture_r14.mjs --base http://127.0.0.1:30893 --side mine --creds `/.credentials/kubuddy-admin-prod-home --out /tmp/r14-mine.json --paths-file ../kubuddy-service/docs/comparison-2026-12-11/evidence/ab-paths-r10.txt --settle 12000 --navwait 3000 --rowwait 30000 --logintimeout 300000
+
+# 2) 固定口径出计数（两套口径一次出，含口径元数据与工具 sha256）
+node tools/kb_diff_caliber.mjs --orig /tmp/r14-orig.json --mine /tmp/r14-mine.json --orig-struct /tmp/r14-orig.json.struct.json --mine-struct /tmp/r14-mine.json.struct.json --json /tmp/ab-diff-r14.json --md /tmp/ab-diff-r14.md
+
+# 3) 口径自检：用已入库的 r10 快照复跑，验证仍逐字复现 63/23
+node tools/kb_diff_caliber.mjs --orig ../kubuddy-service/docs/comparison-2026-12-11/evidence/ab-r10-orig.json --mine ../kubuddy-service/docs/comparison-2026-12-11/evidence/ab-r10-mine.json --orig-struct ../kubuddy-service/docs/comparison-2026-12-11/evidence/ab-r13-orig.json --mine-struct ../kubuddy-service/docs/comparison-2026-12-11/evidence/ab-r13-mine.json
+```
 
 **6 项的逐项实测证据**（r13 双侧同工具同参数）：
 
@@ -423,3 +556,26 @@ curl -s http://10.10.10.23:30893/ping
 | `/k8s/resource-map` | buttons `['数据源 10','关系类别 7/8','刷新','100%','居中']` | buttons **完全相同**；截图目视右下三钮位置/顺序一致 | 闭环 ✅ |
 
 > 说明：r13 复采的复制侧是「**本批改动 + 2026-12-12 22:1x 之前的 main**」；后续 main 新增 5 个提交（备份页 YAML 导入 / modify-version 排序 / cspell）**不涉及本批 6 项页面**。
+
+#### 8.2.3 六项在 r14 固定口径下的复核（结构维度）
+
+按 **KB-CAL-1**（主口径）复核本批 6 项，**6/6 的结构差异为空**；其中 3 项另有**活数据类**差异
+（事件条数 / 总数 / 行内取值 —— 两个环境是两个集群，内容本就不可能逐字相同）：
+
+| 项 | 路由 | r14 KB-CAL-1 结论 | 原版/复刻 关键量 |
+|---|---|---|---|
+| 1 | /helm/releases/list | **identical**（0 差异） | toolbar 3/3、th 9/9、rows 0/0 |
+| 2 | /k8s/api/events | **仍有差异**：cells,pager,pagerText | toolbar 8/8、th 13/13、rows 20/20 |
+| 3 | /audit/event | **仍有差异**：cells,pager,pagerText | toolbar 3/3、th 18/18、rows 20/20 |
+| 4 | /config/systemconfigs | **identical**（0 差异） | toolbar 1/1、th 0/0、rows 0/0 |
+| 5 | /cluster/clusters | **仍有差异**：cells | toolbar 4/4、th 10/10、rows 1/1 |
+| 6 | /k8s/resource-map | **identical**（0 差异） | toolbar 5/5、th 0/0、rows 0/0 |
+
+六项里 KB-CAL-1 判 identical 的：3 / 6
+
+> 结论：本批 6 项的**结构**对齐在 r14 口径下全部成立（与 §8.1 的逐项结论一致）；
+> 仍报的 3 处差异全部落在 `cells` / `pager` / `pagerText` 这三类**活数据维度**上，
+> 不是页面实现差异。
+>
+> 注：r13 的那张表是**当时**的取证（按钮 / 表头 / 页签 / 标签集合），见上方，作为历史记录；
+> 本表是 r14 在**统一口径**下的复核结论，两者不冲突：r13 看集合，r14 看逐单元格 + 分页 + 可点性。

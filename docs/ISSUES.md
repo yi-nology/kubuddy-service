@@ -166,6 +166,7 @@
 | ISSUE-133 | P1 | 前端 | **多集群下「本页属于哪个集群」取值分叉（内部一致性缺陷）**：CR 路由 `/k8s/cr/{group}/{resource}` 没有集群段 ⇒ 页面的 `ctx.clusterId` 回落成 `clusterStore.currentId`（当前集群），而**列表取数走的是作用域**（可从 `?clusterId=` 恢复）⇒ 同一次进入页面，列表查 A 集群、`resource-name-to-kind` 与 `crd-printer-columns` 查 B 集群 ⇒ **CR 列表页整组打印列消失**（原版同页有 repo/workspace/appType/State 四列）；连锁发现两个同类取值缺陷：节点行「内部 IP」把所有 `status.addresses` 用**空串 join** ⇒ 渲染成 `10.60.226.43ubuntu-2404-k3s-master01`；列表页脚判据 `totalRows > 0 && directList` ⇒ 直连族 **0 行**时掉进缓存族那支，渲染 `共 0 条 20条/页` 而原版是 `已加载 0 条` | ✅ 已收口（2026-12-07：① 新增 `views/k8s/resource/pageCluster.ts::resolvePageCluster`（路由 → 作用域 → 全局）并让 `loadItems` 用它，kind 查询/打印列/列表取数从此同源；② `internalIP` 只取 InternalIP，角色改为 `roleTags` 数组 + `el-tag` 徽章（原版形态）；③ 页脚判据改 `v-if="directList"`。各带回归测试与变异验证：`pageCluster.test.ts`（5 例）/`nodeRow.test.ts`（2 例）/`listFooter.test.ts`（2 例），去掉修复即变红。**已部署 43 并活体复验**：CR 页表头 = `名称\|集群\|repo\|workspace\|appType\|State\|创建时间\|操作`（与原版逐字相同）、nodes 行 = `10.60.226.43` / `control-plane etcd master`、三条路由页脚 `已加载 0 条` / `共 0 条 20条/页 1 前往 页` / `共 174 条 20条/页 … 9 前往 页` 均与原版逐字相同） |
 | ISSUE-132 | P1 | 前端 | **43 集群活体原版（v4.3.7.1，2026-12-05 重建后）逐页语义对拍暴露的 3 类真差异**：① **列表每页条数**——原版是 20 条/页（请求 `pageSize=20`、渲染 20 行、档位 10/20/50/100），复刻是 10 条/页且无 100 档（复刻代码里那段「原版默认 10」的注释是把**复刻自己的请求**当成了原版的：两侧路径只差品牌域名 `cluster.kuboard.cn` vs `cluster.kubuddy.cn`）；② **auth 三页**（用户/用户组/角色）——角色列表多一列「更新时间」（活体原版的角色列表没有、用户组才有）、时间戳直接显示 ISO 原始串（原版渲染成 `2026-12-07 16:14:20+08:00`；两侧 API 契约其实**同形** ⇒ 差在前端不在后端）、分页器用 vxe 的（原版是 `el-pagination`，文案「共 6 条 20条/页 1 前往 页」）；③ **行内动作配色**——原版按语义分色（删除=danger 红、日志/终端·访问=success 绿、其余=primary 蓝），复刻全蓝（连「删除」也是蓝的） | ✅ 已收口（2026-12-07：①②③ 均按**活体原版**修好，各带回归测试 + 变异验证——新增 `views/k8s/resource/listPageSize.ts`（`LIST_PAGE_SIZE=20` / `LIST_PAGE_SIZES=[10,20,50,100]`）、`views/auth/time.ts`（`formatAuthTime`，dayjs `YYYY-MM-DD HH:mm:ssZ`）、`__tests__/listPageSize.test.ts`、`views/auth/__tests__/authListParity.test.ts`、`__tests__/rowActionTone.test.ts`；③ 走 CSS 语义修饰类，**不移植原版调色板**（调色板是既定设计面）。**已部署到 43 并活体复验**：复刻请求 `pageSize=20`、渲染 20 行、pods 总数两侧同为 167、分页器文案与原版逐字相同、角色列表列头与原版一致、时间戳同格式、行内动作 删除=红/日志终端=绿/YAML=蓝。**同时修了两个测量侧缺陷**：对拍采集器 v4 改为语义口径（列按表头标签建索引、逐行比值、动作逐元素比、分页数值化 + 作用域钉到 k3s43），比对器的 `onlyMine` 统计 bug（把自己当全集 ⇒ 52 条路由被吃掉）已修。**未做**：原版 auth 三页表格的**展开列**（原版行内有展开箭头、复刻是常驻右侧详情面板）与表头右侧 3 个**纯图标按钮**（刷新/滑块/放大镜）属结构/视觉面，另行立项） |
 | ISSUE-140 | P0 | 行为 | **MCP 写路径 5 类缺陷**（apply_k8s 新建不可用 / PATCH 415 / delete_collection 忽略 propagationPolicy / evict·drain 的 force·grace·dryRun 全丢 / restart 注解键与 UI 不一致） | ✅ 已修（2026-12-10，单测钉住请求形态 + k3s43 活体验证 8 项全通过） |
+| ISSUE-141 | P1 | 行为 | **列表排序缺唯一 tiebreaker**：变更计划 / 审计等 6 处列表只按时间排序，同值行次序未定义 ⇒ 并发写入下 offset 翻页漏记录 / 重复记录，平台增量同步快照不一致 | ✅ 已修（2026-12-14：6 处排序 + 缺省排序路径全量补 id tiebreaker，排序键+tiebreaker 进索引，README + docs/paging-semantics.md 声明平台侧「水位 + id 去重」增量拉取协议，并发写入下一致性单测钉住 + 变异自证） |
 | ISSUE-139 | P1 | 前端 | **资源详情页是此前对拍的空白层，实测比原版少整块功能**：12-08 的「逐页逐按钮点击对拍」只覆盖 50 个**列表/配置页**，详情页从未对拍。43 活体（`tools/kb_detail_probe.mjs`，两侧各跑 Pods + Deployments 详情）实测：① Deployment 详情原版 **4 个页签（详情/网络/YAML/关联资源）**，复刻只有 3 个（代码注释写了 network、`DETAIL_TABS` 里没有）；② 原版有**发布进度**块（0/1、期望/就绪/可用/最新/不可用 + 原因 + 信息 + 查看事件），复刻整块不存在；③ 原版有**发布版本历史**（#17… #7，每条 查看副本集 YAML / 删除副本集 / **回滚到 #N**），复刻只有「变更历史」对话框；④ 原版有**副本集与容器组列表**（未就绪·失败 / 时间 / 节点 + 删除容器组），复刻不存在；⑤ Pod 详情缺**容器级 bash 终端**、**下载日志**、**追踪日志** 三个入口（复刻容器行只有「日志」）；⑥ 事件区缺「全部事件 / 仅看告警」档位与「已显示 N 条，共 M 条」总数；⑦ 缺 编辑 / 创建副本 / CI/CD 集成 / 更多 等头部动作（复刻详情页只有删除 + 变更历史 + 重启工作负载 + 修改镜像 tag） | 🟢 fixed（2026-12-09 复验：D1–D10 全部修复；同对象对拍（两侧同指 k3s43 的 `alert-platform/alert-platform-api`，uid `5bd23420-e872-4458-b4e4-3dd7f49282b6`）又暴露并修掉 7 处口径缺陷 N1–N7——发布进度指标集与「最新/当前」标签错位、DaemonSet 已调度口径、阶段文案、事件分页、事件相对时间、头部独立 YAML 按钮、更多细节默认收起、容器块批量执行。证据 `docs/comparison-2026-12-08/detail-workload-gap.md` ＋ `docs/evidence/detail-2026-12-08/{before,after}/`。**残留差异如实记档**：事件分页原版走服务端缓存分页（本仓前端切片）、CI/CD 无 AccessKey、下载日志无时间窗聚合、网络面板无写操作、YAML 保存无 diff 确认；StatefulSet/DaemonSet 仅有单测未做同对象活体对拍） |
 
 ---
@@ -7674,4 +7675,44 @@ apiserver 而非本地假绿。现场已清理（ns 删除 / 服务停止 / 库 
 
 **本轮同时修掉**：`apply_k8s` 的自写简化 YAML 解析器**不认列表**（Deployment 的 `containers`
 被静默丢弃，对象打到 apiserver 才报 400）⇒ 换 `gopkg.in/yaml.v3` 真解析，新增列表解析回归用例。
+
+### ISSUE-141 列表排序缺唯一 tiebreaker ⇒ 并发写入下 offset 翻页漏记录 / 重复记录（P1 · 行为）—— ✅ 已修（2026-12-14）
+
+**来源**：`yi-nology/kubuddy-service#25`（fuxi 平台接入第四批：平台侧要同步变更计划状态，
+拉列表 + 拉详情 + SSE 订阅）。
+
+**现象**：变更计划 / 审计列表只按时间排序 ⇒ 同值记录的相对次序**未定义** ⇒ 并发写入下
+offset 翻页会漏记录 / 重复记录 ⇒ 平台增量同步拿到不一致快照。
+
+**落点与修法**（排序键 + tiebreaker 一起进索引；语义声明见 `docs/paging-semantics.md`）：
+
+| 落点 | 原排序 | 现排序 |
+|---|---|---|
+| `biz/service/change_plan.go` listPlans | `create_time DESC` | `create_time DESC, id ASC` |
+| `biz/service/change_plan_task_summary.go`（3 处：汇总 / 近期终态 / 活跃） | `create_time DESC / ASC` | `+ id ASC` |
+| `biz/service/cluster_extra.go` 同步任务日志 | `create_time DESC` | `+ id ASC` |
+| `biz/service/audit.go` 修订历史 | `req_time DESC` | `+ id ASC` |
+| `biz/service/audit.go` 会话汇总（GROUP BY session_id） | `end_time DESC` | `+ session_id ASC`（主键 id 不在聚合结果集里，PG 下 ORDER BY id 会报错） |
+| `biz/service/list_sort.go` 缺省排序路径（users / groups / clusters / licenses / audit） | 裸默认序 | `+ id ASC`（白名单命中路径原本就有） |
+
+**索引**：新增 DDL 脚本 `pkg/ddl/{mysql,postgre}/upgrade/v4.3.3.0/kb_list_sort_tiebreaker_idx.sql`
+（`kb_mcp_change_plan (user_id, create_time, id)` /
+`(user_id, status, create_time, id)` /
+`kb_cluster_sync_task_log (cluster_sync_task_id, create_time, id)`）+ `script-list.yaml` 登记；
+审计月表**新建时**补 `(req_time, id)` 复合索引（存量月表不做阻塞式索引重建，
+靠 `req_time` 单列索引 + 主键 tie-breaker 兜底；正确性不依赖索引）。
+
+**平台侧协议（语义声明）**：水位（上次拉到的最新一行 `(create_time, id)`）+ id 去重
++ 遇水位即停 ⇒ **不漏不重**；单测里有可执行的参考实现。
+
+**为什么不加游标 query 参数**：主端口的路径/参数集合是**对拍契约面**（README §7.2 首段），
+819 例黄金对拍在外部环境执行（本仓无对拍执行器）⇒ 无法在本轮核验新增参数是否破坏契约面；
+issue #25 的判据允许「游标翻页接口**或**语义声明」⇒ 对外参数、响应结构、
+`pageNum/pageSize` 默认值（1/10）与 `pageSize ≤ 100` 校验**全部不变**。
+
+**判据与验收**：`biz/service/list_sort_stable_test.go` 6 项单测（口径 / SQL 真带 tiebreaker /
+同值行全序 / 并发写入下不漏不重 / 源码扫描防漏）+ **变异自证**（去掉 tiebreaker ⇒ 同值行次序
+退回插入序 `[plan-01 plan-00 plan-03 plan-02 plan-05 plan-04]`，判据转红 ⇒ 有牙齿）。
+**未做**：819 例黄金对拍在外部环境 ⇒ 本轮**未**核验对拍面零漂移（如实记档）。
+
 

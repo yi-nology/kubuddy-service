@@ -142,7 +142,8 @@ func (s *Services) planSummaryRows(userID, status string) ([]planSummaryRow, err
 		q = q.Where("status = ?", status)
 	}
 	var plans []db.TableMCPChangePlan
-	if err := q.Order("create_time DESC").Limit(200).Find(&plans).Error; err != nil {
+	// ISSUE-25：排序补唯一 tiebreaker（id ASC）⇒ 全序。
+	if err := orderStable(q, "create_time DESC").Limit(200).Find(&plans).Error; err != nil {
 		return nil, err
 	}
 	tasks := s.planTaskColumns(plans)
@@ -414,10 +415,11 @@ func (s *Services) planConflictScope(userID string, rows []planSummaryRow) ([]pl
 	}
 
 	var active []db.TableMCPChangePlan
-	err := s.DB.Model(&db.TableMCPChangePlan{}).
+	// ISSUE-25：排序补唯一 tiebreaker（id ASC）⇒ 全序。
+	err := orderStable(s.DB.Model(&db.TableMCPChangePlan{}).
 		Where("user_id = ?", userID).
-		Where("status IN ?", []string{"CREATED", "PENDING", "APPROVED", "APPLYING"}).
-		Order("create_time ASC").Limit(50).Find(&active).Error
+		Where("status IN ?", []string{"CREATED", "PENDING", "APPROVED", "APPLYING"}),
+		"create_time ASC").Limit(50).Find(&active).Error
 	if err != nil {
 		return nil, err
 	}
@@ -432,11 +434,12 @@ func (s *Services) planConflictScope(userID string, rows []planSummaryRow) ([]pl
 	// 上游把 listRecentTerminalPlans 包在 try/catch 里（失败只 trace 日志、
 	// 作用域继续用活跃 plan）⇒ 这里同样不因它失败而整体报错。
 	var terminal []db.TableMCPChangePlan
-	err = s.DB.Model(&db.TableMCPChangePlan{}).
+	// ISSUE-25：排序补唯一 tiebreaker（id ASC）⇒ 全序。
+	err = orderStable(s.DB.Model(&db.TableMCPChangePlan{}).
 		Where("user_id = ?", userID).
 		Where("status IN ?", []string{"APPLIED", "REJECTED", "CANCELED", "PARTIAL_APPLIED", "FAILED", "EXPIRED"}).
-		Where("create_time >= ?", now.Add(-24*time.Hour)).
-		Order("create_time DESC").Limit(100).Find(&terminal).Error
+		Where("create_time >= ?", now.Add(-24*time.Hour)),
+		"create_time DESC").Limit(100).Find(&terminal).Error
 	if err == nil {
 		for i := range terminal {
 			p := &terminal[i]

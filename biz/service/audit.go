@@ -583,7 +583,9 @@ func (s *Services) listRevisionHistory(ctx context.Context, c *app.RequestContex
 		return
 	}
 	var rows []db.TableAuditEvent
-	if err := q.Order("req_time DESC").Offset((pageNum - 1) * pageSize).Limit(pageSize).Find(&rows).Error; err != nil {
+	// ISSUE-25：排序补唯一 tiebreaker（id ASC）⇒ 全序。审计是持续写入的数据，
+	// offset 翻页在并发写入下会漏记录 / 重复记录（平台侧协议见 README §8）。
+	if err := orderStable(q, "req_time DESC").Offset((pageNum - 1) * pageSize).Limit(pageSize).Find(&rows).Error; err != nil {
 		response.Fail(c, http.StatusInternalServerError, "查询审计日志表失败 "+table)
 		return
 	}
@@ -803,15 +805,18 @@ func (s *Services) listAuditSessionSummary(ctx context.Context, c *app.RequestCo
 	}
 
 	var rows []aggRow
-	err := q.Select(`session_id, MAX(user_id) AS user_id, MAX(user_name) AS user_name,
+	q = q.Select(`session_id, MAX(user_id) AS user_id, MAX(user_name) AS user_name,
 		MAX(client_name) AS client_name, MAX(client_version) AS client_version,
 		MAX(access_key_id) AS access_key_id, MAX(session_id_origin) AS session_id_origin,
 		MIN(req_time) AS start_time, MAX(req_time) AS end_time, COUNT(*) AS op_count,
 		SUM(CASE WHEN status >= 200 AND status < 300 THEN 1 ELSE 0 END) AS success_count,
 		COUNT(DISTINCT plan_id) AS plan_count, COUNT(DISTINCT cluster_id) AS cluster_count`).
-		Group("session_id").
-		Order("end_time DESC").
-		Offset((pageNum - 1) * pageSize).
+		Group("session_id")
+	// ISSUE-25：聚合行的 tiebreaker 用 session_id（主键 id 不在 GROUP BY 里）。
+	for _, clause := range auditSessionSummaryOrderClauses() {
+		q = q.Order(clause)
+	}
+	err := q.Offset((pageNum - 1) * pageSize).
 		Limit(pageSize).
 		Scan(&rows).Error
 	if err != nil {

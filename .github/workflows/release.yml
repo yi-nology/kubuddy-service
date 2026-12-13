@@ -101,10 +101,19 @@ jobs:
         id: buildtime
         run: echo "value=$(date -u +%FT%TZ)" >> "$GITHUB_OUTPUT"
 
+      # ⚠️ commit 必须取**实际检出**的 HEAD（= tag 指向的提交，上一步的守卫已断言过），
+      #    不能用 ${{ github.sha }}：workflow_dispatch 时 github.sha 是「触发 dispatch
+      #    的 ref 的 HEAD」（默认分支 main），而代码是按 inputs.tag 检出的 ⇒ 两者可能
+      #    不同（2026-12-14 v0.3.5 实测：manifest 与二进制都记 a86bd98，实际构建的
+      #    是 tag 的 c68d6c3）⇒ 产物 provenance 记错提交。
+      - name: Resolve build commit
+        id: buildcommit
+        run: echo "value=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
       - name: Build binaries
         env:
           TAG: ${{ steps.version.outputs.tag }}
-          COMMIT: ${{ github.sha }}
+          COMMIT: ${{ steps.buildcommit.outputs.value }}
           BUILD_TIME: ${{ steps.buildtime.outputs.value }}
         run: |
           set -euo pipefail
@@ -126,7 +135,7 @@ jobs:
       - name: Generate build manifest
         env:
           TAG: ${{ steps.version.outputs.tag }}
-          COMMIT: ${{ github.sha }}
+          COMMIT: ${{ steps.buildcommit.outputs.value }}
           BUILD_TIME: ${{ steps.buildtime.outputs.value }}
         run: |
           set -euo pipefail
@@ -165,7 +174,7 @@ jobs:
           PY
 
       - name: Upload binaries
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: kubuddy-binaries
           path: dist/
@@ -174,7 +183,7 @@ jobs:
       # SLSA provenance（Sigstore 签名）——公开仓免费；让产物自带「谁在什么提交上构建」的凭据。
       # ⚠ 本地无法验证（需 GitHub 侧跑一次确认），失败不阻断发布（attest: false）。
       - name: Attest build provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
             dist/kubuddy-linux-amd64
@@ -190,9 +199,47 @@ jobs:
           tag_name: ${{ steps.version.outputs.tag }}
           name: KuBuddy Server ${{ steps.version.outputs.tag }}
           body_path: release-notes.md
+          # ⚠ 资产清单**不可重叠**（2026-12-14 v0.3.5 实测踩坑）：
+          #   dist/kubuddy-* 已经覆盖 kubuddy-checksums.txt，再显式列一次 ⇒
+          #   同一资产被上传两次 ⇒ 第二次走「更新已有资产」路径 ⇒ PATCH 404
+          #   （Not Found）⇒ 该资产被删且**没有补回** ⇒ release 只剩 4 个资产、
+          #   缺 checksums，且停在 draft 发不出去（v0.3.4 只是侥幸没触发）。
+          #   ⇒ 这里只写两组**不重叠**的资产：kubuddy-* 家族 + build-manifest.json。
           files: |
             dist/kubuddy-*
-            dist/kubuddy-checksums.txt
             dist/build-manifest.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # 交付验收（fail-closed）：「上传动作成功」≠「资产齐全」——
+      # 上一步的踩坑就是「动作报错 + 资产被删」，这里再兜一层：
+      # 期望集 = build-manifest.json 里列的每个二进制 + kubuddy-checksums.txt
+      #          + build-manifest.json 自身；缺任何一项 ⇒ 判红。
+      - name: Verify release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" > /tmp/rels.json
+          python3 - <<'PY'
+          import json, os, sys
+          tag = os.environ["TAG"]
+          rels = json.load(open("/tmp/rels.json", encoding="utf-8"))
+          rel = next((r for r in rels if r.get("tag_name") == tag), None)
+          if rel is None:
+              print("::error::找不到 tag %s 对应的 release" % tag)
+              sys.exit(1)
+          manifest = json.load(open("dist/build-manifest.json", encoding="utf-8"))
+          want = {a["file"] for a in manifest["artifacts"]}
+          want |= {"kubuddy-checksums.txt", "build-manifest.json"}
+          got = {a["name"] for a in rel.get("assets", [])}
+          missing = sorted(want - got)
+          if missing:
+              print("::error::发布资产不齐全，缺: %s（实际: %s）" % (missing, sorted(got)))
+              sys.exit(1)
+          if rel.get("draft"):
+              print("::error::release %s 仍是 draft，未发布" % tag)
+              sys.exit(1)
+          print("OK release assets complete: %s" % sorted(got))
+          PY

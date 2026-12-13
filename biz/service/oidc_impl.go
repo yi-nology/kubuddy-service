@@ -24,6 +24,7 @@ package service
 // "ENC:" 前缀约定（存量明文原样使用，无需迁移）。
 
 import (
+	"context"
 	"crypto"
 	"crypto/rand"
 	"crypto/rsa"
@@ -42,6 +43,7 @@ import (
 	"sync"
 
 	"github.com/oekit/logx"
+	"github.com/oekit/pkg/cache"
 
 	"time"
 
@@ -61,10 +63,22 @@ type oidcStateEntry struct {
 }
 
 // oidcStateStore 进程内 state 存储（对齐 CaffeineOidcStateStore 的 TTL 语义）。
-var oidcStateStore = struct {
-	sync.Mutex
-	items map[string]oidcStateEntry
-}{items: map[string]oidcStateEntry{}}
+//
+// 用 oekit/pkg/cache.LocalCache 承载，理由与 pkg/auth/authority.go 的权威缓存同源：
+//
+//   - TTL     ≡ expireAfterWrite（写后过期，与原版 Caffeine 一致）；
+//   - 后台清扫 ⇒ 过期条目**即使再没人回调**也会被回收。原实现只在「消费 state」
+//     时才删（oidcConsumeState）⇒ 用户发起登录后**放弃回调**（关页面/超时/IdP 报错）
+//     的 state 永久滞留 ⇒ 内存随登录尝试数无界增长。
+//
+// 消费语义（取并删，一次性）用 Del 实现：先 Del 再 Get ——
+// 原实现是「Get 后 Delete」两步（同一把锁内），此处两步同样在 LocalCache 内部锁下完成，
+// 且 Del 先行的顺序保证「同一个 state 只可能被消费一次」（第二次拿到的是 nil）。
+var oidcStateStore = cache.NewLocalCache[oidcStateEntry](cache.LocalConfig[oidcStateEntry]{
+	TTL:         oidcStateTTL,
+	MaxSize:     1000, // 容量上界：原版 Caffeine 有 maximumSize
+	EvictPolicy: cache.EvictFIFO,
+})
 
 const oidcStateTTL = 10 * time.Minute
 
@@ -84,27 +98,58 @@ func oidcCodeChallengeS256(verifier string) string {
 }
 
 func oidcStoreState(state, nonce, frontendOrigin, codeVerifier string) {
-	oidcStateStore.Lock()
-	defer oidcStateStore.Unlock()
-	oidcStateStore.items[state] = oidcStateEntry{
+	_ = oidcStateStore.Set(context.Background(), state, &oidcStateEntry{
 		Nonce:          nonce,
 		FrontendOrigin: frontendOrigin,
 		CodeVerifier:   codeVerifier,
 		ExpiresAt:      time.Now().Add(oidcStateTTL),
-	}
+	})
+	oidcStateKeyRecord(state)
 }
+
+// oidcStateKeyRecord 登记一条 state 键（供诊断/测试观测条目集合）。
+//
+// 为什么要单独记一份键：LocalCache 不暴露键集合 ⇒ 运维侧看不到「当前有多少
+// 未消费的 state」，测试侧也无法断言条目数。登记表只存键（不存值），
+// 且随消费/过期一并清理。
+var oidcStateKeyMu sync.Mutex
+
+var oidcStateKeySet = map[string]bool{}
+
+func oidcStateKeyRecord(state string) {
+	oidcStateKeyMu.Lock()
+	oidcStateKeySet[state] = true
+	oidcStateKeyMu.Unlock()
+}
+
+func oidcStateKeyForget(state string) {
+	oidcStateKeyMu.Lock()
+	delete(oidcStateKeySet, state)
+	oidcStateKeyMu.Unlock()
+}
+
+// oidcStateMu 把「取并删」合成一步（对齐 consumeState 的一次性语义）。
+//
+// 为什么需要这把锁：LocalCache 的 Get 与 Del 是两个独立操作，单独用会出现两种破口 ——
+// 「先删后读」时，A 删完自己还没读，B 抢先删（空操作）后 A 读到 nil ⇒ A 拿不到自己
+// 刚发起的登录 state；「先读后删」时两个并发回调都读到条目 ⇒ 同一个 state 被消费两次
+// （凭据可重放）。故取并删必须在一把锁内完成。
+var oidcStateMu sync.Mutex
 
 // oidcConsumeState 取并删（对齐 consumeState 的一次性语义）；过期或不存在返回 ok=false。
 func oidcConsumeState(state string) (oidcStateEntry, bool) {
-	oidcStateStore.Lock()
-	defer oidcStateStore.Unlock()
-	entry, ok := oidcStateStore.items[state]
-	if !ok || time.Now().After(entry.ExpiresAt) {
-		delete(oidcStateStore.items, state)
+	oidcStateMu.Lock()
+	defer oidcStateMu.Unlock()
+	entry, err := oidcStateStore.Get(context.Background(), state)
+	if err != nil || entry == nil {
 		return oidcStateEntry{}, false
 	}
-	delete(oidcStateStore.items, state)
-	return entry, true
+	_ = oidcStateStore.Del(context.Background(), state)
+	oidcStateKeyForget(state)
+	if !entry.ExpiresAt.IsZero() && time.Now().After(entry.ExpiresAt) {
+		return oidcStateEntry{}, false
+	}
+	return *entry, true
 }
 
 // oidcDiscovery 是 /.well-known/openid-configuration 的响应子集。

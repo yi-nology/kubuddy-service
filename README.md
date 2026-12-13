@@ -380,3 +380,30 @@ STATIC_LOCATIONS=/path/to/app-extracted/public SERVER_PORT=19091 ./kubuddy
 
 未实现的路由会返回 **501**（`该接口尚未实现: Ctrl.method`），
 便于对照 `analysis/api-map.json` 逐条推进。
+
+---
+
+## 10. 列表排序与平台增量拉取语义（ISSUE-25）
+
+**服务端保证**：所有列表排序都追加**唯一 tiebreaker**（主键 `id`）⇒ 列表是**全序**
+（同时间戳记录的相对次序确定）。
+
+| 列表 | ORDER BY |
+|---|---|
+| 变更计划列表 `GET /api/mcp.kuboard.cn/v4/change-plans` | `create_time DESC, id ASC` |
+| 审计事件列表 `GET /api/audit.kuboard.cn/v4/audit-event` | `req_time DESC, id ASC`（白名单排序时 `<列> <方向>, id ASC`） |
+| 审计修订历史 / 会话汇总 | `req_time DESC, id ASC` / `end_time DESC, session_id ASC` |
+| 集群同步任务日志 | `create_time DESC, id ASC` |
+
+**平台侧增量拉取协议**（不漏不重）：
+
+1. 记下上次拉到的**最新一行**作为水位 `(create_time, id)`；
+2. 本次从第 1 页往后翻，**遇到水位行即停** ⇒ 停线以上就是本轮增量；
+3. 同一 `id` 只认第一次 ⇒ 翻页途中并发写入造成的重复被吃掉。
+
+**为什么不给 REST 加游标参数**：主端口的路径/参数集合是**对拍契约面**（§7.2 首段），
+819 例黄金对拍在外部环境跑（本仓无对拍执行器）⇒ 无法在本轮核验新增参数是否破坏契约面；
+issue #25 的判据允许「游标翻页接口**或**语义声明」⇒ 本轮走语义声明路线，
+**对外参数、响应结构、`pageNum/pageSize` 默认值（1/10）与 `pageSize ≤ 100` 校验全部不变**。
+
+完整契约与边界见 `docs/paging-semantics.md`。

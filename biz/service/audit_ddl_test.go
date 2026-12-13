@@ -137,7 +137,9 @@ func TestEnsureAuditTablePGConcurrentIdempotentAndIndexed(t *testing.T) {
 		t.Errorf("表数量 = %d, want 1", tables)
 	}
 
-	// 12 个二级索引（原版 createIndex×11 + addSessionIdIndex）
+	// 13 个二级索引（原版 createIndex×11 + addSessionIdIndex + ISSUE-25 的
+	// (req_time, id) 复合索引：审计列表按 req_time DESC, id ASC 排序 ⇒
+	// 排序键与唯一 tiebreaker 同进索引，避免同值行再走文件排序）
 	var idxCount int64
 	if err := s.DB.Raw(
 		"SELECT count(*) FROM sqlite_master WHERE type='index' AND name LIKE ?",
@@ -145,8 +147,18 @@ func TestEnsureAuditTablePGConcurrentIdempotentAndIndexed(t *testing.T) {
 	).Scan(&idxCount).Error; err != nil {
 		t.Fatalf("查索引失败: %v", err)
 	}
-	if idxCount != 12 {
-		t.Errorf("二级索引数量 = %d, want 12", idxCount)
+	if idxCount != 13 {
+		t.Errorf("二级索引数量 = %d, want 13", idxCount)
+	}
+	var composite int64
+	if err := s.DB.Raw(
+		"SELECT count(*) FROM sqlite_master WHERE type='index' AND name=?",
+		table+"_req_time_id_IDX",
+	).Scan(&composite).Error; err != nil {
+		t.Fatalf("查复合索引失败: %v", err)
+	}
+	if composite != 1 {
+		t.Errorf("ISSUE-25 的 (req_time, id) 复合索引缺失")
 	}
 	for _, col := range auditPGIndexCols {
 		name := table + "_" + col + "_IDX"
@@ -172,8 +184,8 @@ func TestEnsureAuditTablePGConcurrentIdempotentAndIndexed(t *testing.T) {
 	).Scan(&idxCount).Error; err != nil {
 		t.Fatalf("查索引失败: %v", err)
 	}
-	if idxCount != 12 {
-		t.Errorf("重跑后索引数量 = %d, want 12", idxCount)
+	if idxCount != 13 {
+		t.Errorf("重跑后索引数量 = %d, want 13", idxCount)
 	}
 }
 

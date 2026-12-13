@@ -147,11 +147,27 @@ func (s *Services) listK8sObjectInCache(ctx context.Context, c *app.RequestConte
 	}
 
 	// clusterName：原版从 kb_cluster JOIN 出来（ClusterSyncDataExtEntity.clusterName）
+	//
+	// 只取**本页涉及的集群**：原实现无 WHERE 地全表拉 kb_cluster（每个集群一行），
+	// 再在内存里映射到本页 N 行的 cluster_id ⇒ 集群数远大于页大小时白拉一遍。
+	// 改为按本页行的 cluster_id 集合精确取 ⇒ 拉取量从「集群总数」降到「本页涉及数」
+	//（≤ 页行数）。取值口径不变（同样来自 kb_cluster 的 id→name，缺名即空串）。
 	clusterNames := map[string]string{}
-	var clusterRows []db.TableCluster
-	if err := s.DB.Select("id", "name").Find(&clusterRows).Error; err == nil {
-		for i := range clusterRows {
-			clusterNames[clusterRows[i].ID] = clusterRows[i].Name
+	clusterIDs := make([]string, 0, len(rows))
+	seenCluster := make(map[string]bool, len(rows))
+	for i := range rows {
+		if seenCluster[rows[i].ClusterID] {
+			continue
+		}
+		seenCluster[rows[i].ClusterID] = true
+		clusterIDs = append(clusterIDs, rows[i].ClusterID)
+	}
+	if len(clusterIDs) > 0 {
+		var clusterRows []db.TableCluster
+		if err := s.DB.Select("id", "name").Where("id IN ?", clusterIDs).Find(&clusterRows).Error; err == nil {
+			for i := range clusterRows {
+				clusterNames[clusterRows[i].ID] = clusterRows[i].Name
+			}
 		}
 	}
 

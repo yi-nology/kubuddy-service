@@ -1182,8 +1182,9 @@ func (s *Services) listSyncTaskLogs(ctx context.Context, c *app.RequestContext, 
 		limit = 20
 	}
 	var rows []db.TableClusterSyncTaskLog
-	if err := s.DB.Where("cluster_sync_task_id = ?", r.ClusterSyncTaskId).
-		Order("create_time DESC").Limit(limit).Find(&rows).Error; err != nil {
+	// ISSUE-25：排序补唯一 tiebreaker（id ASC）⇒ 全序。
+	if err := orderStable(s.DB.Where("cluster_sync_task_id = ?", r.ClusterSyncTaskId),
+		"create_time DESC").Limit(limit).Find(&rows).Error; err != nil {
 		response.Fail(c, http.StatusInternalServerError, "查询同步任务日志失败")
 		return
 	}

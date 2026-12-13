@@ -47,3 +47,4 @@ upgrade:
   - upgrade/v4.3.5.0/kb_u_user_sync_degraded_mute.sql
   - upgrade/v4.3.5.0/kb_u_user_sync_failed_mute.sql
   - upgrade/v4.3.7.1/kb_cluster_service_node_port_range.sql
+  - upgrade/v4.3.3.0/kb_list_sort_tiebreaker_idx.sql

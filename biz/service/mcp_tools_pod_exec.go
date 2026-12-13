@@ -30,7 +30,6 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"time"
 
 	"github.com/cloudwego/hertz/pkg/app"
@@ -520,23 +519,50 @@ func podExecResolveTimeout(timeoutSeconds int, cfg podExecConfig) int {
 
 // ---------- 并发闸（对应 PodExecTools.concurrentGate） ----------
 
-var podExecConcurrentGate sync.Map // userKey → *int32
+// podExecConcurrentGate 记每个用户在途的 exec 数（key = userKey）。
+//
+// 为什么用「互斥锁 + 计数 map」而不是 sync.Map + 原子计数：
+//
+//  1. 只增不减 ⇒ 每个用过 exec 的用户在 map 里**永久留一条**（计数归零也不删）
+//     ⇒ 键数随用户数无界增长。现在归零即删键 ⇒ 键数 = 当前有在途 exec 的用户数。
+//  2. 「归零删键」与「并发自增」天然竞态（删键会丢一次自增 ⇒ 上限被放松一名额）；
+//     用一把锁把「读-改-写」做成整体 ⇒ 无竞态、无需哨兵值。
+//  3. 原来的 LoadOrStore(userKey, new(int32)) **每次调用都分配**一个 int32（命中时
+//     白分配）⇒ 去掉。
+var podExecConcurrentGate = struct {
+	sync.Mutex
+	counts map[string]int
+}{counts: map[string]int{}}
 
 // podExecAcquire 申请一个并发名额；返回 false 表示超过上限。
 func podExecAcquire(userKey string, limit int) bool {
 	if limit <= 0 {
 		limit = podExecMaxConcurrentPerUser
 	}
-	v, _ := podExecConcurrentGate.LoadOrStore(userKey, new(int32))
-	counter := v.(*int32)
-	return podExecCASIncrement(counter, limit)
+	podExecConcurrentGate.Lock()
+	defer podExecConcurrentGate.Unlock()
+	cur := podExecConcurrentGate.counts[userKey]
+	if cur+1 > limit {
+		return false
+	}
+	podExecConcurrentGate.counts[userKey] = cur + 1
+	return true
 }
 
 // podExecRelease 归还并发名额。
 func podExecRelease(userKey string) {
-	if v, ok := podExecConcurrentGate.Load(userKey); ok {
-		podExecCASDecrement(v.(*int32))
+	podExecConcurrentGate.Lock()
+	defer podExecConcurrentGate.Unlock()
+	cur, ok := podExecConcurrentGate.counts[userKey]
+	if !ok {
+		return
 	}
+	if cur <= 1 {
+		// 归零 ⇒ 无人再用该键 ⇒ 删键（键数保持有界）。
+		delete(podExecConcurrentGate.counts, userKey)
+		return
+	}
+	podExecConcurrentGate.counts[userKey] = cur - 1
 }
 
 // ---------- 工具实现 ----------
@@ -1092,30 +1118,4 @@ func podExecIsFailureText(text string) bool {
 		return false
 	}
 	return podExecFailurePattern.MatchString(trimmed)
-}
-
-// podExecCASIncrement 原子加一并判上限。
-func podExecCASIncrement(counter *int32, limit int) bool {
-	for {
-		cur := atomic.LoadInt32(counter)
-		if int(cur)+1 > limit {
-			return false
-		}
-		if atomic.CompareAndSwapInt32(counter, cur, cur+1) {
-			return true
-		}
-	}
-}
-
-// podExecCASDecrement 原子减一。
-func podExecCASDecrement(counter *int32) {
-	for {
-		cur := atomic.LoadInt32(counter)
-		if cur <= 0 {
-			return
-		}
-		if atomic.CompareAndSwapInt32(counter, cur, cur-1) {
-			return
-		}
-	}
 }

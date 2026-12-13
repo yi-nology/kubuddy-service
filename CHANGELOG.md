@@ -3,6 +3,33 @@
 > 本文件由 `scripts/gen-changelog.sh` 从 git tag + 提交信息自动生成，请勿手工编辑。
 > 发布流程：`git tag vX.Y.Z && git push origin vX.Y.Z && ./scripts/gen-changelog.sh`。
 
+## [v0.3.3] - 2026-12-14
+
+### 新增
+
+- 容器镜像发布面 —— tag↔image 一一对应 + 清单按发布渲染 (36e49b7)
+
+### 修复
+
+- dispatch 发版按输入的 tag 检出——tag/HEAD 守卫才能成立 (c78c8cc)
+- 修 release.yml 的 env 展开缺陷——发版构建不再红 (f0c74cb)
+
+### 文档
+
+- 镜像构建已本机实跑验证，更新已知限制口径 (04e1a88)
+- 补 §3.16 分支合并 + 部署 + 自适应列现网复验（9/9 一致） (b54c337)
+
+### 其他
+
+- Merge pull request #24 from yi-nology/feat/deps-oekit-align (ea34c3b)
+- Merge pull request #23 from yi-nology/fix/release-dispatch-checkout-tag (def60fb)
+- Merge branch 'main' of github.com:yi-nology/kubuddy-service (8da7f3e)
+- Merge pull request #19 from yi-nology/fix/release-workflow-env-expansion (f14630a)
+
+### 其他
+
+- oekit 依赖对齐团队采用组合 + 版本矩阵门禁 + 依赖漏洞扫描门禁 (f6823e1)
+
 ## [v0.3.2] - 2026-12-13
 
 ### 新增

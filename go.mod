@@ -2,22 +2,28 @@ module github.com/yi-nology/kubuddy-service
 
 go 1.27.4
 
+// toolchain 钉住**实际构建用的** Go 工具链版本（issue #21 判据 2）：
+//   · go 指令 = 语言/模块语义下限（1.27.4）；
+//   · toolchain = 构建工具版本（1.27.5），比下限高一个 patch。
+// 两者语义不同，不是冗余 ⇒ go mod tidy 不会删（toolchain ≤ go 指令时会被当冗余清掉）。
+toolchain go1.27.5
+
 require (
 	github.com/cloudwego/hertz v0.10.6
 	github.com/glebarez/go-sqlite v1.22.0
 	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/gorilla/websocket v1.5.4-0.20250319132907-e064f32e3674
-	github.com/oekit/authx v0.17.1
-	github.com/oekit/bootstrap v0.9.1
-	github.com/oekit/concurrency v0.43.2
-	github.com/oekit/core v0.22.0
-	github.com/oekit/gormx v0.16.2
-	github.com/oekit/hertz v0.19.2
-	github.com/oekit/logx v0.15.0
-	github.com/oekit/pkg v0.71.0
-	github.com/oekit/timertask v0.6.3
+	github.com/oekit/authx v0.19.1
+	github.com/oekit/bootstrap v0.9.2
+	github.com/oekit/concurrency v0.51.0
+	github.com/oekit/core v0.23.1
+	github.com/oekit/gormx v0.17.1
+	github.com/oekit/hertz v0.19.3
+	github.com/oekit/logx v0.15.1
+	github.com/oekit/pkg v0.82.0
+	github.com/oekit/timertask v0.6.4
 	github.com/redis/go-redis/v9 v9.23.0
-	golang.org/x/crypto v0.59.0
+	golang.org/x/crypto v0.60.0
 	golang.org/x/text v0.44.0
 	gopkg.in/yaml.v3 v3.0.1
 	gorm.io/driver/mysql v1.6.0
@@ -142,7 +148,7 @@ require (
 	golang.org/x/arch v0.33.0 // indirect
 	golang.org/x/exp v0.0.0-20260410095643-746e56fc9e2f // indirect
 	golang.org/x/mod v0.43.0 // indirect
-	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/net v0.64.0 // indirect
 	golang.org/x/oauth2 v0.38.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect

@@ -1,0 +1,112 @@
+# KuBuddy 服务端部署清单（**镜像版**）—— 由发布流水线按版本渲染生成（issue #20）。
+#
+# 为什么是模板：镜像 tag 与 digest 都只在发布那一刻才确定（digest 由镜像构建产出）
+# ⇒ 清单里的镜像锚点**不能手写**。渲染器：scripts/render-deploy-manifest.sh
+#   用法：render-deploy-manifest.sh <tag> <sha256:digest> <输出路径> [镜像仓库]
+#   渲染结果形如：ghcr.io/yi-nology/kubuddy-service:v0.3.3@sha256:<digest>
+#
+# 与同目录 10-kuboard.yaml 的关系：那份是**现网在用**的静态二进制部署形态
+# （镜像用 alpine:3.20 + kubectl cp 进 PVC，本机节点 SSH 不通 ⇒ 不走镜像）。
+# 本模板是**镜像消费形态**，两者并存，互不影响。
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: kuboard-app
+  namespace: kuboard
+spec:
+  accessMode: ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubuddy-service
+  namespace: kuboard
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kubuddy-service
+  template:
+    metadata:
+      labels:
+        app: kubuddy-service
+    spec:
+      containers:
+        - name: kubuddy-service
+          # ⚠️ 本行由渲染器填充（tag + digest 锚定）——**不要手写回模板**。
+          image: __KUBOARD_IMAGE__
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: TZ
+              value: Asia/Shanghai
+            - name: SERVER_PORT
+              value: "9090"
+            - name: STATIC_LOCATIONS
+              value: /app/public
+            - name: DB_DRIVER
+              value: mysql
+            - name: DB_URL
+              value: "jdbc:mysql://mysql.kuboard.svc.cluster.local:3306/kuboard"
+            - name: DB_USERNAME
+              value: kuboard
+            - name: DB_PASSWORD
+              value: "__KB_MYSQL_APP_PASSWORD__"
+          ports:
+            - name: http
+              containerPort: 9090
+            - name: logstream
+              containerPort: 19095
+          # 探针落 19095 独立端口（主端口路径集合是对拍契约面，不能新增路径）。
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: logstream
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: logstream
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          volumeMounts:
+            - name: app
+              mountPath: /app
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
+      volumes:
+        - name: app
+          persistentVolumeClaim:
+            claimName: kuboard-app
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kuboard
+  namespace: kuboard
+spec:
+  type: NodePort
+  selector:
+    app: kubuddy-service
+  ports:
+    - name: http
+      port: 80
+      targetPort: 9090
+      nodePort: 30893
+    - name: logstream
+      port: 19095
+      targetPort: 19095
+      nodePort: 30894

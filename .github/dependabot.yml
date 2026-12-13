@@ -1,0 +1,45 @@
+version: 2
+updates:
+  # Go 模块依赖（含全部 oekit 子模块）—— 上游修复与安全补丁的入口。
+  #
+  # 注意：oekit 组的 PR 会因为 tools/oekit-versions.lock 未同步而**红**（deps-check 门禁）。
+  # 这是设计如此，不是故障 —— 跨 BREAKING 版本要人工过对拍回归并同步 lock 才能合入。
+  - package-ecosystem: gomod
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+    groups:
+      oekit:
+        patterns:
+          - "github.com/oekit/*"
+      golang-x:
+        patterns:
+          - "golang.org/x/*"
+  # GitHub Actions 自身（actions/checkout、setup-go、codeql-action 等）的版本跟进。
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:30"
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+  # 容器镜像基础层跟进（Dockerfile 存在，镜像发布面见 issue #20）。
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "07:00"
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 3
+    labels:
+      - dependencies

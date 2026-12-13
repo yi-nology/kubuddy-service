@@ -1,0 +1,233 @@
+name: Release Image
+
+# 容器镜像发布面（issue #20）：平台按「镜像 + 版本 tag」钉部署。
+#
+# 与 release.yml（二进制面）**刻意分开**：
+#   · release.yml 的发版链已经红过三次（env 展开、dispatch 检出、tag/HEAD 守卫），
+#     再往里塞新职责 ⇒ 一次改坏就把二进制发布也带下水；
+#   · 镜像面的失败不该阻断二进制 Release（反过来也不该）⇒ 各自独立触发、各自成败。
+#
+# 锚点纪律（issue #20 判据 2/3）：
+#   · 镜像 tag = git tag（**一一对应**，只打版本 tag，不打 latest ——
+#     latest 是可变引用，会让「tag ↔ image」不再一一对应）；
+#   · 镜像带 OCI label：revision / version / source；
+#   · 部署清单由本流水线按 tag + digest **渲染生成**（scripts/render-deploy-manifest.sh），
+#     仓内不手写镜像 tag ⇒ 清单锚点与发布物天然绑定。
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '要发布镜像的 tag（必须是仓库里已存在的 tag）'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.platform }})
+    # 原生 runner 各架构各编一次：Go 交叉编译在 QEMU 模拟下极慢，
+    # 原生编译更快也更稳（现网节点是 rpi5 ⇒ arm64 是刚需，amd64 兼顾）。
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-latest
+            suffix: amd64
+          - platform: linux/arm64
+            runner: ubuntu-24.04-arm
+            suffix: arm64
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Resolve tag
+        id: version
+        run: |
+          set -euo pipefail
+          raw_tag="${{ inputs.tag }}"
+          if [ -z "$raw_tag" ] && [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            raw_tag="${GITHUB_REF_NAME}"
+          fi
+          [ -n "$raw_tag" ] || { echo "::error::必须指定要发布的 tag"; exit 1; }
+          [ "${raw_tag:0:1}" = "v" ] || raw_tag="v${raw_tag}"
+          echo "tag=${raw_tag}" >> "$GITHUB_OUTPUT"
+
+      # 与 release.yml 同款守卫：发布的 tag 必须真实存在且指向本次构建的提交。
+      - name: Verify tag exists and matches HEAD
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if ! git rev-parse --verify "refs/tags/${TAG}" >/dev/null 2>&1; then
+            echo "::error::tag ${TAG} 在仓库里不存在 —— 镜像版本必须是已存在的 tag"
+            exit 1
+          fi
+          TAG_SHA=$(git rev-list -n1 "${TAG}")
+          HEAD_SHA=$(git rev-parse HEAD)
+          if [ "$TAG_SHA" != "$HEAD_SHA" ]; then
+            echo "::error::tag ${TAG} 指向 ${TAG_SHA}，与本次构建提交 ${HEAD_SHA} 不一致"
+            exit 1
+          fi
+
+      - name: Resolve build time
+        id: buildtime
+        run: echo "value=$(date -u +%FT%TZ)" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          push: true
+          platforms: ${{ matrix.platform }}
+          build-args: |
+            VERSION=${{ steps.version.outputs.tag }}
+            GIT_COMMIT=${{ github.sha }}
+            BUILD_TIME=${{ steps.buildtime.outputs.value }}
+          # 临时 tag 带架构后缀 ⇒ 合并成单一版本 tag（一一对应的那个）。
+          tags: ghcr.io/${{ github.repository }}:${{ steps.version.outputs.tag }}-${{ matrix.suffix }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.version.outputs.tag }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.title=KuBuddy Server
+            org.opencontainers.image.created=${{ steps.buildtime.outputs.value }}
+
+  merge:
+    name: Merge manifest list
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Resolve tag
+        id: version
+        run: |
+          set -euo pipefail
+          raw_tag="${{ inputs.tag }}"
+          if [ -z "$raw_tag" ] && [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            raw_tag="${GITHUB_REF_NAME}"
+          fi
+          [ -n "$raw_tag" ] || { echo "::error::必须指定要发布的 tag"; exit 1; }
+          [ "${raw_tag:0:1}" = "v" ] || raw_tag="v${raw_tag}"
+          echo "tag=${raw_tag}" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # 合并成**单一**版本 tag（平台按这一个 tag 钉）⇒ 平台侧不需要挑架构。
+      - name: Create manifest list
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.version.outputs.tag }}"
+          REPO="ghcr.io/${{ github.repository }}"
+          docker buildx imagetools create \
+            -t "${REPO}:${TAG}" \
+            "${REPO}:${TAG}-amd64" \
+            "${REPO}:${TAG}-arm64"
+          echo "merged: ${REPO}:${TAG}"
+
+      - name: Generate image manifest
+        id: manifest
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          COMMIT: ${{ github.sha }}
+          REPOSITORY: ghcr.io/${{ github.repository }}
+          SOURCE: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          DIGEST=$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "${REPOSITORY}:${TAG}")
+          if [ -z "${DIGEST}" ]; then
+            echo "::error::取不到镜像 digest"
+            exit 1
+          fi
+          python3 - "${TAG}" "${COMMIT}" "${REPOSITORY}" "${DIGEST}" "${SOURCE}" <<'PY'
+          import json, os, sys
+          tag, commit, repository, digest, source = sys.argv[1:6]
+          created = os.environ.get("BUILD_TIME", "")
+          manifest = {
+              "product": "kubuddy-service",
+              "version": tag,
+              "commit": commit,
+              "image": {
+                  "repository": repository,
+                  "tag": tag,
+                  "digest": digest,
+                  "revision": commit,
+                  "platforms": ["linux/amd64", "linux/arm64"],
+                  "labels": {
+                      "org.opencontainers.image.revision": commit,
+                      "org.opencontainers.image.version": tag,
+                      "org.opencontainers.image.source": source,
+                      "org.opencontainers.image.title": "KuBuddy Server",
+                  },
+              },
+          }
+          with open("image-manifest.json", "w") as f:
+              json.dump(manifest, f, indent=2, ensure_ascii=False)
+          print("image-manifest.json:", repository, tag, digest)
+          PY
+          echo "digest=${DIGEST}" >> "$GITHUB_OUTPUT"
+
+      # 清单锚点由发布时生成（tag + digest 双锚定）⇒ 仓内不手写镜像 tag。
+      - name: Render deploy manifest
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          DIGEST: ${{ steps.manifest.outputs.digest }}
+        run: |
+          set -euo pipefail
+          ./scripts/render-deploy-manifest.sh "${TAG}" "${DIGEST}" "dist/deploy/kuboard-${TAG}.yaml" "ghcr.io/${{ github.repository }}"
+
+      - name: Verify image manifest
+        run: python3 scripts/check-image-manifest.py image-manifest.json
+
+      - name: Upload image manifest and rendered deploy manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: kubuddy-image
+          path: |
+            image-manifest.json
+            dist/deploy/
+          retention-days: 90
+
+      - name: Summary
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          DIGEST: ${{ steps.manifest.outputs.digest }}
+        run: |
+          echo "### 镜像已发布" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 镜像：`ghcr.io/${{ github.repository }}:${TAG}`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- digest：`${DIGEST}`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 部署清单：artifact `kubuddy-image` 里的 `deploy/kuboard-${TAG}.yaml`（tag+digest 双锚定）" >> "$GITHUB_STEP_SUMMARY"

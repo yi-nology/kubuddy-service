@@ -2,9 +2,16 @@
 #
 # 用法：make docker（产物镜像名 kubuddy:<version>）
 #
-# 部署时**不走镜像**（见 kubuddy 的 deploy/ 清单：镜像仓库需认证、
-# 节点 SSH 不通 ⇒ 改为「静态二进制 + 前端 dist 打包 → kubectl cp 进 PVC」）。
-# 本文件用于本地验证与自建镜像仓库场景。
+# 两种消费形态并存（issue #20）：
+#   · **镜像形态**：发布流水线（.github/workflows/release-image.yml）按 git tag 推
+#     ghcr.io/yi-nology/kubuddy-service:<tag>，平台按版本 tag 钉镜像；
+#     部署清单由发布时渲染生成（deploy/k8s-home/10-kuboard-image.yaml.tmpl）。
+#   · **静态二进制形态**（现网在用）：镜像仓库需认证、节点 SSH 不通 ⇒
+#     「静态二进制 + 前端 dist 打包 → kubectl cp 进 PVC」，见 deploy/k8s-home/10-kuboard.yaml。
+#
+# ⚠️ builder 阶段用 `golang:1.27-alpine`（浮动到最新 1.27.x）：
+#   go.mod 钉了 `toolchain go1.27.5`，Go 要求工具链 ≥ 该版本 ⇒ 浮动镜像自动满足；
+#   若把 FROM 钉死在 1.27.4 及以下，构建会触发**容器内工具链下载**（慢且易失败）。
 
 FROM golang:1.27-alpine AS builder
 
@@ -35,6 +42,11 @@ RUN apk add --no-cache ca-certificates tzdata \
 ENV TZ=Asia/Shanghai
 
 COPY --from=builder /out/kubuddy /usr/local/bin/kubuddy
+
+# 默认配置随镜像走（conf/config.yaml 无敏感值：只有端口与 swagger 开关；
+# DB 口令/Redis 口令等一律走 env 注入，镜像里不落明文）。
+# 缺了它 ⇒ ENTRYPOINT 的 `-conf /app/conf/config.yaml` 找不到文件 ⇒ 容器起不来。
+COPY --from=builder /src/conf /app/conf
 
 USER kubuddy
 WORKDIR /app

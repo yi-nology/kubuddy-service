@@ -54,3 +54,29 @@ jobs:
 
       - name: Build
         run: make build
+
+  # ── 依赖漏洞扫描门禁（issue #22 判据 1）──────────────────────────────
+  #
+  # 用 go.mod 的 tool 指令跑（golang.org/x/vuln/cmd/govulncheck 已钉在 go.mod）
+  # ⇒ 扫描器版本单一真相源在 go.mod，不另写 action 版本，避免两处漂移。
+  # govulncheck 默认只对**符号级可达**的漏洞判红（import 了但调不到只报不红）——
+  # 这是要的口径：全部已知漏洞都报出来，门禁只对真能被本仓调到的红。
+  vuln:
+    name: Vuln Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: govulncheck
+        run: go tool govulncheck ./...
+
+      # 依赖版本「落后」是信息不是违规（采纳哪一版是人工决策）⇒ 只报不红。
+      - name: oekit 依赖落后检查（只报不红）
+        run: ./scripts/check-dep-latest.sh

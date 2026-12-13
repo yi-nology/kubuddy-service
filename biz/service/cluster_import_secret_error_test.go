@@ -8,11 +8,13 @@ package service
 // 渲染成 `I/O error on GET request for "…/version": null` —— 报错指向根本没
 // 发出的请求，排查方向被带偏到网络/TLS/证书。
 //
-// 钉三点：
-//  1. 构造阶段失败 ⇒ 500 消息含真实根因（kubeconfig 失败），不含 I/O error 文案；
+// 钉四点：
+//  1. 构造阶段失败 ⇒ 400（对齐原版 KuboardException.BAD_REQUEST）+ 消息含真实根因
+//     （kubeconfig 失败），不含 I/O error 文案；
 //  2. 请求阶段失败（客户端建得起来、GET /version 打不通）⇒ 保持原版 I/O 文案
 //     （复刻口径不动，不误伤）；
-//  3. clusterK8sVersion 用 clientBuildError 类型区分两阶段（errors.As 可辨）。
+//  3. clusterK8sVersion 用 clientBuildError 类型区分两阶段（errors.As 可辨）；
+//  4. handler 面两条路径的状态码分别钉住：构造 400 / 请求 500。
 
 import (
 	"context"
@@ -55,7 +57,7 @@ func importSecretSpec(secret string) *clusterSpecBody {
 func TestClusterK8sVersionWrapsBuildStageError(t *testing.T) {
 	s := newClusterClientServices(t)
 
-	_, err := s.clusterK8sVersion(importSecretSpec(fullKubeconfigText))
+	_, err := s.clusterK8sVersion(importSecretSpec(fullKubeconfigText), "kc-bad")
 	if err == nil {
 		t.Fatal("完整 kubeconfig 文本（非精简四字段 JSON）构造客户端竟成功了")
 	}
@@ -78,7 +80,7 @@ func TestClusterK8sVersionRequestStageErrorStaysPlain(t *testing.T) {
 	// 精简 JSON 只带 token（CA/客户端证书字段缺省 ⇒ 构造阶段不解析它们，成功）；
 	// apiserver 指向必然打不通的环回端口 ⇒ GET /version 失败（请求阶段）。
 	secret := `{"token":"dG9r"}`
-	_, err := s.clusterK8sVersion(importSecretSpec(secret))
+	_, err := s.clusterK8sVersion(importSecretSpec(secret), "kc-unreachable")
 	if err == nil {
 		t.Fatal("打不通的 apiserver 竟返回成功")
 	}
@@ -88,7 +90,10 @@ func TestClusterK8sVersionRequestStageErrorStaysPlain(t *testing.T) {
 }
 
 // TestImportClusterFullKubeconfigSurfacesRealCause 钉 handler 面：
-// 导入完整 kubeconfig ⇒ 500 + 真实根因，不再渲染不存在的 /version I/O 错误。
+// 导入完整 kubeconfig ⇒ 400 + 真实根因，不再渲染不存在的 /version I/O 错误。
+//
+// 状态码依据原版 ClientBuilderUtils.getSslContext：kubeconfig 形态下解析失败抛
+// KuboardException(BAD_REQUEST, 真实消息) ⇒ HTTP 400（不是 500）。
 func TestImportClusterFullKubeconfigSurfacesRealCause(t *testing.T) {
 	s := newClusterClientServices(t)
 
@@ -100,8 +105,8 @@ func TestImportClusterFullKubeconfigSurfacesRealCause(t *testing.T) {
 
 	s.importCluster(context.Background(), c)
 
-	if got := c.Response.StatusCode(); got != http.StatusInternalServerError {
-		t.Fatalf("状态码 = %d, want 500 (body=%s)", got, c.Response.Body())
+	if got := c.Response.StatusCode(); got != http.StatusBadRequest {
+		t.Fatalf("状态码 = %d, want 400 (body=%s)", got, c.Response.Body())
 	}
 	got := string(c.Response.Body())
 	if !strings.Contains(got, "kubeconfig 失败") {
@@ -109,6 +114,40 @@ func TestImportClusterFullKubeconfigSurfacesRealCause(t *testing.T) {
 	}
 	if strings.Contains(got, "I/O error on GET request") {
 		t.Errorf("请求未发出不得渲染 /version I/O 错误文案，got %s", got)
+	}
+	// 错误消息里的集群名必须是真实名（请求体的 metadata.name），不得是内部占位符
+	if !strings.Contains(got, "kc-bad") {
+		t.Errorf("错误消息应含真实集群名 kc-bad，got %s", got)
+	}
+	if strings.Contains(got, "集群 test ") {
+		t.Errorf("错误消息不得出现内部占位符「test」，got %s", got)
+	}
+}
+
+// TestImportClusterUnreachableAPIServerKeepsIOError 钉 handler 面「不误伤」：
+// 客户端建得起来但 GET /version 打不通 ⇒ 保持原版 RestClientException 形态
+// （500 + I/O error on GET request for "<url>/version": null）。
+func TestImportClusterUnreachableAPIServerKeepsIOError(t *testing.T) {
+	s := newClusterClientServices(t)
+
+	// 精简四字段 JSON（只带 token）⇒ 构造阶段成功；环回端口必然拒连 ⇒ 请求阶段失败。
+	body := `{"metadata":{"name":"kc-unreachable"},"spec":{"importType":"kubeconfig",` +
+		`"importSecretInfo":` + jsonString(`{"token":"dG9r"}`) + `,` +
+		`"apiServerUrl":"https://127.0.0.1:6443"}}`
+	c := newHelmFixCtx(http.MethodPost, "/api/cluster.kuboard.cn/v4/cluster")
+	c.Request.SetBodyString(body)
+
+	s.importCluster(context.Background(), c)
+
+	if got := c.Response.StatusCode(); got != http.StatusInternalServerError {
+		t.Fatalf("状态码 = %d, want 500 (body=%s)", got, c.Response.Body())
+	}
+	got := string(c.Response.Body())
+	if !strings.Contains(got, "I/O error on GET request") {
+		t.Errorf("请求阶段失败应保持原版 I/O 文案，got %s", got)
+	}
+	if strings.Contains(got, "kubeconfig 失败") {
+		t.Errorf("构造成功时不得出现 kubeconfig 解析错误，got %s", got)
 	}
 }
 

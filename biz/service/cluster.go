@@ -87,11 +87,13 @@ func (s *Services) importCluster(ctx context.Context, c *app.RequestContext) {
 		}
 	}
 
-	version, err := s.clusterK8sVersion(spec)
+	version, err := s.clusterK8sVersion(spec, clusterDisplayName(meta))
 	if err != nil {
-		// 构造阶段失败（kubeconfig 解析等）⇒ 透传真实根因；请求阶段失败 ⇒ 原版 I/O 文案
+		// 构造阶段失败（kubeconfig 解析等）⇒ 400 + 透传真实根因（原版 KuboardException.BAD_REQUEST）；
+		// 请求阶段失败 ⇒ 500 + 原版 I/O 文案
 		// （kubuddy#10：完整 kubeconfig 传入时根因曾被吞成不存在的 /version 探测失败）。
-		response.Fail(c, http.StatusInternalServerError, clusterVersionErr(*spec.APIServerURL, err))
+		status, msg := clusterVersionFailure(*spec.APIServerURL, err)
+		response.Fail(c, status, msg)
 		return
 	}
 	if version == "" {

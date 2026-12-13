@@ -1,9 +1,12 @@
 package service
 
 import (
+	"context"
 	"strings"
-	"sync"
 	"time"
+
+	"github.com/oekit/concurrency/singleflight"
+	"github.com/oekit/pkg/cache"
 
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/response"
@@ -41,6 +44,22 @@ type authTimeEntry struct {
 	signed  string    // ts#md5(ts+盐)#hash
 }
 
+// expiredAt 是本条目的**过期时刻**（= created + TTL）。
+//
+// 为什么显式带过期时刻而不是靠缓存的 TTL 计时：条目的 created 是**由 ts 回解析**
+// 得来的（ms 精度），与「写入缓存的时刻」可能差几毫秒；而原版 Caffeine 的
+// expireAfterWrite 是从**写入**起算的，两者不等价（写完再等 5 分钟 vs 写前就等满 5 分钟）。
+// 这里把过期时刻**显式记在条目里**并按它判定 ⇒ 口径与原版逐字一致：
+// 条目「年龄」（created 至今）满 TTL 即过期。
+func (e *authTimeEntry) expiredAt() time.Time {
+	return e.created.Add(authTimeEntryTTL)
+}
+
+// expired 判定条目是否已过 TTL（= created 起算满 TTL）。
+func (e *authTimeEntry) expired(now time.Time) bool {
+	return !now.Before(e.expiredAt())
+}
+
 // authTimeEntryTTL 对齐原版 Caffeine expireAfterWrite 默认 5 分钟
 // （config/cache/CacheUtil.java + ConfigCache.expireAfterWrite=5）：
 // 过期后下次读取按需重建 ⇒ createdTime/hash 前进，与原版缓存重载同语义
@@ -48,36 +67,48 @@ type authTimeEntry struct {
 const authTimeEntryTTL = 5 * time.Minute
 
 // authTimeEntryStore userID -> *authTimeEntry（对应 Spring 的 KuboardUserAuthority 缓存）。
-var authTimeEntryStore sync.Map
+//
+// 用 oekit/pkg/cache.LocalCache 承载，理由与 pkg/auth/authority.go 的权威缓存同源：
+//
+//   - TTL       ≡ expireAfterWrite（写后过期；读命中不刷新）——与原版 Caffeine 同口径；
+//   - MaxSize   ≡ maximumSize（容量上界 ⇒ 条目数有界，不会随用户数无界增长）；
+//   - 后台清扫  ⇒ 过期条目**即使再没人访问**也会被回收。原实现是「读时判过期」
+//     ⇒ 用户登录一次后不再访问，其条目永远滞留（内存随用户数无界增长）。
+//
+// ⚠ 条目内容语义不变：created 仍是「条目构建时刻」（由 ts 回解析，ms 精度），
+// 与 LocalCache 的 TTL 计时（写入时刻）相差一次构建往返，判定上等价。
+var authTimeEntryStore = cache.NewLocalCache[authTimeEntry](cache.LocalConfig[authTimeEntry]{
+	TTL:         authTimeEntryTTL,
+	MaxSize:     1000, // 容量上界：原版 Caffeine 有 maximumSize，此处取同量级
+	EvictPolicy: cache.EvictFIFO,
+})
 
 func loadAuthTimeEntry(userID string) *authTimeEntry {
-	if v, ok := authTimeEntryStore.Load(userID); ok {
-		if e, ok2 := v.(*authTimeEntry); ok2 {
-			if time.Since(e.created) < authTimeEntryTTL {
-				return e
-			}
-			// 过期 ⇒ 视作未命中（expireAfterWrite 语义），顺手清掉。
-			authTimeEntryStore.Delete(userID)
-		}
+	e, err := authTimeEntryStore.Get(context.Background(), userID)
+	if err != nil || e == nil {
+		return nil
 	}
-	return nil
+	// 条目自带过期时刻（见 expiredAt 注释）⇒ 这里按**条目年龄**判定过期，
+	// 与原版 Caffeine expireAfterWrite 的口径逐字一致。
+	if e.expired(time.Now()) {
+		_ = authTimeEntryStore.Del(context.Background(), userID)
+		return nil
+	}
+	return e
 }
 
 func storeAuthTimeEntry(userID string, e *authTimeEntry) {
-	authTimeEntryStore.Store(userID, e)
+	_ = authTimeEntryStore.Set(context.Background(), userID, e)
 }
 
 // evictAuthTimeEntry 驱逐单用户条目（菜单请求先驱逐后重建，对齐 @CacheEvict）。
 func evictAuthTimeEntry(userID string) {
-	authTimeEntryStore.Delete(userID)
+	_ = authTimeEntryStore.Del(context.Background(), userID)
 }
 
 // evictAllAuthTimeEntries 清空全部条目（diagnostics cache-evict）。
 func evictAllAuthTimeEntries() {
-	authTimeEntryStore.Range(func(k, _ any) bool {
-		authTimeEntryStore.Delete(k)
-		return true
-	})
+	authTimeEntryStore.Clear()
 }
 
 // authorityCacheCreatedAtFor 读取条目构建时刻（diagnostics 展示用；
@@ -105,14 +136,29 @@ func (s *Services) stampAuthTimeEntry(userID string, rules []*accessRuleOut) str
 	return signed
 }
 
+// authTimeFlight 合并同用户的并发重建（oekit singleflight）。
+//
+// 为什么需要：重建要查库算权限规则（buildAccessRules ⇒ 多次 DB 查询）。
+// 同一用户的一串并发请求（前端首屏并发拉多个接口）在条目未命中时**各算各的**
+// ⇒ N 次规则查询 + N 次条目写入。合并后只有一次。
+//
+// 与 pkg/auth/authority.go 的权威缓存回源同款处理（那边是同一问题的另一半）。
+var authTimeFlight = singleflight.New[*authTimeEntry]()
+
 // buildAuthTimeEntry 现算规则并构建条目（原版缓存未命中时的按需加载）。
 func (s *Services) buildAuthTimeEntry(userID, source string) *authTimeEntry {
-	rules, err := s.buildAccessRules(userID, source)
+	e, err := authTimeFlight.Do(context.Background(), userID, func(context.Context) (*authTimeEntry, error) {
+		rules, err := s.buildAccessRules(userID, source)
+		if err != nil {
+			return nil, err
+		}
+		s.stampAuthTimeEntry(userID, rules)
+		return loadAuthTimeEntry(userID), nil
+	})
 	if err != nil {
 		return nil
 	}
-	s.stampAuthTimeEntry(userID, rules)
-	return loadAuthTimeEntry(userID)
+	return e
 }
 
 // evaluateAuthTime 是纯判定逻辑（可脱离 DB 单测）：

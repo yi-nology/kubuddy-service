@@ -193,23 +193,64 @@ func newOidcTestContext(host, rawQuery string) *app.RequestContext {
 // resetOidcStateStore 清空进程内 state（保证每个用例只看自己那条）。
 func resetOidcStateStore(t *testing.T) {
 	t.Helper()
-	oidcStateStore.Lock()
-	defer oidcStateStore.Unlock()
-	oidcStateStore.items = map[string]oidcStateEntry{}
+	oidcStateStore.Clear()
+	oidcStateKeyMu.Lock()
+	oidcStateKeySet = map[string]bool{}
+	oidcStateKeyMu.Unlock()
+}
+
+// oidcStateEntries 列出当前全部 state 条目（测试专用）。
+//
+// LocalCache 不暴露键集合 ⇒ 测试侧自己记一份键（登录流每次落 state 都登记）。
+func oidcStateEntries(t *testing.T) map[string]*oidcStateEntry {
+	t.Helper()
+	oidcStateKeyMu.Lock()
+	defer oidcStateKeyMu.Unlock()
+	out := map[string]*oidcStateEntry{}
+	for k := range oidcStateKeySet {
+		e, err := oidcStateStore.Get(context.Background(), k)
+		if err != nil || e == nil {
+			continue
+		}
+		out[k] = e
+	}
+	return out
 }
 
 // oidcOnlyStateEntry 取出 state 库里唯一的一条（用于断言 login-start 落库的 origin）。
 func oidcOnlyStateEntry(t *testing.T) oidcStateEntry {
 	t.Helper()
-	oidcStateStore.Lock()
-	defer oidcStateStore.Unlock()
-	if len(oidcStateStore.items) != 1 {
-		t.Fatalf("state 条目数 = %d，期望 1", len(oidcStateStore.items))
+	items := oidcStateEntries(t)
+	if len(items) != 1 {
+		t.Fatalf("state 条目数 = %d，期望 1", len(items))
 	}
-	for _, e := range oidcStateStore.items {
-		return e
+	for _, e := range items {
+		return *e
 	}
 	return oidcStateEntry{}
+}
+
+// TestOidcStateConsumedOnce 钉住 state 的一次性消费语义：同一 state 只能被消费一次。
+//
+// 背景（本次改动）：state 存储换成 LocalCache 后，「取并删」必须仍是一步 ——
+// 若拆成先读后删，两个并发回调可都读到条目 ⇒ 同一 state 被消费两次（凭据可重放）；
+// 若拆成先删后读，A 删完自己还没读、B 抢先删 ⇒ A 读不到自己发起的 state。
+func TestOidcStateConsumedOnce(t *testing.T) {
+	resetOidcStateStore(t)
+
+	oidcStoreState("st-once", "nonce-1", "https://front.example", "verifier-1")
+
+	entry, ok := oidcConsumeState("st-once")
+	if !ok {
+		t.Fatal("首次消费应成功")
+	}
+	if entry.Nonce != "nonce-1" || entry.CodeVerifier != "verifier-1" {
+		t.Fatalf("消费到的条目内容不符: %+v", entry)
+	}
+
+	if _, ok := oidcConsumeState("st-once"); ok {
+		t.Fatal("同一 state 第二次消费必须失败（一次性语义）")
+	}
 }
 
 // oidcCountOidcUsers 统计已落库的 oidc 用户数（MFA 不过时必须是 0）。
@@ -340,9 +381,7 @@ func TestOidcLoginStartRejectsEmptyAllowedOrigins(t *testing.T) {
 	if c.Response.StatusCode() != http.StatusBadGateway {
 		t.Fatalf("状态码 = %d，期望 502（白名单为空 ⇒ 原版 sendError(502)）", c.Response.StatusCode())
 	}
-	oidcStateStore.Lock()
-	n := len(oidcStateStore.items)
-	oidcStateStore.Unlock()
+	n := len(oidcStateEntries(t))
 	if n != 0 {
 		t.Fatalf("白名单为空时不应落 state，实际落了 %d 条", n)
 	}

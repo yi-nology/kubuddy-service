@@ -19,6 +19,59 @@ import (
 	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
 )
 
+// ---- 并发闸（podExecConcurrentGate）----
+
+// TestPodExecGateLimitsConcurrency 钉住闸的上限语义：第 N 个名额拿到，第 N+1 个被拒。
+func TestPodExecGateLimitsConcurrency(t *testing.T) {
+	const userKey = "gate-user"
+	const limit = 2
+
+	if !podExecAcquire(userKey, limit) {
+		t.Fatal("第 1 个名额应拿到")
+	}
+	if !podExecAcquire(userKey, limit) {
+		t.Fatal("第 2 个名额应拿到")
+	}
+	if podExecAcquire(userKey, limit) {
+		t.Fatal("超出上限的第 3 个名额应被拒")
+	}
+
+	// 归还一个名额 ⇒ 又能拿到一个（闸是计数，不是布尔）。
+	podExecRelease(userKey)
+	if !podExecAcquire(userKey, limit) {
+		t.Fatal("归还一个名额后应能再拿到一个")
+	}
+}
+
+// TestPodExecGateReleasesKeyWhenIdle 钉住「归零删键」：键数不随用户数无界增长。
+//
+// 背景（本次修的 bug）：原实现只增不减 ⇒ 每个用过 exec 的用户都在 map 里永久留一条。
+func TestPodExecGateReleasesKeyWhenIdle(t *testing.T) {
+	const userKey = "gate-idle-user"
+
+	podExecConcurrentGate.Lock()
+	podExecConcurrentGate.counts = map[string]int{}
+	podExecConcurrentGate.Unlock()
+
+	if !podExecAcquire(userKey, 1) {
+		t.Fatal("名额应拿到")
+	}
+	podExecConcurrentGate.Lock()
+	_, present := podExecConcurrentGate.counts[userKey]
+	podExecConcurrentGate.Unlock()
+	if !present {
+		t.Fatal("在途时应有计数键")
+	}
+
+	podExecRelease(userKey)
+	podExecConcurrentGate.Lock()
+	_, present = podExecConcurrentGate.counts[userKey]
+	podExecConcurrentGate.Unlock()
+	if present {
+		t.Fatal("归零后应删键（键数须有界）")
+	}
+}
+
 // podExecTestEnvelope 取工具结果信封（success / summary / data / meta）。
 func podExecTestEnvelope(t *testing.T, content *orderedmap.Map) map[string]any {
 	t.Helper()

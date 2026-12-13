@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - main
+  # 触发面覆盖**所有** PR（issue #22 判据 3）：原先只跑「base 是 main 的 PR」，
+  # base 在别的分支的 PR 根本不跑 CodeQL ⇒ 那类 PR 里的注入面是盲区。
+  # 可跑性前提：analyze 步骤 upload: never（本仓无 GHAS 许可）⇒ PR 期分析只产出
+  # artifact、不上传 code scanning；分析失败（查询报错/编译不过）仍然判红，不做假绿。
   pull_request:
-    branches:
-      - main
   schedule:
     - cron: '30 3 * * 1'
 

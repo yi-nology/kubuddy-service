@@ -1,0 +1,19 @@
+# oekit 依赖版本矩阵 —— 本仓采用组合（单一真相源）
+#
+# 源：https://oekit.github.io/versions.json（generatedAt 2026-12-12T22:57:40Z）
+# 维护：scripts/check-dep-versions.sh 判红（go.mod ⇄ 本文件必须逐条一致）
+#
+# 为什么不直接用站点表判红：站点 latest 是「上游最新」，本仓采纳哪一版是**人工决策**
+#   （跨 BREAKING 版本要过对拍回归）⇒ 「落后」由 scripts/check-dep-latest.sh 单独报（不判红），
+#   「漂移」才是门禁红线（go.mod 与本表分叉 ⇒ 上游修复没进来却没人知道）。
+#
+# 改动纪律：本表与 go.mod 的 require 版本**必须在同一次提交里改齐**，否则门禁红。
+github.com/oekit/authx v0.19.1
+github.com/oekit/bootstrap v0.9.2
+github.com/oekit/concurrency v0.51.0
+github.com/oekit/core v0.23.1
+github.com/oekit/gormx v0.17.1
+github.com/oekit/hertz v0.19.3
+github.com/oekit/logx v0.15.1
+github.com/oekit/pkg v0.82.0
+github.com/oekit/timertask v0.6.4

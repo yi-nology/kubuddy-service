@@ -1,4 +1,4 @@
-.PHONY: help check build test test-db vet fmt lint print-golangci-version version version-check changelog docker clean run diff-gate gates
+.PHONY: help check build test test-db vet fmt lint print-golangci-version version version-check changelog docker clean run diff-gate gates deps-check
 
 # ── 版本号单一真相源 ─────────────────────────────────────────────────────
 #
@@ -26,7 +26,8 @@ help:
 	@echo "make build         构建二进制（注入版本号）"
 	@echo "make test          单元测试"
 	@echo "make test-db       真库 e2e（DDL↔实体对账；未配库自动跳过）"
-	@echo "make check         全量门禁（vet + test + fmt + lint + version-check + diff-gate + gates）"
+	@echo "make check         全量门禁（vet + test + fmt + lint + version-check + diff-gate + deps-check + gates）"
+	@echo "make deps-check    oekit 依赖版本矩阵门禁（go.mod ⇄ tools/oekit-versions.lock 必须逐条一致）"
 	@echo "make gates         生成物一致性门禁（main/router 模板 ⇄ 提交态、routes.meta 内嵌副本）"
 	@echo "make lint          golangci-lint（判定面 = .golangci.yml，与 CI 同一套）"
 	@echo "make version       打印当前版本"
@@ -95,6 +96,18 @@ version-check:
 diff-gate:
 	@PYTHONDONTWRITEBYTECODE=1 python3 tools/test_diff_probe.py
 
+# ── oekit 依赖版本矩阵门禁（issue #21 判据 3）──────────────────────────
+#
+# go.mod 钉的 oekit 版本必须与采用组合 tools/oekit-versions.lock **逐条一致**：
+#   · 只改 go.mod 不改 lock ⇒ 上游修复进来了、采用组合没跟上（下游按 lock 消费会落后）
+#   · 只改 lock 不改 go.mod ⇒ 组合说已升、实际还跑在旧版
+# 两者任一方向的分叉都判红。判定只看本仓两个文件、不联网 ⇒ CI 可离线复现。
+#
+# 连带效应（设计如此）：dependabot 提的 oekit 升级 PR 会因 lock 未同步而红 ⇒
+# 跨 BREAKING 版本必须人工过对拍回归并同步 lock 才能合入（不自动采纳）。
+deps-check:
+	@./scripts/check-dep-versions.sh
+
 # ── 生成物一致性门禁 ────────────────────────────────────────────────────
 #
 # 这三对「副本 ⇄ 真相源」此前**没有任何门禁**（2026-12-07 审计）：
@@ -120,7 +133,7 @@ gates:
 	@cmp -s idl/routes.meta.json pkg/routemeta/routes.meta.json || { 		echo "idl/routes.meta.json 与 pkg/routemeta/routes.meta.json 不一致"; 		echo "后果：契约闸 routemeta.Match 认不出路由 ⇒ 真路由落 SPA 兜底返 404"; 		echo "修法：cp idl/routes.meta.json pkg/routemeta/routes.meta.json（或跑 ./tools/gen.sh）"; exit 1; }
 	@echo "gates: 生成物一致性 OK"
 
-check: vet test fmt lint version-check diff-gate gates
+check: vet test fmt lint version-check diff-gate deps-check gates
 
 changelog:
 	@./scripts/gen-changelog.sh

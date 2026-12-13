@@ -83,11 +83,20 @@ jobs:
       - name: Verify CHANGELOG is in sync with tags
         run: ./scripts/gen-changelog.sh --check
 
+      # ⚠️ env: 的值**不做 shell 展开**（Actions 直接取字面量）——
+      #   ${GITHUB_SHA}} / $(date -u +%FT%TZ)} 会被原样塞进 -ldflags，
+      #   其中 "$(date -u …)" 里的 -u 会被 linker 当成旗标 ⇒
+      #   「flag provided but not defined: -u」⇒ 发版构建红（2026-12-13 v0.3.2 实测）。
+      #   ⇒ 构建时间必须在 run 里算好再经 $GITHUB_OUTPUT 传出。
+      - name: Resolve build time
+        id: buildtime
+        run: echo "value=$(date -u +%FT%TZ)" >> "$GITHUB_OUTPUT"
+
       - name: Build binaries
         env:
           TAG: ${{ steps.version.outputs.tag }}
-          COMMIT: ${GITHUB_SHA}}
-          BUILD_TIME: $(date -u +%FT%TZ)}
+          COMMIT: ${{ github.sha }}
+          BUILD_TIME: ${{ steps.buildtime.outputs.value }}
         run: |
           set -euo pipefail
           mkdir -p dist
@@ -108,8 +117,8 @@ jobs:
       - name: Generate build manifest
         env:
           TAG: ${{ steps.version.outputs.tag }}
-          COMMIT: ${GITHUB_SHA}}
-          BUILD_TIME: $(date -u +%FT%TZ)}
+          COMMIT: ${{ github.sha }}
+          BUILD_TIME: ${{ steps.buildtime.outputs.value }}
         run: |
           set -euo pipefail
           python3 - <<'PY'

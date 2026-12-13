@@ -3,6 +3,12 @@
 > 本文件由 `scripts/gen-changelog.sh` 从 git tag + 提交信息自动生成，请勿手工编辑。
 > 发布流程：`git tag vX.Y.Z && git push origin vX.Y.Z && ./scripts/gen-changelog.sh`。
 
+## [v0.3.4] - 2026-12-14
+
+### 修复
+
+- 导入/更新集群的构造阶段失败透传真实根因并回 400（原版 KuboardException.BAD_REQUEST）—— kubuddy#10 (#31) (7b04970)
+
 ## [v0.3.3] - 2026-12-14
 
 ### 新增

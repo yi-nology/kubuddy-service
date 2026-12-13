@@ -57,7 +57,7 @@ func importSecretSpec(secret string) *clusterSpecBody {
 func TestClusterK8sVersionWrapsBuildStageError(t *testing.T) {
 	s := newClusterClientServices(t)
 
-	_, err := s.clusterK8sVersion(importSecretSpec(fullKubeconfigText))
+	_, err := s.clusterK8sVersion(importSecretSpec(fullKubeconfigText), "kc-bad")
 	if err == nil {
 		t.Fatal("完整 kubeconfig 文本（非精简四字段 JSON）构造客户端竟成功了")
 	}
@@ -80,7 +80,7 @@ func TestClusterK8sVersionRequestStageErrorStaysPlain(t *testing.T) {
 	// 精简 JSON 只带 token（CA/客户端证书字段缺省 ⇒ 构造阶段不解析它们，成功）；
 	// apiserver 指向必然打不通的环回端口 ⇒ GET /version 失败（请求阶段）。
 	secret := `{"token":"dG9r"}`
-	_, err := s.clusterK8sVersion(importSecretSpec(secret))
+	_, err := s.clusterK8sVersion(importSecretSpec(secret), "kc-unreachable")
 	if err == nil {
 		t.Fatal("打不通的 apiserver 竟返回成功")
 	}
@@ -114,6 +114,13 @@ func TestImportClusterFullKubeconfigSurfacesRealCause(t *testing.T) {
 	}
 	if strings.Contains(got, "I/O error on GET request") {
 		t.Errorf("请求未发出不得渲染 /version I/O 错误文案，got %s", got)
+	}
+	// 错误消息里的集群名必须是真实名（请求体的 metadata.name），不得是内部占位符
+	if !strings.Contains(got, "kc-bad") {
+		t.Errorf("错误消息应含真实集群名 kc-bad，got %s", got)
+	}
+	if strings.Contains(got, "集群 test ") {
+		t.Errorf("错误消息不得出现内部占位符「test」，got %s", got)
 	}
 }
 

@@ -87,7 +87,7 @@ func (s *Services) importCluster(ctx context.Context, c *app.RequestContext) {
 		}
 	}
 
-	version, err := s.clusterK8sVersion(spec)
+	version, err := s.clusterK8sVersion(spec, clusterDisplayName(meta))
 	if err != nil {
 		// 构造阶段失败（kubeconfig 解析等）⇒ 400 + 透传真实根因（原版 KuboardException.BAD_REQUEST）；
 		// 请求阶段失败 ⇒ 500 + 原版 I/O 文案

@@ -257,6 +257,16 @@ func clusterVersionIOError(apiServerURL string) string {
 	return fmt.Sprintf(`I/O error on GET request for "%s/version": null`, strings.TrimRight(apiServerURL, "/"))
 }
 
+// clusterDisplayName 从请求体的 metadata 取集群名（错误消息用）。
+// 原版把真实 KuboardCluster 对象传进客户端工厂（日志打真实集群），复刻端此前
+// 硬编码 "test" ⇒ 报错出现「解析集群 test 的 kubeconfig 失败」，用户对不上是哪个集群。
+func clusterDisplayName(meta clusterMetadataBody) string {
+	if meta.Name != nil {
+		return strings.TrimSpace(*meta.Name)
+	}
+	return ""
+}
+
 // clientBuildError 标记「测试客户端构造失败」（kubeconfig/CA/客户端证书解析等）。
 // 此时请求根本没发出去，渲染成 /version 的 I/O 错误会把排查方向带偏到
 // 网络/TLS/证书（kubuddy#10 实测：importSecretInfo 传完整 kubeconfig 文本时
@@ -358,7 +368,7 @@ func (s *Services) updateCluster(ctx context.Context, c *app.RequestContext, req
 		}
 	}
 
-	version, err := s.clusterK8sVersion(spec)
+	version, err := s.clusterK8sVersion(spec, clusterDisplayName(meta))
 	if err != nil {
 		// 原版 importOrUpdateCluster 内 testRestClientForCluster(...).get("/version") 的
 		// RestClientException 冒泡 ⇒ 500 KuboardResponse，消息形态实测为：
@@ -389,8 +399,8 @@ func (s *Services) updateCluster(ctx context.Context, c *app.RequestContext, req
 
 // clusterK8sVersion 连 apiserver 取 /version（对应 testRestClientForCluster）。
 // 构造阶段的失败包成 clientBuildError，供调用方区分「请求没发出」与「请求失败」。
-func (s *Services) clusterK8sVersion(spec *clusterSpecBody) (string, error) {
-	cli, err := s.buildTestClient(spec)
+func (s *Services) clusterK8sVersion(spec *clusterSpecBody, name string) (string, error) {
+	cli, err := s.buildTestClient(spec, name)
 	if err != nil {
 		return "", &clientBuildError{err: err}
 	}
@@ -648,7 +658,8 @@ func deleteSyncDataByClusterTx(tx *gorm.DB, clusterID string) error {
 //
 // 这两种情况都发生在 Controller 之前，因此**不是** 400。
 func (s *Services) pingApiServer(ctx context.Context, c *app.RequestContext, req any) {
-	if _, ok := req.(*cluster.ClusterControllerPingApiServerReq); !ok {
+	pingReq, ok := req.(*cluster.ClusterControllerPingApiServerReq)
+	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
@@ -683,7 +694,8 @@ func (s *Services) pingApiServer(ctx context.Context, c *app.RequestContext, req
 		}
 	}
 
-	cli, err := s.buildTestClient(spec)
+	// 错误消息里的集群标识用路径参数的 uid（ping 请求体里没有集群名）。
+	cli, err := s.buildTestClient(spec, pingReq.UID)
 	if err != nil {
 		response.Fail(c, http.StatusBadGateway, err.Error())
 		return
@@ -1212,10 +1224,18 @@ type testClusterClient struct {
 }
 
 // buildTestClient 对应原 ClusterClientFactory.testRestClientForCluster。
-func (s *Services) buildTestClient(spec *clusterSpecBody) (*testClusterClient, error) {
+//
+// name 只进错误消息（BuildClient 的报错带集群名），必须是**用户可见的真实标识**：
+// 原版这里传的是真实 KuboardCluster 对象（日志打真实集群），此前复刻端硬编码
+// "test" ⇒ 报错里出现「解析集群 test 的 kubeconfig 失败」，用户无法对上是哪个集群。
+// name 为空时回退到 apiserver URL（仍是可定位的信息，不留占位符）。
+func (s *Services) buildTestClient(spec *clusterSpecBody, name string) (*testClusterClient, error) {
 	skipVerify := spec.APIServerSkipVerifyHostname != nil && *spec.APIServerSkipVerifyHostname
+	if strings.TrimSpace(name) == "" {
+		name = strings.TrimRight(*spec.APIServerURL, "/")
+	}
 	row := db.TableCluster{
-		Name:                        "test",
+		Name:                        name,
 		ImportType:                  *spec.ImportType,
 		ImportSecretInfo:            *spec.ImportSecretInfo,
 		APIServerURL:                *spec.APIServerURL,

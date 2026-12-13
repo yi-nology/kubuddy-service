@@ -266,14 +266,18 @@ type clientBuildError struct{ err error }
 func (e *clientBuildError) Error() string { return e.err.Error() }
 func (e *clientBuildError) Unwrap() error { return e.err }
 
-// clusterVersionErr 分流 /version 探测失败的渲染：
-//   - 构造阶段失败（clientBuildError）⇒ 透传真实根因（请求未发出，不是 I/O 错误）；
-//   - 请求阶段失败 ⇒ 保持原版 RestClientException 文案（复刻口径不动）。
-func clusterVersionErr(apiServerURL string, err error) string {
+// clusterVersionFailure 分流 /version 探测失败的渲染（状态码 + 消息）：
+//
+//   - 构造阶段失败（clientBuildError）⇒ **400** + 透传真实根因。
+//     依据原版 ClientBuilderUtils.getSslContext：kubeconfig 形态下解析失败抛
+//     KuboardException(BAD_REQUEST, 真实消息) ⇒ HTTP 400（不是 500）。
+//     此时请求根本没发出去，不是 I/O 错误。
+//   - 请求阶段失败 ⇒ **500** + 保持原版 RestClientException 文案（复刻口径不动）。
+func clusterVersionFailure(apiServerURL string, err error) (int, string) {
 	if buildErr, ok := errors.AsType[*clientBuildError](err); ok {
-		return buildErr.err.Error()
+		return http.StatusBadRequest, buildErr.err.Error()
 	}
-	return clusterVersionIOError(apiServerURL)
+	return http.StatusInternalServerError, clusterVersionIOError(apiServerURL)
 }
 
 // ---------------------------------------------------------------------------
@@ -359,8 +363,9 @@ func (s *Services) updateCluster(ctx context.Context, c *app.RequestContext, req
 		// 原版 importOrUpdateCluster 内 testRestClientForCluster(...).get("/version") 的
 		// RestClientException 冒泡 ⇒ 500 KuboardResponse，消息形态实测为：
 		//   I/O error on GET request for "<apiServerUrl>/version": null
-		// （仅请求阶段失败；构造阶段失败透传真实根因，见 clusterVersionErr / kubuddy#10）
-		response.Fail(c, http.StatusInternalServerError, clusterVersionErr(*spec.APIServerURL, err))
+		// （仅请求阶段失败；构造阶段失败 ⇒ 400 + 真实根因，见 clusterVersionFailure / kubuddy#10）
+		status, msg := clusterVersionFailure(*spec.APIServerURL, err)
+		response.Fail(c, status, msg)
 		return
 	}
 	if version == "" {

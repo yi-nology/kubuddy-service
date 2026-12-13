@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -256,6 +257,25 @@ func clusterVersionIOError(apiServerURL string) string {
 	return fmt.Sprintf(`I/O error on GET request for "%s/version": null`, strings.TrimRight(apiServerURL, "/"))
 }
 
+// clientBuildError 标记「测试客户端构造失败」（kubeconfig/CA/客户端证书解析等）。
+// 此时请求根本没发出去，渲染成 /version 的 I/O 错误会把排查方向带偏到
+// 网络/TLS/证书（kubuddy#10 实测：importSecretInfo 传完整 kubeconfig 文本时
+// BuildClient 的解析错误被吞、统一渲染成不存在的 /version 探测失败）。
+type clientBuildError struct{ err error }
+
+func (e *clientBuildError) Error() string { return e.err.Error() }
+func (e *clientBuildError) Unwrap() error { return e.err }
+
+// clusterVersionErr 分流 /version 探测失败的渲染：
+//   - 构造阶段失败（clientBuildError）⇒ 透传真实根因（请求未发出，不是 I/O 错误）；
+//   - 请求阶段失败 ⇒ 保持原版 RestClientException 文案（复刻口径不动）。
+func clusterVersionErr(apiServerURL string, err error) string {
+	if buildErr, ok := errors.AsType[*clientBuildError](err); ok {
+		return buildErr.err.Error()
+	}
+	return clusterVersionIOError(apiServerURL)
+}
+
 // ---------------------------------------------------------------------------
 // updateCluster
 // ---------------------------------------------------------------------------
@@ -339,7 +359,8 @@ func (s *Services) updateCluster(ctx context.Context, c *app.RequestContext, req
 		// 原版 importOrUpdateCluster 内 testRestClientForCluster(...).get("/version") 的
 		// RestClientException 冒泡 ⇒ 500 KuboardResponse，消息形态实测为：
 		//   I/O error on GET request for "<apiServerUrl>/version": null
-		response.Fail(c, http.StatusInternalServerError, clusterVersionIOError(*spec.APIServerURL))
+		// （仅请求阶段失败；构造阶段失败透传真实根因，见 clusterVersionErr / kubuddy#10）
+		response.Fail(c, http.StatusInternalServerError, clusterVersionErr(*spec.APIServerURL, err))
 		return
 	}
 	if version == "" {
@@ -362,10 +383,11 @@ func (s *Services) updateCluster(ctx context.Context, c *app.RequestContext, req
 }
 
 // clusterK8sVersion 连 apiserver 取 /version（对应 testRestClientForCluster）。
+// 构造阶段的失败包成 clientBuildError，供调用方区分「请求没发出」与「请求失败」。
 func (s *Services) clusterK8sVersion(spec *clusterSpecBody) (string, error) {
 	cli, err := s.buildTestClient(spec)
 	if err != nil {
-		return "", err
+		return "", &clientBuildError{err: err}
 	}
 	body, err := cli.get("/version")
 	if err != nil {

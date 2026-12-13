@@ -62,6 +62,11 @@ func (s *Services) StartLogStreamServer() {
 		_, _ = w.Write([]byte(`{"status":"ok"}`))
 	})
 
+	// 就绪探针：带依赖判定（DB 必查；Redis 仅在启用 Redis 通道时查）。
+	// 与 /healthz 的分工：/healthz 是**静态存活**探针（依赖故障不该引发重启风暴），
+	// /readyz 是**就绪**探针（依赖不可用 ⇒ 503，不进流量但进程留着）。
+	mux.HandleFunc("/readyz", s.handleReadyz)
+
 	// 指标端点：Prometheus text 格式，**只暴露进程内既有计数**，不引入新依赖。
 	// ⚠️ 同样不能挂主端口（任何新路径都会落进契约闸的 precheck/spaKind 判定，
 	// 单段无点路径会被判成 spaAny 返回 index.html ⇒ 新增一个与原版不一致的 URL）。

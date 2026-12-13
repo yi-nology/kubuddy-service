@@ -254,6 +254,58 @@ cd ../kubuddy-frontend && pnpm dev:ele     # :5173，已配 /api 等代理
 
 ---
 
+## 7. 机器凭据（REST 只读面）与健康探针
+
+### 7.1 `<AK>.<SK>` 机器凭据（默认关闭）
+
+平台侧（无人值守）要用机器身份调 REST 只读面。原版对拍契约里「AK.SK 打普通 API
+一律 401」是**黄金事实**（819 例黄金矩阵的一部分）⇒ 因此本仓把机器凭据做成
+**显式开关**，默认关闭：
+
+| 环境变量 | 取值 | 效果 |
+|---|---|---|
+| `AUTH_ACCEPT_ACCESS_KEY` | 未设置 / `0` / 其它值 | **默认**：AK.SK 打普通 API 仍 401（与原版逐字节一致） |
+| `AUTH_ACCEPT_ACCESS_KEY` | `1` / `true` / `yes` / `on` | 允许 AK.SK 调 **只读** REST 面 |
+
+开关打开后的口径：
+
+- **只放行读方法**（`GET` / `HEAD`）—— 写路径仍必须人类 JWT ⇒ 机器凭据拿不到写能力；
+- **只放行资源面**（`/api/**`（登录域除外）与 `/k8s-api/**`）—— 登录域是人类流程；
+- 凭据解析复用现成的 `pkg/auth.ResolveAccessKey`：AK 走 id 索引 + SK 常量时间比较 +
+  过期校验 + `status='active'` ⇒ **过期 / 吊销 / 秘钥不符一律拒绝**；
+- 身份与权限走**同一条链**：解析出的用户进 context，RBAC（`apiRBACGate`）与账号级
+  踢出判定照常生效 ⇒ 机器凭据**不获得任何额外权限**；
+- 审计按 `access_key_id` 落库（`audit` 表既有字段与解析器，REST 与 MCP 共用）。
+
+```bash
+# 打开机器凭据（只读面）
+AUTH_ACCEPT_ACCESS_KEY=1 go run .
+```
+
+### 7.2 健康探针（落 19095 独立端口）
+
+主端口的路径集合是**对拍契约面**（`/actuator/health` 必须 404、`/healthz` 必须返回
+index.html）⇒ 新增任何路径都会落进契约闸的判定 ⇒ 探针落 **19095**（与既有
+`/healthz` 同款安全落点）：
+
+| 端点 | 端口 | 语义 | 依赖判定 |
+|---|---|---|---|
+| `GET /healthz` | 19095 | **存活**（liveness） | 无（静态 `{"status":"ok"}`） |
+| `GET /readyz` | 19095 | **就绪**（readiness） | DB 必查；Redis 仅在启用 Redis 通道时查 |
+
+- 依赖不可用 ⇒ `/readyz` 返回 **503**（不进流量，但进程留着 ⇒ 依赖恢复后无需重启
+  即自动恢复就绪）；
+- liveness 保持静态 ⇒ 依赖故障**不**触发重启（避免重启风暴）；
+- `deploy/k8s-home/10-kuboard.yaml` 已接线两个探针（均打 19095 的具名端口）。
+
+`/readyz` 响应体：
+
+```json
+{"status":"ready","checks":{"database":"ok","redis":"ok"}}
+```
+
+---
+
 ---
 
 ## 8. 差分测试台（与原版对打）

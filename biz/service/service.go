@@ -14,6 +14,7 @@ import (
 
 	"github.com/oekit/logx"
 
+	"github.com/redis/go-redis/v9"
 	"gorm.io/gorm"
 
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
@@ -50,6 +51,10 @@ type Services struct {
 	// 关停时在飞长连接被硬切。由 StopLogStreamServer 有界关闭。
 	logStreamSrvMu sync.Mutex
 	logStreamSrv   *http.Server
+
+	// redisProbe 是就绪探针用的 Redis 客户端（nil ⇒ 未启用 Redis 通道，
+	// 此时 Redis 不是依赖，不得把实例判成不就绪）。
+	redisProbe *redis.Client
 
 	// redisClose 释放 Redis 订阅连接（nil ⇒ 未启用 Redis）。
 	// 挂在 StopWorkers 末尾：pre-close 钩子①先停 worker（不再有新事件发布），
@@ -101,6 +106,7 @@ func New(d *gorm.DB, cfg *config.Config) *Services {
 		} else {
 			sseRedisListener := NewRedisSseListener(rdb, sseMgr)
 			s.clusterEvict = NewClusterClientEvictPublisher(rdb)
+			s.redisProbe = rdb
 			s.redisClose = func() {
 				sseRedisListener.Close()
 				s.clusterEvict.Close()

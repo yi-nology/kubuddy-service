@@ -62,6 +62,27 @@ spec:
               containerPort: 9090
             - name: logstream
               containerPort: 19095
+          # 探针落 19095 独立端口：主端口的路径集合是**对拍契约面**
+          # （/actuator/health 必须 404、/healthz 必须返回 index.html）
+          # ⇒ 新增任何路径都会落进契约闸的 precheck/spaKind 判定。
+          # liveness 静态（依赖故障不重启 ⇒ 无重启风暴）；
+          # readiness 带依赖判定（DB/Redis 不可用 ⇒ 503，不进流量但进程留着）。
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: logstream
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: logstream
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
           volumeMounts:
             - name: app
               mountPath: /app

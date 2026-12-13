@@ -801,20 +801,15 @@ var auditPGIndexCols = []string{
 
 // auditMonthTableExists 判断月表是否已存在（ISSUE-25：只给新建月表加复合索引）。
 //
-// ⚠ 与 audit.go 的 auditTableExists 的区别：后者是 MySQL 口径
-// （table_schema = DATABASE()），在 PG/openGauss 上恒为 false；这里按驱动选方言，
-// **只**用于「新建月表」判定，不改动既有调用点的行为。
+// 与 audit.go 的 auditTableExists **同源**（kubuddy#44）：两边都走
+// auditTableExistsSQL + auditUsesPG ⇒ 建表侧与查询侧对「表是否存在」的判断
+// 不会分叉（旧实现这一边认方言、另一边不认，PG 上恒为 false）。
 //
 // 探测失败（方言不支持 information_schema 等）时按「不存在」处理 —— 后果只是
 // 多建一条复合索引（幂等），不会造成数据或启动问题。
 func (s *Services) auditMonthTableExists(table string) bool {
 	var count int64
-	var err error
-	if strings.Contains(s.Cfg.DBDriver, "postgres") || strings.Contains(s.Cfg.DBDriver, "opengauss") {
-		err = s.DB.Raw("SELECT COUNT(*) FROM information_schema.tables WHERE table_name = ?", table).Scan(&count).Error
-	} else {
-		err = s.DB.Raw("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?", table).Scan(&count).Error
-	}
+	err := s.DB.Raw(auditTableExistsSQL(s.auditUsesPG()), table).Scan(&count).Error
 	if err != nil {
 		return false
 	}
@@ -832,7 +827,7 @@ func (s *Services) ensureAuditTable(table string) error {
 	if auditEnsureTablesDone[table] {
 		return nil
 	}
-	pg := strings.Contains(s.Cfg.DBDriver, "postgres") || strings.Contains(s.Cfg.DBDriver, "opengauss")
+	pg := s.auditUsesPG()
 	var stmt string
 	if pg {
 		stmt = "CREATE TABLE IF NOT EXISTS " + table + " (" +

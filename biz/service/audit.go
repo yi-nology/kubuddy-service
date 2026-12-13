@@ -16,6 +16,7 @@ import (
 	"github.com/yi-nology/kubuddy-service/model/audit"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/authz"
+	"github.com/yi-nology/kubuddy-service/pkg/config"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/problem"
 	"github.com/yi-nology/kubuddy-service/pkg/response"
@@ -243,14 +244,66 @@ func decompressAuditBody(raw []byte) string {
 	return string(buf)
 }
 
-// auditTableExists 判断分表是否存在。
-func (s *Services) auditTableExists(table string) bool {
-	var count int64
-	err := s.DB.Raw("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?", table).Scan(&count).Error
-	if err != nil {
+// auditTableExistsSQL 返回分表存在性探测语句（按方言分流）。
+//
+// ⚠ 历史缺陷（kubuddy#44）：旧实现只有 MySQL 口径（table_schema = DATABASE()），
+// 而 DATABASE() 是 MySQL 专有函数 ⇒ PG/openGauss 上该语句直接报错
+// （function database() does not exist）⇒ 探测恒为「不存在」
+// ⇒ 审计列表 / 修订历史 / 会话汇总 / MCP 审计诊断在 PG 部署上**恒空**。
+//
+// PG/openGauss 口径**不加 schema 限定**，与建表侧判定同源
+// （auditMonthTableExists 走同一条 auditTableExistsSQL）
+// ⇒ 读写两侧对「表是否存在」不会分叉。
+func auditTableExistsSQL(pg bool) string {
+	if pg {
+		return "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = ?"
+	}
+	return "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?"
+}
+
+// auditUsesPG 判断当前部署是否走 PG/openGauss 方言（审计面的**唯一**方言口径）。
+//
+// 两个来源都认：DBDriver 是原始 env 值（可能是 postgres / postgresql /
+// opengauss），SQLMode 是 config.normalize 归一后的口径（postgre /
+// opengauss / mysql）—— 只认其一会漏掉一半部署形态（DB_DRIVER=mysql +
+// DB_URL=jdbc:postgresql 归一后 SQLMode=postgre）。
+func (s *Services) auditUsesPG() bool {
+	if s == nil || s.Cfg == nil {
 		return false
 	}
-	return count > 0
+	d := strings.ToLower(s.Cfg.DBDriver)
+	if strings.Contains(d, "postgres") || strings.Contains(d, "opengauss") {
+		return true
+	}
+	switch s.Cfg.SQLMode {
+	case config.SQLModePostgre, config.SQLModeOpenGauss:
+		return true
+	}
+	return false
+}
+
+// auditTableExists 判断分表是否存在。
+//
+// ⚠ 探测**失败**（DB 不可用 / 方言不支持 information_schema）≠「表不存在」：
+// 旧实现把探测错误一律当「不存在」⇒ DB 抖动会伪装成「没有审计数据」。
+// 现在探测失败按「存在」处理 ⇒ 调用点继续查，让后续查询暴露**真实错误**。
+func (s *Services) auditTableExists(table string) bool {
+	exists, err := s.auditTableExistsProbe(table)
+	if err != nil {
+		return true
+	}
+	return exists
+}
+
+// auditTableExistsProbe 是 auditTableExists 的可区分版本：返回 (存在?, 探测错误)。
+// err != nil ⇒ 探测本身失败（**不是**「表不存在」），调用方可据此区分两种语义。
+func (s *Services) auditTableExistsProbe(table string) (bool, error) {
+	var count int64
+	err := s.DB.Raw(auditTableExistsSQL(s.auditUsesPG()), table).Scan(&count).Error
+	if err != nil {
+		return false, err
+	}
+	return count > 0, nil
 }
 
 // isMissingTableErr 判断 GORM 错误是否是「表不存在」。

@@ -28,6 +28,7 @@ import (
 //	                                          （handleMethodArgumentNotValid 覆写渲染）
 //	apiServerUrl/proxyUrl 不合法               ⇒ 400 KuboardResponse 对应文案
 //	/version 探测 I/O 错误                    ⇒ 500 KuboardResponse "I/O error on GET request ..."
+//	客户端构造失败（kubeconfig 解析等，请求未发出）⇒ 500 + 真实根因透传（kubuddy#10）
 //	/version 响应为空                         ⇒ 502 "Cannot get K8S version"
 //	成功                                       ⇒ 200 KuboardResponse<String> uid（12 位小写字母数字）
 func (s *Services) importCluster(ctx context.Context, c *app.RequestContext) {
@@ -88,7 +89,9 @@ func (s *Services) importCluster(ctx context.Context, c *app.RequestContext) {
 
 	version, err := s.clusterK8sVersion(spec)
 	if err != nil {
-		response.Fail(c, http.StatusInternalServerError, clusterVersionIOError(*spec.APIServerURL))
+		// 构造阶段失败（kubeconfig 解析等）⇒ 透传真实根因；请求阶段失败 ⇒ 原版 I/O 文案
+		// （kubuddy#10：完整 kubeconfig 传入时根因曾被吞成不存在的 /version 探测失败）。
+		response.Fail(c, http.StatusInternalServerError, clusterVersionErr(*spec.APIServerURL, err))
 		return
 	}
 	if version == "" {

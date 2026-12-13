@@ -1244,13 +1244,9 @@ func applyExportSlice(rows []*exportRow, rowIds []string, pageNum, pageSize int3
 	}
 	size := int(pageSize)
 	start := (page - 1) * size
-	if start > len(rows) {
-		start = len(rows)
-	}
+	start = min(start, len(rows))
 	end := start + size
-	if end > len(rows) {
-		end = len(rows)
-	}
+	end = min(end, len(rows))
 	return rows[start:end]
 }
 

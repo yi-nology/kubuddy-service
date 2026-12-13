@@ -1595,13 +1595,9 @@ func (s *Services) listUser(ctx context.Context, c *app.RequestContext, req any)
 		}
 		total := int64(len(filtered))
 		start := (pageNum - 1) * pageSize
-		if start > len(filtered) {
-			start = len(filtered)
-		}
+		start = min(start, len(filtered))
 		end := start + pageSize
-		if end > len(filtered) {
-			end = len(filtered)
-		}
+		end = min(end, len(filtered))
 		list := make([]any, 0, end-start)
 		for i := start; i < end; i++ {
 			list = append(list, s.authUserOut(&filtered[i]))

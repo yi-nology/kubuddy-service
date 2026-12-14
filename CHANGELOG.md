@@ -3,6 +3,60 @@
 > 本文件由 `scripts/gen-changelog.sh` 从 git tag + 提交信息自动生成，请勿手工编辑。
 > 发布流程：`git tag vX.Y.Z && git push origin vX.Y.Z && ./scripts/gen-changelog.sh`。
 
+## [v0.3.8] - 2026-12-14
+
+### 修复
+
+- 部署清单对齐 kuboard-app-v3 实况 + 修 tmpl accessMode 字段 bug (9900b50)
+- 现网部署清单对齐实况——删 seed 探针、PVC 名对齐现役卷、镜像形态标注 (#51) (af4b4a9)
+
+### 性能
+
+- node-summary 死缓存复活 + export 候选内容分批取（内存有界） (d296d3b)
+
+### 文档
+
+- 补 43 环境全量页面功能回归报告（2026-12-14） (0ed672d)
+- 补 §9 —— r16 批四处真差异闭环 + 冻结口径定向复采证据 (#54) (73e67e9)
+- §5 计数统一到 r15 一套 —— 作废 r14 旧构建计数 + 记录 rpi5-022 宕机致复刻侧不可达 (5c1b85c)
+- 补 §3.19 导出 CSV 实际内容验证 —— 抓到真缺陷（非专属资源导出 400） (e255723)
+- 补 §9 —— r16 批四处真差异闭环 + 冻结口径定向复采证据 (8b106dc)
+- §8.2 按冻结口径重跑全量复采（r15）—— 本批 6 项在口径下逐页收口 (#52) (a2e1955)
+- §8.2 按冻结口径重跑全量复采（r15）—— 本批 6 项在口径下逐页收口 (c7a0cf6)
+- 补 §3.18 非专属资源导出列按原版口径推导（现网双侧逐项一致） (7d1eb8c)
+
+### 杂项
+
+- bump github.com/glebarez/go-sqlite from 1.22.0 to 1.23.0 (7313d25)
+- bump github.com/redis/go-redis/v9 from 9.23.0 to 9.24.1 (bc38d57)
+- bump actions/checkout from 6 to 7 (99ea57c)
+- bump the golang-x group across 1 directory with 2 updates (bebe448)
+- bump k8s.io/client-go from 0.37.2 to 0.37.4 (633407f)
+- bump actions/upload-artifact from 4 to 7 (943db21)
+- bump alpine from 3.20 to 3.25 (42a24e1)
+- bump docker/login-action from 3 to 4 (c444377)
+- bump actions/attest-build-provenance from 2 to 4 (11c5b8d)
+- bump github/codeql-action from 3 to 4 (b331752)
+
+### 其他
+
+- Merge pull request #56 from yi-nology/fix/deploy-v3-align-2026-12-14 (9f61bca)
+- Merge pull request #55 from yi-nology/perf/oekit-round2-2026-12-14 (88343ea)
+- Merge remote-tracking branch 'origin/main' (1acdc8e)
+- Merge remote-tracking branch 'origin/docs/kb-caliber-r15-2026-12-14' into docs/kb-caliber-unify-2026-12-14 (2b6bfff)
+- Merge pull request #50 from yi-nology/dependabot/github_actions/actions/checkout-7 (f7854f6)
+- Merge branch 'main' of github.com:yi-nology/kubuddy-service (f229b61)
+- Merge pull request #47 from yi-nology/dependabot/go_modules/github.com/redis/go-redis/v9-9.24.1 (c0f3727)
+- Merge pull request #40 from yi-nology/dependabot/go_modules/github.com/glebarez/go-sqlite-1.23.0 (e62027f)
+- Merge branch 'main' into dependabot/github_actions/actions/checkout-7 (e151016)
+- Merge pull request #38 from yi-nology/dependabot/go_modules/k8s.io/client-go-0.37.4 (5b857e6)
+- Merge pull request #37 from yi-nology/dependabot/go_modules/golang-x-267ce51a03 (6137ce4)
+- Merge pull request #36 from yi-nology/dependabot/github_actions/actions/upload-artifact-7 (81075dd)
+- Merge pull request #35 from yi-nology/dependabot/docker/alpine-3.25 (96911c7)
+- Merge pull request #34 from yi-nology/dependabot/github_actions/docker/login-action-4 (c60bf23)
+- Merge pull request #33 from yi-nology/dependabot/github_actions/actions/attest-build-provenance-4 (56f067c)
+- Merge pull request #32 from yi-nology/dependabot/github_actions/github/codeql-action-4 (74c00e5)
+
 ## [v0.3.7] - 2026-12-14
 
 ### 性能

@@ -879,6 +879,32 @@ func (s *Services) fetchExportNodes(ctx context.Context, scopes []exportScope, a
 	return rows, nil
 }
 
+// nodeCandidateContents 按 id 批量取候选行的完整对象内容（id → content）。
+//
+// 只取本批（调用方按批切分）⇒ 内存里同时只驻留一批内容，而不是全部候选。
+// 查询失败 ⇒ 空表（调用方按「无内容」处理，与逐行读取失败同口径）。
+func (s *Services) nodeCandidateContents(ids []string) map[string]*string {
+	out := make(map[string]*string, len(ids))
+	if len(ids) == 0 {
+		return out
+	}
+	type contentRow struct {
+		ID               string  `gorm:"column:id"`
+		K8sObjectContent *string `gorm:"column:k8s_object_content"`
+	}
+	var rows []contentRow
+	if err := s.DB.Table("kb_cluster_sync_data").
+		Select("id, k8s_object_content").
+		Where("id IN ?", ids).
+		Find(&rows).Error; err != nil {
+		return out
+	}
+	for i := range rows {
+		out[rows[i].ID] = rows[i].K8sObjectContent
+	}
+	return out
+}
+
 // nodeCandidate 是节点筛选候选行（对齐原 NodeFilterCandidate）。
 type nodeCandidate struct {
 	ID          string
@@ -912,15 +938,20 @@ func (s *Services) nodeFilteredPage(ctx context.Context, apiGroup, resource stri
 		clusterNames[ready[i].ID] = ready[i].Name
 	}
 
+	// candidateRow 是候选行的**轻量投影**：只取筛选所需列。
+	//
+	// ⚠ 不要在这里取 k8s_object_content：筛选（labels / taints / status）需要的是
+	// 对象内容，但**只有命中筛选的那部分行**才需要完整内容 ⇒ 完整内容在下面的
+	// 第二段查询里按页内 id 取。候选阶段就带 content ⇒ 一次搜索把所有命中行
+	// 的完整 JSON 拉进内存（大集群几十万行 ⇒ 内存放大到 GB 级），而后只用几十行。
 	type candidateRow struct {
-		ID               string  `gorm:"column:id"`
-		ClusterID        string  `gorm:"column:cluster_id"`
-		K8sName          string  `gorm:"column:k8s_name"`
-		HealthValue      *int    `gorm:"column:health_value"`
-		K8sObjectContent *string `gorm:"column:k8s_object_content"`
+		ID          string `gorm:"column:id"`
+		ClusterID   string `gorm:"column:cluster_id"`
+		K8sName     string `gorm:"column:k8s_name"`
+		HealthValue *int   `gorm:"column:health_value"`
 	}
 	q := s.DB.Table("kb_cluster_sync_data d").
-		Select("d.id, d.cluster_id, d.k8s_name, d.health_value, d.k8s_object_content").
+		Select("d.id, d.cluster_id, d.k8s_name, d.health_value").
 		Where("d.k8s_api_group = ?", apiGroup).
 		Where("d.k8s_resource_name = ?", resource).
 		Where("d.cluster_id IN ?", clusterIDs)
@@ -935,35 +966,50 @@ func (s *Services) nodeFilteredPage(ctx context.Context, apiGroup, resource stri
 		return nil, newKBError(http.StatusInternalServerError, "查询缓存失败")
 	}
 
+	// 候选分批取内容做筛选（内存有界）。
+	//
+	// 为什么要分批：筛选（labels / taints / status）要看**完整对象内容**，而筛选
+	// 又必须对**全部候选**做（排序后全局切页，不能只看一页）⇒ 一次查询把全部候选的
+	// content 拉进内存，在大集群上是 GB 级放大。改为按批取：内存只驻留一批内容，
+	// 命中项才留下 content 引用。
 	candidates := []*nodeCandidate{}
-	for i := range rows {
-		cand := &nodeCandidate{
-			ID:          rows[i].ID,
-			ClusterID:   rows[i].ClusterID,
-			K8sName:     rows[i].K8sName,
-			HealthValue: rows[i].HealthValue,
-			Content:     rows[i].K8sObjectContent,
+	const candidateContentBatch = 500
+	for start := 0; start < len(rows); start += candidateContentBatch {
+		end := min(start+candidateContentBatch, len(rows))
+		batchIDs := make([]string, 0, end-start)
+		for i := start; i < end; i++ {
+			batchIDs = append(batchIDs, rows[i].ID)
 		}
-		node := map[string]any{}
-		if cand.Content != nil {
-			_ = json.Unmarshal([]byte(*cand.Content), &node)
-		}
-		labels := nodeStringMap(node, "metadata.labels")
-		if !labelSel.matches(labels) {
-			continue
-		}
-		taints := nodeTaints(node)
-		if !taintSel.matches(taints) {
-			continue
-		}
-		if statusFilter != nodeStatusNone {
-			ready2 := nodeCandidateIsReady(cand.HealthValue)
-			cordoned := nodeCandidateIsCordoned(node, taints)
-			if !statusFilter.matches(ready2, cordoned) {
+		contents := s.nodeCandidateContents(batchIDs)
+		for i := start; i < end; i++ {
+			cand := &nodeCandidate{
+				ID:          rows[i].ID,
+				ClusterID:   rows[i].ClusterID,
+				K8sName:     rows[i].K8sName,
+				HealthValue: rows[i].HealthValue,
+			}
+			node := map[string]any{}
+			if content, ok := contents[cand.ID]; ok && content != nil {
+				cand.Content = content
+				_ = json.Unmarshal([]byte(*content), &node)
+			}
+			labels := nodeStringMap(node, "metadata.labels")
+			if !labelSel.matches(labels) {
 				continue
 			}
+			taints := nodeTaints(node)
+			if !taintSel.matches(taints) {
+				continue
+			}
+			if statusFilter != nodeStatusNone {
+				ready2 := nodeCandidateIsReady(cand.HealthValue)
+				cordoned := nodeCandidateIsCordoned(node, taints)
+				if !statusFilter.matches(ready2, cordoned) {
+					continue
+				}
+			}
+			candidates = append(candidates, cand)
 		}
-		candidates = append(candidates, cand)
 	}
 	sortNodeCandidates(candidates, orderBy, clusterNames)
 

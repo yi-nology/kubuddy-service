@@ -60,6 +60,22 @@ type sseConn struct {
 	closing atomic.Bool
 	// lastHeartBeat 是最近一次入站消息时间（unix ms，原版同为 long 字段）。
 	lastHeartBeat atomic.Int64
+
+	// ---- 断点续传状态（issue #28）----
+	//
+	// lastSeq 是握手 query 里携带的续传游标（客户端上一次收到的最大 seq）。
+	// 客户端在 subscribe 指令里显式带 sinceSeq 时以指令为准。
+	lastSeq int64
+	// replaying 为真时实时事件只进 pending、不写帧 —— 保证
+	// 「补发的历史帧」严格排在「补发期间到达的实时帧」之前。
+	replaying bool
+	// pending 是补发期间积压的实时事件（补发结束后统一冲刷）。
+	pending []SseEvent
+	// lastSentSeq 是**按 topic** 的已发序号水位（去重 + 顺序保证）。
+	//
+	// 为什么按 topic 而不是全局一个数：seq 是 per-topic 分配的，不同 topic
+	// 的 seq 会重复 ⇒ 用全局水位会把别的 topic 的事件误判成「已发过」而丢弃。
+	lastSentSeq map[string]int64
 }
 
 // UserID 返回握手 JWT 的 subject（owner 过滤键，对齐 getUserId()）。
@@ -70,15 +86,72 @@ func (c *sseConn) UserID() string { return c.userID }
 // 写失败 ⇒ 关连接：读循环随即退出并走 RemoveEmitter 清理注册
 // （原版 IOException ⇒ session.close ⇒ @OnClose removeEmitter 同链路）。
 func (c *sseConn) SendEvent(e SseEvent) {
+	c.sendMu.Lock()
+	defer c.sendMu.Unlock()
 	if c.closing.Load() {
 		return
 	}
-	c.sendMu.Lock()
-	defer c.sendMu.Unlock()
+	if c.replaying {
+		c.pending = append(c.pending, e)
+		return
+	}
+	c.emitLocked(e)
+}
+
+// writeJSONLocked 写一帧（调用方须持 sendMu）。
+func (c *sseConn) writeJSONLocked(v any) {
 	_ = c.ws.SetWriteDeadline(time.Now().Add(sseWriteTimeout))
-	if err := c.ws.WriteJSON(e); err != nil {
+	if err := c.ws.WriteJSON(v); err != nil {
 		_ = c.ws.Close()
 	}
+}
+
+// emitLocked 发出一个事件帧，并推进该 topic 的已发水位。
+//
+// 去重口径：seq ≤ 该 topic 已发水位 ⇒ 这条已经发过（多半是补发时已补齐，
+// 实时路由又把同一事件送来）⇒ 跳过，**不重复发**。
+//
+// 为什么需要它：补发快照与实时路由之间存在窗口 —— 事件可能先被补发、
+// 后才被实时路由送到（发布侧入历史早于路由到订阅者）⇒ 不去重就会双发。
+func (c *sseConn) emitLocked(e SseEvent) {
+	if e.Seq > 0 {
+		topic := sseTopicNameOfEvent(e)
+		if e.Seq <= c.lastSentSeq[topic] {
+			return
+		}
+		c.lastSentSeq[topic] = e.Seq
+	}
+	c.writeJSONLocked(e)
+}
+
+// beginReplay 标记进入补发状态（此后的实时事件只进 pending）。
+func (c *sseConn) beginReplay() {
+	c.sendMu.Lock()
+	defer c.sendMu.Unlock()
+	c.replaying = true
+}
+
+// flushReplayTopic 写补发状态帧 + 补发该 topic 的历史事件。
+//
+// 状态帧**先写** ⇒ 消费侧先知道「这次补发有没有缺口」，再收事件帧。
+func (c *sseConn) flushReplayTopic(status SseReplayStatus, history []SseEvent) {
+	c.sendMu.Lock()
+	defer c.sendMu.Unlock()
+	c.writeJSONLocked(status)
+	for _, e := range history {
+		c.emitLocked(e)
+	}
+}
+
+// endReplay 结束补发：冲刷积压的实时事件并退出补发状态。
+func (c *sseConn) endReplay() {
+	c.sendMu.Lock()
+	defer c.sendMu.Unlock()
+	for _, e := range c.pending {
+		c.emitLocked(e)
+	}
+	c.pending = nil
+	c.replaying = false
 }
 
 // handleSSEWS 是 /k8s-ws/sse/{clientId} 的握手与会话主循环。
@@ -119,9 +192,16 @@ func (s *Services) handleSSEWS(w http.ResponseWriter, r *http.Request) {
 	}
 
 	conn := &sseConn{
-		clientID: clientID,
-		userID:   claims.Subject,
-		ws:       ws,
+		clientID:    clientID,
+		userID:      claims.Subject,
+		ws:          ws,
+		lastSentSeq: map[string]int64{},
+	}
+	// 续传游标：握手 query 的 last_seq / lastSeq 皆可（大小写不敏感地
+	// 兼容两种写法）；未携带 ⇒ 0（= 从头开始，不补发）。
+	conn.lastSeq = sseQueryInt64(r, "last_seq")
+	if conn.lastSeq == 0 {
+		conn.lastSeq = sseQueryInt64(r, "lastSeq")
 	}
 	conn.lastHeartBeat.Store(time.Now().UnixMilli())
 	if !s.sseManager.RegisterEmitterIfAbsent(clientID, conn) {
@@ -213,6 +293,13 @@ func (s *Services) sseHandleCommand(conn *sseConn, cmd SseChannelCommand) {
 			name := sseTopicNameOf(topic)
 			s.sseManager.AddEmitter(conn.clientID, name, conn)
 			logx.Debug("SSE client subscribed", "clientId", conn.clientID, "topic", name)
+		}
+		// 断点续传（issue #28）：客户端带游标 ⇒ 补发中断窗口内的事件。
+		//
+		// 顺序要点：先入订阅表再补发 ⇒ 补发窗口内到达的新事件也会被路由到
+		// 本连接（进 pending，flushReplay 后冲刷）⇒ 不漏。
+		if since, ok := sseSubscribeSinceSeq(cmd, conn); ok && since > 0 {
+			s.sseReplayTopics(conn, cmd.Topics, since)
 		}
 	case "unsubscribe":
 		for _, topic := range cmd.Topics {

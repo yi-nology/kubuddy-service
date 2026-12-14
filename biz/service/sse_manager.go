@@ -161,10 +161,11 @@ func (m *SseManager) Send(event SseEvent) {
 	topic := sseTopicNameOfEvent(event)
 
 	// owner 过滤（原版 data instanceof Map && userId 非空 String 分支）。
-	owner := ""
-	if o, ok := event.Data.(sseOwnerData); ok {
-		owner = o.OwnerUID()
-	}
+	//
+	// ⚠️ 用 sseEventOwner 统一取（而不是只认 sseOwnerData 接口）：Redis 通道
+	// 与历史回放拿到的 Data 是反序列化后的 map 形态 ⇒ 只认接口会让这两条路径
+	// 的 owner 过滤**静默失效**（事件推给非属主连接）。
+	owner := sseEventOwner(event.Data)
 
 	m.mu.RLock()
 	topicEmitters := m.byTopics[topic]

@@ -304,6 +304,25 @@ index.html）⇒ 新增任何路径都会落进契约闸的判定 ⇒ 探针落 
 {"status":"ready","checks":{"database":"ok","redis":"ok"}}
 ```
 
+### 7.3 SSE 事件流（断点续传）
+
+`/k8s-ws/sse/{clientId}`（WebSocket，落 19095 独立端口，与探针同端口）推变更计划
+事件。事件帧在原版字段**之后**追加两个扩展字段（原版字段的相对顺序与取值不变）：
+
+| 字段 | 语义 |
+|---|---|
+| `seq` | 该 topic 上的**单调递增**序号（发布侧分配；Redis 通道用 INCR 保证跨实例唯一） |
+| `eventId` | 事件的**全局唯一** ID（原版 `id` = `plan-{event}-{planId}` **不唯一** ⇒ 消费侧无法幂等入库） |
+
+客户端断线重连时携带游标（握手 URL `last_seq=N`，或订阅指令带 `sinceSeq`）⇒ 服务端
+补发中断窗口内的事件；补发**之前**先发一帧 `sse_replay_status`，其中 `truncated=true`
+时带 `missingFrom`/`missingTo` 缺口区间 ⇒ 消费侧据此触发全量快照对齐，而不是静默错位。
+
+⚠️ **多副本部署必须用 Redis 通道**：memory 模式的历史在**进程内** ⇒ 客户端换副本即
+补不到事件；Redis 通道的历史在 Redis List ⇒ 任意副本都能补发同一份。
+
+完整协议、缺口语义与约束见 `docs/sse-resume.md`。
+
 ---
 
 ---

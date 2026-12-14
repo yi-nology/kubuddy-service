@@ -1,0 +1,4487 @@
+{
+ "side": "mine",
+ "base": "http://10.10.10.23:30893",
+ "capturedAt": "2026-12-14T01:41:40.006Z",
+ "capture": {
+  "tool": "kb_capture_r14.mjs",
+  "viewport": {
+   "width": 1920,
+   "height": 1080
+  },
+  "settleMs": 7000,
+  "navWaitMs": 2000,
+  "rowWaitMs": 30000,
+  "maxRows": 10,
+  "lang": "zh",
+  "toastDismissed": true,
+  "schemas": [
+   "r10(dict)",
+   "r13(list)"
+  ]
+ },
+ "routes": [
+  "/",
+  "/403",
+  "/404",
+  "/500",
+  "/agent-change-plans",
+  "/app-management",
+  "/audit/event",
+  "/audit/policy",
+  "/auth",
+  "/auth/groups",
+  "/auth/roles",
+  "/auth/users",
+  "/cluster",
+  "/cluster-management",
+  "/cluster/clusters",
+  "/cluster/clusters/create",
+  "/cluster/export",
+  "/cluster/import",
+  "/cluster/modify-version",
+  "/config",
+  "/config/backup",
+  "/config/health",
+  "/config/license",
+  "/config/systemconfigs",
+  "/helm/marketplace/list",
+  "/helm/marketplace/repos",
+  "/helm/marketplace/view",
+  "/helm/releases",
+  "/helm/releases/install",
+  "/helm/releases/list",
+  "/home/index",
+  "/k8s/admissionregistration.k8s.io",
+  "/k8s/admissionregistration.k8s.io/mutatingwebhookconfigurations",
+  "/k8s/admissionregistration.k8s.io/validatingadmissionpolicies",
+  "/k8s/admissionregistration.k8s.io/validatingadmissionpolicybindings",
+  "/k8s/admissionregistration.k8s.io/validatingwebhookconfigurations",
+  "/k8s/api/config",
+  "/k8s/api/configmaps",
+  "/k8s/api/events",
+  "/k8s/api/limitranges",
+  "/k8s/api/namespaces",
+  "/k8s/api/nodes",
+  "/k8s/api/persistentvolumeclaims",
+  "/k8s/api/persistentvolumes",
+  "/k8s/api/pods",
+  "/k8s/api/resourcequotas",
+  "/k8s/api/secrets",
+  "/k8s/api/serviceaccounts",
+  "/k8s/api/services",
+  "/k8s/apiextensions.k8s.io",
+  "/k8s/apiextensions.k8s.io/customresourcedefinitions",
+  "/k8s/apps/daemonsets",
+  "/k8s/apps/deployments",
+  "/k8s/apps/statefulsets",
+  "/k8s/autoscaling/horizontalpodautoscalers",
+  "/k8s/batch/cronjobs",
+  "/k8s/batch/jobs",
+  "/k8s/config-storage",
+  "/k8s/coordination.k8s.io/leases",
+  "/k8s/cr/acme.cert-manager.io",
+  "/k8s/cr/acme.cert-manager.io/challenges",
+  "/k8s/cr/acme.cert-manager.io/orders",
+  "/k8s/cr/apisix.apache.org",
+  "/k8s/cr/apisix.apache.org/apisixclusterconfigs",
+  "/k8s/cr/apisix.apache.org/apisixconsumers",
+  "/k8s/cr/apisix.apache.org/apisixglobalrules",
+  "/k8s/cr/apisix.apache.org/apisixpluginconfigs",
+  "/k8s/cr/apisix.apache.org/apisixroutes",
+  "/k8s/cr/apisix.apache.org/apisixtlses",
+  "/k8s/cr/apisix.apache.org/apisixupstreams",
+  "/k8s/cr/argoproj.io",
+  "/k8s/cr/argoproj.io/applications",
+  "/k8s/cr/argoproj.io/applicationsets",
+  "/k8s/cr/argoproj.io/appprojects",
+  "/k8s/cr/cert-manager.io",
+  "/k8s/cr/cert-manager.io/certificaterequests",
+  "/k8s/cr/cert-manager.io/certificates",
+  "/k8s/cr/cert-manager.io/clusterissuers",
+  "/k8s/cr/cert-manager.io/issuers",
+  "/k8s/cr/gateway.networking.k8s.io",
+  "/k8s/cr/gateway.networking.k8s.io/backendtlspolicies",
+  "/k8s/cr/gateway.networking.k8s.io/gatewayclasses",
+  "/k8s/cr/gateway.networking.k8s.io/gateways",
+  "/k8s/cr/gateway.networking.k8s.io/grpcroutes",
+  "/k8s/cr/gateway.networking.k8s.io/httproutes",
+  "/k8s/cr/gateway.networking.k8s.io/listenersets",
+  "/k8s/cr/gateway.networking.k8s.io/referencegrants",
+  "/k8s/cr/gateway.networking.k8s.io/tcproutes",
+  "/k8s/cr/gateway.networking.k8s.io/tlsroutes",
+  "/k8s/cr/gateway.networking.k8s.io/udproutes",
+  "/k8s/cr/helm.cattle.io",
+  "/k8s/cr/helm.cattle.io/helmchartconfigs",
+  "/k8s/cr/helm.cattle.io/helmcharts",
+  "/k8s/cr/hub.traefik.io",
+  "/k8s/cr/hub.traefik.io/accesscontrolpolicies",
+  "/k8s/cr/hub.traefik.io/aiservices",
+  "/k8s/cr/hub.traefik.io/apiauths",
+  "/k8s/cr/hub.traefik.io/apibundles",
+  "/k8s/cr/hub.traefik.io/apicatalogitems",
+  "/k8s/cr/hub.traefik.io/apiplans",
+  "/k8s/cr/hub.traefik.io/apiportalauths",
+  "/k8s/cr/hub.traefik.io/apiportals",
+  "/k8s/cr/hub.traefik.io/apiratelimits",
+  "/k8s/cr/hub.traefik.io/apis",
+  "/k8s/cr/hub.traefik.io/apiversions",
+  "/k8s/cr/hub.traefik.io/contentitems",
+  "/k8s/cr/hub.traefik.io/managedapplications",
+  "/k8s/cr/hub.traefik.io/managedsubscriptions",
+  "/k8s/cr/hub.traefik.io/uplinks",
+  "/k8s/cr/k3s.cattle.io",
+  "/k8s/cr/k3s.cattle.io/addons",
+  "/k8s/cr/k3s.cattle.io/etcdsnapshotfiles",
+  "/k8s/cr/monitoring.coreos.com/servicemonitors",
+  "/k8s/cr/rainbond.io",
+  "/k8s/cr/rainbond.io/componentdefinitions",
+  "/k8s/cr/rainbond.io/helmapps",
+  "/k8s/cr/rainbond.io/rainbondclusters",
+  "/k8s/cr/rainbond.io/rainbondvolumes",
+  "/k8s/cr/rainbond.io/rbdabilities",
+  "/k8s/cr/rainbond.io/rbdcomponents",
+  "/k8s/cr/rainbond.io/rbdplugins",
+  "/k8s/cr/rainbond.io/servicemeshclasses",
+  "/k8s/cr/rainbond.io/servicemeshes",
+  "/k8s/cr/rainbond.io/thirdcomponents",
+  "/k8s/cr/traefik.io",
+  "/k8s/cr/traefik.io/ingressroutes",
+  "/k8s/cr/traefik.io/ingressroutetcps",
+  "/k8s/cr/traefik.io/ingressrouteudps",
+  "/k8s/cr/traefik.io/middlewares",
+  "/k8s/cr/traefik.io/middlewaretcps",
+  "/k8s/cr/traefik.io/serverstransports",
+  "/k8s/cr/traefik.io/serverstransporttcps",
+  "/k8s/cr/traefik.io/tlsoptions",
+  "/k8s/cr/traefik.io/tlsstores",
+  "/k8s/cr/traefik.io/traefikservices",
+  "/k8s/discovery.k8s.io/endpointslices",
+  "/k8s/flowcontrol.apiserver.k8s.io",
+  "/k8s/flowcontrol.apiserver.k8s.io/flowschemas",
+  "/k8s/flowcontrol.apiserver.k8s.io/prioritylevelconfigurations",
+  "/k8s/gateway-api",
+  "/k8s/gateway.networking.k8s.io/gatewayclasses",
+  "/k8s/gateway.networking.k8s.io/gateways",
+  "/k8s/gateway.networking.k8s.io/grpcroutes",
+  "/k8s/gateway.networking.k8s.io/httproutes",
+  "/k8s/gateway.networking.k8s.io/referencegrants",
+  "/k8s/gateway.networking.k8s.io/tcproutes",
+  "/k8s/gateway.networking.k8s.io/tlsroutes",
+  "/k8s/gateway.networking.k8s.io/udproutes",
+  "/k8s/networking.k8s.io/ingressclasses",
+  "/k8s/networking.k8s.io/ingresses",
+  "/k8s/networking.k8s.io/networkpolicies",
+  "/k8s/node.k8s.io/runtimeclasses",
+  "/k8s/policy/poddisruptionbudgets",
+  "/k8s/rbac.authorization.k8s.io",
+  "/k8s/rbac.authorization.k8s.io/clusterrolebindings",
+  "/k8s/rbac.authorization.k8s.io/clusterroles",
+  "/k8s/rbac.authorization.k8s.io/rolebindings",
+  "/k8s/rbac.authorization.k8s.io/roles",
+  "/k8s/resource-map",
+  "/k8s/resource.k8s.io",
+  "/k8s/resource.k8s.io/podschedulingreadiness",
+  "/k8s/resource.k8s.io/resourceclaims",
+  "/k8s/resource.k8s.io/resourceclaimtemplates",
+  "/k8s/resource.k8s.io/resourceslices",
+  "/k8s/resource/create",
+  "/k8s/scheduling.k8s.io/priorityclasses",
+  "/k8s/services-networking",
+  "/k8s/services-routing",
+  "/k8s/snapshot.storage.k8s.io/volumesnapshotclasses",
+  "/k8s/snapshot.storage.k8s.io/volumesnapshots",
+  "/k8s/storage",
+  "/k8s/storage.k8s.io/csidrivers",
+  "/k8s/storage.k8s.io/csinodes",
+  "/k8s/storage.k8s.io/csistoragecapacities",
+  "/k8s/storage.k8s.io/storageclasses",
+  "/k8s/storage.k8s.io/volumeattachments",
+  "/k8s/workload",
+  "/kuboard/settings/support",
+  "/layout",
+  "/login",
+  "/login/oidc-callback",
+  "/ops-observability",
+  "/profile",
+  "/profile/mfa",
+  "/profile/mfa/unbind",
+  "/system-management"
+ ],
+ "pages": {
+  "/k8s/apps/deployments": {
+   "headerRaw": [
+    "",
+    "",
+    "名称",
+    "集群",
+    "名称空间",
+    "就绪",
+    "镜像",
+    "创建时间",
+    "操作"
+   ],
+   "headers": [
+    "名称",
+    "集群",
+    "名称空间",
+    "就绪",
+    "镜像",
+    "创建时间",
+    "操作"
+   ],
+   "headerSort": [
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": true,
+     "sortIcon": true,
+     "ariaSort": "none",
+     "sortLabel": "按 创建时间 排序"
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    }
+   ],
+   "expandCount": 20,
+   "expandLabels": [
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行"
+   ],
+   "rowCount": 20,
+   "rows": [
+    [
+     "",
+     "",
+     "nfs-subdir-external -provisioner",
+     "home-k8s",
+     "nfs-provisioner",
+     "0/1",
+     "registry.cn-hangzhou.aliyuncs.com/goodrain/nfs-subdir-external-provisioner:v4.0.2",
+     "3 个月前",
+     "日志/终端 创建副本 编辑 YAML 删除"
+    ],
+    [
+     "",
+     "",
+     "ap-dev-alert-platform -api",
+     "home-k8s",
+     "alert-platform",
+     "1/1",
+     "alert-platform:0.7.0",
+     "1 个月前",
+     "日志/终端 创建副本 编辑 YAML 删除"
+    ],
+    [
+     "",
+     "",
+     "dev-pg",
+     "home-k8s",
+     "alert-platform",
+     "1/1",
+     "postgres:16-alpine",
+     "1 个月前",
+     "日志/终端 创建副本 编辑 YAML 删除"
+    ],
+    [
+     "",
+     "",
+     "argocd-applicationset -controller",
+     "home-k8s",
+     "argocd",
+     "1/1",
+     "quay.io/argoproj/argocd:v3.6.2",
+     "19 天前",
+     "日志/终端 创建副本 编辑 YAML 删除"
+    ],
+    [
+     "",
+     "",
+     "argocd-dex -server",
+     "home-k8s",
+     "argocd",
+     "1/1",
+     "ghcr.io/dexidp/dex:v2.46.0",
+     "19 天前",
+     "日志/终端 创建副本 编辑 YAML 删除"
+    ],
+    [
+     "",
+     "",
+     "argocd-notifications -controller",
+     "home-k8s",
+     "argocd",
+     "1/1",
+     "quay.io/argoproj/argocd:v3.6.2",
+     "19 天前",
+     "日志/终端 创建副本 编辑 YAML 删除"
+    ],
+    [
+     "",
+     "",
+     "argocd -redis",
+     "home-k8s",
+     "argocd",
+     "1/1",
+     "public.ecr.aws/docker/library/redis:8.10.1-alpine",
+     "19 天前",
+     "日志/终端 创建副本 编辑 YAML 删除"
+    ],
+    [
+     "",
+     "",
+     "argocd-repo -server",
+     "home-k8s",
+     "argocd",
+     "1/1",
+     "quay.io/argoproj/argocd:v3.6.2",
+     "19 天前",
+     "日志/终端 创建副本 编辑 YAML 删除"
+    ],
+    [
+     "",
+     "",
+     "argocd -server",
+     "home-k8s",
+     "argocd",
+     "1/1",
+     "quay.io/argoproj/argocd:v3.6.2",
+     "19 天前",
+     "日志/终端 创建副本 编辑 YAML 删除"
+    ],
+    [
+     "",
+     "",
+     "argus",
+     "home-k8s",
+     "argus",
+     "1/1",
+     "ghcr.io/yi-nology/argus:sha-dbb0fb3",
+     "1 个月前",
+     "日志/终端 创建副本 编辑 YAML 删除"
+    ]
+   ],
+   "cellLinks": [
+    [
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "nfs-subdir-external -provisioner",
+      "link": true
+     },
+     {
+      "t": "home-k8s",
+      "link": false
+     },
+     {
+      "t": "nfs-provisioner",
+      "link": false
+     },
+     {
+      "t": "0/1",
+      "link": false
+     },
+     {
+      "t": "registry.cn-hangzhou.aliyuncs.com/goodrain/nfs-subdir-external-provisioner:v4.0.2",
+      "link": false
+     },
+     {
+      "t": "3 个月前",
+      "link": false
+     },
+     {
+      "t": "日志/终端 创建副本 编辑 YAML 删除",
+      "link": true
+     }
+    ],
+    [
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "ap-dev-alert-platform -api",
+      "link": true
+     },
+     {
+      "t": "home-k8s",
+      "link": false
+     },
+     {
+      "t": "alert-platform",
+      "link": false
+     },
+     {
+      "t": "1/1",
+      "link": false
+     },
+     {
+      "t": "alert-platform:0.7.0",
+      "link": false
+     },
+     {
+      "t": "1 个月前",
+      "link": false
+     },
+     {
+      "t": "日志/终端 创建副本 编辑 YAML 删除",
+      "link": true
+     }
+    ],
+    [
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "dev-pg",
+      "link": true
+     },
+     {
+      "t": "home-k8s",
+      "link": false
+     },
+     {
+      "t": "alert-platform",
+      "link": false
+     },
+     {
+      "t": "1/1",
+      "link": false
+     },
+     {
+      "t": "postgres:16-alpine",
+      "link": false
+     },
+     {
+      "t": "1 个月前",
+      "link": false
+     },
+     {
+      "t": "日志/终端 创建副本 编辑 YAML 删除",
+      "link": true
+     }
+    ],
+    [
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "argocd-applicationset -controller",
+      "link": true
+     },
+     {
+      "t": "home-k8s",
+      "link": false
+     },
+     {
+      "t": "argocd",
+      "link": false
+     },
+     {
+      "t": "1/1",
+      "link": false
+     },
+     {
+      "t": "quay.io/argoproj/argocd:v3.6.2",
+      "link": false
+     },
+     {
+      "t": "19 天前",
+      "link": false
+     },
+     {
+      "t": "日志/终端 创建副本 编辑 YAML 删除",
+      "link": true
+     }
+    ],
+    [
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "argocd-dex -server",
+      "link": true
+     },
+     {
+      "t": "home-k8s",
+      "link": false
+     },
+     {
+      "t": "argocd",
+      "link": false
+     },
+     {
+      "t": "1/1",
+      "link": false
+     },
+     {
+      "t": "ghcr.io/dexidp/dex:v2.46.0",
+      "link": false
+     },
+     {
+      "t": "19 天前",
+      "link": false
+     },
+     {
+      "t": "日志/终端 创建副本 编辑 YAML 删除",
+      "link": true
+     }
+    ],
+    [
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "argocd-notifications -controller",
+      "link": true
+     },
+     {
+      "t": "home-k8s",
+      "link": false
+     },
+     {
+      "t": "argocd",
+      "link": false
+     },
+     {
+      "t": "1/1",
+      "link": false
+     },
+     {
+      "t": "quay.io/argoproj/argocd:v3.6.2",
+      "link": false
+     },
+     {
+      "t": "19 天前",
+      "link": false
+     },
+     {
+      "t": "日志/终端 创建副本 编辑 YAML 删除",
+      "link": true
+     }
+    ],
+    [
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "argocd -redis",
+      "link": true
+     },
+     {
+      "t": "home-k8s",
+      "link": false
+     },
+     {
+      "t": "argocd",
+      "link": false
+     },
+     {
+      "t": "1/1",
+      "link": false
+     },
+     {
+      "t": "public.ecr.aws/docker/library/redis:8.10.1-alpine",
+      "link": false
+     },
+     {
+      "t": "19 天前",
+      "link": false
+     },
+     {
+      "t": "日志/终端 创建副本 编辑 YAML 删除",
+      "link": true
+     }
+    ],
+    [
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "argocd-repo -server",
+      "link": true
+     },
+     {
+      "t": "home-k8s",
+      "link": false
+     },
+     {
+      "t": "argocd",
+      "link": false
+     },
+     {
+      "t": "1/1",
+      "link": false
+     },
+     {
+      "t": "quay.io/argoproj/argocd:v3.6.2",
+      "link": false
+     },
+     {
+      "t": "19 天前",
+      "link": false
+     },
+     {
+      "t": "日志/终端 创建副本 编辑 YAML 删除",
+      "link": true
+     }
+    ],
+    [
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "argocd -server",
+      "link": true
+     },
+     {
+      "t": "home-k8s",
+      "link": false
+     },
+     {
+      "t": "argocd",
+      "link": false
+     },
+     {
+      "t": "1/1",
+      "link": false
+     },
+     {
+      "t": "quay.io/argoproj/argocd:v3.6.2",
+      "link": false
+     },
+     {
+      "t": "19 天前",
+      "link": false
+     },
+     {
+      "t": "日志/终端 创建副本 编辑 YAML 删除",
+      "link": true
+     }
+    ],
+    [
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "argus",
+      "link": true
+     },
+     {
+      "t": "home-k8s",
+      "link": false
+     },
+     {
+      "t": "argus",
+      "link": false
+     },
+     {
+      "t": "1/1",
+      "link": false
+     },
+     {
+      "t": "ghcr.io/yi-nology/argus:sha-dbb0fb3",
+      "link": false
+     },
+     {
+      "t": "1 个月前",
+      "link": false
+     },
+     {
+      "t": "日志/终端 创建副本 编辑 YAML 删除",
+      "link": true
+     }
+    ]
+   ],
+   "rowActions": [
+    [
+     "日志/终端",
+     "创建副本",
+     "编辑",
+     "YAML",
+     "删除"
+    ],
+    [
+     "日志/终端",
+     "创建副本",
+     "编辑",
+     "YAML",
+     "删除"
+    ],
+    [
+     "日志/终端",
+     "创建副本",
+     "编辑",
+     "YAML",
+     "删除"
+    ],
+    [
+     "日志/终端",
+     "创建副本",
+     "编辑",
+     "YAML",
+     "删除"
+    ],
+    [
+     "日志/终端",
+     "创建副本",
+     "编辑",
+     "YAML",
+     "删除"
+    ],
+    [
+     "日志/终端",
+     "创建副本",
+     "编辑",
+     "YAML",
+     "删除"
+    ],
+    [
+     "日志/终端",
+     "创建副本",
+     "编辑",
+     "YAML",
+     "删除"
+    ],
+    [
+     "日志/终端",
+     "创建副本",
+     "编辑",
+     "YAML",
+     "删除"
+    ],
+    [
+     "日志/终端",
+     "创建副本",
+     "编辑",
+     "YAML",
+     "删除"
+    ],
+    [
+     "日志/终端",
+     "创建副本",
+     "编辑",
+     "YAML",
+     "删除"
+    ]
+   ],
+   "pagerText": "共 68 条 20条/页 1 2 3 4 前往 页 | 共 68 条 | 20条/页 | 前往 页 | 前往 | 页",
+   "toolbar": [
+    "缓存生效",
+    "多范围",
+    "单范围",
+    "查询",
+    "重置",
+    "展开",
+    "新增",
+    "删除",
+    "批量创建副本",
+    "导出 CSV",
+    "批量重启",
+    "批量伸缩"
+   ],
+   "tabs": [],
+   "formLabels": [
+    "名称",
+    "创建时间",
+    "时区"
+   ],
+   "emptyState": [],
+   "url": "/k8s/apps/deployments",
+   "title": "部署 - KuBuddy",
+   "textLen": 3095,
+   "pager": {
+    "total": 68,
+    "pageSize": 20,
+    "pageSizeOptions": [
+     10,
+     20,
+     50,
+     100
+    ]
+   },
+   "rowWait": {
+    "rows": 20,
+    "waitedMs": 22,
+    "timedOut": false
+   },
+   "errors": [],
+   "struct": {
+    "url": "/k8s/apps/deployments",
+    "is404": false,
+    "th": [
+     "名称",
+     "集群",
+     "名称空间",
+     "就绪",
+     "镜像",
+     "创建时间",
+     "操作"
+    ],
+    "rows": 20,
+    "firstRow": [
+     "",
+     "",
+     "nfs-subdir-external -provisioner",
+     "home-k8s",
+     "nfs-provisioner",
+     "0/1",
+     "registry.cn-hangzhou.aliyuncs.com/goodrain/nfs-subdir-external-provisioner:v4.0.2",
+     "3 个月前",
+     "日志/终端 创建副本 编辑 YAML 删除"
+    ],
+    "totalText": "共 68 条",
+    "buttons": [
+     "缓存生效",
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "展开",
+     "新增",
+     "删除",
+     "批量创建副本",
+     "导出 CSV",
+     "批量重启",
+     "批量伸缩",
+     "nfs-subdir-external -provisioner",
+     "日志/终端",
+     "创建副本",
+     "编辑",
+     "YAML",
+     "ap-dev-alert-platform -api",
+     "dev-pg",
+     "argocd-applicationset -controller",
+     "argocd-dex -server",
+     "argocd-notifications -controller",
+     "argocd -redis",
+     "argocd-repo -server",
+     "argocd -server",
+     "argus",
+     "argus -frontend",
+     "argus -pg",
+     "bianque -bianque",
+     "bianque-bianque -web",
+     "cert -manager",
+     "cert-manager -cainjector",
+     "cert-manager -webhook",
+     "domain -manage"
+    ],
+    "tabs": [],
+    "labels": [
+     "alert-platform",
+     "argocd",
+     "argus",
+     "argus-rpi5",
+     "bianque",
+     "cert-manager",
+     "default",
+     "domain-manage",
+     "enjoydream",
+     "fuxi",
+     "fuxi-monitoring",
+     "imgload",
+     "kube-node-lease",
+     "kube-public",
+     "kube-system",
+     "kuboard",
+     "nfs-provisioner",
+     "pigeonbox",
+     "zeus",
+     "名称 创建时间 至 时区 UTC+08:00 上海 查询 重置 展开",
+     "名称",
+     "创建时间 至",
+     "创建时间",
+     "时区 UTC+08:00 上海",
+     "时区",
+     "home-k8s",
+     "3 个月前",
+     "日志/终端",
+     "创建副本",
+     "编辑",
+     "YAML",
+     "删除",
+     "1 个月前",
+     "19 天前",
+     "13 天前",
+     "10 天前",
+     "22 天前"
+    ],
+    "placeholders": [
+     "输入关键字进行过滤",
+     "名称（模糊匹配）",
+     "开始时间",
+     "结束时间"
+    ],
+    "emptyText": "",
+    "cards": [],
+    "texts": [
+     "span|部署",
+     "span|官方文档",
+     "span|API 参考",
+     "span|缓存生效",
+     "button|多范围",
+     "button|单范围",
+     "span|集群/名称空间",
+     "span|alert-platform",
+     "span|argocd",
+     "span|argus",
+     "span|argus-rpi5",
+     "span|bianque",
+     "span|cert-manager",
+     "span|default",
+     "span|domain-manage",
+     "span|enjoydream",
+     "span|fuxi",
+     "span|fuxi-monitoring",
+     "span|imgload",
+     "span|kube-node-lease",
+     "span|kube-public",
+     "span|kube-system",
+     "span|kuboard",
+     "span|nfs-provisioner",
+     "span|pigeonbox",
+     "span|zeus",
+     "label|名称",
+     "label|创建时间",
+     "span|至",
+     "label|时区",
+     "span|UTC+08:00 上海",
+     "span|查询",
+     "span|重置",
+     "span|展开",
+     "span|新增",
+     "span|删除",
+     "span|批量创建副本",
+     "span|导出 CSV",
+     "span|批量重启",
+     "span|批量伸缩",
+     "span|名称",
+     "span|集群",
+     "span|名称空间",
+     "span|就绪",
+     "span|镜像",
+     "span|创建时间",
+     "span|操作",
+     "span|nfs-subdir-external",
+     "span|-provisioner",
+     "span|home-k8s",
+     "span|nfs-provisioner",
+     "span|0/1",
+     "span|registry.cn-hangzhou.aliyuncs.com/goodrain/nfs-subdir-external-provisioner:v4.0.2",
+     "span|3 个月前",
+     "span|日志/终端",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|ap-dev-alert-platform",
+     "span|-api",
+     "span|home-k8s",
+     "span|alert-platform",
+     "span|1/1",
+     "span|alert-platform:0.7.0",
+     "span|1 个月前",
+     "span|日志/终端",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|dev-pg",
+     "span|home-k8s",
+     "span|alert-platform",
+     "span|1/1",
+     "span|postgres:16-alpine",
+     "span|1 个月前",
+     "span|日志/终端",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|argocd-applicationset",
+     "span|-controller",
+     "span|home-k8s",
+     "span|argocd",
+     "span|1/1",
+     "span|quay.io/argoproj/argocd:v3.6.2",
+     "span|19 天前",
+     "span|日志/终端",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|argocd-dex",
+     "span|-server",
+     "span|home-k8s",
+     "span|argocd",
+     "span|1/1",
+     "span|ghcr.io/dexidp/dex:v2.46.0",
+     "span|19 天前",
+     "span|日志/终端",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|argocd-notifications",
+     "span|-controller",
+     "span|home-k8s",
+     "span|argocd",
+     "span|1/1",
+     "span|quay.io/argoproj/argocd:v3.6.2",
+     "span|19 天前",
+     "span|日志/终端",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|argocd",
+     "span|-redis",
+     "span|home-k8s",
+     "span|argocd",
+     "span|1/1",
+     "span|public.ecr.aws/docker/library/redis:8.10.1-alpine",
+     "span|19 天前",
+     "span|日志/终端",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|argocd-repo",
+     "span|-server",
+     "span|home-k8s",
+     "span|argocd",
+     "span|1/1",
+     "span|quay.io/argoproj/argocd:v3.6.2",
+     "span|19 天前",
+     "span|日志/终端",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|argocd",
+     "span|-server",
+     "span|home-k8s",
+     "span|argocd",
+     "span|1/1",
+     "span|quay.io/argoproj/argocd:v3.6.2",
+     "span|19 天前",
+     "span|日志/终端",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|argus",
+     "span|home-k8s",
+     "span|argus",
+     "span|1/1",
+     "span|ghcr.io/yi-nology/argus:sha-dbb0fb3",
+     "span|1 个月前",
+     "span|日志/终端",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|argus",
+     "span|-frontend",
+     "span|home-k8s",
+     "span|argus",
+     "span|1/1",
+     "span|ghcr.io/yi-nology/argus-frontend:sha-7254135",
+     "span|13 天前",
+     "span|日志/终端",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|argus",
+     "span|home-k8s",
+     "span|argus-rpi5",
+     "span|2/2",
+     "span|ghcr.io/yi-nology/argus:sha-7973ad1",
+     "span|10 天前",
+     "span|日志/终端",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|argus",
+     "span|-frontend",
+     "span|home-k8s",
+     "span|argus-rpi5",
+     "span|1/1",
+     "span|ghcr.io/yi-nology/argus-frontend:sha-1f3b159",
+     "span|10 天前",
+     "span|日志/终端",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|argus",
+     "span|-pg",
+     "span|home-k8s",
+     "span|argus-rpi5",
+     "span|1/1",
+     "span|docker.io/library/postgres:16-alpine",
+     "span|10 天前",
+     "span|日志/终端",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|bianque",
+     "span|-bianque",
+     "span|home-k8s",
+     "span|bianque",
+     "span|1/1",
+     "span|ghcr.io/yi-nology/bianque-service:0.23.0",
+     "span|10 天前",
+     "span|日志/终端",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|bianque-bianque",
+     "span|-web",
+     "span|home-k8s",
+     "span|bianque",
+     "span|1/1",
+     "span|ghcr.io/yi-nology/bianque-frontend:0.23.0",
+     "span|10 天前",
+     "span|日志/终端",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|cert",
+     "span|-manager",
+     "span|home-k8s",
+     "span|cert-manager",
+     "span|1/1",
+     "span|quay.m.daocloud.io/jetstack/cert-manager-controller:v1.17.3",
+     "span|22 天前",
+     "span|日志/终端",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|cert-manager",
+     "span|-cainjector",
+     "span|home-k8s",
+     "span|cert-manager",
+     "span|1/1",
+     "span|quay.m.daocloud.io/jetstack/cert-manager-cainjector:v1.17.3",
+     "span|22 天前",
+     "span|日志/终端",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|cert-manager",
+     "span|-webhook",
+     "span|home-k8s",
+     "span|cert-manager",
+     "span|1/1",
+     "span|quay.m.daocloud.io/jetstack/cert-manager-webhook:v1.17.3",
+     "span|22 天前",
+     "span|日志/终端",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|domain",
+     "span|-manage",
+     "span|home-k8s",
+     "span|domain-manage",
+     "span|1/1",
+     "span|10.10.10.253:50080/enjoydream-dev/domain-manage:0.1.7-4ab46fd",
+     "span|1 个月前",
+     "span|日志/终端",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|共 68 条",
+     "li|1",
+     "li|2",
+     "li|3",
+     "li|4",
+     "span|前往",
+     "span|页"
+    ],
+    "metrics": {
+     "main": {
+      "w": 1709,
+      "h": 1024
+     },
+     "th": {
+      "w": 56,
+      "h": 36
+     },
+     "row": {
+      "w": 1397,
+      "h": 32
+     },
+     "rowFont": "12px",
+     "bodyFont": "16px"
+    },
+    "bodyLen": 3120
+   }
+  },
+  "/k8s/apps/statefulsets": {
+   "headerRaw": [
+    "",
+    "",
+    "名称",
+    "集群",
+    "名称空间",
+    "就绪",
+    "策略",
+    "创建时间",
+    "操作"
+   ],
+   "headers": [
+    "名称",
+    "集群",
+    "名称空间",
+    "就绪",
+    "策略",
+    "创建时间",
+    "操作"
+   ],
+   "headerSort": [
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": true,
+     "sortIcon": true,
+     "ariaSort": "none",
+     "sortLabel": "按 创建时间 排序"
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    }
+   ],
+   "expandCount": 4,
+   "expandLabels": [
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行"
+   ],
+   "rowCount": 4,
+   "rows": [
+    [
+     "",
+     "",
+     "ap-dev-alert-platform -edge",
+     "home-k8s",
+     "alert-platform",
+     "1/1",
+     "滚动更新",
+     "1 个月前",
+     "日志/终端 创建副本 编辑 YAML 删除"
+    ],
+    [
+     "",
+     "",
+     "argocd-application -controller",
+     "home-k8s",
+     "argocd",
+     "1/1",
+     "滚动更新",
+     "19 天前",
+     "日志/终端 创建副本 编辑 YAML 删除"
+    ],
+    [
+     "",
+     "",
+     "postgres",
+     "home-k8s",
+     "enjoydream",
+     "1/1",
+     "滚动更新",
+     "1 个月前",
+     "日志/终端 创建副本 编辑 YAML 删除"
+    ],
+    [
+     "",
+     "",
+     "redis",
+     "home-k8s",
+     "enjoydream",
+     "1/1",
+     "滚动更新",
+     "1 个月前",
+     "日志/终端 创建副本 编辑 YAML 删除"
+    ]
+   ],
+   "cellLinks": [
+    [
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "ap-dev-alert-platform -edge",
+      "link": true
+     },
+     {
+      "t": "home-k8s",
+      "link": false
+     },
+     {
+      "t": "alert-platform",
+      "link": false
+     },
+     {
+      "t": "1/1",
+      "link": false
+     },
+     {
+      "t": "滚动更新",
+      "link": false
+     },
+     {
+      "t": "1 个月前",
+      "link": false
+     },
+     {
+      "t": "日志/终端 创建副本 编辑 YAML 删除",
+      "link": true
+     }
+    ],
+    [
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "argocd-application -controller",
+      "link": true
+     },
+     {
+      "t": "home-k8s",
+      "link": false
+     },
+     {
+      "t": "argocd",
+      "link": false
+     },
+     {
+      "t": "1/1",
+      "link": false
+     },
+     {
+      "t": "滚动更新",
+      "link": false
+     },
+     {
+      "t": "19 天前",
+      "link": false
+     },
+     {
+      "t": "日志/终端 创建副本 编辑 YAML 删除",
+      "link": true
+     }
+    ],
+    [
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "postgres",
+      "link": true
+     },
+     {
+      "t": "home-k8s",
+      "link": false
+     },
+     {
+      "t": "enjoydream",
+      "link": false
+     },
+     {
+      "t": "1/1",
+      "link": false
+     },
+     {
+      "t": "滚动更新",
+      "link": false
+     },
+     {
+      "t": "1 个月前",
+      "link": false
+     },
+     {
+      "t": "日志/终端 创建副本 编辑 YAML 删除",
+      "link": true
+     }
+    ],
+    [
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "redis",
+      "link": true
+     },
+     {
+      "t": "home-k8s",
+      "link": false
+     },
+     {
+      "t": "enjoydream",
+      "link": false
+     },
+     {
+      "t": "1/1",
+      "link": false
+     },
+     {
+      "t": "滚动更新",
+      "link": false
+     },
+     {
+      "t": "1 个月前",
+      "link": false
+     },
+     {
+      "t": "日志/终端 创建副本 编辑 YAML 删除",
+      "link": true
+     }
+    ]
+   ],
+   "rowActions": [
+    [
+     "日志/终端",
+     "创建副本",
+     "编辑",
+     "YAML",
+     "删除"
+    ],
+    [
+     "日志/终端",
+     "创建副本",
+     "编辑",
+     "YAML",
+     "删除"
+    ],
+    [
+     "日志/终端",
+     "创建副本",
+     "编辑",
+     "YAML",
+     "删除"
+    ],
+    [
+     "日志/终端",
+     "创建副本",
+     "编辑",
+     "YAML",
+     "删除"
+    ]
+   ],
+   "pagerText": "共 4 条 20条/页 1 前往 页 | 共 4 条 | 20条/页 | 前往 页 | 前往 | 页",
+   "toolbar": [
+    "缓存生效",
+    "多范围",
+    "单范围",
+    "查询",
+    "重置",
+    "展开",
+    "新增",
+    "删除",
+    "批量创建副本",
+    "导出 CSV",
+    "批量重启",
+    "批量伸缩"
+   ],
+   "tabs": [],
+   "formLabels": [
+    "名称",
+    "创建时间",
+    "时区"
+   ],
+   "emptyState": [],
+   "url": "/k8s/apps/statefulsets",
+   "title": "有状态副本集 - KuBuddy",
+   "textLen": 874,
+   "pager": {
+    "total": 4,
+    "pageSize": 20,
+    "pageSizeOptions": [
+     10,
+     20,
+     50,
+     100
+    ]
+   },
+   "rowWait": {
+    "rows": 4,
+    "waitedMs": 1,
+    "timedOut": false
+   },
+   "errors": [],
+   "struct": {
+    "url": "/k8s/apps/statefulsets",
+    "is404": false,
+    "th": [
+     "名称",
+     "集群",
+     "名称空间",
+     "就绪",
+     "策略",
+     "创建时间",
+     "操作"
+    ],
+    "rows": 4,
+    "firstRow": [
+     "",
+     "",
+     "ap-dev-alert-platform -edge",
+     "home-k8s",
+     "alert-platform",
+     "1/1",
+     "滚动更新",
+     "1 个月前",
+     "日志/终端 创建副本 编辑 YAML 删除"
+    ],
+    "totalText": "共 4 条",
+    "buttons": [
+     "缓存生效",
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "展开",
+     "新增",
+     "删除",
+     "批量创建副本",
+     "导出 CSV",
+     "批量重启",
+     "批量伸缩",
+     "ap-dev-alert-platform -edge",
+     "日志/终端",
+     "创建副本",
+     "编辑",
+     "YAML",
+     "argocd-application -controller",
+     "postgres",
+     "redis"
+    ],
+    "tabs": [],
+    "labels": [
+     "alert-platform",
+     "argocd",
+     "argus",
+     "argus-rpi5",
+     "bianque",
+     "cert-manager",
+     "default",
+     "domain-manage",
+     "enjoydream",
+     "fuxi",
+     "fuxi-monitoring",
+     "imgload",
+     "kube-node-lease",
+     "kube-public",
+     "kube-system",
+     "kuboard",
+     "nfs-provisioner",
+     "pigeonbox",
+     "zeus",
+     "名称 创建时间 至 时区 UTC+08:00 上海 查询 重置 展开",
+     "名称",
+     "创建时间 至",
+     "创建时间",
+     "时区 UTC+08:00 上海",
+     "时区",
+     "home-k8s",
+     "1 个月前",
+     "日志/终端",
+     "创建副本",
+     "编辑",
+     "YAML",
+     "删除",
+     "19 天前"
+    ],
+    "placeholders": [
+     "输入关键字进行过滤",
+     "名称（模糊匹配）",
+     "开始时间",
+     "结束时间"
+    ],
+    "emptyText": "",
+    "cards": [],
+    "texts": [
+     "span|有状态副本集",
+     "span|官方文档",
+     "span|API 参考",
+     "span|缓存生效",
+     "button|多范围",
+     "button|单范围",
+     "span|集群/名称空间",
+     "span|alert-platform",
+     "span|argocd",
+     "span|argus",
+     "span|argus-rpi5",
+     "span|bianque",
+     "span|cert-manager",
+     "span|default",
+     "span|domain-manage",
+     "span|enjoydream",
+     "span|fuxi",
+     "span|fuxi-monitoring",
+     "span|imgload",
+     "span|kube-node-lease",
+     "span|kube-public",
+     "span|kube-system",
+     "span|kuboard",
+     "span|nfs-provisioner",
+     "span|pigeonbox",
+     "span|zeus",
+     "label|名称",
+     "label|创建时间",
+     "span|至",
+     "label|时区",
+     "span|UTC+08:00 上海",
+     "span|查询",
+     "span|重置",
+     "span|展开",
+     "span|新增",
+     "span|删除",
+     "span|批量创建副本",
+     "span|导出 CSV",
+     "span|批量重启",
+     "span|批量伸缩",
+     "span|名称",
+     "span|集群",
+     "span|名称空间",
+     "span|就绪",
+     "span|策略",
+     "span|创建时间",
+     "span|操作",
+     "span|ap-dev-alert-platform",
+     "span|-edge",
+     "span|home-k8s",
+     "span|alert-platform",
+     "span|1/1",
+     "span|滚动更新",
+     "span|1 个月前",
+     "span|日志/终端",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|argocd-application",
+     "span|-controller",
+     "span|home-k8s",
+     "span|argocd",
+     "span|1/1",
+     "span|滚动更新",
+     "span|19 天前",
+     "span|日志/终端",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|postgres",
+     "span|home-k8s",
+     "span|enjoydream",
+     "span|1/1",
+     "span|滚动更新",
+     "span|1 个月前",
+     "span|日志/终端",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|redis",
+     "span|home-k8s",
+     "span|enjoydream",
+     "span|1/1",
+     "span|滚动更新",
+     "span|1 个月前",
+     "span|日志/终端",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|共 4 条",
+     "li|1",
+     "span|前往",
+     "span|页"
+    ],
+    "metrics": {
+     "main": {
+      "w": 1709,
+      "h": 1024
+     },
+     "th": {
+      "w": 56,
+      "h": 36
+     },
+     "row": {
+      "w": 1397,
+      "h": 32
+     },
+     "rowFont": "12px",
+     "bodyFont": "16px"
+    },
+    "bodyLen": 899
+   }
+  },
+  "/k8s/rbac.authorization.k8s.io/roles": {
+   "headerRaw": [
+    "",
+    "",
+    "名称",
+    "集群",
+    "名称空间",
+    "规则数",
+    "权限范围",
+    "操作范围",
+    "创建时间",
+    "操作"
+   ],
+   "headers": [
+    "名称",
+    "集群",
+    "名称空间",
+    "规则数",
+    "权限范围",
+    "操作范围",
+    "创建时间",
+    "操作"
+   ],
+   "headerSort": [
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": true,
+     "sortIcon": true,
+     "ariaSort": "none",
+     "sortLabel": "按 创建时间 排序"
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    }
+   ],
+   "expandCount": 20,
+   "expandLabels": [
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行"
+   ],
+   "rowCount": 20,
+   "rows": [
+    [
+     "",
+     "",
+     "argocd-application -controller",
+     "home-k8s",
+     "argocd",
+     "4",
+     "applications, applicationsets, appprojects +4",
+     "create, delete, get +4",
+     "19 天前",
+     "创建副本 编辑 YAML 删除"
+    ],
+    [
+     "",
+     "",
+     "argocd-applicationset -controller",
+     "home-k8s",
+     "argocd",
+     "7",
+     "applications, applicationsets, applicationsets/finalizers +6",
+     "create, delete, get +4",
+     "19 天前",
+     "创建副本 编辑 YAML 删除"
+    ],
+    [
+     "",
+     "",
+     "argocd-dex -server",
+     "home-k8s",
+     "argocd",
+     "1",
+     "configmaps, secrets",
+     "get, list, watch",
+     "19 天前",
+     "创建副本 编辑 YAML 删除"
+    ],
+    [
+     "",
+     "",
+     "argocd-notifications -controller",
+     "home-k8s",
+     "argocd",
+     "4",
+     "applications, appprojects, configmaps +1",
+     "get, list, patch +2",
+     "19 天前",
+     "创建副本 编辑 YAML 删除"
+    ],
+    [
+     "",
+     "",
+     "argocd -redis",
+     "home-k8s",
+     "argocd",
+     "2",
+     "secrets",
+     "create, get",
+     "19 天前",
+     "创建副本 编辑 YAML 删除"
+    ],
+    [
+     "",
+     "",
+     "argocd -server",
+     "home-k8s",
+     "argocd",
+     "3",
+     "applications, applicationsets, appprojects +3",
+     "create, delete, get +4",
+     "19 天前",
+     "创建副本 编辑 YAML 删除"
+    ],
+    [
+     "",
+     "",
+     "cert-manager-startupapicheck:create -cert",
+     "home-k8s",
+     "cert-manager",
+     "1",
+     "certificaterequests",
+     "create",
+     "22 天前",
+     "创建副本 编辑 YAML 删除"
+    ],
+    [
+     "",
+     "",
+     "cert-manager -tokenrequest",
+     "home-k8s",
+     "cert-manager",
+     "1",
+     "serviceaccounts/token",
+     "create",
+     "22 天前",
+     "创建副本 编辑 YAML 删除"
+    ],
+    [
+     "",
+     "",
+     "cert-manager-webhook:dynamic -serving",
+     "home-k8s",
+     "cert-manager",
+     "2",
+     "secrets",
+     "create, get, list +2",
+     "22 天前",
+     "创建副本 编辑 YAML 删除"
+    ],
+    [
+     "",
+     "",
+     "fuxi-alert -watcher",
+     "home-k8s",
+     "fuxi",
+     "5",
+     "cronjobs, events, jobs +1",
+     "create, get, list +1",
+     "15 天前",
+     "创建副本 编辑 YAML 删除"
+    ]
+   ],
+   "cellLinks": [
+    [
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "argocd-application -controller",
+      "link": true
+     },
+     {
+      "t": "home-k8s",
+      "link": false
+     },
+     {
+      "t": "argocd",
+      "link": false
+     },
+     {
+      "t": "4",
+      "link": false
+     },
+     {
+      "t": "applications, applicationsets, appprojects +4",
+      "link": false
+     },
+     {
+      "t": "create, delete, get +4",
+      "link": false
+     },
+     {
+      "t": "19 天前",
+      "link": false
+     },
+     {
+      "t": "创建副本 编辑 YAML 删除",
+      "link": true
+     }
+    ],
+    [
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "argocd-applicationset -controller",
+      "link": true
+     },
+     {
+      "t": "home-k8s",
+      "link": false
+     },
+     {
+      "t": "argocd",
+      "link": false
+     },
+     {
+      "t": "7",
+      "link": false
+     },
+     {
+      "t": "applications, applicationsets, applicationsets/finalizers +6",
+      "link": false
+     },
+     {
+      "t": "create, delete, get +4",
+      "link": false
+     },
+     {
+      "t": "19 天前",
+      "link": false
+     },
+     {
+      "t": "创建副本 编辑 YAML 删除",
+      "link": true
+     }
+    ],
+    [
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "argocd-dex -server",
+      "link": true
+     },
+     {
+      "t": "home-k8s",
+      "link": false
+     },
+     {
+      "t": "argocd",
+      "link": false
+     },
+     {
+      "t": "1",
+      "link": false
+     },
+     {
+      "t": "configmaps, secrets",
+      "link": false
+     },
+     {
+      "t": "get, list, watch",
+      "link": false
+     },
+     {
+      "t": "19 天前",
+      "link": false
+     },
+     {
+      "t": "创建副本 编辑 YAML 删除",
+      "link": true
+     }
+    ],
+    [
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "argocd-notifications -controller",
+      "link": true
+     },
+     {
+      "t": "home-k8s",
+      "link": false
+     },
+     {
+      "t": "argocd",
+      "link": false
+     },
+     {
+      "t": "4",
+      "link": false
+     },
+     {
+      "t": "applications, appprojects, configmaps +1",
+      "link": false
+     },
+     {
+      "t": "get, list, patch +2",
+      "link": false
+     },
+     {
+      "t": "19 天前",
+      "link": false
+     },
+     {
+      "t": "创建副本 编辑 YAML 删除",
+      "link": true
+     }
+    ],
+    [
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "argocd -redis",
+      "link": true
+     },
+     {
+      "t": "home-k8s",
+      "link": false
+     },
+     {
+      "t": "argocd",
+      "link": false
+     },
+     {
+      "t": "2",
+      "link": false
+     },
+     {
+      "t": "secrets",
+      "link": false
+     },
+     {
+      "t": "create, get",
+      "link": false
+     },
+     {
+      "t": "19 天前",
+      "link": false
+     },
+     {
+      "t": "创建副本 编辑 YAML 删除",
+      "link": true
+     }
+    ],
+    [
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "argocd -server",
+      "link": true
+     },
+     {
+      "t": "home-k8s",
+      "link": false
+     },
+     {
+      "t": "argocd",
+      "link": false
+     },
+     {
+      "t": "3",
+      "link": false
+     },
+     {
+      "t": "applications, applicationsets, appprojects +3",
+      "link": false
+     },
+     {
+      "t": "create, delete, get +4",
+      "link": false
+     },
+     {
+      "t": "19 天前",
+      "link": false
+     },
+     {
+      "t": "创建副本 编辑 YAML 删除",
+      "link": true
+     }
+    ],
+    [
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "cert-manager-startupapicheck:create -cert",
+      "link": true
+     },
+     {
+      "t": "home-k8s",
+      "link": false
+     },
+     {
+      "t": "cert-manager",
+      "link": false
+     },
+     {
+      "t": "1",
+      "link": false
+     },
+     {
+      "t": "certificaterequests",
+      "link": false
+     },
+     {
+      "t": "create",
+      "link": false
+     },
+     {
+      "t": "22 天前",
+      "link": false
+     },
+     {
+      "t": "创建副本 编辑 YAML 删除",
+      "link": true
+     }
+    ],
+    [
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "cert-manager -tokenrequest",
+      "link": true
+     },
+     {
+      "t": "home-k8s",
+      "link": false
+     },
+     {
+      "t": "cert-manager",
+      "link": false
+     },
+     {
+      "t": "1",
+      "link": false
+     },
+     {
+      "t": "serviceaccounts/token",
+      "link": false
+     },
+     {
+      "t": "create",
+      "link": false
+     },
+     {
+      "t": "22 天前",
+      "link": false
+     },
+     {
+      "t": "创建副本 编辑 YAML 删除",
+      "link": true
+     }
+    ],
+    [
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "cert-manager-webhook:dynamic -serving",
+      "link": true
+     },
+     {
+      "t": "home-k8s",
+      "link": false
+     },
+     {
+      "t": "cert-manager",
+      "link": false
+     },
+     {
+      "t": "2",
+      "link": false
+     },
+     {
+      "t": "secrets",
+      "link": false
+     },
+     {
+      "t": "create, get, list +2",
+      "link": false
+     },
+     {
+      "t": "22 天前",
+      "link": false
+     },
+     {
+      "t": "创建副本 编辑 YAML 删除",
+      "link": true
+     }
+    ],
+    [
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "fuxi-alert -watcher",
+      "link": true
+     },
+     {
+      "t": "home-k8s",
+      "link": false
+     },
+     {
+      "t": "fuxi",
+      "link": false
+     },
+     {
+      "t": "5",
+      "link": false
+     },
+     {
+      "t": "cronjobs, events, jobs +1",
+      "link": false
+     },
+     {
+      "t": "create, get, list +1",
+      "link": false
+     },
+     {
+      "t": "15 天前",
+      "link": false
+     },
+     {
+      "t": "创建副本 编辑 YAML 删除",
+      "link": true
+     }
+    ]
+   ],
+   "rowActions": [
+    [
+     "创建副本",
+     "编辑",
+     "YAML",
+     "删除"
+    ],
+    [
+     "创建副本",
+     "编辑",
+     "YAML",
+     "删除"
+    ],
+    [
+     "创建副本",
+     "编辑",
+     "YAML",
+     "删除"
+    ],
+    [
+     "创建副本",
+     "编辑",
+     "YAML",
+     "删除"
+    ],
+    [
+     "创建副本",
+     "编辑",
+     "YAML",
+     "删除"
+    ],
+    [
+     "创建副本",
+     "编辑",
+     "YAML",
+     "删除"
+    ],
+    [
+     "创建副本",
+     "编辑",
+     "YAML",
+     "删除"
+    ],
+    [
+     "创建副本",
+     "编辑",
+     "YAML",
+     "删除"
+    ],
+    [
+     "创建副本",
+     "编辑",
+     "YAML",
+     "删除"
+    ],
+    [
+     "创建副本",
+     "编辑",
+     "YAML",
+     "删除"
+    ]
+   ],
+   "pagerText": "共 22 条 20条/页 1 2 前往 页 | 共 22 条 | 20条/页 | 前往 页 | 前往 | 页",
+   "toolbar": [
+    "缓存生效",
+    "多范围",
+    "单范围",
+    "查询",
+    "重置",
+    "新增",
+    "删除",
+    "批量创建副本",
+    "导出 CSV"
+   ],
+   "tabs": [],
+   "formLabels": [
+    "名称",
+    "创建时间",
+    "时区"
+   ],
+   "emptyState": [],
+   "url": "/k8s/rbac.authorization.k8s.io/roles",
+   "title": "角色 - KuBuddy",
+   "textLen": 3223,
+   "pager": {
+    "total": 22,
+    "pageSize": 20,
+    "pageSizeOptions": [
+     10,
+     20,
+     50,
+     100
+    ]
+   },
+   "rowWait": {
+    "rows": 20,
+    "waitedMs": 7,
+    "timedOut": false
+   },
+   "errors": [],
+   "struct": {
+    "url": "/k8s/rbac.authorization.k8s.io/roles",
+    "is404": false,
+    "th": [
+     "名称",
+     "集群",
+     "名称空间",
+     "规则数",
+     "权限范围",
+     "操作范围",
+     "创建时间",
+     "操作"
+    ],
+    "rows": 20,
+    "firstRow": [
+     "",
+     "",
+     "argocd-application -controller",
+     "home-k8s",
+     "argocd",
+     "4",
+     "applications, applicationsets, appprojects +4",
+     "create, delete, get +4",
+     "19 天前",
+     "创建副本 编辑 YAML 删除"
+    ],
+    "totalText": "共 22 条",
+    "buttons": [
+     "缓存生效",
+     "多范围",
+     "单范围",
+     "查询",
+     "重置",
+     "新增",
+     "删除",
+     "批量创建副本",
+     "导出 CSV",
+     "argocd-application -controller",
+     "创建副本",
+     "编辑",
+     "YAML",
+     "argocd-applicationset -controller",
+     "argocd-dex -server",
+     "argocd-notifications -controller",
+     "argocd -redis",
+     "argocd -server",
+     "cert-manager-startupapicheck:create -cert",
+     "cert-manager -tokenrequest",
+     "cert-manager-webhook:dynamic -serving",
+     "fuxi-alert -watcher",
+     "woodpecker -agent",
+     "system:controller:bootstrap -signer",
+     "cert-manager-cainjector:leaderelection",
+     "cert-manager:leaderelection",
+     "extension-apiserver-authentication -reader",
+     "system::leader-locking-kube-controller -manager",
+     "system::leader-locking-kube -scheduler",
+     "system:controller:cloud -provider",
+     "system:controller:token -cleaner"
+    ],
+    "tabs": [],
+    "labels": [
+     "alert-platform",
+     "argocd",
+     "argus",
+     "argus-rpi5",
+     "bianque",
+     "cert-manager",
+     "default",
+     "domain-manage",
+     "enjoydream",
+     "fuxi",
+     "fuxi-monitoring",
+     "imgload",
+     "kube-node-lease",
+     "kube-public",
+     "kube-system",
+     "kuboard",
+     "nfs-provisioner",
+     "pigeonbox",
+     "zeus",
+     "名称 创建时间 至 时区 UTC+08:00 上海 查询 重置",
+     "名称",
+     "创建时间 至",
+     "创建时间",
+     "时区 UTC+08:00 上海",
+     "时区",
+     "home-k8s",
+     "4",
+     "19 天前",
+     "创建副本",
+     "编辑",
+     "YAML",
+     "删除",
+     "7",
+     "1",
+     "configmaps, secrets",
+     "applications, appprojects, configmaps +1",
+     "2",
+     "secrets",
+     "3",
+     "certificaterequests",
+     "22 天前",
+     "serviceaccounts/token",
+     "5",
+     "cronjobs, events, jobs +1",
+     "15 天前",
+     "24 天前",
+     "configmaps, events",
+     "3 个月前",
+     "leases",
+     "configmaps",
+     "leasecandidates, leases",
+     "events, secrets"
+    ],
+    "placeholders": [
+     "输入关键字进行过滤",
+     "名称（模糊匹配）",
+     "开始时间",
+     "结束时间"
+    ],
+    "emptyText": "",
+    "cards": [],
+    "texts": [
+     "span|角色",
+     "span|官方文档",
+     "span|API 参考",
+     "span|缓存生效",
+     "button|多范围",
+     "button|单范围",
+     "span|集群/名称空间",
+     "span|alert-platform",
+     "span|argocd",
+     "span|argus",
+     "span|argus-rpi5",
+     "span|bianque",
+     "span|cert-manager",
+     "span|default",
+     "span|domain-manage",
+     "span|enjoydream",
+     "span|fuxi",
+     "span|fuxi-monitoring",
+     "span|imgload",
+     "span|kube-node-lease",
+     "span|kube-public",
+     "span|kube-system",
+     "span|kuboard",
+     "span|nfs-provisioner",
+     "span|pigeonbox",
+     "span|zeus",
+     "label|名称",
+     "label|创建时间",
+     "span|至",
+     "label|时区",
+     "span|UTC+08:00 上海",
+     "span|查询",
+     "span|重置",
+     "span|新增",
+     "span|删除",
+     "span|批量创建副本",
+     "span|导出 CSV",
+     "span|名称",
+     "span|集群",
+     "span|名称空间",
+     "span|规则数",
+     "span|权限范围",
+     "span|操作范围",
+     "span|创建时间",
+     "span|操作",
+     "span|argocd-application",
+     "span|-controller",
+     "span|home-k8s",
+     "span|argocd",
+     "span|4",
+     "span|applications, applicationsets, appprojects +4",
+     "span|create, delete, get +4",
+     "span|19 天前",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|argocd-applicationset",
+     "span|-controller",
+     "span|home-k8s",
+     "span|argocd",
+     "span|7",
+     "span|applications, applicationsets, applicationsets/finalizers +6",
+     "span|create, delete, get +4",
+     "span|19 天前",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|argocd-dex",
+     "span|-server",
+     "span|home-k8s",
+     "span|argocd",
+     "span|1",
+     "span|configmaps, secrets",
+     "span|get, list, watch",
+     "span|19 天前",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|argocd-notifications",
+     "span|-controller",
+     "span|home-k8s",
+     "span|argocd",
+     "span|4",
+     "span|applications, appprojects, configmaps +1",
+     "span|get, list, patch +2",
+     "span|19 天前",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|argocd",
+     "span|-redis",
+     "span|home-k8s",
+     "span|argocd",
+     "span|2",
+     "span|secrets",
+     "span|create, get",
+     "span|19 天前",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|argocd",
+     "span|-server",
+     "span|home-k8s",
+     "span|argocd",
+     "span|3",
+     "span|applications, applicationsets, appprojects +3",
+     "span|create, delete, get +4",
+     "span|19 天前",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|cert-manager-startupapicheck:create",
+     "span|-cert",
+     "span|home-k8s",
+     "span|cert-manager",
+     "span|1",
+     "span|certificaterequests",
+     "span|create",
+     "span|22 天前",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|cert-manager",
+     "span|-tokenrequest",
+     "span|home-k8s",
+     "span|cert-manager",
+     "span|1",
+     "span|serviceaccounts/token",
+     "span|create",
+     "span|22 天前",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|cert-manager-webhook:dynamic",
+     "span|-serving",
+     "span|home-k8s",
+     "span|cert-manager",
+     "span|2",
+     "span|secrets",
+     "span|create, get, list +2",
+     "span|22 天前",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|fuxi-alert",
+     "span|-watcher",
+     "span|home-k8s",
+     "span|fuxi",
+     "span|5",
+     "span|cronjobs, events, jobs +1",
+     "span|create, get, list +1",
+     "span|15 天前",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|woodpecker",
+     "span|-agent",
+     "span|home-k8s",
+     "span|fuxi",
+     "span|2",
+     "span|configmaps, deployments, persistentvolumeclaims +3",
+     "span|create, delete, get +4",
+     "span|24 天前",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|system:controller:bootstrap",
+     "span|-signer",
+     "span|home-k8s",
+     "span|kube-public",
+     "span|3",
+     "span|configmaps, events",
+     "span|create, get, list +3",
+     "span|3 个月前",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|cert-manager-cainjector:leaderelection",
+     "span|home-k8s",
+     "span|kube-system",
+     "span|2",
+     "span|leases",
+     "span|create, get, patch +1",
+     "span|22 天前",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|cert-manager:leaderelection",
+     "span|home-k8s",
+     "span|kube-system",
+     "span|2",
+     "span|leases",
+     "span|create, get, patch +1",
+     "span|22 天前",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|extension-apiserver-authentication",
+     "span|-reader",
+     "span|home-k8s",
+     "span|kube-system",
+     "span|1",
+     "span|configmaps",
+     "span|get, list, watch",
+     "span|3 个月前",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|system::leader-locking-kube-controller",
+     "span|-manager",
+     "span|home-k8s",
+     "span|kube-system",
+     "span|2",
+     "span|leasecandidates, leases",
+     "span|create, get, list +2",
+     "span|3 个月前",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|system::leader-locking-kube",
+     "span|-scheduler",
+     "span|home-k8s",
+     "span|kube-system",
+     "span|2",
+     "span|leasecandidates, leases",
+     "span|create, get, list +2",
+     "span|3 个月前",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|system:controller:bootstrap",
+     "span|-signer",
+     "span|home-k8s",
+     "span|kube-system",
+     "span|1",
+     "span|secrets",
+     "span|get, list, watch",
+     "span|3 个月前",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|system:controller:cloud",
+     "span|-provider",
+     "span|home-k8s",
+     "span|kube-system",
+     "span|1",
+     "span|configmaps",
+     "span|create, get, list +1",
+     "span|3 个月前",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|system:controller:token",
+     "span|-cleaner",
+     "span|home-k8s",
+     "span|kube-system",
+     "span|2",
+     "span|events, secrets",
+     "span|create, delete, get +4",
+     "span|3 个月前",
+     "span|创建副本",
+     "span|编辑",
+     "span|YAML",
+     "span|删除",
+     "span|共 22 条",
+     "li|1",
+     "li|2",
+     "span|前往",
+     "span|页"
+    ],
+    "metrics": {
+     "main": {
+      "w": 1709,
+      "h": 1024
+     },
+     "th": {
+      "w": 56,
+      "h": 36
+     },
+     "row": {
+      "w": 1397,
+      "h": 32
+     },
+     "rowFont": "12px",
+     "bodyFont": "16px"
+    },
+    "bodyLen": 3248
+   }
+  },
+  "/auth/roles": {
+   "headerRaw": [
+    "",
+    "",
+    "编号",
+    "名称",
+    "描述",
+    "作用域类型",
+    "状态",
+    "规则数",
+    "创建时间",
+    "更新时间",
+    "操作"
+   ],
+   "headers": [
+    "编号",
+    "名称",
+    "描述",
+    "作用域类型",
+    "状态",
+    "规则数",
+    "创建时间",
+    "更新时间",
+    "操作"
+   ],
+   "headerSort": [
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": true,
+     "sortIcon": true,
+     "ariaSort": "none",
+     "sortLabel": "按 名称 排序"
+    },
+    {
+     "sortBtn": true,
+     "sortIcon": true,
+     "ariaSort": "none",
+     "sortLabel": "按 描述 排序"
+    },
+    {
+     "sortBtn": true,
+     "sortIcon": true,
+     "ariaSort": "none",
+     "sortLabel": "按 作用域类型 排序"
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": true,
+     "sortIcon": true,
+     "ariaSort": "none",
+     "sortLabel": "按 创建时间 排序"
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    }
+   ],
+   "expandCount": 6,
+   "expandLabels": [
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行",
+    "展开当前行"
+   ],
+   "rowCount": 6,
+   "rows": [
+    [
+     "",
+     "",
+     "00000000002",
+     "admin-cluster",
+     "管理 Kubernetes 集群层级的资源对象",
+     "集群",
+     "success",
+     "1",
+     "2026-12-14 09:39:06+08:00",
+     "2026-12-14 09:39:06+08:00",
+     "编辑 删除"
+    ],
+    [
+     "",
+     "",
+     "00000000001",
+     "admin-kuboard",
+     "管理 Kuboard 层级的资源对象",
+     "KuBuddy",
+     "success",
+     "1",
+     "2026-12-14 09:39:06+08:00",
+     "2026-12-14 09:39:06+08:00",
+     "编辑 删除"
+    ],
+    [
+     "",
+     "",
+     "00000000003",
+     "admin-namespace",
+     "管理 Kubernetes 名称空间层级的资源对象",
+     "名称空间",
+     "success",
+     "1",
+     "2026-12-14 09:39:06+08:00",
+     "2026-12-14 09:39:06+08:00",
+     "编辑 删除"
+    ],
+    [
+     "",
+     "",
+     "00000000005",
+     "viewer-cluster",
+     "管理 Kubernetes 集群层级的资源对象",
+     "集群",
+     "success",
+     "1",
+     "2026-12-14 09:39:06+08:00",
+     "2026-12-14 09:39:06+08:00",
+     "编辑 删除"
+    ],
+    [
+     "",
+     "",
+     "00000000004",
+     "viewer-kuboard",
+     "管理 Kuboard 层级的资源对象",
+     "KuBuddy",
+     "success",
+     "1",
+     "2026-12-14 09:39:06+08:00",
+     "2026-12-14 09:39:06+08:00",
+     "编辑 删除"
+    ],
+    [
+     "",
+     "",
+     "00000000006",
+     "viewer-namespace",
+     "管理 Kubernetes 名称空间层级的资源对象",
+     "名称空间",
+     "success",
+     "1",
+     "2026-12-14 09:39:06+08:00",
+     "2026-12-14 09:39:06+08:00",
+     "编辑 删除"
+    ]
+   ],
+   "cellLinks": [
+    [
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "00000000002",
+      "link": true
+     },
+     {
+      "t": "admin-cluster",
+      "link": false
+     },
+     {
+      "t": "管理 Kubernetes 集群层级的资源对象",
+      "link": false
+     },
+     {
+      "t": "集群",
+      "link": false
+     },
+     {
+      "t": "success",
+      "link": false
+     },
+     {
+      "t": "1",
+      "link": false
+     },
+     {
+      "t": "2026-12-14 09:39:06+08:00",
+      "link": false
+     },
+     {
+      "t": "2026-12-14 09:39:06+08:00",
+      "link": false
+     },
+     {
+      "t": "编辑 删除",
+      "link": true
+     }
+    ],
+    [
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "00000000001",
+      "link": true
+     },
+     {
+      "t": "admin-kuboard",
+      "link": false
+     },
+     {
+      "t": "管理 Kuboard 层级的资源对象",
+      "link": false
+     },
+     {
+      "t": "KuBuddy",
+      "link": false
+     },
+     {
+      "t": "success",
+      "link": false
+     },
+     {
+      "t": "1",
+      "link": false
+     },
+     {
+      "t": "2026-12-14 09:39:06+08:00",
+      "link": false
+     },
+     {
+      "t": "2026-12-14 09:39:06+08:00",
+      "link": false
+     },
+     {
+      "t": "编辑 删除",
+      "link": true
+     }
+    ],
+    [
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "00000000003",
+      "link": true
+     },
+     {
+      "t": "admin-namespace",
+      "link": false
+     },
+     {
+      "t": "管理 Kubernetes 名称空间层级的资源对象",
+      "link": false
+     },
+     {
+      "t": "名称空间",
+      "link": false
+     },
+     {
+      "t": "success",
+      "link": false
+     },
+     {
+      "t": "1",
+      "link": false
+     },
+     {
+      "t": "2026-12-14 09:39:06+08:00",
+      "link": false
+     },
+     {
+      "t": "2026-12-14 09:39:06+08:00",
+      "link": false
+     },
+     {
+      "t": "编辑 删除",
+      "link": true
+     }
+    ],
+    [
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "00000000005",
+      "link": true
+     },
+     {
+      "t": "viewer-cluster",
+      "link": false
+     },
+     {
+      "t": "管理 Kubernetes 集群层级的资源对象",
+      "link": false
+     },
+     {
+      "t": "集群",
+      "link": false
+     },
+     {
+      "t": "success",
+      "link": false
+     },
+     {
+      "t": "1",
+      "link": false
+     },
+     {
+      "t": "2026-12-14 09:39:06+08:00",
+      "link": false
+     },
+     {
+      "t": "2026-12-14 09:39:06+08:00",
+      "link": false
+     },
+     {
+      "t": "编辑 删除",
+      "link": true
+     }
+    ],
+    [
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "00000000004",
+      "link": true
+     },
+     {
+      "t": "viewer-kuboard",
+      "link": false
+     },
+     {
+      "t": "管理 Kuboard 层级的资源对象",
+      "link": false
+     },
+     {
+      "t": "KuBuddy",
+      "link": false
+     },
+     {
+      "t": "success",
+      "link": false
+     },
+     {
+      "t": "1",
+      "link": false
+     },
+     {
+      "t": "2026-12-14 09:39:06+08:00",
+      "link": false
+     },
+     {
+      "t": "2026-12-14 09:39:06+08:00",
+      "link": false
+     },
+     {
+      "t": "编辑 删除",
+      "link": true
+     }
+    ],
+    [
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "00000000006",
+      "link": true
+     },
+     {
+      "t": "viewer-namespace",
+      "link": false
+     },
+     {
+      "t": "管理 Kubernetes 名称空间层级的资源对象",
+      "link": false
+     },
+     {
+      "t": "名称空间",
+      "link": false
+     },
+     {
+      "t": "success",
+      "link": false
+     },
+     {
+      "t": "1",
+      "link": false
+     },
+     {
+      "t": "2026-12-14 09:39:06+08:00",
+      "link": false
+     },
+     {
+      "t": "2026-12-14 09:39:06+08:00",
+      "link": false
+     },
+     {
+      "t": "编辑 删除",
+      "link": true
+     }
+    ]
+   ],
+   "rowActions": [
+    [
+     "编辑",
+     "删除"
+    ],
+    [
+     "编辑",
+     "删除"
+    ],
+    [
+     "编辑",
+     "删除"
+    ],
+    [
+     "编辑",
+     "删除"
+    ],
+    [
+     "编辑",
+     "删除"
+    ],
+    [
+     "编辑",
+     "删除"
+    ]
+   ],
+   "pagerText": "共 6 条 20条/页 1 前往 页 | 共 6 条 | 20条/页 | 前往 页 | 前往 | 页",
+   "toolbar": [
+    "查询",
+    "重置",
+    "展开",
+    "新增角色",
+    "批量删除角色"
+   ],
+   "tabs": [],
+   "formLabels": [
+    "名称",
+    "作用域类型"
+   ],
+   "emptyState": [],
+   "url": "/auth/roles",
+   "title": "角色 - KuBuddy",
+   "textLen": 1148,
+   "pager": {
+    "total": 6,
+    "pageSize": 20,
+    "pageSizeOptions": [
+     10,
+     20,
+     50,
+     100
+    ]
+   },
+   "rowWait": {
+    "rows": 6,
+    "waitedMs": 11,
+    "timedOut": false
+   },
+   "errors": [],
+   "struct": {
+    "url": "/auth/roles",
+    "is404": false,
+    "th": [
+     "编号",
+     "名称",
+     "描述",
+     "作用域类型",
+     "状态",
+     "规则数",
+     "创建时间",
+     "更新时间",
+     "操作"
+    ],
+    "rows": 6,
+    "firstRow": [
+     "",
+     "",
+     "00000000002",
+     "admin-cluster",
+     "管理 Kubernetes 集群层级的资源对象",
+     "集群",
+     "success",
+     "1",
+     "2026-12-14 09:39:06+08:00",
+     "2026-12-14 09:39:06+08:00",
+     "编辑 删除"
+    ],
+    "totalText": "共 6 条",
+    "buttons": [
+     "查询",
+     "重置",
+     "展开",
+     "新增角色",
+     "批量删除角色",
+     "编辑",
+     "删除"
+    ],
+    "tabs": [],
+    "labels": [
+     "名称 作用域类型 请选择作用域类型 查询 重置 展开",
+     "名称",
+     "作用域类型 请选择作用域类型",
+     "作用域类型",
+     "admin-cluster",
+     "管理 Kubernetes 集群层级的资源对象",
+     "集群",
+     "success",
+     "1",
+     "2026-12-14 09:39:06+08:00",
+     "编辑",
+     "删除",
+     "admin-kuboard",
+     "管理 Kuboard 层级的资源对象",
+     "KuBuddy",
+     "admin-namespace",
+     "管理 Kubernetes 名称空间层级的资源对象",
+     "名称空间",
+     "viewer-cluster",
+     "viewer-kuboard",
+     "viewer-namespace",
+     "编号",
+     "描述",
+     "状态",
+     "权限规则",
+     "更新时间"
+    ],
+    "placeholders": [
+     "请输入名称"
+    ],
+    "emptyText": "",
+    "cards": [],
+    "texts": [
+     "label|名称",
+     "label|作用域类型",
+     "span|查询",
+     "span|重置",
+     "span|展开",
+     "span|新增角色",
+     "span|批量删除角色",
+     "span|编号",
+     "span|名称",
+     "span|描述",
+     "span|作用域类型",
+     "span|状态",
+     "span|规则数",
+     "span|创建时间",
+     "span|更新时间",
+     "span|操作",
+     "span|00000000002",
+     "span|admin-cluster",
+     "span|管理 Kubernetes 集群层级的资源对象",
+     "span|集群",
+     "span|success",
+     "span|1",
+     "span|2026-12-14 09:39:06+08:00",
+     "span|2026-12-14 09:39:06+08:00",
+     "span|编辑",
+     "span|删除",
+     "span|00000000001",
+     "span|admin-kuboard",
+     "span|管理 Kuboard 层级的资源对象",
+     "span|KuBuddy",
+     "span|success",
+     "span|1",
+     "span|2026-12-14 09:39:06+08:00",
+     "span|2026-12-14 09:39:06+08:00",
+     "span|编辑",
+     "span|删除",
+     "span|00000000003",
+     "span|admin-namespace",
+     "span|管理 Kubernetes 名称空间层级的资源对象",
+     "span|名称空间",
+     "span|success",
+     "span|1",
+     "span|2026-12-14 09:39:06+08:00",
+     "span|2026-12-14 09:39:06+08:00",
+     "span|编辑",
+     "span|删除",
+     "span|00000000005",
+     "span|viewer-cluster",
+     "span|管理 Kubernetes 集群层级的资源对象",
+     "span|集群",
+     "span|success",
+     "span|1",
+     "span|2026-12-14 09:39:06+08:00",
+     "span|2026-12-14 09:39:06+08:00",
+     "span|编辑",
+     "span|删除",
+     "span|00000000004",
+     "span|viewer-kuboard",
+     "span|管理 Kuboard 层级的资源对象",
+     "span|KuBuddy",
+     "span|success",
+     "span|1",
+     "span|2026-12-14 09:39:06+08:00",
+     "span|2026-12-14 09:39:06+08:00",
+     "span|编辑",
+     "span|删除",
+     "span|00000000006",
+     "span|viewer-namespace",
+     "span|管理 Kubernetes 名称空间层级的资源对象",
+     "span|名称空间",
+     "span|success",
+     "span|1",
+     "span|2026-12-14 09:39:06+08:00",
+     "span|2026-12-14 09:39:06+08:00",
+     "span|编辑",
+     "span|删除",
+     "span|共 6 条",
+     "li|1",
+     "span|前往",
+     "span|页",
+     "div|概览",
+     "td|编号",
+     "td|--",
+     "td|名称",
+     "td|--",
+     "td|描述",
+     "td|--",
+     "td|作用域类型",
+     "td|--",
+     "td|状态",
+     "td|--",
+     "td|权限规则",
+     "td|0",
+     "td|更新时间",
+     "td|--"
+    ],
+    "metrics": {
+     "main": {
+      "w": 1709,
+      "h": 1024
+     },
+     "th": {
+      "w": 44,
+      "h": 41
+     },
+     "row": {
+      "w": 1592,
+      "h": 40
+     },
+     "rowFont": "12px",
+     "bodyFont": "16px"
+    },
+    "bodyLen": 1173
+   }
+  },
+  "/auth/groups": {
+   "headerRaw": [
+    "",
+    "",
+    "编号",
+    "名称",
+    "描述",
+    "状态",
+    "创建时间",
+    "更新时间",
+    "操作"
+   ],
+   "headers": [
+    "编号",
+    "名称",
+    "描述",
+    "状态",
+    "创建时间",
+    "更新时间",
+    "操作"
+   ],
+   "headerSort": [
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": true,
+     "sortIcon": true,
+     "ariaSort": "none",
+     "sortLabel": "按 名称 排序"
+    },
+    {
+     "sortBtn": true,
+     "sortIcon": true,
+     "ariaSort": "none",
+     "sortLabel": "按 描述 排序"
+    },
+    {
+     "sortBtn": true,
+     "sortIcon": true,
+     "ariaSort": "none",
+     "sortLabel": "按 状态 排序"
+    },
+    {
+     "sortBtn": true,
+     "sortIcon": true,
+     "ariaSort": "none",
+     "sortLabel": "按 创建时间 排序"
+    },
+    {
+     "sortBtn": true,
+     "sortIcon": true,
+     "ariaSort": "none",
+     "sortLabel": "按 更新时间 排序"
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    }
+   ],
+   "expandCount": 1,
+   "expandLabels": [
+    "展开当前行"
+   ],
+   "rowCount": 1,
+   "rows": [
+    [
+     "",
+     "",
+     "00000000001",
+     "administrators",
+     "系统内置管理员，可以管理 Kuboard 中所有内容",
+     "已启用",
+     "2026-12-14 09:39:06+08:00",
+     "2026-12-14 09:39:06+08:00",
+     "编辑 删除"
+    ]
+   ],
+   "cellLinks": [
+    [
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "00000000001",
+      "link": true
+     },
+     {
+      "t": "administrators",
+      "link": false
+     },
+     {
+      "t": "系统内置管理员，可以管理 Kuboard 中所有内容",
+      "link": false
+     },
+     {
+      "t": "已启用",
+      "link": false
+     },
+     {
+      "t": "2026-12-14 09:39:06+08:00",
+      "link": false
+     },
+     {
+      "t": "2026-12-14 09:39:06+08:00",
+      "link": false
+     },
+     {
+      "t": "编辑 删除",
+      "link": true
+     }
+    ]
+   ],
+   "rowActions": [
+    [
+     "编辑",
+     "删除"
+    ]
+   ],
+   "pagerText": "共 1 条 20条/页 1 前往 页 | 共 1 条 | 20条/页 | 前往 页 | 前往 | 页",
+   "toolbar": [
+    "查询",
+    "重置",
+    "展开",
+    "新增用户组",
+    "批量删除用户组"
+   ],
+   "tabs": [],
+   "formLabels": [
+    "名称",
+    "状态"
+   ],
+   "emptyState": [],
+   "url": "/auth/groups",
+   "title": "用户组 - KuBuddy",
+   "textLen": 377,
+   "pager": {
+    "total": 1,
+    "pageSize": 20,
+    "pageSizeOptions": [
+     10,
+     20,
+     50,
+     100
+    ]
+   },
+   "rowWait": {
+    "rows": 1,
+    "waitedMs": 1,
+    "timedOut": false
+   },
+   "errors": [],
+   "struct": {
+    "url": "/auth/groups",
+    "is404": false,
+    "th": [
+     "编号",
+     "名称",
+     "描述",
+     "状态",
+     "创建时间",
+     "更新时间",
+     "操作"
+    ],
+    "rows": 1,
+    "firstRow": [
+     "",
+     "",
+     "00000000001",
+     "administrators",
+     "系统内置管理员，可以管理 Kuboard 中所有内容",
+     "已启用",
+     "2026-12-14 09:39:06+08:00",
+     "2026-12-14 09:39:06+08:00",
+     "编辑 删除"
+    ],
+    "totalText": "共 1 条",
+    "buttons": [
+     "查询",
+     "重置",
+     "展开",
+     "新增用户组",
+     "批量删除用户组",
+     "编辑",
+     "删除"
+    ],
+    "tabs": [],
+    "labels": [
+     "名称 状态 请选择状态 查询 重置 展开",
+     "名称",
+     "状态 请选择状态",
+     "状态",
+     "administrators",
+     "系统内置管理员，可以管理 Kuboard 中所有内容",
+     "已启用",
+     "2026-12-14 09:39:06+08:00",
+     "编辑",
+     "删除",
+     "编号",
+     "描述",
+     "更新时间"
+    ],
+    "placeholders": [
+     "请输入名称"
+    ],
+    "emptyText": "",
+    "cards": [],
+    "texts": [
+     "label|名称",
+     "label|状态",
+     "span|查询",
+     "span|重置",
+     "span|展开",
+     "span|新增用户组",
+     "span|批量删除用户组",
+     "span|编号",
+     "span|名称",
+     "span|描述",
+     "span|状态",
+     "span|创建时间",
+     "span|更新时间",
+     "span|操作",
+     "span|00000000001",
+     "span|administrators",
+     "span|系统内置管理员，可以管理 Kuboard 中所有内容",
+     "span|已启用",
+     "span|2026-12-14 09:39:06+08:00",
+     "span|2026-12-14 09:39:06+08:00",
+     "span|编辑",
+     "span|删除",
+     "span|共 1 条",
+     "li|1",
+     "span|前往",
+     "span|页",
+     "div|组信息",
+     "td|编号",
+     "td|--",
+     "td|名称",
+     "td|--",
+     "td|描述",
+     "td|--",
+     "td|状态",
+     "td|--",
+     "td|更新时间",
+     "td|--"
+    ],
+    "metrics": {
+     "main": {
+      "w": 1709,
+      "h": 1024
+     },
+     "th": {
+      "w": 44,
+      "h": 41
+     },
+     "row": {
+      "w": 1412,
+      "h": 40
+     },
+     "rowFont": "12px",
+     "bodyFont": "16px"
+    },
+    "bodyLen": 402
+   }
+  },
+  "/auth/users": {
+   "headerRaw": [
+    "",
+    "",
+    "来源",
+    "编号",
+    "用户名",
+    "姓名",
+    "邮箱",
+    "用户状态",
+    "MFA",
+    "创建时间",
+    "操作"
+   ],
+   "headers": [
+    "来源",
+    "编号",
+    "用户名",
+    "姓名",
+    "邮箱",
+    "用户状态",
+    "MFA",
+    "创建时间",
+    "操作"
+   ],
+   "headerSort": [
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": true,
+     "sortIcon": true,
+     "ariaSort": "none",
+     "sortLabel": "按 用户名 排序"
+    },
+    {
+     "sortBtn": true,
+     "sortIcon": true,
+     "ariaSort": "none",
+     "sortLabel": "按 姓名 排序"
+    },
+    {
+     "sortBtn": true,
+     "sortIcon": true,
+     "ariaSort": "none",
+     "sortLabel": "按 邮箱 排序"
+    },
+    {
+     "sortBtn": true,
+     "sortIcon": true,
+     "ariaSort": "none",
+     "sortLabel": "按 用户状态 排序"
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    },
+    {
+     "sortBtn": true,
+     "sortIcon": true,
+     "ariaSort": "none",
+     "sortLabel": "按 创建时间 排序"
+    },
+    {
+     "sortBtn": false,
+     "sortIcon": false,
+     "ariaSort": "none",
+     "sortLabel": ""
+    }
+   ],
+   "expandCount": 1,
+   "expandLabels": [
+    "展开当前行"
+   ],
+   "rowCount": 1,
+   "rows": [
+    [
+     "",
+     "",
+     "内建用户库",
+     "00000000001",
+     "admin",
+     "系统管理员",
+     "",
+     "已启用 -",
+     "",
+     "2026-11-21 03:59:38+08:00",
+     "编辑 重置密码 删除"
+    ]
+   ],
+   "cellLinks": [
+    [
+     {
+      "t": "",
+      "link": true
+     },
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "内建用户库",
+      "link": false
+     },
+     {
+      "t": "00000000001",
+      "link": true
+     },
+     {
+      "t": "admin",
+      "link": false
+     },
+     {
+      "t": "系统管理员",
+      "link": false
+     },
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "已启用 -",
+      "link": false
+     },
+     {
+      "t": "",
+      "link": false
+     },
+     {
+      "t": "2026-11-21 03:59:38+08:00",
+      "link": false
+     },
+     {
+      "t": "编辑 重置密码 删除",
+      "link": true
+     }
+    ]
+   ],
+   "rowActions": [
+    [
+     "编辑",
+     "重置密码",
+     "删除"
+    ]
+   ],
+   "pagerText": "共 1 条 20条/页 1 前往 页 | 共 1 条 | 20条/页 | 前往 页 | 前往 | 页",
+   "toolbar": [
+    "查询",
+    "重置",
+    "展开",
+    "新增用户",
+    "批量删除用户"
+   ],
+   "tabs": [],
+   "formLabels": [
+    "编号",
+    "用户名",
+    "用户状态"
+   ],
+   "emptyState": [],
+   "url": "/auth/users",
+   "title": "用户 - KuBuddy",
+   "textLen": 374,
+   "pager": {
+    "total": 1,
+    "pageSize": 20,
+    "pageSizeOptions": [
+     10,
+     20,
+     50,
+     100
+    ]
+   },
+   "rowWait": {
+    "rows": 1,
+    "waitedMs": 2,
+    "timedOut": false
+   },
+   "errors": [],
+   "struct": {
+    "url": "/auth/users",
+    "is404": false,
+    "th": [
+     "来源",
+     "编号",
+     "用户名",
+     "姓名",
+     "邮箱",
+     "用户状态",
+     "MFA",
+     "创建时间",
+     "操作"
+    ],
+    "rows": 1,
+    "firstRow": [
+     "",
+     "",
+     "内建用户库",
+     "00000000001",
+     "admin",
+     "系统管理员",
+     "",
+     "已启用 -",
+     "",
+     "2026-11-21 03:59:38+08:00",
+     "编辑 重置密码 删除"
+    ],
+    "totalText": "共 1 条",
+    "buttons": [
+     "查询",
+     "重置",
+     "展开",
+     "新增用户",
+     "批量删除用户",
+     "编辑",
+     "重置密码",
+     "删除"
+    ],
+    "tabs": [],
+    "labels": [
+     "编号 用户名 查询 重置 展开",
+     "编号",
+     "用户名",
+     "用户状态 请选择用户状态",
+     "用户状态",
+     "内建用户库",
+     "系统管理员",
+     "2026-11-21 03:59:38+08:00",
+     "编辑",
+     "重置密码",
+     "删除",
+     "姓名",
+     "邮箱",
+     "MFA",
+     "创建时间"
+    ],
+    "placeholders": [
+     "请输入编号",
+     "请输入用户名"
+    ],
+    "emptyText": "",
+    "cards": [],
+    "texts": [
+     "label|编号",
+     "label|用户名",
+     "span|查询",
+     "span|重置",
+     "span|展开",
+     "label|用户状态",
+     "span|新增用户",
+     "span|批量删除用户",
+     "span|仅看不可用",
+     "span|来源",
+     "span|编号",
+     "span|用户名",
+     "span|姓名",
+     "span|邮箱",
+     "span|用户状态",
+     "span|MFA",
+     "span|创建时间",
+     "span|操作",
+     "span|内建用户库",
+     "span|00000000001",
+     "span|admin",
+     "span|系统管理员",
+     "span|已启用",
+     "span|-",
+     "span|2026-11-21 03:59:38+08:00",
+     "span|编辑",
+     "span|重置密码",
+     "span|删除",
+     "span|共 1 条",
+     "li|1",
+     "span|前往",
+     "span|页",
+     "div|用户详情",
+     "td|用户名",
+     "td|--",
+     "td|姓名",
+     "td|--",
+     "td|邮箱",
+     "td|--",
+     "td|用户状态",
+     "td|--",
+     "td|MFA",
+     "td|--",
+     "td|创建时间",
+     "td|--"
+    ],
+    "metrics": {
+     "main": {
+      "w": 1709,
+      "h": 1024
+     },
+     "th": {
+      "w": 44,
+      "h": 41
+     },
+     "row": {
+      "w": 1522,
+      "h": 40
+     },
+     "rowFont": "12px",
+     "bodyFont": "16px"
+    },
+    "bodyLen": 399
+   }
+  },
+  "/cluster/export": {
+   "headerRaw": [],
+   "headers": [],
+   "headerSort": [],
+   "expandCount": 0,
+   "expandLabels": [],
+   "rowCount": 0,
+   "rows": [],
+   "cellLinks": [],
+   "rowActions": [],
+   "pagerText": "",
+   "toolbar": [],
+   "tabs": [],
+   "formLabels": [
+    "集群：",
+    "， 名称空间："
+   ],
+   "emptyState": [],
+   "url": "/cluster/export",
+   "title": "导出 K8S 对象 - KuBuddy",
+   "textLen": 187,
+   "pager": {
+    "total": -1,
+    "pageSize": -1,
+    "pageSizeOptions": []
+   },
+   "rowWait": {
+    "rows": 0,
+    "waitedMs": 30288,
+    "timedOut": true
+   },
+   "errors": [],
+   "struct": {
+    "url": "/cluster/export",
+    "is404": false,
+    "th": [],
+    "rows": 0,
+    "firstRow": [],
+    "totalText": "",
+    "buttons": [],
+    "tabs": [],
+    "labels": [
+     "集群： 请选择 ， 名称空间： 请选择",
+     "集群： 请选择",
+     "集群：",
+     "， 名称空间： 请选择",
+     "， 名称空间："
+    ],
+    "placeholders": [],
+    "emptyText": "",
+    "cards": [],
+    "texts": [
+     "span|导出 K8S 对象",
+     "div|请选择集群和名称空间",
+     "label|集群：",
+     "label|， 名称空间："
+    ],
+    "metrics": {
+     "main": {
+      "w": 1709,
+      "h": 1024
+     },
+     "th": null,
+     "row": null,
+     "rowFont": "",
+     "bodyFont": "16px"
+    },
+    "bodyLen": 187
+   }
+  }
+ }
+}

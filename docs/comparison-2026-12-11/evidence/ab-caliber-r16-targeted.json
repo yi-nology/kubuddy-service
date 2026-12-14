@@ -1,0 +1,1076 @@
+{
+ "caliber": {
+  "id": "KB-DIFF-CALIBER/2026-12-13",
+  "frozenAt": "2026-12-14T01:42:59.686Z",
+  "calibers": [
+   {
+    "id": "KB-CAL-1",
+    "name": "逐页语义指纹差 v4",
+    "tool": "tools/kb_ab_diff.mjs",
+    "toolSha256": "11e6f9f05e58add9b28d964c795683b98f07eaf57812a88534c1faf550c74efb",
+    "inputSchema": "r10(dict, 主键=path)",
+    "rules": "品牌归一；按表头标签建列索引；逐行按标签比值；行内动作逐元素比；分页比数值；工具栏/页签/表单标签/空态/展开数/首行可点性/排序控件按集合比；13 类 reason 计数=0 即 identical。",
+    "comparableWith": [
+     "r9（identical 37 / pagesWithDiff 49）—— 同工具同 schema，直接可比",
+     "r10（identical 63 / pagesWithDiff 23）—— 同工具同 schema，直接可比"
+    ]
+   },
+   {
+    "id": "KB-CAL-2",
+    "name": "结构集合差 v1",
+    "tool": "tools/kb_diff_pages_v1.cjs",
+    "toolSha256": "f4d8a306250563afe83022e22ba4a3ca5f2092f8e0b55503b3b1ea45c18c4b47",
+    "inputSchema": "r13(list, 主键=path；--key url 可切回 r13 原口径)",
+    "rules": "品牌归一 + 活数据剔除；表头/按钮/页签/标签/placeholder 五集合的「仅原版有+仅复刻有」条数求和=该页 score；score=0 即 identical。",
+    "comparableWith": [
+     "r13（原文面 identical 11 / pagesWithDiff 71）—— **弱参考**：同工具但主键不同，且 r13 的差报产物与其自身快照对不上（详见 report §8.2）"
+    ]
+   }
+  ]
+ },
+ "counts": {
+  "KB-CAL-1": {
+   "origPages": 7,
+   "minePages": 7,
+   "common": 7,
+   "identical": 3,
+   "pagesWithDiff": 4,
+   "onlyOrig": 0,
+   "onlyMine": 0,
+   "reasonCount": {
+    "cells": 4,
+    "sort": 1
+   }
+  },
+  "KB-CAL-2": {
+   "key": "path",
+   "origPages": 7,
+   "minePages": 7,
+   "common": 7,
+   "identical": 1,
+   "pagesWithDiff": 6,
+   "onlyOrigRoutes": 0,
+   "onlyMineRoutes": 0
+  }
+ },
+ "detail": {
+  "cal1": {
+   "origSide": "orig",
+   "mineSide": "mine",
+   "origBase": "http://10.10.10.23:30896",
+   "mineBase": "http://10.10.10.23:30893",
+   "capturedAt": {
+    "orig": "2026-12-14T01:40:19.386Z",
+    "mine": "2026-12-14T01:41:40.006Z"
+   },
+   "totals": {
+    "origPages": 7,
+    "minePages": 7,
+    "common": 7,
+    "onlyOrig": 0,
+    "onlyMine": 0,
+    "pagesWithDiff": 4,
+    "pagesIdentical": 3
+   },
+   "reasonCount": {
+    "cells": 4,
+    "sort": 1
+   },
+   "onlyOrig": [],
+   "onlyMine": [],
+   "differing": [
+    {
+     "path": "/auth/roles",
+     "oErr": "",
+     "mErr": "",
+     "headerDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "rowCountOrig": 6,
+     "rowCountMine": 6,
+     "cellDiff": [
+      {
+       "row": 0,
+       "label": "创建时间",
+       "orig": "2026-12-12 10:13:00+08:00",
+       "mine": "2026-12-14 09:39:06+08:00"
+      },
+      {
+       "row": 0,
+       "label": "更新时间",
+       "orig": "2026-12-12 10:13:00+08:00",
+       "mine": "2026-12-14 09:39:06+08:00"
+      },
+      {
+       "row": 1,
+       "label": "创建时间",
+       "orig": "2026-12-12 10:13:00+08:00",
+       "mine": "2026-12-14 09:39:06+08:00"
+      },
+      {
+       "row": 1,
+       "label": "更新时间",
+       "orig": "2026-12-12 10:13:00+08:00",
+       "mine": "2026-12-14 09:39:06+08:00"
+      },
+      {
+       "row": 2,
+       "label": "创建时间",
+       "orig": "2026-12-12 10:13:00+08:00",
+       "mine": "2026-12-14 09:39:06+08:00"
+      },
+      {
+       "row": 2,
+       "label": "更新时间",
+       "orig": "2026-12-12 10:13:00+08:00",
+       "mine": "2026-12-14 09:39:06+08:00"
+      },
+      {
+       "row": 3,
+       "label": "创建时间",
+       "orig": "2026-12-12 10:13:00+08:00",
+       "mine": "2026-12-14 09:39:06+08:00"
+      },
+      {
+       "row": 3,
+       "label": "更新时间",
+       "orig": "2026-12-12 10:13:00+08:00",
+       "mine": "2026-12-14 09:39:06+08:00"
+      },
+      {
+       "row": 4,
+       "label": "创建时间",
+       "orig": "2026-12-12 10:13:00+08:00",
+       "mine": "2026-12-14 09:39:06+08:00"
+      },
+      {
+       "row": 4,
+       "label": "更新时间",
+       "orig": "2026-12-12 10:13:00+08:00",
+       "mine": "2026-12-14 09:39:06+08:00"
+      },
+      {
+       "row": 5,
+       "label": "创建时间",
+       "orig": "2026-12-12 10:13:00+08:00",
+       "mine": "2026-12-14 09:39:06+08:00"
+      },
+      {
+       "row": 5,
+       "label": "更新时间",
+       "orig": "2026-12-12 10:13:00+08:00",
+       "mine": "2026-12-14 09:39:06+08:00"
+      }
+     ],
+     "actionDiff": [],
+     "sortDiff": [
+      {
+       "label": "更新时间",
+       "parts": [
+        {
+         "field": "sortBtn",
+         "orig": true,
+         "mine": false
+        },
+        {
+         "field": "sortIcon",
+         "orig": true,
+         "mine": false
+        },
+        {
+         "field": "sortLabel",
+         "orig": "按 更新时间 排序",
+         "mine": ""
+        }
+       ]
+      }
+     ],
+     "expandDiff": {
+      "countOrig": 6,
+      "countMine": 6,
+      "countDiff": false,
+      "labelDiff": {
+       "onlyOrig": [],
+       "onlyMine": []
+      }
+     },
+     "cellLinkDiff": [],
+     "rowWait": {
+      "orig": {
+       "rows": 6,
+       "waitedMs": 1,
+       "timedOut": false
+      },
+      "mine": {
+       "rows": 6,
+       "waitedMs": 11,
+       "timedOut": false
+      }
+     },
+     "pagerDiff": null,
+     "toolbarDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "tabDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "labelDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "emptyDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "pagerTextDiff": null,
+     "reasons": [
+      "sort",
+      "cells"
+     ],
+     "diffCount": 2
+    },
+    {
+     "path": "/k8s/rbac.authorization.k8s.io/roles",
+     "oErr": "",
+     "mErr": "",
+     "headerDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "rowCountOrig": 20,
+     "rowCountMine": 20,
+     "cellDiff": [
+      {
+       "row": 0,
+       "label": "操作范围",
+       "orig": "get, list, watch +4",
+       "mine": "create, delete, get +4"
+      },
+      {
+       "row": 1,
+       "label": "操作范围",
+       "orig": "get, list, watch +4",
+       "mine": "create, delete, get +4"
+      },
+      {
+       "row": 3,
+       "label": "操作范围",
+       "orig": "get, list, watch +2",
+       "mine": "get, list, patch +2"
+      },
+      {
+       "row": 4,
+       "label": "操作范围",
+       "orig": "get, create",
+       "mine": "create, get"
+      },
+      {
+       "row": 5,
+       "label": "操作范围",
+       "orig": "get, list, watch +4",
+       "mine": "create, delete, get +4"
+      },
+      {
+       "row": 8,
+       "label": "操作范围",
+       "orig": "get, list, watch +2",
+       "mine": "create, get, list +2"
+      },
+      {
+       "row": 9,
+       "label": "操作范围",
+       "orig": "get, list, create +1",
+       "mine": "create, get, list +1"
+      }
+     ],
+     "actionDiff": [],
+     "sortDiff": [],
+     "expandDiff": {
+      "countOrig": 20,
+      "countMine": 20,
+      "countDiff": false,
+      "labelDiff": {
+       "onlyOrig": [],
+       "onlyMine": []
+      }
+     },
+     "cellLinkDiff": [],
+     "rowWait": {
+      "orig": {
+       "rows": 20,
+       "waitedMs": 1,
+       "timedOut": false
+      },
+      "mine": {
+       "rows": 20,
+       "waitedMs": 7,
+       "timedOut": false
+      }
+     },
+     "pagerDiff": null,
+     "toolbarDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "tabDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "labelDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "emptyDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "pagerTextDiff": null,
+     "reasons": [
+      "cells"
+     ],
+     "diffCount": 1
+    },
+    {
+     "path": "/auth/groups",
+     "oErr": "",
+     "mErr": "",
+     "headerDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "rowCountOrig": 1,
+     "rowCountMine": 1,
+     "cellDiff": [
+      {
+       "row": 0,
+       "label": "创建时间",
+       "orig": "2026-12-12 10:13:00+08:00",
+       "mine": "2026-12-14 09:39:06+08:00"
+      },
+      {
+       "row": 0,
+       "label": "更新时间",
+       "orig": "2026-12-12 10:13:00+08:00",
+       "mine": "2026-12-14 09:39:06+08:00"
+      }
+     ],
+     "actionDiff": [],
+     "sortDiff": [],
+     "expandDiff": {
+      "countOrig": 1,
+      "countMine": 1,
+      "countDiff": false,
+      "labelDiff": {
+       "onlyOrig": [],
+       "onlyMine": []
+      }
+     },
+     "cellLinkDiff": [],
+     "rowWait": {
+      "orig": {
+       "rows": 1,
+       "waitedMs": 1,
+       "timedOut": false
+      },
+      "mine": {
+       "rows": 1,
+       "waitedMs": 1,
+       "timedOut": false
+      }
+     },
+     "pagerDiff": null,
+     "toolbarDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "tabDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "labelDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "emptyDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "pagerTextDiff": null,
+     "reasons": [
+      "cells"
+     ],
+     "diffCount": 1
+    },
+    {
+     "path": "/auth/users",
+     "oErr": "",
+     "mErr": "",
+     "headerDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "rowCountOrig": 1,
+     "rowCountMine": 1,
+     "cellDiff": [
+      {
+       "row": 0,
+       "label": "创建时间",
+       "orig": "2026-12-04 01:50:05+08:00",
+       "mine": "2026-11-21 03:59:38+08:00"
+      }
+     ],
+     "actionDiff": [],
+     "sortDiff": [],
+     "expandDiff": {
+      "countOrig": 1,
+      "countMine": 1,
+      "countDiff": false,
+      "labelDiff": {
+       "onlyOrig": [],
+       "onlyMine": []
+      }
+     },
+     "cellLinkDiff": [],
+     "rowWait": {
+      "orig": {
+       "rows": 1,
+       "waitedMs": 3,
+       "timedOut": false
+      },
+      "mine": {
+       "rows": 1,
+       "waitedMs": 2,
+       "timedOut": false
+      }
+     },
+     "pagerDiff": null,
+     "toolbarDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "tabDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "labelDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "emptyDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "pagerTextDiff": null,
+     "reasons": [
+      "cells"
+     ],
+     "diffCount": 1
+    }
+   ]
+  },
+  "cal2": {
+   "caliber": "KB-CAL-2",
+   "key": "path",
+   "summary": {
+    "origPages": 7,
+    "minePages": 7,
+    "common": 7,
+    "onlyOrigRoutes": 0,
+    "onlyMineRoutes": 0,
+    "identical": 1,
+    "pagesWithDiff": 6
+   },
+   "onlyOrigRoutes": [],
+   "onlyMineRoutes": [],
+   "rows": [
+    {
+     "path": "/auth/groups",
+     "missingSide": "",
+     "o404": false,
+     "m404": false,
+     "rows": [
+      1,
+      1
+     ],
+     "thDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "btnDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "tabDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "labelDiff": {
+      "onlyOrig": [],
+      "onlyMine": [
+       "administrators",
+       "系统内置管理员，可以管理 BRAND 中所有内容",
+       "已启用",
+       "编辑",
+       "删除",
+       "编号",
+       "描述",
+       "更新时间"
+      ]
+     },
+     "phDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "textDiff": {
+      "onlyOrig": [
+       "用户组",
+       "请选择状态"
+      ],
+      "onlyMine": [
+       "组信息"
+      ]
+     },
+     "geo": {
+      "thH": [
+       40,
+       41
+      ],
+      "rowH": [
+       44,
+       40
+      ],
+      "rowFont": [
+       "14px",
+       "12px"
+      ],
+      "mainW": [
+       1709,
+       1709
+      ]
+     },
+     "score": 8
+    },
+    {
+     "path": "/auth/roles",
+     "missingSide": "",
+     "o404": false,
+     "m404": false,
+     "rows": [
+      6,
+      6
+     ],
+     "thDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "btnDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "tabDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "labelDiff": {
+      "onlyOrig": [],
+      "onlyMine": [
+       "admin-cluster",
+       "管理 Kubernetes 集群层级的资源对象",
+       "集群",
+       "success",
+       "编辑",
+       "删除",
+       "admin-BRAND",
+       "管理 BRAND 层级的资源对象",
+       "BRAND",
+       "admin-namespace",
+       "管理 Kubernetes 名称空间层级的资源对象",
+       "名称空间",
+       "viewer-cluster",
+       "viewer-BRAND",
+       "viewer-namespace",
+       "编号",
+       "描述",
+       "状态",
+       "权限规则",
+       "更新时间"
+      ]
+     },
+     "phDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "textDiff": {
+      "onlyOrig": [
+       "角色",
+       "请选择作用域类型"
+      ],
+      "onlyMine": [
+       "概览",
+       "权限规则"
+      ]
+     },
+     "geo": {
+      "thH": [
+       40,
+       41
+      ],
+      "rowH": [
+       44,
+       40
+      ],
+      "rowFont": [
+       "14px",
+       "12px"
+      ],
+      "mainW": [
+       1709,
+       1709
+      ]
+     },
+     "score": 20
+    },
+    {
+     "path": "/auth/users",
+     "missingSide": "",
+     "o404": false,
+     "m404": false,
+     "rows": [
+      1,
+      1
+     ],
+     "thDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "btnDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "tabDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "labelDiff": {
+      "onlyOrig": [
+       "编号 用户名 用户状态 请选择用户状态 查询 重置 展开",
+       "仅看不可用"
+      ],
+      "onlyMine": [
+       "编号 用户名 查询 重置 展开",
+       "内建用户库",
+       "系统管理员",
+       "编辑",
+       "重置密码",
+       "删除",
+       "姓名",
+       "邮箱",
+       "MFA",
+       "创建时间"
+      ]
+     },
+     "phDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "textDiff": {
+      "onlyOrig": [
+       "用户",
+       "来源 :",
+       "请选择用户状态"
+      ],
+      "onlyMine": [
+       "用户详情"
+      ]
+     },
+     "geo": {
+      "thH": [
+       40,
+       41
+      ],
+      "rowH": [
+       44,
+       40
+      ],
+      "rowFont": [
+       "14px",
+       "12px"
+      ],
+      "mainW": [
+       1709,
+       1709
+      ]
+     },
+     "score": 12
+    },
+    {
+     "path": "/cluster/export",
+     "missingSide": "",
+     "o404": false,
+     "m404": false,
+     "rows": [
+      0,
+      0
+     ],
+     "thDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "btnDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "tabDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "labelDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "phDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "textDiff": {
+      "onlyOrig": [
+       "请选择"
+      ],
+      "onlyMine": []
+     },
+     "geo": {
+      "thH": [
+       null,
+       null
+      ],
+      "rowH": [
+       null,
+       null
+      ],
+      "rowFont": [
+       "",
+       ""
+      ],
+      "mainW": [
+       1709,
+       1709
+      ]
+     },
+     "score": 0
+    },
+    {
+     "path": "/k8s/apps/deployments",
+     "missingSide": "",
+     "o404": false,
+     "m404": false,
+     "rows": [
+      20,
+      20
+     ],
+     "thDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "btnDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "tabDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "labelDiff": {
+      "onlyOrig": [
+       "alert -platform",
+       "argus -rpi5",
+       "cert -manager",
+       "domain -manage",
+       "kube-node -lease",
+       "kube -public",
+       "kube -system"
+      ],
+      "onlyMine": [
+       "alert-platform",
+       "argus-rpi5",
+       "cert-manager",
+       "domain-manage",
+       "kube-node-lease",
+       "kube-public",
+       "kube-system",
+       "home-k8s",
+       "3 个月前",
+       "日志/终端",
+       "创建副本",
+       "编辑",
+       "YAML",
+       "删除",
+       "1 个月前"
+      ]
+     },
+     "phDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "textDiff": {
+      "onlyOrig": [
+       "alert",
+       "-platform",
+       "-rpi5",
+       "kube-node",
+       "-lease",
+       "kube",
+       "-public",
+       "-system"
+      ],
+      "onlyMine": [
+       "kube-node-lease",
+       "kube-public",
+       "kube-system"
+      ]
+     },
+     "geo": {
+      "thH": [
+       49,
+       36
+      ],
+      "rowH": [
+       44,
+       32
+      ],
+      "rowFont": [
+       "14px",
+       "12px"
+      ],
+      "mainW": [
+       1709,
+       1709
+      ]
+     },
+     "score": 22
+    },
+    {
+     "path": "/k8s/apps/statefulsets",
+     "missingSide": "",
+     "o404": false,
+     "m404": false,
+     "rows": [
+      4,
+      4
+     ],
+     "thDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "btnDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "tabDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "labelDiff": {
+      "onlyOrig": [
+       "alert -platform",
+       "argus -rpi5",
+       "cert -manager",
+       "domain -manage",
+       "kube-node -lease",
+       "kube -public",
+       "kube -system"
+      ],
+      "onlyMine": [
+       "alert-platform",
+       "argus-rpi5",
+       "cert-manager",
+       "domain-manage",
+       "kube-node-lease",
+       "kube-public",
+       "kube-system",
+       "home-k8s",
+       "1 个月前",
+       "日志/终端",
+       "创建副本",
+       "编辑",
+       "YAML",
+       "删除"
+      ]
+     },
+     "phDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "textDiff": {
+      "onlyOrig": [
+       "alert",
+       "-platform",
+       "-rpi5",
+       "cert",
+       "-manager",
+       "domain",
+       "-manage",
+       "kube-node",
+       "-lease",
+       "kube",
+       "-public",
+       "-system"
+      ],
+      "onlyMine": [
+       "argus-rpi5",
+       "cert-manager",
+       "domain-manage",
+       "kube-node-lease",
+       "kube-public",
+       "kube-system"
+      ]
+     },
+     "geo": {
+      "thH": [
+       49,
+       36
+      ],
+      "rowH": [
+       57,
+       32
+      ],
+      "rowFont": [
+       "14px",
+       "12px"
+      ],
+      "mainW": [
+       1709,
+       1709
+      ]
+     },
+     "score": 21
+    },
+    {
+     "path": "/k8s/rbac.authorization.k8s.io/roles",
+     "missingSide": "",
+     "o404": false,
+     "m404": false,
+     "rows": [
+      20,
+      20
+     ],
+     "thDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "btnDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "tabDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "labelDiff": {
+      "onlyOrig": [
+       "alert -platform",
+       "argus -rpi5",
+       "cert -manager",
+       "domain -manage",
+       "kube-node -lease",
+       "kube -public",
+       "kube -system"
+      ],
+      "onlyMine": [
+       "alert-platform",
+       "argus-rpi5",
+       "cert-manager",
+       "domain-manage",
+       "kube-node-lease",
+       "kube-public",
+       "kube-system",
+       "home-k8s",
+       "创建副本",
+       "编辑",
+       "YAML",
+       "删除",
+       "configmaps, secrets",
+       "applications, appprojects, configmaps +1",
+       "secrets",
+       "certificaterequests",
+       "serviceaccounts/token",
+       "cronjobs, events, jobs +1",
+       "configmaps, events",
+       "3 个月前",
+       "leases",
+       "configmaps",
+       "leasecandidates, leases",
+       "events, secrets"
+      ]
+     },
+     "phDiff": {
+      "onlyOrig": [],
+      "onlyMine": []
+     },
+     "textDiff": {
+      "onlyOrig": [
+       "K8s 集群内的访问控制",
+       "/auth/users",
+       "/auth/roles",
+       "bind",
+       "alert",
+       "-platform",
+       "-rpi5",
+       "cert",
+       "domain",
+       "-manage",
+       "kube-node",
+       "-lease",
+       "kube",
+       "-public",
+       "-system",
+       "get, list, watch +4",
+       "get, list, watch +2",
+       "get, create",
+       "get, list, create +1",
+       "get, list, watch +3",
+       "get, create, update +1",
+       "get, list, watch +1"
+      ],
+      "onlyMine": [
+       "官方文档",
+       "API 参考",
+       "alert-platform",
+       "argus-rpi5",
+       "domain-manage",
+       "kube-node-lease",
+       "create, delete, get +4",
+       "get, list, patch +2",
+       "create, get",
+       "create, get, list +2",
+       "create, get, list +1",
+       "create, get, list +3",
+       "create, get, patch +1"
+      ]
+     },
+     "geo": {
+      "thH": [
+       49,
+       36
+      ],
+      "rowH": [
+       44,
+       32
+      ],
+      "rowFont": [
+       "14px",
+       "12px"
+      ],
+      "mainW": [
+       1709,
+       1709
+      ]
+     },
+     "score": 31
+    }
+   ]
+  }
+ }
+}

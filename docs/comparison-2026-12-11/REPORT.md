@@ -473,3 +473,65 @@ curl -s http://10.10.10.23:30893/ping
 主工作树未动（未 stash / 未覆盖 / 未丢弃并行会话的未提交改动：
 `kuboard-web-vben` 主工作树里的 `tools/kb_capture2.cjs` / `kb_diff_pages.cjs` 等 7 个未跟踪脚本**原封不动**，
 本批只在 `/tmp` 里做了**副本**并改了窗口/等待参数（不影响原文件）。
+
+---
+
+## 9. r16 批（2026-12-14）：冻结口径下发现的 4 处真差异
+
+来源：r15 冻结口径采集（KB-CAL-1）的 23 页差异清单里，逐页回原版产物 + 活体 DOM 核验后，挑出 4 处**可证伪的真差异**（其余归因见 §8.2 的时点差/自适应列批次）。
+
+### 9.1 逐项闭环
+
+#### ① 表头排序钮漂移到**别的列**（修 /k8s/apps/deployments、/k8s/apps/statefulsets）
+
+| 项 | 内容 |
+|---|---|
+| 取证 | 现网活体 DOM（r15 采集）：复制侧 deployments 表头的「镜像」列里出现 `button.caret-wrapper`，且 `aria-label` 是「按 创建时间 排序」（已迁移到另一列）；原版同页的「镜像」列**无排序控件**（产物 `index-CK330gch.js`：镜像/strategie 列定义里只有 `isShow:!1`，**无 sortable**）。 |
+| 根因 | vxe 的列集变化（自适应可选列显隐）后，Vue 按**下标**复用表头 DOM ⇒ 已被 `patchSortButton` 替换成 `button` 的排序钮随旧单元格漂到另一列（并滞留旧的 aria-label）。 |
+| 修改点 | `apps/web-ele/src/utils/vxe-a11y.ts` 新增 `dropMisplacedSortButtons()`：排序钮的 `aria-label` 必须等于**它所在 th** 的列名，不等（或所在 th 无列名）即判为漂移 ⇒ 删掉；在 `patchSortButton` 末尾调用。 |
+| 验证（实测） | 现网复采 DOM：复制侧 deployments 表头 = 「镜像」列 **0 个排序钮**、「创建时间」列 **1 个**（原版同样）；冻结口径定向采集：两页从差异清单**消失**（原为 `sort`）。 |
+
+#### ② auth 角色页表头缺「更新时间」列
+
+| 项 | 内容 |
+|---|---|
+| 取证 | 原版产物 `index-BsoWGqav.js`（/auth/roles 列表）逐字：`{prop:"metadata.updateTime",label:o("updateTime"),width:160,isShow:!1,sortable:"custom",sortKey:"updateTime"}`；现网活体（1920×1080，原版）表头 = 编号|名称|描述|作用域类型|状态|规则数|创建时间|**更新时间**|操作。 |
+| 另一条 | 原版的「更新时间」列**可排序**（现网探针：`aria-label="按 更新时间 排序"`）；后端 `listRole` 的 sortBy 白名单里就有 `updateTime`（`biz/service/auth.go` 的排序映射表）。 |
+| 旧判据（已被取代） | 2026-12-07 一次采集说原版没有该列 ⇒ 复制侧当时把它删了（现网实测与产物取证都与此相反）。 |
+| 修改点 | `views/auth/roles/index.vue`：补「更新时间」列（宽 180）、`SORT_KEYS` 加 `updatedAt→updateTime`、加入 `sortable-fields`；同步更正页头注释中的错误前提。 |
+| 验证（实测） | 现网采集：复制侧 /auth/roles 表头 = 编号|名称|描述|作用域类型|状态|规则数|创建时间|更新时间|操作 —— **与原版逐字一致**；且「更新时间」列的排序控件与原版一致。 |
+
+#### ③ auth 三页筛选区「创建时间」搜索项未收起
+
+| 项 | 内容 |
+|---|---|
+| 取证 | 原版现网活体（1280/1600/1920 四视口实测）：/auth/roles 与 /auth/groups 的「创建时间」搜索项**永远隐藏**（只显「名称」+「作用域类型/状态」），按钮为「展开」；/auth/users 在 1920 显 3 项、1600/1280 显 2 项。产物口径：原版 ProTable 的 `searchCol` 网格 = `cols−1` 格（操作区占最后一格），而日期区间项在列定义里是 `search:{el:"date-picker",span:2}` ⇒ **占 2 格**。 |
+| 复制侧原因 | `AuthListPage` 把「项数」当「格数」用：1920 时 cols−1=3 而项数也是 3 ⇒ 一项也不隐藏 ⇒ 「创建时间」搜索项怀地显露。 |
+| 修改点 | `AuthListPage.vue`：收起判定改为**span 感知的前缀**（前 N 项的累计 span ≤ cols−1，第一个放不下的之后全藏）；三页的日期区间项加 `data-kb-span="2"`。 |
+| 验证（实测） | 现网双侧 DOM 对拍：复制侧 /auth/roles 筛选项 = 名称(visible) + 作用域类型(visible) + **创建时间(hidden)**，与原版逐项一致；冻结口径采集：两侧 formLabels 均为 `['名称','作用域类型']`（收起态）。 |
+
+#### ④ `/cluster/export` 标签少全角冒号
+
+| 项 | 内容 |
+|---|---|
+| 取证 | 原版产物 `index-KvIxkXxy.js`：`"集群："` / `"， 名称空间："`；冻结口径采集：原版 formLabels = `['集群：','， 名称空间：']`，复制侧 = `['集群','， 名称空间']`。 |
+| 修改点 | `views/cluster/export/index.vue`：两个 `el-form-item` 的 label 补上「：」。 |
+| 验证（实测） | 现网 DOM：复制侧 formLabels = `['集群：','， 名称空间：']` ⇒ **与原版逐字一致**；冻结口径定向采集：该页从差异清单**消失**。 |
+### 9.2 全量复采（冻结口径）状态：**本批的总体计数待链路稳定窗口重测**
+
+| 项 | 结果 |
+|---|---|
+| 基线（r15，2026-12-14 07:3x–08:2x） | KB-CAL-1 **identical 63 / pagesWithDiff 23**（已归档 `evidence/ab-caliber-r15.md` / `.json`）。口径未变（工具指纹不变）。 |
+| 本批定向复采（7 页，KB-CAL-1） | identical **3** / pagesWithDiff **4**（`evidence/ab-caliber-r16-targeted.md`）。其中部署页/statefulsets/rbac-roles **已从差异清单消失**（原为 `sort`）；剩下 4 页的差异全是**库数据时点差**（角色/用户组的创建时间、rbac roles 的「操作范围」取值）。 |
+| 本批另两处（角色「更新时间」排序 + auth 筛选收起） | 以**活体 DOM 双侧对拍**确认一致（见 9.1）。 |
+| 本批全量计数 | **未重测**：两次全量复采（r16-full / r17）均因**办公侧出口链路劣化**失败** —— 原版 `/ping` 从 0.7s 恶化到 17s，采集器的登录等待超时（`waiting for locator('input[type="password"]')`），kubectl 到 `10.10.10.22:6443` 也间歇性 `i/o timeout`。 |
+
+> 已挂「等链路稳定（两侧 `/ping` < 3s）再跑」的守护脚本，窗口出现即自动重跑；若它完成，本节补记新计数（口径不变，与 r15 可相减）。
+> 在此之前，本批的可验证事实是：**冻结口径下 4 页从差异清单消失**（定向采集证实 3 页，活体 DOM 对拍证实 1 页）。
+
+### 9.3 分支 / 工作树 / 推送
+
+| 仓 | 工作树 | 分支 |
+|---|---|---|
+| kuboard-web-vben | `/Users/zhangyi/kuboard/kuboard-web-vben/.worktrees/r16` | `feat/kb-align-r16-2026-12-14` |
+| kubuddy-service | `/Users/zhangyi/kuboard/kubuddy-service/.worktrees/r15` | `docs/kb-caliber-r15-2026-12-14`（含 r15 口径报告 + r16 轮次） |

@@ -166,7 +166,15 @@
 | ISSUE-133 | P1 | 前端 | **多集群下「本页属于哪个集群」取值分叉（内部一致性缺陷）**：CR 路由 `/k8s/cr/{group}/{resource}` 没有集群段 ⇒ 页面的 `ctx.clusterId` 回落成 `clusterStore.currentId`（当前集群），而**列表取数走的是作用域**（可从 `?clusterId=` 恢复）⇒ 同一次进入页面，列表查 A 集群、`resource-name-to-kind` 与 `crd-printer-columns` 查 B 集群 ⇒ **CR 列表页整组打印列消失**（原版同页有 repo/workspace/appType/State 四列）；连锁发现两个同类取值缺陷：节点行「内部 IP」把所有 `status.addresses` 用**空串 join** ⇒ 渲染成 `10.60.226.43ubuntu-2404-k3s-master01`；列表页脚判据 `totalRows > 0 && directList` ⇒ 直连族 **0 行**时掉进缓存族那支，渲染 `共 0 条 20条/页` 而原版是 `已加载 0 条` | ✅ 已收口（2026-12-07：① 新增 `views/k8s/resource/pageCluster.ts::resolvePageCluster`（路由 → 作用域 → 全局）并让 `loadItems` 用它，kind 查询/打印列/列表取数从此同源；② `internalIP` 只取 InternalIP，角色改为 `roleTags` 数组 + `el-tag` 徽章（原版形态）；③ 页脚判据改 `v-if="directList"`。各带回归测试与变异验证：`pageCluster.test.ts`（5 例）/`nodeRow.test.ts`（2 例）/`listFooter.test.ts`（2 例），去掉修复即变红。**已部署 43 并活体复验**：CR 页表头 = `名称\|集群\|repo\|workspace\|appType\|State\|创建时间\|操作`（与原版逐字相同）、nodes 行 = `10.60.226.43` / `control-plane etcd master`、三条路由页脚 `已加载 0 条` / `共 0 条 20条/页 1 前往 页` / `共 174 条 20条/页 … 9 前往 页` 均与原版逐字相同） |
 | ISSUE-132 | P1 | 前端 | **43 集群活体原版（v4.3.7.1，2026-12-05 重建后）逐页语义对拍暴露的 3 类真差异**：① **列表每页条数**——原版是 20 条/页（请求 `pageSize=20`、渲染 20 行、档位 10/20/50/100），复刻是 10 条/页且无 100 档（复刻代码里那段「原版默认 10」的注释是把**复刻自己的请求**当成了原版的：两侧路径只差品牌域名 `cluster.kuboard.cn` vs `cluster.kubuddy.cn`）；② **auth 三页**（用户/用户组/角色）——角色列表多一列「更新时间」（活体原版的角色列表没有、用户组才有）、时间戳直接显示 ISO 原始串（原版渲染成 `2026-12-07 16:14:20+08:00`；两侧 API 契约其实**同形** ⇒ 差在前端不在后端）、分页器用 vxe 的（原版是 `el-pagination`，文案「共 6 条 20条/页 1 前往 页」）；③ **行内动作配色**——原版按语义分色（删除=danger 红、日志/终端·访问=success 绿、其余=primary 蓝），复刻全蓝（连「删除」也是蓝的） | ✅ 已收口（2026-12-07：①②③ 均按**活体原版**修好，各带回归测试 + 变异验证——新增 `views/k8s/resource/listPageSize.ts`（`LIST_PAGE_SIZE=20` / `LIST_PAGE_SIZES=[10,20,50,100]`）、`views/auth/time.ts`（`formatAuthTime`，dayjs `YYYY-MM-DD HH:mm:ssZ`）、`__tests__/listPageSize.test.ts`、`views/auth/__tests__/authListParity.test.ts`、`__tests__/rowActionTone.test.ts`；③ 走 CSS 语义修饰类，**不移植原版调色板**（调色板是既定设计面）。**已部署到 43 并活体复验**：复刻请求 `pageSize=20`、渲染 20 行、pods 总数两侧同为 167、分页器文案与原版逐字相同、角色列表列头与原版一致、时间戳同格式、行内动作 删除=红/日志终端=绿/YAML=蓝。**同时修了两个测量侧缺陷**：对拍采集器 v4 改为语义口径（列按表头标签建索引、逐行比值、动作逐元素比、分页数值化 + 作用域钉到 k3s43），比对器的 `onlyMine` 统计 bug（把自己当全集 ⇒ 52 条路由被吃掉）已修。**未做**：原版 auth 三页表格的**展开列**（原版行内有展开箭头、复刻是常驻右侧详情面板）与表头右侧 3 个**纯图标按钮**（刷新/滑块/放大镜）属结构/视觉面，另行立项） |
 | ISSUE-140 | P0 | 行为 | **MCP 写路径 5 类缺陷**（apply_k8s 新建不可用 / PATCH 415 / delete_collection 忽略 propagationPolicy / evict·drain 的 force·grace·dryRun 全丢 / restart 注解键与 UI 不一致） | ✅ 已修（2026-12-10，单测钉住请求形态 + k3s43 活体验证 8 项全通过） |
+| ISSUE-135 | P2 | 前端 | 用户组 / 角色的「新增」是占位 toast（表单未接入） | ✅ 已修（2026-12-08，线上复验；**索引行于 2026-12-14 补登**） |
+| ISSUE-136 | P2 | 前端 | 403 页文案与按钮行为与原版不一致 | ✅ 已修（2026-12-08，线上复验；索引行于 2026-12-14 补登） |
+| ISSUE-137 | P2 | 前端 | 审计事件页过滤项缺 11 项 + 无列排序 | ✅ 两项均已修（2026-12-08，线上复验；索引行于 2026-12-14 补登） |
+| ISSUE-138 | P2 | 前端 | 全站列表缺列排序能力 | ✅ 已修（2026-12-08，六处线上复验；索引行于 2026-12-14 补登） |
 | ISSUE-141 | P1 | 行为 | **列表排序缺唯一 tiebreaker**：变更计划 / 审计等 6 处列表只按时间排序，同值行次序未定义 ⇒ 并发写入下 offset 翻页漏记录 / 重复记录，平台增量同步快照不一致 | ✅ 已修（2026-12-14：6 处排序 + 缺省排序路径全量补 id tiebreaker，排序键+tiebreaker 进索引，README + docs/paging-semantics.md 声明平台侧「水位 + id 去重」增量拉取协议，并发写入下一致性单测钉住 + 变异自证） |
+| ISSUE-142 | P1 | 基建 | **43 环境两个集群的导入凭据失效**（`k8s-226-100` / `k8s-226-120`）：apiserver `/version` 200（活着）但 `/api` 一律 401 ⇒ 这两个集群在所有列表页都取不到数据、健康徽标显示「失联」，且叠加在范围树预载上每次开页多两条 401 | open |
+| ISSUE-143 | P2 | 行为 | **受限集群的 403 每页必现**：`k3s43-restricted` 的 SA 无 cluster 级 `list namespaces`，其健康状态在 ready/error 间抖动 ⇒ 预载守卫（ISSUE-142 同轮新增）时开时关，403 时有时无 | open |
+| ISSUE-144 | P3 | 技术债 | **部署包里的 macOS AppleDouble 伴生文件（`._*`）根因未定位**：两轮发版各带进 4172 / 592 个，`COPYFILE_DISABLE=1` 置位与否打出的包都是 0 个 ⇒ 已加解包兜底删除，但来源仍是未解之谜 | open |
+| ISSUE-145 | P3 | 测试台 | **页面回归的两处判据不可靠**：① 行数选择器（`.vxe-body--row, .el-table__row, tbody tr`）会混入页面上其他表格（范围树的名称空间行）⇒ 行数只能判「0 / 非 0」；② `kubectl` 实数需复核（`jobs` 一次被统计成 0，实际 7） | open |
 | ISSUE-139 | P1 | 前端 | **资源详情页是此前对拍的空白层，实测比原版少整块功能**：12-08 的「逐页逐按钮点击对拍」只覆盖 50 个**列表/配置页**，详情页从未对拍。43 活体（`tools/kb_detail_probe.mjs`，两侧各跑 Pods + Deployments 详情）实测：① Deployment 详情原版 **4 个页签（详情/网络/YAML/关联资源）**，复刻只有 3 个（代码注释写了 network、`DETAIL_TABS` 里没有）；② 原版有**发布进度**块（0/1、期望/就绪/可用/最新/不可用 + 原因 + 信息 + 查看事件），复刻整块不存在；③ 原版有**发布版本历史**（#17… #7，每条 查看副本集 YAML / 删除副本集 / **回滚到 #N**），复刻只有「变更历史」对话框；④ 原版有**副本集与容器组列表**（未就绪·失败 / 时间 / 节点 + 删除容器组），复刻不存在；⑤ Pod 详情缺**容器级 bash 终端**、**下载日志**、**追踪日志** 三个入口（复刻容器行只有「日志」）；⑥ 事件区缺「全部事件 / 仅看告警」档位与「已显示 N 条，共 M 条」总数；⑦ 缺 编辑 / 创建副本 / CI/CD 集成 / 更多 等头部动作（复刻详情页只有删除 + 变更历史 + 重启工作负载 + 修改镜像 tag） | 🟢 fixed（2026-12-09 复验：D1–D10 全部修复；同对象对拍（两侧同指 k3s43 的 `alert-platform/alert-platform-api`，uid `5bd23420-e872-4458-b4e4-3dd7f49282b6`）又暴露并修掉 7 处口径缺陷 N1–N7——发布进度指标集与「最新/当前」标签错位、DaemonSet 已调度口径、阶段文案、事件分页、事件相对时间、头部独立 YAML 按钮、更多细节默认收起、容器块批量执行。证据 `docs/comparison-2026-12-08/detail-workload-gap.md` ＋ `docs/evidence/detail-2026-12-08/{before,after}/`。**残留差异如实记档**：事件分页原版走服务端缓存分页（本仓前端切片）、CI/CD 无 AccessKey、下载日志无时间窗聚合、网络面板无写操作、YAML 保存无 diff 确认；StatefulSet/DaemonSet 仅有单测未做同对象活体对拍） |
 
 ---
@@ -7716,3 +7724,94 @@ issue #25 的判据允许「游标翻页接口**或**语义声明」⇒ 对外�
 **未做**：819 例黄金对拍在外部环境 ⇒ 本轮**未**核验对拍面零漂移（如实记档）。
 
 
+---
+
+### ISSUE-142 43 环境两个集群导入凭据失效（P1 · 基建）—— open
+
+**现象**：43 环境 23 个集群里，`k8s-226-100`（uid `a34hv8mco4cg`）与 `k8s-226-120`（uid
+`a34hv91r1l34`）`import_status=success` 但 `cache_health_status=error`，
+原因是 apiserver 对 `GET /api` 回 **401 Unauthorized**。
+
+**证据（2026-12-14）**：
+
+- 集群**活着**：`https://10.60.226.100:6443/version` 与 `.120` 均 **200**（TLS 正常、匿名端点可达）；
+- 凭据**被拒**：库内 `kb_cluster.cache_health_status_reason = '401 Unauthorized on GET request for "https://10.60.226.100:6443/api"';`
+- 页面表现：这两个集群在所有列表页取不到对象；`/cluster/clusters` 健康列显示「失联」；
+- 范围树预载对每个集群打一次 `/k8s-api/<uid>/api/v1/namespaces` ⇒ 每次开列表页各多一条 401
+  （2026-12-14 已在**前端**加守卫：健康 `error` 的集群不预载，见 kubuddy-frontend `5fe4c45`）。
+
+**影响**：这两个集群在 KuBuddy 里不可用（不是"没数据"，是"拿不到"）；控制台有 401 噪声。
+
+**处置（需环境侧动作，代码侧已尽力）**：
+
+1. 重新拿到这两个集群的有效凭据（本机没有：`~/kube/config` 只有 `k3s43`；
+   仓内 `deploy/cluster-credential/kuboard-admin-sa-10.44.56.106.yaml` 是另一台集群的）；
+2. 在 KuBuddy 里重新导入（`importType=kubeconfig`），或确认这两台已退役后删除登记；
+3. 删除/重建后**重开标签页**即可恢复预载（前端对失败集群「会话内不自动重试」）。
+
+### ISSUE-143 受限集群的 403 每页必现，且时有时无（P2 · 行为）—— open
+
+**现象**：`k3s43-restricted`（uid `a3572cfsc2kg`，apiServer `https://10.60.226.43:6443`）的
+SA 是 `system:serviceaccount:default:rm-lim`，**故意没有** cluster 级 `list namespaces`
+⇒ 范围树预载拿它必得：
+
+```
+403 namespaces is forbidden: User "system:serviceaccount:default:rm-lim"
+    cannot list resource "namespaces" in API group "" at the cluster scope
+```
+
+**为什么"时有时无"**：2026-12-14 新增的预载守卫按**健康状态**取舍
+（`shouldPrefetchNamespaces()`：`importable=false` 或 `unhealthy=true` 则不预载）。
+该集群的健康探针走 admin SA 打 `/api` 是通的 ⇒ 多数时候 `status=ready` ⇒ **会被预载 ⇒ 403**；
+一旦探针失败变成 `error` ⇒ 不预载 ⇒ 403 消失。实测同一页面两次采样分别是 0 条 / 1 条 403。
+
+**影响**：控制台每次开列表页可能多一条 403；页面数据不受影响（该集群本来也列不出名称空间）。
+
+**两条路，需产品决策**：
+
+1. 承认它是真实权限事实、保持现状（前端已不因此弹提示，只在 console 留痕）——**当前取这条**；
+2. 若确需它列名称空间：在 43 集群给该 SA 补 `ClusterRole`/`ClusterRoleBinding`
+   （`list namespaces`），属集群侧改动、不涉及代码。
+
+### ISSUE-144 部署包里的 macOS AppleDouble 伴生文件根因未定位（P3 · 技术债）—— open
+
+**现象**：发版后 PVC 的 `/app/public` 会多出成批 `._*` 伴生文件，把
+`prune_public.sh` 卡在「待删里有非内容哈希命名条目」而中止整轮清理。
+2026-12-14 两轮实测分别带进 **4172 个**（8677 文件里）与 **592 个**。
+
+**已做的两件事（都在 `kubuddy` 仓 `c829078`）**：
+
+1. 解包那步加兜底：`find /app/public -type f -name "._*" -delete` ⇒ 不管来源，PVC 不再积累；
+2. `prune_public.sh` 的守卫改成「保留非哈希命名条目、只删哈希命名的旧代分包」，
+   并把「远端仍有伴生文件」从报错降级为提示 ⇒ 脚本在现网能跑通（dry-run 实测通过）。
+
+**仍未定位的**：伴生文件到底哪来。本机复测——
+
+- 产物文件都带 `com.apple.provenance` 扩展属性（抽样 200/200）；
+- 但 `tar` 打包 `COPYFILE_DISABLE=1` **置位与不置位**打出的包都是 **0 个**伴生条目；
+- 现在跑一次完整 `deploy.sh apply` 后 PVC 伴生数为 **0**。
+
+⇒ 组包侧那条 `COPYFILE_DISABLE=1` 只是**防御性设置**（注释里如实写了根因未定位）。
+下一步若复发：盯 `kb-seed` 解包前的 `/tmp/kuboard-bundle.tgz`（`tar -tzf | grep '/\._'`），
+把「进包前」与「解包后」分开取证。
+
+### ISSUE-145 页面回归的两处判据不可靠（P3 · 测试台）—— open
+
+2026-12-14 全量页面回归（266 页 vs 原版 236 页）过程中踩到两个判据坑，已固化到工具与报告，
+但仍是**未解的方法问题**：
+
+1. **行数不可信**：`kb_full_regression.mjs` 用
+   `.vxe-body--row, .el-table__row, tbody tr` 统计行数，会把页面上**其他表格**一起算进去
+   （典型：`/k8s/admissionregistration.k8s.io/validatingadmissionpolicies` 显示 16 行，
+   而集群里该资源 **0 个对象**——那 16 行其实是范围树的 16 个名称空间）。
+   ⇒ 现有判据只取「0 / 非 0」，**不能用行数直接和 `kubectl` 实数比**。
+   改进方向：限定到主表格容器（`.vxe-table--body-wrapper` 第一张表）并读分页「共 N 条」。
+2. **实数表本身要复核**：同一轮的 `kubectl` 计数把 `jobs` 记成 0（实际 7 条）
+   ⇒ 「页面 0 行 ∧ 实数 > 0」这种判据一旦实数错，就会造出假缺陷。
+   改进方向：实数采集后对 `-1/0` 做二次确认（重跑一次 + 打 `returncode`）。
+
+**已知可靠的结论**（供后续沿用）：`/k8s/api/configmaps` 有三条取数请求
+（`resource-name-to-kind` + `cache-status` + `cluster-cache`），而
+`persistentvolumes / storageclasses / csinodes / ingressclasses / priorityclasses /
+poddisruptionbudgets` 六页**零数据请求**（直连族空范围不发请求，与原版同构）；
+这六页在原版同样是 0 行 ⇒ 属设计，不是缺陷。

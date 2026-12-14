@@ -426,3 +426,16 @@ issue #25 的判据允许「游标翻页接口**或**语义声明」⇒ 本轮�
 **对外参数、响应结构、`pageNum/pageSize` 默认值（1/10）与 `pageSize ≤ 100` 校验全部不变**。
 
 完整契约与边界见 `docs/paging-semantics.md`。
+
+### 10.1 审计对外查询接口（ISSUE-27，落 19095）
+
+审计事件表**按月分表**（`kb_audit_event_<yyyyMM>`）⇒ 平台按单一表名同步会随月份切换而失效。
+平台侧专用接口 `GET /audit/events`（**19095 独立端口**，不在 819 例对拍矩阵内）把物理分表
+收进服务端：时间范围 + **游标翻页**返回事件，**平台不需要知道表名、不需要知道表何时存在**；
+每条事件带**跨月唯一**的 `eventId`（UUID），平台按它幂等入库。
+
+- 端点：`GET http://<host>:19095/audit/events?startTime=...&endTime=...&limit=100&cursor=...`
+- 鉴权：`Bearer <JWT>` 或 `Bearer <AK>.<SK>`（后者需 `AUTH_ACCEPT_ACCESS_KEY=1`）+ 审计读权限
+- 主端口的审计列表 `GET /api/audit.kuboard.cn/v4/audit-event` **行为不变**（仍是对拍契约面）
+- 分表生命周期（月表创建时机 / 跨月写入落哪张表 / 保留期）与游标契约见
+  `docs/audit-table-lifecycle.md`

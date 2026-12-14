@@ -44,6 +44,12 @@ func accessKeyRESTEnabled() bool {
 	return false
 }
 
+// AccessKeyRESTEnabled 导出机器凭据开关的判定。
+//
+// 用途：审计查询对外接口（19095 独立端口，ISSUE-27）与 REST 面共用同一个开关
+// ⇒ 全仓只有一处「机器凭据是否可用」的口径，不会出现两套。
+func AccessKeyRESTEnabled() bool { return accessKeyRESTEnabled() }
+
 // accessKeyRESTAllowedMethod 机器凭据只放行读方法。
 func accessKeyRESTAllowedMethod(method string) bool {
 	switch method {

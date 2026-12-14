@@ -22,6 +22,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -30,6 +31,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
+	"github.com/oekit/authx/uidgen"
 	"github.com/oekit/concurrency/async"
 	"github.com/oekit/timertask/local"
 
@@ -777,7 +779,91 @@ func (s *Services) auditInsert(e *db.TableAuditEvent) error {
 	if err := s.ensureAuditTable(table); err != nil {
 		return err
 	}
-	return s.DB.Table(table).Create(e).Error
+	// ISSUE-27：事件带**跨月唯一**的标识（RFC 4122 v4 UUID），平台拿它做幂等入库的键。
+	// 现场生成 ⇒ 不依赖任何跨表状态 ⇒ 天然跨月、跨实例唯一（主键 id 是雪花口径，
+	// 多实例下同毫秒同序号会撞，不能当对外标识用）。
+	if e.EventID == nil || *e.EventID == "" {
+		e.EventID = strPtr(uidgen.UUIDWithHyphen())
+	}
+	return s.auditInsertRows(table, e)
+}
+
+// auditInsertRows 写审计行；遇到「列不存在」时省略该列重试。
+//
+// 为什么需要兜底：月表是**历史累积**的 —— 本仓历次给审计月表新增的列
+// （uid / client_kind / client_name / client_version / session_id / access_key_id /
+// session_id_origin / plan_id / plan_step_id / event_id）只进 CREATE TABLE，
+// **不会**回填已存在的月表：
+//
+//	· 回填要么 ALTER 历史表（openGauss / MySQL 5.7 上 ADD COLUMN 会重写整表，
+//	  期间阻塞审计写入），要么走逐月手工运维；
+//	· 本仓口径是「DDL 只管新建表，存量表靠写入侧兜底」。
+//
+// 于是老月表缺列时 INSERT 直接报 Unknown column ⇒ 审计事件整条丢失（只留一条 warn）。
+// 这里把「缺列」降级成「该列不写」：**事件本身必须落库**，缺的列只是空值。
+func (s *Services) auditInsertRows(table string, e *db.TableAuditEvent) error {
+	omit := make([]string, 0, 2)
+	// 最多按「缺列数」重试：每轮至少消掉一列，轮数上限 = 可缺列总数 + 1。
+	for range len(auditAdditiveColumns) + 1 {
+		q := s.DB.Table(table)
+		if len(omit) > 0 {
+			q = q.Omit(omit...)
+		}
+		err := q.Create(e).Error
+		if err == nil {
+			return nil
+		}
+		col, ok := auditMissingColumn(err)
+		if !ok {
+			return err
+		}
+		omit = append(omit, col)
+		logx.Warn("审计月表缺列，已省略该列重试", "table", table, "column", col)
+	}
+	return fmt.Errorf("审计事件写入失败（缺列重试耗尽）: %s", table)
+}
+
+// auditAdditiveColumns 是本仓历次给审计月表**新增**过的列（存量月表可能缺）。
+//
+// 用途：缺列兜底时只允许省略这张表里的列 —— 解析出来的列名必须命中它，
+// 否则说明错误不是「缺列」（语法错 / 权限错 / 类型错）⇒ 不该盲目重试。
+var auditAdditiveColumns = map[string]bool{
+	"uid": true, "client_kind": true, "client_name": true, "client_version": true,
+	"session_id": true, "access_key_id": true, "session_id_origin": true,
+	"plan_id": true, "plan_step_id": true, "event_id": true,
+}
+
+// auditMissingColumnPatterns 是各方言「列不存在」错误的文案形态。
+//
+//	MySQL  : Error 1054 (42S22): Unknown column 'event_id' in 'field list'
+//	PG     : ERROR: column "event_id" does not exist (SQLSTATE 42703)
+//	sqlite : table kb_audit_event_202612 has no column named event_id
+var auditMissingColumnPatterns = []*regexp.Regexp{
+	regexp.MustCompile(`(?i)unknown column '([a-z0-9_]+)'`),
+	regexp.MustCompile(`(?i)column "([a-z0-9_]+)" does not exist`),
+	regexp.MustCompile(`(?i)has no column named ([a-z0-9_]+)`),
+}
+
+// auditMissingColumn 从 INSERT 错误里解析出「不存在的列名」。
+//
+// 只认 auditAdditiveColumns 里的列：其余列名说明不是「缺列」问题（可能是
+// 语法错 / 权限错），盲目重试只会把同一个错误重试到耗尽。
+func auditMissingColumn(err error) (string, bool) {
+	if err == nil {
+		return "", false
+	}
+	msg := err.Error()
+	for _, re := range auditMissingColumnPatterns {
+		m := re.FindStringSubmatch(msg)
+		if m == nil {
+			continue
+		}
+		if !auditAdditiveColumns[m[1]] {
+			return "", false
+		}
+		return m[1], true
+	}
+	return "", false
 }
 
 // auditEnsureTablesMu 防并发 DDL：锁必须覆盖「读缓存 → DDL → 写缓存」**整段**。
@@ -831,7 +917,11 @@ func (s *Services) ensureAuditTable(table string) error {
 	var stmt string
 	if pg {
 		stmt = "CREATE TABLE IF NOT EXISTS " + table + " (" +
-			"id varchar(36) NOT NULL, request_id varchar(36) NOT NULL, app_name varchar(42) NOT NULL, host_name varchar(128), " +
+			// ISSUE-27：event_id 是跨月唯一的事件标识（平台幂等入库的键）。
+			// 只进**新建**表的 DDL；存量月表没有这一列 ⇒ 写入侧缺列兜底
+			//（auditInsertWithColumnFallback），不回填历史表（openGauss / MySQL 5.7
+			// 上 ADD COLUMN 会重写整表）。
+			"id varchar(36) NOT NULL, event_id varchar(36) NULL, request_id varchar(36) NOT NULL, app_name varchar(42) NOT NULL, host_name varchar(128), " +
 			"user_id varchar(36), user_name varchar(120), user_agent varchar(512), user_source varchar(10), remote_ip varchar(40), " +
 			"verb varchar(64), method varchar(64), scope_type varchar(10), api_group varchar(128), resource varchar(64), " +
 			"cluster_id varchar(36), namespace varchar(64), instance TEXT, req_body bytea, resp_body bytea, request_uri TEXT, " +
@@ -842,7 +932,11 @@ func (s *Services) ensureAuditTable(table string) error {
 			"CONSTRAINT " + table + "_PK PRIMARY KEY (id))"
 	} else {
 		stmt = "CREATE TABLE IF NOT EXISTS `" + table + "` (" +
-			"id varchar(36) NOT NULL, request_id varchar(36) NOT NULL, app_name varchar(42) NOT NULL, host_name varchar(128), " +
+			// ISSUE-27：event_id 是跨月唯一的事件标识（平台幂等入库的键）。
+			// 只进**新建**表的 DDL；存量月表没有这一列 ⇒ 写入侧缺列兜底
+			//（auditInsertWithColumnFallback），不回填历史表（openGauss / MySQL 5.7
+			// 上 ADD COLUMN 会重写整表）。
+			"id varchar(36) NOT NULL, event_id varchar(36) NULL, request_id varchar(36) NOT NULL, app_name varchar(42) NOT NULL, host_name varchar(128), " +
 			"user_id varchar(36), user_name varchar(120), user_agent varchar(512), user_source varchar(10), remote_ip varchar(40), " +
 			"verb varchar(64), method varchar(64), scope_type varchar(10), api_group varchar(128), resource varchar(64), " +
 			"cluster_id varchar(36), namespace varchar(64), instance TEXT, req_body MEDIUMBLOB, resp_body MEDIUMBLOB, request_uri TEXT, " +

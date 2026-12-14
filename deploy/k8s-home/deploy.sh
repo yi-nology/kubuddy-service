@@ -44,7 +44,7 @@ bundle() {
 
 preflight_legacy() {
   # 改名守卫（2026-12-06）：Deployment 名换过两轮 kuboard-go → kubuddy → kubuddy-service，
-  # 新旧名字**共用同一个 RWO PVC（kuboard-app）与容器端口 9090（NodePort 30893）** ⇒
+  # 新旧名字**共用同一个 RWO PVC（kuboard-app-v3）与容器端口 9090（NodePort 30893）** ⇒
   # 旧名 Deployment 还在就 apply 新清单，新 Pod 会卡在挂载/端口上，或者反过来把 PVC 抢走。
   # 这里不猜，检测到旧名就中止，并打印处置顺序。
   local legacy found=""
@@ -56,7 +56,7 @@ preflight_legacy() {
   if [ -n "$found" ]; then
     {
       echo "!! 检测到旧的 Deployment:${found}"
-      echo "   它与本清单的 kubuddy-service 共用 RWO PVC kuboard-app 与 NodePort 30893，"
+      echo "   它与本清单的 kubuddy-service 共用 RWO PVC kuboard-app-v3 与 NodePort 30893，"
       echo "   直接下发会让新 Pod 起不来（或两者互相抢挂载）。请先删旧、确认 Pod 消失，再重跑："
       echo "       kubectl --context ${CTX} -n ${NS} delete deploy <上面列出的旧名>"
       echo "   卷上的旧二进制 /app/bin/kuboard-go 保留，可回滚。"

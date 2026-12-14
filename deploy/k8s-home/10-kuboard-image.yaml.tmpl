@@ -5,16 +5,23 @@
 #   用法：render-deploy-manifest.sh <tag> <sha256:digest> <输出路径> [镜像仓库]
 #   渲染结果形如：ghcr.io/yi-nology/kubuddy-service:v0.3.3@sha256:<digest>
 #
-# 与同目录 10-kuboard.yaml 的关系：那份是**现网在用**的静态二进制部署形态
-# （镜像用 alpine:3.20 + kubectl cp 进 PVC，本机节点 SSH 不通 ⇒ 不走镜像）。
-# 本模板是**镜像消费形态**，两者并存，互不影响。
+# 与同目录 10-kuboard.yaml 的关系：现网（home-k8s / prod-home）自 2026-12-14 起是
+# **镜像形态**（见本模板），10-kuboard.yaml 是静态二进制**备选形态**
+#（节点拉不到镜像仓库时用：alpine:3.20 + kubectl cp 二进制进 PVC）。两者并存，互不影响。
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: kuboard-app
+  # 现役卷名 = kuboard-app-v3（PV 钉在 rpi5-023）。
+  # 演进：kuboard-app（钉 rpi5-021，该机曾宕机）→ kuboard-app-v2（钉 rpi5-022，
+  # 2026-12-14 该机整机失联致服务不可调度，见 docs/incident-rpi5-022-pvc-2026-12-14.md）
+  # → kuboard-app-v3。⚠ local-path 是节点本地卷：换卷 = 换节点，删卷前必须确认
+  # 没有工作负载再引用它。
+  name: kuboard-app-v3
   namespace: kuboard
 spec:
-  accessMode: ReadWriteOnce
+  # ⚠ 原为 `accessMode: ReadWriteOnce`（单数、非合法字段）⇒ kubectl 校验直接拒绝，
+  #    模板从未能被 apply。字段是 accessModes 列表。
+  accessModes: [ReadWriteOnce]
   storageClassName: local-path
   resources:
     requests:
@@ -79,7 +86,7 @@ spec:
             failureThreshold: 3
           # 现网实况（2026-12-14）：kubuddy-service 跑**镜像内二进制**，PVC 只提供
           # conf/certs/public（配置 / 证书 / 前端静态资源）⇒ 必须继续挂 /app，
-          # 但 claimName 是现役的 kuboard-app-v2（旧卷 kuboard-app 已随事故清理删除）。
+          # 但 claimName 是现役的 kuboard-app-v3（v1/v2 已随节点宕机事故清理或废弃）。
           volumeMounts:
             - name: app
               mountPath: /app
@@ -97,7 +104,7 @@ spec:
       volumes:
         - name: app
           persistentVolumeClaim:
-            claimName: kuboard-app-v2
+            claimName: kuboard-app-v3
 ---
 apiVersion: v1
 kind: Service

@@ -47,6 +47,9 @@ func (s *Services) StartLogStreamServer() {
 	s.registerSseRoute(mux)
 	// 反向代理探测 WS（原版 /k8s-ws/probe，permitAll；同端口同标准库 upgrade）。
 	s.registerProbeRoute(mux)
+	// 审计查询对外接口（ISSUE-27）：平台按时间范围 + 游标拉审计事件，
+	// 不需要知道物理分表 ⇒ 落 19095（主端口是对拍契约面，不能加路由）。
+	s.registerAuditQueryRoute(mux)
 
 	// 健康探针：部署清单此前**完全没有** liveness/readinessProbe。
 	// ⚠️ 不能挂主端口：/actuator/health 必须保持 404、/healthz 必须返回

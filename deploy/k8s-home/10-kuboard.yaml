@@ -1,10 +1,12 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  # 现役卷名 = kuboard-app-v2（旧卷 kuboard-app 已随 2026-12 的事故清理删除）。
-  # ⚠️ local-path 是**节点本地卷**（PV 钉在单个节点上）⇒ 删卷前必须先确认
-  #    没有工作负载再引用它，且新卷要落在仍然健康的节点上。
-  name: kuboard-app-v2
+  # 现役卷名 = kuboard-app-v3（PV 钉在 rpi5-023）。
+  # 演进：kuboard-app（钉 rpi5-021）→ kuboard-app-v2（钉 rpi5-022，2026-12-14
+  # 该机整机失联致服务不可调度，见 docs/incident-rpi5-022-pvc-2026-12-14.md）
+  # → kuboard-app-v3。⚠️ local-path 是**节点本地卷**（PV 钉在单个节点上）⇒ 删卷前
+  #    必须先确认没有工作负载再引用它，且新卷要落在仍然健康的节点上。
+  name: kuboard-app-v3
   namespace: kuboard
 spec:
   accessModes: [ReadWriteOnce]
@@ -28,8 +30,9 @@ spec:
       labels:
         app: kubuddy-service
     spec:
-      nodeSelector:
-        kubernetes.io/hostname: rpi5-021
+      # 不设 nodeSelector：调度位置由 local-path PV 的 nodeAffinity 决定
+      #（现役卷 kuboard-app-v3 的 PV 在 rpi5-023）。钉死 hostname 会与 PV 亲和冲突
+      # ⇒ 两者不一致时 Pod 永远 Pending（2026-12-14 事故的调度失败形态）。
       tolerations:
         - key: CriticalAddonsOnly
           operator: Equal
@@ -99,9 +102,9 @@ spec:
       volumes:
         - name: app
           persistentVolumeClaim:
-            # 旧卷 kuboard-app 已随 2026-12 的事故清理删除 ⇒ 现役卷是 kuboard-app-v2
-            # （PV 钉在 rpi5-022；旧卷钉 rpi5-021，那台机曾整机宕机）。
-            claimName: kuboard-app-v2
+            # 现役卷 kuboard-app-v3（PV 钉在 rpi5-023）。旧卷 v1/v2 分别钉在
+            # rpi5-021 / rpi5-022，两台机都曾整机宕机 ⇒ 卷随事故迁走。
+            claimName: kuboard-app-v3
 ---
 apiVersion: v1
 kind: Service

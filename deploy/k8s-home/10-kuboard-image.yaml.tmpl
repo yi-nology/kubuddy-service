@@ -77,9 +77,16 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 3
             failureThreshold: 3
+          # 现网实况（2026-12-14）：kubuddy-service 跑**镜像内二进制**，PVC 只提供
+          # conf/certs/public（配置 / 证书 / 前端静态资源）⇒ 必须继续挂 /app，
+          # 但 claimName 是现役的 kuboard-app-v2（旧卷 kuboard-app 已随事故清理删除）。
           volumeMounts:
             - name: app
               mountPath: /app
+          # 镜像默认 USER 是 kubuddy(10001)，现网按 root 运行（PVC 内文件属主 root）
+          # ⇒ 显式对齐，避免 apply 后出现读 /app 下文件被拒。
+          securityContext:
+            runAsUser: 0
           resources:
             requests:
               cpu: 100m
@@ -90,7 +97,7 @@ spec:
       volumes:
         - name: app
           persistentVolumeClaim:
-            claimName: kuboard-app
+            claimName: kuboard-app-v2
 ---
 apiVersion: v1
 kind: Service

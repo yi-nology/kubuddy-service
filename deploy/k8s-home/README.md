@@ -705,7 +705,14 @@ Mac ──scp──► bridge-studio(10.10.30.1) ──http.server:8899──►
 
 ### 7.1 节点掉线 ⇒ 应用无法调度（PVC 是节点本地卷 + nodeSelector 钉节点）
 
-`10-kuboard.yaml` / `05-seed.yaml` 都带 `nodeSelector: kubernetes.io/hostname: rpi5-022`，
+> **⚠️ 2026-12-14 更新：本节的「处置顺序」已被取代，不要再照做。**
+> 现行做法是**不写 nodeSelector** —— 调度位置交给 local-path PV 的 `nodeAffinity`；
+> 再钉 hostname 会与 PV 亲和冲突 ⇒ Pod 永远 Pending。换卷时新建 PVC 让它绑到健康节点即可，
+> 完整经过与复验见 `docs/incident-rpi5-022-pvc-2026-12-14.md`。下面保留为**当时**的记录。
+> 另：`10.10.10.22`（rpi5-022）已于 2026-12-14 再次整机失联，`deploy.sh` / `kb-net.sh` 的
+> 入口已改指存活节点 `10.10.10.21`。
+
+当时 `10-kuboard.yaml` / `05-seed.yaml` 都带 `nodeSelector: kubernetes.io/hostname: rpi5-022`，
 而 `kuboard-app` 用 local-path（**节点本地卷**，不能跨节点）⇒ 节点 rpi5-022 下线后，
 新 Pod 永远 Pending，**现网 30893 直接下线**；且 `10.10.10.22` 既是节点 IP 又是两个
 NodePort 的入口 ⇒ 原版 30896 一并不可达（换任意存活节点 IP 即可访问原版）。

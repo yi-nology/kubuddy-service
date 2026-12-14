@@ -12,14 +12,16 @@ set -euo pipefail
 
 CTX="${CTX:-prod-home}"
 NS=kuboard
-NODE_APP=rpi5-022
+# 不再钉 nodeSelector：调度位置由 local-path PV 的 nodeAffinity 决定
+# （钉死 hostname 会与 PV 亲和冲突 ⇒ Pod 永远 Pending，见 docs/incident-rpi5-022-pvc-2026-12-14.md）
 NODE_DB=rpi5-023
 NODEPORT=30893
 ROOT=/Users/zhangyi/kuboard
 BIN=/tmp/kubuddy-service-linux-arm64
 STAGE=/tmp/kuboard-bundle
 TGZ=/tmp/kuboard-bundle.tgz
-URL="http://10.10.10.22:${NODEPORT}"
+# rpi5-022（10.10.10.22）已于 2026-12-14 整机失联 ⇒ 入口改用存活节点；NodePort 在任一 Ready 节点上都可达
+URL="http://10.10.10.21:${NODEPORT}"
 
 k() { kubectl --context "$CTX" "$@"; }
 
@@ -103,8 +105,8 @@ apply() {
   [ "$LIVE_BIN_SHA" = "$LANDED_BIN_SHA" ] || { echo "!! 后端二进制指纹不符（线上 $LIVE_BIN_SHA / 落地 $LANDED_BIN_SHA）" >&2; exit 1; }
   echo "    指纹一致（前端 $LIVE_HTML_SHA / 后端 $LIVE_BIN_SHA）"
   echo "==> [6/6] 本机可达性"
-  curl -s -o /dev/null -w "    http://10.10.10.22:${NODEPORT}/ping → %{http_code}\n" "http://10.10.10.22:${NODEPORT}/ping"
-  curl -s -o /dev/null -w "    http://10.10.10.22:${NODEPORT}/ (首页) → %{http_code}\n" "http://10.10.10.22:${NODEPORT}/"
+  curl -s -o /dev/null -w "    ${URL}/ping → %{http_code}\n" "${URL}/ping"
+  curl -s -o /dev/null -w "    ${URL}/ (首页) → %{http_code}\n" "${URL}/"
   echo "完成：$URL"
 }
 

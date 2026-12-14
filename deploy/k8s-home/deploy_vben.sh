@@ -3,7 +3,8 @@
 #
 # 与 deploy.sh 的差异：
 #   1. 前端产物源 = kuboard-web-vben/apps/web-ele/dist（vben 重写版；旧脚本打的是 legacy kuboard-web/dist）；
-#   2. 走 ssh 隧道 context（prod-home-tunnel）——本机 VPN 直连 10.10.10.x 已断；
+#   2. 默认走直连 context（prod-home，指向活节点 10.10.10.20:6443）；隧道 context
+#      prod-home-tunnel 仅在隧道已拉起时用 CTX= 显式指定（见 k.sh）；
 #   3. 所有 kubectl 调用带重试（隧道首握手常 TLS handshake timeout）；
 #   4. 分块投递 + 逐块 sha256 对账（整包 cp 在抖动的隧道上会断流）；
 #   5. 换前端**整目录替换**（legacy assets/ 布局与 vben js/+css/+jse/ 布局不可混搭）。
@@ -19,9 +20,12 @@ set -euo pipefail
 ROOT=/Users/zhangyi/kuboard
 K="${K:-$ROOT/deploy/k8s-home/k.sh}"
 NS=kuboard
-CTX="${CTX:-prod-home-tunnel}"
+# export：k.sh 读的是环境变量里的 CTX，不导出则本脚本的取值传不到 k.sh
+export CTX="${CTX:-prod-home}"
 BIN=/tmp/kubuddy-service-linux-arm64
-FE_DIST="$ROOT/kuboard-web-vben/apps/web-ele/dist"
+# FE_DIST 可用环境变量覆盖：默认取主 worktree，但主 worktree 可能停在别的提交/未构建，
+# 要发指定版本时显式指过去（例：FE_DIST=.../.worktrees/r16/apps/web-ele/dist）。
+FE_DIST="${FE_DIST:-$ROOT/kuboard-web-vben/apps/web-ele/dist}"
 STAGE=/tmp/kuboard-bundle-vben
 TGZ=/tmp/kuboard-bundle-vben.tgz
 CHUNK_DIR=/tmp/kb-bundle-parts-vben
@@ -141,20 +145,16 @@ EOF
   fi
 
   echo "==> 换装（前端覆盖式铺开 + 后端/配置/证书 rename 原子替换）"
+  # 换装逻辑共用 swap-lib.sh（判据统一为「文件存在」，见 swap-lib.sh 顶部）。
+  # ⚠️ 不要改回「目录存在就换」：SKIP_BACKEND=1 时包里有**空的** ./bin/ 目录，目录判据会把现网后端二进制整个 rename 走 ⇒ 重启 not found ⇒ 现网下线（2026-12-11 实测）。
+  # swap-lib.sh 是本机路径 ⇒ 把函数体注入到 Pod 的 shell 里执行。
   INNER=$(cat <<EOF
 set -e
-if [ -d '$POD_STAGE/public' ]; then
-  mkdir -p /app/public
-  cp -a '$POD_STAGE/public/.' /app/public/
-  [ -f /app/public/index.html ] && cp /app/public/index.html /app/public/index.html.bak-$STAMP
+$(cat "$ROOT/deploy/k8s-home/swap-lib.sh")
+kb_swap_dirs /app '$POD_STAGE' '$STAMP'
+if [ -f /app/public/index.html ]; then
+  cp /app/public/index.html /app/public/index.html.bak-$STAMP
 fi
-for d in bin conf certs; do
-  if [ -d '$POD_STAGE/'"\$d" ]; then
-    if [ -d "/app/\$d" ]; then mv "/app/\$d" "/app/\$d.legacy.bak-$STAMP"; fi
-    mv '$POD_STAGE/'"\$d" "/app/\$d"
-  fi
-done
-chmod +x /app/bin/kubuddy-service 2>/dev/null || true
 rm -rf '$POD_STAGE'
 echo SWAP_OK
 EOF
@@ -169,7 +169,7 @@ MANIFEST_JSON=$(printf '{"version":"%s","commit":"%s","bundleSha256":"%s","front
 }
 
 apply() {
-  echo "==> [1/6] 起播种 Pod（RWO PVC 与应用同节点 rpi5-022）"
+  echo "==> [1/6] 起播种 Pod（节点由 PV 亲和决定，不写 nodeSelector）"
   k delete pod kb-seed --ignore-not-found --wait=true
   k apply -f "$ROOT/deploy/k8s-home/05-seed.yaml"
   k wait --for=condition=Ready pod/kb-seed --timeout=180s
@@ -207,7 +207,7 @@ apply() {
   k exec deploy/kubuddy-service -- sh -c 'ls /app/public | head; grep -o "js/[A-Za-z0-9_-]*\.js" /app/public/index.html | head -3'
   echo "==> [6/6] Pod 状态"
   k get pods,svc -o wide
-  echo "完成。访问入口：集群内 NodePort http://10.10.10.22:30893"
+  echo "完成。访问入口：NodePort http://10.10.10.21:30893（任一 Ready 节点均可）"
 }
 
 status() {

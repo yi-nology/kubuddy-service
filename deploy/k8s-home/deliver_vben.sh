@@ -4,7 +4,12 @@
 # 为什么不用 kubectl cp：实测 3MB 分块在抖动的通道上会挂死（无超时 ⇒ 永久挂起）；
 # 而「Pod 从跳板机 wget」是集群内出网下载，一次到位（实测 23MB 数秒完成）。
 #
-# 前置：跳板机已放好 /tmp/kuboard-bundle-vben.tgz 并起了 HTTP 服务（:8899）。
+# 前置（两条都要满足，缺一即第 2 步失败）：
+#   1. 跳板机已放好 /tmp/kuboard-bundle-vben.tgz 并起了 HTTP 服务（:8899）；
+#   2. **集群侧能连到跳板**：2026-12-14 实测节点 rpi5-023 到 10.10.30.1 的 22/80/443/8899
+#      全部不通（路由存在但被丢弃），而同集群 NodePort / apiserver / 公网均通 ⇒
+#      网络恢复前本脚本第 2 步必然失败。此时请改用 `deploy_vben.sh`（kubectl cp 分块投递，
+#      已实测可用），不要在这里反复重试。
 #
 # ⚠️ 本脚本是「会改现网」的脚本，三条硬纪律（2026-12-12 审计后收紧）：
 #   1. **任何一步失败立即退出**（set -euo pipefail + 每步显式判返回码）。
@@ -89,22 +94,16 @@ if [ -n "$EXPECT_BINARY_SHA256" ] && [ -n "$STAGED_BIN_SHA" ] && [ "$STAGED_BIN_
 fi
 
 echo "==> [5/6] 换装（前端覆盖式铺开 + 后端/配置/证书 rename 原子替换）"
-INNER=$(cat <<EOF
+  # 换装逻辑共用 swap-lib.sh（判据统一为「文件存在」，见 swap-lib.sh 顶部）。
+  # ⚠️ 不要改回「目录存在就换」：SKIP_BACKEND=1 时包里有**空的** ./bin/ 目录，目录判据会把现网后端二进制整个 rename 走 ⇒ 重启 not found ⇒ 现网下线（2026-12-11 实测）。
+  # swap-lib.sh 是本机路径 ⇒ 把函数体注入到 Pod 的 shell 里执行。
+  INNER=$(cat <<EOF
 set -e
-# ① 前端：**覆盖式铺开**（只增不删）——保留旧哈希分包，已加载站点的浏览器再取懒加载
-#    分包不会 404（43 环境实测踩过整目录替换的坑）。不删旧目录 ⇒ 无静态资源 404 窗口。
-if [ -d '$STAGE/public' ]; then
-  mkdir -p /app/public
-  cp -a '$STAGE/public/.' /app/public/
+$(cat "$SELF_DIR/swap-lib.sh")
+kb_swap_dirs /app '$STAGE' '$STAMP'
+if [ -f /app/public/index.html ]; then
+  cp /app/public/index.html /app/public/index.html.bak-$STAMP
 fi
-# ② 后端/配置/证书：**存在才换**，用 rename 原子替换（旧件留备份，可人工回滚）
-for d in bin conf certs; do
-  if [ -d '$STAGE/'"\$d" ]; then
-    if [ -d "/app/\$d" ]; then mv "/app/\$d" "/app/\$d.legacy.bak-$STAMP"; fi
-    mv '$STAGE/'"\$d" "/app/\$d"
-  fi
-done
-chmod +x /app/bin/kubuddy-service 2>/dev/null || true
 rm -rf '$STAGE'
 echo SWAP_OK
 EOF

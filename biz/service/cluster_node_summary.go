@@ -33,11 +33,12 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/cloudwego/hertz/pkg/app"
+	"github.com/oekit/concurrency/singleflight"
 	"github.com/oekit/logx"
+	"github.com/oekit/pkg/cache"
 
 	"github.com/yi-nology/kubuddy-service/model/cluster"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
@@ -109,11 +110,15 @@ type nodeSummaryOut struct {
 }
 
 // nodeSummaryEntry 是 15s 摘要缓存里的一条（对齐原 Caffeine summaryCache）。
+//
+// ⚠ 原实现的条目上带 expireAt 字段，但**全仓从未给它赋过值** ⇒ 读路径的
+// `now.Before(e.expireAt)`（对零值时间）恒为 false ⇒ 缓存**从未命中过**，
+// 每个 node-summary 请求都全量重算（查集群行 + 拉全部节点行 + 逐行解析 JSON）。
+// 过期判定现在归 oekit LocalCache 的 TTL（构造时写死 15s），条目自身不再带过期时刻。
 type nodeSummaryEntry struct {
-	cached   bool
-	totals   *nodeSummaryTotals
-	nodes    []*nodeSlimOut
-	expireAt time.Time
+	cached bool
+	totals *nodeSummaryTotals
+	nodes  []*nodeSlimOut
 }
 
 // nodeSummaryCache 是进程内的节点摘要缓存。
@@ -121,10 +126,42 @@ type nodeSummaryEntry struct {
 // 对齐原 NodeSummaryService.summaryCache（Caffeine，expireAfterWrite=15s，
 // maximumSize=64）。上游缓存键只有 clusterId（不含 includeNodes），
 // 故 includeNodes 只是「取不取 nodes 字段」，不参与缓存键。
-var nodeSummaryCache = struct {
-	mu sync.Mutex
-	m  map[string]nodeSummaryEntry
-}{m: map[string]nodeSummaryEntry{}}
+//
+// 用 oekit/pkg/cache.LocalCache 承载，两道约束与上游 Caffeine 逐项同形：
+//
+//   - TTL     ≡ expireAfterWrite（写后 15s 过期）；
+//   - MaxSize ≡ maximumSize（64 条上限 ⇒ 条目数有界）。
+//
+// 原实现是手搓 map，两处偏离上游：
+//  1. **无容量上界** ⇒ 条目数随集群数无界增长（上游 maximumSize=64）；
+//  2. **过期条目永不回收** ⇒ 只有再次命中同一 key 才判过期，
+//     没再访问的集群条目永久滞留（内存只增不减）。
+//
+// LocalCache 的后台清扫会回收没人再访问的过期条目 ⇒ 内存有界。
+var nodeSummaryCache = cache.NewLocalCache[nodeSummaryEntry](cache.LocalConfig[nodeSummaryEntry]{
+	TTL:         nodeSummaryCacheTTL,
+	MaxSize:     nodeSummaryCacheMaxEntries,
+	EvictPolicy: cache.EvictFIFO,
+	// 时钟接缝：单测注入假时钟确定性驱动 TTL 边界（不 sleep、不 flake）。
+	Now: func() time.Time { return nodeSummaryNow() },
+})
+
+// nodeSummaryNow 是缓存的时钟（测试可替换；缺省 time.Now）。
+var nodeSummaryNow = time.Now
+
+const (
+	// nodeSummaryCacheTTL 对齐上游 Caffeine expireAfterWrite=15s。
+	nodeSummaryCacheTTL = 15 * time.Second
+	// nodeSummaryCacheMaxEntries 对齐上游 Caffeine maximumSize=64。
+	nodeSummaryCacheMaxEntries = 64
+)
+
+// nodeSummaryFlight 合并同集群的并发摘要计算（oekit singleflight）。
+//
+// 为什么需要：摘要计算要查集群行 + 拉全部节点行 + 逐行解析 JSON（大集群几百节点）。
+// 同一集群的并发请求（前端首屏并发拉多个接口）在缓存未命中时**各算一遍**。
+// 合并后只有一次 ⇒ 与权威缓存（pkg/auth/authority.go）同款处理。
+var nodeSummaryFlight = singleflight.New[nodeSummaryEntry]()
 
 // nodeSummary 实现 GET /api/cluster.kuboard.cn/v4/cluster-cache/node-summary。
 //
@@ -183,19 +220,26 @@ func (s *Services) nodeSummary(ctx context.Context, c *app.RequestContext, req a
 }
 
 // nodeSummaryCached 取 15s 缓存的节点摘要（未命中则现场计算）。
+//
+// 命中判定交给 LocalCache 的 TTL（写后 15s 过期，读命中不刷新）；
+// 未命中 ⇒ 并发同键合并为一次计算（singleflight）。
 func (s *Services) nodeSummaryCached(clusterID string) nodeSummaryEntry {
-	now := time.Now()
-	nodeSummaryCache.mu.Lock()
-	if e, ok := nodeSummaryCache.m[clusterID]; ok && now.Before(e.expireAt) {
-		nodeSummaryCache.mu.Unlock()
-		return e
+	if e, err := nodeSummaryCache.Get(context.Background(), clusterID); err == nil && e != nil {
+		return *e
 	}
-	nodeSummaryCache.mu.Unlock()
-
-	e := s.computeNodeSummary(clusterID)
-	nodeSummaryCache.mu.Lock()
-	nodeSummaryCache.m[clusterID] = e
-	nodeSummaryCache.mu.Unlock()
+	e, err := nodeSummaryFlight.Do(context.Background(), clusterID, func(context.Context) (nodeSummaryEntry, error) {
+		// 双检：等锁期间兄弟可能已经算好并写入。
+		if cached, cerr := nodeSummaryCache.Get(context.Background(), clusterID); cerr == nil && cached != nil {
+			return *cached, nil
+		}
+		computed := s.computeNodeSummary(clusterID)
+		_ = nodeSummaryCache.Set(context.Background(), clusterID, &computed)
+		return computed, nil
+	})
+	if err != nil {
+		// 计算失败 ⇒ 回落到「未缓存」形态（与原实现 compute 失败返回 notCached 同口径）。
+		return nodeSummaryEntry{cached: false, totals: &nodeSummaryTotals{}, nodes: []*nodeSlimOut{}}
+	}
 	return e
 }
 

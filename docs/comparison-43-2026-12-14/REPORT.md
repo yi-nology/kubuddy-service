@@ -214,3 +214,72 @@ namespace=bianque  条数=1  (bianque / deployed)
   **未复现**，判定为部署/分包清理窗口期的瞬态（`tools/kb_probe_all_fails.mjs` 可复跑）。
 - 未动 `deploy.sh` 的 macOS tar 伴生文件问题（每轮会带进 `._*`）与
   `prune_public.sh` 的两道守卫中止问题 —— 两者仍建议修（见 12-14 部署记录）。
+
+## 7. 追加：EMPTY 页的实数核对 + 跨集群预载守卫（同日补充）
+
+### 7.1 EMPTY 页是否真无对象——按 kubectl 实数逐页核对
+
+上文的 184 个 EMPTY 页没有逐页点数。本节补做：把 43 个「可映射到 kubectl 资源」的
+列表页路径映射成资源名，取 **全命名空间 / default 命名空间两套实数**，再把页面钉在
+`k3s43`（复刻侧 uid `a1nexfdjki68`）逐页跑一遍，用
+「页面 0 行 ∧ 集群实数 > 0 ⇒ 可疑缺陷」的判据比对。
+
+结果：**34 页一致，6 页「页面 0 行但集群有对象」；逐页复核后 6 页全部与原版一致，非缺陷。**
+
+| 页面 | 页面 | 集群实数（全 ns / default） | 结论 |
+|---|---|---|---|
+| /k8s/api/persistentvolumes | 0 行 | 51 / 51 | **原版同页也是 0 行** |
+| /k8s/networking.k8s.io/ingressclasses | 0 行 | 2 / 2 | 原版同页 0 行 |
+| /k8s/policy/poddisruptionbudgets | 0 行 | 8 / 0 | 原版同页 0 行 |
+| /k8s/scheduling.k8s.io/priorityclasses | 0 行 | 2 / 2 | 原版同页 0 行 |
+| /k8s/storage.k8s.io/csinodes | 0 行 | 3 / 3 | 原版同页 0 行 |
+| /k8s/storage.k8s.io/storageclasses | 0 行 | 1 / 1 | 原版同页 0 行 |
+
+根因（对照代码）：这些页属**直连族**（`biz`/前端 `listFamily.ts`），原版 `k8sList` 首句
+`if (!singleNodeClusterLevel) return {list: []}` ⇒ **空范围根本不发请求**，页面显示
+「当前范围内没有 X / 已加载 0 条」。抓包印证：这些页除跨集群 namespaces 预载外
+**零数据请求**，而 configmaps 页会发
+`resource-name-to-kind` + `cache-status` + `cluster-cache?pageSize=20` 三条。
+⇒ 与 §4 的判据一致，属既定设计。
+
+> ⚠️ 核对方法上的两个坑（避免误判）：
+> 1. `kubectl get jobs -A` 一度被我统计成 0（实际 7 条）⇒ 实数表本身要复核；
+> 2. 行数选择器（`.vxe-body--row, .el-table__row, tbody tr`）会把页面上**其他表格**
+>    （例如范围树的 16 个名称空间）一并计入 ⇒ 只有「0 vs 非 0」可信，**行数不能直接和实数比**。
+
+### 7.2 跨集群名称空间预载：失联集群不再白打请求（本轮修复）
+
+现象：任一列表页加载都会对**每个集群**打一次
+`/k8s-api/<uid>/api/v1/namespaces`（范围树预载）。43 环境 23 个集群里有 2 个
+「导入成功、凭据后来失效」（`import_status=success` / `status=error`）⇒ 每次开页
+白打 2 次请求 + 控制台 2 条 401，页面回归里还会被判成接口失败。
+
+原守卫只看 `importable`（`importStatus !== 'failed'`），漏了这一类。修法：
+
+- 新增纯函数 `views/k8s/resource/scope-prefetch.ts` 的 `shouldPrefetchNamespaces()`：
+  `importable === false` 或 `unhealthy === true` 或 无 id ⇒ 不预载；
+- `index.vue` 的 `clusterOptions` 补 `unhealthy`（口径 `status.status === 'error'`，
+  `healthStatus` 为历史兜底 —— 后端把健康状态放在 `status.status`）；
+- `ScopeTree.vue` 的预载循环改用该函数。
+
+⚠️ **只是不预载，不隐藏**：集群仍在范围树里可点选（点选后能看到 apiserver 的真实报错，
+那是用户要的诊断信息）；ScopeTree 本来就对失败集群「会话内不自动重试、重开标签页再试」
+⇒ 凭据修好后重开即恢复。
+
+复测（`/k8s/api/configmaps`，连开两次）：**两个失联集群的 401 稳定消失**；
+整体失败请求从 3 条降到 **0~1 条** —— 剩下的那条是 `k3s43-restricted` 的 403，
+它是否出现取决于该集群当时的健康状态（健康探针打 `/api` 走 admin SA 是通的 ⇒
+`status=ready` ⇒ 会被预载；一旦探针失败则被判 error、随之跳过）。
+预载集群数 23 → 20~21。回归测试 5 例（`scope-prefetch.test.ts`），
+web-ele typecheck + lint 通过，线上 index.html sha256 与本地一致。
+
+> 说明：这条 403 是**真实的权限事实**（受限 SA 确实不能列 namespaces），
+> 不该为了控制台干净而隐藏 —— 预载守卫只负责「已知失联的集群不白打请求」。
+
+### 7.3 仍然保留的两项（判定为环境/设计，不改代码）
+
+1. **2 个失联集群**（`k8s-226-100` / `k8s-226-120`）：apiserver `/version` 都是 200（活着），
+   但存的凭据被拒（401）。本机没有它们的可用凭据（仓内 `deploy/cluster-credential/`
+   那份是 10.44.56.106 的）⇒ 需重新导入。
+2. **`k3s43-restricted` 的 403**：它挂在 43 集群上，SA 是 `system:serviceaccount:default:rm-lim`，
+   故意没给 cluster 级 `list namespaces` ⇒ 403 是真实的权限事实，页面应如实展示。

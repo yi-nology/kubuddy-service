@@ -173,8 +173,8 @@
 | ISSUE-141 | P1 | 行为 | **列表排序缺唯一 tiebreaker**：变更计划 / 审计等 6 处列表只按时间排序，同值行次序未定义 ⇒ 并发写入下 offset 翻页漏记录 / 重复记录，平台增量同步快照不一致 | ✅ 已修（2026-12-14：6 处排序 + 缺省排序路径全量补 id tiebreaker，排序键+tiebreaker 进索引，README + docs/paging-semantics.md 声明平台侧「水位 + id 去重」增量拉取协议，并发写入下一致性单测钉住 + 变异自证） |
 | ISSUE-142 | P1 | 基建 | **43 环境两个集群的导入凭据失效**（`k8s-226-100` / `k8s-226-120`）：apiserver `/version` 200（活着）但 `/api` 一律 401 ⇒ 这两个集群在所有列表页都取不到数据、健康徽标显示「失联」，且叠加在范围树预载上每次开页多两条 401 | open |
 | ISSUE-143 | P2 | 行为 | **受限集群的 403 每页必现**：`k3s43-restricted` 的 SA 无 cluster 级 `list namespaces`，其健康状态在 ready/error 间抖动 ⇒ 预载守卫（ISSUE-142 同轮新增）时开时关，403 时有时无 | open |
-| ISSUE-144 | P3 | 技术债 | **部署包里的 macOS AppleDouble 伴生文件（`._*`）根因未定位**：两轮发版各带进 4172 / 592 个，`COPYFILE_DISABLE=1` 置位与否打出的包都是 0 个 ⇒ 已加解包兜底删除，但来源仍是未解之谜 | open |
-| ISSUE-145 | P3 | 测试台 | **页面回归的两处判据不可靠**：① 行数选择器（`.vxe-body--row, .el-table__row, tbody tr`）会混入页面上其他表格（范围树的名称空间行）⇒ 行数只能判「0 / 非 0」；② `kubectl` 实数需复核（`jobs` 一次被统计成 0，实际 7） | open |
+| ISSUE-144 | P3 | 技术债 | **部署包里的 macOS AppleDouble 伴生文件（`._*`）**：两轮发版各带进 4172 / 592 个 | ✅ 已修（2026-12-14：根因＝字面 `._*` 被 `cp -R` 搬进 stage ⇒ 组包前剔净，实测注入 2 个→包内 0 条；并**撤掉**反向的 `COPYFILE_DISABLE=1`） |
+| ISSUE-145 | P3 | 测试台 | **页面回归的判据不可靠**：行数选择器混入范围树行、`kubectl` 实数需复核 | ✅ 已修（2026-12-14：行数限定主内容区 `main`，另记 `rowsAll` / `pageTotal`；403 单列 `rbacDenials` 不判红。实测 VAP 页 16 行虚报 → 0 行，configmaps 读到 total=1254） |
 | ISSUE-139 | P1 | 前端 | **资源详情页是此前对拍的空白层，实测比原版少整块功能**：12-08 的「逐页逐按钮点击对拍」只覆盖 50 个**列表/配置页**，详情页从未对拍。43 活体（`tools/kb_detail_probe.mjs`，两侧各跑 Pods + Deployments 详情）实测：① Deployment 详情原版 **4 个页签（详情/网络/YAML/关联资源）**，复刻只有 3 个（代码注释写了 network、`DETAIL_TABS` 里没有）；② 原版有**发布进度**块（0/1、期望/就绪/可用/最新/不可用 + 原因 + 信息 + 查看事件），复刻整块不存在；③ 原版有**发布版本历史**（#17… #7，每条 查看副本集 YAML / 删除副本集 / **回滚到 #N**），复刻只有「变更历史」对话框；④ 原版有**副本集与容器组列表**（未就绪·失败 / 时间 / 节点 + 删除容器组），复刻不存在；⑤ Pod 详情缺**容器级 bash 终端**、**下载日志**、**追踪日志** 三个入口（复刻容器行只有「日志」）；⑥ 事件区缺「全部事件 / 仅看告警」档位与「已显示 N 条，共 M 条」总数；⑦ 缺 编辑 / 创建副本 / CI/CD 集成 / 更多 等头部动作（复刻详情页只有删除 + 变更历史 + 重启工作负载 + 修改镜像 tag） | 🟢 fixed（2026-12-09 复验：D1–D10 全部修复；同对象对拍（两侧同指 k3s43 的 `alert-platform/alert-platform-api`，uid `5bd23420-e872-4458-b4e4-3dd7f49282b6`）又暴露并修掉 7 处口径缺陷 N1–N7——发布进度指标集与「最新/当前」标签错位、DaemonSet 已调度口径、阶段文案、事件分页、事件相对时间、头部独立 YAML 按钮、更多细节默认收起、容器块批量执行。证据 `docs/comparison-2026-12-08/detail-workload-gap.md` ＋ `docs/evidence/detail-2026-12-08/{before,after}/`。**残留差异如实记档**：事件分页原版走服务端缓存分页（本仓前端切片）、CI/CD 无 AccessKey、下载日志无时间窗聚合、网络面板无写操作、YAML 保存无 diff 确认；StatefulSet/DaemonSet 仅有单测未做同对象活体对拍） |
 
 ---
@@ -7790,7 +7790,7 @@ SA 是 `system:serviceaccount:default:rm-lim`，**故意没有** cluster 级 `li
 2. 若确需它列名称空间：在 43 集群给该 SA 补 `ClusterRole`/`ClusterRoleBinding`
    （`list namespaces`），属集群侧改动、不涉及代码。
 
-### ISSUE-144 部署包里的 macOS AppleDouble 伴生文件根因未定位（P3 · 技术债）—— open
+### ISSUE-144 部署包里的 macOS AppleDouble 伴生文件（P3 · 技术债）—— ✅ 已修（2026-12-14）
 
 **现象**：发版后 PVC 的 `/app/public` 会多出成批 `._*` 伴生文件，把
 `prune_public.sh` 卡在「待删里有非内容哈希命名条目」而中止整轮清理。
@@ -7812,7 +7812,7 @@ SA 是 `system:serviceaccount:default:rm-lim`，**故意没有** cluster 级 `li
 下一步若复发：盯 `kb-seed` 解包前的 `/tmp/kuboard-bundle.tgz`（`tar -tzf | grep '/\._'`），
 把「进包前」与「解包后」分开取证。
 
-### ISSUE-145 页面回归的两处判据不可靠（P3 · 测试台）—— open
+### ISSUE-145 页面回归的判据不可靠（P3 · 测试台）—— ✅ 已修（2026-12-14）
 
 2026-12-14 全量页面回归（266 页 vs 原版 236 页）过程中踩到两个判据坑，已固化到工具与报告，
 但仍是**未解的方法问题**：
@@ -7832,3 +7832,36 @@ SA 是 `system:serviceaccount:default:rm-lim`，**故意没有** cluster 级 `li
 `persistentvolumes / storageclasses / csinodes / ingressclasses / priorityclasses /
 poddisruptionbudgets` 六页**零数据请求**（直连族空范围不发请求，与原版同构）；
 这六页在原版同样是 0 行 ⇒ 属设计，不是缺陷。
+**2026-12-14 补充（根因定位 + 修复 + 实测）**：
+
+伴生文件进包的路径查清了，是**字面文件被 `cp -R` 搬进 stage**：
+
+1. 构建产物目录里一旦存在 `._*`（macOS 把目录复制到不支持 xattr 的卷时逐个生成，
+   故伴生数与文件数接近 1:1），`cp -R` 会**原样复制**进 `$STAGE/public`；
+2. 而 bsdtar 对 `._*` 的默认行为是**当 AppleDouble 元数据跳过**。对照实验（同一 stage）：
+
+   | 命令 | 包内 `._` 条目 |
+   |---|---|
+   | `tar -czf x.tgz -C stage .` | **0** |
+   | `COPYFILE_DISABLE=1 tar -czf x.tgz -C stage .` | **有**（实测出现 `./public/._b.css`） |
+
+   ⇒ 上一轮在组包处加的 `COPYFILE_DISABLE=1` **方向是反的**：它会把 `._*` 当普通文件
+   打进包。本轮已撤掉，并在原位留注释说明「不要加」。
+
+**修法（`kubuddy` 仓）**：组包前在 stage 里剔净（`find $STAGE -name '._*' -delete`
+＋清 `__MACOSX`），解包后那步的 `find -name '._*' -delete` 仍留作兜底。
+
+**实测**：往 `apps/web-ele/dist` 注入 2 个 `._*` ⇒ 组包输出「组包剔除 AppleDouble
+伴生文件：2 个」⇒ 包内伴生条目 **0**；线上 `/app/public` 伴生数当前 **0**。
+
+**2026-12-14 补充（判据修复 + 实测）**：`tools/kb_full_regression.mjs` 改为
+「只数主内容区（`main`）内的行」，并另记 `rowsAll`（全局口径，便于复核）与
+`pageTotal`（分页「共 N 条」，跨分页总数）。实测三条：
+
+| 页面 | 旧口径 | 新口径（主内容区 / 分页总数） | 集群实数 |
+|---|---|---|---|
+| /k8s/api/configmaps | 77 | **40 / 1254** | 224（多范围聚合则更多） |
+| /k8s/.../validatingadmissionpolicies | 16（**假**，来自范围树） | **0 / 0** | 0 |
+| /k8s/api/persistentvolumes | 0 | 0 / -（无分页器） | 51（直连族空范围不发请求） |
+
+另：受限集群预载 403 单列 `rbacDenials`，不再把「真实权限事实」判成页面失败（见 ISSUE-143）。

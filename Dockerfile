@@ -6,8 +6,11 @@
 #   · **镜像形态**：发布流水线（.github/workflows/release-image.yml）按 git tag 推
 #     ghcr.io/yi-nology/kubuddy-service:<tag>，平台按版本 tag 钉镜像；
 #     部署清单由发布时渲染生成（deploy/k8s-home/10-kuboard-image.yaml.tmpl）。
-#   · **静态二进制形态**（现网在用）：镜像仓库需认证、节点 SSH 不通 ⇒
-#     「静态二进制 + 前端 dist 打包 → kubectl cp 进 PVC」，见 deploy/k8s-home/10-kuboard.yaml。
+#   · **静态二进制形态**（备选：节点拉不到镜像仓库时用）：
+#     「静态二进制 + 前端 dist 打包 → 放进 PVC」，见 deploy/k8s-home/10-kuboard.yaml。
+#     ⚠️ 现网自 2026-12-14 起已切**镜像形态**（ghcr.io/yi-nology/kubuddy-service:<tag>）：
+#     PVC 只提供 conf/certs/public（配置/证书/前端静态资源），二进制取自镜像 ⇒
+#     见 deploy/k8s-home/10-kuboard-image.yaml.tmpl。
 #
 # ⚠️ builder 阶段用 `golang:1.27-alpine`（浮动到最新 1.27.x）：
 #   go.mod 钉了 `toolchain go1.27.5`，Go 要求工具链 ≥ 该版本 ⇒ 浮动镜像自动满足；

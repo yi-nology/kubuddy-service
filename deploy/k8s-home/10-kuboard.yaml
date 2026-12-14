@@ -1,7 +1,10 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: kuboard-app
+  # 现役卷名 = kuboard-app-v2（旧卷 kuboard-app 已随 2026-12 的事故清理删除）。
+  # ⚠️ local-path 是**节点本地卷**（PV 钉在单个节点上）⇒ 删卷前必须先确认
+  #    没有工作负载再引用它，且新卷要落在仍然健康的节点上。
+  name: kuboard-app-v2
   namespace: kuboard
 spec:
   accessModes: [ReadWriteOnce]
@@ -96,7 +99,9 @@ spec:
       volumes:
         - name: app
           persistentVolumeClaim:
-            claimName: kuboard-app
+            # 旧卷 kuboard-app 已随 2026-12 的事故清理删除 ⇒ 现役卷是 kuboard-app-v2
+            # （PV 钉在 rpi5-022；旧卷钉 rpi5-021，那台机曾整机宕机）。
+            claimName: kuboard-app-v2
 ---
 apiVersion: v1
 kind: Service

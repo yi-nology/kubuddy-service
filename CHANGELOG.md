@@ -3,6 +3,17 @@
 > 本文件由 `scripts/gen-changelog.sh` 从 git tag + 提交信息自动生成，请勿手工编辑。
 > 发布流程：`git tag vX.Y.Z && git push origin vX.Y.Z && ./scripts/gen-changelog.sh`。
 
+## [v0.3.12] - 2026-12-15
+
+### 新增
+
+- 接入 oekit bootstrap/nacos 服务注册与发现（issue #15） (d9fea02)
+
+### 其他
+
+- Merge pull request #63 from yi-nology/feat/kubuddy-service-15-nacos-registration (40444df)
+- Merge pull request #62 from yi-nology/release/v0.3.11 (e3470a0)
+
 ## [v0.3.11] - 2026-12-15
 
 ### 新增

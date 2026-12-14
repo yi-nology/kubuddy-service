@@ -3,6 +3,17 @@
 > 本文件由 `scripts/gen-changelog.sh` 从 git tag + 提交信息自动生成，请勿手工编辑。
 > 发布流程：`git tag vX.Y.Z && git push origin vX.Y.Z && ./scripts/gen-changelog.sh`。
 
+## [v0.3.10] - 2026-12-15
+
+### 新增
+
+- 审计对外查询接口 + 分表生命周期声明 + 跨月唯一事件 ID —— issue #27 (086ddcc)
+
+### 其他
+
+- Merge pull request #59 from yi-nology/feat/kubuddy-service-27-audit-query (c0890e1)
+- Merge pull request #58 from yi-nology/release/v0.3.9 (5383f53)
+
 ## [v0.3.9] - 2026-12-15
 
 ### 新增

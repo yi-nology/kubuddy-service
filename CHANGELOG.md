@@ -3,6 +3,27 @@
 > 本文件由 `scripts/gen-changelog.sh` 从 git tag + 提交信息自动生成，请勿手工编辑。
 > 发布流程：`git tag vX.Y.Z && git push origin vX.Y.Z && ./scripts/gen-changelog.sh`。
 
+## [v0.3.9] - 2026-12-15
+
+### 新增
+
+- 变更计划事件补单调序号与断点续传，断连窗口不再静默丢事件 (16bf903)
+- 集群载荷面补齐 degradedInfo / failureInfo / importFailureInfo / progress* (6131800)
+
+### 修复
+
+- 修复部署脚本失效——重建 05-seed.yaml、CTX 改直连、换装判据统一到 swap-lib (d349248)
+
+### 文档
+
+- ISSUE-144/145 转已修 —— 根因定位 + 实测证据 (cbaa8ba)
+- 提 ISSUE-142..145（43 环境验证遗留）+ 补登 ISSUE-135..138 索引行 (967773a)
+- 订正 7.2 的复测口径 —— 受限集群 403 取决于其健康状态 (13073e5)
+
+### 其他
+
+- Merge pull request #57 from yi-nology/feat/kubuddy-service-28-sse-resume (7d436d7)
+
 ## [v0.3.8] - 2026-12-14
 
 ### 修复

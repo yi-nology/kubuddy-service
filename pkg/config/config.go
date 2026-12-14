@@ -20,6 +20,7 @@ import (
 	"time"
 
 	coreconfig "github.com/oekit/core/config"
+	nacospkg "github.com/oekit/registry/nacos"
 	"gopkg.in/yaml.v3"
 )
 
@@ -69,6 +70,27 @@ type Config struct {
 	MCPEnabled bool `default:"true" env:"KUBOARD_MCP_ENABLED"`
 	MCPPort    int  `default:"9090" env:"KUBOARD_MCP_PORT"`
 
+	// Nacos 是服务注册与发现（NNS）的接入配置（issue #15）。
+	//
+	// ⚠ **零值（NacosAddr 为空）⇒ 不启用注册** ⇒ 本地开发与无 Nacos 环境
+	// **零副作用**（不连 Nacos、不注册实例、不反注册）。
+	//
+	// 字段口径对齐 oekit registry/nacos 的 Bootstrap，但**按本仓既有纪律**
+	// 走 env tag（运行期配置以 env 为主、文件为辅；见本文件头）。
+	//
+	// · NacosNamespaceID：namespace 按环境隔离 —— 每个环境部署各自设置
+	//   （dev / prod 各用自己的 namespace），默认值只给本地开发用；
+	// · NacosServiceName：注册到 NNS 的服务名（平台按此名发现实例）；
+	// · NacosGrpcPort：NodePort 形态下 gRPC 端口覆写（容器端口 9848）。
+	NacosAddr        string `env:"NACOS_ADDR"`
+	NacosContextPath string `env:"NACOS_CONTEXT_PATH"`
+	NacosNamespaceID string `default:"dev" env:"NACOS_NAMESPACE_ID"`
+	NacosGroup       string `default:"DEFAULT_GROUP" env:"NACOS_GROUP"`
+	NacosServiceName string `default:"kubuddy-service" env:"NACOS_SERVICE_NAME"`
+	NacosGrpcPort    uint64 `env:"NACOS_GRPC_PORT"`
+	NacosUsername    string `env:"NACOS_USERNAME"`
+	NacosPassword    string `env:"NACOS_PASSWORD"`
+
 	// MaxHTTPRequestHeaderSize 对应上游 application.yaml:90 的
 	// server.max-http-request-header-size（默认 32KB）——
 	// 上游 DiagnosticsService.parseMaxHttpRequestHeaderSize 用它算出诊断快照里的
@@ -78,6 +100,29 @@ type Config struct {
 	// SyncDeletedDataTTLDays 即原 @Value("${kuboard.sync.deleted-data-ttl-days:30}")，
 	// 决定 kb_cluster_sync_data_deleted 的保留天数。
 	SyncDeletedDataTTLDays int `default:"30" env:"KUBOARD_SYNC_DELETED_DATA_TTL_DAYS"`
+}
+
+// NacosBootstrap 组装 oekit registry/nacos 的 Bootstrap 配置。
+//
+// ok=false ⇒ **未启用注册**（NacosAddr 为空）⇒ 调用方**不要**挂 WithNNS
+// （挂了就会进注册流程 ⇒ 本地开发会连 Nacos、注册失败刷日志）。
+//
+// DataId **不填**：配置中心面（dataId 拉配置、热更）是 issue #16 的范围，
+// 本单只做**服务注册与发现** ⇒ 两者不混。
+func (c *Config) NacosBootstrap() (nacospkg.Bootstrap, bool) {
+	if c.NacosAddr == "" {
+		return nacospkg.Bootstrap{}, false
+	}
+	return nacospkg.Bootstrap{
+		Addr:        c.NacosAddr,
+		ContextPath: c.NacosContextPath,
+		NamespaceId: c.NacosNamespaceID,
+		Group:       c.NacosGroup,
+		ServiceName: c.NacosServiceName,
+		GrpcPort:    c.NacosGrpcPort,
+		Username:    c.NacosUsername,
+		Password:    c.NacosPassword,
+	}, true
 }
 
 // Load 装载配置：字段默认值（default tag）→ 配置文件（conf/config.yaml，仅本服务
@@ -220,6 +265,21 @@ func (c *Config) normalize() {
 		c.SQLMode = SQLModeMySQL
 	default:
 		c.SQLMode = SQLModeMySQL
+	}
+
+	// Nacos 的三个标识字段兜底：**显式传空串**（env 命中即覆盖，含空值）
+	// 会把注册面打成空服务名/空 namespace ⇒ 注册必然失败且难排查 ⇒ 回落默认。
+	// 仅在启用注册时兜底（未启用时这些字段无意义）。
+	if c.NacosAddr != "" {
+		if c.NacosServiceName == "" {
+			c.NacosServiceName = "kubuddy-service"
+		}
+		if c.NacosNamespaceID == "" {
+			c.NacosNamespaceID = "dev"
+		}
+		if c.NacosGroup == "" {
+			c.NacosGroup = "DEFAULT_GROUP"
+		}
 	}
 }
 

@@ -7933,3 +7933,37 @@ poddisruptionbudgets` 六页**零数据请求**（直连族空范围不发请求
 ⚠️ **未做**：官方 MCP annotations 里的 `destructiveHint` / `idempotentHint` / `openWorldHint`
 未填（需逐工具人工语义标注 ⇒ 不维护第二份手抄表）；清单是**静态**产物（不含集群能力实测值），
 按集群裁剪仍需平台侧自行查询集群能力。
+
+### ISSUE-148 平台按服务名发现实例：无 Nacos 注册发现面（P1 · 能力缺口）—— ✅ 已修（2026-12-15）
+
+**GitHub 单**：#15（fuxi 平台接入需求 · 第二批）。
+
+**现象**：平台侧要按**服务名**发现 kubuddy 实例（滚动更新摘除、换址不改配置），而本仓
+go.mod 无 nacos / registry 依赖、代码里零注册发现痕迹 ⇒ 实例定位只能靠固定地址
+（部署自检脚本直接 curl 固定 NodePort）。
+
+**修复**（PR #63，v0.3.12）：
+
+1. **接入 oekit bootstrap/nacos**：接线 = `nacos.WithNNS(cfg, cfg.Port, nil)` 一个选项；
+   依赖走**嵌套模块**（`github.com/oekit/bootstrap/nacos` v0.3.28 +
+   `github.com/oekit/registry/nacos` v0.4.0）⇒ 根包不直接 import nacos-sdk-go
+   （nacos-sdk-go v2 拖 60+ 三方模块，隔离在嵌套模块内）。
+2. **零副作用**：未配置 `NACOS_ADDR` ⇒ **不挂 NNS 组件** ⇒ 本地开发与无 Nacos 环境
+   不连 Nacos、不注册、不反注册。
+3. **注册延迟到就绪门之后**：由组件保证（等 `app.Ready()`，本仓由 `hertz.WithOnReady`
+   触发）；**主端口不新增路径**（复用既有就绪门，819 例对拍契约面不动）。
+4. **关停序：反注册先于 server 关闭**：由组件保证（关停按**注册逆序**释放 ⇒
+   `nns-deregister → server.Shutdown`，对齐 go-kratos Stop）。
+5. **namespace 按环境隔离**：`NACOS_NAMESPACE_ID`（默认 `dev` 仅供本地；生产部署
+   按环境设置各自 namespace ⇒ 同一服务名在不同 namespace 下互不串味）。
+6. **配置面**：走仓内既有纪律（env > 文件 > 默认）；标识字段空串回落默认
+   （env 命中即覆盖、含空值 ⇒ 显式传空会把注册面打成空服务名/空 namespace）。
+
+**边界**：本单只做**服务注册与发现**；配置中心面（dataId 拉配置 + 热更 + prod 强校验）
+是 issue #16 的范围 ⇒ `NacosBootstrap()` 的 **DataId 刻意留空**，两单不混；
+平台 → kubuddy 的 RPC 面（9090）与 `rpcx/` 客户端包是 issue #14 / #29 的范围。
+
+⚠️ **未做**：未在真实 Nacos 上实跑注册/反注册（本轮无 Nacos 环境）⇒ 判据里的
+「平台按发现名调通一个只读接口」与「滚动重启期间无『摘除后仍被调』窗口」两项
+**未验证**；未做平台侧端到端联调。未接入配置中心（见上）。
+

@@ -471,3 +471,29 @@ issue #25 的判据允许「游标翻页接口**或**语义声明」⇒ 本轮�
 
 ⚠ 清单是**全量**注册表（含被审批门藏起的写工具），运行时 `tools/list` 是它的**逐用户子集**；
 平台侧按 `kubuddy.visibility` / `requiresApproval` 自己裁剪，而不是靠试调用去探。
+
+## 12. Nacos 服务注册与发现（ISSUE-15）
+
+平台要按**服务名**发现 kubuddy 实例（滚动更新摘除、换址不改配置），此前本仓零注册发现面。
+
+- **接入面**：`github.com/oekit/bootstrap/nacos`（**嵌套模块** ⇒ 根包保持零 Nacos 依赖，
+  nacos-sdk-go v2 的 60+ 三方模块被隔离在嵌套模块内）+ `github.com/oekit/registry/nacos`
+  的配置类型；接线是 `nacos.WithNNS(cfg, port, nil)` **一个选项**。
+- **零副作用**：未配置 `NACOS_ADDR` ⇒ **不挂 NNS 组件** ⇒ 本地开发 / 无 Nacos 环境
+  不连 Nacos、不注册、不反注册。
+- **时序由组件保证**：注册等就绪门（`app.Ready()`，本仓由 `hertz.WithOnReady` 触发）；
+  关停按**注册逆序**释放 ⇒ **nns-deregister → server.Shutdown**（反注册先于 server 关闭）。
+- **配置面**（env tag，仓内既有纪律：env > 文件 > 默认）：
+
+  | env | 默认 | 含义 |
+  |---|---|---|
+  | `NACOS_ADDR` | 空（= 不启用） | Nacos 地址 host:port |
+  | `NACOS_NAMESPACE_ID` | `dev` | namespace，**按环境隔离** |
+  | `NACOS_SERVICE_NAME` | `kubuddy-service` | 注册到 NNS 的服务名（平台按此名发现） |
+  | `NACOS_GROUP` | `DEFAULT_GROUP` | 注册分组 |
+  | `NACOS_CONTEXT_PATH` | 空 | 反代 context path（如 `/nacos`） |
+  | `NACOS_GRPC_PORT` | 空 | NodePort 形态下的 gRPC 端口覆写 |
+  | `NACOS_USERNAME` / `NACOS_PASSWORD` | 空 | 注册中心凭据（**不进日志**） |
+
+- **数据面边界**：本仓只做**服务注册与发现**；配置中心面（dataId 拉配置 + 热更 +
+  prod 强校验）是 issue #16 的范围 ⇒ `NacosBootstrap()` 里 **DataId 刻意留空**，两单不混。

@@ -69,10 +69,10 @@ func (s *Services) mcpCapabilityResolve(clusterID, feature string) *capabilityEn
 // capability 非空 ⇒ 原样返回；否则 "cacheable.{apiGroup}.{resource}"
 // （null 字段按空串拼接 ⇒ core 组呈现双点 "cacheable..pods"，与原版一致）。
 func mcpBuildFeatureKey(capability, apiGroup, resource string) string {
-	if capability != "" {
-		return capability
-	}
-	return "cacheable." + apiGroup + "." + resource
+	// ⚠ 判定规则的**单一真相**在 pkg/mcp.CapabilityFeatureKey（issue #26）：
+	// 机器可读清单里的 capabilityFeatureKey 必须与运行时判定同源 ⇒
+	// 这里不再复写规则，只做转发。
+	return mcp.CapabilityFeatureKey(capability, apiGroup, resource)
 }
 
 // mcpToolFeatureKey 从工具 meta 取 featureKey（原 buildFeatureKey(meta)，meta

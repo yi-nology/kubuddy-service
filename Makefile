@@ -133,6 +133,20 @@ gates:
 	@cmp -s idl/routes.meta.json pkg/routemeta/routes.meta.json || { 		echo "idl/routes.meta.json 与 pkg/routemeta/routes.meta.json 不一致"; 		echo "后果：契约闸 routemeta.Match 认不出路由 ⇒ 真路由落 SPA 兜底返 404"; 		echo "修法：cp idl/routes.meta.json pkg/routemeta/routes.meta.json（或跑 ./tools/gen.sh）"; exit 1; }
 	@echo "gates: 生成物一致性 OK"
 
+# ── MCP 机器可读工具清单（issue #26）─────────────────────────────────────
+#
+# docs/mcp-tools.json 是**入库产物**：由 pkg/mcp 的运行时注册表现算，
+# 与 tools/list 逐字段一致（name / description / inputSchema）。
+#
+# ⚠ **这是生成动作，不是检查动作** ⇒ 不进 make check 的前置链。
+#   门禁在 pkg/mcp 的 TestManifestMatchesCommittedFile（跑在 make test ⇒ CI 门禁）：
+#   入库文件与现算结果按**字节**比对 ⇒ 改了工具没重生成即判红。
+#
+# GOWORK=off：多仓工作区根有 go.work，否则 go 报
+# "directory prefix . does not contain modules" 假失败（CI 单仓检出时无此影响）。
+mcp-manifest:
+	@GOWORK=off go run ./tools/mcpmanifest -out docs/mcp-tools.json
+
 check: vet test fmt lint version-check diff-gate deps-check gates
 
 changelog:

@@ -18,6 +18,7 @@ import (
 	hzconfig "github.com/cloudwego/hertz/pkg/common/config"
 
 	"github.com/oekit/bootstrap"
+	nacos "github.com/oekit/bootstrap/nacos"
 	"github.com/oekit/hertz"
 	"github.com/oekit/logx"
 
@@ -204,11 +205,17 @@ func main() {
 	// h.Shutdown 经 RunServer 注册为生命周期资源。
 	// ⚠️ RunServer 之后必须阻塞到 app.Context().Done()——直接 return
 	// 等于主动关机，服务会启动即退出。
-	b, err := bootstrap.New(
+	// 生命周期选项：服务治理（NNS 注册）与本服务的关停钩子按注册顺序入列。
+	//
+	// ⚠ NNS 组件的反注册 closer 由组件自己在 Init 阶段挂载（**晚于** userFn
+	// 注册的 server 资源）⇒ 关停按**注册逆序**释放 ⇒ 关停序为
+	// **nns-deregister → server.Shutdown**（bootstrap/nacos 的既有纪律），
+	// 满足 issue #15 判据「反注册先于 server 关闭」。
+	opts := []bootstrap.BootstrapperOption{
 		bootstrap.WithServiceName("kuboard"),
 		// 原 Shutdown 用 context.Background()（无超时上限）；这里保守取 30s 兜底，
 		// 避免 SSE 长连接把关停拖到不确定时长。
-		bootstrap.WithShutdownTimeout(30*time.Second),
+		bootstrap.WithShutdownTimeout(30 * time.Second),
 		// 优雅关闭时释放 leader 单槽位（对齐原版 MultiInstanceDetector.stop → release）：
 		// 另一实例可立即接管，不必等 TTL 自然过期。
 		// 关停次序（ISSUE-046）：先停后台 worker → 释放租约 → 关 HTTP。
@@ -219,7 +226,19 @@ func main() {
 		bootstrap.WithShutdownHook("leader-lease", func(ctx context.Context) error {
 			return svc.ReleaseLeaderLease()
 		}),
-	)
+	}
+	// 服务注册与发现（issue #15）：平台按服务名发现实例（滚动更新摘除、换址不改配置）。
+	//
+	// ⚠ **未配置 NACOS_ADDR ⇒ 不挂 NNS 组件** ⇒ 本地开发 / 无 Nacos 环境零副作用
+	// （不连 Nacos、不注册、不反注册）。
+	// 注册与反注册的时序由 bootstrap/nacos 组件负责：注册等就绪门（app.Ready，
+	// 由 hertz.WithOnReady 触发），反注册在 server 关闭之前。
+	if nacosCfg, ok := cfg.NacosBootstrap(); ok {
+		opts = append(opts, nacos.WithNNS(nacosCfg, cfg.Port, nil))
+		logx.Info("Nacos 服务注册已启用",
+			"service", nacosCfg.ServiceName, "namespace", nacosCfg.NamespaceId, "port", cfg.Port)
+	}
+	b, err := bootstrap.New(opts...)
 	if err != nil {
 		logx.Error("初始化生命周期失败", "err", err)
 		os.Exit(1)

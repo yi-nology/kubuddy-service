@@ -27,7 +27,7 @@
 
 ## 1. 为什么要「生成」而不是「手抄」
 
-168 条 REST 路由 + 33 个 MCP 工具 + 80 多个 DTO，手抄必然出错且无法维护。
+168 条 REST 路由 + 41 个 MCP 工具 + 80 多个 DTO，手抄必然出错且无法维护。
 本工程的做法是**把反编译产物当成可编译的中间表示**，用脚本生成 hz 的 thrift IDL：
 
 ```
@@ -35,7 +35,7 @@ kuboard-v4-source/server/src/main/java/**/*.java   （652 个 Java 文件）
         │
         │ tools/extract_api.py
         ▼
-analysis/api-map.json          168 条路由 + 33 个 MCP 工具（method/path/参数注解/返回类型）
+analysis/api-map.json          168 条路由 + 41 个 MCP 工具（method/path/参数注解/返回类型）
         │
         │ tools/gen_thrift_idl.py
         ▼
@@ -394,7 +394,7 @@ STATIC_LOCATIONS=/path/to/app-extracted/public SERVER_PORT=19091 ./kubuddy
 | C | 集群纳管 + client-go 工厂 + 集群缓存 + 同步任务 | 待办 |
 | D | `/k8s-api/**` 代理、node/proxy/shell/cd/vue | 待办 |
 | E | Helm（28 条）+ Helm Market | 待办 |
-| F | MCP 服务端：33 个工具 + 危险等级/dryRun/作用域 + plan 审批流 | 待办 |
+| F | MCP 服务端：41 个工具 + 危险等级/dryRun/作用域 + plan 审批流 | 待办 |
 | G | system-config、audit、diagnostics、license、backup、SSE | 待办 |
 
 未实现的路由会返回 **501**（`该接口尚未实现: Ctrl.method`），
@@ -439,3 +439,35 @@ issue #25 的判据允许「游标翻页接口**或**语义声明」⇒ 本轮�
 - 主端口的审计列表 `GET /api/audit.kuboard.cn/v4/audit-event` **行为不变**（仍是对拍契约面）
 - 分表生命周期（月表创建时机 / 跨月写入落哪张表 / 保留期）与游标契约见
   `docs/audit-table-lifecycle.md`
+
+## 11. MCP 机器可读工具清单（ISSUE-26）
+
+平台的「MCP 网关 / 工具注册中心」路线要能**不建立 MCP 会话**就枚举工具面，而运行时的
+`tools/list` 是**逐用户裁剪**的（白名单 → RBAC → capability 门 → 审批门，四道）⇒ 没有一份
+稳定、机器可读、可按 tag 取的全量清单面。
+
+`docs/mcp-tools.json` 就是这份清单：
+
+- **单一真相**：由 `pkg/mcp/manifest.go` 从**运行时注册表**（`mcp.Tools` + `mcp.PlanOnlyTools`）
+  直接构造 ⇒ 每个工具的 `name` / `description` / `inputSchema` 与 `tools/list` **逐字段一致**
+  （不是手抄的第二份清单）。
+- **逐工具标注**（全部可推导，零手抄表）：
+
+  | 字段 | 含义 | 来源 |
+  |---|---|---|
+  | `annotations.readOnlyHint` | 是否只读 | 非写工具为 true |
+  | `kubuddy.kind` | `read` / `write` | `mcp.Tool.PlanOnly`（本仓对「写工具集合」的定义） |
+  | `kubuddy.requiresApproval` | 是否必须经 plan 审批流 | 同上 |
+  | `kubuddy.dangerLevel` | `LOW`/`MEDIUM`/`HIGH` | `mcp.ToolMeta.DangerLevel` |
+  | `kubuddy.dryRunSupported` | 是否支持 dryRun 预演 | `mcp.ToolMeta.DryRunSupported` |
+  | `kubuddy.visibility.*` | 可见性条件（scope/apiGroup/resource/verb/skipRbac） | `mcp.ToolMeta` |
+  | `kubuddy.visibility.capabilityFeatureKey` | capability 门判定键 | `mcp.CapabilityFeatureKey`（与运行时门同源） |
+
+- **官方 schema 形态**：`tools[]` + `inputSchema`（JSON Schema）⇒ 通用 MCP 客户端/网关可直接消费。
+- **按 tag 取**：`https://raw.githubusercontent.com/yi-nology/kubuddy-service/<tag>/docs/mcp-tools.json`
+- **CI 门禁**：改了工具没重生成清单 ⇒ `pkg/mcp` 的 `TestManifestMatchesCommittedFile` 判红
+  （入库文件与现算结果按**字节**比对；跑在 `make test` ⇒ CI 门禁）。
+  重生成：`make mcp-manifest`（等价于 `go run ./tools/mcpmanifest -out docs/mcp-tools.json`）。
+
+⚠ 清单是**全量**注册表（含被审批门藏起的写工具），运行时 `tools/list` 是它的**逐用户子集**；
+平台侧按 `kubuddy.visibility` / `requiresApproval` 自己裁剪，而不是靠试调用去探。

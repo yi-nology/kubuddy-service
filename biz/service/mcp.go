@@ -24,14 +24,12 @@ import (
 	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
 )
 
-// MCP 协议常量（对齐原 Spring AI 的 STREAMABLE 传输）。
+// MCP 协议常量。
+//
+// ⚠ 协议版本 / 服务名 / 服务版本三个常量住在 **pkg/mcp**（协议包），不在这里。
+// 机器可读工具清单（pkg/mcp/manifest.go，issue #26）要用同一组值 ⇒
+// 单一真相，不各写一份（否则清单与运行时必然漂移）。
 const (
-	mcpProtocolVersion = "2025-03-26"
-	// mcpServerName 是 initialize 响应里 serverInfo.name 的取值。
-	// 品牌面：KuBuddy 用自己的名字（原版为 kuboard-mcp-server）。
-	// 该字段仅用于客户端展示，不参与任何协议断言。
-	mcpServerName    = "kubuddy"
-	mcpServerVersion = "1.0.0"
 	// mcpJSONRPCErrorDisabled 是 MCP 未启用时的错误码（对齐原 -32001）。
 	mcpJSONRPCErrorDisabled = -32001
 )
@@ -75,8 +73,12 @@ func (s *Services) RegisterMCP(c *app.RequestContext) {
 //
 // s 为门的宿主（nil ⇒ capabilityGate == null，跳过第 3 道，对应原版
 // setCapabilityGate 未注入的形态）。
-// ⚠️ 全量清单 = 对外 24 个 + plan-only 9 个：原版 allCallbacks 注册了全部
-// 33 个工具，审批门关时写工具**会**出现在列表里 —— 只遍历 mcp.Tools 会漏。
+// ⚠️ 全量清单 = 对外 31 个 + plan-only 10 个 = 41 个：原版 allCallbacks 注册了
+// 全部 41 个工具（v4.3.7.1 起 PlanToolRegistry 扩到 10 个），审批门关时写工具
+// **会**出现在列表里 —— 只遍历 mcp.Tools 会漏。
+//
+// 机器可读的全量清单见 pkg/mcp/manifest.go（issue #26）：docs/mcp-tools.json
+// 由运行时注册表现算，与 tools/list 逐字段一致。
 func mcpVisibleTools(cfg *sysconf.ConfigMcp, authority *authz.Authority, s *Services) []*mcp.Tool {
 	if cfg == nil {
 		cfg = sysconf.DefaultMcp()
@@ -355,11 +357,11 @@ func mcpInitializeResult() *orderedmap.Map {
 	caps.Put("tools", tools)
 
 	serverInfo := orderedmap.New()
-	serverInfo.Put("name", mcpServerName)
-	serverInfo.Put("version", mcpServerVersion)
+	serverInfo.Put("name", mcp.ServerName)
+	serverInfo.Put("version", mcp.ServerVersion)
 
 	out := orderedmap.New()
-	out.Put("protocolVersion", mcpProtocolVersion)
+	out.Put("protocolVersion", mcp.ProtocolVersion)
 	out.Put("capabilities", caps)
 	out.Put("serverInfo", serverInfo)
 	return out

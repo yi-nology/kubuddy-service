@@ -7900,3 +7900,36 @@ poddisruptionbudgets` 六页**零数据请求**（直连族空范围不发请求
 ⚠️ **未做**：存量月表（含升级当月表）不回填 `event_id` ⇒ 这段时间的事件 `eventId` 降级为行主键 id
 （雪花口径，跨月唯一，HA 下理论上可能撞）；是否 ALTER 回填需人工确认目标库变更窗口。
 未在真实 PG / openGauss 上实跑缺列兜底路径，未做平台侧端到端对账联调。
+
+### ISSUE-147 MCP 工具面缺机器可读清单：平台无法在不建 MCP 会话的前提下枚举工具（P2 · 能力缺口）—— ✅ 已修（2026-12-15）
+
+**GitHub 单**：#26（fuxi 平台接入需求 · 第四批）。
+
+**现象**：对外只有 thrift 形态的 `idl/mcp.thrift`，而运行时的 `tools/list` 是**逐用户裁剪**的
+（白名单 → RBAC → capability 门 → 审批门，四道）⇒ 平台无法在不建立 MCP 会话的前提下枚举
+「有哪些工具、各自入参出参、哪些是写操作、哪些需要审批」；工具一改也没有任何对外信号。
+
+**修复**（PR #61，v0.3.11）：
+
+1. **机器可读全量清单**：`docs/mcp-tools.json` —— 由 `pkg/mcp/manifest.go` 从**运行时注册表**
+   （`mcp.Tools` + `mcp.PlanOnlyTools`）现算，`name` / `description` / `inputSchema` 与
+   `tools/list` **逐字段一致**（零手抄表）；官方 schema 形态（`tools[]` + `inputSchema`）
+   ⇒ 通用 MCP 客户端 / 网关可直接消费；随 tag 发布，可按 tag 取。
+2. **逐工具标注**（全部从注册表推导）：`annotations.readOnlyHint`、`kubuddy.kind`
+   （read/write）、`kubuddy.requiresApproval`、`kubuddy.dangerLevel`、
+   `kubuddy.dryRunSupported`、`kubuddy.visibility.*`（scopeType / apiGroup / resource /
+   verb / skipRbac）与 `kubuddy.visibility.capabilityFeatureKey`（capability 门判定键，
+   与运行时门**同源同规则**）。
+3. **CI 门禁**：入库清单与现算结果按**字节**比对 ⇒ 改了工具没重生成即红
+   （`pkg/mcp/manifest_test.go`，跑在 `make test` ⇒ CI）；重生成 `make mcp-manifest`。
+   变异自证：改入库清单 / 改运行时注册表两种变异均判红，还原后复绿。
+4. **单一真相收口**：协议版本 / 服务名 / 服务版本从 `biz/service` 迁到 `pkg/mcp`；
+   capability 判定键规则收口到 `mcp.CapabilityFeatureKey`（`biz/service` 改为转发）。
+
+**边界**：清单是**全量**注册表（含被审批门藏起的写工具），运行时 `tools/list` 是它的**逐用户子集**
+⇒ 平台侧按 `kubuddy.visibility` / `requiresApproval` 自己裁剪，不靠试调用去探；
+主端口路由与 819 例对拍契约**零变化**（清单是独立产物，不进主端口）。
+
+⚠️ **未做**：官方 MCP annotations 里的 `destructiveHint` / `idempotentHint` / `openWorldHint`
+未填（需逐工具人工语义标注 ⇒ 不维护第二份手抄表）；清单是**静态**产物（不含集群能力实测值），
+按集群裁剪仍需平台侧自行查询集群能力。

@@ -698,7 +698,7 @@ func (s *Services) buildDiagnosticsClusters() []*diagCluster {
 			processingIDs = append(processingIDs, taskRows[i].ID)
 		}
 	}
-	failedLogs := s.diagLatestFailedLogs(processingIDs)
+	failedLogs := s.latestFailedLogsByTaskIDs(processingIDs)
 
 	// 上游 advisor.of(task, syncConfig.getFsyncWatchCacheWindowSeconds()) 的缓存窗口。
 	cacheWindowSeconds := s.Conf.ClusterSyncFsyncWatchCacheWindowSeconds()
@@ -749,7 +749,7 @@ func (s *Services) buildDiagnosticsClusters() []*diagCluster {
 			if st.Degraded {
 				st.DegradedSince = dbInstantPtr(t.SyncDegradedSince)
 				st.DegradedReason = t.SyncDegradedReason
-				st.DegradedInfo = diagSyncDegradedInfo(t, cacheWindowSeconds)
+				st.DegradedInfo = syncDegradedInfoOf(t, cacheWindowSeconds)
 			}
 			// lastFailure* 取自「最近一条失败日志」（上游 replayLogs）。
 			if log, ok := failedLogs[t.ID]; ok {

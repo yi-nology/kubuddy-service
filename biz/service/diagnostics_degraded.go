@@ -40,11 +40,11 @@ import (
 // diagSyncConfigPath 是上游 advice 的配置页路径（KuboardSyncDegradedAdvice.SYNC_CONFIG_PATH）。
 const diagSyncConfigPath = "/config/systemconfigs?tab=00000000200"
 
-// diagSyncDegradedInfo 复刻 KuboardSyncDegradedInfoAdvisor.of(task, cacheWindowSeconds)。
+// syncDegradedInfoOf 复刻 KuboardSyncDegradedInfoAdvisor.of(task, cacheWindowSeconds)。
 //
 // 非受限同步（sync_degraded 为空或 0）⇒ 返回 nil（对齐上游 degradedInfo 为 null ⇒ 字段不出现）；
 // 受限同步 ⇒ 返回按上游字段序装配的 degradedInfo 对象。
-func diagSyncDegradedInfo(t *db.TableClusterSyncTask, cacheWindowSeconds int) *orderedmap.Map {
+func syncDegradedInfoOf(t *db.TableClusterSyncTask, cacheWindowSeconds int) *orderedmap.Map {
 	if t == nil || t.SyncDegraded == 0 {
 		return nil
 	}

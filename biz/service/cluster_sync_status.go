@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
 )
 
 // ---------------------------------------------------------------------------
@@ -53,6 +54,12 @@ type syncStatusContext struct {
 	failingResourceCount int
 	// pendingRetryCount：待重试的任务数（上游 pendingRetryCount）。
 	pendingRetryCount int
+	// failureInfos：失败任务的失败详情（上游 SyncFailureEnricher.resolve）。
+	failureInfos map[string]*orderedmap.Map
+	// importFailureInfo：集群级导入失败详情（上游 pickImportFailureInfo）。
+	importFailureInfo *orderedmap.Map
+	// cacheWindowSeconds：受限同步判定的缓存窗口（上游 fsyncWatchCacheWindowSeconds）。
+	cacheWindowSeconds int
 }
 
 // newSyncStatusContext 采集同步状态富化上下文。
@@ -63,24 +70,36 @@ type syncStatusContext struct {
 //	failureInfos     ← syncFailureEnricher.resolve(...)（本仓未移植，见 ISSUE-123）
 //	每个 task 的 stale / pendingRetry 判定 ← SyncFreshness / SyncTaskRetrySelector
 func (s *Services) newSyncStatusContext(clusterID string, tasks []db.TableClusterSyncTask) *syncStatusContext {
+	return s.newSyncStatusContextWithName(clusterID, "", tasks)
+}
+
+// newSyncStatusContextWithName 是带集群名的版本：上游 getClusterByUid 传的是
+// cluster.getMetadata().getName()，失败建议（advices.params.clusterName）要回显它。
+func (s *Services) newSyncStatusContextWithName(clusterID, clusterName string, tasks []db.TableClusterSyncTask) *syncStatusContext {
 	now := time.Now()
 	snapshot := now
 	ctx := &syncStatusContext{
 		cachedRowsByTask:      s.clusterCachedRowsByTask(clusterID),
 		cachedRowsUpdatedAt:   &snapshot,
 		staleThresholdMinutes: s.Conf.ClusterSyncStaleThresholdMinutes(),
+		cacheWindowSeconds:    s.Conf.ClusterSyncFsyncWatchCacheWindowSeconds(),
 		now:                   now,
 	}
 	notFinished := s.clusterSyncNotFinishedMinutes()
+	noProgress := s.Conf.ClusterSyncFsyncRestartOnNoProgressInMinutes()
 	for i := range tasks {
 		t := &tasks[i]
 		if syncTaskIsFailed(t) || t.SyncDegraded != 0 {
 			ctx.failingResourceCount++
 		}
-		if syncTaskPendingRetry(t, notFinished, now) {
+		if syncTaskPendingRetry(t, notFinished, noProgress, now) {
 			ctx.pendingRetryCount++
 		}
 	}
+	// 上游 getClusterByUid:386-389：failureInfos ← syncFailureEnricher.resolve(...)
+	ctx.failureInfos = s.syncFailureResolve(tasks, clusterName, now)
+	// 上游 getClusterByUid:413：importFailureInfo ← pickImportFailureInfo(...)
+	ctx.importFailureInfo = syncPickImportFailureInfo(tasks, ctx.failureInfos)
 	return ctx
 }
 
@@ -226,7 +245,7 @@ func syncIsAPIDiscoveryTask(t *db.TableClusterSyncTask) bool {
 // ⚠ 上游的 isStalled 有两条分支：FullSyncRunRegistry 有运行记录时按「无进展」判，
 //
 //	没有记录时按「processing 超过 N 分钟未结束」判。本仓无运行注册表 ⇒ 恒走后者。
-func syncTaskPendingRetry(t *db.TableClusterSyncTask, notFinishedMinutes int, now time.Time) bool {
+func syncTaskPendingRetry(t *db.TableClusterSyncTask, notFinishedMinutes, noProgressMinutes int, now time.Time) bool {
 	if t == nil || syncIsAPIDiscoveryTask(t) {
 		return false
 	}
@@ -237,6 +256,10 @@ func syncTaskPendingRetry(t *db.TableClusterSyncTask, notFinishedMinutes int, no
 	case "failed", "created":
 		return true
 	case "processing":
+		// 有运行记录 ⇒ 上游按「无进展」判（run.isStale）。
+		if run := fullSyncRuns.find(t.ClusterID, t.K8sResourceName); run != nil {
+			return run.isStale(noProgressMinutes)
+		}
 		if notFinishedMinutes <= 0 {
 			return false
 		}

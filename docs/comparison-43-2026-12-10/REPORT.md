@@ -202,3 +202,32 @@ curl -s -H "Authorization: Bearer $TOKEN" \
 ```
 
 证据：`evidence/`（`ab-structure.json` 结构对拍、`diag-*.json` 诊断原文、`ui-*.ndjson` 页面 DOM、`java-routes.json` 重抽的 184 条原版路由）。
+## 6. 集群载荷面补齐「失败详情 / 受限详情 / 全量同步进度」（2026-12-14 第三十轮）
+
+§4.3 收的是**诊断页**（`clusters[].syncTasks[]`）的两个字段。本轮把 ISSUE-123 剩下的四组字段补在**集群载荷面**（`GET /api/cluster.kuboard.cn/v4/cluster/{uid}` 的 `status.synchronizeStatus[]` 与 `status.importFailureInfo`）。
+
+| 字段 | 上游真相源 | 复刻端落点 |
+|---|---|---|
+| `degradedInfo` | `KuboardSyncDegradedInfoAdvisor.of(task, cacheWindowSeconds)` | `biz/service/diagnostics_degraded.go`（诊断页与集群详情页**共用**，函数改名 `syncDegradedInfoOf`） |
+| `failureInfo` | `SyncFailureAdvisor`（371 行：8 类 category / severity / hints / advices / detail）＋ `SyncFailureEnricher.resolve` | `biz/service/cluster_sync_failure.go`（新建） |
+| `importFailureInfo` | `SyncFailureEnricher.pickImportFailureInfo`（失败任务里取 `failedAt` 最晚的一条） | 同上 |
+| `progress{ObjectCount,PageCount,UpdatedAt}` | `FullSyncRunRegistry` ＋ `SyncProgressEnricher.apply` | `biz/service/full_sync_run_registry.go`（新建，挂在全量同步分页循环） |
+
+**上游字段声明序**（`KuboardClusterStatusSync` / `KuboardClusterStatus`）已逐项对齐：task 行是
+`… resourceVersion → degradedInfo → failureInfo → cachedRows → lastSuccessEndTime → lastDataUpdateTime → stale → progress*`；
+集群级是 `… healthStatusLastCheckTime → importFailureInfo → failingResourceCount → pendingRetryCount → cachedRowsTotal → cachedRowsUpdatedAt → staleThresholdMinutes`。
+
+**43 环境对拍**（同一物理集群 k3s43；两侧 UID 不同：复刻 `a1nexfdjki68`、原版 `a2mrz71m66f4`）：
+
+- `status` **键集与键序零差异**；30 条 `synchronizeStatus` 每个字段的出现次数逐项一致（`incrementalSyncStatus` 8/8、`k8sResourceVersion` 29/29）；首条 task 键序一致。
+- **诱导失败态**对拍（两侧同置 `incrementalSyncStatus=failed`、复刻侧插入一条 410 日志，取完即回滚）：
+  `failureInfo` 的键序与结构逐项一致 —— `category=paginationExpired` / `severity=warning` /
+  `hints=[highChurn, hugeResource]` / `advices=[retryLater]` / `detail{requestUrl,responseCode,message,logId,logTime}`；
+  集群级 `importFailureInfo` 同形。
+- 对拍抓到并修掉一处**真差异**：原版 `detail.message` 是**空串**（上游 exceptionText 永不为 null ⇒ Jackson NON_NULL 也不省略），
+  复刻端此前把空串当成「无值」省略了该键 ⇒ 已改为恒输出，并补回归用例钉死。
+
+**回归**：新增 3 个测试文件（分类表 14 例含 3 例判定顺序敏感、severity、hints/advices、字段序、detail 取值链与 512 截断、attempts 口径、importFailureInfo 取最晚、载荷接线 3 例、登记簿用例）；
+**变异验证**：调换 `classify` 里 authRejected/paginationExpired 的判定顺序 ⇒ 3 例变红；摘掉载荷里的 `failureInfo` 接线 ⇒ 载荷用例变红；还原后全绿。
+本地 `make check` 全绿。
+

@@ -528,7 +528,7 @@ func (s *Services) getClusterByUid(ctx context.Context, c *app.RequestContext, r
 	tasks := []db.TableClusterSyncTask{}
 	_ = s.DB.Where("cluster_id = ?", row.ID).Order("create_time ASC").Find(&tasks).Error
 
-	payload, err := s.kubuddyClusterPayload(&row, tasks, s.newSyncStatusContext(row.ID, tasks))
+	payload, err := s.kubuddyClusterPayload(&row, tasks, s.newSyncStatusContextWithName(row.ID, row.Name, tasks))
 	if err != nil {
 		// 上游 populateKuboardCluster 不吞异常 ⇒ KuboardException(500, Jackson 文案)。
 		response.Fail(c, http.StatusInternalServerError, err.Error())
@@ -936,7 +936,7 @@ func (s *Services) clusterRestartFailed(c *app.RequestContext, uid string) {
 	notFinished := s.clusterSyncNotFinishedMinutes()
 	targets := make([]db.TableClusterSyncTask, 0, len(tasks))
 	for i := range tasks {
-		if syncTaskPendingRetry(&tasks[i], notFinished, now) {
+		if syncTaskPendingRetry(&tasks[i], notFinished, s.Conf.ClusterSyncFsyncRestartOnNoProgressInMinutes(), now) {
 			targets = append(targets, tasks[i])
 		} else {
 			result.skippedResources = append(result.skippedResources, tasks[i].K8sResourceName)
@@ -1362,6 +1362,11 @@ func (s *Services) kubuddyClusterPayload(row *db.TableCluster, tasks []db.TableC
 	}
 	putStr(status, "healthStatusReason", row.CacheHealthStatusReason)
 	putAny(status, "healthStatusLastCheckTime", clusterTimePtr(row.CacheHealthStatusLastCheckTime))
+	// 上游 getClusterByUid:413：importFailureInfo ← pickImportFailureInfo(...)
+	// （集群级「导入失败」详情；list 路径不设 ⇒ 字段不出现）。
+	if syncCtx != nil && syncCtx.importFailureInfo != nil {
+		status.Put("importFailureInfo", syncCtx.importFailureInfo)
+	}
 	// ⚠️ cachedRowsTotal(long) / staleThresholdMinutes(int) 在上游是 **primitive**
 	//   ⇒ Jackson 的 NON_NULL 策略也**恒输出**。
 	//   list 路径：上游 populateKuboardCluster **不设** ⇒ 恒 0 / 0；
@@ -1403,7 +1408,10 @@ var k8sVersionFieldOrder = []string{
 //	lastSuccessEndTime / lastDataUpdateTime / stale / progressObjectCount /
 //	progressPageCount / progressUpdatedAt
 //
-// ⚠️ degradedInfo / failureInfo / progress* 本仓未移植（见 docs/ISSUES.md ISSUE-123）。
+// ⚠️ degradedInfo / failureInfo / importFailureInfo / progress* 已于本轮补齐
+//
+//	（对齐上游 KuboardSyncDegradedInfoAdvisor / SyncFailureAdvisor / SyncFailureEnricher /
+//	SyncProgressEnricher，见 docs/ISSUES.md ISSUE-123）。
 func syncStatusPayload(tasks []db.TableClusterSyncTask, ctx *syncStatusContext) []*orderedmap.Map {
 	out := make([]*orderedmap.Map, 0, len(tasks))
 	for i := range tasks {
@@ -1428,6 +1436,15 @@ func syncStatusPayload(tasks []db.TableClusterSyncTask, ctx *syncStatusContext) 
 		item.Put("incrementalSyncCycleCount", t.IncrementalSyncCycleCount).
 			Put("createTime", clusterFormatTime(t.CreateTime)).
 			Put("resourceVersion", t.ResourceVer)
+		// 上游声明序：resourceVersion → degradedInfo → failureInfo → cachedRows。
+		// degradedInfo ← KuboardSyncDegradedInfoAdvisor.of(task, cacheWindowSeconds)；
+		// failureInfo ← SyncFailureEnricher.resolve（只有失败任务才有）。
+		if degraded := syncDegradedInfoOf(t, ctx.cacheWindowSeconds); degraded != nil {
+			item.Put("degradedInfo", degraded)
+		}
+		if failure := ctx.failureInfos[t.ID]; failure != nil {
+			item.Put("failureInfo", failure)
+		}
 		// ⚠️ cachedRows(long) / stale(boolean) 在上游是 **primitive** ⇒ 恒输出。
 		//   cachedRows ← SyncRowCountService（缓存行数）；stale ← SyncFreshness.isStale。
 		item.Put("cachedRows", ctx.cachedRowsByTask[t.ID])
@@ -1435,6 +1452,12 @@ func syncStatusPayload(tasks []db.TableClusterSyncTask, ctx *syncStatusContext) 
 		putAny(item, "lastSuccessEndTime", clusterTimePtr(syncLastSuccessEndTime(t)))
 		putAny(item, "lastDataUpdateTime", clusterTimePtr(ldu))
 		item.Put("stale", syncIsStale(ldu, ctx.staleThresholdMinutes, ctx.now))
+		// 上游 SyncProgressEnricher.apply：全量同步在跑 ⇒ 输出进度三字段。
+		if run := fullSyncRuns.find(t.ClusterID, t.K8sResourceName); run != nil && !run.isCancelled() {
+			item.Put("progressObjectCount", run.processedCount()).
+				Put("progressPageCount", run.pageCount()).
+				Put("progressUpdatedAt", clusterFormatTime(run.lastProgressAt()))
+		}
 		out = append(out, item)
 	}
 	return out

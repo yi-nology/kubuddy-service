@@ -301,13 +301,13 @@ func TestSyncTaskPendingRetry(t *testing.T) {
 		{"processing 无开始时间", &db.TableClusterSyncTask{K8sResourceName: "deployments", FullSyncStatus: "processing"}, true},
 	}
 	for _, c := range cases {
-		if got := syncTaskPendingRetry(c.task, 5, now); got != c.want {
+		if got := syncTaskPendingRetry(c.task, 5, 10, now); got != c.want {
 			t.Errorf("%s：pendingRetry = %v, want %v", c.name, got, c.want)
 		}
 	}
 	// 阈值 <= 0 ⇒ 不算超时（上游 isStalled 的 <=0 分支）。
 	proc := &db.TableClusterSyncTask{K8sResourceName: "deployments", FullSyncStatus: "processing", FullSyncStartTime: &old}
-	if syncTaskPendingRetry(proc, 0, now) {
+	if syncTaskPendingRetry(proc, 0, 10, now) {
 		t.Errorf("阈值 0 ⇒ 不该判为待重试")
 	}
 }

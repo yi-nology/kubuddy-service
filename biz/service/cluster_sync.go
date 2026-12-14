@@ -291,7 +291,11 @@ func (s *Services) fullSyncCluster(row *db.TableCluster) error {
 			Resource: d.Resource,
 			SyncType: cfg[key],
 		}
-		count, resourceVersion, err := s.syncResourceItems(ctx, cli, row, task.ID, cr, d.APIVersion, d.Kind)
+		// 全量同步在跑的运行态（对齐上游 FullSyncRunRegistry）：集群详情页的
+		// progressObjectCount / progressPageCount / progressUpdatedAt 来自它。
+		run := fullSyncRuns.register(row.ID, d.Resource)
+		count, resourceVersion, err := s.syncResourceItems(ctx, cli, row, task.ID, cr, d.APIVersion, d.Kind, run)
+		fullSyncRuns.unregister(run)
 		if err != nil {
 			// 对齐原 SyncTaskFullSyncBase.run 失败收尾：status=failed、end_time=now
 			//（object_count 在锁任务时已归 0 ⇒ 失败行的计数是 0）。
@@ -413,7 +417,7 @@ func (s *Services) refreshSyncTaskManager(row *db.TableCluster) error {
 // syncResourceItems 拉取一种资源的所有对象并写入 kb_cluster_sync_data。
 //
 // 返回写入条数与 apiserver 的 resourceVersion。
-func (s *Services) syncResourceItems(ctx context.Context, cli *pkgcluster.Client, row *db.TableCluster, taskID string, cr *cluster.CachedResourceConfig, apiVersion, kind string) (int64, string, error) {
+func (s *Services) syncResourceItems(ctx context.Context, cli *pkgcluster.Client, row *db.TableCluster, taskID string, cr *cluster.CachedResourceConfig, apiVersion, kind string, run *fullSyncRun) (int64, string, error) {
 	resource := cr.Resource
 	// ⚠️ 不要「先删后插」：全量同步要跑好几秒（分页拉 apiserver），
 	// 先删会让 kb_cluster_sync_data 在这个窗口里**整段为空** ⇒
@@ -425,6 +429,7 @@ func (s *Services) syncResourceItems(ctx context.Context, cli *pkgcluster.Client
 	cont := ""
 	total := int64(0)
 	lastResourceVersion := ""
+	pageIndex := int64(0)
 	for range clusterSyncMaxPages {
 		q := fmt.Sprintf("?limit=%d", clusterSyncPageLimit)
 		if cont != "" {
@@ -460,6 +465,16 @@ func (s *Services) syncResourceItems(ctx context.Context, cli *pkgcluster.Client
 				seenUIDs[uid] = true
 			}
 			total++
+			if run != nil {
+				// 对齐上游 run.addProcessed(1) / run.addObjectWritten(1)
+				run.addProcessed(1)
+				run.addObjectWritten(1)
+			}
+		}
+		pageIndex++
+		if run != nil {
+			// 对齐上游 run.progress(passCount, pageIndex)
+			run.progress(total, pageIndex)
 		}
 		cont = list.Metadata.Continue
 		if cont == "" {

@@ -78,3 +78,67 @@ func (s *Store) ClusterSyncStaleThresholdMinutes() int {
 	}
 	return cfg.StaleThresholdMinutes
 }
+
+// ConfigClusterSyncDegradeWindow 是上游 ConfigClusterSync 的 degradeWindowMinutes 字段子集。
+//
+// 上游 cn/kuboard/systemconfig/config/ConfigClusterSync.java:57-58,151-152：
+//
+//	private int degradeWindowMinutes = 30;
+//	public static final int DEFAULT_DEGRADE_WINDOW_MINUTES = 30;
+//	public int getDegradeWindowMinutes() { return this.degradeWindowMinutes <= 0 ? 30 : this.degradeWindowMinutes; }
+type ConfigClusterSyncDegradeWindow struct {
+	DegradeWindowMinutes int `json:"degradeWindowMinutes"`
+}
+
+// DefaultDegradeWindowMinutes 对齐上游 DEFAULT_DEGRADE_WINDOW_MINUTES。
+const DefaultDegradeWindowMinutes = 30
+
+// ClusterSyncDegradeWindowMinutes 读 ConfigClusterSync 的 degradeWindowMinutes
+// （<=0 ⇒ 30，对齐上游 getter）。
+//
+// 该值是「最近失败次数」的统计窗口（上游 SyncFailureEnricher.loadFailureCounts）：
+// 窗口内同一任务的失败条数决定 failureInfo.attempts。
+func (s *Store) ClusterSyncDegradeWindowMinutes() int {
+	if s == nil {
+		return DefaultDegradeWindowMinutes
+	}
+	var cfg ConfigClusterSyncDegradeWindow
+	ok, err := s.Get("ConfigClusterSync", &cfg)
+	if err != nil || !ok {
+		return DefaultDegradeWindowMinutes
+	}
+	if cfg.DegradeWindowMinutes <= 0 {
+		return DefaultDegradeWindowMinutes
+	}
+	return cfg.DegradeWindowMinutes
+}
+
+// ConfigClusterSyncNoProgress 是上游 ConfigClusterSync 的
+// fsyncRestartOnNoProgressInMinutes 字段子集。
+//
+// 上游 cn/kuboard/systemconfig/config/ConfigClusterSync.java:15,262-265：
+//
+//	private int fsyncRestartOnNoProgressInMinutes = 10;
+//	public int getFsyncRestartOnNoProgressInMinutes() { return this.fsyncRestartOnNoProgressInMinutes; }
+//
+// ⚠ 上游 getter **不做下限兜底**（<=0 原样返回），但 FullSyncRunRegistry.Run.isStale
+// 对 minutes <= 0 按 10 分钟兜底 ⇒ 两层兜底叠起来的效果是「<=0 也按 10 分钟」。
+//
+// 用指针区分「键缺失」（Jackson 保留字段初值 10）与「显式写了 0」。
+type ConfigClusterSyncNoProgress struct {
+	FsyncRestartOnNoProgressInMinutes *int `json:"fsyncRestartOnNoProgressInMinutes"`
+}
+
+// ClusterSyncFsyncRestartOnNoProgressInMinutes 读 ConfigClusterSync 的
+// fsyncRestartOnNoProgressInMinutes（键缺失 ⇒ 10，对齐上游字段初值）。
+func (s *Store) ClusterSyncFsyncRestartOnNoProgressInMinutes() int {
+	if s == nil {
+		return 10
+	}
+	var cfg ConfigClusterSyncNoProgress
+	ok, err := s.Get("ConfigClusterSync", &cfg)
+	if err != nil || !ok || cfg.FsyncRestartOnNoProgressInMinutes == nil {
+		return 10
+	}
+	return *cfg.FsyncRestartOnNoProgressInMinutes
+}

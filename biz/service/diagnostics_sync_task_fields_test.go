@@ -138,13 +138,13 @@ func TestDiagSyncTaskKeyOrder(t *testing.T) {
 // TestDiagSyncTaskDegradedOnlyWhenRestricted 钉住「非受限同步 ⇒ 无 degradedInfo」。
 func TestDiagSyncTaskDegradedOnlyWhenRestricted(t *testing.T) {
 	// sync_degraded = 0 ⇒ 非受限 ⇒ advisor 返回 null ⇒ 无 degradedInfo。
-	info := diagSyncDegradedInfo(&db.TableClusterSyncTask{ID: "t1"}, 0)
+	info := syncDegradedInfoOf(&db.TableClusterSyncTask{ID: "t1"}, 0)
 	if info != nil {
 		t.Fatalf("非受限同步时 degradedInfo 应为 nil，实际 %v", info)
 	}
 
 	// sync_degraded != 0 ⇒ 受限 ⇒ degradedInfo 非 nil 且 degraded=true。
-	info = diagSyncDegradedInfo(&db.TableClusterSyncTask{ID: "t1", SyncDegraded: 1}, 0)
+	info = syncDegradedInfoOf(&db.TableClusterSyncTask{ID: "t1", SyncDegraded: 1}, 0)
 	if info == nil {
 		t.Fatalf("受限同步时 degradedInfo 不应为 nil")
 	}
@@ -183,7 +183,7 @@ func TestDiagDegradedInfoFromEvidence(t *testing.T) {
 		SyncDegradedReason:   &reason,
 		SyncDegradedEvidence: &evidence,
 	}
-	info := diagSyncDegradedInfo(task, 0)
+	info := syncDegradedInfoOf(task, 0)
 	if info == nil {
 		t.Fatalf("受限同步时 degradedInfo 不应为 nil")
 	}
@@ -244,7 +244,7 @@ func TestDiagDegradedInfoFromEvidence(t *testing.T) {
 func TestDiagDegradedInfoCacheWindowFromConfig(t *testing.T) {
 	evidence := `{"cacheWindowMillis":300000,"objectCount":10}`
 	task := &db.TableClusterSyncTask{ID: "t1", SyncDegraded: 1, SyncDegradedEvidence: &evidence}
-	info := diagSyncDegradedInfo(task, 600)
+	info := syncDegradedInfoOf(task, 600)
 	raw, _ := json.Marshal(info)
 	var got map[string]any
 	_ = json.Unmarshal(raw, &got)
@@ -311,7 +311,7 @@ func TestDiagSyncTaskRowsOldTableWithoutDegradedColumn(t *testing.T) {
 		t.Fatalf("旧库查询应取到 k8s_resource_version，实际 %v", rows[0].K8sResourceVersion)
 	}
 	// 旧库没有受限同步列 ⇒ 非受限 ⇒ degradedInfo 为 nil。
-	if info := diagSyncDegradedInfo(&rows[0], 0); info != nil {
+	if info := syncDegradedInfoOf(&rows[0], 0); info != nil {
 		t.Fatalf("旧库场景 degradedInfo 应为 nil，实际 %v", info)
 	}
 	// 旧库场景序列化也不该缺 degraded 键。
@@ -368,7 +368,7 @@ func TestDiagSyncTaskRowsNewTableWithDegradedColumn(t *testing.T) {
 		t.Fatalf("新库查询应取到 sync_degraded_reason=%s，实际 %v", reason, rows[0].SyncDegradedReason)
 	}
 	// 受限同步 ⇒ advisor 能装配出 degradedInfo。
-	if info := diagSyncDegradedInfo(&rows[0], 0); info == nil {
+	if info := syncDegradedInfoOf(&rows[0], 0); info == nil {
 		t.Fatalf("受限同步时 degradedInfo 不应为 nil")
 	}
 }

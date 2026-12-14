@@ -3,6 +3,17 @@
 > 本文件由 `scripts/gen-changelog.sh` 从 git tag + 提交信息自动生成，请勿手工编辑。
 > 发布流程：`git tag vX.Y.Z && git push origin vX.Y.Z && ./scripts/gen-changelog.sh`。
 
+## [v0.3.11] - 2026-12-15
+
+### 新增
+
+- 机器可读工具清单 —— 与 tools/list 逐字段同源 + CI 门禁（issue #26） (6691054)
+
+### 其他
+
+- Merge pull request #61 from yi-nology/feat/kubuddy-service-26-mcp-manifest (ffa46e7)
+- Merge pull request #60 from yi-nology/release/v0.3.10 (d82d439)
+
 ## [v0.3.10] - 2026-12-15
 
 ### 新增

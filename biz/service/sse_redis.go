@@ -22,13 +22,21 @@ import (
 const sseRedisChannel = "channel:kuboard-sse-event"
 
 // RedisSsePublisher 对齐原版 RedisSsePublisher：整帧 JSON 发到 Redis 频道。
+//
+// ⚠️ 扩展（issue #28）：发布侧额外承担**序号分配（INCR）+ 历史留存
+// （List）+ 回放**——序号必须在发布侧分配（INCR 全局单调），否则多实例
+// 各编一份号、续传游标跨实例失效（详见 sse_replay.go 的归属说明）。
 type RedisSsePublisher struct {
-	rdb *redis.Client
+	rdb     *redis.Client
+	history *redisSseHistory
 }
 
 // NewRedisSsePublisher 构造 Redis 发布者。
 func NewRedisSsePublisher(rdb *redis.Client) *RedisSsePublisher {
-	return &RedisSsePublisher{rdb: rdb}
+	return &RedisSsePublisher{
+		rdb:     rdb,
+		history: newRedisSseHistory(rdb, defaultSseReplayBuffer),
+	}
 }
 
 // Send 对齐 RedisSsePublisher.send：把整帧发到频道。
@@ -40,6 +48,8 @@ func (p *RedisSsePublisher) Send(event SseEvent) {
 	if p == nil || p.rdb == nil {
 		return
 	}
+	// 先分配序号并入历史（跨实例共享）⇒ 补发与实时帧同一套 seq 体系。
+	event = p.history.prepare(sseTopicNameOfEvent(event), event)
 	buf, err := json.Marshal(event)
 	if err != nil {
 		logx.Warn("Redis SSE 事件序列化失败", "id", event.ID, "err", err)
@@ -50,6 +60,16 @@ func (p *RedisSsePublisher) Send(event SseEvent) {
 	if err := p.rdb.Publish(ctx, sseRedisChannel, buf).Err(); err != nil {
 		logx.Warn("Redis SSE 发布失败", "id", event.ID, "err", err)
 	}
+}
+
+// Replay 返回 topic 上 seq > sinceSeq 的历史事件与缺口状态（issue #28）。
+//
+// 跨实例：历史在 Redis List ⇒ 客户端重连到任意实例都能补发同一份。
+func (p *RedisSsePublisher) Replay(topic string, sinceSeq int64) ([]SseEvent, SseReplayStatus) {
+	if p == nil {
+		return nil, SseReplayStatus{Type: sseReplayStatusType, Topic: topic, SinceSeq: sinceSeq}
+	}
+	return p.history.replay(topic, sinceSeq)
 }
 
 // RedisSseListener 对齐原版 RedisSseListener：订阅频道 → 反序列化 → 本地扇出。

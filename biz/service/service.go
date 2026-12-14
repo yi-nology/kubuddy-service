@@ -39,6 +39,10 @@ type Services struct {
 	// planSse 是 plan 状态变化的 SSE 发布方（原版 ChangePlanSseNotifier
 	// @Component；nil ⇒ 全部 no-op，对齐调用点的 null 判定）。
 	planSse *ChangePlanSseNotifier
+	// sseReplay 是 SSE 事件的回放来源（issue #28 断点续传）：memory 模式是
+	// 进程内历史（仅本副本可见），Redis 模式是 Redis List（跨实例共享）。
+	// nil ⇒ 该实例不支持补发（客户端重连拿不到中断窗口内的事件）。
+	sseReplay SseReplaySource
 
 	// clusterEvict 是集群客户端缓存的跨实例驱逐广播（ISSUE-007 Redis 模式）。
 	// nil ⇒ memory 模式：只做本地驱逐、不广播——对齐原版
@@ -97,12 +101,15 @@ func New(d *gorm.DB, cfg *config.Config) *Services {
 	// 两条路都只产出 SsePublisher 接口，发布方（plan notifier 等）零改动——
 	// 这正是 sse_publisher.go 当初把接口拆出来的目的。
 	var ssePub SsePublisher
+	var sseReplay SseReplaySource
 	if isRedisCache(cfg) {
 		rdb, err := newRedisClient(cfg)
 		if err != nil {
 			// 构造失败不阻断启动：降级为进程内通道（对齐原版 Redis 异常 fail-open）。
 			logx.Error("Redis 客户端构造失败，SSE 降级为进程内通道", "err", err)
-			ssePub = NewMemorySsePublisher(NewMemorySseListener(sseMgr))
+			memPub := NewMemorySsePublisher(NewMemorySseListener(sseMgr))
+			ssePub = memPub
+			sseReplay = memPub
 		} else {
 			sseRedisListener := NewRedisSseListener(rdb, sseMgr)
 			s.clusterEvict = NewClusterClientEvictPublisher(rdb)
@@ -112,12 +119,19 @@ func New(d *gorm.DB, cfg *config.Config) *Services {
 				s.clusterEvict.Close()
 				_ = rdb.Close()
 			}
-			ssePub = NewRedisSsePublisher(rdb)
+			redisPub := NewRedisSsePublisher(rdb)
+			ssePub = redisPub
+			// 回放源与发布方同侧（issue #28）：Redis 模式历史在 Redis List
+			// ⇒ 重连到任意副本都能补发同一份历史（跨实例补齐）。
+			sseReplay = redisPub
 			logx.Info("Redis 通道已启用", "addr", rdb.Options().Addr, "db", rdb.Options().DB)
 		}
 	} else {
-		ssePub = NewMemorySsePublisher(NewMemorySseListener(sseMgr))
+		memPub := NewMemorySsePublisher(NewMemorySseListener(sseMgr))
+		ssePub = memPub
+		sseReplay = memPub
 	}
+	s.sseReplay = sseReplay
 	s.planSse = NewChangePlanSseNotifier(ssePub)
 	return s
 }

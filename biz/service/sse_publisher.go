@@ -71,20 +71,40 @@ func (l *MemorySseListener) Close() {
 }
 
 // MemorySsePublisher 对齐原版 MemorySsePublisher：进程内发布到 listener。
+//
+// ⚠️ 扩展（issue #28）：发布侧额外承担**序号分配 + 历史留存 + 回放**
+// （history 字段）—— 序号必须在发布侧分配，否则 Redis 多实例下各实例
+// 各编一份号、续传游标跨实例失效（详见 sse_replay.go 的归属说明）。
 type MemorySsePublisher struct {
 	listener *MemorySseListener
+	history  *memorySseHistory
 }
 
 // NewMemorySsePublisher 构造 memory 发布者。
 func NewMemorySsePublisher(listener *MemorySseListener) *MemorySsePublisher {
-	return &MemorySsePublisher{listener: listener}
+	return &MemorySsePublisher{
+		listener: listener,
+		history:  newMemorySseHistory(defaultSseReplayBuffer),
+	}
 }
 
 // Send 对齐 MemorySsePublisher.send：转发给 listener（原版是
 // ApplicationEventPublisher.publishEvent，此处直连同一进程内的 listener）。
+//
+// 顺序：先分配序号并入历史，再交给 listener ⇒ 回放出来的历史与实时帧
+// 用的是同一套 seq 体系（消费侧看到的 seq 连续）。
 func (p *MemorySsePublisher) Send(event SseEvent) {
 	if p == nil || p.listener == nil {
 		return
 	}
+	event = p.history.prepare(sseTopicNameOfEvent(event), event)
 	p.listener.Handle(event)
+}
+
+// Replay 返回 topic 上 seq > sinceSeq 的历史事件与缺口状态（issue #28）。
+func (p *MemorySsePublisher) Replay(topic string, sinceSeq int64) ([]SseEvent, SseReplayStatus) {
+	if p == nil || p.history == nil {
+		return nil, SseReplayStatus{Type: sseReplayStatusType, Topic: topic, SinceSeq: sinceSeq}
+	}
+	return p.history.replay(topic, sinceSeq)
 }

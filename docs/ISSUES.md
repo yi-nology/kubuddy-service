@@ -95,7 +95,7 @@
 | ISSUE-066 | P1 | 前端 | **通知浮层**：原版待办驱动自动展开（el-popover 800px），复刻此前是常驻隐藏面板（36 页共性） | ✅ 已根治（2026-11-28 晚） |
 | ISSUE-067 | P1 | 前端 | **全局错误提示形态**：原版是「状态码→标题 + `message:` 正文」的结构化 toast，复刻此前是纯文本 | ✅ 已根治（2026-11-28 晚） |
 | ISSUE-068 | P2 | 前端 | **ProTable 版式五项**：列设置抽屉／列居中／每页 20 条／多选列／筛选区默认折叠（+ 筛选按钮形态） | ✅ 已根治（2026-11-28 晚） |
-| ISSUE-069 | P2 | 前端 | **集群导入/编辑页时区清单形态**（原版折叠选择器 vs 复刻平铺全量） | open |
+| ISSUE-069 | P2 | 前端 | **集群导入/编辑页时区清单形态**（原版折叠选择器 vs 复刻平铺全量） | ✅ 已修（2026-12-15：ClusterImportForm.vue 改用共享 KbTimeZonePicker（5 组 39 项折叠下拉，不再平铺本地 TIME_ZONES）+ 校正标签 夏威夷/亚速尔群岛；新增 clusterImportTimezone.test.ts 3 例 + 变异自证；43 实测编辑页两侧时区字段同文案、展开下拉均 5 组/39 项） |
 | ISSUE-070 | P2 | 记档 | 审计事件页与节点页的**数据差**（事件集合／来源 IP／缓存节点数） | 记档 |
 | ISSUE-071 | P1 | 判据 | **819 例契约里 15 例 MCP 401/404 差异＝归档基线陈旧**（环境态漂移），非复刻缺陷；顺带修掉 MCP 开关探针两处判据缺陷 | ✅ 已收口（2026-11-28 晚） |
 | ISSUE-072 | P1 | 前端 | **前端全面重构到 vue-vben-admin v5.7.0**（单仓 pnpm+turbo / backend 权限模式接后端菜单 / VbenVxeGrid 通用资源页 / 30+ 业务页 + Helm 9 页 + 终端 2 页 + 全景图）—— **原版 DOM 对拍基线作废**，改用「全量路由可达性探针」门禁 | ✅ 收口（2026-11-29 03:5x：**第八轮=登录页深度改造** —— 登录页整页按原版重写（K 品牌 logo / 重置+登录按钮 / 官网链接 / 版本链接 / 标题 Kuboard），**删掉 vben 模板广告语与 108KB slogan 插画**、修掉「MFA 提示恒显」缺陷 ⇒ 登录页 2083KB→**1745KB（−16%）**、不再加载 195KB 表单引擎 / 新增「登录页对拍门」/ `verify_fe.sh` **14 步全绿**。前序：第七轮揪出两个恒绿门禁 + 图标 CDN 本地化 + 内联 SVG 死重量 206KB 已裁 ⇒ `button` chunk 389KB→56KB、首屏传输 804KB→729KB）|
@@ -2486,7 +2486,7 @@ python3 /tmp/kb_menu_cmp2.py    # 两侧 login-menu 路径集合逐条比对
    展开=primary+link+`search-isOpen`）；复刻是 `size="small"` 且无图标。修法：ProTable 默认
    动作区改 default 尺寸 + 图标，审计页的「展开」改成 primary link。
 
-### ISSUE-069 记档：集群导入/编辑页的**时区清单形态**（原版折叠选择器 vs 复刻平铺全量）—— open（本轮新发现，未修）
+### ISSUE-069 集群导入/编辑页的**时区清单形态**（原版折叠选择器 vs 复刻平铺全量）—— ✅ 已修（2026-12-15；原 open）
 
 - 现象：`/cluster/clusters/:uid/edit` 相似度 58%（结构 88%）：原版该页只有 70 个可见文本段，
   复刻 178 段 ⇒ 多出来的 ~100 段全是**时区清单**（复刻把整份时区表平铺在页面上）。
@@ -2499,6 +2499,23 @@ python3 /tmp/kb_menu_cmp2.py    # 两侧 login-menu 路径集合逐条比对
   ⇒ 记档为 open，不在本轮改。
 - 复刻侧现状风险提示：复刻的时区表比原版**多**（多出若干城市）⇒ 用户选到的时区值可能
   是原版没有的字符串；两库都存 IANA 名，Kuboard 侧不校验取值，故不影响功能。
+
+**2026-12-15 修复（✅ 已修）**：
+
+- **复刻侧根因**：`ClusterImportForm.vue` 自带一份 39 项 `TIME_ZONES` 平铺 `el-option`（直接渲染在 DOM）；
+  原版编辑页用 `KbTimeZonePicker`（5 组折叠 `el-option-group`，未展开不渲染选项文案）；
+  另 `timeRange.ts` 两处中文名与原版 zh 字典不一致：`Pacific/Honolulu`（檀香山 → 夏威夷）、
+  `Atlantic/Azores`（亚速尔 → 亚速尔群岛）。
+- **修复（kubuddy-frontend `e828e1f`）**：`ClusterImportForm.vue` 删除本地 `TIME_ZONES`，改为
+  `<KbTimeZonePicker v-model="timeZone" />`（放在 `div.mr10.w-calc` 中，与有效值 `eff-val` 并排）；
+  `views/k8s/resource/timeRange.ts` 校正上述两处标签。
+- **测试**：`views/cluster/clusters/__tests__/clusterImportTimezone.test.ts` 3 例（表单引用
+  KbTimeZonePicker 且无 TIME_ZONES 平铺；组件 5 组/提示「选择时区」；39 项 IANA 值顺序逐项对齐原版
+  + 两处中文名）；变异自证：回退 `ClusterImportForm.vue` 到旧版 ⇒ 测试红。全量前端单测 121 文件
+  1004 例通过，`typecheck` EXIT=0。
+- **43 实测（部署后）**：编辑页 `/cluster/clusters/:uid/edit` 时区字段两侧文本一致
+  （`所在时区 UTC+08:00 上海 Asia/Shanghai`）、placeholder 均 `UTC+08:00 上海`、页面正文均无
+  平铺时区文案；点开下拉两侧均 5 组（亚洲/欧洲/美洲/大洋洲/其他）/ 39 项，首尾项逐字一致。
 
 ### ISSUE-070 记档：审计事件页与节点页的**数据差**（不是复刻缺陷）—— 记档
 

@@ -333,3 +333,14 @@ kubuddy 仓：`deploy/k3s43/README.md` 构建命令同步更新。
   与原版 JSON **完全一致**（options 29 组；catalog 顶层 cluster 5 / namespace 8；warnings 两侧 []）。
 - **边界**：不带 clusterIds 时按原版算法选最近更新 ready 模板集群；43 复刻有 23 集群（原版仅 1）⇒ 无参调用会落到
   其它小集群（16 组），属环境数据差；指定同集群时逐字节一致已证。
+
+## 14. 已知问题 ISSUE-069 修复：集群导入/编辑页时区选择器对齐原版 KbTimeZonePicker（2026-12-15 晚）
+
+- 根因：`ClusterImportForm.vue` 用本地 `TIME_ZONES` 平铺 39 项时区到页面；原版用 `KbTimeZonePicker`（5 组折叠下拉）。
+  另 `timeRange.ts` 两处标签与原版 zh 字典不同（Pacific/Honolulu 檀香山→夏威夷；Atlantic/Azores 亚速尔→亚速尔群岛）。
+- 修复（kubuddy-frontend `e828e1f`）：表单改用共享 `KbTimeZonePicker`；`timeRange.ts` 校正标签；
+  新增 `clusterImportTimezone.test.ts`（3 例：表单使用折叠组件且无 TIME_ZONES、组件 5 组/占位「选择时区」、
+  39 项 IANA 顺序与中文名对齐）；变异自证（回退表单文件 ⇒ 红）。全量前端单测 121 文件 1004 例通过、typecheck EXIT=0。
+- 43 实测（部署后，前端 `index.html` sha `37013c06e740e441…`）：编辑页时区字段两侧文本一致
+  （`所在时区 UTC+08:00 上海 Asia/Shanghai`）、placeholder 均 `UTC+08:00 上海`、正文均无平铺时区文案；
+  展开下拉两侧均 5 组 / 39 项（首项 UTC+08:00 上海，末项 UTC+11:00 努美阿）。

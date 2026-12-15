@@ -123,15 +123,21 @@ func (s *Services) planRecoverOne(plan *db.TableMCPChangePlan) error {
 		return nil
 	}
 
+	// 残留非终态步骤一次性收敛（原为逐 step 一条 UPDATE ⇒ N 步 = N 次往返）。
+	// 状态护栏仍留在 WHERE status IN ?：plan CAS 已赢，但 step 可能在读取后被
+	// 并发写成终态，只更新仍非终态的那些（与逐个按 id 更新语义等价）。
+	pendingStepIDs := make([]string, 0, len(steps))
 	for i := range steps {
 		switch steps[i].Status {
 		case "PENDING", "DRY_RUN_OK":
-			// 加状态护栏：plan CAS 已赢，但 step 可能在读取后被并发写成终态，
-			// 只把仍非终态的 step 置 SKIPPED（原版 updateById 是无条件按 id 覆写，
-			// 这里是有意收紧，见文件头「为什么」）。
-			_ = s.DB.Model(&db.TableMCPChangePlanStep{}).
-				Where("id = ? AND status IN ?", steps[i].ID, []string{"PENDING", "DRY_RUN_OK"}).
-				Updates(map[string]any{"status": "SKIPPED"}).Error
+			pendingStepIDs = append(pendingStepIDs, steps[i].ID)
+		}
+	}
+	if len(pendingStepIDs) > 0 {
+		if err := s.DB.Model(&db.TableMCPChangePlanStep{}).
+			Where("id IN ? AND status IN ?", pendingStepIDs, []string{"PENDING", "DRY_RUN_OK"}).
+			Updates(map[string]any{"status": "SKIPPED"}).Error; err != nil {
+			logx.Warn("收敛残留步骤失败", "planId", plan.ID, "err", err)
 		}
 	}
 

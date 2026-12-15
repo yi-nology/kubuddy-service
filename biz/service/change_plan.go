@@ -865,6 +865,15 @@ func (s *Services) planListView(plan *db.TableMCPChangePlan) (*orderedmap.Map, e
 	if err != nil {
 		return nil, err
 	}
+	return planViewWithSteps(plan, steps), nil
+}
+
+// planViewWithSteps 用**已构造好的步骤视图**拼列表视图。
+//
+// 列表页（ListChangePlansCore）一页 N 条计划此前逐条调 planListView ⇒ 每条一次
+// planSteps 查询（N+1）。现在由调用方一次取回全部步骤行、逐条构造视图，
+// 视图字段与字段序与逐条路径完全一致。
+func planViewWithSteps(plan *db.TableMCPChangePlan, steps []*orderedmap.Map) *orderedmap.Map {
 	return orderedmap.New().
 		Put("planId", plan.ID).
 		Put("userId", plan.UserID).
@@ -875,7 +884,7 @@ func (s *Services) planListView(plan *db.TableMCPChangePlan) (*orderedmap.Map, e
 		Put("dangerLevel", derefStr(plan.DangerLevel)).
 		Put("createdAt", formatTime(plan.CreateTime)).
 		Put("expiresAt", formatTimePtr(plan.ExpiresAt)).
-		Put("approvedAt", formatTimePtr(plan.ApprovedAt)), nil
+		Put("approvedAt", formatTimePtr(plan.ApprovedAt))
 }
 
 // planDetailView 构造详情视图（含 approvalToken）。
@@ -889,10 +898,37 @@ func (s *Services) planDetailView(plan *db.TableMCPChangePlan) (*orderedmap.Map,
 
 // planSteps 构造 plan 的步骤列表。
 func (s *Services) planSteps(planID string) ([]*orderedmap.Map, error) {
-	var rows []db.TableMCPChangePlanStep
-	if err := s.DB.Where("plan_id = ?", planID).Order("seq ASC").Find(&rows).Error; err != nil {
+	rows, err := s.planStepsByPlanIDs([]string{planID})
+	if err != nil {
 		return nil, err
 	}
+	return planStepsFromRows(rows[planID])
+}
+
+// planStepsByPlanIDs 批量取多个计划的步骤行（**一次查询**，按 plan_id 归组）。
+//
+// 变更计划列表页此前是「每条计划各查一次步骤表」⇒ 一页 N 条 = N 次查询（默认
+// pageSize=20 ⇒ 20 次）。这里用 IN 一次取回、内存按 plan_id 分组，查询数从 N 降到 1。
+// 口径不变：WHERE plan_id IN (...)，组内 seq 升序（同 seq 再按主键 id 升序以保证
+// 分页/重放确定性；原单计划查询只有 seq ASC，同 seq 的次序本就未定义）。
+func (s *Services) planStepsByPlanIDs(planIDs []string) (map[string][]db.TableMCPChangePlanStep, error) {
+	out := make(map[string][]db.TableMCPChangePlanStep, len(planIDs))
+	if len(planIDs) == 0 {
+		return out, nil
+	}
+	var rows []db.TableMCPChangePlanStep
+	if err := s.DB.Where("plan_id IN ?", planIDs).
+		Order("seq ASC").Order("id ASC").Find(&rows).Error; err != nil {
+		return nil, err
+	}
+	for i := range rows {
+		out[rows[i].PlanID] = append(out[rows[i].PlanID], rows[i])
+	}
+	return out, nil
+}
+
+// planStepsFromRows 把步骤行转成视图列表（校验与字段序同原 planSteps 实现）。
+func planStepsFromRows(rows []db.TableMCPChangePlanStep) ([]*orderedmap.Map, error) {
 	out := make([]*orderedmap.Map, 0, len(rows))
 	for i := range rows {
 		r := &rows[i]

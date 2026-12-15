@@ -30,31 +30,35 @@ import (
 // authAffectedGroupUsers 收集某组下全部成员的权限缓存引用。
 // 对齐上游 UserGroupMapper.searchForAffectedUserIdsByGroupId。
 func (s *Services) authAffectedGroupUsers(groupIDs ...string) []auth.AuthorityUserRef {
-	out := make([]auth.AuthorityUserRef, 0, len(groupIDs))
-	for _, gid := range groupIDs {
-		out = append(out, auth.AffectedUsersByGroupID(s.DB, gid)...)
-	}
-	return out
+	// 一条 IN 查询收齐全部组（原为逐组一次查询）⇒ 批量删除 N 组从 N 次降到 1 次。
+	return auth.AffectedUsersByGroupIDs(s.DB, groupIDs...)
 }
 
 // authAffectedRoleUsers 收集某角色绑定下全部成员的权限缓存引用。
 // 对齐上游 UserGroupMapper.searchForAffectedUserIdsByRoleId。
 func (s *Services) authAffectedRoleUsers(roleIDs ...string) []auth.AuthorityUserRef {
-	out := make([]auth.AuthorityUserRef, 0, len(roleIDs))
-	for _, rid := range roleIDs {
-		out = append(out, auth.AffectedUsersByRoleID(s.DB, rid)...)
-	}
-	return out
+	return auth.AffectedUsersByRoleIDs(s.DB, roleIDs...)
 }
 
 // authAffectedUserGroupUsers 收集若干「用户-组」绑定行对应的成员引用。
 // 对齐上游 UserGroupService.deleteUserGroupByUid：先 selectById 取 kb_user_id /
 // kb_user_source（UserGroupService.java:345-347），删除后再驱逐。
 func (s *Services) authAffectedUserGroupUsers(bindingIDs ...string) []auth.AuthorityUserRef {
+	if len(bindingIDs) == 0 {
+		return nil
+	}
+	// 批量取绑定行（原为逐行 First）：按入参 id 顺序回填，保持驱逐次序与逐个查询时一致。
+	var rows []db.TableUserGroup
+	if err := s.DB.Where("id IN ?", bindingIDs).Find(&rows).Error; err != nil {
+		return nil
+	}
+	byID := make(map[string]db.TableUserGroup, len(rows))
+	for i := range rows {
+		byID[rows[i].ID] = rows[i]
+	}
 	out := make([]auth.AuthorityUserRef, 0, len(bindingIDs))
 	for _, id := range bindingIDs {
-		var row db.TableUserGroup
-		if err := s.DB.Where("id = ?", id).First(&row).Error; err == nil {
+		if row, ok := byID[id]; ok {
 			out = append(out, auth.AuthorityUserRef{UserID: row.KBUserID, Source: row.KBUserSource})
 		}
 	}
@@ -65,10 +69,20 @@ func (s *Services) authAffectedUserGroupUsers(bindingIDs ...string) []auth.Autho
 // 对齐上游 GroupRoleService.deleteGroupRoleByUid：先 selectById 取 kb_group_id
 // （GroupRoleService.java:177-179），删除后再驱逐该组下的用户。
 func (s *Services) authAffectedGroupRoleUsers(bindingIDs ...string) []auth.AuthorityUserRef {
+	if len(bindingIDs) == 0 {
+		return nil
+	}
+	var rows []db.TableGroupRole
+	if err := s.DB.Where("id IN ?", bindingIDs).Find(&rows).Error; err != nil {
+		return nil
+	}
+	byID := make(map[string]db.TableGroupRole, len(rows))
+	for i := range rows {
+		byID[rows[i].ID] = rows[i]
+	}
 	groupIDs := make([]string, 0, len(bindingIDs))
 	for _, id := range bindingIDs {
-		var row db.TableGroupRole
-		if err := s.DB.Where("id = ?", id).First(&row).Error; err == nil {
+		if row, ok := byID[id]; ok {
 			groupIDs = append(groupIDs, row.KBGroupID)
 		}
 	}

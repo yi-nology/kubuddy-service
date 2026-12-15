@@ -259,9 +259,13 @@ func (c *authorityCache) loadQuiet(source, userID string, d *gorm.DB) *authz.Aut
 
 // AuthorityUserRef 是「用户 + 来源」的引用（上游 UserGroupEntity 的
 // kb_user_id / kb_user_source 两列）。
+//
+// ⚠ 列名是 kb_user_id / kb_user_source（不是 user_id / source）：必须显式给
+// gorm column 标签，否则 Raw().Scan(&[]) 按列名匹配不到字段 ⇒ 全零值 ⇒
+// 收集结果恒空 ⇒ 写路径的权限缓存驱逐静默失效（2026-12-15 批量查询改造时发现）。
 type AuthorityUserRef struct {
-	UserID string
-	Source string
+	UserID string `gorm:"column:kb_user_id"`
+	Source string `gorm:"column:kb_user_source"`
 }
 
 // AffectedUsersByGroupID 对齐上游 UserGroupMapper.searchForAffectedUserIdsByGroupId：
@@ -271,9 +275,18 @@ type AuthorityUserRef struct {
 //
 // ⚠ 上游这条查询**不带 deleted 过滤**（软删的成员关系也算进受影响用户）⇒ 照抄。
 func AffectedUsersByGroupID(d *gorm.DB, groupID string) []AuthorityUserRef {
+	return AffectedUsersByGroupIDs(d, groupID)
+}
+
+// AffectedUsersByGroupIDs 是 AffectedUsersByGroupID 的批量形态：一条 IN 查询
+// 收齐若干组下的受影响用户（与逐个调用后并集语义一致，SQL 面从 N 次降到 1 次）。
+func AffectedUsersByGroupIDs(d *gorm.DB, groupIDs ...string) []AuthorityUserRef {
+	if len(groupIDs) == 0 {
+		return nil
+	}
 	var rows []AuthorityUserRef
 	d.Raw("SELECT DISTINCT kb_user_id, kb_user_source FROM kb_u_user_group "+
-		"WHERE kb_group_id = ?", groupID).Scan(&rows)
+		"WHERE kb_group_id IN ?", groupIDs).Scan(&rows)
 	return rows
 }
 
@@ -285,10 +298,18 @@ func AffectedUsersByGroupID(d *gorm.DB, groupID string) []AuthorityUserRef {
 //
 // ⚠ 同样**不带 deleted 过滤** ⇒ 照抄。
 func AffectedUsersByRoleID(d *gorm.DB, roleID string) []AuthorityUserRef {
+	return AffectedUsersByRoleIDs(d, roleID)
+}
+
+// AffectedUsersByRoleIDs 是 AffectedUsersByRoleID 的批量形态（WHERE ... IN ?）。
+func AffectedUsersByRoleIDs(d *gorm.DB, roleIDs ...string) []AuthorityUserRef {
+	if len(roleIDs) == 0 {
+		return nil
+	}
 	var rows []AuthorityUserRef
 	d.Raw("SELECT DISTINCT ug.kb_user_id, ug.kb_user_source FROM kb_u_group_role gr "+
 		"JOIN kb_u_user_group ug ON gr.kb_group_id = ug.kb_group_id "+
-		"WHERE gr.kb_role_id = ?", roleID).Scan(&rows)
+		"WHERE gr.kb_role_id IN ?", roleIDs).Scan(&rows)
 	return rows
 }
 

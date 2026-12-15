@@ -2003,25 +2003,25 @@ func (s *Services) deleteUserByUid(ctx context.Context, c *app.RequestContext, r
 	}
 	count := 0
 	err := s.txRun(func(tx *gorm.DB) error {
-		for _, uid := range r.UID {
-			// kb_u_user_group：原版 userGroupMapper.deleteByMap ⇒ 物理 DELETE
-			if err := tx.Unscoped().Where("kb_user_id = ?", uid).
-				Delete(&db.TableUserGroup{}).Error; err != nil {
-				return err
-			}
-			// kb_u_key_secret 没有 deleted 列 ⇒ 普通 Delete 即物理删除
-			if err := tx.Where("kb_user_id = ?", uid).
-				Delete(&db.TableUserKeySecret{}).Error; err != nil {
-				return err
-			}
+		if len(r.UID) == 0 {
+			return nil
 		}
-		for _, uid := range r.UID {
-			res := tx.Unscoped().Where("id = ?", uid).Delete(&db.TableUser{})
-			if res.Error != nil {
-				return res.Error
-			}
-			count += int(res.RowsAffected)
+		// 批量子句：原为逐个 uid 各 1 条 DELETE，同事务内顺序无关 ⇒ 合并为 IN ?。
+		// kb_u_user_group：原版 userGroupMapper.deleteByMap ⇒ 物理 DELETE
+		if err := tx.Unscoped().Where("kb_user_id IN ?", r.UID).
+			Delete(&db.TableUserGroup{}).Error; err != nil {
+			return err
 		}
+		// kb_u_key_secret 没有 deleted 列 ⇒ 普通 Delete 即物理删除
+		if err := tx.Where("kb_user_id IN ?", r.UID).
+			Delete(&db.TableUserKeySecret{}).Error; err != nil {
+			return err
+		}
+		res := tx.Unscoped().Where("id IN ?", r.UID).Delete(&db.TableUser{})
+		if res.Error != nil {
+			return res.Error
+		}
+		count = int(res.RowsAffected)
 		return nil
 	})
 	if err != nil {
@@ -2588,23 +2588,23 @@ func (s *Services) deleteGroupByUid(ctx context.Context, c *app.RequestContext, 
 	affected := s.authAffectedGroupUsers(r.UID...)
 	count := 0
 	err := s.txRun(func(tx *gorm.DB) error {
-		for _, uid := range r.UID {
-			if err := tx.Unscoped().Where("kb_group_id = ?", uid).
-				Delete(&db.TableUserGroup{}).Error; err != nil {
-				return err
-			}
-			if err := tx.Unscoped().Where("kb_group_id = ?", uid).
-				Delete(&db.TableGroupRole{}).Error; err != nil {
-				return err
-			}
+		if len(r.UID) == 0 {
+			return nil
 		}
-		for _, uid := range r.UID {
-			res := tx.Unscoped().Where("id = ?", uid).Delete(&db.TableGroup{})
-			if res.Error != nil {
-				return res.Error
-			}
-			count += int(res.RowsAffected)
+		// 批量 IN 删除（原为逐个 uid 各一条 DELETE）。
+		if err := tx.Unscoped().Where("kb_group_id IN ?", r.UID).
+			Delete(&db.TableUserGroup{}).Error; err != nil {
+			return err
 		}
+		if err := tx.Unscoped().Where("kb_group_id IN ?", r.UID).
+			Delete(&db.TableGroupRole{}).Error; err != nil {
+			return err
+		}
+		res := tx.Unscoped().Where("id IN ?", r.UID).Delete(&db.TableGroup{})
+		if res.Error != nil {
+			return res.Error
+		}
+		count = int(res.RowsAffected)
 		return nil
 	})
 	if err != nil {
@@ -2957,13 +2957,15 @@ func (s *Services) deleteRoleByUid(ctx context.Context, c *app.RequestContext, r
 	affected := s.authAffectedRoleUsers(r.UID...)
 	count := 0
 	err := s.txRun(func(tx *gorm.DB) error {
-		for _, uid := range r.UID {
-			res := tx.Unscoped().Where("id = ?", uid).Delete(&db.TableRole{})
-			if res.Error != nil {
-				return res.Error
-			}
-			count += int(res.RowsAffected)
+		if len(r.UID) == 0 {
+			return nil
 		}
+		// 批量 IN 删除（原为逐个 uid 各一条 DELETE）。
+		res := tx.Unscoped().Where("id IN ?", r.UID).Delete(&db.TableRole{})
+		if res.Error != nil {
+			return res.Error
+		}
+		count = int(res.RowsAffected)
 		return nil
 	})
 	if err != nil {
@@ -3265,6 +3267,77 @@ func (s *Services) createUserGroup(ctx context.Context, c *app.RequestContext, r
 		return
 	}
 
+	// 预取：本条请求涉及的 user / group 各用一条 IN 查询取齐（原为逐项
+	// 各查一次 ⇒ 2N 次查询）。错误仍在下面按 items 顺序逐项判定 ——
+	// 首个失败项的文案与「前面已写入的绑定保留」语义不变。
+	daoIDs := make([]string, 0, len(items))
+	oidcEmails := make([]string, 0, len(items))
+	webhookKeys := make([]string, 0, len(items))
+	groupIDs := make([]string, 0, len(items))
+	for i := range items {
+		it := &items[i]
+		if it.nullElem {
+			continue
+		}
+		groupIDs = append(groupIDs, it.groupID)
+		switch it.userSource {
+		case authSourceDAO:
+			daoIDs = append(daoIDs, it.userID)
+		case authSourceOIDC:
+			oidcEmails = append(oidcEmails, strings.ToLower(strings.TrimSpace(it.userID)))
+		default:
+			webhookKeys = append(webhookKeys, it.userID)
+		}
+	}
+	daoUsers := map[string]db.TableUser{}
+	if len(daoIDs) > 0 {
+		var rows []db.TableUser
+		if err := s.DB.Where("id IN ?", daoIDs).Find(&rows).Error; err == nil {
+			for i := range rows {
+				daoUsers[rows[i].ID] = rows[i]
+			}
+		}
+	}
+	oidcUsers := map[string]db.TableUser{}
+	if len(oidcEmails) > 0 {
+		var rows []db.TableUser
+		if err := s.DB.Where("source = ? AND email IN ?", authSourceOIDC, oidcEmails).
+			Order("id ASC").Find(&rows).Error; err == nil {
+			for i := range rows {
+				key := derefStr(rows[i].Email)
+				if _, ok := oidcUsers[key]; !ok {
+					oidcUsers[key] = rows[i]
+				}
+			}
+		}
+	}
+	webhookUsers := map[string]db.TableUser{}
+	if len(webhookKeys) > 0 {
+		var rows []db.TableUser
+		if err := s.DB.Where("source = ? AND (id IN ? OR username IN ?)",
+			authSourceWebhook, webhookKeys, webhookKeys).Order("id ASC").Find(&rows).Error; err == nil {
+			for i := range rows {
+				if _, ok := webhookUsers[rows[i].ID]; !ok {
+					webhookUsers[rows[i].ID] = rows[i]
+				}
+				if name := rows[i].Username; name != nil {
+					if _, ok := webhookUsers[*name]; !ok {
+						webhookUsers[*name] = rows[i]
+					}
+				}
+			}
+		}
+	}
+	groupExists := map[string]bool{}
+	if len(groupIDs) > 0 {
+		var rows []db.TableGroup
+		if err := s.DB.Where("id IN ?", groupIDs).Find(&rows).Error; err == nil {
+			for i := range rows {
+				groupExists[rows[i].ID] = true
+			}
+		}
+	}
+
 	count := 0
 	for i := range items {
 		item := &items[i]
@@ -3278,26 +3351,24 @@ func (s *Services) createUserGroup(ctx context.Context, c *app.RequestContext, r
 		var userID string
 		switch item.userSource {
 		case authSourceDAO:
-			var user db.TableUser
-			if err := s.DB.Where("id = ?", item.userID).First(&user).Error; err != nil {
+			user, ok := daoUsers[item.userID]
+			if !ok {
 				response.Fail(c, http.StatusBadRequest, "用户【"+item.userID+"】未找到")
 				return
 			}
 			userID = user.ID
 		case authSourceOIDC:
 			normalized := strings.ToLower(strings.TrimSpace(item.userID))
-			var user db.TableUser
-			if err := s.DB.Where("source = ? AND email = ?", authSourceOIDC, normalized).
-				First(&user).Error; err != nil {
+			user, ok := oidcUsers[normalized]
+			if !ok {
 				response.Fail(c, http.StatusBadRequest,
 					"OIDC 用户【"+item.userID+"】未找到。请先调用 POST /users/prebind-oidc 预创建，或确认 email 与 IdP 中该用户的 email claim 一致。")
 				return
 			}
 			userID = user.ID
 		default:
-			var user db.TableUser
-			if err := s.DB.Where("source = ? AND (id = ? OR username = ?)",
-				authSourceWebhook, item.userID, item.userID).First(&user).Error; err != nil {
+			user, ok := webhookUsers[item.userID]
+			if !ok {
 				response.Fail(c, http.StatusBadRequest,
 					"Webhook 用户【"+item.userID+"】尚未在系统内存在，请先让该用户登录后再绑定用户组")
 				return
@@ -3305,8 +3376,7 @@ func (s *Services) createUserGroup(ctx context.Context, c *app.RequestContext, r
 			userID = user.ID
 		}
 
-		var group db.TableGroup
-		if err := s.DB.Where("id = ?", item.groupID).First(&group).Error; err != nil {
+		if !groupExists[item.groupID] {
 			response.Fail(c, http.StatusBadRequest, "用户组【"+item.groupID+"】未找到")
 			return
 		}
@@ -3412,22 +3482,29 @@ func (s *Services) deleteUserGroupByUid(ctx context.Context, c *app.RequestConte
 	affected := s.authAffectedUserGroupUsers(r.UID...)
 	count := 0
 	err := s.txRun(func(tx *gorm.DB) error {
-		for _, uid := range r.UID {
-			var binding db.TableUserGroup
-			if err := tx.Where("id = ?", uid).First(&binding).Error; err != nil {
-				if errors.Is(err, gorm.ErrRecordNotFound) {
-					return errUserGroupBindingNotFound
-				}
-				return err
-			}
+		if len(r.UID) == 0 {
+			return nil
+		}
+		// 存在性校验批量取（原为逐个 uid 一次 First）：按入参顺序判缺失，
+		// 首个缺失即返回同一哨兵错误（事务回滚、一行不删）。
+		var bindings []db.TableUserGroup
+		if err := tx.Where("id IN ?", r.UID).Find(&bindings).Error; err != nil {
+			return err
+		}
+		found := make(map[string]bool, len(bindings))
+		for i := range bindings {
+			found[bindings[i].ID] = true
 		}
 		for _, uid := range r.UID {
-			res := tx.Unscoped().Where("id = ?", uid).Delete(&db.TableUserGroup{})
-			if res.Error != nil {
-				return res.Error
+			if !found[uid] {
+				return errUserGroupBindingNotFound
 			}
-			count += int(res.RowsAffected)
 		}
+		res := tx.Unscoped().Where("id IN ?", r.UID).Delete(&db.TableUserGroup{})
+		if res.Error != nil {
+			return res.Error
+		}
+		count = int(res.RowsAffected)
 		return nil
 	})
 	if err != nil {
@@ -3613,7 +3690,48 @@ func (s *Services) createGroupRole(ctx context.Context, c *app.RequestContext, r
 		return
 	}
 
+	// 预取：本条请求涉及的 role / group 各用一条 IN 查询取齐（原为逐项各查
+	// 一次 ⇒ 2N 次查询）。错误仍按 items 顺序逐项判定，首个失败项的文案与
+	// 「前面已写入的绑定保留」语义不变。
+	roleIDs := make([]string, 0, len(items))
+	groupIDs := make([]string, 0, len(items))
+	for i := range items {
+		it := &items[i]
+		if it.nullElem {
+			continue
+		}
+		roleIDs = append(roleIDs, it.roleID)
+		groupIDs = append(groupIDs, it.groupID)
+	}
+	rolesByID := map[string]db.TableRole{}
+	if len(roleIDs) > 0 {
+		var rows []db.TableRole
+		if err := s.DB.Where("id IN ?", roleIDs).Find(&rows).Error; err == nil {
+			for i := range rows {
+				rolesByID[rows[i].ID] = rows[i]
+			}
+		}
+	}
+	groupExists := map[string]bool{}
+	if len(groupIDs) > 0 {
+		var rows []db.TableGroup
+		if err := s.DB.Where("id IN ?", groupIDs).Find(&rows).Error; err == nil {
+			for i := range rows {
+				groupExists[rows[i].ID] = true
+			}
+		}
+	}
+
 	realCount := 0
+	// 受影响组先攒着，返回前一次批量收集 + 驱逐（原为每成功一项各查一次
+	// authAffectedGroupUsers ⇒ N 条绑定 N 次查询）。defer 在任一失败 return
+	// 时同样执行 ⇒ 「已写入的绑定对应的用户缓存仍被驱逐」语义不变。
+	evictGroups := make([]string, 0, len(items))
+	defer func() {
+		if len(evictGroups) > 0 {
+			s.authEvictUsers(s.authAffectedGroupUsers(evictGroups...))
+		}
+	}()
 	for i := range items {
 		item := &items[i]
 		if item.nullElem {
@@ -3622,8 +3740,8 @@ func (s *Services) createGroupRole(ctx context.Context, c *app.RequestContext, r
 				authListNullElementMsg("KuboardGroupRoleCreate", "getRoleId"))
 			return
 		}
-		var role db.TableRole
-		if err := s.DB.Where("id = ?", item.roleID).First(&role).Error; err != nil {
+		role, ok := rolesByID[item.roleID]
+		if !ok {
 			response.Fail(c, http.StatusBadRequest, "角色【"+item.roleID+"】未找到")
 			return
 		}
@@ -3644,8 +3762,7 @@ func (s *Services) createGroupRole(ctx context.Context, c *app.RequestContext, r
 				return
 			}
 		}
-		var group db.TableGroup
-		if err := s.DB.Where("id = ?", item.groupID).First(&group).Error; err != nil {
+		if !groupExists[item.groupID] {
 			response.Fail(c, http.StatusBadRequest, "用户组【"+item.groupID+"】未找到")
 			return
 		}
@@ -3662,8 +3779,8 @@ func (s *Services) createGroupRole(ctx context.Context, c *app.RequestContext, r
 			return
 		}
 		// 上游 GroupRoleService.createGroupRole 写入后逐用户驱逐该组下的用户
-		// （GroupRoleService.java:109-114）⇒ 这里照抄。
-		s.authEvictUsers(s.authAffectedGroupUsers(item.groupID))
+		// （GroupRoleService.java:109-114）⇒ 这里照抄（组收集后批量驱逐）。
+		evictGroups = append(evictGroups, item.groupID)
 		realCount++
 	}
 	response.OK(c, realCount)
@@ -3701,22 +3818,29 @@ func (s *Services) deleteGroupRoleByUid(ctx context.Context, c *app.RequestConte
 	affected := s.authAffectedGroupRoleUsers(r.UID...)
 	count := 0
 	err := s.txRun(func(tx *gorm.DB) error {
-		for _, uid := range r.UID {
-			var binding db.TableGroupRole
-			if err := tx.Where("id = ?", uid).First(&binding).Error; err != nil {
-				if errors.Is(err, gorm.ErrRecordNotFound) {
-					return errGroupRoleBindingNotFound
-				}
-				return err
-			}
+		if len(r.UID) == 0 {
+			return nil
+		}
+		// 存在性校验批量取（原为逐个 uid 一次 First）：按入参顺序判缺失，
+		// 首个缺失即返回同一哨兵错误（事务回滚、一行不删）。
+		var bindings []db.TableGroupRole
+		if err := tx.Where("id IN ?", r.UID).Find(&bindings).Error; err != nil {
+			return err
+		}
+		found := make(map[string]bool, len(bindings))
+		for i := range bindings {
+			found[bindings[i].ID] = true
 		}
 		for _, uid := range r.UID {
-			res := tx.Unscoped().Where("id = ?", uid).Delete(&db.TableGroupRole{})
-			if res.Error != nil {
-				return res.Error
+			if !found[uid] {
+				return errGroupRoleBindingNotFound
 			}
-			count += int(res.RowsAffected)
 		}
+		res := tx.Unscoped().Where("id IN ?", r.UID).Delete(&db.TableGroupRole{})
+		if res.Error != nil {
+			return res.Error
+		}
+		count = int(res.RowsAffected)
 		return nil
 	})
 	if err != nil {

@@ -689,20 +689,29 @@ func (s *Services) deleteUserKeySecretByUid(ctx context.Context, c *app.RequestC
 		response.Fail(c, http.StatusUnauthorized, "未认证")
 		return
 	}
-	for _, id := range r.UID {
-		var entity db.TableUserKeySecret
-		if err := s.DB.Where("id = ?", id).First(&entity).Error; err != nil {
-			if errors.Is(err, gorm.ErrRecordNotFound) {
-				response.Fail(c, http.StatusInternalServerError, uksecNPEMsgEntity)
-				return
-			}
+	if len(r.UID) > 0 {
+		// 一次 IN 查询取齐待删密钥（原为逐个 id 一次 First）；仍按入参顺序判
+		// 缺失 / 归属，首个失败即返回（文案与逐个查询时一致）。
+		var entities []db.TableUserKeySecret
+		if err := s.DB.Where("id IN ?", r.UID).Find(&entities).Error; err != nil {
 			response.Fail(c, http.StatusInternalServerError, "查询访问密钥失败")
 			return
 		}
-		if entity.KBUserID != u.ID {
-			response.Fail(c, http.StatusForbidden,
-				"You are not authorized to delete KeySecret with id "+id+".")
-			return
+		byID := make(map[string]db.TableUserKeySecret, len(entities))
+		for i := range entities {
+			byID[entities[i].ID] = entities[i]
+		}
+		for _, id := range r.UID {
+			entity, ok := byID[id]
+			if !ok {
+				response.Fail(c, http.StatusInternalServerError, uksecNPEMsgEntity)
+				return
+			}
+			if entity.KBUserID != u.ID {
+				response.Fail(c, http.StatusForbidden,
+					"You are not authorized to delete KeySecret with id "+id+".")
+				return
+			}
 		}
 	}
 	count := 0

@@ -462,13 +462,24 @@ func (s *Services) ListChangePlansCore(userID string, q PlanListQuery) (*PlanLis
 		return nil, errors.New("查询变更计划失败")
 	}
 
+	// 步骤行一次性批量取（原为逐条计划各查一次 planSteps ⇒ 一页 N 条 = N 次查询）。
+	planIDs := make([]string, 0, len(rows))
+	for i := range rows {
+		planIDs = append(planIDs, rows[i].ID)
+	}
+	stepsByPlan, err := s.planStepsByPlanIDs(planIDs)
+	if err != nil {
+		return nil, err
+	}
+
 	list := make([]PlanItem, 0, len(rows))
 	for i := range rows {
 		plan := &rows[i]
-		view, err := s.planListView(plan)
+		steps, err := planStepsFromRows(stepsByPlan[plan.ID])
 		if err != nil {
 			return nil, err
 		}
+		view := planViewWithSteps(plan, steps)
 		list = append(list, planItemOf(plan, view))
 	}
 

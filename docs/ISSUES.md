@@ -189,6 +189,7 @@
 | ISSUE-157 | P1 | 后端 | **集群同步对象按 `k8s_uid` 全局找旧行（不带 `cluster_id`）**：同一物理集群在复刻注册两次（k3s43 / k3s43-restricted）时同 uid 行在两集群间来回搬运 ⇒ 首页「异常工作负载」随机为空（`onlyAbnormal pods` 返回 0 行）、DB 行数周期性震荡、主键前缀与 `cluster_id` 错位 | ✅ 已修（2026-12-15：`saveSyncDataItemObj` 查询补 `cluster_id` + 复合唯一索引对齐生产 DDL + 历史错位主键一次性 SQL 修正 + 回归测试与变异自证；43 复测两侧 `onlyAbnormal pods` 同为 1 行且行数稳定） |
 | ISSUE-158 | P2 | 前端 | **/auth/roles 1440 视口比原版多「更新时间」列**（原版 1440/1280 隐藏、1600/1920 显示；复刻恒显示）；且 `AuthListPage` 多出原版不存在的 320px 常驻详情面板、列宽/列序未对齐原版 | ✅ 已修（2026-12-15：新增原版 `columnBudget`/`useAdaptiveColumns` 等价自适应列预算 + ResizeObserver；移除常驻详情面板（详情走展开行）；列序/列宽/边距对齐原版；预算单测 + 变异自证；四视口表头探测两侧一致） |
 | ISSUE-139 | P1 | 前端 | **资源详情页是此前对拍的空白层，实测比原版少整块功能**：12-08 的「逐页逐按钮点击对拍」只覆盖 50 个**列表/配置页**，详情页从未对拍。43 活体（`tools/kb_detail_probe.mjs`，两侧各跑 Pods + Deployments 详情）实测：① Deployment 详情原版 **4 个页签（详情/网络/YAML/关联资源）**，复刻只有 3 个（代码注释写了 network、`DETAIL_TABS` 里没有）；② 原版有**发布进度**块（0/1、期望/就绪/可用/最新/不可用 + 原因 + 信息 + 查看事件），复刻整块不存在；③ 原版有**发布版本历史**（#17… #7，每条 查看副本集 YAML / 删除副本集 / **回滚到 #N**），复刻只有「变更历史」对话框；④ 原版有**副本集与容器组列表**（未就绪·失败 / 时间 / 节点 + 删除容器组），复刻不存在；⑤ Pod 详情缺**容器级 bash 终端**、**下载日志**、**追踪日志** 三个入口（复刻容器行只有「日志」）；⑥ 事件区缺「全部事件 / 仅看告警」档位与「已显示 N 条，共 M 条」总数；⑦ 缺 编辑 / 创建副本 / CI/CD 集成 / 更多 等头部动作（复刻详情页只有删除 + 变更历史 + 重启工作负载 + 修改镜像 tag） | 🟢 fixed（2026-12-09 复验：D1–D10 全部修复；同对象对拍（两侧同指 k3s43 的 `alert-platform/alert-platform-api`，uid `5bd23420-e872-4458-b4e4-3dd7f49282b6`）又暴露并修掉 7 处口径缺陷 N1–N7——发布进度指标集与「最新/当前」标签错位、DaemonSet 已调度口径、阶段文案、事件分页、事件相对时间、头部独立 YAML 按钮、更多细节默认收起、容器块批量执行。证据 `docs/comparison-2026-12-08/detail-workload-gap.md` ＋ `docs/evidence/detail-2026-12-08/{before,after}/`。**残留差异如实记档**：事件分页原版走服务端缓存分页（本仓前端切片）、CI/CD 无 AccessKey、下载日志无时间窗聚合、网络面板无写操作、YAML 保存无 diff 确认；StatefulSet/DaemonSet 仅有单测未做同对象活体对拍） |
+| ISSUE-159 | P1 | 行为 | **RBAC 写路径权限缓存驱逐静默失效 + 后端多处 N+1**：`AuthorityUserRef` 缺 gorm column 标签 ⇒ 受影响用户收集（列 `kb_user_id`/`kb_user_source`）`Raw().Scan` 全零值 ⇒ 改组/改角色/删绑定后的驱逐打空（RBAC 变更要等权威缓存 TTL 才生效）；同类逐行查询批量化（变更计划列表步骤 / 五个 auth 删除端点 / createUserGroup·createGroupRole 预取与驱逐 / 密钥删除预检 / 计划恢复残留步骤 / 组·角色受影响成员收集） | ✅ 已修（2026-12-15：补 column 标签 + `AffectedUsersByGroupIDs/RoleIDs` IN 批量 + 删除路径 IN 与批量预检 + 预取；新增 `query_batch_opt_test.go` / `authority_affected_test.go` 钉语句数与驱逐生效；全仓单测绿，`./test` 5 例仅因本机缺 MySQL/PG 环境失败） |
 
 ---
 
@@ -8197,6 +8198,7 @@ dataId 模板与实际键名的对应（模板按 `InfraOverrides` 的 yaml tag 
 
 看板 / 告警的适配（平台侧动作）。
 
+
 ### ISSUE-153 集群同步最近成功时间指标恒为 0（v0.3.16 新指标面「有名字没数据」）—— ✅ 已修（2026-12-15）
 
 **现象**：43 环境部署 v0.3.16 后抓取 19095 `/metrics`：
@@ -8353,3 +8355,20 @@ list 权限）每轮全量同步对**每个**被拒资源打两条 WARN：
 （roles 1440 无更新时间、1600/1920 有；groups 四视口均有）；重跑语义对拍
 `/auth/roles` 列差消失（0/0），剩余仅创建时间等环境数据差；`/auth/groups`、`/auth/users` 仅数据差。
 
+---
+
+### ISSUE-159 RBAC 写路径权限缓存驱逐失效 + 后端 N+1 批量化 —— ✅ 已修（2026-12-15）
+
+**根因（真缺陷）**：`pkg/auth/authority.go` 的 `AuthorityUserRef`（字段 `UserID` / `Source`）没有 gorm column 标签，而 `AffectedUsersByGroupID/ByRoleID` 的 Raw SQL 返回列名是 `kb_user_id` / `kb_user_source` ⇒ `Scan` 按列名匹配不到字段 ⇒ 恒返回 `{UserID:"", Source:""}` 的全零引用 ⇒ `EvictAuthority("", "")` 打空 ⇒ 组/角色/绑定写路径的 @CacheEvict 等效逻辑静默失效（RBAC 变更要等权威缓存 TTL 才生效）。修复前的 `AffectedUsersByGroupID` 无任何单测覆盖，故一直未暴露。
+
+**修复与优化**：
+
+1. `AuthorityUserRef` 补 `gorm:"column:kb_user_id"` / `gorm:"column:kb_user_source"` 标签（另补 `AffectedUsersByGroupIDs` / `AffectedUsersByRoleIDs` 的 `IN ?` 批量形态，单值函数委托批量形态）。
+2. 权限缓存收集批量化（`auth_cache_evict.go`）：组/角色成员各 1 条 IN 查询；`user-group` / `group-role` 绑定引用用 `Find(id IN ?)` 一次取回并按入参 id 顺序回填。
+3. auth 五个删除端点（`deleteUserByUid` / `deleteGroupByUid` / `deleteRoleByUid` / `deleteUserGroupByUid` / `deleteGroupRoleByUid`）：事务内逐 UID 的 SELECT/DELETE 合并为 `IN ?` 批量校验与批量删除（缺失 UID 仍按入参顺序返回同一哨兵 500，事务回滚、一行不删）。
+4. `createUserGroup` / `createGroupRole`：请求内涉及的用户/角色/用户组先各用一条 IN 查询预取（原为逐项各查 1 次）；`createGroupRole` 的受影响组改为收集后在 defer 里一次批量收集 + 驱逐（失败 return 时同样执行）。落库仍逐项 INSERT，保留「前面已写入的绑定在后续项失败时保留」的原语义与首个失败项文案。
+5. `deleteUserKeySecretByUid`：预检 `First` 改为 `id IN ?` 一次取回，仍按入参顺序判缺失（500 NPE 文案）/越权（403）。
+6. `planRecoverOne`：残留 `PENDING`/`DRY_RUN_OK` 步骤由逐 step 一条 UPDATE 合并为一条 `id IN ? AND status IN ?`。
+7. `ListChangePlansCore`：一页计划的步骤改为一次 `plan_id IN ?` 批量取（原为每条计划各查一次步骤表 ⇒ pageSize=20 最多 20 次查询）。
+
+**验证**：`biz/service/query_batch_opt_test.go`（语句数与 UID 条数无关、共享预取查询数、失败路径语义、恢复步骤只发 1 条 UPDATE）＋ `pkg/auth/authority_affected_test.go`（列名映射与按组驱逐真正击中用户缓存键）；`go build ./...` / `go vet` / `gofmt -l` 干净；`go test ./...` 除 `./test` 5 例（需本机 127.0.0.1:13306 MySQL / 15432 PostgreSQL，环境未起）外全绿。

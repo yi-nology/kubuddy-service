@@ -344,3 +344,8 @@ kubuddy 仓：`deploy/k3s43/README.md` 构建命令同步更新。
 - 43 实测（部署后，前端 `index.html` sha `37013c06e740e441…`）：编辑页时区字段两侧文本一致
   （`所在时区 UTC+08:00 上海 Asia/Shanghai`）、placeholder 均 `UTC+08:00 上海`、正文均无平铺时区文案；
   展开下拉两侧均 5 组 / 39 项（首项 UTC+08:00 上海，末项 UTC+11:00 努美阿）。
+
+**补充验证（同轮）**：
+- 819 例 SPA/框架契约重跑（部署 `59ea49b` 后）：**TOTAL=819 REAL_MISMATCH=0**（无新增差异）。
+- `authority-option` 变体：`hideItemsForAllUser=false`（cluster/namespace）、重复 `clusterIds` 两次（两侧均产生 58 组）与 catalog `hideItemsForAllUser=false` 均与原版 `identical=True`。
+- 运行观察：部署后 400 行日志 **0 条 WARN/ERROR**；catalog 三作用域延迟 0.12~0.17s（动态 discovery 无异常）。

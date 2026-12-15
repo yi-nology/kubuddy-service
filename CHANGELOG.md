@@ -3,6 +3,17 @@
 > 本文件由 `scripts/gen-changelog.sh` 从 git tag + 提交信息自动生成，请勿手工编辑。
 > 发布流程：`git tag vX.Y.Z && git push origin vX.Y.Z && ./scripts/gen-changelog.sh`。
 
+## [v0.3.15] - 2026-12-15
+
+### 新增
+
+- 基础设施配置接入 Nacos 配置中心（#16） (c525120)
+
+### 其他
+
+- Merge pull request #69 from yi-nology/feat/kubuddy-service-16-nacos-config (ec0417f)
+- Merge pull request #68 from yi-nology/release/v0.3.14 (fbe1699)
+
 ## [v0.3.14] - 2026-12-15
 
 ### 新增

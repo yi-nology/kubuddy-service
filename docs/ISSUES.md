@@ -191,6 +191,7 @@
 | ISSUE-139 | P1 | 前端 | **资源详情页是此前对拍的空白层，实测比原版少整块功能**：12-08 的「逐页逐按钮点击对拍」只覆盖 50 个**列表/配置页**，详情页从未对拍。43 活体（`tools/kb_detail_probe.mjs`，两侧各跑 Pods + Deployments 详情）实测：① Deployment 详情原版 **4 个页签（详情/网络/YAML/关联资源）**，复刻只有 3 个（代码注释写了 network、`DETAIL_TABS` 里没有）；② 原版有**发布进度**块（0/1、期望/就绪/可用/最新/不可用 + 原因 + 信息 + 查看事件），复刻整块不存在；③ 原版有**发布版本历史**（#17… #7，每条 查看副本集 YAML / 删除副本集 / **回滚到 #N**），复刻只有「变更历史」对话框；④ 原版有**副本集与容器组列表**（未就绪·失败 / 时间 / 节点 + 删除容器组），复刻不存在；⑤ Pod 详情缺**容器级 bash 终端**、**下载日志**、**追踪日志** 三个入口（复刻容器行只有「日志」）；⑥ 事件区缺「全部事件 / 仅看告警」档位与「已显示 N 条，共 M 条」总数；⑦ 缺 编辑 / 创建副本 / CI/CD 集成 / 更多 等头部动作（复刻详情页只有删除 + 变更历史 + 重启工作负载 + 修改镜像 tag） | 🟢 fixed（2026-12-09 复验：D1–D10 全部修复；同对象对拍（两侧同指 k3s43 的 `alert-platform/alert-platform-api`，uid `5bd23420-e872-4458-b4e4-3dd7f49282b6`）又暴露并修掉 7 处口径缺陷 N1–N7——发布进度指标集与「最新/当前」标签错位、DaemonSet 已调度口径、阶段文案、事件分页、事件相对时间、头部独立 YAML 按钮、更多细节默认收起、容器块批量执行。证据 `docs/comparison-2026-12-08/detail-workload-gap.md` ＋ `docs/evidence/detail-2026-12-08/{before,after}/`。**残留差异如实记档**：事件分页原版走服务端缓存分页（本仓前端切片）、CI/CD 无 AccessKey、下载日志无时间窗聚合、网络面板无写操作、YAML 保存无 diff 确认；StatefulSet/DaemonSet 仅有单测未做同对象活体对拍） |
 | ISSUE-161 | P2 | 后端/前端 | **/helm/releases/list 非空态差异**：① 列表 API `updated` 复刻为 RFC3339，原版是 helm CLI `list -o json` 的 Go `time.String()`（`2026-12-15 18:02:44.890778 +0800 CST`）⇒ 原版前端 dayjs 解析后页面「更新时间」也差 14 小时；② 详情 API 复刻多出 `chart/chartName/chartVersion`（原版读 `helm status -o json` 顶层 chart，helm 3.x 无此键）；③ 对拍采集器只读主表行（排除 vxe fixed-right 克隆）⇒ 复刻固定右列「详情/升级」采成空，且缺 `--namespace` 作用域 | ✅ 已修（2026-12-15：`helmSummaryOf` 改 `helmListUpdatedTime`；`helmDetailOf` 不填 chart 三键；采集器补固定右列克隆回退 + `--namespace`；回归测试 + 变异自证；43 沉临时 release 复拍 `pagesIdentical=1`、list/detail/revisions API 去 timestamp 均逐字节一致；采集器回归 3 页 + 空态复拍均 0 差异；夹具已清理） |
 | ISSUE-160 | P2 | 前端 | **/k8s/config-storage（configmaps）列表「大小」列与原版不一致**：原版按 data 各值 **UTF-8 字节数**之和、**1024 进制**、>=10 取整渲染（3983 B ⇒ `3.9 KB`），复刻旧实现用 `String.length` + 十进制 1000 且含 binaryData（⇒ `4.0 KB`） | ✅ 已修（2026-12-15：`columns.ts` 改 `humanSizeOriginal` + `configMapDataBytes`（TextEncoder UTF-8、1024 进制、>=10 取整、不含 binaryData）；补回归测试 5 例 + 变异自证；43 复拍 configmaps/deployments 两页 0 差异） |
+| ISSUE-162 | P2 | 性能 | **授权目录 cluster/namespace discovery 逐 group 串行 HTTP**（ISSUE-099 新实现）：一次 authority-option / catalog 请求对 /apis/ 里每个 API group 串行 GET /apis/{groupVersion}（k3s43 42 个 group，44 次出站请求次第累加 RTT） | ✅ 已修（2026-12-15：`authHandleClusterOption` 改为按 /apis/ 原序收集 group、8 并发有界拉取、再按原序装配与记日志（失败跳过/空资源组不输出语义不变）；新增 TestAuthAuthorityOptionsParallelDiscoveryPreservesOrder（乱序回包仍保序、并发上限≤8、单组 500 跳过）；真实 k3s43 discovery 夹具对拍串行/并行输出逐字节一致（25694 B / 44 请求），模拟 8ms RTT 下 386.8ms → 59.8ms（6.46x）；`make check` 全绿；43 已部署 efb5d2f 指纹核对） |
 | ISSUE-159 | P1 | 行为 | **RBAC 写路径权限缓存驱逐静默失效 + 后端多处 N+1**：`AuthorityUserRef` 缺 gorm column 标签 ⇒ 受影响用户收集（列 `kb_user_id`/`kb_user_source`）`Raw().Scan` 全零值 ⇒ 改组/改角色/删绑定后的驱逐打空（RBAC 变更要等权威缓存 TTL 才生效）；同类逐行查询批量化（变更计划列表步骤 / 五个 auth 删除端点 / createUserGroup·createGroupRole 预取与驱逐 / 密钥删除预检 / 计划恢复残留步骤 / 组·角色受影响成员收集） | ✅ 已修（2026-12-15：补 column 标签 + `AffectedUsersByGroupIDs/RoleIDs` IN 批量 + 删除路径 IN 与批量预检 + 预取；新增 `query_batch_opt_test.go` / `authority_affected_test.go` 钉语句数与驱逐生效；全仓单测绿，`./test` 5 例仅因本机缺 MySQL/PG 环境失败。**43 活体实测**：新增 `tools/probe/authority_evict_live.py`，临时夹具下「绑定前 403 → 建 group-role 绑定后立刻 200（0.047s）→ 解绑后立刻 403（0.152s）」，全程 0.65s 远小于 30min 缓存 TTL；原版 `:30895` 同探针对照同样 PASS（0.28s）；夹具两侧 DB 0 残留） |
 
 ---
@@ -8507,3 +8508,15 @@ admin DELETE 该绑定 → **立刻**再 GET。全程 `X-Forwarded-For` 独立�
 结论：复刻写路径驱逐实时生效（若仍为旧缺陷，空权限会留在缓存里直到 30 分钟 TTL ⇒ 绑定后仍 403），
 且与原版行为一致。探针清理走 API，两侧 DB 复核 `kb159p/kb159g/kb159r` 前缀 5 张表（user / group /
 role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard_orig` 两库）。
+
+### ISSUE-162 授权目录 cluster/namespace discovery 逐 group 串行拉取 → 保序有界并发 —— ✅ 已修（2026-12-15）
+
+**背景**：ISSUE-099 按原版算法改为动态 discovery 后，`authHandleClusterOption` 对 `/apis/` 中每个 API group 逐个 `GET /apis/{groupVersion}`（k3s43 有 42 个 group，一次请求 44 次串行出站调用），串行 RTT 累加是授权角色页 options/catalog 的主要延迟来源。
+
+**修复**：`biz/service/auth_authority.go` 新增 `authDiscoveryGroupConcurrency = 8`；候选 group 按 `/apis/` 原序收集后，由固定 8 个 worker 有界并发 GET，结果写回按索引对应的切片，随后按原序装配（失败 skip、`len(Resources)==0` 不输出、日志文案与顺序保持原语义）。输出 JSON 键序/字段/分组序不变。
+
+**验证**：
+- 单测 `TestAuthAuthorityOptionsParallelDiscoveryPreservesOrder`：假服务端故意让先发的 group 更慢（回包乱序），断言输出仍按 `/apis/` 原序；并发峰值 `maxInflight=8`（>1 且 ≤ 上限，串行回退会红）；单组 500 时只跳过该组。
+- 离线真实夹具对拍：从 k3s43 抓取 `/api/v1`、`/apis/` 与 42 个 group 文档（共 29 个有效分组），新旧实现请求数同为 44、响应 JSON 逐字节一致（25694 B）；每次 group GET 模拟 8ms RTT ⇒ 串行 386.8ms vs 并行 59.8ms（6.46x）。
+- `make check` EXIT=0；`go test -race` 通过；43 部署 `efb5d2f`（sha256 8e1f024f…，`app_build_info.commit=efb5d2f`，/ping 200，启动 5 分钟 0 WARN/ERROR，`/app/public/index.html` 未动）。
+- 说明：本机 43 凭据文件口令已过期（登录 401），未重置管理口令，故未在 43 用登录态复测接口延迟与 JSON；一致性由上述真实夹具对拍与单测覆盖。

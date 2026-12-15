@@ -349,3 +349,12 @@ kubuddy 仓：`deploy/k3s43/README.md` 构建命令同步更新。
 - 819 例 SPA/框架契约重跑（部署 `59ea49b` 后）：**TOTAL=819 REAL_MISMATCH=0**（无新增差异）。
 - `authority-option` 变体：`hideItemsForAllUser=false`（cluster/namespace）、重复 `clusterIds` 两次（两侧均产生 58 组）与 catalog `hideItemsForAllUser=false` 均与原版 `identical=True`。
 - 运行观察：部署后 400 行日志 **0 条 WARN/ERROR**；catalog 三作用域延迟 0.12~0.17s（动态 discovery 无异常）。
+
+## 15. 授权目录 discovery 并发优化（ISSUE-162，2026-12-15 晚）
+
+- **问题**：ISSUE-099 的动态 discovery 对 `/apis/` 中每个 group 串行 GET（k3s43 42 个 group，一次请求 44 次出站调用），串行 RTT 累加。
+- **修复**（kubuddy-service `efb5d2f`）：`authHandleClusterOption` 改为按 `/apis/` 原序收集 group → 8 并发有界拉取 → 按原序装配/记日志（与串行实现同 skip 语义；响应字段与顺序不变）。
+- **测试**：新增 `TestAuthAuthorityOptionsParallelDiscoveryPreservesOrder`（乱序回包保序、并发上限 ≤8、单组 500 跳过）；真实 k3s43 discovery 夹具对拍串行/并行：44 请求、JSON 逐字节一致（25694 B），8ms 模拟 RTT 下 386.8ms → 59.8ms（6.46x）；`make check` EXIT=0、`go test -race` 通过。
+- **部署**：43 仅替换 `/app/bin/kubuddy-service`（sha256 `8e1f024f9aa280c8…`）+ `rollout restart`；`app_build_info{commit="efb5d2f",branch="main",build_time="2026-12-15T13:44:10Z"}`、/ping 200、根路径 200、未登录 401/对齐 500、启动 5 分钟 0 WARN/ERROR；`/app/public/index.html` sha `d9dae9fb…` 未动。
+- **边界**：本机 43 凭据文件口令已过期（登录 401），未重置管理口令 ⇒ 未做 43 登录态接口延迟/JSON 复测；一致性由真实夹具对拍与单测覆盖。
+

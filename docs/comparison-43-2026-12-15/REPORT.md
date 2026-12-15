@@ -225,3 +225,18 @@ kubuddy 仓：`deploy/k3s43/README.md` 构建命令同步更新。
 
 - kubuddy-frontend `52d99c9`（ISSUE-160，ConfigMap 大小口径 + 回归测试），已推送并部署（线上 index.html sha `86e7a102ea9b3eb1…`）。
 - kubuddy-service 台账/报告更新（本文件与 `docs/ISSUES.md`）。
+
+## 9. ISSUE-159 缓存驱逐 43 活体实测（2026-12-15 傍晚）
+
+新增探针 `tools/probe/authority_evict_live.py`（单命令复跑，夹具自动清理），验证 RBAC 写路径
+（组→角色绑定）后权限缓存是否实时驱逐 —— 不调 login-menu（它每次都会驱逐，会掩盖写路径效果）：
+
+| 步骤 | 复刻 `:30893`（c78ab28） | 原版 `:30895`（对照） |
+|---|---|---|
+| 绑定角色前 GET `/api/auth.kuboard.cn/v4/role` | 403（空权限进缓存） | 403 |
+| admin POST group-role 绑定后**立刻** GET | **200（0.047s）** | **200（0.041s）** |
+| admin DELETE 绑定后**立刻** GET | **403（0.152s）** | **403（0.035s）** |
+| 整段 403→200→403 | 0.65s（远小于 30min 缓存 TTL） | 0.28s |
+
+- 结论：修复后的写路径驱逐**实时生效**且与原版一致；旧缺陷下绑定后仍应 403 直到 TTL。
+- 清理：夹具（user kb159p* / group kb159g* / role kb159r*）走 API 删除后，两侧库 5 张表计数均为 0。

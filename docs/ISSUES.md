@@ -190,7 +190,7 @@
 | ISSUE-158 | P2 | 前端 | **/auth/roles 1440 视口比原版多「更新时间」列**（原版 1440/1280 隐藏、1600/1920 显示；复刻恒显示）；且 `AuthListPage` 多出原版不存在的 320px 常驻详情面板、列宽/列序未对齐原版 | ✅ 已修（2026-12-15：新增原版 `columnBudget`/`useAdaptiveColumns` 等价自适应列预算 + ResizeObserver；移除常驻详情面板（详情走展开行）；列序/列宽/边距对齐原版；预算单测 + 变异自证；四视口表头探测两侧一致） |
 | ISSUE-139 | P1 | 前端 | **资源详情页是此前对拍的空白层，实测比原版少整块功能**：12-08 的「逐页逐按钮点击对拍」只覆盖 50 个**列表/配置页**，详情页从未对拍。43 活体（`tools/kb_detail_probe.mjs`，两侧各跑 Pods + Deployments 详情）实测：① Deployment 详情原版 **4 个页签（详情/网络/YAML/关联资源）**，复刻只有 3 个（代码注释写了 network、`DETAIL_TABS` 里没有）；② 原版有**发布进度**块（0/1、期望/就绪/可用/最新/不可用 + 原因 + 信息 + 查看事件），复刻整块不存在；③ 原版有**发布版本历史**（#17… #7，每条 查看副本集 YAML / 删除副本集 / **回滚到 #N**），复刻只有「变更历史」对话框；④ 原版有**副本集与容器组列表**（未就绪·失败 / 时间 / 节点 + 删除容器组），复刻不存在；⑤ Pod 详情缺**容器级 bash 终端**、**下载日志**、**追踪日志** 三个入口（复刻容器行只有「日志」）；⑥ 事件区缺「全部事件 / 仅看告警」档位与「已显示 N 条，共 M 条」总数；⑦ 缺 编辑 / 创建副本 / CI/CD 集成 / 更多 等头部动作（复刻详情页只有删除 + 变更历史 + 重启工作负载 + 修改镜像 tag） | 🟢 fixed（2026-12-09 复验：D1–D10 全部修复；同对象对拍（两侧同指 k3s43 的 `alert-platform/alert-platform-api`，uid `5bd23420-e872-4458-b4e4-3dd7f49282b6`）又暴露并修掉 7 处口径缺陷 N1–N7——发布进度指标集与「最新/当前」标签错位、DaemonSet 已调度口径、阶段文案、事件分页、事件相对时间、头部独立 YAML 按钮、更多细节默认收起、容器块批量执行。证据 `docs/comparison-2026-12-08/detail-workload-gap.md` ＋ `docs/evidence/detail-2026-12-08/{before,after}/`。**残留差异如实记档**：事件分页原版走服务端缓存分页（本仓前端切片）、CI/CD 无 AccessKey、下载日志无时间窗聚合、网络面板无写操作、YAML 保存无 diff 确认；StatefulSet/DaemonSet 仅有单测未做同对象活体对拍） |
 | ISSUE-160 | P2 | 前端 | **/k8s/config-storage（configmaps）列表「大小」列与原版不一致**：原版按 data 各值 **UTF-8 字节数**之和、**1024 进制**、>=10 取整渲染（3983 B ⇒ `3.9 KB`），复刻旧实现用 `String.length` + 十进制 1000 且含 binaryData（⇒ `4.0 KB`） | ✅ 已修（2026-12-15：`columns.ts` 改 `humanSizeOriginal` + `configMapDataBytes`（TextEncoder UTF-8、1024 进制、>=10 取整、不含 binaryData）；补回归测试 5 例 + 变异自证；43 复拍 configmaps/deployments 两页 0 差异） |
-| ISSUE-159 | P1 | 行为 | **RBAC 写路径权限缓存驱逐静默失效 + 后端多处 N+1**：`AuthorityUserRef` 缺 gorm column 标签 ⇒ 受影响用户收集（列 `kb_user_id`/`kb_user_source`）`Raw().Scan` 全零值 ⇒ 改组/改角色/删绑定后的驱逐打空（RBAC 变更要等权威缓存 TTL 才生效）；同类逐行查询批量化（变更计划列表步骤 / 五个 auth 删除端点 / createUserGroup·createGroupRole 预取与驱逐 / 密钥删除预检 / 计划恢复残留步骤 / 组·角色受影响成员收集） | ✅ 已修（2026-12-15：补 column 标签 + `AffectedUsersByGroupIDs/RoleIDs` IN 批量 + 删除路径 IN 与批量预检 + 预取；新增 `query_batch_opt_test.go` / `authority_affected_test.go` 钉语句数与驱逐生效；全仓单测绿，`./test` 5 例仅因本机缺 MySQL/PG 环境失败） |
+| ISSUE-159 | P1 | 行为 | **RBAC 写路径权限缓存驱逐静默失效 + 后端多处 N+1**：`AuthorityUserRef` 缺 gorm column 标签 ⇒ 受影响用户收集（列 `kb_user_id`/`kb_user_source`）`Raw().Scan` 全零值 ⇒ 改组/改角色/删绑定后的驱逐打空（RBAC 变更要等权威缓存 TTL 才生效）；同类逐行查询批量化（变更计划列表步骤 / 五个 auth 删除端点 / createUserGroup·createGroupRole 预取与驱逐 / 密钥删除预检 / 计划恢复残留步骤 / 组·角色受影响成员收集） | ✅ 已修（2026-12-15：补 column 标签 + `AffectedUsersByGroupIDs/RoleIDs` IN 批量 + 删除路径 IN 与批量预检 + 预取；新增 `query_batch_opt_test.go` / `authority_affected_test.go` 钉语句数与驱逐生效；全仓单测绿，`./test` 5 例仅因本机缺 MySQL/PG 环境失败。**43 活体实测**：新增 `tools/probe/authority_evict_live.py`，临时夹具下「绑定前 403 → 建 group-role 绑定后立刻 200（0.047s）→ 解绑后立刻 403（0.152s）」，全程 0.65s 远小于 30min 缓存 TTL；原版 `:30895` 同探针对照同样 PASS（0.28s）；夹具两侧 DB 0 残留） |
 
 ---
 
@@ -8396,3 +8396,22 @@ list 权限）每轮全量同步对**每个**被拒资源打两条 WARN：
 7. `ListChangePlansCore`：一页计划的步骤改为一次 `plan_id IN ?` 批量取（原为每条计划各查一次步骤表 ⇒ pageSize=20 最多 20 次查询）。
 
 **验证**：`biz/service/query_batch_opt_test.go`（语句数与 UID 条数无关、共享预取查询数、失败路径语义、恢复步骤只发 1 条 UPDATE）＋ `pkg/auth/authority_affected_test.go`（列名映射与按组驱逐真正击中用户缓存键）；`go build ./...` / `go vet` / `gofmt -l` 干净；`go test ./...` 除 `./test` 5 例（需本机 127.0.0.1:13306 MySQL / 15432 PostgreSQL，环境未起）外全绿。
+
+**43 活体实测（2026-12-15 傍晚，`tools/probe/authority_evict_live.py`）**：
+
+探针脚本入库 `tools/probe/authority_evict_live.py`（单命令可复跑、夹具自动清理）。做法：
+admin 建临时用户 / 用户组 / 角色（角色只授 `auth.kuboard.cn:role:list`）→ 用户入组 → 临时用户
+登录并 GET `/api/auth.kuboard.cn/v4/role`（403，同时把「空权限」写进权威缓存）→ admin
+POST `/api/auth.kuboard.cn/v4/group-role` 建绑定 → **立刻**（不调 login-menu）再 GET →
+admin DELETE 该绑定 → **立刻**再 GET。全程 `X-Forwarded-For` 独立避免登录限流。
+
+| 步骤 | 复刻 `:30893`（c78ab28） | 原版 `:30895`（对照） |
+|---|---|---|
+| 绑定角色前 GET 管理端点 | 403 | 403 |
+| 建 group-role 绑定后**立刻** GET | **200（用时 0.047s）** | **200（0.041s）** |
+| 解绑后**立刻** GET | **403（用时 0.152s）** | **403（0.035s）** |
+| 整段 403→200→403 总用时 | 0.65s | 0.28s |
+
+结论：复刻写路径驱逐实时生效（若仍为旧缺陷，空权限会留在缓存里直到 30 分钟 TTL ⇒ 绑定后仍 403），
+且与原版行为一致。探针清理走 API，两侧 DB 复核 `kb159p/kb159g/kb159r` 前缀 5 张表（user / group /
+role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard_orig` 两库）。

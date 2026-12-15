@@ -8101,7 +8101,7 @@ traceparent 的落地由单测（注入传播器）验证，平台侧的链路�
 改配置要改清单并重启；与平台「配置中心统一托管」的口径不一致；且平台要求 prod 的
 dataId 有强校验（防 dev dataId 起 prod 实例）。
 
-**修复**（PR #待回填，v0.3.15）：
+**修复**（PR #69，v0.3.15）：
 
 1. **托管面 = 类型白名单**（`pkg/config/nacos_config.go` 的 `InfraOverrides`）：
    只有 HTTP 端口 / 日志级别 / 探针端口 / 请求超时 / DB 连接参数 / Redis 连接参数

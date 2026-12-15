@@ -568,3 +568,30 @@ HTTP 面外，另开一个**只读**的 Kitex RPC 面，并随仓提供 `rpcx/` 
 
   ⚠ 默认值与改动前**逐字一致**（除新增的重试能力）⇒ 不配 env 时行为零变化。
   ⚠ `0` 是合法值（关重试 / 不限连接数），「未配置」用**负值**表达。
+
+## 15. 基础设施配置接入 Nacos 配置中心（ISSUE-16）
+
+平台环境配置统一走 Nacos（dataId 口径 + prod 强校验）。本仓把**基础设施配置**
+（HTTP 端口 / 日志级别 / 探针端口 / 请求超时 / DB 连接参数 / Redis 连接参数）交给
+配置中心托管；**DB 内的业务系统配置**（登录策略、菜单等）**保持现状不动** —— 那是
+对齐原版的契约面（sysconf 从 `kb_system_config` 读）。
+
+- **托管面 = 类型白名单**（`pkg/config/nacos_config.go` 的 `InfraOverrides`）：
+  远端 YAML 里的 `db_password` / `redis_password` / jwt 密钥等键**不会被解析**
+  （yaml.v3 忽略未知键）⇒ 敏感值不可能从配置中心进入进程
+  ⇒ 判据 5「敏感值不以明文写入 Nacos」由**类型**保证，不靠约定。
+- **dataId 命名**：`<svc>[-prod].yaml` ⇒ `kubuddy.yaml`（非 prod namespace）/
+  `kubuddy-prod.yaml`（prod namespace）；可用 `NACOS_DATA_ID` 显式覆盖。
+- **prod 强校验**：prod namespace 下 dataId 必须带 `-prod` 后缀，否则**启动
+  fail-fast**（不用 dev dataId 起 prod 实例）。
+- **热更**：Listen 监听变更 ⇒ 日志级别与 DB 连接池上限**立即生效**；端口 / DSN /
+  Redis 节点改了**需重启**（只记 WARN 说明，不静默丢弃）。
+- **失败回落**：连不上 / 拉取失败 / 解析失败 ⇒ **保留本地配置**并 WARN，不阻断启动。
+
+  | env | 默认 | 含义 |
+  |---|---|---|
+  | `NACOS_DATA_ID` | 按 namespace 推导 | 配置中心 dataId |
+  | `LOG_LEVEL` | （空） | 日志级别（也可由 Nacos 托管） |
+  | `LOGSTREAM_PORT` | `19095` | 独立端口（日志流 / exec / SSE / 探针 / metrics） |
+
+模板：`deploy/nacos/kubuddy.yaml`（dev）、`deploy/nacos/kubuddy-prod.yaml`（prod）。

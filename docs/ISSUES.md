@@ -8092,3 +8092,52 @@ rpcx/ 的真实调用）⇒ rpcx 包的构造契约有单测覆盖，但**未在
 真实 DNS 多 IP 的落点**未验证**；未接入真实 tracing 后端（本轮无 collector）⇒
 traceparent 的落地由单测（注入传播器）验证，平台侧的链路展示**未验证**；平台侧的
 「外部集成面白名单」登记属平台侧动作，本单**未做**。
+
+### ISSUE-151 基础设施配置接入 Nacos 配置中心（#16）—— ✅ 已修（2026-12-15）
+
+**GitHub 单**：#16（feat: 基础设施配置接入 Nacos 配置中心 —— dataId 口径 + prod 强校验 + 热更）。
+
+**现象**：kubuddy 的进程级配置（端口 / DB / Redis / 日志）全靠 env + 静态清单注入，
+改配置要改清单并重启；与平台「配置中心统一托管」的口径不一致；且平台要求 prod 的
+dataId 有强校验（防 dev dataId 起 prod 实例）。
+
+**修复**（PR #待回填，v0.3.15）：
+
+1. **托管面 = 类型白名单**（`pkg/config/nacos_config.go` 的 `InfraOverrides`）：
+   只有 HTTP 端口 / 日志级别 / 探针端口 / 请求超时 / DB 连接参数 / Redis 连接参数
+   可被远端覆盖。远端 YAML 写了 `db_password` / `redis_password` / jwt 密钥等键
+   **不会被解析**（yaml.v3 忽略未知键）⇒ 敏感值不可能从配置中心进入进程
+   （判据 5 由**类型**保证，不靠约定）。
+2. **dataId 口径**：`<svc>[-prod].yaml` ⇒ `kubuddy.yaml`（非 prod namespace）/
+   `kubuddy-prod.yaml`（prod namespace）；`NACOS_DATA_ID` 可显式覆盖。
+3. **prod 强校验**（判据 2）：prod namespace 下 dataId 必须带 `-prod` 后缀，
+   否则**启动 fail-fast**（`ValidateConfigDataID` ⇒ main.go 直接 `os.Exit(1)`）。
+4. **热更 + 失败回落**（判据 3）：经 `oekit/registry/nacos` 的 `ListenCtx` 监听变更
+   ⇒ 日志级别（重建日志门面）与 DB 连接池上限（`sql.DB.SetMaxOpenConns`）**立即
+   生效**；端口 / DSN / Redis 节点改了**需重启**（只记 WARN 说明，不静默丢弃）。
+   连不上 / 拉取失败 / 解析失败 ⇒ **保留本地配置**并 WARN，不阻断启动。
+5. **DB 内业务系统配置不动**（判据 4）：登录策略 / 菜单等仍走
+   `kb_system_config`（sysconf）⇒ 对齐原版的契约面零变化。
+6. **交付物**：dataId 模板 `deploy/nacos/kubuddy.yaml`（dev）+
+   `deploy/nacos/kubuddy-prod.yaml`（prod）；单测 `pkg/config/nacos_config_test.go`
+   （dataId 推导 / prod 强校验 / 白名单覆盖 / 敏感键被忽略 / 热更子集 /
+   非法时长保留本地值 / 未配置 Nacos 零副作用）。
+
+**依赖**：复用**已在依赖内**的 `github.com/oekit/registry/nacos v0.4.1`（该版本已带
+`Bootstrap.DataId` + `NewConfigClient` + `LoadAndMerge` + `ListenCtx`）⇒
+**无需升 oekit 依赖版本**（依赖版本矩阵 lock 不变 ⇒ make deps-check 仍绿）。
+根包**不直接 import nacos-sdk-go**（SDK 类型经嵌套模块隔离，`NewConfigClient` 的
+返回值用 `:=` 推断类型，全程不写 SDK 类型名）。
+
+**边界**：
+
+- ⚠️ **只托管基础设施配置**：DB 内业务系统配置（登录策略 / 菜单）**未动**（判据 4）。
+- ⚠️ **热更子集有限**：监听端口与 DSN / Redis 节点改了**需重启**（连接与 bind 已发生）。
+- 主端口路由与对拍契约**零变化**（未改任何 HTTP 路由 / 响应字段 / 状态码口径）；
+  `LOGSTREAM_PORT` 的 env 名沿用原实现 ⇒ 行为不变。
+
+⚠️ **未做**：未在**真实 Nacos** 上实跑「拉 dataId → 合并 → 改配置 → 热更」
+（本轮无 Nacos 环境）⇒ 判据 1/2/3 的**远端链路未验证**（本地只验到
+dataId 推导、prod 强校验、白名单覆盖与热更子集的行为）；未做 prod dataId 的
+fail-fast 的**真实启动验证**（只验到校验函数返回错误）；未验证 Nacos 控制台上的
+dataId 模板与实际键名的对应（模板按 `InfraOverrides` 的 yaml tag 写）。

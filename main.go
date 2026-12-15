@@ -26,6 +26,7 @@ import (
 	rpcrepo "github.com/yi-nology/kubuddy-service/biz/rpc"
 	"github.com/yi-nology/kubuddy-service/biz/service"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/yi-nology/kubuddy-service/pkg/cluster"
 	"github.com/yi-nology/kubuddy-service/pkg/config"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/ddl"
@@ -50,6 +51,26 @@ func main() {
 		os.Exit(1)
 	}
 	logx.Info("配置就绪", "port", cfg.Port, "db", cfg.Redact(), "sqlMode", cfg.SQLMode)
+
+	// 出站 apiserver 调用的可配置参数（issue #30 判据 4）。
+	//
+	// ⚠ pkg/config **不能** import pkg/cluster（pkg/cluster → pkg/db → pkg/config
+	// 已构成环）⇒ 映射在这里手写装配（仓内唯一起点）。
+	cluster.SetOutboundOptions(cluster.OutboundOptions{
+		MaxIdleConnsPerHost: cfg.OutboundMaxIdleConnsPerHost,
+		MaxConnsPerHost:     cfg.OutboundMaxConnsPerHost,
+		IdleConnTimeout:     cfg.OutboundIdleConnTimeout,
+		ConnectTimeout:      cfg.OutboundConnectTimeout,
+		RetryMax:            cfg.OutboundRetryMax,
+		RetryBackoff:        cfg.OutboundRetryBackoff,
+	})
+	logx.Info("出站 apiserver 参数已生效",
+		"maxIdleConnsPerHost", cfg.OutboundMaxIdleConnsPerHost,
+		"maxConnsPerHost", cfg.OutboundMaxConnsPerHost,
+		"idleConnTimeout", cfg.OutboundIdleConnTimeout,
+		"connectTimeout", cfg.OutboundConnectTimeout,
+		"retryMax", cfg.OutboundRetryMax,
+		"retryBackoff", cfg.OutboundRetryBackoff)
 
 	// ---- 数据库 ----
 	database, err := db.New(cfg)

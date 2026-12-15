@@ -26,6 +26,7 @@ import (
 	"github.com/yi-nology/kubuddy-service/model/cluster"
 	"github.com/yi-nology/kubuddy-service/model/k8s"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	pkgcluster "github.com/yi-nology/kubuddy-service/pkg/cluster"
 	"github.com/yi-nology/kubuddy-service/pkg/config"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 )
@@ -123,6 +124,10 @@ func (f *fakeAPIServer) recorded() []recordedRequest {
 // fixInsertCluster 插一行集群登记信息（token 导入 ⇒ 直接用 Bearer）。
 func fixInsertCluster(t *testing.T, d *gorm.DB, id, name, apiServerURL string) {
 	t.Helper()
+	// 熔断是**进程级全局**状态（按 clusterID 维护）⇒ 跨用例残留会让后续用例
+	// 全部 fast-fail（issue #30 起 5xx 也计失败 ⇒ 用例里的 5xx 会累积）。
+	// ⇒ 每个用例建集群行时先复位（对齐生产的「集群恢复后手动复位」）。
+	pkgcluster.ResetCircuit(id)
 	row := db.TableCluster{
 		ID: id, Name: name,
 		ImportType: "token", ImportSecretInfo: "tok",

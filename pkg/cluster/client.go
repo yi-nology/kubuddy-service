@@ -18,12 +18,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"net"
 	"net/http"
 	"strconv"
 	"strings"
 	"sync"
-	"time"
 
 	"k8s.io/client-go/rest"
 
@@ -211,21 +209,15 @@ func BuildClient(row *db.TableCluster) (*Client, error) {
 	// 全量同步打成 failed 并触发数据洞（cache-data-count 归 0）。
 	// http.Client.Timeout=0 即无总期限；连接建立由 Dialer 的 10s 把关。
 	c.HTTP = &http.Client{
-		// breakerTransport 对齐原版 RestTemplateInterceptorHealthGuard：
-		// 该集群所有出站请求都经过健康熔断（打开时快速失败）。
-		Transport: &breakerTransport{
-			clusterID:    row.ID,
-			apiServerURL: host,
-			base: &http.Transport{
-				TLSClientConfig: tlsCfg,
-				DialContext: (&net.Dialer{
-					Timeout: 10 * time.Second, // 原版 CONNECT_TIMEOUT_SECONDS = 10
-				}).DialContext,
-				ForceAttemptHTTP2:   false, // 原版强制 HTTP_1_1
-				MaxIdleConnsPerHost: 10,
-				IdleConnTimeout:     90 * time.Second,
-			},
-		},
+		// 出站调用链（issue #30）：熔断（最外层）→ trace 透传 → 安全重试 → 底层传输。
+		// 层序理由见 pkg/cluster/outbound.go 的 newOutboundTransport 注释。
+		//
+		// ⚠ 熔断对齐原版 RestTemplateInterceptorHealthGuard：该集群所有出站请求都
+		// 经过健康熔断（打开时快速失败）；但**失败判据**按 issue #30 调整（5xx 也计
+		// 失败，见 pkg/cluster/breaker.go 的「判据变更」块）。
+		//
+		// 连接池与超时来自**可配参数**（issue #30 判据 4），默认值与改动前一致。
+		Transport: newOutboundTransport(row.ID, host, newAPIServerTransport(tlsCfg, CurrentOutboundOptions())),
 	}
 	actual, _ := clientCache.LoadOrStore(fp, c)
 	return actual.(*Client), nil

@@ -532,3 +532,39 @@ HTTP 面外，另开一个**只读**的 Kitex RPC 面，并随仓提供 `rpcx/` 
 - **客户端包** `rpcx/`：`DiscoveryName` + `DefaultFallbackAddr` +
   `WithNNS` / `WithFallbackAddr` / `WithRPCTimeout` / `WithAccessKey` +
   `NewClient`。服务发现经 oekit NNS；直连仅限本地 / port-forward / 联调冒烟。
+
+## 14. 出站 apiserver 的熔断 / 安全重试 / trace 透传（ISSUE-30）
+
+平台要求 kubuddy 的**出站**调用也有统一的服务治理口径。方向上先划清：
+**kubuddy → apiserver 是外部集成面**（apiserver 不是注册到 NNS 的服务，是用户导入的集群）
+⇒ 登记 mesh 白名单、**不走 NNS**；**平台 → kubuddy** 才走 NNS（见 §12 / §13）。
+
+- **熔断判据（相对原版 Java 的行为变更）**：原版只把传输层 IO 异常记为失败、
+  HTTP 非 2xx 一律不熔断；本单按 issue 口径改为「**4xx 不计失败、5xx/网络错误计失败**」。
+  - 网络错误 ⇒ 计失败；5xx ⇒ 计失败（**响应原样交回调用方**，不改写成 error ⇒
+    调用方的状态码 / 文案 / 语义逐字不变）；4xx ⇒ **既不计失败、也不复位**；
+    2xx / 3xx ⇒ 成功复位。
+  - ⚠ **偏离声明**：同一集群 5 分钟内连续 3 次 5xx ⇒ 该集群后续请求 fast-fail 5 分钟
+    （此前不会）。819 例黄金对拍矩阵是本地/手工台架（不在 CI）⇒ 对拍需在 apiserver
+    健康时进行。
+- **换实例重试**：只对**只读请求**（GET/HEAD/OPTIONS）重试，写操作
+  （POST/PUT/PATCH/DELETE）**不自动重试**（重放会产生重复副作用）。5xx / 429 /
+  网络错误触发；重试用尽后**仍把真实响应交回调用方**。「换实例」= 重新建连
+  （重试那次不复用旧连接）⇒ apiserver 是多 IP 域名时自然落到另一个实例。
+- **trace 透传**：出站请求起 client span 并注入 traceparent（未初始化 tracing 时
+  全局 tracer/propagator 是 noop ⇒ 零开销跳过）。链路层序：
+  **熔断 → trace → 重试 → 底层传输**（熔断在最外层 ⇒ 熔断按**逻辑调用**计失败，
+  重试不放大计数）。
+- **连接池与超时可配**（原先写死在 client.go）：
+
+  | env | 默认 | 含义 |
+  |---|---|---|
+  | `KUBOARD_OUTBOUND_MAX_IDLE_CONNS_PER_HOST` | `10` | 每 host 最大空闲连接数 |
+  | `KUBOARD_OUTBOUND_MAX_CONNS_PER_HOST` | `0` | 每 host 最大连接数（0 = 不限） |
+  | `KUBOARD_OUTBOUND_IDLE_CONN_TIMEOUT` | `90s` | 空闲连接回收时间 |
+  | `KUBOARD_OUTBOUND_CONNECT_TIMEOUT` | `10s` | 连接建立超时 |
+  | `KUBOARD_OUTBOUND_RETRY_MAX` | `1` | 只读请求额外重试次数（0 = 关闭重试） |
+  | `KUBOARD_OUTBOUND_RETRY_BACKOFF` | `200ms` | 重试退避基数（线性） |
+
+  ⚠ 默认值与改动前**逐字一致**（除新增的重试能力）⇒ 不配 env 时行为零变化。
+  ⚠ `0` 是合法值（关重试 / 不限连接数），「未配置」用**负值**表达。

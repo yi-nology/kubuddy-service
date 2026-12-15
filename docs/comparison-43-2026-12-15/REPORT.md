@@ -240,3 +240,22 @@ kubuddy 仓：`deploy/k3s43/README.md` 构建命令同步更新。
 
 - 结论：修复后的写路径驱逐**实时生效**且与原版一致；旧缺陷下绑定后仍应 403 直到 TTL。
 - 清理：夹具（user kb159p* / group kb159g* / role kb159r*）走 API 删除后，两侧库 5 张表计数均为 0。
+
+## 10. /helm/releases/list 非空态语义对拍（2026-12-15 傍晚）
+
+此前列表两侧均 0 行；本轮在 k3s43 用 helm 3.22.1 安装临时 release `kb-helm-probe`
+（ns `kb-helm-probe`，chart `kb-helm-probe-0.1.0`，appVersion `1.0.0`），两侧均可见。
+
+- **差异 1（后端，已修 `904952f`）**：列表 API `updated` 格式不同 —— 原版
+  `2026-12-15 18:02:44.890778 +0800 CST`（helm list -o json / Go time.String()），
+  复刻 RFC3339 ⇒ 原版前端 dayjs 解析后页面时间与复刻差 14h。`helmSummaryOf` 改用
+  `helmListUpdatedTime`（detail / revisions 保持 RFC3339）；回归测试 + 变异自证；
+  部署后列表 API 与原版去 timestamp 后逐字节一致。
+- **差异 2（采集器，已修 `03b9714`）**：vxe 固定右列动作在 `.vxe-table--fixed-right-wrapper`
+  克隆里被 rowEls 排除 ⇒ 复刻 rowActions 空 / cellLink=false；采集器补固定右列回退 +
+  `--namespace` 作用域参数。
+- **复测**：非空态 `kb_ab_capture --cluster-id a1nexfdjki68 --namespace kb-helm-probe --paths /helm/releases/list`
+  （原版同 `--namespace`）→ `kb_ab_diff` **pagesIdentical=1（0 差异）**；
+  同轮 detail / revisions API 两侧逐项一致。
+- **清理**：`helm uninstall` + `kubectl delete ns kb-helm-probe`；两侧列表 API 回到 `data: []`。
+

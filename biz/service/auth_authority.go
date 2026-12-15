@@ -14,6 +14,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"sync"
 
 	"github.com/oekit/logx"
 
@@ -668,6 +669,11 @@ type authAuthorityDiscoveryGroupList struct {
 	Groups []authAuthorityDiscoveryGroup `json:"groups"`
 }
 
+// authDiscoveryGroupConcurrency 是授权目录 discovery 并发拉取 API group 的上限。
+// 一次请求对每个 /apis/ group 各发一次 GET（k3s43 有 42 个 group）；串行 RTT
+// 累加是主要延迟源，有界并发提速且不过度冲击 apiserver，结果仍按原序装配。
+const authDiscoveryGroupConcurrency = 8
+
 // authHandleClusterOption 对齐原 handleClusterOption：对每个 clusterId 拉
 // /api/v1 与 /apis/（及每个 group 的 preferredVersion 资源表），按 scopeType
 // 过滤 namespaced 属性并排序 verbs；返回 KuboardAuthorityOption 列表。
@@ -712,30 +718,75 @@ func (s *Services) authHandleClusterOption(scopeType string, clusterIds []string
 			logx.Warn("权限选项 discovery：解析 /apis/ 失败", "cluster", clusterID, "err", err)
 			continue
 		}
+		// 候选 group 先按 /apis/ 原序收集；GET 用有界并发（保序装配见下），
+		// 避免 40+ 个 group 串行 RTT 累加（原版逐个 GET /apis/{groupVersion} 的语义不变）。
+		type groupFetch struct {
+			groupName    string
+			groupVersion string
+		}
+		var pending []groupFetch
 		for _, grp := range apiGroups.Groups {
 			groupName := grp.Name
 			groupVersion := grp.PreferredVersion.GroupVersion
 			if groupName == "" || groupVersion == "" || groupSet[groupName] {
 				continue
 			}
-			// 原版：GET /apis/{preferredVersion.groupVersion}
-			gvBody, err := helmClusterGet(cli, "/apis/"+groupVersion)
-			if err != nil {
-				logx.Warn("权限选项 discovery：GET group 失败", "cluster", clusterID, "group", groupVersion, "err", err)
+			pending = append(pending, groupFetch{groupName: groupName, groupVersion: groupVersion})
+		}
+		if len(pending) == 0 {
+			continue
+		}
+		type groupFetchResult struct {
+			opt    *authAuthorityOption
+			getErr error
+			decErr error
+		}
+		results := make([]groupFetchResult, len(pending))
+		workers := min(len(pending), authDiscoveryGroupConcurrency)
+		jobs := make(chan int, len(pending))
+		for i := range pending {
+			jobs <- i
+		}
+		close(jobs)
+		var wg sync.WaitGroup
+		wg.Add(workers)
+		for range workers {
+			go func() {
+				defer wg.Done()
+				for idx := range jobs {
+					g := pending[idx]
+					gvBody, err := helmClusterGet(cli, "/apis/"+g.groupVersion)
+					if err != nil {
+						results[idx] = groupFetchResult{getErr: err}
+						continue
+					}
+					var rl authAuthorityDiscoveryResourceList
+					if err := jsonUnmarshal([]byte(gvBody), &rl); err != nil {
+						results[idx] = groupFetchResult{decErr: err}
+						continue
+					}
+					results[idx] = groupFetchResult{opt: &authAuthorityOption{
+						Group:        g.groupName,
+						GroupVersion: rl.GroupVersion,
+						Resources:    authAuthorityOptionResourcesFromDiscovery(g.groupName, scopeType, rl.Resources),
+					}}
+				}
+			}()
+		}
+		wg.Wait()
+		// 按 /apis/ 原序装配并记日志（与原串行实现逐项同序、同 skip 语义）。
+		for i, g := range pending {
+			res := results[i]
+			if res.getErr != nil {
+				logx.Warn("权限选项 discovery：GET group 失败", "cluster", clusterID, "group", g.groupVersion, "err", res.getErr)
 				continue
 			}
-			var rl authAuthorityDiscoveryResourceList
-			if err := jsonUnmarshal([]byte(gvBody), &rl); err != nil {
-				logx.Warn("权限选项 discovery：解析 group 失败", "cluster", clusterID, "group", groupVersion, "err", err)
+			if res.decErr != nil {
+				logx.Warn("权限选项 discovery：解析 group 失败", "cluster", clusterID, "group", g.groupVersion, "err", res.decErr)
 				continue
 			}
-			opt := &authAuthorityOption{
-				Group:        groupName,
-				GroupVersion: rl.GroupVersion,
-				Resources:    authAuthorityOptionResourcesFromDiscovery(groupName, scopeType, rl.Resources),
-			}
-			if len(opt.Resources) > 0 {
-				result = append(result, opt)
+			if res.opt != nil && len(res.opt.Resources) > 0 {
+				result = append(result, res.opt)
 			}
 		}
 	}

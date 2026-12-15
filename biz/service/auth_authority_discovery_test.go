@@ -286,3 +286,106 @@ func TestAuthAuthorityOptionsStaticFallbackWithoutReadyClusters(t *testing.T) {
 		t.Fatalf("无 ready 集群时应回落内置 JSON（got %d 组 / want %d 组）", len(got), len(want))
 	}
 }
+
+// TestAuthAuthorityOptionsParallelDiscoveryPreservesOrder 钉住并行 group discovery：
+//   - 响应乱序完成（先发的 group 故意慢）时，输出仍按 /apis/ 原序装配；
+//   - 并发拉取有界（>1 且 <= authDiscoveryGroupConcurrency）——串行回退会失败；
+//   - 单个 group GET 失败与原串行实现一样「跳过该组、保留其余」。
+func TestAuthAuthorityOptionsParallelDiscoveryPreservesOrder(t *testing.T) {
+	s := newAuthDiscServices(t)
+	const totalGroups = 10
+	const failedIdx = 2
+	var inflight, maxInflight atomic.Int64
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		write := func(v any) {
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(v)
+		}
+		switch r.URL.Path {
+		case "/api/v1":
+			write(map[string]any{
+				"groupVersion": "v1",
+				"resources": []any{
+					map[string]any{"name": "nodes", "namespaced": false, "kind": "Node", "verbs": []string{"get", "list"}},
+				},
+			})
+			return
+		case "/apis/":
+			groups := make([]any, 0, totalGroups)
+			for i := range totalGroups {
+				gv := fmt.Sprintf("g%d/v1", i)
+				groups = append(groups, map[string]any{
+					"name":             fmt.Sprintf("g%d", i),
+					"preferredVersion": map[string]any{"groupVersion": gv},
+				})
+			}
+			write(map[string]any{"groups": groups})
+			return
+		}
+		if !strings.HasPrefix(r.URL.Path, "/apis/g") {
+			http.NotFound(w, r)
+			return
+		}
+		// /apis/gN/v1 → idx=N
+		rest := strings.TrimPrefix(r.URL.Path, "/apis/g")
+		idxStr, _, _ := strings.Cut(rest, "/")
+		idx := 0
+		if _, err := fmt.Sscanf(idxStr, "%d", &idx); err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		cur := inflight.Add(1)
+		for {
+			old := maxInflight.Load()
+			if cur <= old || maxInflight.CompareAndSwap(old, cur) {
+				break
+			}
+		}
+		// 先发的 group 故意更慢 ⇒ 完成顺序与 /apis/ 顺序相反。
+		time.Sleep(time.Duration(totalGroups-idx) * 8 * time.Millisecond)
+		inflight.Add(-1)
+		if idx == failedIdx {
+			http.Error(w, "boom", http.StatusInternalServerError)
+			return
+		}
+		write(map[string]any{
+			"groupVersion": fmt.Sprintf("g%d/v1", idx),
+			"resources": []any{
+				map[string]any{"name": fmt.Sprintf("things%d", idx), "namespaced": false, "kind": "Thing", "verbs": []string{"get", "list"}},
+			},
+		})
+	}))
+	t.Cleanup(srv.Close)
+	seedAuthDiscCluster(t, s, "disc-par", "disc-par", srv.URL, true, time.Now(), "")
+
+	start := time.Now()
+	opts, warns, err := s.authAuthorityOptions("cluster", true, []string{"disc-par"})
+	elapsed := time.Since(start)
+	if err != nil {
+		t.Fatalf("cluster options err: %v", err)
+	}
+	if len(warns) != 0 {
+		t.Fatalf("显式 clusterIds 不应有 warnings：%v", warns)
+	}
+	wantGroups := []string{"api"}
+	for i := range totalGroups {
+		if i == failedIdx {
+			continue
+		}
+		wantGroups = append(wantGroups, fmt.Sprintf("g%d", i))
+	}
+	gotGroups := make([]string, 0, len(opts))
+	for _, o := range opts {
+		gotGroups = append(gotGroups, o.Group)
+	}
+	if !reflect.DeepEqual(gotGroups, wantGroups) {
+		t.Fatalf("group 顺序/失败跳过不符：got %v, want %v", gotGroups, wantGroups)
+	}
+	if maxInflight.Load() <= 1 {
+		t.Fatalf("group discovery 仍是串行（maxInflight=%d）", maxInflight.Load())
+	}
+	if maxInflight.Load() > authDiscoveryGroupConcurrency {
+		t.Fatalf("并发超过上限 %d：maxInflight=%d", authDiscoveryGroupConcurrency, maxInflight.Load())
+	}
+	t.Logf("并行 discovery：%d 组耗时 %v，maxInflight=%d", totalGroups, elapsed, maxInflight.Load())
+}

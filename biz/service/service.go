@@ -56,6 +56,11 @@ type Services struct {
 	logStreamSrvMu sync.Mutex
 	logStreamSrv   *http.Server
 
+	// auditOmitCache 是审计月表缺列缓存（ISSUE-154：表名 → 该表缺失的列 + 时间戳）。
+	// 存量月表缺列时避免每条审计都先撞一次 Unknown column；零值可直接使用（懒初始化 map）。
+	auditOmitMu    sync.Mutex
+	auditOmitCache map[string]auditOmitEntry
+
 	// redisProbe 是就绪探针用的 Redis 客户端（nil ⇒ 未启用 Redis 通道，
 	// 此时 Redis 不是依赖，不得把实例判成不就绪）。
 	redisProbe *redis.Client

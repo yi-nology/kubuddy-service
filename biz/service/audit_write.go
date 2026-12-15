@@ -23,6 +23,7 @@ import (
 	"net/http"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -801,8 +802,17 @@ func (s *Services) auditInsert(e *db.TableAuditEvent) error {
 //
 // 于是老月表缺列时 INSERT 直接报 Unknown column ⇒ 审计事件整条丢失（只留一条 warn）。
 // 这里把「缺列」降级成「该列不写」：**事件本身必须落库**，缺的列只是空值。
+//
+// 性能/日志（ISSUE-154）：存量月表缺列时，旧实现**每条**审计事件都要先撞一次
+// Unknown column、记一条 WARN、再省略列重试 ⇒ 一次写入两次 DB 往返 + 每次一条告警。
+// 现场（43 环境 kb_audit_event_202612 缺 event_id）实测每条写入都触发。
+// 现在把「该表缺哪些列」按表缓存在 Services 上（TTL 见 auditOmitTTL）：
+//   - 命中新鲜缓存 ⇒ 直接带 Omit 写入，零失败往返、零告警；
+//   - 首次发现缺列才记 WARN；后续同一列降为 Debug；
+//   - 缓存过期后重新完整探测一次（运维给老表补列后最多一个 TTL 自愈）。
 func (s *Services) auditInsertRows(table string, e *db.TableAuditEvent) error {
-	omit := make([]string, 0, 2)
+	now := time.Now()
+	omit, remembered := s.auditCachedOmitColumns(table, now)
 	// 最多按「缺列数」重试：每轮至少消掉一列，轮数上限 = 可缺列总数 + 1。
 	for range len(auditAdditiveColumns) + 1 {
 		q := s.DB.Table(table)
@@ -811,16 +821,72 @@ func (s *Services) auditInsertRows(table string, e *db.TableAuditEvent) error {
 		}
 		err := q.Create(e).Error
 		if err == nil {
+			// 缓存过期后的重新探测成功且无需省略任何列 ⇒ 表已不缺列（或本来就不缺），
+			// 清掉旧条目，后续写入走完整列。
+			if len(omit) == 0 && len(remembered) > 0 {
+				s.dropAuditOmitCache(table)
+			}
 			return nil
 		}
 		col, ok := auditMissingColumn(err)
-		if !ok {
+		if !ok || slices.Contains(omit, col) {
 			return err
 		}
 		omit = append(omit, col)
-		logx.Warn("审计月表缺列，已省略该列重试", "table", table, "column", col)
+		if !slices.Contains(remembered, col) {
+			logx.Warn("审计月表缺列，已省略该列重试", "table", table, "column", col)
+		} else {
+			logx.Debug("审计月表缺列（缓存复核），已省略该列重试", "table", table, "column", col)
+		}
+		// 每发现一列就更新缓存：即使后续某列重试失败，已确认缺失的列也不用再撞。
+		s.storeAuditOmitColumns(table, omit, now)
 	}
 	return fmt.Errorf("审计事件写入失败（缺列重试耗尽）: %s", table)
+}
+
+// auditOmitTTL 是「某张月表缺哪些列」缓存的有效期。过期后重新完整探测一次，
+// 让运维给存量表补列后无需重启即可恢复写满列（最多延迟一个 TTL）。
+var auditOmitTTL = 10 * time.Minute
+
+// auditOmitEntry 是单张月表的缺列缓存条目。
+type auditOmitEntry struct {
+	cols []string
+	at   time.Time
+}
+
+// auditCachedOmitColumns 读某张表的缺列缓存。
+//
+// 返回值：omit = 可直接省略的列（仅当缓存新鲜时非空）；remembered = 已确认缺过的列
+// （缓存过期时仍返回，用于区分「首次发现」与「复核」的日志级别）。
+func (s *Services) auditCachedOmitColumns(table string, now time.Time) (omit, remembered []string) {
+	s.auditOmitMu.Lock()
+	defer s.auditOmitMu.Unlock()
+	ent, ok := s.auditOmitCache[table]
+	if !ok {
+		return nil, nil
+	}
+	cp := append([]string(nil), ent.cols...)
+	if now.Sub(ent.at) > auditOmitTTL {
+		return nil, cp
+	}
+	return cp, nil
+}
+
+// storeAuditOmitColumns 写/刷新某张表的缺列缓存（拷贝入参，避免调用方后续 append 改到缓存）。
+func (s *Services) storeAuditOmitColumns(table string, cols []string, now time.Time) {
+	s.auditOmitMu.Lock()
+	defer s.auditOmitMu.Unlock()
+	if s.auditOmitCache == nil {
+		s.auditOmitCache = map[string]auditOmitEntry{}
+	}
+	s.auditOmitCache[table] = auditOmitEntry{cols: append([]string(nil), cols...), at: now}
+}
+
+// dropAuditOmitCache 删除某张表的缺列缓存。
+func (s *Services) dropAuditOmitCache(table string) {
+	s.auditOmitMu.Lock()
+	defer s.auditOmitMu.Unlock()
+	delete(s.auditOmitCache, table)
 }
 
 // auditAdditiveColumns 是本仓历次给审计月表**新增**过的列（存量月表可能缺）。

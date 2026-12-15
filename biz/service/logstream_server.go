@@ -32,6 +32,7 @@ import (
 	"github.com/yi-nology/kubuddy-service/pkg/authz"
 	"github.com/yi-nology/kubuddy-service/pkg/cluster"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/obs"
 )
 
 const logStreamPortDefault = "19095"
@@ -134,31 +135,56 @@ func (s *Services) handleMetrics(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusMethodNotAllowed)
 		return
 	}
-	var b strings.Builder
-	writeGauge := func(name, help string, v float64) {
-		b.WriteString("# HELP " + name + " " + help + "\n")
-		b.WriteString("# TYPE " + name + " gauge\n")
-		b.WriteString(name + " " + strconv.FormatFloat(v, 'f', -1, 64) + "\n")
-	}
-	writeGauge("kubuddy_sse_active_connections", "当前 SSE 连接数", float64(s.sseManager.ActiveConnectionCount()))
-	writeGauge("kubuddy_sse_active_subscriptions", "当前 SSE topic 订阅数", float64(s.sseManager.ActiveSubscriptionCount()))
-	writeGauge("kubuddy_incremental_sync_loops", "当前增量同步循环数", float64(runningIncrementalCount()))
-	if s.isLeader() {
-		writeGauge("kubuddy_scheduler_leader", "本实例是否为调度 leader（1=是）", 1)
-	} else {
-		writeGauge("kubuddy_scheduler_leader", "本实例是否为调度 leader（1=是）", 0)
-	}
+	// 运行态 gauge：先刷新再抓取（值来自进程内实时状态）。
+	obs.SetSSEConnections(s.sseManager.ActiveConnectionCount())
+	obs.SetSSESubscriptions(s.sseManager.ActiveSubscriptionCount())
+	obs.SetIncrementalSyncLoops(runningIncrementalCount())
+	obs.SetSchedulerLeader(s.isLeader())
 	s.workerMu.Lock()
 	stopping := s.workerStopping
 	s.workerMu.Unlock()
-	if stopping {
-		writeGauge("kubuddy_workers_stopping", "后台 worker 是否正在关停（1=是）", 1)
-	} else {
-		writeGauge("kubuddy_workers_stopping", "后台 worker 是否正在关停（1=是）", 0)
-	}
+	obs.SetWorkersStopping(stopping)
+	s.refreshRuntimeMetrics()
+	// 抓取面：oekit/metrics 的 Registry（issue #17 判据 1）。
+	//
+	// ⚠ 指标名与此前手写口径**逐字一致**（kubuddy_sse_active_connections 等）
+	// ⇒ 平台既有看板 / 告警不破；只是从手写文本迁到正规 Collector。
+	// ⚠ 19095 不在 819 例黄金对拍矩阵内 ⇒ 抓取面变化不影响对拍契约。
+	obs.Handler().ServeHTTP(w, r)
+}
 
-	w.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
-	_, _ = w.Write([]byte(b.String()))
+// refreshRuntimeMetrics 刷新连接池与集群水位指标（issue #17 判据 1）。
+//
+// ⚠ 失败只记日志、**不阻断抓取**：DB 挂了不该让 /metrics 返 500 ⇒ 抓取面
+// 本身必须在依赖故障时仍然活着（否则平台会误判「实例已下线」）。
+func (s *Services) refreshRuntimeMetrics() {
+	if s.DB == nil {
+		return
+	}
+	if sqlDB, err := s.DB.DB(); err == nil && sqlDB != nil {
+		st := sqlDB.Stats()
+		obs.SetDBPool(st.OpenConnections, st.Idle, st.MaxOpenConnections, st.WaitCount)
+	}
+	if s.redisProbe != nil {
+		st := s.redisProbe.PoolStats()
+		obs.SetRedisPool(int(st.TotalConns), int(st.IdleConns), int64(st.WaitCount))
+	}
+	type statusCount struct {
+		Status string `gorm:"column:health_status"`
+		N      int64  `gorm:"column:n"`
+	}
+	var rows []statusCount
+	if err := s.DB.Model(&db.TableCluster{}).
+		Select("COALESCE(cache_health_status, 'unknown') as health_status, count(*) as n").
+		Group("health_status").Scan(&rows).Error; err != nil {
+		logx.Debug("刷新集群水位指标失败", "err", err)
+		return
+	}
+	byStatus := map[string]int{}
+	for _, row := range rows {
+		byStatus[row.Status] += int(row.N)
+	}
+	obs.SetClusterSyncWatermark(byStatus)
 }
 
 // handleLogStream 是日志流 handler。

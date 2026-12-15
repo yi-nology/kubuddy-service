@@ -595,3 +595,71 @@ HTTP 面外，另开一个**只读**的 Kitex RPC 面，并随仓提供 `rpcx/` 
   | `LOGSTREAM_PORT` | `19095` | 独立端口（日志流 / exec / SSE / 探针 / metrics） |
 
 模板：`deploy/nacos/kubuddy.yaml`（dev）、`deploy/nacos/kubuddy-prod.yaml`（prod）。
+
+## 16. 指标与链路面接入平台可观测口径（ISSUE-17）
+
+平台的可观测口径 = **oekit/metrics**（Prometheus）+ **OTel 链路**（OTLP）。本仓
+此前只有 19095 端口上的**手写少量计数**，链路为零。
+
+### 指标面
+
+- 指标注册到 `oekit/metrics` 的**自定义 Registry**（与平台 5 服务同款抓取面）；
+  通用收集器（go / process / build_info / start_time）由 `metrics.Init("kubuddy")` 补齐。
+- ⚠ **既有指标名逐字保留**（`kubuddy_sse_active_connections` 等 5 个）⇒ 平台既有
+  看板 / 告警不破（只是从手写文本迁到正规 Collector）。
+- 新增平台口径指标面：
+
+  | 指标 | 类型 | 含义 |
+  |---|---|---|
+  | `kubuddy_http_requests_total` | counter | 入站请求计数（method/route/status） |
+  | `kubuddy_http_request_duration_seconds` | histogram | 入站请求耗时（**分位由此派生**） |
+  | `kubuddy_db_pool_connections` | gauge | DB 连接池水位（open/idle/max/wait_count） |
+  | `kubuddy_redis_pool_connections` | gauge | Redis 连接池水位（total/idle/wait_count） |
+  | `kubuddy_cluster_sync_clusters` | gauge | 集群缓存水位（按健康状态分桶） |
+  | `kubuddy_cluster_sync_last_success_timestamp_seconds` | gauge | 集群同步最近成功时间 |
+  | `kubuddy_apiserver_requests_total` | counter | 出站 apiserver 调用（cluster/result） |
+
+- ⚠ **抓取面只在 19095 独立端口**（主端口不能新增路径 ⇒ 对拍契约零影响）。
+- 抓取配置示例：
+
+  ```yaml
+  # kube-prometheus-stack 的 ServiceMonitor（等价物）
+  apiVersion: monitoring.coreos.com/v1
+  kind: ServiceMonitor
+  metadata:
+    name: kubuddy
+    namespace: monitoring
+  spec:
+    selector:
+      matchLabels:
+        app: kubuddy
+    endpoints:
+      - port: metrics        # ⚠ 19095 独立端口（不是主端口 9090）
+        interval: 30s
+        path: /metrics
+  ```
+
+  ```yaml
+  # 原生 Prometheus scrape_config
+  scrape_configs:
+    - job_name: kubuddy
+      scrape_interval: 30s
+      static_configs:
+        - targets: ['kubuddy.kuboard.svc.cluster.local:19095']
+  ```
+
+### 链路面
+
+- ⚠ **默认不启用**：未配置 `KUBOARD_OTEL_ENDPOINT` ⇒ 不装 provider、不连 collector
+  ⇒ 本地开发零开销（全局 tracer/propagator 仍是 noop ⇒ 出站 span 不产生、
+  traceparent 不注入）。
+- 启用后：入站 Hertz 走 `hertzotel`（**提取** traceparent ⇒ 跨服务传播的接收端）、
+  出站 apiserver/Helm 走 `pkg/cluster` 的 `traceTransport`（**注入**）、
+  DB 走 `gormotel`、Redis 走 `redisotel`、OIDC 出站走 `httpotel`。
+
+  | env | 默认 | 含义 |
+  |---|---|---|
+  | `KUBOARD_OTEL_ENDPOINT` | （空 = 不启用） | OTLP 采集端 |
+  | `KUBOARD_OTEL_INSECURE` | `true` | 跳过 TLS（生产设 false） |
+  | `KUBOARD_OTEL_SAMPLE_RATE` | `1` | 采样率（0~1） |
+  | `KUBOARD_OTEL_SERVICE_NAME` | `kubuddy` | resource 的 service.name |

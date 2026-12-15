@@ -33,6 +33,8 @@ import (
 	"net/http"
 	"sync"
 	"time"
+
+	"github.com/yi-nology/kubuddy-service/pkg/obs"
 )
 
 const (
@@ -147,11 +149,13 @@ type breakerTransport struct {
 func (t *breakerTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	if CircuitIsOpen(t.clusterID) {
 		// Java：isOpen ⇒ 直接抛 IOException，**不**经过 execution.execute、**不**记录失败
+		obs.ObserveAPIServerRequest(t.clusterID, "circuit_open")
 		return nil, &CircuitOpenError{ClusterID: t.clusterID}
 	}
 	resp, err := t.base.RoundTrip(req)
 	if err != nil {
 		// 传输层错误（网络错误）⇒ 计失败（issue #30 判据 2）。
+		obs.ObserveAPIServerRequest(t.clusterID, "io_error")
 		t.recordFailure(err)
 		return nil, err
 	}
@@ -159,11 +163,14 @@ func (t *breakerTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 	case resp.StatusCode >= 500:
 		// 5xx ⇒ 计失败（issue #30 判据 2）；但**响应原样交回调用方**
 		// （不改成 error）⇒ 调用方的状态码 / 文案 / 语义逐字不变。
+		obs.ObserveAPIServerRequest(t.clusterID, "server_error")
 		t.recordFailure(fmt.Errorf("apiserver 返回 %d", resp.StatusCode))
 	case resp.StatusCode >= 400:
 		// 4xx ⇒ **既不计失败、也不复位**（理由见文件头的「判据变更」块）。
+		obs.ObserveAPIServerRequest(t.clusterID, "client_error")
 	default:
 		// 2xx / 3xx ⇒ 成功复位。
+		obs.ObserveAPIServerRequest(t.clusterID, "success")
 		RecordCircuitSuccess(t.clusterID)
 	}
 	return resp, nil

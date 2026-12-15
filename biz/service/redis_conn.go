@@ -15,6 +15,8 @@ import (
 	"github.com/oekit/logx"
 	"github.com/redis/go-redis/v9"
 
+	"github.com/oekit/tracing/redisotel"
+
 	"github.com/yi-nology/kubuddy-service/pkg/config"
 )
 
@@ -46,11 +48,20 @@ func newRedisClient(cfg *config.Config) (*redis.Client, error) {
 	if len(nodes) == 0 {
 		nodes = []string{"localhost:6379"}
 	}
-	return redis.NewClient(&redis.Options{
+	rdb := redis.NewClient(&redis.Options{
 		Addr:     nodes[0],
 		Password: cfg.RedisPassword,
 		DB:       cfg.RedisDB,
-	}), nil
+	})
+	// OTel 链路：Redis 操作打 span（issue #17 判据 2，含 redisotel）。
+	// ⚠ 未配置 OTLP 端点 ⇒ 不插桩（本地开发零开销）；插桩失败也**不阻断**
+	// （链路是观测面，不是功能依赖）。
+	if cfg.OtelEndpoint != "" {
+		if err := redisotel.InstrumentTracing(rdb); err != nil {
+			logx.Warn("Redis 链路插桩失败（不影响功能）", "err", err)
+		}
+	}
+	return rdb, nil
 }
 
 // isRedisCache 判断是否启用 Redis 通道（对齐原版

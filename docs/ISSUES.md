@@ -8141,3 +8141,50 @@ dataId 有强校验（防 dev dataId 起 prod 实例）。
 dataId 推导、prod 强校验、白名单覆盖与热更子集的行为）；未做 prod dataId 的
 fail-fast 的**真实启动验证**（只验到校验函数返回错误）；未验证 Nacos 控制台上的
 dataId 模板与实际键名的对应（模板按 `InfraOverrides` 的 yaml tag 写）。
+
+### ISSUE-152 指标与链路面接入平台可观测口径（#17）—— ✅ 已修（2026-12-15）
+
+**GitHub 单**：#17（指标与链路面接入平台可观测口径 —— 无 oekit/metrics、无 tracing）。
+
+**现象**：kubuddy 的指标是 19095 端口**手写的少量计数**（无请求延迟分布、无 DB/Redis
+池、无同步水位），链路为零（出站 apiserver / Helm / OIDC 无 span、无 traceparent
+传播）⇒ 平台无法对 kubuddy 做统一观测与限流。
+
+**修复**（PR #待回填，v0.3.16）：
+
+1. **指标接入 oekit/metrics v0.4.4**（判据 1）：新增 `pkg/obs/obs.go`，指标注册到
+   `oekit/metrics` 的 Registry（与平台 5 服务同款抓取面），通用收集器由
+   `metrics.Init("kubuddy")` 补齐。**既有 5 个指标名逐字保留** ⇒ 平台既有看板 /
+   告警不破。
+2. **补齐平台排障常用面**：请求延迟直方图（分位由此派生）、DB/Redis 连接池水位、
+   集群缓存水位（按健康状态分桶）+ 最近成功时间戳、出站 apiserver 调用计数
+   （cluster/result，result 含 circuit_open）。
+3. **抓取面仍只在 19095 独立端口**（判据 3）：主端口**未新增任何路径** ⇒
+   819 例黄金对拍矩阵零影响；交付抓取配置示例（ServiceMonitor + 原生
+   scrape_config，见 README §16）。
+4. **链路接入 oekit/tracing v0.7.0**（判据 2）：新增 `KUBOARD_OTEL_ENDPOINT` 等
+   4 个 env；**默认不启用**（未配置 ⇒ 不装 provider、不连 collector ⇒ 本地零开销）；
+   启用后入站 Hertz 走 hertzotel（**提取** traceparent ⇒ 跨服务传播的接收端）、
+   DB 走 gormotel、Redis 走 redisotel、OIDC 出站走 httpotel；
+   出站 apiserver/Helm 的 span 与 traceparent 注入沿用 #30 的 `traceTransport`
+   （全局 provider 一装即生效）。
+5. **依赖**：新增 `github.com/oekit/metrics v0.4.4`、`github.com/oekit/tracing v0.7.0`、
+   `github.com/oekit/tracing/gormotel v0.1.1`、`github.com/oekit/tracing/redisotel v0.1.1`、
+   `github.com/oekit/hertz/hertzotel v0.1.3` ⇒ **版本矩阵 lock 同步改齐**（12 → 17 个
+   oekit 模块）⇒ `make deps-check` 绿。
+6. **单测**：新增 `pkg/obs/obs_test.go`（既有指标名逐字保留、新指标面注册、请求计数、
+   状态码归桶、抓取面输出既有指标名、集群水位分桶）。
+
+**边界**：
+
+- ⚠ **默认不启用链路**：不配 `KUBOARD_OTEL_ENDPOINT` ⇒ 没有 span、没有
+  traceparent ⇒ 本地开发零开销（入站路径与改动前逐字一致）。
+- ⚠ 请求耗时指标的 route 标签用**注册路由模板**（`FullPath()`）⇒ 集群 ID / pod 名
+  这类高基数字段不会把时间序列打散。
+- 主端口路由与对拍契约**零变化**（未改任何 HTTP 路由 / 响应字段 / 状态码口径）。
+
+⚠️ **未做**：未接入**真实 OTLP collector**（本轮无 collector 环境）⇒ 判据 2 的
+「平台链路能看到 kubuddy → apiserver 这一跳」**未验证**（span 产生与 traceparent
+注入由代码路径保证，但未在真实 collector 上跑通）；未在真实 Prometheus 上抓取验证
+指标名与分位查询 ⇒ 抓取面输出由**单测**（既有指标名逐字比对）钉住；未做平台侧
+看板 / 告警的适配（平台侧动作）。

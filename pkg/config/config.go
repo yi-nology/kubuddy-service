@@ -104,6 +104,19 @@ type Config struct {
 	OutboundRetryMax            int           `default:"1" env:"KUBOARD_OUTBOUND_RETRY_MAX"`
 	OutboundRetryBackoff        time.Duration `default:"200ms" env:"KUBOARD_OUTBOUND_RETRY_BACKOFF"`
 
+	// OTel 链路（issue #17）。
+	//
+	// ⚠ **默认不启用**：OtelEndpoint 为空 ⇒ 不装 provider、不连 collector ⇒
+	// 本地开发零开销（全局 tracer/propagator 仍是 noop ⇒ 出站 span 不产生、
+	// traceparent 不注入）。
+	OtelEndpoint string `env:"KUBOARD_OTEL_ENDPOINT"`
+	// OtelInsecure 是否跳过 TLS（本地开发 true，生产 false）。
+	OtelInsecure bool `default:"true" env:"KUBOARD_OTEL_INSECURE"`
+	// OtelSampleRate 是采样率（0~1；1 = 全量）。
+	OtelSampleRate float64 `default:"1" env:"KUBOARD_OTEL_SAMPLE_RATE"`
+	// OtelServiceName 是 resource 的 service.name（平台按它聚合链路）。
+	OtelServiceName string `default:"kubuddy" env:"KUBOARD_OTEL_SERVICE_NAME"`
+
 	// MCP
 	MCPEnabled bool `default:"true" env:"KUBOARD_MCP_ENABLED"`
 	MCPPort    int  `default:"9090" env:"KUBOARD_MCP_PORT"`

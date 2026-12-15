@@ -47,6 +47,17 @@ type Config struct {
 	StaticDir   string        `default:"./public" env:"STATIC_LOCATIONS"`
 	SwaggerOn   bool          `env:"KUBOARD_SWAGGER_ENABLED"`
 	RequestIdle time.Duration `default:"30m" env:"KUBOARD_REQUEST_IDLE"`
+
+	// LogLevel 是日志级别（issue #16 的 Nacos 托管面之一）。
+	//
+	// ⚠ env 名沿用 logx 的 LOG_LEVEL（logx 自己读它）⇒ 本字段与日志门面读的是
+	// **同一个** env，不会出现「配置说 info、日志门面说 debug」的分叉。
+	LogLevel string `env:"LOG_LEVEL"`
+	// LogStreamPort 是独立端口（日志流 / exec 终端 / plan SSE / 探针 / metrics）。
+	//
+	// ⚠ env 名沿用既有的 LOGSTREAM_PORT（原实现直接读 env）⇒ 行为不变，
+	// 只是把读取点收敛到配置层（Nacos 托管面需要它）。
+	LogStreamPort int `default:"19095" env:"LOGSTREAM_PORT"`
 	// RPCPort 是 Kitex RPC 端点的监听端口（issue #14）。
 	//
 	// ⚠ **为什么不是 9090**（issue 原文写「Kitex server 落 9090」）：本仓的 HTTP
@@ -114,9 +125,17 @@ type Config struct {
 	NacosNamespaceID string `default:"dev" env:"NACOS_NAMESPACE_ID"`
 	NacosGroup       string `default:"DEFAULT_GROUP" env:"NACOS_GROUP"`
 	NacosServiceName string `default:"kubuddy-service" env:"NACOS_SERVICE_NAME"`
-	NacosGrpcPort    uint64 `env:"NACOS_GRPC_PORT"`
-	NacosUsername    string `env:"NACOS_USERNAME"`
-	NacosPassword    string `env:"NACOS_PASSWORD"`
+	// NacosDataId 是**配置中心**的 dataId（issue #16）。
+	//
+	// 空 = 按 namespace 推导（kubuddy.yaml / kubuddy-prod.yaml，见
+	// ResolveConfigDataID）；显式配置优先。
+	//
+	// ⚠ 判据 2：prod namespace 下 dataId 必须带 -prod 后缀，否则**启动 fail-fast**
+	// （见 ValidateConfigDataID）—— 不用 dev dataId 起 prod 实例。
+	NacosDataId   string `env:"NACOS_DATA_ID"`
+	NacosGrpcPort uint64 `env:"NACOS_GRPC_PORT"`
+	NacosUsername string `env:"NACOS_USERNAME"`
+	NacosPassword string `env:"NACOS_PASSWORD"`
 	// NacosRPCServiceName 是 RPC 端点在 NNS 的注册名（issue #14）。
 	//
 	// 与 HTTP 服务名（NacosServiceName，默认 kubuddy-service）**分名注册**：NNS 的

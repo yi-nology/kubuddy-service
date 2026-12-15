@@ -1,0 +1,37 @@
+# ============================================================
+# kubuddy 基础设施配置（dev）—— Nacos 配置中心 dataId=kubuddy.yaml
+# 粘贴到 Nacos 控制台：namespace=dev / group=DEFAULT_GROUP / dataId=kubuddy.yaml
+#
+# ⚠ 键名必须与 pkg/config/nacos_config.go 的 InfraOverrides yaml tag 一致
+#   （改了先对结构体）。未知键会被**静默忽略**。
+#
+# ⚠ **不要在本文件写口令**（判据 5）：托管面是**类型白名单**
+#   （InfraOverrides），db_password / redis_password / jwt 密钥等键
+#   **不会被解析** ⇒ 写了也白写。口令只走 env / 本地 conf/config.yaml。
+#   ⇒ DSN 用 jdbc 形态且**不含** user/password（本仓口令是独立字段）。
+# ============================================================
+
+# HTTP 主端口（启动期生效：端口已 bind，改了要重启）
+port: 9090
+
+# 日志级别（可热更）：debug / info / warn / error
+log_level: info
+
+# 独立端口（日志流 / exec 终端 / plan SSE / 探针 / metrics）
+logstream_port: 19095
+
+# 请求空闲/读写超时（启动期生效）
+request_idle: 30m
+
+database:
+  # jdbc 形态，**不含** user/password
+  url: "jdbc:mysql://mysql.databases.svc.cluster.local:3306/kuboard?serverTimezone=GMT%2B8&characterEncoding=UTF-8"
+  max_open_conns: 50
+  max_idle_conns: 10
+  max_lifetime: 1h
+
+redis:
+  nodes:
+    - redis.databases.svc.cluster.local:6379
+  db: 0
+  master: master

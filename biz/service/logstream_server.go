@@ -22,7 +22,6 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
-	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -75,10 +74,13 @@ func (s *Services) StartLogStreamServer() {
 	// 单段无点路径会被判成 spaAny 返回 index.html ⇒ 新增一个与原版不一致的 URL）。
 	mux.HandleFunc("/metrics", s.handleMetrics)
 
-	addr := ":" + logStreamPortDefault
-	if v := os.Getenv("LOGSTREAM_PORT"); v != "" {
-		addr = ":" + v
+	// 端口来自配置层（Nacos 托管面之一，issue #16）；env 名沿用 LOGSTREAM_PORT
+	// ⇒ 行为不变（config.Load 把该 env 读进 Config.LogStreamPort）。
+	port := logStreamPortDefault
+	if s.Cfg != nil && s.Cfg.LogStreamPort > 0 {
+		port = strconv.Itoa(s.Cfg.LogStreamPort)
 	}
+	addr := ":" + port
 	srv := &http.Server{
 		Addr:              addr,
 		Handler:           mux,

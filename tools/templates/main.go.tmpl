@@ -11,6 +11,8 @@ import (
 	"log/slog"
 	"os"
 	"strconv"
+	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/cloudwego/hertz/pkg/app"
@@ -22,6 +24,8 @@ import (
 	"github.com/oekit/hertz"
 	ekitkitex "github.com/oekit/kitex"
 	"github.com/oekit/logx"
+
+	"gorm.io/gorm"
 
 	rpcrepo "github.com/yi-nology/kubuddy-service/biz/rpc"
 	"github.com/yi-nology/kubuddy-service/biz/service"
@@ -50,6 +54,37 @@ func main() {
 		logx.Error("加载配置失败", "err", err)
 		os.Exit(1)
 	}
+
+	// ---- Nacos 配置中心（issue #16）----
+	//
+	// 基础设施配置的托管面：启动期拉 dataId 合并 + 运行期 Listen 热更。
+	// ⚠ 未配置 NACOS_ADDR ⇒ 零副作用（不连 Nacos、不拉配置、不监听）。
+	// ⚠ prod 的 dataId 口径不合规 ⇒ fail-fast（平台强校验：不用 dev dataId 起 prod）。
+	// ⚠ 其它失败（连不上 / 拉取失败 / 解析失败）⇒ 回落本地配置 + WARN，不阻断启动。
+	//
+	// dbHandle 用原子指针：热更回调跑在监听 goroutine 里，而连接池在主 goroutine
+	// 里建 ⇒ 直接捕获变量会构成数据竞争。
+	var dbHandle atomic.Pointer[gorm.DB]
+	remoteApplied, err := config.StartNacosConfig(context.Background(), cfg, func(c *config.Config) {
+		// 热更回调：日志级别立即生效；DB 连接池上限落到已建的连接池。
+		applyLogLevel(c.LogLevel)
+		if d := dbHandle.Load(); d != nil {
+			// gorm v1.31 的 DB 是**方法**（返回底层 *sql.DB）⇒ 连接池上限
+			// 要落到 *sql.DB 上（SetMaxOpenConns / SetMaxIdleConns）。
+			if sqlDB, err := d.DB(); err == nil && sqlDB != nil {
+				sqlDB.SetMaxOpenConns(c.DBMaxOpen)
+				sqlDB.SetMaxIdleConns(c.DBMaxIdle)
+			}
+		}
+	})
+	if err != nil {
+		logx.Error("Nacos 配置中心强校验失败，终止启动", "err", err)
+		os.Exit(1)
+	}
+	if remoteApplied {
+		logx.Info("Nacos 配置中心已应用远端基础设施配置", "dataId", cfg.ConfigDataID())
+	}
+	applyLogLevel(cfg.LogLevel)
 	logx.Info("配置就绪", "port", cfg.Port, "db", cfg.Redact(), "sqlMode", cfg.SQLMode)
 
 	// 出站 apiserver 调用的可配置参数（issue #30 判据 4）。
@@ -78,6 +113,8 @@ func main() {
 		logx.Error("连接数据库失败", "err", err)
 		os.Exit(1)
 	}
+	// 交给配置热更回调（issue #16）：连接池建好后才能被热更调整。
+	dbHandle.Store(database)
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	if err := db.Ping(ctx, database); err != nil {
 		cancel()
@@ -298,6 +335,26 @@ func main() {
 		logx.Error("服务异常退出", "err", err)
 		os.Exit(1)
 	}
+}
+
+// applyLogLevel 用配置里的日志级别重建日志门面（issue #16 的 Nacos 托管面）。
+//
+// 为什么要在 setupLogger 之后再做一次：setupLogger 必须在 config.Load 之前跑
+// （配置装载失败的报错也要有日志门面）⇒ 那时还没有配置里的级别 ⇒ 这里在配置
+// 就绪后按**最终**配置（本地 + Nacos 远端）重建一次。
+func applyLogLevel(level string) {
+	v := strings.ToLower(strings.TrimSpace(level))
+	switch v {
+	case "":
+		return
+	case "debug", "info", "warn", "error":
+	default:
+		// 非法级别：保持现状（不猜、不静默降级成 debug）。
+		return
+	}
+	_ = os.Setenv("LOG_LEVEL", strings.ToUpper(v))
+	handler := slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelDebug})
+	logx.SetDefault(logx.NewSlogLogger("kuboard", logx.WithHandler(handler)))
 }
 
 func setupLogger() {

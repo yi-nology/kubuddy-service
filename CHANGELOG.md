@@ -3,6 +3,17 @@
 > 本文件由 `scripts/gen-changelog.sh` 从 git tag + 提交信息自动生成，请勿手工编辑。
 > 发布流程：`git tag vX.Y.Z && git push origin vX.Y.Z && ./scripts/gen-changelog.sh`。
 
+## [v0.3.13] - 2026-12-15
+
+### 新增
+
+- Kitex 对内 RPC 面 + NNS 分名注册 + rpcx 客户端包（#14 / #29） (0dcaeaa)
+
+### 其他
+
+- Merge pull request #65 from yi-nology/feat/kubuddy-service-14-rpc-face (648e9a2)
+- Merge pull request #64 from yi-nology/release/v0.3.12 (d665998)
+
 ## [v0.3.12] - 2026-12-15
 
 ### 新增

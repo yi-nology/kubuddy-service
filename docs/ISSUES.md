@@ -126,7 +126,7 @@
 | ISSUE-099 | P2 | 后端 | **授权目录按 scopeType 过滤**：复刻 `authority-option/catalog?type=kuboard` 只返回 kuboard 作用域的 4 个分组（集群管理 / 应用管理 / …），而原版业务视图树展示**全量资源**（节点 / 服务 / 部署 / 存储卷 / …）并把「其他类型角色的授权项仅作展示，请在对应类型角色中配置。」置为只读 ⇒ kuboard 角色页在复刻里看不到 cluster/namespace 资源，**授权面比原版窄** | 🚧 进行中（2026-11-30 第十五轮：**前端已规避**——三种作用域各拉一份目录并按 key 合并成全量树，他作用域叶子只读；**后端口径未改**（待与 ISSUE-097 一起排期）） |
 | ISSUE-098 | P3 | 前端 | **菜单分组节点可点击性分歧**：原版 `/auth`、`/config`、`/cluster-management`、`/app-management` 等**分组节点无 component ⇒ 点进去是 404 页**；复刻把它们**渲染成了真实页面**（用户列表/系统设置/集群列表/Helm Release） | 记档（2026-11-30：有意分歧，**不改**——原版行为是缺陷、复刻是改进；记档防后续对拍误判为 bug） |
 | ISSUE-100 | P1 | 前端 | **模板用了 `<el-radio-button>`，但 Element Plus 按需注册表里没有 `ElRadioButton`**：第十四轮 auth 角色页新增「业务视图 / API 视图（高级）」切换用了 `el-radio-button` ⇒ 组件注册门（`tools/kb_ep_registry_check.mjs`）判红 ⇒ `deploy_fe.sh` 中断 ⇒ **前端产物没更新到 `public/`**（部署面继续跑旧资产）；若只看「构建成功」会误判已部署 | ✅ 已收口（2026-11-30 第十六轮：`adapter/element-plus.ts` 按既有约定补 import / 组件导出 / `EP_COMPONENTS` 三处登记；注册门 36 个模板组件 / 41 个注册项通过；随后 `deploy_fe.sh` DEPLOY_OK，`public/index.html` 与最新构建 sha 一致） |
-| ISSUE-101 | P2 | 后端 | **DDL 咨询锁的键只按 sqlMode 取、不含目标库维度**：`pkg/ddl/ddl.go` 注释写「锁键取『目标库』维度」，实现是 `LockKey: "kuboard-ddl-" + sqlMode` ⇒ 同一个 MySQL 服务端上、**不同库**的两个实例会互相阻塞（实测：本机复刻实例持锁期间，集群内新 Pod 的建表在 `information_schema.processlist` 里显示 `User lock` 等待 4 分钟以上）；且进程被杀后 TCP 处于假死态时 `GET_LOCK` 随会话存活 ⇒ 锁不自动释放，需在服务端 `KILL` 会话才能放 | 🚧 进行中（2026-11-30 第十六轮：记档；改法＝锁键加库名维度（`kuboard-ddl-<sqlMode>-<db>`）＋补「进程退出/连接断开必释放」用例；**本轮未改**） |
+| ISSUE-101 | P2 | 后端 | **DDL 咨询锁的键只按 sqlMode 取、不含目标库维度**：`pkg/ddl/ddl.go` 注释写「锁键取『目标库』维度」，实现是 `LockKey: "kuboard-ddl-" + sqlMode` ⇒ 同一个 MySQL 服务端上、**不同库**的两个实例会互相阻塞（实测：本机复刻实例持锁期间，集群内新 Pod 的建表在 `information_schema.processlist` 里显示 `User lock` 等待 4 分钟以上）；且进程被杀后 TCP 处于假死态时 `GET_LOCK` 随会话存活 ⇒ 锁不自动释放，需在服务端 `KILL` 会话才能放 | ✅ 已修（2026-12-15：锁键加入当前库名维度 `kuboard-ddl-<sqlMode>-<db>` + 单测；TCP 假死会话锁仍依赖服务端超时/DBA 处置的边界已记档） |
 | ISSUE-102 | P3 | 行为 | **「系统管理→资源定义」菜单树里，复刻自动登记了集群里发现的 11 个 CRD 组**（复刻 `CustomResources` 子项 **12** 个＝内建 `apiextensions.k8s.io-customresourcedefinitions` ＋ 11 个 `cr-*` 组；原版只列内建那 **1** 个）⇒ 根因（两库实测非推测）：复刻把 CRD 对象同步进 `kb_cluster_sync_data`（`k8s_api_group='apiextensions.k8s.io'` **66** 行），原版**一行 CRD 对象都没落**（**0** 行，CRD 实例进空 `api_group` 桶）⇒ 复刻是**超集**，用户菜单两侧完全一致 | 🚧 进行中（2026-11-30 第十六轮：记档待裁决，**本轮未改**——超集不破坏功能且对用户更友好；⚠ 原版侧该接口子项数实测在 12↔1 间漂 ⇒ 对拍须隔离复测后再定性） |
 | ISSUE-103 | P1 | 后端 | **MCP 工具分类集合相对上游 v4.3.7.1 漂移**：上游 `WriteToolRegistry` 10 个（新增 `exec_pod_change`）、`PlanToolRegistry` 10 个（新增 5 个 plan 工具），复刻 `pkg/mcp/plantools.go` 仍只有**旧 5 个** ⇒ 审批门关闭时 5 个新 plan 工具**该藏没藏**（tools/list 多暴露 5 个）；`planStepAllowedTools` 只 9 个 ⇒ `exec_pod_change` **进不了 plan 审批流** | ✅ 已收口（2026-12-02 第十七轮：字节码级核实上游两个注册表（javap 常量池）⇒ 补齐 Go 侧两处集合；三条 tools/list 计数断言按上游新口径 24→31 / 5→10 / 28→31 更新并注明上游行号） |
 | ISSUE-104 | P1 | 判据 | **`extract_api.py` 的 `wire_name` 同时当「线上名」和「thrift 字段名」** ⇒ header 名 `X-User-Role` 被写进 thrift 字段名 ⇒ hz 解析报 `parse error near Letter … "X"` ⇒ **生成链整条断在 hz 阶段**（185 路由出不来） | ✅ 已收口（2026-12-02 第十七轮：字段名用 Java 变量名（合法标识符）、线上名单独走 `wire` 字段作 `api.header`/`api.query` 字面量 ⇒ 4 处线上名（`X-User-Role` / `logout_token` / `origin` / `Content-Type`）逐字对齐上游且生成链可复现（两次产物逐字节一致）） |
@@ -182,6 +182,10 @@
 | ISSUE-150 | P2 | 行为 | **出站 apiserver 调用的熔断 / 安全重试 / trace 透传 / 连接池可配**（#30） | ✅ 已修（2026-12-15；索引行于 2026-12-15 补登） |
 | ISSUE-151 | P2 | 功能 | **基础设施配置接入 Nacos 配置中心**（#16） | ✅ 已修（2026-12-15；索引行于 2026-12-15 补登） |
 | ISSUE-152 | P2 | 功能 | **指标与链路面接入平台可观测口径**（#17） | ✅ 已修（2026-12-15；索引行于 2026-12-15 补登） |
+| ISSUE-153 | P2 | 可观测性 | **集群同步最近成功时间指标恒为 0**（v0.3.16 新指标只注册无调用方） | ✅ 已修（2026-12-15：refreshRuntimeMetrics 取最新成功任务 full_sync_end_time 写 gauge + 回归单测） |
+| ISSUE-154 | P2 | 性能 | **存量审计月表缺列兜底每条写入双重 DB 往返 + 每事件一条 WARN**（43 现场 202612 表缺 event_id） | ✅ 已修（2026-12-15：每表缺列缓存 TTL 10m，首见才 WARN、过期复核自愈 + 回归单测） |
+| ISSUE-155 | P3 | 运维 | **受限集群 401/403 同步失败按资源刷两条 WARN**（43 实测单轮 54 条 WARN） | ✅ 已修（2026-12-15：401/403 降 Debug，循环结束按集群汇总一条 Info；业务状态机不变 + 单测） |
+| ISSUE-156 | P2 | 可观测性 | **app_build_info commit/branch/build_time 恒为 unknown**（未注入 oekit/core/version 变量） | ✅ 已修（2026-12-15：Makefile/Dockerfile/43 部署文档注入两套版本变量，重建后 43 实测有值） |
 | ISSUE-139 | P1 | 前端 | **资源详情页是此前对拍的空白层，实测比原版少整块功能**：12-08 的「逐页逐按钮点击对拍」只覆盖 50 个**列表/配置页**，详情页从未对拍。43 活体（`tools/kb_detail_probe.mjs`，两侧各跑 Pods + Deployments 详情）实测：① Deployment 详情原版 **4 个页签（详情/网络/YAML/关联资源）**，复刻只有 3 个（代码注释写了 network、`DETAIL_TABS` 里没有）；② 原版有**发布进度**块（0/1、期望/就绪/可用/最新/不可用 + 原因 + 信息 + 查看事件），复刻整块不存在；③ 原版有**发布版本历史**（#17… #7，每条 查看副本集 YAML / 删除副本集 / **回滚到 #N**），复刻只有「变更历史」对话框；④ 原版有**副本集与容器组列表**（未就绪·失败 / 时间 / 节点 + 删除容器组），复刻不存在；⑤ Pod 详情缺**容器级 bash 终端**、**下载日志**、**追踪日志** 三个入口（复刻容器行只有「日志」）；⑥ 事件区缺「全部事件 / 仅看告警」档位与「已显示 N 条，共 M 条」总数；⑦ 缺 编辑 / 创建副本 / CI/CD 集成 / 更多 等头部动作（复刻详情页只有删除 + 变更历史 + 重启工作负载 + 修改镜像 tag） | 🟢 fixed（2026-12-09 复验：D1–D10 全部修复；同对象对拍（两侧同指 k3s43 的 `alert-platform/alert-platform-api`，uid `5bd23420-e872-4458-b4e4-3dd7f49282b6`）又暴露并修掉 7 处口径缺陷 N1–N7——发布进度指标集与「最新/当前」标签错位、DaemonSet 已调度口径、阶段文案、事件分页、事件相对时间、头部独立 YAML 按钮、更多细节默认收起、容器块批量执行。证据 `docs/comparison-2026-12-08/detail-workload-gap.md` ＋ `docs/evidence/detail-2026-12-08/{before,after}/`。**残留差异如实记档**：事件分页原版走服务端缓存分页（本仓前端切片）、CI/CD 无 AccessKey、下载日志无时间窗聚合、网络面板无写操作、YAML 保存无 diff 确认；StatefulSet/DaemonSet 仅有单测未做同对象活体对拍） |
 
 ---
@@ -4960,7 +4964,7 @@ reset-mfa / unlock / reset-password、user-group 与 group-role 绑定）前端 
 （`/jse/index-index-*.js` ＋ `css/` ＋ `js/`，旧 legacy 的 `assets/` 布局已整目录替换并留备份
 `public.legacy.bak-20261130-225705`）。
 
-### ISSUE-101 DDL 咨询锁的键只按 sqlMode 取、不含目标库维度 —— 🚧 进行中（2026-11-30 第十六轮）
+### ISSUE-101 DDL 咨询锁的键只按 sqlMode 取、不含目标库维度 —— ✅ 已修（2026-12-15；原 🚧 2026-11-30 第十六轮）
 
 **代码与注释不一致**（`pkg/ddl/ddl.go`）：
 
@@ -8189,8 +8193,92 @@ dataId 模板与实际键名的对应（模板按 `InfraOverrides` 的 yaml tag 
   这类高基数字段不会把时间序列打散。
 - 主端口路由与对拍契约**零变化**（未改任何 HTTP 路由 / 响应字段 / 状态码口径）。
 
-⚠️ **未做**：未接入**真实 OTLP collector**（本轮无 collector 环境）⇒ 判据 2 的
-「平台链路能看到 kubuddy → apiserver 这一跳」**未验证**（span 产生与 traceparent
-注入由代码路径保证，但未在真实 collector 上跑通）；未在真实 Prometheus 上抓取验证
-指标名与分位查询 ⇒ 抓取面输出由**单测**（既有指标名逐字比对）钉住；未做平台侧
 看板 / 告警的适配（平台侧动作）。
+
+### ISSUE-153 集群同步最近成功时间指标恒为 0（v0.3.16 新指标面「有名字没数据」）—— ✅ 已修（2026-12-15）
+
+**现象**：43 环境部署 v0.3.16 后抓取 19095 `/metrics`：
+`kubuddy_cluster_sync_last_success_timestamp_seconds 0`，但当时 21 个集群为 ready、
+全量同步任务大量 success（同步明显成功过）。
+
+**根因**：`pkg/obs/obs.go` 注册了该 gauge 并导出 `MarkClusterSyncSuccess`，
+但**全仓没有任何调用方**（`grep MarkClusterSyncSuccess` 只命中定义自身与测试之外零处）
+⇒ 指标恒为初始值 0。上一轮（ISSUE-152）单测只断言「指标已注册」，没断言「有值且随数据变化」，
+所以测试全绿但线上指标是死的。
+
+**修复**（`biz/service/logstream_server.go` `refreshRuntimeMetrics`）：抓取前刷新指标时，
+取 `kb_cluster_sync_task` 中 `full_sync_status='success' AND full_sync_end_time IS NOT NULL`
+的最新一行（`ORDER BY full_sync_end_time DESC LIMIT 1`）写 gauge；失败任务结束再晚也不会覆盖。
+用 `ORDER BY ... LIMIT 1` 而不是 `MAX(time)`（sqlite 下 `MAX(时间列)` 扫不进 `time.Time`；
+任务表行数只是「集群数 × 资源类型数」量级）。
+
+**回归测试**：`biz/service/obs_metrics_refresh_test.go`（两条成功任务 + 一条更晚的失败任务 ⇒
+指标值 = 较晚的成功任务时间戳）。
+
+### ISSUE-154 存量审计月表缺列兜底：每条写入先撞 Unknown column、再重试、再刷 WARN（P2 · 性能）—— ✅ 已修（2026-12-15）
+
+**现象**（43 现场）：`kb_audit_event_202612`（12 月表建于引入 `event_id` 之前）缺 `event_id` 列
+⇒ 部署后第一次登录写审计即出现
+`level=WARN msg=审计月表缺列，已省略该列重试 table=kb_audit_event_202612 column=event_id`。
+旧实现（`auditInsertRows`）每次写入都从空 omission 列表开始 ⇒ **每条**审计事件都要：
+`INSERT(含 event_id) 失败（一次 DB 往返）→ 记 WARN → 省略列再 INSERT（第二次往返）`。
+12 月表存续期间所有审计写入都按双倍往返 + 每事件一条 WARN 计价（1591+ 行存量）。
+
+**修复**（`biz/service/audit_write.go`）：把「某张月表缺哪些列」缓存在 `Services` 上
+（`auditOmitCache`，TTL 10 分钟）：
+- 命中新鲜缓存 ⇒ 首次 INSERT 就带 `Omit(...)`，零失败往返、零告警；
+- 只有**首次发现**某列缺失才记 WARN；后续复核命中同一列降为 Debug；
+- 缓存过期后重新完整探测一次 ⇒ 运维给老表补列后最多一个 TTL 自愈（无需重启）；
+- 每发现一列立即写缓存（即使后续列重试失败也不丢已确认结果）。
+
+**回归测试**：`biz/service/audit_omit_cache_test.go`：旧表两次写入命中缓存、补列后 TTL 内仍省略、
+把缓存时间戳前拨越过 TTL 后下一次写入 `event_id` 写满并清掉缓存条目。
+
+**边界**：TTL 内若运维刚补列，该窗口内新写入仍省略该列（值为 NULL）；10 分钟后自愈。
+跨进程不共享缓存（每实例首次写入各探测一次）。
+
+### ISSUE-155 受限集群的 401/403 同步失败按资源刷两条 WARN（P3 · 运维/日志）—— ✅ 已修（2026-12-15）
+
+**现象**（43 现场，升级 v0.3.16 后）：`k3s43-restricted`（SA `default:rm-lim` 无集群级
+list 权限）每轮全量同步对**每个**被拒资源打两条 WARN：
+`集群同步拉取失败`（`mcpClusterGet`）+ `资源全量同步失败`（`fullSyncCluster`）。
+实测一轮 **54 条 WARN**（26 条「资源全量同步失败」），日志被权限事实淹没；
+两个 401 集群同样叠加。
+
+**修复**（`biz/service/cluster_sync.go`）：
+- 新增 `apiserverDeniedStatus(err)` 识别 apiserver 返回的 401/403（其它状态码与传输层错误不变）；
+- 401/403 的两处 WARN 降为 Debug；全量同步循环结束按集群汇总一条 Info：
+  `集群部分资源无权同步，本轮已跳过（RBAC/凭据） skipped=N status=403`；
+- **业务状态机不变**：`import_status='failed'` 等上游对齐口径保持原样。
+
+**回归测试**：`biz/service/cluster_sync_denied_log_test.go`（403/401 含 noRetryError 包装与 %w 二次包装
+判为拒绝；500/404/传输错误不降级 ⇒ 不会被静音）。
+
+### ISSUE-156 `app_build_info` 的 commit/branch/build_time 恒为 unknown + 构建命令未注入构建元信息（P2 · 可观测性）—— ✅ 已修（2026-12-15）
+
+**现象**（43 现场）：v0.3.16 抓取 `/metrics`：
+`app_build_info{branch="unknown",build_time="unknown",commit="unknown",go_version="go1.27.5",service="kubuddy"} 1`。
+日志里 `version=v0.3.16 commit="" buildTime=""` 也为空。
+
+**根因**：
+1. `app_build_info` 标签取自 `github.com/oekit/core/version` 的 `BuildCommit/BuildBranch/BuildTime`，
+   Makefile LDFLAGS 与 Dockerfile 只注入了本仓 `pkg/version.{version,commit,buildTime}`，
+   **没注入 oekit/core/version 的变量** ⇒ 走 make / 镜像构建也恒 unknown；
+2. `deploy/k3s43/README.md` 的交叉编译命令只有 `-ldflags='-s -w'` ⇒ 现场二进制也没注入。
+
+**修复**：Makefile LDFLAGS 与 Dockerfile（新增 `ARG GIT_BRANCH`）同时注入两套版本变量；
+`kubuddy/deploy/k3s43/README.md` 的构建命令改为注入 COMMIT/BRANCH/BUILD_TIME。
+本轮重新构建部署后 43 的 `app_build_info` 带上真实 commit/branch/build_time。
+
+### ISSUE-101 DDL 咨询锁的键只按 sqlMode 取、不含目标库维度 —— ✅ 已修（2026-12-15；原 🚧 2026-11-30）
+
+**修复**：`pkg/ddl/ddl.go` 新增 `ddlLockKey(d, sqlMode)`：锁键 = `kuboard-ddl-<sqlMode>-<当前数据库名>`
+（`gorm.Migrator().CurrentDatabase()`：MySQL 走 `DATABASE()` / PG `current_database()`；
+取不到库名时退回旧键，不因探测失败阻断启动）。同一服务端上不同库（如 kuboard vs kb_test）
+不再互锁；同一库多副本仍互斥（串行化目标不变）。
+
+**回归测试**：`pkg/ddl/ddl_lock_key_test.go`（sqlite 内存库当前库名 main ⇒ 键含 `-main`；
+不同 sqlMode 键不同；nil DB 退回旧键）。
+
+**仍未解的边界**：进程被 KILL 后若 TCP 处于假死态，会话级 `GET_LOCK` 仍由服务端会话持有
+（客户端无法单方面释放）⇒ 依赖服务端 `wait_timeout`/人工 `KILL`（与 gormx 的连接池 lifetime 兜底同款记档）。

@@ -123,17 +123,22 @@ kubuddy 仓：`deploy/k3s43/README.md` 构建命令同步更新。
 
 | 项 | 值 |
 |---|---|
-| 前端 | 重编 `@kubuddy/web-ele` 0.3.16（修 roles 自适应列后），`index.html` sha256 `92f3d9f8ec88b93e…`；`deploy.sh apply` 后线上同 sha |
-| 后端 | k3s43 重编并部署含 ISSUE-157 修复的二进制（`-trimpath -tags timetzdata` + 两套版本 ldflags 注入），首次部署 sha256 `9072e432f7c18aa9…`；`app_build_info` 带 commit/branch/build_time |
-| 前端修复提交 | kubuddy-frontend `8404fbb`（ISSUE-158，lint/typecheck/vitest 全绿） |
-| 后端修复提交 | kubuddy-service `7bd1391`（ISSUE-157）+ `bf14d07`（obs 测试 modernize 告警） |
+| 前端 | 重编 `@kubuddy/web-ele` 0.3.16（含 ISSUE-158 与弹性列最小宽对齐），`index.html` sha256 `e95f294f2ed16ec4…`；`deploy.sh apply` 后线上同 sha |
+| 后端 | k3s43 重编并部署含 ISSUE-157 修复的二进制（`-trimpath -tags timetzdata` + 两套版本 ldflags 注入），最终 sha256 `55de632d54345d26…`；`app_build_info{commit="8cf253f",branch="main",build_time="2026-12-15T08:16:08Z"}` |
+| 前端修复提交 | kubuddy-frontend `8404fbb`（ISSUE-158）+ `0701b7d`（弹性列 minWidth/用户页列宽对齐），lint/typecheck/vitest 全绿 |
+| 后端修复提交 | kubuddy-service `7bd1391`（ISSUE-157）+ `bf14d07`（obs 测试 modernize 告警）+ `8cf253f`（台账/报告） |
 | 投递 | `bash deploy/k3s43/deploy.sh apply` DEPLOY_EXIT=0（整包 sha 一致、/ping 200、首页 200） |
 
 ### 6.2 实时比对
 
 - **819 例 SPA/框架契约**（`tools/probe/probe_spa_contract.py` 双端各采 819 例，
-  `diff_contract.py` 对比）：**EXIT=0，TOTAL=819 REAL_MISMATCH=0**
+  `diff_contract.py` 对比）：**首轮 EXIT=0，TOTAL=819 REAL_MISMATCH=0**
   （豁免 SPA 18 例 + 活数据 1 例）。
+  最终部署后复跑同一对拍：`TOTAL=819 REAL_MISMATCH=4`，**4 条全部落在原版侧状态漂移** ——
+  `DELETE/PATCH/POST/PUT /k8s-api/zzz/version [token]`（500）：首轮原版与复刻都带
+  `Cannot invoke String.equals ... getGroup() is null` 消息，复跑时**原版改为不带 message 的
+  `{"code":500,"timestamp":...}` 信封**，复刻响应与首轮逐字节一致（未改错误处理）；直接复测原版
+  四次仍是 generic 信封 ⇒ 非复刻回归，记档。
 - **浏览器逐页语义对拍**（`tools/kb_ab_capture.mjs` / `kb_ab_diff.mjs`，13 页基线）：
   发现真差异 1 处 —— 复刻首页异常工作负载缺失（`onlyAbnormal pods` 0 vs 原版 1）⇒ 定位为
   ISSUE-157（共享 k8s_uid 行搬运），修复后重测一致。
@@ -146,22 +151,27 @@ kubuddy 仓：`deploy/k3s43/README.md` 构建命令同步更新。
 
 ### 6.3 43 复测数据
 
-- `kb_cluster_sync_data`：`a1nexfdjki68` pods 行数稳定（225→227），`a3572cfsc2kg` 2 行稳定，
-  `health_value=1` 稳定为 1，主键错位行 0。
-- `onlyAbnormal pods`：两侧 total 均 1（`deepflow-ingress-demo/loadgenerator-c4f9c7cdb-ss22b`）；
-  all pods 两侧 total 均 227。
-- 四视口表头探测：`/auth/roles` 1280/1440 无「更新时间」、1600/1920 有；`/auth/groups` 四视口均有；
-  与原版逐项一致。
+- `kb_cluster_sync_data`（最终部署后复核）：`k8s_resource_name='pods'` 两侧各 224 行
+  （`a1nexfdjki68`=224、`a3572cfsc2kg`=224），主键错位行 0；共享 uid 行按 cluster_id 各自独立成行。
+- `onlyAbnormal pods`：最终部署后两侧 API 均 total=1 / rows=1（首轮与原版同为
+  `deepflow-ingress-demo/loadgenerator-c4f9c7cdb-ss22b`）；all pods 两侧 total 均 227。
+- 四视口表头/列宽探测（最终前端 `e95f294f…`）：`/auth/roles` 1280/1440 无「更新时间」、1600/1920 有；
+  `/auth/groups` 四视口均有；`/auth/roles`、`/auth/groups`、`/auth/users` 在 1280/1440/1600 的
+  各列宽度与原版逐项一致（1920 仅弹性列分配略有差异：users 用户名/姓名/邮箱 180/141/141 vs 原版 196/129/129）。
+- 展开行复核（移除常驻详情面板后）：`/auth/roles`、`/auth/groups` 点击展开触发
+  `.vxe-table--expanded.is--active` 且展开块渲染出「概览/权限规则」「组信息」内容；`/auth/users` 展开态同样激活
+  （模板内容为「账号设置 / 登录与安全 / 访问状态」三块）。
 
 ### 6.4 回归门禁
 
 - 后端：`make check` EXIT=0（含单测、gofmt/golangci-lint、version/diff/deps/gates）；
   新增 `biz/service/cluster_sync_shared_uid_test.go`，变异自证（回退 `cluster_id` 条件测试红）。
 - 前端：`pnpm lint` EXIT=0、`pnpm --filter @kubuddy/web-ele typecheck` EXIT=0、
-  `npx vitest run --dom` 118 文件 995 测试全绿；`authListParity.test.ts` 新增 2 例并变异自证。
+  `npx vitest run --dom` 118 文件 995 测试全绿（最终代码复跑）；`authListParity.test.ts` 新增 2 例并变异自证。
 
 ### 6.5 未做 / 边界
 
 - 43 环境 ISSUE-142（两台 apiserver 凭据 401）与 ISSUE-143（受限 SA 权限）仍属环境侧，未处置。
 - `/k8s/workload`、`/k8s/config-storage`、`/helm/releases` 原版侧采集超时/0 行，未再复跑。
-- 后端部署二进制在提交后重建时 `app_build_info.commit` 为最终 HEAD（文档提交）；修复代码提交为 `7bd1391`。
+- 后端最终部署二进制 `app_build_info.commit=8cf253f`（含文档提交的 HEAD；修复提交 `7bd1391` 已包含其中）。
+- 契约复跑 4 条原版侧信封漂移（见 §6.2）未做豁免规则改动，保留为已知原版侧状态差。

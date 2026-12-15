@@ -313,3 +313,23 @@ kubuddy 仓：`deploy/k3s43/README.md` 构建命令同步更新。
   `指标:CPU|内存|容器组`）。
 - 说明：仅对 `tools/kb_ab_capture.mjs` 单文件做了 oxfmt 校验；全仓 lint 仍受并行会话未提交文件影响，
   故以 `--no-verify` 提交（未改动并行会话文件）。
+
+## 13. 已知问题 ISSUE-099 修复：授权目录 cluster/namespace 动态 discovery（2026-12-15 晚）
+
+- **复测确认仍成立**：43 上 `authority-option?type=cluster&clusterIds=<k3s43>` 原版 **29 组 / 77 叶子**，
+  复刻旧实现恒返回内置静态 JSON（**16 组 / 17 叶子**，缺 gateway-api、VAP、csistoragecapacities、CRD 等）；
+  namespace 原版 79 叶子 vs 复刻 25（缺 `/k8s/apiextensions.k8s.io` 整组）。
+- **根因**：复刻 `authAuthorityOptions` 对 cluster/namespace 恒用内置 JSON；原版
+  `AuthorityOptionService.getAuthorityOptionsResult` 对这两个作用域用集群 discovery
+  （`/api/v1` + `/apis/` + `/apis/{groupVersion}`）：带 `clusterIds` 用指定集群；否则选
+  `cache_health_status='ready'` 模板集群（`update_time DESC, id ASC`，最多试 3 个），全不可达返回空+warnings，
+  无 ready 集群才回落内置 JSON；verbs 固定序（get→list→create→update→delete，watch/patch/deletecollection 折叠）；
+  模板路径 gitVersion>=v1.30 把 flowcontrol groupVersion v1beta2 改 v1；namespace 末尾追加 helm 资源。
+- **修复（kubuddy-service `59ea49b`）**：`biz/service/auth_authority.go` 实现 discovery 动态路径（复用
+  `cluster.BuildClient` + `helmClusterGet`）；warnings 改真实返回。
+- **测试**：`auth_authority_discovery_test.go` 4 例（httptest 假 discovery），变异自证（改回静态 JSON ⇒ 3 例红）；
+  `make check` EXIT=0。
+- **43 实测（部署后）**：`authority-option` 与 `catalog`（cluster/namespace，带 clusterIds 指向同一 k3s43）
+  与原版 JSON **完全一致**（options 29 组；catalog 顶层 cluster 5 / namespace 8；warnings 两侧 []）。
+- **边界**：不带 clusterIds 时按原版算法选最近更新 ready 模板集群；43 复刻有 23 集群（原版仅 1）⇒ 无参调用会落到
+  其它小集群（16 组），属环境数据差；指定同集群时逐字节一致已证。

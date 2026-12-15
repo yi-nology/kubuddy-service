@@ -123,7 +123,7 @@
 | ISSUE-095 | P1 | 前端 | **auth 用户/用户组/角色三页只读**：原版有 新增/编辑/删除/批量删除/重置密码 + 用户组绑定 + 角色授权（业务视图/API 视图/套用模板/保存授权）；复刻三页只有「查询/重置」⇒ **运维在复刻里根本建不了用户/组/角色**（后端 `v4/users`/`v4/group`/`v4/role` 的 POST/PUT/DELETE **复刻后端已具备**，纯前端缺口） | open（2026-11-30 第十四轮：**三个列表页已按原版重做**——列口径 / 折叠筛选区 / 行内操作 / 批量删除 / 列设置抽屉 / 常驻详情面板，语义覆盖 0.26→0.82、0.22→0.73、0.28→0.77；第十五轮：**三个 `:uid` 详情页也已重做**（用户详情＋用户组绑定表＋拥有权限表 / 组详情＋关联用户＋角色绑定表 / 角色详情＋权限授权树＋关联用户组表），角色授权树补全作用域 ＋ 套用模板；**新增/编辑表单仍待补**） |
 | ISSUE-096 | P1 | 前端 | **首页语义与原版不同**：原版首页＝资源对象计数 / 节点 Pod 分布 / 异常工作负载（类型·名称·原因·命名空间）/ 最近事件（原因·消息·时间）；复刻＝通用统计卡片（集群总数/健康集群/异常集群）+ 快捷入口 + 集群列表 | 🚧 进行中（2026-11-30 第十五轮：**已按原版重做**——`views/home/` 新增 constants/helpers ＋ 5 个组件（集群卡片 / 两张 echarts 图 / 异常工作负载表 / 最近事件表），取数走原版同源的 5 个 `cluster-cache/*` 端点；**待对拍复测**） |
 | ISSUE-097 | P2 | 前端 | **`/config/health`、`/config/systemconfigs`、`/config/backup` 三页语义不同**：原版＝「问题检测 + 集群同步状态表（K8s 版本/apiserver/导入状态/同步方式/最近全量同步/轮询间隔/缓存健康…）+ 检测连通性/开始探测/重启全量同步」/「分栏设置（JWT Token/集群缓存/日志参数/用户登录/审计策略/界面/节点 Shell/MCP Server/配置备份/菜单项）+ 重新生成」/「导出配置快照（包含内容/导出格式 JSON·YAML/敏感信息/上次导出）」；复刻＝「平台信息+诊断结论」/「配置对象列表」/「备份提醒」 | 📌 备料完成（2026-11-30 第十五轮：**原版三页的 DOM 结构与全部中文字面已从原版构建产物取全**——备份页 95 条 i18n（`index-sNxpP6jV.js`）、授权树/角色页（`RolePageAuthorities-rPwzAGI-.js`）、健康页 4 个子组件 chunk；**实现待做**；另记：复刻后端**没有** `config.kuboard.cn/v4/backup` 与 `login-backup-reminder/status` 端点 ⇒ 备份页要真落地需先补后端） |
-| ISSUE-099 | P2 | 后端 | **授权目录按 scopeType 过滤**：复刻 `authority-option/catalog?type=kuboard` 只返回 kuboard 作用域的 4 个分组（集群管理 / 应用管理 / …），而原版业务视图树展示**全量资源**（节点 / 服务 / 部署 / 存储卷 / …）并把「其他类型角色的授权项仅作展示，请在对应类型角色中配置。」置为只读 ⇒ kuboard 角色页在复刻里看不到 cluster/namespace 资源，**授权面比原版窄** | 🚧 进行中（2026-11-30 第十五轮：**前端已规避**——三种作用域各拉一份目录并按 key 合并成全量树，他作用域叶子只读；**后端口径未改**（待与 ISSUE-097 一起排期）） |
+| ISSUE-099 | P2 | 后端 | **授权目录按 scopeType 过滤**：复刻 `authority-option/catalog?type=kuboard` 只返回 kuboard 作用域的 4 个分组（集群管理 / 应用管理 / …），而原版业务视图树展示**全量资源**（节点 / 服务 / 部署 / 存储卷 / …）并把「其他类型角色的授权项仅作展示，请在对应类型角色中配置。」置为只读 ⇒ kuboard 角色页在复刻里看不到 cluster/namespace 资源，**授权面比原版窄** | ✅ 已修（2026-12-15：cluster/namespace 作用域改走集群 discovery 对齐原版——clusterIds/模板集群(ready,update_time desc,最多3个)/warnings/无ready集群回落静态JSON/verbs固定序/flowcontrol版本过滤；新增 auth_authority_discovery_test.go 4 例 + 变异自证；43 带 clusterIds 指定同一 k3s43 的 options 与 catalog JSON 与原版完全一致） |
 | ISSUE-098 | P3 | 前端 | **菜单分组节点可点击性分歧**：原版 `/auth`、`/config`、`/cluster-management`、`/app-management` 等**分组节点无 component ⇒ 点进去是 404 页**；复刻把它们**渲染成了真实页面**（用户列表/系统设置/集群列表/Helm Release） | 记档（2026-11-30：有意分歧，**不改**——原版行为是缺陷、复刻是改进；记档防后续对拍误判为 bug） |
 | ISSUE-100 | P1 | 前端 | **模板用了 `<el-radio-button>`，但 Element Plus 按需注册表里没有 `ElRadioButton`**：第十四轮 auth 角色页新增「业务视图 / API 视图（高级）」切换用了 `el-radio-button` ⇒ 组件注册门（`tools/kb_ep_registry_check.mjs`）判红 ⇒ `deploy_fe.sh` 中断 ⇒ **前端产物没更新到 `public/`**（部署面继续跑旧资产）；若只看「构建成功」会误判已部署 | ✅ 已收口（2026-11-30 第十六轮：`adapter/element-plus.ts` 按既有约定补 import / 组件导出 / `EP_COMPONENTS` 三处登记；注册门 36 个模板组件 / 41 个注册项通过；随后 `deploy_fe.sh` DEPLOY_OK，`public/index.html` 与最新构建 sha 一致） |
 | ISSUE-101 | P2 | 后端 | **DDL 咨询锁的键只按 sqlMode 取、不含目标库维度**：`pkg/ddl/ddl.go` 注释写「锁键取『目标库』维度」，实现是 `LockKey: "kuboard-ddl-" + sqlMode` ⇒ 同一个 MySQL 服务端上、**不同库**的两个实例会互相阻塞（实测：本机复刻实例持锁期间，集群内新 Pod 的建表在 `information_schema.processlist` 里显示 `User lock` 等待 4 分钟以上）；且进程被杀后 TCP 处于假死态时 `GET_LOCK` 随会话存活 ⇒ 锁不自动释放，需在服务端 `KILL` 会话才能放 | ✅ 已修（2026-12-15：锁键加入当前库名维度 `kuboard-ddl-<sqlMode>-<db>` + 单测；TCP 假死会话锁仍依赖服务端超时/DBA 处置的边界已记档） |
@@ -4787,7 +4787,7 @@ NodePodChart / AbnormalWorkloadList / RecentEvents）；图表用 **`@vben/plugi
   License；导出格式 JSON/YAML；敏感信息；上次导出）＋「导入配置快照」＋「差异预检结果」；
   复刻＝「备份提醒」（已启用 / 提醒间隔 / 严重阈值 / 距上次导出）。覆盖率 **0.25**。
 
-### ISSUE-099 授权目录按 scopeType 过滤（原版业务视图树是全量资源）—— 🚧 进行中（2026-11-30 第十五轮）
+### ISSUE-099 授权目录按 scopeType 过滤（原版业务视图树是全量资源）—— ✅ 已修（2026-12-15；原 🚧 2026-11-30 第十五轮）
 
 **现象**：复刻 `GET /api/auth.kuboard.cn/v4/authority-option/catalog?type=kuboard` 只返回
 **4 个分组**（集群管理 / 应用管理 / …，叶子是 kuboard 级资源：Kubernetes 集群、仓库管理 …）；
@@ -4806,6 +4806,33 @@ NodePodChart / AbnormalWorkloadList / RecentEvents）；图表用 **`@vben/plugi
 **本轮处置（前端规避）**：`views/auth/roles/RolePage.vue` 改为**三种作用域各拉一份目录、按 key 合并**
 成全量树，他作用域叶子用 `el-tree` 的 `props.disabled` 置只读 ＋ 显示原版只读提示。
 **后端口径未改**（改法：目录接口返回全量树、verbs 只挂当前作用域；或加 `scopeType=all`）—— 待排期。
+
+**2026-12-15 复测与后端修复（✅ 已修）**：
+
+- **实测（43，type=cluster/namespace）**：`authority-option?type=cluster&clusterIds=<k3s43>` 原版 **29 组 / 77 叶子**，
+  复刻旧静态仅 **16 组 / 17 叶子**（缺 gateway-api、validatingadmissionpolicy、csistoragecapacities、CRD 等）；
+  namespace：原版 29 组 / 79 叶子 vs 复刻 25 叶子（且缺 `/k8s/apiextensions.k8s.io` 定制资源整组）。
+- **根因**：复刻 `authAuthorityOptions` 对 cluster/namespace 恒返回内置 JSON；原版
+  `AuthorityOptionService.getAuthorityOptionsResult` 对这两个作用域走集群 discovery：
+  带 `clusterIds` 用指定集群；否则取 `cache_health_status='ready'` 模板集群
+  （`update_time DESC, id ASC`，最多试 3 个）——全不可达返回空 + warnings、全库无 ready 集群
+  才回落 jar 内置 JSON；resources 按 scopeType 过滤 namespaced；
+  verbs 固定输出序 get→list（watch 补 get/list）→create→update（patch 补 update）→delete
+  （deletecollection 补 delete）；模板路径按集群 gitVersion>=v1.30 把
+  `flowcontrol.apiserver.k8s.io/v1beta2` 改写为 v1；namespace 末尾追加 helm 命名空间资源。
+- **修复（`59ea49b`）**：`biz/service/auth_authority.go` 实现上述 discovery 分支（复用
+  `cluster.BuildClient` + `helmClusterGet` 拉 `/api/v1`、`/apis/`、`/apis/{groupVersion}`）；
+  `getAuthorityOptions` 的 warnings 改为真实结果（`OKWithWarnings`）。
+- **测试**：新增 `auth_authority_discovery_test.go`（httptest 假 discovery：cluster/namespace
+  namespaced 过滤、verbs 固定序、shortNames/storageVersionHash/categories、namespace 末尾 helm、
+  模板集群回退 warning、无 ready 集群静态回落、flowcontrol 版本过滤）；
+  **变异自证**：cluster/namespace 改回静态 JSON ⇒ 3 例红。
+- **43 实测（部署后）**：`authority-option` 与 `catalog`（type=cluster/namespace，带
+  `clusterIds` 指向同一物理 k3s43）与原版 JSON **完全一致**（options cluster/namespace 均
+  29 组；catalog cluster 5 顶层、namespace 8 顶层；warnings 两侧均 []）。
+- **边界**：不带 `clusterIds` 时按原版算法选「最近更新且 ready」的模板集群；复刻库有 23 集群
+  （原版仅 1 集群 k3s43）⇒ 43 无参调用会落到其它小集群（16 组）⇒ 与原版不同属环境数据差；
+  指定同一集群时响应逐字节一致已证。
 
 ### ISSUE-098 菜单分组节点可点击性分歧 —— 记档（2026-11-30 第十三轮）
 

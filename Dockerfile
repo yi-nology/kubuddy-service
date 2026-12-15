@@ -28,13 +28,20 @@ COPY . .
 
 ARG VERSION=dev
 ARG GIT_COMMIT=unknown
+ARG GIT_BRANCH=unknown
 ARG BUILD_TIME=unknown
 
+# 两套版本变量一起注入：pkg/version（对外版本/诊断）与 oekit/core/version
+# （metrics 的 app_build_info{commit,branch,build_time}，未注入时恒为 unknown）。
 RUN CGO_ENABLED=0 go build -trimpath -tags timetzdata \
       -ldflags "-s -w \
         -X github.com/yi-nology/kubuddy-service/pkg/version.version=${VERSION} \
         -X github.com/yi-nology/kubuddy-service/pkg/version.commit=${GIT_COMMIT} \
-        -X github.com/yi-nology/kubuddy-service/pkg/version.buildTime=${BUILD_TIME}" \
+        -X github.com/yi-nology/kubuddy-service/pkg/version.buildTime=${BUILD_TIME} \
+        -X github.com/oekit/core/version.Version=${VERSION} \
+        -X github.com/oekit/core/version.BuildCommit=${GIT_COMMIT} \
+        -X github.com/oekit/core/version.BuildBranch=${GIT_BRANCH} \
+        -X github.com/oekit/core/version.BuildTime=${BUILD_TIME}" \
       -o /out/kubuddy .
 
 FROM alpine:3.25

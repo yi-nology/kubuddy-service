@@ -185,6 +185,18 @@ func (s *Services) refreshRuntimeMetrics() {
 		byStatus[row.Status] += int(row.N)
 	}
 	obs.SetClusterSyncWatermark(byStatus)
+	// ISSUE-153：最近一次集群同步成功时间。此前只注册了 gauge、全仓没有调用方
+	// ⇒ 抓取面恒为 0（新指标面「有名字没数据」）。取成功全量同步任务里
+	// full_sync_end_time 的最大值；没有成功任务时保持 0（尚未同步过）。
+	// 用 ORDER BY ... LIMIT 1 而不是 MAX(...)：sqlite 下 MAX(时间列) 扫不进 time.Time，
+	// 且任务表行数只有「集群数 × 资源类型数」量级，走主键外的排序代价可忽略。
+	var latest db.TableClusterSyncTask
+	if err := s.DB.Where("full_sync_status = ? AND full_sync_end_time IS NOT NULL", "success").
+		Order("full_sync_end_time DESC").Limit(1).Find(&latest).Error; err != nil {
+		logx.Debug("刷新集群同步最近成功时间失败", "err", err)
+	} else if latest.FullSyncEndTime != nil {
+		obs.MarkClusterSyncSuccess(*latest.FullSyncEndTime)
+	}
 }
 
 // handleLogStream 是日志流 handler。

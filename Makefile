@@ -15,12 +15,19 @@ GIT_BRANCH ?= $(shell git rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknow
 BUILD_TIME ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 
 PKG_VERSION := github.com/yi-nology/kubuddy-service/pkg/version
+# oekit/metrics 的 app_build_info 标签取自 oekit/core/version 的包变量（未注入时
+# 恒为 unknown）⇒ 与 pkg/version 同一套构建元信息一起注入（ISSUE-156）。
+OEX_VER_PKG := github.com/oekit/core/version
 BINARY      ?= kubuddy
 
 LDFLAGS := -s -w \
 	-X $(PKG_VERSION).version=$(VERSION) \
 	-X $(PKG_VERSION).commit=$(GIT_COMMIT) \
-	-X $(PKG_VERSION).buildTime=$(BUILD_TIME)
+	-X $(PKG_VERSION).buildTime=$(BUILD_TIME) \
+	-X $(OEX_VER_PKG).Version=$(VERSION) \
+	-X $(OEX_VER_PKG).BuildCommit=$(GIT_COMMIT) \
+	-X $(OEX_VER_PKG).BuildBranch=$(GIT_BRANCH) \
+	-X $(OEX_VER_PKG).BuildTime=$(BUILD_TIME)
 
 help:
 	@echo "make build         构建二进制（注入版本号）"

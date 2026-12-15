@@ -577,7 +577,9 @@ func helmSummaryOf(rel *release.Release) helmReleaseSummaryOut {
 		Status:     rel.Info.Status.String(),
 		Chart:      chart,
 		AppVersion: helmChartAppVersion(rel),
-		Updated:    helmFormatTime(rel.Info.LastDeployed.Time),
+		// ⚠ 列表 Summary.updated 用 helm list CLI 口径（Go time.String()）；
+		// detail / revisions 仍用 RFC3339Nano（见 helmFormatTime 注释）。
+		Updated: helmListUpdatedTime(rel.Info.LastDeployed.Time),
 	}
 	if chart != "" {
 		if idx := strings.LastIndex(chart, "-"); idx > 0 {
@@ -611,12 +613,30 @@ func helmChartAppVersion(rel *release.Release) string {
 	return rel.Chart.Metadata.AppVersion
 }
 
-// helmFormatTime 按 helm CLI 的时间格式渲染（RFC3339Nano）。
+// helmFormatTime 按 helm status / helm history JSON 的时间格式渲染（RFC3339Nano）。
 func helmFormatTime(t time.Time) string {
 	if t.IsZero() {
 		return ""
 	}
 	return t.Format(time.RFC3339Nano)
+}
+
+// helmListUpdatedTime 按 helm list CLI（`-o json`）的 updated 文本渲染。
+//
+// 原版 HelmService.listReleases 调 `helm list --output json`，其 updated 字段来自
+// helm cmd/helm/list.go 的 releaseElement：`LastDeployed.String()`（即 Go
+// time.Time.String()，形如 `2026-12-15 18:02:44.890778 +0800 CST`；零值输出 "-"）。
+// 复刻此前对列表/详情/历史统一用 RFC3339Nano ⇒ 列表 updated 与原版不同型；
+// 原版前端用 dayjs 格式化这个 Go 时间串，与 RFC3339 的解析结果差 14 小时
+// ⇒ 页面「更新时间」列也不一致（2026-12-15 43 非空态对拍发现）。
+//
+// ⚠ 只有列表 Summary 用本函数：detail（helm status JSON 的 info.last_deployed）与
+// revisions（helm history JSON 的 updated）原版都是 RFC3339，保持 helmFormatTime。
+func helmListUpdatedTime(t time.Time) string {
+	if t.IsZero() {
+		return "-"
+	}
+	return t.String()
 }
 
 // helmGetRelease 实现 GET .../releases/{name}。

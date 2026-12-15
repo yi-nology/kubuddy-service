@@ -65,7 +65,9 @@ func listPlansForTest(t *testing.T, s *Services) (int64, []byte) {
 	t.Helper()
 	var queries atomic.Int64
 	cbName := "test:count_plan_list"
-	s.DB.Callback().Query().After("gorm:query").Register(cbName, func(*gorm.DB) { queries.Add(1) })
+	if err := s.DB.Callback().Query().After("gorm:query").Register(cbName, func(*gorm.DB) { queries.Add(1) }); err != nil {
+		t.Fatalf("注册查询计数回调失败: %v", err)
+	}
 	defer func() { _ = s.DB.Callback().Query().Remove(cbName) }()
 
 	c := newFixCtx(http.MethodGet, "/api/mcp.kuboard.cn/v4/change-plans")

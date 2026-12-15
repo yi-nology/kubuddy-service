@@ -55,11 +55,11 @@ func countDBStatements(t *testing.T, d *gorm.DB, fn func()) int {
 	must(cb.Create().After("gorm:create").Register("test:batch:c", inc))
 	must(cb.Row().After("gorm:row").Register("test:batch:r", inc))
 	defer func() {
-		cb.Query().Remove("test:batch:q")
-		cb.Update().Remove("test:batch:u")
-		cb.Delete().Remove("test:batch:d")
-		cb.Create().Remove("test:batch:c")
-		cb.Row().Remove("test:batch:r")
+		_ = cb.Query().Remove("test:batch:q")
+		_ = cb.Update().Remove("test:batch:u")
+		_ = cb.Delete().Remove("test:batch:d")
+		_ = cb.Create().Remove("test:batch:c")
+		_ = cb.Row().Remove("test:batch:r")
 	}()
 	fn()
 	return n
@@ -118,8 +118,9 @@ func seedBatchRole(t *testing.T, s *Services, id, scope string) {
 
 func seedBatchUserGroup(t *testing.T, s *Services, id, userID, source, groupID string) {
 	t.Helper()
+	exp := time.Date(2099, 12, 31, 0, 0, 0, 0, time.UTC) // LoadAuthority 要求 expiry_date > now
 	row := db.TableUserGroup{ID: id, KBUserID: userID, KBUserSource: source,
-		KBGroupID: groupID, Status: UserStatusEnabled}
+		KBGroupID: groupID, Status: UserStatusEnabled, ExpiryDate: &exp}
 	if err := s.DB.Create(&row).Error; err != nil {
 		t.Fatalf("造用户-组绑定 %s 失败: %v", id, err)
 	}
@@ -239,7 +240,7 @@ func TestDeleteEntitiesBatchStatements(t *testing.T) {
 			name: "deleteUserByUid",
 			seed: func(t *testing.T, s *Services, n int) []string {
 				ids := make([]string, 0, n)
-				for i := 0; i < n; i++ {
+				for i := range n {
 					id := fmt.Sprintf("du-%d", i)
 					ids = append(ids, id)
 					seedBatchUser(t, s, id, fmt.Sprintf("dun-%d", i), "dao", "")
@@ -273,7 +274,7 @@ func TestDeleteEntitiesBatchStatements(t *testing.T) {
 			seed: func(t *testing.T, s *Services, n int) []string {
 				seedBatchUser(t, s, "gu", "gun", "dao", "")
 				ids := make([]string, 0, n)
-				for i := 0; i < n; i++ {
+				for i := range n {
 					id := fmt.Sprintf("dg-%d", i)
 					ids = append(ids, id)
 					seedBatchGroup(t, s, id)
@@ -301,7 +302,7 @@ func TestDeleteEntitiesBatchStatements(t *testing.T) {
 			name: "deleteRoleByUid",
 			seed: func(t *testing.T, s *Services, n int) []string {
 				ids := make([]string, 0, n)
-				for i := 0; i < n; i++ {
+				for i := range n {
 					id := fmt.Sprintf("dr-%d", i)
 					ids = append(ids, id)
 					seedBatchRole(t, s, id, "kuboard")
@@ -326,7 +327,7 @@ func TestDeleteEntitiesBatchStatements(t *testing.T) {
 			seed: func(t *testing.T, s *Services, n int) []string {
 				seedBatchGroup(t, s, "ug-g")
 				ids := make([]string, 0, n)
-				for i := 0; i < n; i++ {
+				for i := range n {
 					id := fmt.Sprintf("dug-%d", i)
 					ids = append(ids, id)
 					seedBatchUserGroup(t, s, id, fmt.Sprintf("ug-u-%d", i), "dao", fmt.Sprintf("ug-g-%d", i))
@@ -350,7 +351,7 @@ func TestDeleteEntitiesBatchStatements(t *testing.T) {
 			name: "deleteGroupRoleByUid",
 			seed: func(t *testing.T, s *Services, n int) []string {
 				ids := make([]string, 0, n)
-				for i := 0; i < n; i++ {
+				for i := range n {
 					id := fmt.Sprintf("dgrb-%d", i)
 					ids = append(ids, id)
 					seedBatchGroupRole(t, s, id, fmt.Sprintf("dgrb-g-%d", i), "dgrb-r", "", "")
@@ -441,7 +442,7 @@ func TestDeleteBindingMissingRollsBack(t *testing.T) {
 // TestDeleteUserKeySecretBatchLookup 钉住密钥删除的预检查询数恒定、缺失/越权顺序。
 func TestDeleteUserKeySecretBatchLookup(t *testing.T) {
 	s := newAuthBatchServices(t)
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		ks := db.TableUserKeySecret{ID: fmt.Sprintf("ks-%d", i), KBUserID: "owner",
 			UserSource: "dao", Secret: "s", Status: UserStatusEnabled}
 		if err := s.DB.Create(&ks).Error; err != nil {
@@ -484,7 +485,7 @@ func TestCreateUserGroupBatchLookups(t *testing.T) {
 	body := func(n int) string {
 		// 每条都覆盖 dao / webhook / oidc 三种来源，使预取查询数恒定。
 		items := make([]string, 0, n)
-		for i := 0; i < n; i++ {
+		for i := range n {
 			var item string
 			switch i % 3 {
 			case 0:
@@ -504,7 +505,7 @@ func TestCreateUserGroupBatchLookups(t *testing.T) {
 	run := func(t *testing.T, n int) *Services {
 		t.Helper()
 		s := newAuthBatchServices(t)
-		for i := 0; i < n; i++ {
+		for i := range n {
 			switch i % 3 {
 			case 0:
 				seedBatchUser(t, s, fmt.Sprintf("u-dao-%d", i/3), fmt.Sprintf("daon-%d", i/3), "dao", "")
@@ -514,7 +515,7 @@ func TestCreateUserGroupBatchLookups(t *testing.T) {
 				seedBatchUser(t, s, fmt.Sprintf("u-oi-%d", i/3), fmt.Sprintf("oin-%d", i/3), "oidc", fmt.Sprintf("o%d@example.com", i/3))
 			}
 		}
-		for k := 0; k < (n+2)/3; k++ {
+		for k := range (n + 2) / 3 {
 			seedBatchGroup(t, s, fmt.Sprintf("g-%d", k))
 		}
 		c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/user-group")
@@ -606,7 +607,7 @@ func TestCreateUserGroupBatchLookups(t *testing.T) {
 func TestCreateGroupRoleBatchLookups(t *testing.T) {
 	body := func(n int) string {
 		items := make([]string, 0, n)
-		for i := 0; i < n; i++ {
+		for i := range n {
 			items = append(items, fmt.Sprintf(
 				`{"roleId":"r-%d","groupId":"g-%d","scopeCluster":"","scopeNamespace":""}`, i, i))
 		}
@@ -615,7 +616,7 @@ func TestCreateGroupRoleBatchLookups(t *testing.T) {
 	run := func(t *testing.T, n int) *Services {
 		t.Helper()
 		s := newAuthBatchServices(t)
-		for i := 0; i < n; i++ {
+		for i := range n {
 			seedBatchRole(t, s, fmt.Sprintf("r-%d", i), "kuboard")
 			seedBatchGroup(t, s, fmt.Sprintf("g-%d", i))
 			seedBatchUserGroup(t, s, fmt.Sprintf("ug-%d", i), fmt.Sprintf("u-%d", i), "dao", fmt.Sprintf("g-%d", i))
@@ -679,6 +680,51 @@ func TestCreateGroupRoleBatchLookups(t *testing.T) {
 			t.Errorf("先前成功项的绑定应保留，落库数 = %d, want 1", cnt)
 		}
 	})
+	t.Run("失败路径仍驱逐已写入绑定对应的权限缓存", func(t *testing.T) {
+		t.Cleanup(auth.EvictAllAuthority)
+		s := newAuthBatchServices(t)
+		seedBatchGroup(t, s, "g-cache")
+		// r-base 不含 delete；r-new 授予 delete ⇒ 新绑定写入后重算应出现 delete。
+		base := db.TableRole{ID: "r-base", Name: "r-base", Description: "d", ScopeType: "kuboard",
+			Rules: `{"rules":[{"apiGroup":"","resource":"configmaps","verbs":["list"]}]}`}
+		fresh := db.TableRole{ID: "r-new", Name: "r-new", Description: "d", ScopeType: "kuboard",
+			Rules: `{"rules":[{"apiGroup":"*","resource":"*","verbs":["delete"]}]}`}
+		for i := range []db.TableRole{base, fresh} {
+			role := []db.TableRole{base, fresh}[i]
+			if err := s.DB.Create(&role).Error; err != nil {
+				t.Fatalf("造角色失败: %v", err)
+			}
+		}
+		seedBatchUserGroup(t, s, "ug-cache", "u-cache", "dao", "g-cache")
+		seedBatchGroupRole(t, s, "gr-base", "g-cache", "r-base", "", "")
+		// 先装填 u-cache 的权限缓存（此刻无 delete）。
+		a0, err := auth.GetAuthority(s.DB, auth.SourceDAO, "u-cache")
+		if err != nil {
+			t.Fatalf("装配权限失败: %v", err)
+		}
+		if a0 != nil && a0.Kubuddy["*->*"]["delete"] {
+			t.Fatal("初始不应有 delete 权限")
+		}
+		// 第一项合法（写入 g-cache×r-new），第二项角色缺失 ⇒ 400 返回；
+		// 返回前的 defer 驱逐必须已执行 ⇒ 重算后能看到新授予的 delete。
+		c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/group-role")
+		fixJSONBody(c, `[
+			{"roleId":"r-new","groupId":"g-cache","scopeCluster":"","scopeNamespace":""},
+			{"roleId":"r-gone","groupId":"g-cache","scopeCluster":"","scopeNamespace":""}
+		]`)
+		s.createGroupRole(authCtxWithUser("admin"), c, &modelauth.GroupRoleControllerCreateGroupRoleReq{})
+		code, msg, _ := loginTestEnvelope(t, c)
+		if code != http.StatusBadRequest || msg != "角色【r-gone】未找到" {
+			t.Errorf("响应 = (%d, %q), want (400, 角色【r-gone】未找到)", code, msg)
+		}
+		a1, err := auth.GetAuthority(s.DB, auth.SourceDAO, "u-cache")
+		if err != nil {
+			t.Fatalf("重算权限失败: %v", err)
+		}
+		if a1 == nil || !a1.Kubuddy["*->*"]["delete"] {
+			t.Error("失败返回前应已驱逐权限缓存（defer flush）：重算后应看到新绑定授予的 delete 权限")
+		}
+	})
 }
 
 // TestPlanRecoverOneBatchesStepUpdates 钉住恢复时残留步骤只发一条 UPDATE。
@@ -694,7 +740,7 @@ func TestPlanRecoverOneBatchesStepUpdates(t *testing.T) {
 		t.Fatalf("造计划失败: %v", err)
 	}
 	const n = 5
-	for i := 0; i < n; i++ {
+	for i := range n {
 		status := "PENDING"
 		if i%2 == 1 {
 			status = "DRY_RUN_OK"
@@ -715,7 +761,7 @@ func TestPlanRecoverOneBatchesStepUpdates(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("注册回调失败: %v", err)
 	}
-	defer cb.Update().Remove("test:batch:planstep")
+	defer func() { _ = cb.Update().Remove("test:batch:planstep") }()
 
 	if err := s.planRecoverOne(p); err != nil {
 		t.Fatalf("planRecoverOne 返回错误: %v", err)
@@ -727,7 +773,7 @@ func TestPlanRecoverOneBatchesStepUpdates(t *testing.T) {
 	if got.Status != "PARTIAL_APPLIED" {
 		t.Errorf("终态 = %s, want PARTIAL_APPLIED", got.Status)
 	}
-	for i := 0; i < n; i++ {
+	for i := range n {
 		if st := reloadStep(t, s, fmt.Sprintf("stb_%d", i)); st.Status != "SKIPPED" {
 			t.Errorf("残留步骤 stb_%d = %s, want SKIPPED", i, st.Status)
 		}

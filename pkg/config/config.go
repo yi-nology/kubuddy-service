@@ -76,6 +76,23 @@ type Config struct {
 	RedisPassword string   `env:"KUBOARD_CACHE_REDIS_PASSWORD"`
 	RedisDB       int      `env:"KUBOARD_CACHE_REDIS_DATABASE"`
 
+	// 出站 apiserver 调用的可配置参数（issue #30 判据 4）。
+	//
+	// ⚠ pkg/config **不能** import pkg/cluster（pkg/cluster → pkg/db → pkg/config
+	// 已构成环）⇒ 映射在 main.go 手写装配（仓内唯一起点）。
+	//
+	// 默认值与 pkg/cluster.DefaultOutboundOptions() **逐条一致**（由 pkg/cluster 的
+	// TestOutboundDefaultsMatchConfigLayer 钉住 ⇒ 两层不会各改一处而漂移）。
+	//
+	//   · KUBOARD_OUTBOUND_RETRY_MAX=0 ⇒ 关闭只读重试（0 是合法值，不是「未配置」）；
+	//   · KUBOARD_OUTBOUND_MAX_CONNS_PER_HOST=0 ⇒ 每 host 不限连接数。
+	OutboundMaxIdleConnsPerHost int           `default:"10" env:"KUBOARD_OUTBOUND_MAX_IDLE_CONNS_PER_HOST"`
+	OutboundMaxConnsPerHost     int           `default:"0" env:"KUBOARD_OUTBOUND_MAX_CONNS_PER_HOST"`
+	OutboundIdleConnTimeout     time.Duration `default:"90s" env:"KUBOARD_OUTBOUND_IDLE_CONN_TIMEOUT"`
+	OutboundConnectTimeout      time.Duration `default:"10s" env:"KUBOARD_OUTBOUND_CONNECT_TIMEOUT"`
+	OutboundRetryMax            int           `default:"1" env:"KUBOARD_OUTBOUND_RETRY_MAX"`
+	OutboundRetryBackoff        time.Duration `default:"200ms" env:"KUBOARD_OUTBOUND_RETRY_BACKOFF"`
+
 	// MCP
 	MCPEnabled bool `default:"true" env:"KUBOARD_MCP_ENABLED"`
 	MCPPort    int  `default:"9090" env:"KUBOARD_MCP_PORT"`

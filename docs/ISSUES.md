@@ -8032,3 +8032,63 @@ HTTP 直连 kubuddy（且未登记集成面白名单 ⇒ 违反 mesh 纪律）�
 rpcx/ 的真实调用）⇒ rpcx 包的构造契约有单测覆盖，但**未在真实平台上跑通**；
 未做真机/真凭据的 RPC 调用（只做了身份校验的负例断言：缺凭据 / 无效凭据 ⇒ 401）。
 
+
+### ISSUE-150 出站 apiserver 调用的熔断 / 安全重试 / trace 透传 / 连接池可配（#30）—— ✅ 已修（2026-12-15）
+
+**GitHub 单**：#30（feat(resilience): 出站 apiserver 调用补熔断与安全重试策略 + trace 透传 · fuxi 平台接入）。
+
+**现象**：kubuddy 直连**多个**外部 apiserver（多集群），`pkg/cluster/client.go` 自建
+`http.Client`（`MaxIdleConnsPerHost: 10`、connectTimeout 10s 全部写死），熔断只把
+**传输层 IO 异常**记为失败（HTTP 5xx 不计失败），且**完全没有重试** ⇒
+
+- 某个 apiserver 挂掉时，同一集群的查询没有「换实例」的机会；
+- 平台侧看不到 kubuddy → apiserver 这一跳的 trace；
+- 连接池与超时无法按部署环境调整。
+
+**修复**（PR #待回填，v0.3.14）：
+
+1. **方向划清**（判据 1）：kubuddy → apiserver 是**外部集成面**（apiserver 不是注册到
+   NNS 的服务，是用户导入的集群）⇒ 登记 mesh 白名单、**不走 NNS**；平台 → kubuddy
+   方向才走 NNS（见 ISSUE-148 / ISSUE-149）。
+2. **熔断判据**（判据 2）：按 issue 口径改为「4xx 不计失败、5xx/网络错误计失败」。
+   网络错误 ⇒ 计失败；5xx ⇒ 计失败（**响应原样交回调用方**，不改写成 error ⇒
+   调用方的状态码 / 文案 / 语义逐字不变）；4xx ⇒ **既不计失败、也不复位**（复位会让
+   「5xx、5xx、404」永远攒不到阈值 ⇒ 反而打不开熔断）；2xx / 3xx ⇒ 成功复位。
+   判据块写在 `pkg/cluster/breaker.go` 的文件头（含偏离声明）。
+3. **换实例重试**（判据 2）：只对**只读请求**（GET/HEAD/OPTIONS）重试；写操作
+   （POST/PUT/PATCH/DELETE）**不自动重试**（重放会产生重复副作用）。触发条件：5xx /
+   429 / 网络错误；线性退避（第 n 次重试前等 n × 200ms）。重试用尽后**仍把真实响应
+   交回调用方**。「换实例」= **重新建连**（重试那次置 `Connection: close` ⇒ 不复用
+   可能已坏的空闲连接）⇒ apiserver 是多 IP 域名时自然落到另一个实例。
+4. **trace 透传**（判据 3）：出站请求起 client span（tracer `kubuddy.apiserver`）并
+   注入 traceparent；未初始化 tracing 时全局 tracer/propagator 是 noop ⇒ 零开销跳过
+   （#17 落地后自动生效）。span 名只用 method + host（低基数），完整 URL 放 attribute
+   ⇒ 避免 pod 名这类高基数字段把 span 名打散。
+5. **连接池/超时可配**（判据 4）：新增 6 个 env（README §14 有表），默认值与改动前
+   **逐字一致**（除新增的重试能力）⇒ 不配 env 时行为零变化。
+6. **层序**：熔断（最外层）→ trace → 重试 → 底层传输。熔断在最外层 ⇒ 熔断按
+   **逻辑调用**计失败（一次调用内部重试 N 次仍只计 1 次）⇒ 重试不放大熔断计数；
+   trace 在重试之外 ⇒ 一次逻辑调用一个 span、traceparent 只注入一次。
+7. **单测**：新增 `pkg/cluster/outbound_test.go` 与 `pkg/cluster/breaker_status_test.go`
+   —— 重试判据（只读 / 写 / 4xx / 429 / 网络错误 / 真实响应交回 / 换实例 / 关闭重试）、
+   trace 透传（传播器被调用 + traceparent 落地）、熔断判据（5xx 计 / 4xx 不计 /
+   4xx 不复位 / 成功复位 / 网络错误计 / justOpened 回调）、连接池可配、配置层与包内
+   默认值逐条一致。
+
+**边界**：
+
+- ⚠️ **相对原版 Java 的行为变更（偏离声明）**：同一集群 5 分钟内连续 3 次 5xx ⇒
+  该集群的后续请求 fast-fail 5 分钟（此前 5xx 不触发熔断）。819 例黄金对拍矩阵是
+  本地/手工台架（不在 CI）⇒ 若对拍期间 apiserver 返回 5xx，后续请求会从「真实 5xx」
+  变成「circuit is open」⇒ 对拍需在 apiserver 健康时进行。
+- ⚠️ **熔断是进程级全局状态**（按 clusterID 维护）⇒ 跨用例残留会让后续用例全部
+  fast-fail ⇒ 测试夹具（`fixInsertCluster`）在每个用例建集群行前复位（新增
+  `cluster.ResetCircuit`）。这同时是一条**运维口径**：集群恢复后不必干等 5 分钟。
+- 只读请求的重试会把 5xx 的上游请求数放大（1 次 ⇒ 最多 2 次）；写面零重试。
+- 主端口路由与对拍契约**零变化**（未改任何 HTTP 路由 / 响应字段 / 状态码口径）。
+
+⚠️ **未做**：未在**真实多实例 apiserver** 上实跑「换实例」（本机无多 IP apiserver
+环境）⇒ 判据 2 的「换实例」只由**单测钉住重试次数与强制重连语义**（`Close=true`），
+真实 DNS 多 IP 的落点**未验证**；未接入真实 tracing 后端（本轮无 collector）⇒
+traceparent 的落地由单测（注入传播器）验证，平台侧的链路展示**未验证**；平台侧的
+「外部集成面白名单」登记属平台侧动作，本单**未做**。

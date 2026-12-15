@@ -266,3 +266,33 @@ kubuddy 仓：`deploy/k3s43/README.md` 构建命令同步更新。
     清理后空态列表复拍 **pagesIdentical=1**。
 - **清理**：`helm uninstall` + `kubectl delete ns kb-helm-probe`；两侧列表 API 回到 `data: []`，
   集群内无残留 ns / helm release secret。
+## 11. 13 页语义对拍复测（修复 ISSUE-160/161 后，2026-12-15 晚）
+
+**部署指纹**：后端 `app_build_info.commit=a57fb75`（含 ISSUE-160/161 修复）；前端线上 `index.html` sha256
+`b2f9bc110d34ff89…`（与本地 dist 一致）。
+
+**对拍**：`kb_ab_capture.mjs` 两侧各采 13 页（复刻钉 `clusterId=a1nexfdjki68`，原版不传），
+`kb_ab_diff.mjs` 结果：**common=13、onlyOrig=0、onlyMine=0、pagesIdentical=5、pagesWithDiff=8**
+（修复前基线：pagesIdentical=3、pagesWithDiff=10）。
+
+**完全一致的 5 页**：`/helm/releases/list`、`/k8s/api/configmaps`、`/k8s/api/pods`、
+`/k8s/api/services`、`/k8s/apps/deployments`。
+- `/k8s/api/configmaps`（ISSUE-160 修复目标）：之前 1 个单元格差异（大小 3.9 vs 4.0 KB）已消失，0 差异。
+- `/helm/releases/list`（ISSUE-161 修复目标）：空态（cleanup 后）两侧 0 行、表头 9 列一致，0 差异。
+- `/k8s/api/pods`：此前分页 total 225 vs 224 的瞬时差本次两侧同为 224，0 差异。
+
+**剩余 8 页差异（均与 ISSUE-160/161 无关，无新增回归页）**：
+
+| 路由 | 差异类型 | 定性 |
+|---|---|---|
+| /config/health | header,cells,actions,toolbar,rowCount | 复刻 23 集群 vs 原版 1 集群（行 56 vs 34、集群列 23 vs 1） |
+| /cluster/clusters | expand,cells,pager,pagerText,rowCount | 复刻 23 集群 vs 原版 1 集群（total 23 vs 1） |
+| /audit/event | cells,pager,pagerText | 活数据（事件编号/耗时/时间；total 103 vs 155） |
+| /home/index | cells,rowCount（11 vs 5） | 首页从 cluster store 取当前集群（不读 `?clusterId`）：复刻会话落在 a2n424b05zpc（1 异常 Pod + 4 条事件 = 5 行），原版只有 k3s43（1 + 10 = 11 行）；API 实测对应集群 events total=4、abnormal pods=1 |
+| /k8s/api/nodes | toolbar | 采集器工具栏选择器口径差（原版把 CPU/内存/容器组指标算 toolbar；复刻同文本在表格头部 div，DOM 双侧均存在） |
+| /auth/users | cells | 活数据（创建时间 2026-11-23 vs 2026-12-03） |
+| /auth/groups | cells | 活数据（创建/更新时间） |
+| /auth/roles | cells | 活数据（创建时间） |
+
+**结论**：ISSUE-160（ConfigMap 大小）与 ISSUE-161（Helm 列表 updated / 详情 chart / 采集器）
+修复后，13 页对拍无新增差异页、无新增差异类型；基线里存在的差异页数量由 10 降到 8。

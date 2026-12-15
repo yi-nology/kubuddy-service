@@ -53,9 +53,9 @@ func TestRefreshRuntimeMetricsClusterSyncLastSuccess(t *testing.T) {
 	body := rec.Body.String()
 	// Prometheus 文本格式对大数用科学计数法（1.7973324e+09），按数值比较而不是字符串拼。
 	got := -1.0
-	for _, line := range strings.Split(body, "\n") {
-		if strings.HasPrefix(line, "kubuddy_cluster_sync_last_success_timestamp_seconds ") {
-			v, perr := strconv.ParseFloat(strings.TrimSpace(strings.TrimPrefix(line, "kubuddy_cluster_sync_last_success_timestamp_seconds ")), 64)
+	for line := range strings.SplitSeq(body, "\n") {
+		if rest, ok := strings.CutPrefix(line, "kubuddy_cluster_sync_last_success_timestamp_seconds "); ok {
+			v, perr := strconv.ParseFloat(strings.TrimSpace(rest), 64)
 			if perr != nil {
 				t.Fatalf("解析指标值失败: %v（行:%q）", perr, line)
 			}

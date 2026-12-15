@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"helm.sh/helm/v3/pkg/chart"
 	"helm.sh/helm/v3/pkg/release"
 	helmtime "helm.sh/helm/v3/pkg/time"
 )
@@ -42,5 +43,13 @@ func TestHelmListUpdatedTimeMatchesHelmListCLI(t *testing.T) {
 	}
 	if got := helmFormatTime(ts); got != wantDetail {
 		t.Fatalf("helmFormatTime = %q, want %q（revisions 仍用 RFC3339）", got, wantDetail)
+	}
+
+	// 详情不填 chart 三键：原版读 helm status --output json 顶层 chart（helm 3.x 无此键）
+	// ⇒ 响应里 chart/chartName/chartVersion 不出现；即便 SDK 的 rel.Chart 有元数据也不补。
+	rel.Chart = &chart.Chart{Metadata: &chart.Metadata{Name: "kb-helm-probe", Version: "0.1.0"}}
+	d := helmDetailOf(rel)
+	if d.Chart != nil || d.ChartName != nil || d.ChartVersion != nil {
+		t.Fatalf("详情不应输出 chart/chartName/chartVersion：chart=%v chartName=%v chartVersion=%v", d.Chart, d.ChartName, d.ChartVersion)
 	}
 }

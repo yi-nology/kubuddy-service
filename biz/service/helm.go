@@ -674,16 +674,13 @@ func helmDetailOf(rel *release.Release) *helmReleaseDetailOut {
 	detail.Status = helmStrPtr(rel.Info.Status.String())
 	detail.Updated = helmStrPtr(helmFormatTime(rel.Info.LastDeployed.Time))
 
-	chart := helmChartLabel(rel)
-	if chart != "" {
-		detail.Chart = helmStrPtr(chart)
-		if idx := strings.LastIndex(chart, "-"); idx > 0 {
-			detail.ChartName = helmStrPtr(chart[:idx])
-			detail.ChartVersion = helmStrPtr(chart[idx+1:])
-		} else {
-			detail.ChartName = helmStrPtr(chart)
-		}
-	}
+	// ⚠ 不填 chart / chartName / chartVersion：原版 getRelease 读的是
+	// `helm status --output json` 的顶层 chart（HelmService.java:314-324），而
+	// helm 3.x 的 status JSON 顶层只有 info/manifest/name/namespace/version
+	// （没有 chart 键）⇒ `asString(null)` 为空 ⇒ 原版详情响应里这三键不出现
+	// （2026-12-15 43 非空态对拍实证：原版 detail 仅 6 键，复刻此前从 SDK 的
+	// rel.Chart 多填了这 3 键）。revisions（helm history JSON 的 chart 是字符串）
+	// 仍照常输出 chart。
 
 	// 原版先取 info.description，再被 info.notes 覆盖（非空才写）。
 	if desc := strings.TrimSpace(rel.Info.Description); desc != "" {

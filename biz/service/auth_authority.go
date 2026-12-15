@@ -463,17 +463,15 @@ func (s *Services) getAuthorityOptions(ctx context.Context, c *app.RequestContex
 	}
 	hideItems := hide != "false"
 
-	options, err := s.authAuthorityOptions(scopeType, hideItems)
+	options, warnings, err := s.authAuthorityOptions(scopeType, hideItems, r.ClusterIds)
 	if err != nil {
 		response.Fail(c, http.StatusInternalServerError, err.Error())
 		return
 	}
 	// 上游 AuthorityOptionController.java:63：response.setWarnings(result.getWarnings())
-	// ⇒ 顶层**必须**有 warnings 键；warnings 取自 KuboardAuthorityOptionResult
-	// （cn/kuboard/auth/model/KuboardAuthorityOptionResult.java:9，默认空 ArrayList）
-	// ⇒ 本端点恒为 "warnings":[]（复刻没有「模板集群不可达」那条 warning 来源：
-	// 上游 AuthorityOptionService.java:183-198 的告警只在集群发现失败时产生）。
-	response.OKWithWarnings(c, options, nil)
+	// ⇒ 顶层**必须**有 warnings 键；warnings 来自模板集群 discovery 失败/回退
+	// （AuthorityOptionService.java:180-198），正常为空数组。
+	response.OKWithWarnings(c, options, warnings)
 }
 
 // getAuthorityCatalog 实现 GET /api/auth.kuboard.cn/v4/authority-option/catalog。
@@ -493,7 +491,7 @@ func (s *Services) getAuthorityCatalog(ctx context.Context, c *app.RequestContex
 	}
 	hideItems := hide != "false"
 
-	options, err := s.authAuthorityOptions(scopeType, hideItems)
+	options, _, err := s.authAuthorityOptions(scopeType, hideItems, r.ClusterIds)
 	if err != nil {
 		response.Fail(c, http.StatusInternalServerError, err.Error())
 		return
@@ -535,10 +533,16 @@ func authCheckScopeType(c *app.RequestContext, value string) (string, bool) {
 
 // authAuthorityOptions 按作用域类型产出可授权权限列表。
 //
-// 对齐原版 AuthorityOptionService.getAuthorityOptions：
-//   - kuboard 作用域来自「Kuboard 自身 API」的权限表
-//   - cluster / namespace 作用域在没有 ready 集群时来自内置 JSON
-func (s *Services) authAuthorityOptions(scopeType string, hide bool) ([]*authAuthorityOption, error) {
+// 对齐原版 AuthorityOptionService.getAuthorityOptionsResult：
+//   - kuboard 作用域来自「Kuboard 自身 API」的权限表（内置 JSON，固定）；
+//   - cluster / namespace 作用域：
+//     · 请求带 `clusterIds` ⇒ 直接对这些集群做 discovery（K8s /api/v1 + /apis/）；
+//     · 否则取模板集群（cache_health_status='ready'，update_time DESC, id ASC），
+//     依次尝试最多 3 个，用第一个 discovery 结果非空的集群；
+//   - 模板集群不可达/资源为空 ⇒ 返回空列表 + warnings（不回落静态 JSON）；
+//   - 全库没有 ready 集群 ⇒ 回落内置 JSON（原版同口径，读 jar 内旧版 discovery 快照）；
+//     · namespace 作用域最后追加 KUBOARD_NAMESPACED_RESOURCES（helm 资源）。
+func (s *Services) authAuthorityOptions(scopeType string, hide bool, clusterIds []string) ([]*authAuthorityOption, []string, error) {
 	switch scopeType {
 	case "kuboard":
 		raw := authAuthorityKubuddyJSON
@@ -547,24 +551,283 @@ func (s *Services) authAuthorityOptions(scopeType string, hide bool) ([]*authAut
 		}
 		var out []*authAuthorityOption
 		if err := jsonUnmarshal([]byte(raw), &out); err != nil {
-			return nil, err
+			return nil, nil, err
 		}
-		return out, nil
-	case "cluster":
-		var out []*authAuthorityOption
-		if err := jsonUnmarshal([]byte(authAuthorityClusterJSON), &out); err != nil {
-			return nil, err
+		return out, nil, nil
+	case "cluster", "namespace":
+		return s.authClusterScopedAuthorityOptions(scopeType, clusterIds)
+	}
+	return nil, nil, nil
+}
+
+// authClusterScopedAuthorityOptions 实现 cluster / namespace 作用域的权限选项
+// （原版 AuthorityOptionService.getAuthorityOptionsResult 的 else 分支，逐字对齐）。
+func (s *Services) authClusterScopedAuthorityOptions(scopeType string, clusterIds []string) ([]*authAuthorityOption, []string, error) {
+	if len(clusterIds) > 0 {
+		result := s.authHandleClusterOption(scopeType, clusterIds)
+		// 原版 clusterIds 分支 versionCluster=null ⇒ flowcontrol 过滤不生效。
+		if scopeType == "namespace" {
+			result = append(result, authAuthorityKubuddyNamespaced()...)
 		}
-		return out, nil
-	case "namespace":
+		return result, nil, nil
+	}
+
+	clusters, err := s.authSelectTemplateClusters()
+	if err != nil {
+		return nil, nil, err
+	}
+	if len(clusters) == 0 {
+		// 原版：selectTemplateClusters 为空 ⇒ 读 jar 内置 JSON（旧版 discovery 快照）。
+		if scopeType == "cluster" {
+			var out []*authAuthorityOption
+			if err := jsonUnmarshal([]byte(authAuthorityClusterJSON), &out); err != nil {
+				return nil, nil, err
+			}
+			return out, nil, nil
+		}
 		var out []*authAuthorityOption
 		if err := jsonUnmarshal([]byte(authAuthorityNamespaceJSON), &out); err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		out = append(out, authAuthorityKubuddyNamespaced()...)
-		return out, nil
+		return out, nil, nil
 	}
-	return nil, nil
+
+	var tried []string
+	var reachable []*authAuthorityOption
+	var chosen *db.TableCluster
+	for i := range clusters {
+		if len(tried) >= 3 {
+			break
+		}
+		c := clusters[i]
+		if strings.TrimSpace(c.ID) == "" {
+			continue
+		}
+		tried = append(tried, c.ID)
+		attempt := s.authHandleClusterOption(scopeType, []string{c.ID})
+		if len(attempt) > 0 {
+			reachable = attempt
+			chosen = &clusters[i]
+			break
+		}
+		logx.Warn("集群不能作为权限选项的模板（discovery 失败或无可用资源），尝试下一个", "cluster", c.ID)
+	}
+
+	if reachable == nil {
+		warning := "所有模板集群均不可达（尝试了 " + strings.Join(tried, ",") + "），集群 / 命名空间级权限选项为空"
+		logx.Warn(warning)
+		return []*authAuthorityOption{}, []string{warning}, nil
+	}
+
+	var warnings []string
+	if len(tried) > 1 && tried[0] != chosen.ID {
+		warnings = append(warnings, "模板集群 "+tried[0]+" 不可达，权限选项已改用 "+chosen.ID+" 的 discovery 结果")
+	}
+	reachable = authApplyFlowcontrolVersionFilter(reachable, chosen)
+	if scopeType == "namespace" {
+		reachable = append(reachable, authAuthorityKubuddyNamespaced()...)
+	}
+	return reachable, warnings, nil
+}
+
+// authSelectTemplateClusters 对齐原 selectTemplateClusters：
+// cache_health_status='ready'，update_time DESC、id ASC。
+func (s *Services) authSelectTemplateClusters() ([]db.TableCluster, error) {
+	var rows []db.TableCluster
+	err := s.DB.Where("cache_health_status = ?", "ready").
+		Order("update_time DESC").Order("id ASC").Find(&rows).Error
+	return rows, err
+}
+
+// authAuthorityDiscoveryResource 是 K8s discovery APIResourceList.resources[] 的原始项。
+type authAuthorityDiscoveryResource struct {
+	Name               string   `json:"name"`
+	SingularName       *string  `json:"singularName"`
+	Namespaced         bool     `json:"namespaced"`
+	Kind               *string  `json:"kind"`
+	Verbs              []string `json:"verbs"`
+	StorageVersionHash *string  `json:"storageVersionHash"`
+	ShortNames         []string `json:"shortNames"`
+	Categories         []string `json:"categories"`
+}
+
+type authAuthorityDiscoveryResourceList struct {
+	GroupVersion string                            `json:"groupVersion"`
+	Resources    []*authAuthorityDiscoveryResource `json:"resources"`
+}
+
+type authAuthorityDiscoveryGroup struct {
+	Name             string `json:"name"`
+	PreferredVersion struct {
+		GroupVersion string `json:"groupVersion"`
+	} `json:"preferredVersion"`
+}
+
+type authAuthorityDiscoveryGroupList struct {
+	Groups []authAuthorityDiscoveryGroup `json:"groups"`
+}
+
+// authHandleClusterOption 对齐原 handleClusterOption：对每个 clusterId 拉
+// /api/v1 与 /apis/（及每个 group 的 preferredVersion 资源表），按 scopeType
+// 过滤 namespaced 属性并排序 verbs；返回 KuboardAuthorityOption 列表。
+func (s *Services) authHandleClusterOption(scopeType string, clusterIds []string) []*authAuthorityOption {
+	groupSet := map[string]bool{}
+	result := []*authAuthorityOption{}
+
+	for _, clusterID := range clusterIds {
+		cli, err := s.helmClusterClient(clusterID)
+		if err != nil {
+			logx.Warn("权限选项 discovery：无法构建集群客户端", "cluster", clusterID, "err", err)
+			continue
+		}
+
+		// ① core /api/v1
+		body, err := helmClusterGet(cli, "/api/v1")
+		if err != nil {
+			logx.Warn("权限选项 discovery：GET /api/v1 失败", "cluster", clusterID, "err", err)
+			continue
+		}
+		var core authAuthorityDiscoveryResourceList
+		if err := jsonUnmarshal([]byte(body), &core); err != nil {
+			logx.Warn("权限选项 discovery：解析 /api/v1 失败", "cluster", clusterID, "err", err)
+			continue
+		}
+		coreOption := &authAuthorityOption{
+			Group:        "api",
+			GroupVersion: core.GroupVersion,
+			Resources:    authAuthorityOptionResourcesFromDiscovery("api", scopeType, core.Resources),
+		}
+		result = append(result, coreOption)
+		groupSet["api"] = true
+
+		// ② /apis/（APIGroupList）
+		apisBody, err := helmClusterGet(cli, "/apis/")
+		if err != nil {
+			logx.Warn("权限选项 discovery：GET /apis/ 失败", "cluster", clusterID, "err", err)
+			continue
+		}
+		var apiGroups authAuthorityDiscoveryGroupList
+		if err := jsonUnmarshal([]byte(apisBody), &apiGroups); err != nil {
+			logx.Warn("权限选项 discovery：解析 /apis/ 失败", "cluster", clusterID, "err", err)
+			continue
+		}
+		for _, grp := range apiGroups.Groups {
+			groupName := grp.Name
+			groupVersion := grp.PreferredVersion.GroupVersion
+			if groupName == "" || groupVersion == "" || groupSet[groupName] {
+				continue
+			}
+			// 原版：GET /apis/{preferredVersion.groupVersion}
+			gvBody, err := helmClusterGet(cli, "/apis/"+groupVersion)
+			if err != nil {
+				logx.Warn("权限选项 discovery：GET group 失败", "cluster", clusterID, "group", groupVersion, "err", err)
+				continue
+			}
+			var rl authAuthorityDiscoveryResourceList
+			if err := jsonUnmarshal([]byte(gvBody), &rl); err != nil {
+				logx.Warn("权限选项 discovery：解析 group 失败", "cluster", clusterID, "group", groupVersion, "err", err)
+				continue
+			}
+			opt := &authAuthorityOption{
+				Group:        groupName,
+				GroupVersion: rl.GroupVersion,
+				Resources:    authAuthorityOptionResourcesFromDiscovery(groupName, scopeType, rl.Resources),
+			}
+			if len(opt.Resources) > 0 {
+				result = append(result, opt)
+			}
+		}
+	}
+	return result
+}
+
+// authAuthorityOptionResourcesFromDiscovery 把 discovery 资源列表转成
+// KuboardAuthorityOptionResource：按 scopeType 过滤 namespaced（cluster 只要
+// 非 namespaced、namespace 只要 namespaced），verbs 按原版 sortVerbs 归一排序。
+func authAuthorityOptionResourcesFromDiscovery(group, scopeType string, resources []*authAuthorityDiscoveryResource) []*authAuthorityResource {
+	out := []*authAuthorityResource{}
+	for _, r := range resources {
+		if r == nil {
+			continue
+		}
+		if scopeType == "cluster" && r.Namespaced {
+			continue
+		}
+		if scopeType == "namespace" && !r.Namespaced {
+			continue
+		}
+		out = append(out, &authAuthorityResource{
+			GroupName:          group,
+			Name:               r.Name,
+			SingularName:       r.SingularName,
+			Namespaced:         r.Namespaced,
+			Kind:               r.Kind,
+			Verbs:              authSortAuthorityVerbs(r.Verbs),
+			StorageVersionHash: r.StorageVersionHash,
+			ShortNames:         r.ShortNames,
+			Categories:         r.Categories,
+		})
+	}
+	return out
+}
+
+// authSortAuthorityVerbs 对齐原 sortVerbs：
+// 输出序 get → list（watch 缺省时补 get/list）→ create → update（patch 补 update）
+// → delete（deletecollection 补 delete）；不在枚举内的 verb 忽略。
+func authSortAuthorityVerbs(verbs []string) []string {
+	safe := map[string]bool{}
+	for _, v := range verbs {
+		safe[v] = true
+	}
+	out := []string{}
+	if safe["get"] {
+		out = append(out, "get")
+	}
+	if safe["list"] {
+		out = append(out, "list")
+	}
+	if safe["watch"] {
+		if !slices.Contains(out, "get") {
+			out = append(out, "get")
+		}
+		if !slices.Contains(out, "list") {
+			out = append(out, "list")
+		}
+	}
+	if safe["create"] {
+		out = append(out, "create")
+	}
+	if safe["update"] {
+		out = append(out, "update")
+	} else if safe["patch"] {
+		out = append(out, "update")
+	}
+	if safe["delete"] {
+		out = append(out, "delete")
+	} else if safe["deletecollection"] {
+		out = append(out, "delete")
+	}
+	return out
+}
+
+// authApplyFlowcontrolVersionFilter 对齐原 applyFlowcontrolVersionFilter：
+// 模板集群 gitVersion >= v1.30 时，把 flowcontrol.apiserver.k8s.io/v1beta2 的
+// groupVersion 改写为 v1。
+func authApplyFlowcontrolVersionFilter(options []*authAuthorityOption, cluster *db.TableCluster) []*authAuthorityOption {
+	if len(options) == 0 || cluster == nil {
+		return options
+	}
+	gv := gitVersionOf(cluster.CacheK8sVersion)
+	if gv == nil || !k8sVersionAtLeast(*gv, 1, 30) {
+		return options
+	}
+	for _, opt := range options {
+		if opt.Group == "flowcontrol.apiserver.k8s.io" && opt.GroupVersion == "flowcontrol.apiserver.k8s.io/v1beta2" {
+			opt.GroupVersion = "flowcontrol.apiserver.k8s.io/v1"
+		}
+	}
+	return options
 }
 
 // authVerbsMap 把权限列表转成「apiGroup → resource → verbs」。

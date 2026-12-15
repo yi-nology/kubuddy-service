@@ -64,9 +64,27 @@ func Run(d *gorm.DB, sqlMode string) error {
 		Root:    ".",
 		// 多副本同时首启的 DDL 串行化（gormx#98，v0.11.3）：全量执行包进会话级
 		// 咨询锁，拿锁失败/执行失败 fail-closed 交重启策略重试；不支持的方言
-		// 显式报 ErrAdvisoryLockUnsupported，不静默降级。锁键取「目标库」维度。
-		LockKey: "kuboard-ddl-" + sqlMode,
+		// 显式报 ErrAdvisoryLockUnsupported，不静默降级。
+		LockKey: ddlLockKey(d, sqlMode),
 	})
+}
+
+// ddlLockKey 生成 DDL 会话级咨询锁键：按「数据库方言 + 目标库名」区分（ISSUE-101）。
+//
+// 旧实现只拼 sqlMode ⇒ 同一个 MySQL/PG 服务端上、**不同库**的两个实例抢同一把锁：
+// 一边做 DDL 时另一边首启会卡在 GET_LOCK 上干等。库名取当前连接的目标库
+// （MySQL: DATABASE()；PG: current_database()；sqlite: main），拿不到时退回旧键
+// 以保证启动不因探测失败而中断（此时行为与旧版一致，只会退化为跨库互锁）。
+func ddlLockKey(d *gorm.DB, sqlMode string) string {
+	base := "kuboard-ddl-" + sqlMode
+	if d == nil {
+		return base
+	}
+	dbName := strings.TrimSpace(d.Migrator().CurrentDatabase())
+	if dbName == "" {
+		return base
+	}
+	return base + "-" + dbName
 }
 
 func loadScriptList() (*scriptList, error) {

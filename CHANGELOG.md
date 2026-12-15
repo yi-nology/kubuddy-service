@@ -3,6 +3,17 @@
 > 本文件由 `scripts/gen-changelog.sh` 从 git tag + 提交信息自动生成，请勿手工编辑。
 > 发布流程：`git tag vX.Y.Z && git push origin vX.Y.Z && ./scripts/gen-changelog.sh`。
 
+## [v0.3.14] - 2026-12-15
+
+### 新增
+
+- 出站 apiserver 熔断 + 安全重试 + trace 透传 + 连接池可配（#30） (d56c6ed)
+
+### 其他
+
+- Merge pull request #67 from yi-nology/feat/kubuddy-service-30-outbound-resilience (3186221)
+- Merge pull request #66 from yi-nology/release/v0.3.13 (0f33314)
+
 ## [v0.3.13] - 2026-12-15
 
 ### 新增

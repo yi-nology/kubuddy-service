@@ -116,3 +116,52 @@ kubuddy 仓：`deploy/k3s43/README.md` 构建命令同步更新。
 - 43 环境 ISSUE-142（两个集群凭据 401）与 ISSUE-143（受限 SA 权限）仍未处置（环境侧动作）。
 - ISSUE-101 的 TCP 假死会话锁仍依赖服务端 `wait_timeout` / 人工 KILL（客户端无法单方面释放）。
 - Nacos 配置中心与 OTLP collector 真实链路仍未验证（沿用 ISSUE-151/152 的未做声明）。
+
+## 6. 第二轮：部署最新 + 实时深度比对与修复（2026-12-15 下午）
+
+### 6.1 部署与指纹
+
+| 项 | 值 |
+|---|---|
+| 前端 | 重编 `@kubuddy/web-ele` 0.3.16（修 roles 自适应列后），`index.html` sha256 `92f3d9f8ec88b93e…`；`deploy.sh apply` 后线上同 sha |
+| 后端 | k3s43 重编并部署含 ISSUE-157 修复的二进制（`-trimpath -tags timetzdata` + 两套版本 ldflags 注入），首次部署 sha256 `9072e432f7c18aa9…`；`app_build_info` 带 commit/branch/build_time |
+| 前端修复提交 | kubuddy-frontend `8404fbb`（ISSUE-158，lint/typecheck/vitest 全绿） |
+| 后端修复提交 | kubuddy-service `7bd1391`（ISSUE-157）+ `bf14d07`（obs 测试 modernize 告警） |
+| 投递 | `bash deploy/k3s43/deploy.sh apply` DEPLOY_EXIT=0（整包 sha 一致、/ping 200、首页 200） |
+
+### 6.2 实时比对
+
+- **819 例 SPA/框架契约**（`tools/probe/probe_spa_contract.py` 双端各采 819 例，
+  `diff_contract.py` 对比）：**EXIT=0，TOTAL=819 REAL_MISMATCH=0**
+  （豁免 SPA 18 例 + 活数据 1 例）。
+- **浏览器逐页语义对拍**（`tools/kb_ab_capture.mjs` / `kb_ab_diff.mjs`，13 页基线）：
+  发现真差异 1 处 —— 复刻首页异常工作负载缺失（`onlyAbnormal pods` 0 vs 原版 1）⇒ 定位为
+  ISSUE-157（共享 k8s_uid 行搬运），修复后重测一致。
+- 其余 12 页差异均为环境/采集口径：`/k8s/api/nodes` 资源指标按钮 DOM 实测存在（采集口径差）；
+  `/config/health`、`/cluster/clusters`、`/audit/event` 为复刻 23 集群 vs 原版 1 集群活数据；
+  `/k8s/workload`、`/k8s/config-storage`、`/helm/releases` 原版侧采集 0 行/超时；
+  `/auth/users`、`/auth/groups` 仅创建时间等数据差；`/auth/roles` 发现列差（ISSUE-158）并修复。
+- **修复后复拍**（`/home/index,/auth/roles,/auth/groups,/auth/users`）：`/auth/roles` 列差 0/0，
+  四页剩余全部为环境数据差（时间戳/行内容）；`/home/index` 两侧均 11 行且含异常工作负载表块。
+
+### 6.3 43 复测数据
+
+- `kb_cluster_sync_data`：`a1nexfdjki68` pods 行数稳定（225→227），`a3572cfsc2kg` 2 行稳定，
+  `health_value=1` 稳定为 1，主键错位行 0。
+- `onlyAbnormal pods`：两侧 total 均 1（`deepflow-ingress-demo/loadgenerator-c4f9c7cdb-ss22b`）；
+  all pods 两侧 total 均 227。
+- 四视口表头探测：`/auth/roles` 1280/1440 无「更新时间」、1600/1920 有；`/auth/groups` 四视口均有；
+  与原版逐项一致。
+
+### 6.4 回归门禁
+
+- 后端：`make check` EXIT=0（含单测、gofmt/golangci-lint、version/diff/deps/gates）；
+  新增 `biz/service/cluster_sync_shared_uid_test.go`，变异自证（回退 `cluster_id` 条件测试红）。
+- 前端：`pnpm lint` EXIT=0、`pnpm --filter @kubuddy/web-ele typecheck` EXIT=0、
+  `npx vitest run --dom` 118 文件 995 测试全绿；`authListParity.test.ts` 新增 2 例并变异自证。
+
+### 6.5 未做 / 边界
+
+- 43 环境 ISSUE-142（两台 apiserver 凭据 401）与 ISSUE-143（受限 SA 权限）仍属环境侧，未处置。
+- `/k8s/workload`、`/k8s/config-storage`、`/helm/releases` 原版侧采集超时/0 行，未再复跑。
+- 后端部署二进制在提交后重建时 `app_build_info.commit` 为最终 HEAD（文档提交）；修复代码提交为 `7bd1391`。

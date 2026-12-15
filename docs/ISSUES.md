@@ -186,6 +186,8 @@
 | ISSUE-154 | P2 | 性能 | **存量审计月表缺列兜底每条写入双重 DB 往返 + 每事件一条 WARN**（43 现场 202612 表缺 event_id） | ✅ 已修（2026-12-15：每表缺列缓存 TTL 10m，首见才 WARN、过期复核自愈 + 回归单测） |
 | ISSUE-155 | P3 | 运维 | **受限集群 401/403 同步失败按资源刷两条 WARN**（43 实测单轮 54 条 WARN） | ✅ 已修（2026-12-15：401/403 降 Debug，循环结束按集群汇总一条 Info；业务状态机不变 + 单测） |
 | ISSUE-156 | P2 | 可观测性 | **app_build_info commit/branch/build_time 恒为 unknown**（未注入 oekit/core/version 变量） | ✅ 已修（2026-12-15：Makefile/Dockerfile/43 部署文档注入两套版本变量，重建后 43 实测有值） |
+| ISSUE-157 | P1 | 后端 | **集群同步对象按 `k8s_uid` 全局找旧行（不带 `cluster_id`）**：同一物理集群在复刻注册两次（k3s43 / k3s43-restricted）时同 uid 行在两集群间来回搬运 ⇒ 首页「异常工作负载」随机为空（`onlyAbnormal pods` 返回 0 行）、DB 行数周期性震荡、主键前缀与 `cluster_id` 错位 | ✅ 已修（2026-12-15：`saveSyncDataItemObj` 查询补 `cluster_id` + 复合唯一索引对齐生产 DDL + 历史错位主键一次性 SQL 修正 + 回归测试与变异自证；43 复测两侧 `onlyAbnormal pods` 同为 1 行且行数稳定） |
+| ISSUE-158 | P2 | 前端 | **/auth/roles 1440 视口比原版多「更新时间」列**（原版 1440/1280 隐藏、1600/1920 显示；复刻恒显示）；且 `AuthListPage` 多出原版不存在的 320px 常驻详情面板、列宽/列序未对齐原版 | ✅ 已修（2026-12-15：新增原版 `columnBudget`/`useAdaptiveColumns` 等价自适应列预算 + ResizeObserver；移除常驻详情面板（详情走展开行）；列序/列宽/边距对齐原版；预算单测 + 变异自证；四视口表头探测两侧一致） |
 | ISSUE-139 | P1 | 前端 | **资源详情页是此前对拍的空白层，实测比原版少整块功能**：12-08 的「逐页逐按钮点击对拍」只覆盖 50 个**列表/配置页**，详情页从未对拍。43 活体（`tools/kb_detail_probe.mjs`，两侧各跑 Pods + Deployments 详情）实测：① Deployment 详情原版 **4 个页签（详情/网络/YAML/关联资源）**，复刻只有 3 个（代码注释写了 network、`DETAIL_TABS` 里没有）；② 原版有**发布进度**块（0/1、期望/就绪/可用/最新/不可用 + 原因 + 信息 + 查看事件），复刻整块不存在；③ 原版有**发布版本历史**（#17… #7，每条 查看副本集 YAML / 删除副本集 / **回滚到 #N**），复刻只有「变更历史」对话框；④ 原版有**副本集与容器组列表**（未就绪·失败 / 时间 / 节点 + 删除容器组），复刻不存在；⑤ Pod 详情缺**容器级 bash 终端**、**下载日志**、**追踪日志** 三个入口（复刻容器行只有「日志」）；⑥ 事件区缺「全部事件 / 仅看告警」档位与「已显示 N 条，共 M 条」总数；⑦ 缺 编辑 / 创建副本 / CI/CD 集成 / 更多 等头部动作（复刻详情页只有删除 + 变更历史 + 重启工作负载 + 修改镜像 tag） | 🟢 fixed（2026-12-09 复验：D1–D10 全部修复；同对象对拍（两侧同指 k3s43 的 `alert-platform/alert-platform-api`，uid `5bd23420-e872-4458-b4e4-3dd7f49282b6`）又暴露并修掉 7 处口径缺陷 N1–N7——发布进度指标集与「最新/当前」标签错位、DaemonSet 已调度口径、阶段文案、事件分页、事件相对时间、头部独立 YAML 按钮、更多细节默认收起、容器块批量执行。证据 `docs/comparison-2026-12-08/detail-workload-gap.md` ＋ `docs/evidence/detail-2026-12-08/{before,after}/`。**残留差异如实记档**：事件分页原版走服务端缓存分页（本仓前端切片）、CI/CD 无 AccessKey、下载日志无时间窗聚合、网络面板无写操作、YAML 保存无 diff 确认；StatefulSet/DaemonSet 仅有单测未做同对象活体对拍） |
 
 ---
@@ -8282,3 +8284,72 @@ list 权限）每轮全量同步对**每个**被拒资源打两条 WARN：
 
 **仍未解的边界**：进程被 KILL 后若 TCP 处于假死态，会话级 `GET_LOCK` 仍由服务端会话持有
 （客户端无法单方面释放）⇒ 依赖服务端 `wait_timeout`/人工 `KILL`（与 gormx 的连接池 lifetime 兜底同款记档）。
+
+### ISSUE-157 同物理集群共享 `k8s_uid` 导致同步行跨集群搬运、首页异常工作负载缺失（P1 · 后端）—— ✅ 已修（2026-12-15）
+
+**现象**（43 现网对拍）：复刻首页「异常工作负载」块为空；同一接口两侧对比：
+`GET /cluster-cache?onlyAbnormal=true&resource=pods`
+- 原版 `:30895`：total=1（`deepflow-ingress-demo/loadgenerator-c4f9c7cdb-ss22b`，Failed · Error）
+- 复刻 `:30893`：total=0
+
+**根因**（取证 `biz/service/cluster_sync.go` `saveSyncDataItemObj`）：找旧行用
+`Where("k8s_uid = ?", uid)`，**未带 cluster_id**。而 43 物理集群 k3s43 在复刻库注册了两次
+（`a1nexfdjki68`=k3s43、`a3572cfsc2kg`=k3s43-restricted），同一对象两套同步循环共享同一 `k8s_uid`：
+每轮 `UPDATE ... SET cluster_id = 本轮集群` 把行抢到自己名下，主键 `id` 仍保留首次插入方前缀 ⇒
+两集群数据在行间来回搬运。实测 `a1nexfdjki68` 的 pods 行数 224→30→0→224 周期性震荡，
+423~425 行主键前缀与 cluster_id 错位；首页恰好在数据被搬走的窗口取到 0 行/缺块。
+原版主键是 `clusterId/uid` 且批量同步按主键 REPLACE，天然隔离。
+
+**修复**：
+1. `biz/service/cluster_sync.go` `saveSyncDataItemObj`：查询改为
+   `Where("k8s_uid = ? AND cluster_id = ?", uid, rec.ClusterID)`（同集群内幂等，不再跨集群抢行）；
+2. `pkg/db/entity.go` `TableClusterSyncData`：GORM 复合唯一索引
+   `(k8s_uid, cluster_id)`（与 MySQL DDL `kb_cluster_sync_data_k8s_uid_UN` 对齐），
+   避免空库/测试 sqlite AutoMigrate 建出单列唯一索引导致行为不一致；
+3. 线上存量数据一次性修正：
+   `UPDATE kb_cluster_sync_data SET id = CONCAT(cluster_id,'/',k8s_uid) WHERE id <> CONCAT(cluster_id,'/',k8s_uid)`
+   （部署修复前后共修 342 + 1 行；校验无主键冲突、无 `(k8s_uid,cluster_id)` 重复）。
+
+**回归测试**：新增 `biz/service/cluster_sync_shared_uid_test.go`
+（`TestSaveSyncDataSharedUIDIsolatedPerCluster`：两集群共享同一 uid 各落 1 行且主键分别为
+`clusterId/uid`、health_value=1、`onlyAbnormal` 各查 1 行）。
+**变异自证**：把查询改回 `Where("k8s_uid = ?", uid)` ⇒ 测试变红（行数 = 1, want 2），还原后绿。
+
+**43 复测**：DB 稳定（`a1nexfdjki68` pods 225→227 稳定、`a3572cfsc2kg` 2 行、主键错位 0）；
+两侧 `onlyAbnormal pods` 均 total=1 同 pod；重采 `/home/index`、`/auth/roles`、`/k8s/api/nodes`
+首页两侧均 11 行且含异常工作负载表块（7 列齐全）。
+
+### ISSUE-158 /auth/roles「更新时间」列未按原版宽度预算自适应 + auth 列表多常驻详情面板（P2 · 前端）—— ✅ 已修（2026-12-15）
+
+**现象**（43 语义对拍）：1440 视口下 `/auth/roles` 复刻表头比原版多 `更新时间` 列；
+原版在 1280/1440 隐藏、1600/1920 显示。实测原版列定义 `metadata.updateTime` 为
+`{width:160,isShow:false}` + `useAdaptiveColumns` 宽度预算；复刻 `columns` 恒包含该列。
+
+**根因（两层）**：
+1. 复刻未实现原版可选列自适应机制（`baseMinWidth + optionalWidth <= availableWidth` 才显示）；
+2. `AuthListPage` 多了原版三页均不存在的 320px 常驻右侧详情面板，且列宽普遍大于原版、
+   名称/描述设了固定宽度（原版为弹性列）⇒ 复刻 roles 表格宽 831（1440 视口），
+   比原版 1147 窄 316px，预算口径无法直接对齐。
+
+**修复（kubuddy-frontend `8404fbb`）**：
+1. 新增 `apps/web-ele/src/components/auth-adaptive-columns.ts`：原版
+   `columnBudget`/`useAdaptiveColumns` 等价实现（`baseMinWidth` 不计可选列，
+   `pickAdaptiveColumns` 贪心按 `used + colWidth <= availableWidth` 挑选）；
+2. `AuthListPage.vue`：ResizeObserver 量 `.vxe-table` 宽度驱动自适应显隐；
+   移除常驻详情面板（详情走展开行，`#detail` 保留为无 `#expand` 时的兜底）；
+   列首改为原版顺序与宽度（勾选 70 + 展开 48），操作列宽按页传入（角色 240 / 组 330 / 用户 320），
+   内边距 16px 使可用宽度与原版一致（1440→1155 vs 原版 1147，阈值 1158 正确落在 1440~1600 之间）；
+3. 角色页列宽对齐原版（uid 140、scopeType 120、status 110、ruleCount 80、createdAt 190、
+   updatedAt 160 且 `adaptive:true`，名称/描述为弹性列）；用户组页同样标记 `adaptive:true`
+   （基准 778+160=938，1280/1440 均显示，与原版一致）。
+
+**回归测试**：`views/auth/__tests__/authListParity.test.ts` 新增 2 例
+（角色预算 998+160=1158：1147/1157 隐藏、1158/1307 显示；用户组 778+160=938：
+987/1147 显示、937 隐藏；角色/用户组标记 `adaptive: true`）。
+**变异自证**：把 `<=` 改成 `<` ⇒ 测试变红（expected [] to deeply equal ['updatedAt']），还原后绿。
+全量前端单测 995 通过、`pnpm lint` 与 `pnpm --filter @kubuddy/web-ele typecheck` 通过。
+
+**43 复测**：四视口（1280/1440/1600/1920）探测 `/auth/roles`、`/auth/groups` 表头与原版逐项一致
+（roles 1440 无更新时间、1600/1920 有；groups 四视口均有）；重跑语义对拍
+`/auth/roles` 列差消失（0/0），剩余仅创建时间等环境数据差；`/auth/groups`、`/auth/users` 仅数据差。
+

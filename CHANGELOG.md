@@ -3,6 +3,17 @@
 > 本文件由 `scripts/gen-changelog.sh` 从 git tag + 提交信息自动生成，请勿手工编辑。
 > 发布流程：`git tag vX.Y.Z && git push origin vX.Y.Z && ./scripts/gen-changelog.sh`。
 
+## [v0.3.16] - 2026-12-15
+
+### 新增
+
+- 指标与链路面接入平台可观测口径（#17） (98e1d72)
+
+### 其他
+
+- Merge pull request #71 from yi-nology/feat/kubuddy-service-17-observability (47532d3)
+- Merge pull request #70 from yi-nology/release/v0.3.15 (6896b48)
+
 ## [v0.3.15] - 2026-12-15
 
 ### 新增

@@ -8150,7 +8150,7 @@ dataId 模板与实际键名的对应（模板按 `InfraOverrides` 的 yaml tag 
 池、无同步水位），链路为零（出站 apiserver / Helm / OIDC 无 span、无 traceparent
 传播）⇒ 平台无法对 kubuddy 做统一观测与限流。
 
-**修复**（PR #待回填，v0.3.16）：
+**修复**（PR #71，v0.3.16）：
 
 1. **指标接入 oekit/metrics v0.4.4**（判据 1）：新增 `pkg/obs/obs.go`，指标注册到
    `oekit/metrics` 的 Registry（与平台 5 服务同款抓取面），通用收集器由

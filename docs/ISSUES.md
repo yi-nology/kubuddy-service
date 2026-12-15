@@ -8045,7 +8045,7 @@ rpcx/ 的真实调用）⇒ rpcx 包的构造契约有单测覆盖，但**未在
 - 平台侧看不到 kubuddy → apiserver 这一跳的 trace；
 - 连接池与超时无法按部署环境调整。
 
-**修复**（PR #待回填，v0.3.14）：
+**修复**（PR #67，v0.3.14）：
 
 1. **方向划清**（判据 1）：kubuddy → apiserver 是**外部集成面**（apiserver 不是注册到
    NNS 的服务，是用户导入的集群）⇒ 登记 mesh 白名单、**不走 NNS**；平台 → kubuddy

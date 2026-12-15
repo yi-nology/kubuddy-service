@@ -195,3 +195,33 @@ kubuddy 仓：`deploy/k3s43/README.md` 构建命令同步更新。
 
 结论：此前记为「原版侧采集超时/0 行」的三页中，前两页是**路径口径问题**（应比对应子页面，结果一致/1 单元格差），
 `/helm/releases/list` 则是**两侧共同 0 行**（环境无 release）。
+
+## 8. 第三轮：拉远端 + 部署最新 + 复测找差距（2026-12-15 傍晚）
+
+### 8.1 部署
+
+- 拉取三仓最新：kubuddy `6056598`、kubuddy-service `c78ab28`（含 ISSUE-159 权限缓存驱逐 + N+1 修复）、
+  kubuddy-frontend `0701b7d`（三仓均 Already up to date）；`make check` EXIT=0、前端单测 995 通过。
+- 后端重编部署（`c78ab28`，二进制 sha256 `8f039e86ebb0d84e…`），`deploy.sh apply` EXIT=0；
+  `app_build_info{commit="c78ab28",branch="main",build_time="2026-12-15T09:10:45Z"}`；
+  新 Pod 日志近 300 行 0 条 WARN/ERROR/panic。
+
+### 8.2 复测与差距
+
+- **819 例契约**：`TOTAL=819 REAL_MISMATCH=4`，仍是此前 4 条原版侧 500 信封漂移（`/k8s-api/zzz/version`，非复刻回归）。
+- **13 页语义对拍**（`/home/index,/k8s/apps/deployments,/k8s/api/nodes,/k8s/api/pods,/k8s/api/services,
+  /k8s/api/configmaps,/config/health,/cluster/clusters,/auth/users,/auth/groups,/auth/roles,/audit/event,/helm/releases/list`）：
+  - 真差异 1 处：`/k8s/api/configmaps` 的 `argocd-ssh-known-hosts-cm` 大小 原版 `3.9 KB` / 复刻 `4.0 KB`
+    ⇒ 定位 ISSUE-160（ConfigMap 大小口径），修复并部署后复拍 **configmaps + deployments 两页 0 差异**。
+  - 其余差异复核后均为环境/采集口径：
+    - `/config/health`：两侧 DOM 结构一致（集群表 + 资源同步表），差异仅「复刻 23 集群 vs 原版 1 集群」（行数 23+33 vs 1+33，列 23 集群 vs 1 集群）。
+    - `/k8s/api/nodes`：两侧均渲染 `CPU… 内存… 容器组… 全集群口径`（div 口径），仅采集器工具栏选择器命中差异。
+    - `/audit/event`：表头 18 列逐项一致，行值差异为事件时间/耗时/品牌（KuBuddy vs Kuboard）。
+    - `/k8s/api/pods`：采集时 total 225 vs 224（瞬时），随后 DB 与 API 复核两侧均 224。
+    - `/home/index`、`/cluster/clusters`、`/auth/*`：集群/对象/创建时间等活数据差异。
+    - `/helm/releases/list`：两侧共同 0 行（环境无 release）。
+
+### 8.3 提交
+
+- kubuddy-frontend `52d99c9`（ISSUE-160，ConfigMap 大小口径 + 回归测试），已推送并部署（线上 index.html sha `86e7a102ea9b3eb1…`）。
+- kubuddy-service 台账/报告更新（本文件与 `docs/ISSUES.md`）。

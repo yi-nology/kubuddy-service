@@ -189,6 +189,7 @@
 | ISSUE-157 | P1 | 后端 | **集群同步对象按 `k8s_uid` 全局找旧行（不带 `cluster_id`）**：同一物理集群在复刻注册两次（k3s43 / k3s43-restricted）时同 uid 行在两集群间来回搬运 ⇒ 首页「异常工作负载」随机为空（`onlyAbnormal pods` 返回 0 行）、DB 行数周期性震荡、主键前缀与 `cluster_id` 错位 | ✅ 已修（2026-12-15：`saveSyncDataItemObj` 查询补 `cluster_id` + 复合唯一索引对齐生产 DDL + 历史错位主键一次性 SQL 修正 + 回归测试与变异自证；43 复测两侧 `onlyAbnormal pods` 同为 1 行且行数稳定） |
 | ISSUE-158 | P2 | 前端 | **/auth/roles 1440 视口比原版多「更新时间」列**（原版 1440/1280 隐藏、1600/1920 显示；复刻恒显示）；且 `AuthListPage` 多出原版不存在的 320px 常驻详情面板、列宽/列序未对齐原版 | ✅ 已修（2026-12-15：新增原版 `columnBudget`/`useAdaptiveColumns` 等价自适应列预算 + ResizeObserver；移除常驻详情面板（详情走展开行）；列序/列宽/边距对齐原版；预算单测 + 变异自证；四视口表头探测两侧一致） |
 | ISSUE-139 | P1 | 前端 | **资源详情页是此前对拍的空白层，实测比原版少整块功能**：12-08 的「逐页逐按钮点击对拍」只覆盖 50 个**列表/配置页**，详情页从未对拍。43 活体（`tools/kb_detail_probe.mjs`，两侧各跑 Pods + Deployments 详情）实测：① Deployment 详情原版 **4 个页签（详情/网络/YAML/关联资源）**，复刻只有 3 个（代码注释写了 network、`DETAIL_TABS` 里没有）；② 原版有**发布进度**块（0/1、期望/就绪/可用/最新/不可用 + 原因 + 信息 + 查看事件），复刻整块不存在；③ 原版有**发布版本历史**（#17… #7，每条 查看副本集 YAML / 删除副本集 / **回滚到 #N**），复刻只有「变更历史」对话框；④ 原版有**副本集与容器组列表**（未就绪·失败 / 时间 / 节点 + 删除容器组），复刻不存在；⑤ Pod 详情缺**容器级 bash 终端**、**下载日志**、**追踪日志** 三个入口（复刻容器行只有「日志」）；⑥ 事件区缺「全部事件 / 仅看告警」档位与「已显示 N 条，共 M 条」总数；⑦ 缺 编辑 / 创建副本 / CI/CD 集成 / 更多 等头部动作（复刻详情页只有删除 + 变更历史 + 重启工作负载 + 修改镜像 tag） | 🟢 fixed（2026-12-09 复验：D1–D10 全部修复；同对象对拍（两侧同指 k3s43 的 `alert-platform/alert-platform-api`，uid `5bd23420-e872-4458-b4e4-3dd7f49282b6`）又暴露并修掉 7 处口径缺陷 N1–N7——发布进度指标集与「最新/当前」标签错位、DaemonSet 已调度口径、阶段文案、事件分页、事件相对时间、头部独立 YAML 按钮、更多细节默认收起、容器块批量执行。证据 `docs/comparison-2026-12-08/detail-workload-gap.md` ＋ `docs/evidence/detail-2026-12-08/{before,after}/`。**残留差异如实记档**：事件分页原版走服务端缓存分页（本仓前端切片）、CI/CD 无 AccessKey、下载日志无时间窗聚合、网络面板无写操作、YAML 保存无 diff 确认；StatefulSet/DaemonSet 仅有单测未做同对象活体对拍） |
+| ISSUE-160 | P2 | 前端 | **/k8s/config-storage（configmaps）列表「大小」列与原版不一致**：原版按 data 各值 **UTF-8 字节数**之和、**1024 进制**、>=10 取整渲染（3983 B ⇒ `3.9 KB`），复刻旧实现用 `String.length` + 十进制 1000 且含 binaryData（⇒ `4.0 KB`） | ✅ 已修（2026-12-15：`columns.ts` 改 `humanSizeOriginal` + `configMapDataBytes`（TextEncoder UTF-8、1024 进制、>=10 取整、不含 binaryData）；补回归测试 5 例 + 变异自证；43 复拍 configmaps/deployments 两页 0 差异） |
 | ISSUE-159 | P1 | 行为 | **RBAC 写路径权限缓存驱逐静默失效 + 后端多处 N+1**：`AuthorityUserRef` 缺 gorm column 标签 ⇒ 受影响用户收集（列 `kb_user_id`/`kb_user_source`）`Raw().Scan` 全零值 ⇒ 改组/改角色/删绑定后的驱逐打空（RBAC 变更要等权威缓存 TTL 才生效）；同类逐行查询批量化（变更计划列表步骤 / 五个 auth 删除端点 / createUserGroup·createGroupRole 预取与驱逐 / 密钥删除预检 / 计划恢复残留步骤 / 组·角色受影响成员收集） | ✅ 已修（2026-12-15：补 column 标签 + `AffectedUsersByGroupIDs/RoleIDs` IN 批量 + 删除路径 IN 与批量预检 + 预取；新增 `query_batch_opt_test.go` / `authority_affected_test.go` 钉语句数与驱逐生效；全仓单测绿，`./test` 5 例仅因本机缺 MySQL/PG 环境失败） |
 
 ---
@@ -8356,6 +8357,29 @@ list 权限）每轮全量同步对**每个**被拒资源打两条 WARN：
 `/auth/roles` 列差消失（0/0），剩余仅创建时间等环境数据差；`/auth/groups`、`/auth/users` 仅数据差。
 
 ---
+
+
+### ISSUE-160 通用资源列表 ConfigMap「大小」列口径与原版不一致（P2 · 前端）—— ✅ 已修（2026-12-15）
+
+**现象**（43 语义对拍，`/k8s/api/configmaps`）：仅 1 个单元格差异 ——
+`argocd-ssh-known-hosts-cm` 大小：原版 `3.9 KB`，复刻 `4.0 KB`。
+
+**根因（原版产物取证）**：原版 `ConfigMapExpandedRow-Bna9-Mqp.js` 的 size 函数逐字为
+`T(F(data))`：`F` = `data` 各值 `new TextEncoder().encode(v).length` 之和（**不含 binaryData**）；
+`T` = <1024 显示 `N B`，否则按 **1024** 逐级除，`toFixed(v>=10 ? 0 : 1)`。
+该 ConfigMap 的 `ssh_known_hosts` 为 3983 字节 ⇒ 3983/1024 = 3.889 ⇒ `3.9 KB`。
+复刻旧实现 `humanSizeDecimal` 用 `String.length`（UTF-16 码元）、十进制 1000、并累加 binaryData
+⇒ 3983/1000 = 3.983 ⇒ `4.0 KB`。
+
+**修复**（kubuddy-frontend `52d99c9`）：`apps/web-ele/src/views/k8s/resource/columns.ts`
+改 `humanSizeOriginal` + `configMapDataBytes`（TextEncoder 字节 / 1024 进制 / >=10 取整 / 仅 data）。
+
+**回归测试**：`resourceRowParity.test.ts` 新增「configMap：大小口径对齐原版」5 例
+（3983⇒3.9 KB、1024⇒1.0 KB、10_240⇒10 KB、1536⇒1.5 KB、400 汉字⇒1.2 KB、binaryData 不计入）。
+**变异自证**：把 1024 改回 1000 ⇒ 测试变红（expected '4.0 KB' to be '3.9 KB'），还原后绿。
+
+**43 复测**：最终前端 `86e7a102…` 重采 `/k8s/api/configmaps` 与 `/k8s/apps/deployments`
+两侧 **pagesIdentical=2（0 差异）**；前端全量单测 996 通过、lint/typecheck 通过。
 
 ### ISSUE-159 RBAC 写路径权限缓存驱逐失效 + 后端 N+1 批量化 —— ✅ 已修（2026-12-15）
 

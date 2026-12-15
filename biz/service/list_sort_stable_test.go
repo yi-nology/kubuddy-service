@@ -205,11 +205,17 @@ func TestListSortSitesCarryTiebreaker(t *testing.T) {
 	cases := []struct {
 		file      string
 		forbidden []string
+		// mustCall 表示该文件**应当**调用 orderStable（落点在本仓时）。
+		// 计划列表的查询核已抽到 rpc_query.go（REST/RPC 共用，issue #14）
+		// ⇒ tiebreaker 的落点随之迁到 rpc_query.go；change_plan.go 仍受
+		// forbidden 扫描约束（不许再出现没带 tiebreaker 的时间排序）。
+		mustCall bool
 	}{
-		{"change_plan.go", []string{`Order("create_time DESC")`}},
-		{"change_plan_task_summary.go", []string{`Order("create_time DESC")`, `Order("create_time ASC")`}},
-		{"cluster_extra.go", []string{`Order("create_time DESC")`}},
-		{"audit.go", []string{`Order("req_time DESC")`, `Order("end_time DESC")`}},
+		{"change_plan.go", []string{`Order("create_time DESC")`}, false},
+		{"rpc_query.go", []string{`Order("create_time DESC")`}, true},
+		{"change_plan_task_summary.go", []string{`Order("create_time DESC")`, `Order("create_time ASC")`}, true},
+		{"cluster_extra.go", []string{`Order("create_time DESC")`}, true},
+		{"audit.go", []string{`Order("req_time DESC")`, `Order("end_time DESC")`}, true},
 	}
 	for _, tc := range cases {
 		content, err := os.ReadFile(tc.file)
@@ -222,7 +228,7 @@ func TestListSortSitesCarryTiebreaker(t *testing.T) {
 				t.Errorf("%s: 仍有没带唯一 tiebreaker 的排序 %s（请改用 orderStable）", tc.file, bad)
 			}
 		}
-		if !strings.Contains(src, "orderStable(") {
+		if tc.mustCall && !strings.Contains(src, "orderStable(") {
 			t.Errorf("%s: 没有调用 orderStable ⇒ 该落点漏了 tiebreaker", tc.file)
 		}
 	}

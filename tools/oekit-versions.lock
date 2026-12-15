@@ -14,8 +14,9 @@ github.com/oekit/concurrency v0.51.0
 github.com/oekit/core v0.23.1
 github.com/oekit/gormx v0.17.1
 github.com/oekit/hertz v0.19.3
+github.com/oekit/kitex v0.11.3
 github.com/oekit/logx v0.15.1
-github.com/oekit/nns v0.14.1
+github.com/oekit/nns v0.14.2
 github.com/oekit/pkg v0.82.0
 github.com/oekit/registry v0.11.4
 github.com/oekit/timertask v0.6.4

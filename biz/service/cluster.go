@@ -9,7 +9,6 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 
 	"github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/problem"
 	"github.com/yi-nology/kubuddy-service/pkg/response"
 )
@@ -122,65 +121,33 @@ func (s *Services) listClusters(ctx context.Context, c *app.RequestContext, req 
 		return
 	}
 
-	pageNum, pageSize := int64(r.PageNum), int64(r.PageSize)
-	if pageNum <= 0 {
-		pageNum = 1
-	}
-	if pageSize <= 0 {
-		pageSize = 10
-	}
-
-	q := s.DB.Model(&db.TableCluster{})
-	if r.UID != "" {
-		q = q.Where("id = ?", r.UID)
-	}
-	if r.Name != "" {
-		q = q.Where("name LIKE ?", "%"+r.Name+"%")
-	}
-	if r.ImportType != "" {
-		q = q.Where("import_type = ?", r.ImportType)
-	}
-	if r.ImportStatus != "" {
-		q = q.Where("import_status = ?", r.ImportStatus)
-	}
-	if r.HealthStatus != "" {
-		q = q.Where("cache_health_status = ?", r.HealthStatus)
-	}
-
-	var total int64
-	if err := q.Count(&total).Error; err != nil {
-		response.Fail(c, http.StatusInternalServerError, "查询集群数量失败")
-		return
-	}
-
-	var rows []db.TableCluster
-	// 原版：缺省 qw.orderByAsc("name")；带 sortBy/sortOrder 时按白名单（43 抓包口径）
-	if err := listSortOrder(q, c.Query("sortBy"), c.Query("sortOrder"),
-		"name ASC", clusterListSortableColumns).
-		Offset(int((pageNum - 1) * pageSize)).Limit(int(pageSize)).
-		Find(&rows).Error; err != nil {
-		response.Fail(c, http.StatusInternalServerError, "查询集群失败")
+	// 业务核在 rpc_query.go（REST 与 RPC 面共用同一实现，避免两份逻辑漂移）。
+	res, err := s.ListClustersCore(ClusterListQuery{
+		UID:          r.UID,
+		Name:         r.Name,
+		ImportType:   r.ImportType,
+		ImportStatus: r.ImportStatus,
+		HealthStatus: r.HealthStatus,
+		SortBy:       c.Query("sortBy"),
+		SortOrder:    c.Query("sortOrder"),
+		PageNum:      int64(r.PageNum),
+		PageSize:     int64(r.PageSize),
+	})
+	if err != nil {
+		response.Fail(c, http.StatusInternalServerError, err.Error())
 		return
 	}
 
 	// 原版 listClusters：逐行 populateKuboardCluster（**不带** synchronizeStatus）。
 	// payload 用 orderedmap 对齐 Jackson NON_NULL（nil 字段不出现）。
-	//
-	// ⚠️ 上游逐行 populate **不吞异常** ⇒ 任一行的 cache_k8s_version 是坏数据
-	// ⇒ 整个列表请求 500（实测 2026-12-02）。
-	list := make([]any, 0, len(rows))
-	for i := range rows {
-		payload, err := s.kubuddyClusterPayload(&rows[i], nil, nil)
-		if err != nil {
-			response.Fail(c, http.StatusInternalServerError, err.Error())
-			return
-		}
-		list = append(list, payload)
+	list := make([]any, 0, len(res.List))
+	for i := range res.List {
+		list = append(list, res.List[i].Payload)
 	}
 
 	response.OK(c, newOrderedMap().
 		Put("list", list).
-		Put("pageNum", pageNum).
-		Put("pageSize", pageSize).
-		Put("total", total))
+		Put("pageNum", res.PageNum).
+		Put("pageSize", res.PageSize).
+		Put("total", res.Total))
 }

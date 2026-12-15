@@ -33,155 +33,46 @@ func (s *Services) listK8sObjectInCache(ctx context.Context, c *app.RequestConte
 		return
 	}
 
-	pageNum, pageSize := int64(r.PageNum), int64(r.PageSize)
-	if pageNum <= 0 {
-		pageNum = 1
-	}
-	if pageSize <= 0 {
-		pageSize = 10
-	}
-
-	// 表名：aliveType=dead 走 kb_cluster_sync_data_deleted（原版同一套查询、不同表）。
-	tableName := "kb_cluster_sync_data"
-	if strings.EqualFold(r.AliveType, "dead") {
-		tableName = "kb_cluster_sync_data_deleted"
-	}
-
-	// 过滤语义对齐原 ClusterCacheService.applyBaseConditions + searchByEw：
-	//   · k8s_api_group 恒等值（空串也参与，不能省略条件）；
-	//   · name / column2 是 LIKE %x%，column1 / column3 是等值；
-	//   · namespaced 不过滤行（只影响授权范围推导）；
-	//   · 只查 cache_health_status='ready' 的集群（join kb_cluster）；
-	//   · clusterIdNamespaces 非空 ⇒ 按 cluster_id_and_k8s_namespace 范围过滤
-	//     （"cid/*" 形态退化为整集群）。
-	baseCond := func() *gorm.DB {
-		q := s.DB.Table(tableName+" d").
-			Joins("JOIN kb_cluster c ON d.cluster_id = c.id").
-			Where("c.cache_health_status = ?", "ready").
-			Where("d.k8s_api_group = ?", r.ApiGroup).
-			Where("d.k8s_resource_name = ?", r.Resource)
-		if r.Name != "" {
-			q = q.Where("d.k8s_name LIKE ?", "%"+r.Name+"%")
-		}
-		if r.ClusterId != "" {
-			q = q.Where("d.cluster_id = ?", r.ClusterId)
-		}
-		if r.Column1 != "" {
-			q = q.Where("d.column_1 = ?", r.Column1)
-		}
-		if r.Column2 != "" {
-			q = q.Where("d.column_2 LIKE ?", "%"+r.Column2+"%")
-		}
-		if r.Column3 != "" {
-			q = q.Where("d.column_3 = ?", r.Column3)
-		}
-		if r.OwnerUid1 != "" {
-			q = q.Where("d.k8s_owner_uid_1 = ?", r.OwnerUid1)
-		}
-		if r.OwnerUid2 != "" {
-			q = q.Where("d.k8s_owner_uid_2 = ?", r.OwnerUid2)
-		}
-		if r.OwnerUid3 != "" {
-			q = q.Where("d.k8s_owner_uid_3 = ?", r.OwnerUid3)
-		}
-		if r.CreateTimeStart != "" {
-			q = q.Where("d.k8s_creation_timestamp >= ?", r.CreateTimeStart)
-		}
-		if r.CreateTimeEnd != "" {
-			q = q.Where("d.k8s_creation_timestamp <= ?", r.CreateTimeEnd)
-		}
-		if r.DeleteTimeStart != "" {
-			q = q.Where("d.delete_time >= ?", r.DeleteTimeStart)
-		}
-		if r.DeleteTimeEnd != "" {
-			q = q.Where("d.delete_time <= ?", r.DeleteTimeEnd)
-		}
-		if r.OnlyAbnormal {
-			q = q.Where("d.health_value = 1")
-		}
-		if len(r.ClusterIdNamespaces) > 0 {
-			var clusterScopes, nsScopes []string
-			for _, item := range r.ClusterIdNamespaces {
-				if before, ok0 := strings.CutSuffix(item, "/*"); ok0 {
-					clusterScopes = append(clusterScopes, before)
-				} else {
-					nsScopes = append(nsScopes, item)
-				}
-			}
-			switch {
-			case len(clusterScopes) > 0 && len(nsScopes) > 0:
-				q = q.Where("(d.cluster_id IN ? OR d.cluster_id_and_k8s_namespace IN ?)", clusterScopes, nsScopes)
-			case len(clusterScopes) > 0:
-				q = q.Where("d.cluster_id IN ?", clusterScopes)
-			case len(nsScopes) > 0:
-				q = q.Where("d.cluster_id_and_k8s_namespace IN ?", nsScopes)
-			}
-		}
-		// 排序（对齐原 searchByEw 分支）：
-		//   · abnormalWorkloadFirst 且 apps/{deployments,statefulsets,daemonsets}
-		//     ⇒ health_value DESC 打头；
-		//   · orderBy 精确等于 "name" ⇒ (c.name, k8s_namespace, k8s_name) 升序；
-		//   · 其余（含前端传的 "name,asc"！）⇒ k8s_creation_timestamp 降序。
-		// ⚠️ 原版 "name".equals(orderBy) 对 "name,asc" 不成立 ⇒ 走 creation DESC，
-		//    这是资源全景图节点序的根因，别按直觉改成 name 升序。
-		if r.AbnormalWorkloadFirst && isWorkloadResource(r.ApiGroup, r.Resource) {
-			q = q.Order("d.health_value DESC")
-		}
-		for _, order := range clusterCacheOrderClauses(r.OrderBy, r.SortOrder) {
-			q = q.Order(order)
-		}
-		return q
-	}
-
-	var total int64
-	if err := baseCond().Count(&total).Error; err != nil {
-		response.Fail(c, http.StatusInternalServerError, "查询缓存数量失败")
+	// 业务核在 rpc_query.go（REST 与 RPC 面共用同一实现，避免两份逻辑漂移）。
+	res, err := s.ListK8sObjectsCore(K8sObjectQuery{
+		ApiGroup:              r.ApiGroup,
+		Resource:              r.Resource,
+		Name:                  r.Name,
+		ClusterID:             r.ClusterId,
+		Column1:               r.Column1,
+		Column2:               r.Column2,
+		Column3:               r.Column3,
+		OwnerUID1:             r.OwnerUid1,
+		OwnerUID2:             r.OwnerUid2,
+		OwnerUID3:             r.OwnerUid3,
+		CreateTimeStart:       r.CreateTimeStart,
+		CreateTimeEnd:         r.CreateTimeEnd,
+		DeleteTimeStart:       r.DeleteTimeStart,
+		DeleteTimeEnd:         r.DeleteTimeEnd,
+		AliveType:             r.AliveType,
+		OrderBy:               r.OrderBy,
+		SortOrder:             r.SortOrder,
+		AbnormalWorkloadFirst: r.AbnormalWorkloadFirst,
+		OnlyAbnormal:          r.OnlyAbnormal,
+		ClusterIDNamespaces:   r.ClusterIdNamespaces,
+		PageNum:               int64(r.PageNum),
+		PageSize:              int64(r.PageSize),
+	})
+	if err != nil {
+		response.Fail(c, http.StatusInternalServerError, err.Error())
 		return
-	}
-
-	var rows []db.TableClusterSyncData
-	if err := baseCond().Select("d.*").Offset(int((pageNum - 1) * pageSize)).Limit(int(pageSize)).
-		Find(&rows).Error; err != nil {
-		response.Fail(c, http.StatusInternalServerError, "查询缓存失败")
-		return
-	}
-
-	// clusterName：原版从 kb_cluster JOIN 出来（ClusterSyncDataExtEntity.clusterName）
-	//
-	// 只取**本页涉及的集群**：原实现无 WHERE 地全表拉 kb_cluster（每个集群一行），
-	// 再在内存里映射到本页 N 行的 cluster_id ⇒ 集群数远大于页大小时白拉一遍。
-	// 改为按本页行的 cluster_id 集合精确取 ⇒ 拉取量从「集群总数」降到「本页涉及数」
-	//（≤ 页行数）。取值口径不变（同样来自 kb_cluster 的 id→name，缺名即空串）。
-	clusterNames := map[string]string{}
-	clusterIDs := make([]string, 0, len(rows))
-	seenCluster := make(map[string]bool, len(rows))
-	for i := range rows {
-		if seenCluster[rows[i].ClusterID] {
-			continue
-		}
-		seenCluster[rows[i].ClusterID] = true
-		clusterIDs = append(clusterIDs, rows[i].ClusterID)
-	}
-	if len(clusterIDs) > 0 {
-		var clusterRows []db.TableCluster
-		if err := s.DB.Select("id", "name").Where("id IN ?", clusterIDs).Find(&clusterRows).Error; err == nil {
-			for i := range clusterRows {
-				clusterNames[clusterRows[i].ID] = clusterRows[i].Name
-			}
-		}
-	}
-
-	list := make([]*clusterCacheItemOut, 0, len(rows))
-	for i := range rows {
-		list = append(list, toClusterCacheItem(&rows[i], clusterNames))
 	}
 
 	// 信封：KuboardPage{list, pageNum, pageSize, total}
+	list := make([]*clusterCacheItemOut, 0, len(res.List))
+	for i := range res.List {
+		list = append(list, res.List[i].Payload)
+	}
 	response.OK(c, orderedmap.New().
 		Put("list", list).
-		Put("pageNum", pageNum).
-		Put("pageSize", pageSize).
-		Put("total", total))
+		Put("pageNum", res.PageNum).
+		Put("pageSize", res.PageSize).
+		Put("total", res.Total))
 }
 
 // clusterCacheOrderClauses 决定列表的 ORDER BY 子句。

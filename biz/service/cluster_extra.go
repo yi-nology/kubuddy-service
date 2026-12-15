@@ -517,24 +517,18 @@ func (s *Services) getClusterByUid(ctx context.Context, c *app.RequestContext, r
 		return
 	}
 
-	var row db.TableCluster
-	if err := s.DB.Where("id = ?", r.UID).First(&row).Error; err != nil {
-		response.Fail(c, http.StatusNotFound, clusterNotFoundMessage(r.UID))
-		return
-	}
-
-	// ⚠️ 上游 getClusterByUid 的 synchronizeStatus **恒输出**（无任务 ⇒ []，不是缺字段）
-	// ⇒ 这里必须是**非 nil 的空切片**，而不是 Find 无行时的 nil。
-	tasks := []db.TableClusterSyncTask{}
-	_ = s.DB.Where("cluster_id = ?", row.ID).Order("create_time ASC").Find(&tasks).Error
-
-	payload, err := s.kubuddyClusterPayload(&row, tasks, s.newSyncStatusContextWithName(row.ID, row.Name, tasks))
+	// 业务核在 rpc_query.go（REST 与 RPC 面共用同一实现，避免两份逻辑漂移）。
+	item, err := s.GetClusterCore(r.UID)
 	if err != nil {
+		if errors.Is(err, ErrClusterNotFound) {
+			response.Fail(c, http.StatusNotFound, clusterNotFoundMessage(r.UID))
+			return
+		}
 		// 上游 populateKuboardCluster 不吞异常 ⇒ KuboardException(500, Jackson 文案)。
 		response.Fail(c, http.StatusInternalServerError, err.Error())
 		return
 	}
-	response.OK(c, payload)
+	response.OK(c, item.Payload)
 }
 
 // ---------------------------------------------------------------------------

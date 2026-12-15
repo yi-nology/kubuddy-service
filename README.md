@@ -497,3 +497,38 @@ issue #25 的判据允许「游标翻页接口**或**语义声明」⇒ 本轮�
 
 - **数据面边界**：本仓只做**服务注册与发现**；配置中心面（dataId 拉配置 + 热更 +
   prod 强校验）是 issue #16 的范围 ⇒ `NacosBootstrap()` 里 **DataId 刻意留空**，两单不混。
+
+## 13. 对内 RPC 面（Kitex）与 rpcx 客户端包（ISSUE-14 / #29）
+
+平台的服务间调用纪律是「Kitex + oekit NNS 发现名、禁止 HTTP 直连」⇒ 本仓除
+HTTP 面外，另开一个**只读**的 Kitex RPC 面，并随仓提供 `rpcx/` 客户端包
+（平台侧消费方引它，先例 fuxi_engine/rpcx、octopus/rpcx）。
+
+- **契约**：`idl/rpc/kubuddy.thrift`（`namespace go kubuddyrpc`，service
+  `KubuddyRPCService`）—— 集群列表 / 集群详情 / 资源查询 / 变更计划列表 /
+  变更计划详情。**只读面**：写操作（导入/删除集群、审批/回滚计划）不在本契约内。
+  生成产物 `kitex_gen/kubuddyrpc/**` 入库。
+- **载荷口径**：每个对象既有**类型化常用字段**，也有 `payloadJson`（REST 面原文
+  JSON，字段序对齐原版 Jackson）⇒ 平台按字段消费，也可在契约跟进 REST 演进前先读
+  全量载荷。
+- **一份实现，两个面**：REST 与 RPC 调**同一套**业务核（`biz/service/rpc_query.go`）
+  ⇒ 不会漂移；REST 面的状态码 / 文案 / 字段序逐字不变，由**逐字节相等**的用例钉住。
+- **服务身份**：**机器 API Key（AK.SK）**，与 REST 面同一套凭据表
+  （`kb_u_key_secret`）⇒ 不引入第二套身份体系；凭据经 RPC metadata 传递
+  （`x-kubuddy-access-key`）；缺/无效 ⇒ 401 业务错误，不静默放行。变更计划类接口
+  按**凭据归属的用户**做 owner 校验（与 REST 面同口径）。
+- **发现**：NNS **分名注册** —— HTTP 端点 `kubuddy-service`、RPC 端点
+  `kubuddy-rpc`（NNS 的 Instance 是单端口模型，两个端点各占一个名字）。
+  **端口随实例元数据下发 ⇒ 消费方无须写死端口**。
+
+  | env | 默认 | 含义 |
+  |---|---|---|
+  | `SERVER_RPC_PORT` | `9091` | Kitex RPC 端点监听端口（**不是** 9090） |
+  | `NACOS_RPC_SERVICE_NAME` | `kubuddy-rpc` | RPC 端点的 NNS 服务名 |
+
+- ⚠️ **为什么 RPC 不是 9090**：本仓的 HTTP 主端口**就是 9090**（SERVER_PORT 默认值、
+  部署清单、探针口径与 **819 例黄金对拍矩阵**全部锚在 9090）⇒ 同进程不能在 9090
+  再起第二个 listener ⇒ RPC 落独立端口 9091，主端口路由与对拍契约**零变化**。
+- **客户端包** `rpcx/`：`DiscoveryName` + `DefaultFallbackAddr` +
+  `WithNNS` / `WithFallbackAddr` / `WithRPCTimeout` / `WithAccessKey` +
+  `NewClient`。服务发现经 oekit NNS；直连仅限本地 / port-forward / 联调冒烟。

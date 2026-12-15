@@ -50,8 +50,9 @@ vet:
 	go vet ./...
 
 # ./router/... 是路由表 golden 门禁（拆分 IDL 后对外路由面必须逐条不变）
+# ./rpcx/... 是对内 RPC 客户端包（issue #14/#29；平台侧消费方引它）——随仓自带用例
 test:
-	go test ./pkg/... ./biz/... ./router/... -count=1 -timeout 300s
+	go test ./pkg/... ./biz/... ./router/... ./rpcx/... -count=1 -timeout 300s
 
 # 真库 e2e：唯一在真实 MySQL/PostgreSQL 上跑 ddl.Run 并用 db.AllTables() 对账
 # 「DDL 脚本 ⇄ 实体」一致性的用例。默认**不进** make test（CI 无数据库），

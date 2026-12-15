@@ -1895,7 +1895,22 @@ func (s *Services) updateUser(ctx context.Context, c *app.RequestContext, req an
 		return
 	}
 	body := authRawBody(c)
-	check, fields := authCheckUserBody(body)
+	// 上游 UserController.updateUser 是 `@Valid @RequestBody KuboardUser`
+	// （UserController.java:116）—— **不带 groups** ⇒ 只用 Default 组；
+	// KuboardUserSpec 的 4 条 @NotNull 全在 OnCreate 组 ⇒ Default 组**不生效**
+	// ⇒ 缺 spec / spec 为空对象 / 未知键都不算违规，请求要进方法体再撞
+	// KbAssert.MetadataUid（400「请求路径中的 uid 与请求报文体中的 .metadata.uid
+	// 字段不匹配」）。
+	//
+	// ⚠️ 这里**不能**用 authCheckUserBody（那是 Default + OnCreate 两组，对应上游
+	// createUser 的 @Validated({Default, OnCreate})）—— 那是 ISSUE-121 第 3 条的后半段
+	// 真缺陷：复刻端把 `{"spec":{}}` / `{}` 提前打成 400 ProblemDetail
+	// 「Invalid request content.」，而原版是进方法体后的 400 信封文案。
+	// 实测（2026-12-14，原版 :30895 vs 复刻 :30893，uid 取不存在的 00000009999）：
+	//   {"spec":{}} / {} ⇒ 原版「请求路径中的 uid 与请求报文体中的 .metadata.uid 字段不匹配」
+	//                    复刻「Invalid request content.」（修复前）
+	//   {"metadata":null} ⇒ 两侧同为「Invalid request content.」（Default 组违规，无差异）
+	check, fields := authCheckUserBodyDefault(body)
 	if !authWriteBodyCheck(c, check, authGenericUpdateUser, 1, fields) {
 		return
 	}

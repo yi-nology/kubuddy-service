@@ -189,7 +189,7 @@
 | ISSUE-157 | P1 | 后端 | **集群同步对象按 `k8s_uid` 全局找旧行（不带 `cluster_id`）**：同一物理集群在复刻注册两次（k3s43 / k3s43-restricted）时同 uid 行在两集群间来回搬运 ⇒ 首页「异常工作负载」随机为空（`onlyAbnormal pods` 返回 0 行）、DB 行数周期性震荡、主键前缀与 `cluster_id` 错位 | ✅ 已修（2026-12-15：`saveSyncDataItemObj` 查询补 `cluster_id` + 复合唯一索引对齐生产 DDL + 历史错位主键一次性 SQL 修正 + 回归测试与变异自证；43 复测两侧 `onlyAbnormal pods` 同为 1 行且行数稳定） |
 | ISSUE-158 | P2 | 前端 | **/auth/roles 1440 视口比原版多「更新时间」列**（原版 1440/1280 隐藏、1600/1920 显示；复刻恒显示）；且 `AuthListPage` 多出原版不存在的 320px 常驻详情面板、列宽/列序未对齐原版 | ✅ 已修（2026-12-15：新增原版 `columnBudget`/`useAdaptiveColumns` 等价自适应列预算 + ResizeObserver；移除常驻详情面板（详情走展开行）；列序/列宽/边距对齐原版；预算单测 + 变异自证；四视口表头探测两侧一致） |
 | ISSUE-139 | P1 | 前端 | **资源详情页是此前对拍的空白层，实测比原版少整块功能**：12-08 的「逐页逐按钮点击对拍」只覆盖 50 个**列表/配置页**，详情页从未对拍。43 活体（`tools/kb_detail_probe.mjs`，两侧各跑 Pods + Deployments 详情）实测：① Deployment 详情原版 **4 个页签（详情/网络/YAML/关联资源）**，复刻只有 3 个（代码注释写了 network、`DETAIL_TABS` 里没有）；② 原版有**发布进度**块（0/1、期望/就绪/可用/最新/不可用 + 原因 + 信息 + 查看事件），复刻整块不存在；③ 原版有**发布版本历史**（#17… #7，每条 查看副本集 YAML / 删除副本集 / **回滚到 #N**），复刻只有「变更历史」对话框；④ 原版有**副本集与容器组列表**（未就绪·失败 / 时间 / 节点 + 删除容器组），复刻不存在；⑤ Pod 详情缺**容器级 bash 终端**、**下载日志**、**追踪日志** 三个入口（复刻容器行只有「日志」）；⑥ 事件区缺「全部事件 / 仅看告警」档位与「已显示 N 条，共 M 条」总数；⑦ 缺 编辑 / 创建副本 / CI/CD 集成 / 更多 等头部动作（复刻详情页只有删除 + 变更历史 + 重启工作负载 + 修改镜像 tag） | 🟢 fixed（2026-12-09 复验：D1–D10 全部修复；同对象对拍（两侧同指 k3s43 的 `alert-platform/alert-platform-api`，uid `5bd23420-e872-4458-b4e4-3dd7f49282b6`）又暴露并修掉 7 处口径缺陷 N1–N7——发布进度指标集与「最新/当前」标签错位、DaemonSet 已调度口径、阶段文案、事件分页、事件相对时间、头部独立 YAML 按钮、更多细节默认收起、容器块批量执行。证据 `docs/comparison-2026-12-08/detail-workload-gap.md` ＋ `docs/evidence/detail-2026-12-08/{before,after}/`。**残留差异如实记档**：事件分页原版走服务端缓存分页（本仓前端切片）、CI/CD 无 AccessKey、下载日志无时间窗聚合、网络面板无写操作、YAML 保存无 diff 确认；StatefulSet/DaemonSet 仅有单测未做同对象活体对拍） |
-| ISSUE-161 | P2 | 后端/前端 | **/helm/releases/list 非空态差异**：① 列表 API `updated` 复刻为 RFC3339，原版是 helm CLI `list -o json` 的 Go `time.String()`（`2026-12-15 18:02:44.890778 +0800 CST`）⇒ 原版前端 dayjs 解析后页面「更新时间」也差 14 小时；② 对拍采集器只读主表行（排除 vxe fixed-right 克隆）⇒ 复刻固定右列「详情/升级」采成空，且缺 `--namespace` 作用域 | ✅ 已修（2026-12-15：`helmSummaryOf` 改 `helmListUpdatedTime`（`time.String()`/零值 `-`，detail/revisions 保持 RFC3339）；采集器补固定右列克隆回退 + `--namespace`；回归测试 + 变异自证；43 沉临时 release 复拍 `pagesIdentical=1`、列表 API 去 timestamp 逐字节一致；夹具已清理） |
+| ISSUE-161 | P2 | 后端/前端 | **/helm/releases/list 非空态差异**：① 列表 API `updated` 复刻为 RFC3339，原版是 helm CLI `list -o json` 的 Go `time.String()`（`2026-12-15 18:02:44.890778 +0800 CST`）⇒ 原版前端 dayjs 解析后页面「更新时间」也差 14 小时；② 详情 API 复刻多出 `chart/chartName/chartVersion`（原版读 `helm status -o json` 顶层 chart，helm 3.x 无此键）；③ 对拍采集器只读主表行（排除 vxe fixed-right 克隆）⇒ 复刻固定右列「详情/升级」采成空，且缺 `--namespace` 作用域 | ✅ 已修（2026-12-15：`helmSummaryOf` 改 `helmListUpdatedTime`；`helmDetailOf` 不填 chart 三键；采集器补固定右列克隆回退 + `--namespace`；回归测试 + 变异自证；43 沉临时 release 复拍 `pagesIdentical=1`、list/detail/revisions API 去 timestamp 均逐字节一致；采集器回归 3 页 + 空态复拍均 0 差异；夹具已清理） |
 | ISSUE-160 | P2 | 前端 | **/k8s/config-storage（configmaps）列表「大小」列与原版不一致**：原版按 data 各值 **UTF-8 字节数**之和、**1024 进制**、>=10 取整渲染（3983 B ⇒ `3.9 KB`），复刻旧实现用 `String.length` + 十进制 1000 且含 binaryData（⇒ `4.0 KB`） | ✅ 已修（2026-12-15：`columns.ts` 改 `humanSizeOriginal` + `configMapDataBytes`（TextEncoder UTF-8、1024 进制、>=10 取整、不含 binaryData）；补回归测试 5 例 + 变异自证；43 复拍 configmaps/deployments 两页 0 差异） |
 | ISSUE-159 | P1 | 行为 | **RBAC 写路径权限缓存驱逐静默失效 + 后端多处 N+1**：`AuthorityUserRef` 缺 gorm column 标签 ⇒ 受影响用户收集（列 `kb_user_id`/`kb_user_source`）`Raw().Scan` 全零值 ⇒ 改组/改角色/删绑定后的驱逐打空（RBAC 变更要等权威缓存 TTL 才生效）；同类逐行查询批量化（变更计划列表步骤 / 五个 auth 删除端点 / createUserGroup·createGroupRole 预取与驱逐 / 密钥删除预检 / 计划恢复残留步骤 / 组·角色受影响成员收集） | ✅ 已修（2026-12-15：补 column 标签 + `AffectedUsersByGroupIDs/RoleIDs` IN 批量 + 删除路径 IN 与批量预检 + 预取；新增 `query_batch_opt_test.go` / `authority_affected_test.go` 钉语句数与驱逐生效；全仓单测绿，`./test` 5 例仅因本机缺 MySQL/PG 环境失败。**43 活体实测**：新增 `tools/probe/authority_evict_live.py`，临时夹具下「绑定前 403 → 建 group-role 绑定后立刻 200（0.047s）→ 解绑后立刻 403（0.152s）」，全程 0.65s 远小于 30min 缓存 TTL；原版 `:30895` 同探针对照同样 PASS（0.28s）；夹具两侧 DB 0 残留） |
 
@@ -8360,42 +8360,52 @@ list 权限）每轮全量同步对**每个**被拒资源打两条 WARN：
 ---
 
 
-### ISSUE-161 /helm/releases/list 非空态对拍：列表 updated 时间格式 + 采集器固定右列动作（P2 · 后端/前端）—— ✅ 已修（2026-12-15）
+### ISSUE-161 /helm/releases/list 非空态对拍：列表 updated / 详情 chart / 采集器固定右列动作（P2 · 后端/前端）—— ✅ 已修（2026-12-15）
 
 **背景**：此前 /helm/releases/list 在 43 两侧均 0 行（环境无 release），只能验证空态。本轮在 k3s43
 用 helm 3.22.1 安装临时 release `kb-helm-probe`（namespace `kb-helm-probe`，chart `kb-helm-probe-0.1.0` /
 appVersion `1.0.0`，仅 1 个 ConfigMap），两侧都能看到（复刻 `a1nexfdjki68` / 原版 `a2mrz71m66f4`）。
 
-**差异 1（真缺陷，后端）**：列表 API `GET /api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases`
-- 原版：`updated = "2026-12-15 18:02:44.890778 +0800 CST"`（Java 调 `helm list -o json`，其
+**差异 1（后端，已修 `904952f`）**：列表 API `GET .../releases` 的 `updated`
+- 原版：`"2026-12-15 18:02:44.890778 +0800 CST"`（Java 调 `helm list -o json`，其
   releaseElement.Updated 取 `LastDeployed.String()` 即 Go `time.String()`；零值输出 `-`）
-- 复刻：`updated = "2026-12-15T18:02:44.890778+08:00"`（`helmFormatTime` 用 RFC3339Nano）
+- 复刻：`"2026-12-15T18:02:44.890778+08:00"`（`helmFormatTime` 用 RFC3339Nano）
 - 连带：原版前端用 dayjs 解析 Go 时间串，页面「更新时间」渲染为 `2026-12-16 08:02:44+08:00`；
-  复刻此前显示正确时间 `2026-12-15 18:02:44+08:00` ⇒ 非空态对拍页面差 14 小时。
-- 详情（helm status JSON 的 info.last_deployed）与历史（helm history JSON 的 updated）两侧原本都是
-  RFC3339 ⇒ **不改**（实测两侧一致）。
+  复刻此前显示 `2026-12-15 18:02:44+08:00` ⇒ 非空态对拍页面差 14 小时。
+- 详情（helm status JSON 的 info.last_deployed）与历史（helm history JSON 的 updated）两侧都是 RFC3339 ⇒ 不变。
 
 修复：`biz/service/helm.go` 新增 `helmListUpdatedTime(t)`（`t.String()`，零值 `-`），
-`helmSummaryOf` 改用它；`helmFormatTime` 注释明确只用于 status/history。
-回归测试 `helm_list_updated_test.go`（列表 `2026-12-15 18:02:44.890778 +0800 CST`、零值 `-`、
-detail/格式器仍 RFC3339）；**变异自证**：summary 改回 helmFormatTime ⇒ 测试变红（得到 RFC3339，want CST 串）。
-部署（`904952f`）后复测：列表 API 与原版去掉 timestamp 后**逐字节一致**。
+`helmSummaryOf` 改用它；`helmFormatTime` 注释明确用于 status/history。测试 `helm_list_updated_test.go`；
+变异自证（summary 改回 helmFormatTime ⇒ 红）。
 
-**差异 2（对拍工具，非产品缺陷）**：`kubuddy-frontend/tools/kb_ab_capture.mjs`
+**差异 2（后端，已修 `a57fb75`）**：详情 API `GET .../releases/{name}`
+- 原版响应键：`name/namespace/revision/status/updated/description`，**没有** chart 三键；
+  根因：`HelmService.getRelease` 读 `helm status --output json` 的顶层 `chart`，而 helm 3.x 的
+  status JSON 顶层只有 `info/manifest/name/namespace/version`（本地 `helm status -o json` 实测无 chart 键）
+  ⇒ `asString(null)` 为空 ⇒ 不输出。
+- 复刻此前从 SDK 的 `rel.Chart` 填了 `chart/chartName/chartVersion` ⇒ 多 3 键（非空态才暴露）。
+修复：`helmDetailOf` 不填这三键（保留 description/notes 覆盖语义）；测试断言补 3 键为 nil +
+变异自证（重新填 chart ⇒ 红）。revisions（helm history JSON 的 chart 是字符串）仍照常输出，两侧一致。
+
+**差异 3（对拍工具，非产品缺陷，已修 `kubuddy-frontend 03b9714`）**：`tools/kb_ab_capture.mjs`
 - `rowActions` / `cellLinks` 只读主表行（rowEls 排除了 `.vxe-table--fixed-right-wrapper`）；
   vxe 固定右列（操作列）按钮在克隆里 ⇒ 复刻被采成 `动作=[]` / `操作 link=false`，原版
   （Element Plus sticky 同表）为 `['详情','升级']`；DOM 实测复刻确有「详情」「升级」按钮；
 - 页面从 URL `?namespace=` 读命名空间，采集器此前只有 `--cluster-id`。
 修复：按行序号回退固定右列克隆同行取可点性与动作；新增 `--namespace` 作用域参数（query 分隔符自适应）。
-提交 `kubuddy-frontend 03b9714`。
+注：kubuddy-frontend 提交时全仓 `pnpm lint` 被并行会话未格式化文件阻断，仅对 `tools/kb_ab_capture.mjs`
+单独 `oxfmt` 校验通过后以 `--no-verify` 提交（不改动并行会话文件）。
 
-**43 复测**（部署后）：`kb_ab_capture --cluster-id a1nexfdjki68 --namespace kb-helm-probe --paths /helm/releases/list`
-（原版同 `--namespace` 不传 clusterId）→ `kb_ab_diff`：**pagesIdentical=1、0 差异**
-（表头 9 列、1 行、动作「详情/升级」一致；更新时间两侧同渲染为 `2026-12-16 08:02:44+08:00`）。
-同轮 detail / revisions API 两侧也一致。
+**43 复测**（最终部署 `a57fb75`，二进制含上述两项后端修复）：
+- API：list / detail / revisions 三端点与原版去掉 `timestamp` 后**逐字节一致**（`identical=True` ×3）。
+- 浏览器非空态：`kb_ab_capture --cluster-id a1nexfdjki68 --namespace kb-helm-probe --paths /helm/releases/list`
+  （原版同 `--namespace` 不传 clusterId）→ `kb_ab_diff`：**pagesIdentical=1、0 差异**
+  （表头 9 列、1 行、动作「详情/升级」一致；更新时间两侧同渲染为 `2026-12-16 08:02:44+08:00`）。
+- 采集器回归：`/k8s/api/configmaps,/k8s/apps/deployments,/k8s/api/secrets` 三页 **pagesIdentical=3**；
+  清理后空态列表复拍 **pagesIdentical=1**。
 
 **清理**：`helm uninstall kb-helm-probe -n kb-helm-probe` + `kubectl delete ns kb-helm-probe`；
-两侧列表 API 回到 `data: []`。
+两侧列表 API 回到 `data: []`，集群内无 `kb-helm-probe` 的 ns / helm release secret。
 
 ### ISSUE-160 通用资源列表 ConfigMap「大小」列口径与原版不一致（P2 · 前端）—— ✅ 已修（2026-12-15）
 

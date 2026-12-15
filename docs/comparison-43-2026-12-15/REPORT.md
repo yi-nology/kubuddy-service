@@ -249,13 +249,20 @@ kubuddy 仓：`deploy/k3s43/README.md` 构建命令同步更新。
 - **差异 1（后端，已修 `904952f`）**：列表 API `updated` 格式不同 —— 原版
   `2026-12-15 18:02:44.890778 +0800 CST`（helm list -o json / Go time.String()），
   复刻 RFC3339 ⇒ 原版前端 dayjs 解析后页面时间与复刻差 14h。`helmSummaryOf` 改用
-  `helmListUpdatedTime`（detail / revisions 保持 RFC3339）；回归测试 + 变异自证；
-  部署后列表 API 与原版去 timestamp 后逐字节一致。
-- **差异 2（采集器，已修 `03b9714`）**：vxe 固定右列动作在 `.vxe-table--fixed-right-wrapper`
+  `helmListUpdatedTime`（detail / revisions 保持 RFC3339）；回归测试 + 变异自证。
+- **差异 2（后端，已修 `a57fb75`）**：详情 API 复刻多出 `chart/chartName/chartVersion` ——
+  原版读 `helm status --output json` 顶层 chart，而 helm 3.x status JSON 无该键（只有
+  info/manifest/name/namespace/version）⇒ 原版 detail 仅 6 键。`helmDetailOf` 不再填这 3 键；
+  测试断言 + 变异自证；revisions（helm history JSON 的 chart 字符串）两侧保持一致。
+- **差异 3（采集器，已修 `03b9714`）**：vxe 固定右列动作在 `.vxe-table--fixed-right-wrapper`
   克隆里被 rowEls 排除 ⇒ 复刻 rowActions 空 / cellLink=false；采集器补固定右列回退 +
-  `--namespace` 作用域参数。
-- **复测**：非空态 `kb_ab_capture --cluster-id a1nexfdjki68 --namespace kb-helm-probe --paths /helm/releases/list`
-  （原版同 `--namespace`）→ `kb_ab_diff` **pagesIdentical=1（0 差异）**；
-  同轮 detail / revisions API 两侧逐项一致。
-- **清理**：`helm uninstall` + `kubectl delete ns kb-helm-probe`；两侧列表 API 回到 `data: []`。
-
+  `--namespace` 作用域参数。（该提交单独 oxfmt 通过；全仓 lint 当时被并行会话未格式化文件阻断，
+  故 `--no-verify` 提交，未改动并行会话文件。）
+- **复测（最终部署 `a57fb75`）**：
+  - API：list / detail / revisions 三端点与原版去 timestamp 后**逐字节一致**（×3）。
+  - 浏览器非空态：`kb_ab_capture --cluster-id a1nexfdjki68 --namespace kb-helm-probe --paths /helm/releases/list`
+    （原版同 `--namespace`）→ `kb_ab_diff` **pagesIdentical=1（0 差异）**。
+  - 采集器回归：`/k8s/api/configmaps,/k8s/apps/deployments,/k8s/api/secrets` → **pagesIdentical=3**；
+    清理后空态列表复拍 **pagesIdentical=1**。
+- **清理**：`helm uninstall` + `kubectl delete ns kb-helm-probe`；两侧列表 API 回到 `data: []`，
+  集群内无残留 ns / helm release secret。

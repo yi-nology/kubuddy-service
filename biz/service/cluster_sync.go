@@ -247,6 +247,11 @@ func (s *Services) fullSyncCluster(row *db.TableCluster) error {
 
 	syncSentinel := mcpSyncSentinelTime()
 	discoveredSet := map[string]bool{}
+	// ISSUE-155：受限集群（SA 只有部分权限 / 凭据失效 401）在每轮全量同步里会对每个
+	// 被拒资源各打两条 WARN（拉取失败 + 全量同步失败）⇒ 43 环境实测一轮 50+ 条 WARN，
+	// 把真正的故障淹掉。把 401/403 降级为 Debug，循环结束按集群汇总一条 Info。
+	forbiddenCount := 0
+	forbiddenStatus := 0
 	for _, d := range discovered {
 		key := d.APIGroup + "/" + d.Resource
 		discoveredSet[key] = true
@@ -322,7 +327,15 @@ func (s *Services) fullSyncCluster(row *db.TableCluster) error {
 				_ = s.DB.Model(&db.TableCluster{}).Where("id = ?", row.ID).
 					Updates(map[string]any{"import_status": "failed"}).Error
 			}
-			logx.Warn("资源全量同步失败", "cluster", row.ID, "resource", d.Resource, "err", err)
+			if st, denied := apiserverDeniedStatus(err); denied {
+				forbiddenCount++
+				if forbiddenStatus == 0 {
+					forbiddenStatus = st
+				}
+				logx.Debug("资源全量同步被拒绝（RBAC/凭据），本轮跳过", "cluster", row.ID, "resource", d.Resource, "status", st)
+			} else {
+				logx.Warn("资源全量同步失败", "cluster", row.ID, "resource", d.Resource, "err", err)
+			}
 			continue
 		}
 
@@ -353,6 +366,11 @@ func (s *Services) fullSyncCluster(row *db.TableCluster) error {
 			Updates(map[string]any{"import_status": "success"}).Error; err != nil {
 			return err
 		}
+	}
+
+	if forbiddenCount > 0 {
+		logx.Info("集群部分资源无权同步，本轮已跳过（RBAC/凭据）", "cluster", row.ID,
+			"skipped", forbiddenCount, "status", forbiddenStatus)
 	}
 
 	// 4) 配置里有、但集群不支持的 kind ⇒ 不建任务。
@@ -973,7 +991,13 @@ func mcpClusterGet(ctx context.Context, cli *pkgcluster.Client, path string) ([]
 	if err != nil {
 		// 重试已耗尽（或不可重试的 4xx）⇒ 记一条，便于定位「某个集群同步卡住/失败」。
 		// 调用方各有自己的状态机，此前这些失败在服务端日志里完全不可见。
-		logx.Warn("集群同步拉取失败", "host", cli.Host, "path", path, "err", err)
+		// 401/403 是权限/凭据事实（受限集群每轮都会撞），降级 Debug，由 fullSyncCluster
+		// 在循环结束时汇总一条 Info（ISSUE-155）；其它失败仍记 WARN。
+		if _, denied := apiserverDeniedStatus(err); denied {
+			logx.Debug("集群同步拉取被拒绝（RBAC/凭据）", "host", cli.Host, "path", path, "err", err)
+		} else {
+			logx.Warn("集群同步拉取失败", "host", cli.Host, "path", path, "err", err)
+		}
 	}
 	return body, err
 }
@@ -999,6 +1023,21 @@ func (e *apiserverStatusError) Error() string {
 func isApiserverStatusError(err error) bool {
 	var se *apiserverStatusError
 	return errors.As(err, &se)
+}
+
+// apiserverDeniedStatus 判定错误是否为「apiserver 拒绝访问」（401/403）。
+//
+// 受限 SA 的 RBAC 拒绝与失效凭据会反复命中，属可预期的权限事实而不是链路故障；
+// 调用方据此把日志从 WARN 降级并汇总（ISSUE-155），业务状态机口径不变。
+func apiserverDeniedStatus(err error) (status int, denied bool) {
+	var se *apiserverStatusError
+	if !errors.As(err, &se) {
+		return 0, false
+	}
+	if se.status == 401 || se.status == 403 {
+		return se.status, true
+	}
+	return se.status, false
 }
 
 // noRetryError 标记「不可重试」错误（请求构造失败 / HTTP >=400）：Retryable 据此

@@ -220,10 +220,10 @@ func (TableClusterSyncTaskLog) TableName() string { return "kb_cluster_sync_task
 // TableClusterSyncData 对应 kb_cluster_sync_data（集群对象缓存）。
 type TableClusterSyncData struct {
 	ID                       string     `gorm:"column:id;primaryKey;type:varchar(64)"`
-	ClusterID                string     `gorm:"column:cluster_id;type:varchar(36);not null;index"`
+	ClusterID                string     `gorm:"column:cluster_id;type:varchar(36);not null;index;uniqueIndex:kb_cluster_sync_data_k8s_uid_UN,priority:2"`
 	ClusterSyncTaskID        string     `gorm:"column:cluster_sync_task_id;type:varchar(128);not null"`
 	FullSyncBatchID          *string    `gorm:"column:full_sync_batch_id;type:varchar(36)"`
-	K8sUID                   string     `gorm:"column:k8s_uid;type:varchar(36);not null;uniqueIndex:kb_cluster_sync_data_k8s_uid_UN"`
+	K8sUID                   string     `gorm:"column:k8s_uid;type:varchar(36);not null;uniqueIndex:kb_cluster_sync_data_k8s_uid_UN,priority:1"`
 	K8sAPIGroup              string     `gorm:"column:k8s_api_group;type:varchar(128);not null"`
 	K8sAPIVersion            string     `gorm:"column:k8s_api_version;type:varchar(512);not null"`
 	K8sKind                  string     `gorm:"column:k8s_kind;type:varchar(128);not null"`

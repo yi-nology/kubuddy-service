@@ -623,8 +623,14 @@ func (s *Services) saveSyncDataItemObj(item json.RawMessage, obj map[string]any,
 	// ⚠️ 全量同步与增量同步可能**并发写同一行**（同一 uid）⇒ 「先查后插」会撞主键。
 	// 原版用 REPLACE INTO（幂等）⇒ 这里改成 ON DUPLICATE KEY UPDATE（按主键 upsert）。
 	// 主键 = clusterId/uid（与原版 id 格式一致）⇒ 天然按对象去重。
+	// ⚠️ 必须带 cluster_id（不只是 k8s_uid）：同一物理集群可以被登记两次
+	// （如 43 的 k3s43 / k3s43-restricted），两边的同一对象 k8s_uid 相同；
+	// 只按 k8s_uid 取旧行会把另一集群的行「搬」到当前集群（改 cluster_id），
+	// 两个集群的同步循环互相改写 ⇒ 行在集群间来回跳、列表随机变 0。
+	// 唯一键是 (k8s_uid, cluster_id)，主键 id 是 clusterId/uid（对齐原版
+	// SyncTaskFullSyncResource.buildDataEntity:1042）。
 	var old db.TableClusterSyncData
-	if err := s.DB.Where("k8s_uid = ?", uid).First(&old).Error; err == nil {
+	if err := s.DB.Where("k8s_uid = ? AND cluster_id = ?", uid, rec.ClusterID).First(&old).Error; err == nil {
 		rec.ID = old.ID
 		return uid, s.DB.Model(&db.TableClusterSyncData{}).Where("id = ?", old.ID).
 			Updates(map[string]any{

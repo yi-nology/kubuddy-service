@@ -175,3 +175,23 @@ kubuddy 仓：`deploy/k3s43/README.md` 构建命令同步更新。
 - `/k8s/workload`、`/k8s/config-storage`、`/helm/releases` 原版侧采集超时/0 行，未再复跑。
 - 后端最终部署二进制 `app_build_info.commit=8cf253f`（含文档提交的 HEAD；修复提交 `7bd1391` 已包含其中）。
 - 契约复跑 4 条原版侧信封漂移（见 §6.2）未做豁免规则改动，保留为已知原版侧状态差。
+
+## 7. 三页复跑复核（`/k8s/workload` / `/k8s/config-storage` / `/helm/releases`，2026-12-15 追加）
+
+**原路径复跑（两侧 `kb_ab_capture.mjs`）**：三页在原版侧仍 0 行，但**不是加载慢/超时** ——
+原版 DOM `textLen=74`、工具栏只有「返回上一页」、资源加载 404 ⇒ 原版路由表里没有这三条路径。
+根因：`/k8s/workload`、`/k8s/config-storage`、`/helm/releases` 是**复刻的分组路由**
+（vben 自动 redirect 到首个子页面：实测复刻落到 `/k8s/apps/deployments?clusterId=…`、
+`/k8s/api/configmaps?clusterId=…`、`/helm/releases/list?clusterId=…`）；
+原版同样的分组不注册为可导航路由（其路由表只有子页面路径）。
+
+**等价真实页对拍（两侧同路径）**：
+
+| 原版真实路由 | 结果 |
+|---|---|
+| `/k8s/apps/deployments` | 两侧完全一致：total=131、20 行、8 列 |
+| `/k8s/api/configmaps` | total=224、20 行、11 列；仅 1 个单元格差异：`argocd-ssh-known-hosts-cm` 大小 原版 3.9 KB vs 复刻 4.0 KB（疑为 KB 换算基数 1024 vs 1000，待查） |
+| `/helm/releases/list` | 两侧均 0 行（30s 等待均超时、无数据行）、9 列表头与空态语义一致 ⇒ 真实空数据，非采集故障 |
+
+结论：此前记为「原版侧采集超时/0 行」的三页中，前两页是**路径口径问题**（应比对应子页面，结果一致/1 单元格差），
+`/helm/releases/list` 则是**两侧共同 0 行**（环境无 release）。

@@ -22,8 +22,10 @@ import (
 	"github.com/oekit/bootstrap"
 	nacos "github.com/oekit/bootstrap/nacos"
 	"github.com/oekit/hertz"
+	"github.com/oekit/hertz/hertzotel"
 	ekitkitex "github.com/oekit/kitex"
 	"github.com/oekit/logx"
+	"github.com/oekit/tracing"
 
 	"gorm.io/gorm"
 
@@ -35,6 +37,7 @@ import (
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/ddl"
 	"github.com/yi-nology/kubuddy-service/pkg/middleware"
+	"github.com/yi-nology/kubuddy-service/pkg/obs"
 	"github.com/yi-nology/kubuddy-service/pkg/static"
 	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
 	"github.com/yi-nology/kubuddy-service/pkg/version"
@@ -86,6 +89,38 @@ func main() {
 	}
 	applyLogLevel(cfg.LogLevel)
 	logx.Info("配置就绪", "port", cfg.Port, "db", cfg.Redact(), "sqlMode", cfg.SQLMode)
+
+	// 指标面（issue #17 判据 1）：注册到 oekit/metrics 的 Registry —— 与平台
+	// 5 服务同款抓取面（kube-prometheus-stack 抓 19095 的 /metrics）。
+	// ⚠ 抓取面**只在 19095 独立端口**（主端口不能新增路径 ⇒ 对拍契约零影响）。
+	obs.Init()
+
+	// ---- OTel 链路（issue #17 判据 2）----
+	//
+	// ⚠ **默认不启用**：未配置 KUBOARD_OTEL_ENDPOINT ⇒ 不装 provider、不连
+	// collector ⇒ 本地开发零开销（全局 tracer/propagator 仍是 noop ⇒ 出站
+	// span 不产生、traceparent 不注入）。
+	// ⚠ 启用后：入站 Hertz 走 hertzotel（**提取** traceparent ⇒ 跨服务传播的
+	// 接收端）、出站 apiserver/Helm 走 pkg/cluster 的 traceTransport（**注入**）、
+	// DB 走 gormotel、Redis 走 redisotel、OIDC 走 httpotel。
+	var otelProvider tracing.Provider
+	otelEnabled := false
+	if strings.TrimSpace(cfg.OtelEndpoint) != "" {
+		provider, err := tracing.Init(tracing.Config{
+			ServiceName: cfg.OtelServiceName,
+			Endpoint:    cfg.OtelEndpoint,
+			Insecure:    cfg.OtelInsecure,
+			SampleRate:  cfg.OtelSampleRate,
+		})
+		if err != nil {
+			logx.Error("初始化 OTel 链路失败，终止启动", "err", err)
+			os.Exit(1)
+		}
+		otelProvider = provider
+		otelEnabled = true
+		logx.Info("OTel 链路已启用", "endpoint", cfg.OtelEndpoint,
+			"sampleRate", cfg.OtelSampleRate, "service", cfg.OtelServiceName)
+	}
 
 	// 出站 apiserver 调用的可配置参数（issue #30 判据 4）。
 	//
@@ -185,19 +220,33 @@ func main() {
 	svc.StartLogStreamServer()
 
 	// ---- HTTP 服务 ----
-	h := server.New(
-		server.WithHostPorts(":"+strconv.Itoa(cfg.Port)),
+	//
+	// ⚠ OTel 入站链路组件（issue #17）：**仅在启用链路时**挂 —— 未启用时入站
+	// 路径与改动前逐字一致（对拍契约零影响）。
+	serverOpts := []hzconfig.Option{
+		server.WithHostPorts(":" + strconv.Itoa(cfg.Port)),
 		// 原 spring.servlet.multipart.max-file-size=50MB / max-request-size=55MB，
 		// 这里留出余量；读写超时对齐原 request-timeout: 1800000（30 分钟）。
-		server.WithMaxRequestBodySize(64<<20),
+		server.WithMaxRequestBodySize(64 << 20),
 		server.WithReadTimeout(cfg.RequestIdle),
 		server.WithWriteTimeout(cfg.RequestIdle),
 		// Spring 的 PathPatternParser 默认**不匹配尾斜杠**（/api/x/ → 404），
 		// 而 Hertz 默认会把 /api/x/ 301 重定向到 /api/x。关掉才与原版一致。
 		server.WithRedirectTrailingSlash(false),
 		// 原版（Tomcat）响应无 Server 头；hertz 默认写 "Server: hertz" ⇒ 关掉。
-		hzconfig.Option{F: func(o *hzconfig.Options) { o.NoDefaultServerHeader = true }},
-	)
+		{F: func(o *hzconfig.Options) { o.NoDefaultServerHeader = true }},
+	}
+	var serverTracing hertzotel.ServerTracing
+	if otelEnabled {
+		// Option 与 Middleware 必须**成对**装（只挂 Middleware 不装 Option ⇒
+		// 静默不产 span；hertzotel 自带缺失诊断）。
+		serverTracing = hertzotel.NewServerTracing()
+		serverOpts = append(serverOpts, serverTracing.Option)
+	}
+	h := server.New(serverOpts...)
+	if otelEnabled {
+		h.Use(serverTracing.Middleware)
+	}
 	h.Use(middleware.RequestID())
 	// 访问日志：紧跟 RequestID（rid 已写进 KV 可关联）、排在 Recovery 之前
 	//（整条链含 Contract 短路与 panic→500 都在其内，被闸拦掉的请求也有日志）。
@@ -205,6 +254,9 @@ func main() {
 	// KUBOARD_ACCESS_LOG=off 可关。
 	// ⚠️ 本段必须与 tools/templates/main.go.tmpl 逐字一致（gen.sh 门禁）。
 	h.Use(middleware.AccessLog())
+	// 请求耗时/计数观测（issue #17 判据 1：请求延迟分位）；**只读中间件**
+	// （不改状态码 / 响应体 / 响应头）⇒ 对拍契约零影响。
+	h.Use(middleware.Metrics())
 	h.Use(middleware.Recovery())
 	// 域名别名层：把品牌域名段（*.kubuddy.cn）改写为契约域名段（*.kuboard.cn），
 	// 使新旧两套域名共用同一棵路由树与同一套框架判定（认证/RBAC/限流/审计）。
@@ -285,6 +337,14 @@ func main() {
 		}),
 		bootstrap.WithShutdownHook("leader-lease", func(ctx context.Context) error {
 			return svc.ReleaseLeaderLease()
+		}),
+		// OTel provider 关闭（issue #17）：排**最后** ⇒ 先停 worker、再关链路
+		// ⇒ 在途 span 能被 flush 出去（关链路后再停 worker 会丢在途 span）。
+		bootstrap.WithShutdownHook("otel-shutdown", func(ctx context.Context) error {
+			if otelProvider == nil {
+				return nil
+			}
+			return otelProvider.Shutdown(ctx)
 		}),
 	}
 	// 服务注册与发现（issue #15）：平台按服务名发现实例（滚动更新摘除、换址不改配置）。

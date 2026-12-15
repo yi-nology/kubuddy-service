@@ -44,6 +44,7 @@ import (
 
 	"github.com/oekit/logx"
 	"github.com/oekit/pkg/cache"
+	"github.com/oekit/tracing/httpotel"
 
 	"time"
 
@@ -185,7 +186,9 @@ func (s *Services) oidcDiscover() (oidcDiscovery, error) {
 	oidcDiscoveryMu.Unlock()
 
 	docURL := issuer + "/.well-known/openid-configuration"
-	client := &http.Client{Timeout: 10 * time.Second}
+	// OTel 链路：出站带 span + traceparent（issue #17 判据 2 的 OIDC 面）。
+	// ⚠ 未配置 OTLP 端点时全局 tracer 是 noop ⇒ 零开销跳过。
+	client := &http.Client{Timeout: 10 * time.Second, Transport: httpotel.WrapTransport(nil)}
 	resp, err := client.Get(docURL)
 	if err != nil {
 		return oidcDiscovery{}, fmt.Errorf("OIDC discovery 请求失败: %w", err)
@@ -208,7 +211,9 @@ func (s *Services) oidcDiscover() (oidcDiscovery, error) {
 }
 
 // oidcHTTPClient 是带超时的出站客户端（token 交换 / JWKS 拉取）。
-var oidcHTTPClient = &http.Client{Timeout: 15 * time.Second}
+//
+// ⚠ Transport 包 otelhttp（issue #17 判据 2）⇒ 出站带 span + traceparent。
+var oidcHTTPClient = &http.Client{Timeout: 15 * time.Second, Transport: httpotel.WrapTransport(nil)}
 
 // oidcTokenResponse 对齐 OidcTokenExchangeService.OidcTokenResponse。
 type oidcTokenResponse struct {

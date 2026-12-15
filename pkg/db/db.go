@@ -11,6 +11,8 @@ import (
 	"gorm.io/driver/mysql"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
+
+	"github.com/oekit/tracing/gormotel"
 	"gorm.io/gorm/logger"
 
 	"github.com/yi-nology/kubuddy-service/pkg/config"
@@ -46,6 +48,16 @@ func New(cfg *config.Config) (*gorm.DB, error) {
 	)
 	if err != nil {
 		return nil, fmt.Errorf("连接数据库失败 (%s): %w", cfg.Redact(), err)
+	}
+	// OTel 链路：GORM 操作打 span（issue #17 判据 2，含 gormotel）。
+	//
+	// ⚠ 用**全局** tracer provider（tracing.Init 已装）⇒ 不必在此传 provider
+	// ⇒ pkg/db 不 import otel SDK 类型（依赖面最小）。
+	// ⚠ 未配置 OTLP 端点 ⇒ **不装**插件（本地开发零开销、无 span）。
+	if cfg.OtelEndpoint != "" {
+		if err := d.Use(gormotel.NewPlugin()); err != nil {
+			return nil, fmt.Errorf("注册 GORM 链路插件失败: %w", err)
+		}
 	}
 	return d, nil
 }

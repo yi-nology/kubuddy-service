@@ -20,8 +20,10 @@ import (
 	"github.com/oekit/bootstrap"
 	nacos "github.com/oekit/bootstrap/nacos"
 	"github.com/oekit/hertz"
+	ekitkitex "github.com/oekit/kitex"
 	"github.com/oekit/logx"
 
+	rpcrepo "github.com/yi-nology/kubuddy-service/biz/rpc"
 	"github.com/yi-nology/kubuddy-service/biz/service"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/config"
@@ -238,6 +240,17 @@ func main() {
 		logx.Info("Nacos 服务注册已启用",
 			"service", nacosCfg.ServiceName, "namespace", nacosCfg.NamespaceId, "port", cfg.Port)
 	}
+	// RPC 端点分名注册（issue #14）：NNS 的 Instance 是单端口模型 ⇒ HTTP 端点与
+	// RPC 端点各占一个服务名（kubuddy-service / kubuddy-rpc），消费方按
+	// rpcx.DiscoveryName 发现即可（端口随实例元数据下发，无须写死）。
+	//
+	// ⚠ 与 HTTP 面的注册组件是**两个组件各建一个 NNS 客户端**：bootstrap/nacos 的
+	// 组件只管一个服务名 ⇒ 两个端点各挂一个组件（同一 Nacos / namespace / group）。
+	if rpcNacosCfg, ok := cfg.NacosRPCBootstrap(); ok {
+		opts = append(opts, nacos.WithNNS(rpcNacosCfg, cfg.RPCPort, nil))
+		logx.Info("Nacos RPC 端点注册已启用",
+			"service", rpcNacosCfg.ServiceName, "namespace", rpcNacosCfg.NamespaceId, "port", cfg.RPCPort)
+	}
 	b, err := bootstrap.New(opts...)
 	if err != nil {
 		logx.Error("初始化生命周期失败", "err", err)
@@ -245,6 +258,19 @@ func main() {
 	}
 	if err := b.Run(func(app *bootstrap.App) error {
 		hertz.RunServer(app, "hertz", h, hertz.WithOnReady(func(context.Context) { app.Ready() }))
+		// ---- Kitex RPC 服务（issue #14）----
+		//
+		// 独立端口（默认 9091）：HTTP 主端口 9090 是黄金对拍契约面（819 例矩阵锚在
+		// 9090，部署清单与探针口径同）⇒ 主端口既不能新增路由，也不能换端口。
+		//
+		// 契约：idl/rpc/kubuddy.thrift（只读面：集群列表/详情、资源查询、变更计划
+		// 状态）；生成产物 kitex_gen/kubuddyrpc；客户端包 rpcx/（平台侧消费方引它）。
+		// 服务身份：机器凭据（AK.SK）经 RPC metadata 传递，与 REST 面同一套凭据表。
+		ekitkitex.RunServer(app, "kubuddy-rpc", rpcrepo.NewServer(svc),
+			ekitkitex.WithOnReady(func(context.Context) {
+				logx.Info("Kitex RPC 服务已就绪",
+					"addr", ":"+strconv.Itoa(cfg.RPCPort), "service", rpcrepo.DiscoveryName)
+			}))
 		<-app.Context().Done()
 		return nil
 	}); err != nil {

@@ -47,6 +47,16 @@ type Config struct {
 	StaticDir   string        `default:"./public" env:"STATIC_LOCATIONS"`
 	SwaggerOn   bool          `env:"KUBOARD_SWAGGER_ENABLED"`
 	RequestIdle time.Duration `default:"30m" env:"KUBOARD_REQUEST_IDLE"`
+	// RPCPort 是 Kitex RPC 端点的监听端口（issue #14）。
+	//
+	// ⚠ **为什么不是 9090**（issue 原文写「Kitex server 落 9090」）：本仓的 HTTP
+	// 主端口**就是 9090** —— SERVER_PORT 默认值、部署清单（deploy/k8s-home/10-kuboard.yaml
+	// 的 containerPort/Service targetPort）、探针口径与 819 例黄金对拍矩阵全部锚在
+	// 9090 ⇒ 同进程不能在 9090 再起第二个 listener（端口独占）。
+	// ⇒ RPC 落**独立端口**（默认 9091，可用 SERVER_RPC_PORT 覆盖）：主端口路由与
+	// 对拍契约零变化（issue 判据 5），且 RPC 端口经 NNS 注册名「kubuddy-rpc」下发
+	// ⇒ 消费方按 rpcx.DiscoveryName 发现即可，无须写死端口。
+	RPCPort int `default:"9091" env:"SERVER_RPC_PORT"`
 
 	// Database
 	SQLMode    SQLMode
@@ -90,6 +100,12 @@ type Config struct {
 	NacosGrpcPort    uint64 `env:"NACOS_GRPC_PORT"`
 	NacosUsername    string `env:"NACOS_USERNAME"`
 	NacosPassword    string `env:"NACOS_PASSWORD"`
+	// NacosRPCServiceName 是 RPC 端点在 NNS 的注册名（issue #14）。
+	//
+	// 与 HTTP 服务名（NacosServiceName，默认 kubuddy-service）**分名注册**：NNS 的
+	// Instance 是单端口模型，一个进程的 HTTP 端点与 RPC 端点各占一个名字 ⇒
+	// 平台按名发现时不会把两个端点混出（octopus 同款口径）。
+	NacosRPCServiceName string `default:"kubuddy-rpc" env:"NACOS_RPC_SERVICE_NAME"`
 
 	// MaxHTTPRequestHeaderSize 对应上游 application.yaml:90 的
 	// server.max-http-request-header-size（默认 32KB）——
@@ -123,6 +139,22 @@ func (c *Config) NacosBootstrap() (nacospkg.Bootstrap, bool) {
 		Username:    c.NacosUsername,
 		Password:    c.NacosPassword,
 	}, true
+}
+
+// NacosRPCBootstrap 组装 RPC 端点的 NNS Bootstrap（issue #14）。
+//
+// 与 NacosBootstrap 同源（同一 Nacos / namespace / group），**只有服务名不同**
+// （NacosRPCServiceName，默认 kubuddy-rpc）⇒ HTTP 端点与 RPC 端点分名注册。
+//
+// ok=false ⇒ 未启用注册（NacosAddr 为空）⇒ 调用方**不要**挂 WithNNS
+// （挂了就会进注册流程 ⇒ 本地开发会连 Nacos、注册失败刷日志）。
+func (c *Config) NacosRPCBootstrap() (nacospkg.Bootstrap, bool) {
+	b, ok := c.NacosBootstrap()
+	if !ok {
+		return nacospkg.Bootstrap{}, false
+	}
+	b.ServiceName = c.NacosRPCServiceName
+	return b, true
 }
 
 // Load 装载配置：字段默认值（default tag）→ 配置文件（conf/config.yaml，仅本服务

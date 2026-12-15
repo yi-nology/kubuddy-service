@@ -116,57 +116,30 @@ func (s *Services) listPlans(ctx context.Context, c *app.RequestContext, req any
 		return
 	}
 
-	pageNum, pageSize := int64(r.PageNum), int64(r.PageSize)
-	if pageNum <= 0 {
-		pageNum = 1
-	}
-	if pageSize <= 0 {
-		pageSize = 20
-	}
-
-	q := s.DB.Model(&db.TableMCPChangePlan{}).Where("user_id = ?", u.ID)
-	if r.Status != "" {
-		q = q.Where("status = ?", r.Status)
-	}
-	if r.PlanId != "" {
-		q = q.Where("id = ?", r.PlanId)
-	}
-	if r.ClientName != "" {
-		q = q.Where("client_name = ?", r.ClientName)
-	}
-
-	var total int64
-	if err := q.Count(&total).Error; err != nil {
-		response.Fail(c, http.StatusInternalServerError, "查询变更计划失败")
+	// 业务核在 rpc_query.go（REST 与 RPC 面共用同一实现，避免两份逻辑漂移）。
+	res, err := s.ListChangePlansCore(u.ID, PlanListQuery{
+		Status:     r.Status,
+		PlanID:     r.PlanId,
+		ClientName: r.ClientName,
+		PageNum:    int64(r.PageNum),
+		PageSize:   int64(r.PageSize),
+	})
+	if err != nil {
+		response.Fail(c, http.StatusInternalServerError, err.Error())
 		return
 	}
 
-	var rows []db.TableMCPChangePlan
-	// ISSUE-25：create_time DESC 后补唯一 tiebreaker（id ASC）⇒ 全序；
-	// 并发写入下 offset 翻页不漏不重（平台侧协议见 README §8）。
-	if err := orderStable(q, "create_time DESC").
-		Offset(int((pageNum - 1) * pageSize)).Limit(int(pageSize)).
-		Find(&rows).Error; err != nil {
-		response.Fail(c, http.StatusInternalServerError, "查询变更计划失败")
-		return
-	}
-
-	list := make([]*orderedmap.Map, 0, len(rows))
-	for i := range rows {
-		view, err := s.planListView(&rows[i])
-		if err != nil {
-			response.Fail(c, http.StatusInternalServerError, err.Error())
-			return
-		}
-		list = append(list, view)
+	list := make([]*orderedmap.Map, 0, len(res.List))
+	for i := range res.List {
+		list = append(list, res.List[i].Payload)
 	}
 
 	// 原版直接返回 Map（无信封）
 	emitPlanJSON(c, consts.StatusOK, orderedmap.New().
 		Put("list", list).
-		Put("pageNum", pageNum).
-		Put("pageSize", pageSize).
-		Put("total", total))
+		Put("pageNum", res.PageNum).
+		Put("pageSize", res.PageSize).
+		Put("total", res.Total))
 }
 
 // getPlan 实现 GET /api/mcp.kuboard.cn/v4/change-plans/{planId}。
@@ -176,26 +149,27 @@ func (s *Services) getPlan(ctx context.Context, c *app.RequestContext, req any) 
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
+	// orig getPlan 次序（ChangePlanController.java:85-101）：先查 plan（未命中 ⇒
+	// 200 success:false，不查认证），再 resolveUserId()——无认证抛
+	// McpChangePlanUnauthenticatedException ⇒ McpChangePlanForbiddenHandler:29-35
+	// ⇒ 401 + 无信封 {error,reason}，最后才做 owner 校验 ⇒ 403。
 	plan, err := s.loadPlan(r.PlanId)
 	if err != nil {
 		emitPlanJSON(c, consts.StatusOK, planError("plan not found: "+r.PlanId))
 		return
 	}
-	// orig getPlan 次序（ChangePlanController.java:85-101）：先查 plan（未命中 ⇒
-	// 200 success:false，不查认证），再 resolveUserId()——无认证抛
-	// McpChangePlanUnauthenticatedException ⇒ McpChangePlanForbiddenHandler:29-35
-	// ⇒ 401 + 无信封 {error,reason}，最后才做 owner 校验 ⇒ 403。
 	u := auth.FromContext(ctx)
 	if u == nil {
 		changePlanUnauthenticated(c)
 		return
 	}
-	if plan.UserID != u.ID {
-		mcpSseForbiddenPlan(c, r.PlanId)
-		return
-	}
-	view, err := s.planDetailView(plan)
+	// 业务核在 rpc_query.go（REST 与 RPC 面共用同一实现，避免两份逻辑漂移）。
+	item, err := s.GetChangePlanCore(u.ID, plan)
 	if err != nil {
+		if errors.Is(err, ErrPlanForbidden) {
+			mcpSseForbiddenPlan(c, r.PlanId)
+			return
+		}
 		response.Fail(c, http.StatusInternalServerError, err.Error())
 		return
 	}
@@ -203,7 +177,7 @@ func (s *Services) getPlan(ctx context.Context, c *app.RequestContext, req any) 
 	// 顶层仅 success/plan 两键），此前 Go 裸返回 plan 视图（缺 success 包裹）。
 	emitPlanJSON(c, consts.StatusOK, orderedmap.New().
 		Put("success", true).
-		Put("plan", view))
+		Put("plan", item.Payload))
 }
 
 // approvePlan 实现 POST /api/mcp.kuboard.cn/v4/change-plans/{planId}/approve。

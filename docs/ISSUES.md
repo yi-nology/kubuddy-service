@@ -7967,3 +7967,68 @@ go.mod 无 nacos / registry 依赖、代码里零注册发现痕迹 ⇒ 实例�
 「平台按发现名调通一个只读接口」与「滚动重启期间无『摘除后仍被调』窗口」两项
 **未验证**；未做平台侧端到端联调。未接入配置中心（见上）。
 
+### ISSUE-149 对内 RPC 业务服务面（Kitex）与 rpcx 客户端包（#14 / #29）—— ✅ 已修（2026-12-15）
+
+**GitHub 单**：#14（Kitex RPC 业务服务面）、#29（NNS 治理 + rpcx 客户端包）。
+
+**现象**：平台的服务间调用纪律是「Kitex + oekit NNS 发现名、禁止 HTTP 直连」，
+而本仓 go.mod 无 kitex 依赖、无 RPC 契约、无 kitex_gen/、无 rpcx/ ⇒ 平台只能
+HTTP 直连 kubuddy（且未登记集成面白名单 ⇒ 违反 mesh 纪律）。
+
+**修复**（PR #65，v0.3.13）：
+
+1. **RPC 契约**：idl/rpc/kubuddy.thrift（namespace go kubuddyrpc，service
+   KubuddyRPCService）—— 只收**只读面**：集群列表 / 集群详情 / 资源查询 /
+   变更计划列表 / 变更计划详情。写面（导入/删除集群、审批/回滚计划）**不在本契约内**
+   （写操作需要独立的幂等与审计口径）。每个对象既有**类型化常用字段**，也有
+   payloadJson（REST 面原文 JSON）⇒ 平台按字段消费，也可在契约跟进 REST 演进前
+   先读全量载荷，不必等契约发版。
+2. **生成产物入库**：kitex_gen/kubuddyrpc/**（kitex v0.16.3 生成）。
+3. **传输无关的业务核**（新增 biz/service/rpc_query.go）：REST 面原本把「查库 +
+   构造载荷」直接写在 Hertz handler 里 ⇒ RPC 面只能复制一份（两份实现必然漂移且
+   漂移不可见）⇒ 抽成纯函数式的核，REST 与 RPC 两侧调**同一实现**。REST handler
+   改为调核后，**状态码 / 错误文案 / 响应字段序逐字不变**
+   （biz/service/rpc_query_test.go 用**逐字节相等**断言 REST 响应体元素与核返回的
+   载荷是同一段 JSON ⇒ 抽核若改了口径即红）。
+4. **服务端**（新增 biz/rpc/）：契约实现 + 身份校验 + 错误桥 + 链路。
+   业务错误经 ekitkitex.WithBizErrorBridgeServer 走 TTHeader biz-status 头
+   （缺注册 ⇒ 业务错误被静默吞成 (nil, nil) 假成功）；应用错误 → 类型化业务错误
+   的映射挂在**中间件出口单点**（BizErrorMapper）⇒ 逐 return 点的人工映射纪律退役。
+5. **服务身份**（issue #14 判据 4）：**机器 API Key（AK.SK）**，与 REST 面**同一套**
+   凭据表（kb_u_key_secret）⇒ 不引入第二套身份体系；凭据经 RPC metadata 传递
+   （x-kubuddy-access-key，kitex metainfo persistent value，随 TTHeader 传输协议
+   上线）。缺凭据 / 凭据无效 ⇒ 401 业务错误（**不静默放行**）。变更计划类接口按
+   **凭据归属的用户**做 owner 校验 ⇒ 与 REST 面可见范围同口径。
+6. **客户端包 rpcx/**（issue #29 判据 4，平台硬要求）：DiscoveryName
+   （kubuddy-rpc）+ DefaultFallbackAddr + WithNNS / WithFallbackAddr /
+   WithRPCTimeout / WithAccessKey + NewClient。服务发现经 oekit NNS
+   （nnskitex.NewResolver ⇒ 静态 → mock → 缓存 → discoverer(singleflight) →
+   降级缓存的降级链由 NNS 承担）；直连仅限本地 / port-forward / 联调冒烟。
+   业务错误经 ekitkitex.WithBizErrorBridge 收敛；OTel 链路经 kitexotel 透传
+   （metainfo 与 TTHeader handler 是 **append 语义共存**）。
+7. **NNS 分名注册**：NNS 的 Instance 是**单端口模型** ⇒ HTTP 端点与 RPC 端点各占
+   一个服务名（kubuddy-service / kubuddy-rpc）⇒ 平台按名发现不会把两个端点混出；
+   **端口随实例元数据下发 ⇒ 消费方无须写死端口**。
+8. **依赖隔离**：github.com/oekit/nns v0.14.2 + 嵌套模块 github.com/oekit/nns/nacos
+   v0.2.1 + github.com/oekit/kitex v0.11.3（内含 nns/kitex resolver）；
+   **根包不直接 import nacos-sdk-go**（60+ 三方模块隔离在嵌套模块内）。
+   oekit 依赖版本矩阵（tools/oekit-versions.lock）同步改齐 ⇒ make deps-check 绿。
+
+**边界**：
+
+- ⚠️ **端口口径与 issue 原文不同（已在 issue 评论留待人工定夺）**：#14 / #29 写
+  「Kitex server 落 9090」，但本仓的 **HTTP 主端口就是 9090** —— SERVER_PORT 默认值、
+  部署清单（deploy/k8s-home/10-kuboard.yaml 的 containerPort / Service targetPort）、
+  探针口径与 **819 例黄金对拍矩阵**全部锚在 9090 ⇒ 同进程不能在 9090 再起第二个
+  listener（端口独占）⇒ **RPC 落独立端口 9091**（SERVER_RPC_PORT 可覆盖）。
+  这条**不动** HTTP 主端口 ⇒ 判据 5「主端口路由零变化」成立。
+  平台侧「RPC 一律 9090」的期望由「NNS 按名发现 + 端口随实例下发」吸收
+  （消费方读实例元数据里的端口，无须写死 9090/9091）。
+- 本契约**只读**：写面（导入/删除集群、审批/回滚计划、计划事件）**未开**。
+- 主端口**未新增任何路由**；对拍契约面零变化。
+
+⚠️ **未做**：未在真实 Nacos 上实跑「注册 kubuddy-rpc → 消费方按名发现 → 调用」
+（本轮无 Nacos 环境）⇒ 判据里的发现链路**未验证**；未做平台侧端到端联调（消费方引
+rpcx/ 的真实调用）⇒ rpcx 包的构造契约有单测覆盖，但**未在真实平台上跑通**；
+未做真机/真凭据的 RPC 调用（只做了身份校验的负例断言：缺凭据 / 无效凭据 ⇒ 401）。
+

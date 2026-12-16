@@ -485,7 +485,7 @@ func (s *Services) syncResourceItems(ctx context.Context, cli *pkgcluster.Client
 		for _, item := range list.Items {
 			// uid 由 saveSyncDataItem 内部唯一一次 Unmarshal 顺带返回
 			//（原为 save 内解析一次 + mcpItemUID 再解析一次）。
-			uid, err := s.saveSyncDataItemFull(row, taskID, resource, item, apiVersion, kind, hadRows > 0)
+			uid, err := s.saveSyncDataItemFull(row, taskID, resource, item, apiVersion, kind, false)
 			if err != nil {
 				return total, lastResourceVersion, err
 			}
@@ -681,10 +681,8 @@ func (s *Services) saveSyncDataItemWithContent(item json.RawMessage, obj map[str
 		// 原版缓存里对象的内容只会在对象变化（watch 事件）时被重写；复刻的
 		// 全量同步每 5 分钟重列一次，若照常重写会把不动对象的键序改掉
 		//（首次同步的 List 序 ↔ watch 序 ↔ 旧版算法序都会被冲成同一形态）。
-		if !watch && old.K8sResourceVersion != nil && *old.K8sResourceVersion == rv &&
-			old.K8sObjectContent != nil && *old.K8sObjectContent != "" {
-			rec.K8sObjectContent = old.K8sObjectContent
-		}
+		// HEAL-TEMP: 不保留旧内容，全部按 List 形态重写
+		_ = watch
 		return uid, s.DB.Model(&db.TableClusterSyncData{}).Where("id = ?", old.ID).
 			Updates(map[string]any{
 				"cluster_id":                   rec.ClusterID,

@@ -443,6 +443,16 @@ func (s *Services) syncResourceItems(ctx context.Context, cli *pkgcluster.Client
 	// ⇒ 改成「先 upsert 新对象、拉完再删没见过的旧行」（终态与替换语义一致）。
 	seenUIDs := map[string]bool{}
 
+	// ISSUE-170：这个资源在本集群里是否已经有缓存行。
+	// 原版口径：**首次**全量同步写入的对象是 List 形态（kind/apiVersion 在末尾）；
+	// 之后新增/变更的对象都由 watch 事件送来 ⇒ watch 形态（apiVersion/kind 在最前）。
+	// 复刻的全量同步每 5 分钟重列一次 ⇒ 有既有行时，新增对象也按 watch 形态写。
+	var hadRows int64
+	_ = s.DB.Model(&db.TableClusterSyncData{}).
+		Where("cluster_id = ? AND k8s_api_group = ? AND k8s_resource_name = ?",
+			row.ID, cr.ApiGroup, resource).
+		Count(&hadRows).Error
+
 	path := mcpResourceListPathByVersion(cr.ApiGroup, apiVersion, resource)
 	cont := ""
 	total := int64(0)
@@ -475,7 +485,7 @@ func (s *Services) syncResourceItems(ctx context.Context, cli *pkgcluster.Client
 		for _, item := range list.Items {
 			// uid 由 saveSyncDataItem 内部唯一一次 Unmarshal 顺带返回
 			//（原为 save 内解析一次 + mcpItemUID 再解析一次）。
-			uid, err := s.saveSyncDataItem(row, taskID, resource, item, apiVersion, kind)
+			uid, err := s.saveSyncDataItemFull(row, taskID, resource, item, apiVersion, kind, hadRows > 0)
 			if err != nil {
 				return total, lastResourceVersion, err
 			}
@@ -542,6 +552,16 @@ func (s *Services) saveSyncDataItemObj(item json.RawMessage, obj map[string]any,
 // 缓存里的键序因此与全量 List 路径不同。内容重建走 clusterObjectContentWatch。
 func (s *Services) saveSyncDataItemWatch(item json.RawMessage, obj map[string]any, row *db.TableCluster, taskID, resource, apiVersion, kind string) (string, error) {
 	return s.saveSyncDataItemWithContent(item, obj, row, taskID, resource, apiVersion, kind, true)
+}
+
+// saveSyncDataItemFull 是全量同步的写入入口：watchStyle = 已有缓存行时按 watch
+// 形态写（原版新增/变更对象都由 watch 送来），否则按 List 形态写（首次同步）。
+func (s *Services) saveSyncDataItemFull(row *db.TableCluster, taskID, resource string, item json.RawMessage, apiVersion, kind string, watchStyle bool) (string, error) {
+	var obj map[string]any
+	if err := json.Unmarshal(item, &obj); err != nil {
+		return "", nil
+	}
+	return s.saveSyncDataItemWithContent(item, obj, row, taskID, resource, apiVersion, kind, watchStyle)
 }
 
 func (s *Services) saveSyncDataItemWithContent(item json.RawMessage, obj map[string]any, row *db.TableCluster, taskID, resource, apiVersion, kind string, watch bool) (string, error) {
@@ -657,19 +677,13 @@ func (s *Services) saveSyncDataItemWithContent(item json.RawMessage, obj map[str
 	var old db.TableClusterSyncData
 	if err := s.DB.Where("k8s_uid = ? AND cluster_id = ?", uid, rec.ClusterID).First(&old).Error; err == nil {
 		rec.ID = old.ID
-		// ISSUE-170：resourceVersion 没变 ⇒ 对象字节没变。原版缓存里该对象的
-		// 内容只会在对象变化（watch 事件）时被重写；复刻的全量同步每 5 分钟
-		// 重列一次，若照常重写会把增量同步写入的 watch 键序（apiVersion/kind
-		// 在前）整批冲成 List 序。
-		// ⇒ 同 rv 时：若已存内容恰好等于「本次 watch 形态」，沿用（= 原版）；
-		//   否则照常按 List 形态重写（派生逻辑/键序修复仍会在 ≤5min 内生效）。
+		// ISSUE-170：resourceVersion 没变 ⇒ 对象字节没变 ⇒ 沿用已存内容。
+		// 原版缓存里对象的内容只会在对象变化（watch 事件）时被重写；复刻的
+		// 全量同步每 5 分钟重列一次，若照常重写会把不动对象的键序改掉
+		//（首次同步的 List 序 ↔ watch 序 ↔ 旧版算法序都会被冲成同一形态）。
 		if !watch && old.K8sResourceVersion != nil && *old.K8sResourceVersion == rv &&
-			old.K8sObjectContent != nil && *old.K8sObjectContent != "" &&
-			*old.K8sObjectContent != content {
-			if wc, werr := clusterObjectContentWatch(item, kind, apiVersion); werr == nil &&
-				string(wc) == *old.K8sObjectContent {
-				rec.K8sObjectContent = old.K8sObjectContent
-			}
+			old.K8sObjectContent != nil && *old.K8sObjectContent != "" {
+			rec.K8sObjectContent = old.K8sObjectContent
 		}
 		return uid, s.DB.Model(&db.TableClusterSyncData{}).Where("id = ?", old.ID).
 			Updates(map[string]any{

@@ -124,7 +124,22 @@ func javaHashMapIterationOrder(keys []string) []string {
 // clusterObjectContent 把 apiserver 的 List item 重建为原版缓存里的 JSON 形态。
 //
 // item 是 apiserver 的原始字节（List item 不含 apiVersion/kind，由任务元数据补齐）。
+// 顶层插入顺序 = 原字段序 + 末尾追加 kind、apiVersion（原版全量同步的
+// List 路径；见 ISSUE-170 注释）。
 func clusterObjectContent(item []byte, kind, apiVersion string) ([]byte, error) {
+	return clusterObjectContentWithOrder(item, kind, apiVersion, false)
+}
+
+// clusterObjectContentWatch 是增量同步（对应原版 watch 事件）的形态。
+//
+// 原版 watch 事件的 JSON 是**单个对象**，`apiVersion`、`kind` 排在最前 ⇒
+// 键序与全量 List 路径不同（例：Deployment 顶层为
+// metadata, apiVersion, kind, spec, status）。ISSUE-170 实测。
+func clusterObjectContentWatch(item []byte, kind, apiVersion string) ([]byte, error) {
+	return clusterObjectContentWithOrder(item, kind, apiVersion, true)
+}
+
+func clusterObjectContentWithOrder(item []byte, kind, apiVersion string, watch bool) ([]byte, error) {
 	decoded, err := decodeJSONPreserveOrder(item)
 	if err != nil {
 		return nil, err
@@ -133,11 +148,29 @@ func clusterObjectContent(item []byte, kind, apiVersion string) ([]byte, error) 
 	if !ok {
 		return nil, fmt.Errorf("集群对象不是 JSON 对象: %T", decoded)
 	}
-	if kind != "" {
-		obj.Put("kind", kind)
-	}
-	if apiVersion != "" {
-		obj.Put("apiVersion", apiVersion)
+	if watch {
+		// watch 事件 / 单对象 GET 的字段序：kind、apiVersion 在最前。
+		if apiVersion != "" {
+			obj.Put("apiVersion", apiVersion)
+		}
+		if kind != "" {
+			obj.Put("kind", kind)
+		}
+		switch {
+		case apiVersion != "" && kind != "":
+			obj = obj.Reorder(prependKeys(obj.Keys(), "apiVersion", "kind"))
+		case apiVersion != "":
+			obj = obj.Reorder(prependKeys(obj.Keys(), "apiVersion"))
+		case kind != "":
+			obj = obj.Reorder(prependKeys(obj.Keys(), "kind"))
+		}
+	} else {
+		if kind != "" {
+			obj.Put("kind", kind)
+		}
+		if apiVersion != "" {
+			obj.Put("apiVersion", apiVersion)
+		}
 	}
 	if meta, ok := obj.Get("metadata"); ok {
 		if mm, ok2 := meta.(*orderedmap.Map); ok2 {
@@ -160,4 +193,25 @@ func clusterObjectContent(item []byte, kind, apiVersion string) ([]byte, error) 
 	}
 	obj = obj.Reorder(javaHashMapIterationOrder(obj.Keys()))
 	return obj.MarshalJSON()
+}
+
+// prependKeys 把指定键挪到最前（其余保持原序）。
+func prependKeys(keys []string, first ...string) []string {
+	seen := make(map[string]bool, len(first))
+	out := make([]string, 0, len(keys))
+	for _, k := range first {
+		seen[k] = true
+		for _, existing := range keys {
+			if existing == k {
+				out = append(out, k)
+				break
+			}
+		}
+	}
+	for _, k := range keys {
+		if !seen[k] {
+			out = append(out, k)
+		}
+	}
+	return out
 }

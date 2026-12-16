@@ -213,3 +213,18 @@ func TestClusterObjectContentHashMapIterationOrder(t *testing.T) {
 		t.Fatalf("Deployment 顶层键序 = %v, want %s", keys, wantTop)
 	}
 }
+
+// TestClusterObjectContentWatchOrder 钉住 ISSUE-170 的 watch 路径键序：
+// 原版 watch 事件是单对象 JSON（apiVersion、kind 在最前），缓存里看到的顺序
+// 因此是 metadata, apiVersion, kind, spec, status。
+func TestClusterObjectContentWatchOrder(t *testing.T) {
+	dep := `{"metadata":{"name":"kubuddy-service","namespace":"kuboard","uid":"u2","resourceVersion":"57192548","creationTimestamp":"2026-12-06T10:22:12Z"},"spec":{"replicas":1},"status":{"readyReplicas":1}}`
+	got, err := clusterObjectContentWatch([]byte(dep), "Deployment", "apps/v1")
+	if err != nil {
+		t.Fatalf("重建失败: %v", err)
+	}
+	want := "metadata,apiVersion,kind,spec,status"
+	if keys := orderedKeysAt(t, got); strings.Join(keys, ",") != want {
+		t.Fatalf("watch 顶层键序 = %v, want %s", keys, want)
+	}
+}

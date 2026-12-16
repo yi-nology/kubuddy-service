@@ -531,7 +531,20 @@ func (s *Services) saveSyncDataItem(row *db.TableCluster, taskID, resource strin
 // saveSyncDataItemObj 用已解析对象落库——增量轮要先取 uid 决定跳过/记 seen，
 // 传 obj 入参避免对同一 bytes 二次 Unmarshal（原增量轮每对象解析两遍）。
 // item 仅用于 mcpMarshalOrdered 失败时的原始字节回退（与原实现同源）。
+// saveSyncDataItemObj 是全量同步（List 路径）的写入入口。
 func (s *Services) saveSyncDataItemObj(item json.RawMessage, obj map[string]any, row *db.TableCluster, taskID, resource, apiVersion, kind string) (string, error) {
+	return s.saveSyncDataItemWithContent(item, obj, row, taskID, resource, apiVersion, kind, false)
+}
+
+// saveSyncDataItemWatch 是增量同步（原版 watch 路径）的写入入口。
+//
+// ISSUE-170：原版 watch 事件是单对象 JSON（apiVersion、kind 在最前），
+// 缓存里的键序因此与全量 List 路径不同。内容重建走 clusterObjectContentWatch。
+func (s *Services) saveSyncDataItemWatch(item json.RawMessage, obj map[string]any, row *db.TableCluster, taskID, resource, apiVersion, kind string) (string, error) {
+	return s.saveSyncDataItemWithContent(item, obj, row, taskID, resource, apiVersion, kind, true)
+}
+
+func (s *Services) saveSyncDataItemWithContent(item json.RawMessage, obj map[string]any, row *db.TableCluster, taskID, resource, apiVersion, kind string, watch bool) (string, error) {
 	// apiserver 的 List **item 不含 apiVersion/kind**（只在 List 对象上），
 	// 原版用**任务元数据**补齐后再落库。复刻不补的话：
 	// ① 缓存行的 k8s_api_group 为空 ⇒ cluster-cache 按 apiGroup 过滤时
@@ -560,7 +573,13 @@ func (s *Services) saveSyncDataItemObj(item json.RawMessage, obj map[string]any,
 	// ISSUE-166：走保序重建（顶层/metadata 按 Java HashMap 桶序、嵌套保留
 	// apiserver 原序、不写 null、去掉 metadata.managedFields）。失败时退回
 	// 旧的字母序序列化（宁可序不对，也别丢对象）。
-	contentBytes, err := clusterObjectContent(item, kind, apiVersion)
+	var contentBytes []byte
+	var err error
+	if watch {
+		contentBytes, err = clusterObjectContentWatch(item, kind, apiVersion)
+	} else {
+		contentBytes, err = clusterObjectContent(item, kind, apiVersion)
+	}
 	if err != nil {
 		contentBytes, err = mcpMarshalOrdered(obj, kind, apiVersion)
 		if err != nil {
@@ -905,7 +924,7 @@ func (s *Services) incrementalSyncOnce(clusterID, taskID string, cr *cluster.Cac
 			McpBroadcastResourceChange("k8s://"+row.Name+"/"+ns+"/"+kind+"/"+name, evType, item)
 
 			// 传已解析 obj：save 内不再二次 Unmarshal（原每对象解析两遍）
-			_, _ = s.saveSyncDataItemObj(item, obj, &row, taskID, cr.Resource, apiVersion, kind)
+			_, _ = s.saveSyncDataItemWatch(item, obj, &row, taskID, cr.Resource, apiVersion, kind)
 		}
 		cont = list.Metadata.Continue
 		if cont == "" {

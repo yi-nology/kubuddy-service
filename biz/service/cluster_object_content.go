@@ -2,6 +2,7 @@ package service
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
 )
@@ -98,13 +99,7 @@ func javaHashMapIterationOrder(keys []string) []string {
 			resize()
 		}
 		idx := int(javaSpread(javaStringHash(k))) & (capSize - 1)
-		dup := false
-		for _, existing := range table[idx] {
-			if existing == k {
-				dup = true
-				break
-			}
-		}
+		dup := slices.Contains(table[idx], k)
 		if dup {
 			continue
 		}
@@ -201,11 +196,8 @@ func prependKeys(keys []string, first ...string) []string {
 	out := make([]string, 0, len(keys))
 	for _, k := range first {
 		seen[k] = true
-		for _, existing := range keys {
-			if existing == k {
-				out = append(out, k)
-				break
-			}
+		if slices.Contains(keys, k) {
+			out = append(out, k)
 		}
 	}
 	for _, k := range keys {

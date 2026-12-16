@@ -124,21 +124,26 @@ func isWorkloadResource(apiGroup, resource string) bool {
 //	这里用本地结构体直出，字段顺序与原版 DTO 一致
 //	（id / clusterId / clusterName / data / deleteTime / healthValue）。
 type clusterCacheItemOut struct {
-	ID          string         `json:"id"`
-	ClusterId   string         `json:"clusterId"`
-	ClusterName string         `json:"clusterName"`
-	Data        map[string]any `json:"data"`
-	DeleteTime  *string        `json:"deleteTime,omitempty"`
-	HealthValue int32          `json:"healthValue"`
+	ID          string `json:"id"`
+	ClusterId   string `json:"clusterId"`
+	ClusterName string `json:"clusterName"`
+	// Data 是对象本体：**保序**结构（*orderedmap.Map），不是 map[string]any
+	// —— 后者在 encoding/json 输出时会按字母序排键，把 ISSUE-166 修好的
+	// 桶序/嵌套原序又打乱。
+	Data        any     `json:"data"`
+	DeleteTime  *string `json:"deleteTime,omitempty"`
+	HealthValue int32   `json:"healthValue"`
 }
 
 // toClusterCacheItem 把缓存行转成 API DTO。
 //
 // 对应原 ClusterCacheItem：id/clusterId/clusterName/data/deleteTime/healthValue
 func toClusterCacheItem(row *db.TableClusterSyncData, clusterNames map[string]string) *clusterCacheItemOut {
-	data := map[string]any{}
+	var data any = orderedmap.New()
 	if row.K8sObjectContent != nil {
-		_ = jsonUnmarshal([]byte(*row.K8sObjectContent), &data)
+		if v, err := decodeJSONPreserveOrder([]byte(*row.K8sObjectContent)); err == nil {
+			data = v
+		}
 	}
 	item := &clusterCacheItemOut{
 		ID:          row.ID,

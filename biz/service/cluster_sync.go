@@ -556,10 +556,16 @@ func (s *Services) saveSyncDataItemObj(item json.RawMessage, obj map[string]any,
 	created, _ := meta["creationTimestamp"].(string)
 
 	ownerUIDs := mcpOwnerUIDs(meta)
-	// 内容 = 补齐 apiVersion/kind 后的对象（与原版同形）
-	contentBytes, err := mcpMarshalOrdered(obj, kind, apiVersion)
+	// 内容 = 补齐 apiVersion/kind 后的对象（与原版同形）。
+	// ISSUE-166：走保序重建（顶层/metadata 按 Java HashMap 桶序、嵌套保留
+	// apiserver 原序、不写 null、去掉 metadata.managedFields）。失败时退回
+	// 旧的字母序序列化（宁可序不对，也别丢对象）。
+	contentBytes, err := clusterObjectContent(item, kind, apiVersion)
 	if err != nil {
-		contentBytes = item
+		contentBytes, err = mcpMarshalOrdered(obj, kind, apiVersion)
+		if err != nil {
+			contentBytes = item
+		}
 	}
 	content := string(contentBytes)
 

@@ -1187,29 +1187,41 @@ func (s *Services) listK8sObjectDirectly(ctx context.Context, c *app.RequestCont
 		Metadata struct {
 			Continue string `json:"continue"`
 		} `json:"metadata"`
-		Items []map[string]any `json:"items"`
+		Items []json.RawMessage `json:"items"`
 	}
 	_ = json.Unmarshal([]byte(body), &parsed)
 
 	var row db.TableCluster
 	_ = s.DB.Where("id = ?", r.ClusterId).First(&row).Error
 
+	// ISSUE-166：直连兜底路径同样要保序（原版 Jackson 绑 LinkedHashMap ⇒
+	// 保持 apiserver 的键序；NON_NULL ⇒ null 字段不输出）。此前先解成
+	// map[string]any 再输出 ⇒ 嵌套键序全被字母序化。
 	list := make([]*orderedmap.Map, 0, len(parsed.Items))
-	for _, item := range parsed.Items {
-		meta, _ := item["metadata"].(map[string]any)
-		if meta == nil {
+	for _, rawItem := range parsed.Items {
+		decoded, err := decodeJSONPreserveOrder(rawItem)
+		if err != nil {
 			continue
 		}
-		objectName, _ := meta["name"].(string)
+		item, ok := decoded.(*orderedmap.Map)
+		if !ok {
+			continue
+		}
+		metaVal, _ := item.Get("metadata")
+		meta, ok := metaVal.(*orderedmap.Map)
+		if !ok || meta == nil {
+			continue
+		}
+		objectName := orderedMapString(meta, "name")
 		if r.Name != "" && !strings.Contains(objectName, r.Name) {
 			continue
 		}
-		if r.OwnerUid != "" && !ownerUidMatched(meta, r.OwnerUid) {
+		if r.OwnerUid != "" && !orderedOwnerUIDMatched(meta, r.OwnerUid) {
 			continue
 		}
-		item["apiVersion"] = r.ApiVersion
-		item["kind"] = kind.Kind
-		uid, _ := meta["uid"].(string)
+		item.Put("apiVersion", r.ApiVersion)
+		item.Put("kind", kind.Kind)
+		uid := orderedMapString(meta, "uid")
 		list = append(list, orderedmap.New().
 			Put("id", uid).
 			Put("clusterId", r.ClusterId).
@@ -1226,15 +1238,32 @@ func (s *Services) listK8sObjectDirectly(ctx context.Context, c *app.RequestCont
 	response.OK(c, out)
 }
 
-// ownerUidMatched 判断对象是否带匹配的 ownerReferences。
-func ownerUidMatched(meta map[string]any, ownerUid string) bool {
-	refs, _ := meta["ownerReferences"].([]any)
+// orderedMapString 从保序对象里取字符串字段。
+func orderedMapString(m *orderedmap.Map, key string) string {
+	if m == nil {
+		return ""
+	}
+	v, ok := m.Get(key)
+	if !ok {
+		return ""
+	}
+	s, _ := v.(string)
+	return s
+}
+
+// orderedOwnerUIDMatched 判断保序对象是否带匹配的 ownerReferences.uid。
+func orderedOwnerUIDMatched(meta *orderedmap.Map, ownerUID string) bool {
+	refsVal, ok := meta.Get("ownerReferences")
+	if !ok {
+		return false
+	}
+	refs, _ := refsVal.([]any)
 	for _, raw := range refs {
-		ref, _ := raw.(map[string]any)
+		ref, _ := raw.(*orderedmap.Map)
 		if ref == nil {
 			continue
 		}
-		if uid, _ := ref["uid"].(string); uid == ownerUid {
+		if orderedMapString(ref, "uid") == ownerUID {
 			return true
 		}
 	}

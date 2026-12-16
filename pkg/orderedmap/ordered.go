@@ -64,6 +64,45 @@ func (m *Map) Get(key string) (any, bool) {
 	return v, ok
 }
 
+// Keys 返回**插入顺序**的键副本（修改返回值不影响 Map）。
+func (m *Map) Keys() []string {
+	out := make([]string, len(m.keys))
+	copy(out, m.keys)
+	return out
+}
+
+// Reorder 按给定键序重建一个新 Map：`order` 里出现的键先按该次序写入，
+// 其余键再按原插入次序追加在后（不丢键）。
+func (m *Map) Reorder(order []string) *Map {
+	out := New()
+	for _, k := range order {
+		if v, ok := m.vals[k]; ok {
+			out.Put(k, v)
+		}
+	}
+	for _, k := range m.keys {
+		if _, ok := out.vals[k]; ok {
+			continue
+		}
+		out.Put(k, m.vals[k])
+	}
+	return out
+}
+
+// Delete 删掉一个键（不存在时无操作）。
+func (m *Map) Delete(key string) {
+	if _, ok := m.vals[key]; !ok {
+		return
+	}
+	delete(m.vals, key)
+	for i, k := range m.keys {
+		if k == key {
+			m.keys = append(m.keys[:i], m.keys[i+1:]...)
+			break
+		}
+	}
+}
+
 // Len 返回键数量。
 func (m *Map) Len() int { return len(m.keys) }
 

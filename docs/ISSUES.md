@@ -192,7 +192,7 @@
 | ISSUE-161 | P2 | 后端/前端 | **/helm/releases/list 非空态差异**：① 列表 API `updated` 复刻为 RFC3339，原版是 helm CLI `list -o json` 的 Go `time.String()`（`2026-12-15 18:02:44.890778 +0800 CST`）⇒ 原版前端 dayjs 解析后页面「更新时间」也差 14 小时；② 详情 API 复刻多出 `chart/chartName/chartVersion`（原版读 `helm status -o json` 顶层 chart，helm 3.x 无此键）；③ 对拍采集器只读主表行（排除 vxe fixed-right 克隆）⇒ 复刻固定右列「详情/升级」采成空，且缺 `--namespace` 作用域 | ✅ 已修（2026-12-15：`helmSummaryOf` 改 `helmListUpdatedTime`；`helmDetailOf` 不填 chart 三键；采集器补固定右列克隆回退 + `--namespace`；回归测试 + 变异自证；43 沉临时 release 复拍 `pagesIdentical=1`、list/detail/revisions API 去 timestamp 均逐字节一致；采集器回归 3 页 + 空态复拍均 0 差异；夹具已清理） |
 | ISSUE-164 | P3 | 前端 | **资源全景图自动「适应屏幕」的缩放比原版小约 2%**（43 同参数、1600×1000 视口：原版 `scale=0.860645`，复刻端 `scale=0.843882`；卡片逻辑尺寸两侧同为 260×80，屏幕投影 223.8×68.9 vs 219.4×67.5；分组框屏幕尺寸同样小 2%） | ✅ 已修（2026-12-16：`fitMetrics` 包围盒口径对齐原版；43 双侧 `tools/kb_rm_fit_ab.mjs` 复拍，复刻 `scale=0.860645` 与原版一致（提交 `1777f23`）） |
 | ISSUE-165 | P3 | 前端 | **资源全景图抽屉 YAML「复制」：① 非安全上下文（内网 http）下原版静默无反应，复刻弹「复制失败，请手动选择文本」；② 复制内容口径**（原版复制的是**完整对象**（含 `status`），不受「隐藏 ManagedFields / 隐藏 Status」开关影响；复刻此前复制的是裁剪后的显示文本） | ✅ 已修（2026-12-16：`copyText` 在无 `navigator.clipboard` 时直接返回；`copySelectedYaml` 复制完整对象 YAML。43 实测：`tools/kb_rm_drawer_ab2.mjs` / `tools/kb_tmp_copy7.mjs`；原版复制文本 == js-yaml 默认 dump 该对象，5493 B） |
-| ISSUE-166 | P3 | 后端 | **资源全景图抽屉 YAML 的嵌套对象字段序与原版不同**（原版保 Kubernetes apiserver 的原始字段序，例如 Pod `spec` 先 `volumes` 再 `containers`；复刻是字母序 `containers` 在前。根因：`cluster_sync.go` 的 `saveSyncDataItemObj` 把对象解成 `map[string]any`，`mcpMarshalOrdered` 用 `sort.Strings` 序列化 ⇒ 嵌套原序丢失） | 📌 记档 open（2026-12-16：43 双侧 `tools/kb_rm_yaml_order.mjs`，`/tmp/yaml_orig4.json` vs `/tmp/yaml_ours6.json`；仓库已有 `pkg/orderedmap/ordered.go` + `biz/service/json_order.go` 的 `decodeJSONPreserveOrder` 可用来保序） |
+| ISSUE-166 | P3 | 后端 | **资源全景图抽屉 YAML 的嵌套对象字段序与原版不同，且缓存对象多出 `metadata.managedFields` 与 `null` 字段**（原版顶层/metadata 是 Java HashMap 桶序、嵌套保 apiserver 原序、NON_NULL 不写 null、缓存不含 managedFields；复刻此前全层字母序 + 有 managedFields + 有 `:null`。根因：`cluster_sync.go` 的 `saveSyncDataItemObj` 把对象解成 `map[string]any` 再 `mcpMarshalOrdered` 用 `sort.Strings` 序列化；输出侧 `clusterCacheItemOut.Data` 也是 `map[string]any`） | ✅ 已修（2026-12-16：`biz/service/cluster_object_content.go` 新增 `clusterObjectContent`（保序解码 → 删 `metadata.managedFields` → 顶层/metadata 按 Java HashMap 桶序 `javaHashMapKeyOrder` 重排、嵌套不动，`orderedmap.Map.Put` 自带 NON_NULL）；`cluster_sync.go:saveSyncDataItemObj` 改走它（失败回退旧路径）；`cluster_cache_list.go:toClusterCacheItem` 的 `Data` 改为保序结构；`cluster_cache2.go:listK8sObjectDirectly` 直连兜底同样保序。新增单测 `cluster_object_content_test.go` 4 例。**已实测**：`go test ./biz/service/... ./pkg/...` 全过；deploy 到 43 后 `restart-full-sync?scope=all` 重同步，43 双侧 cluster-cache 逐层键序 14/14 一致、`managedFields` 0 次、`:null` 0 次；`tools/kb_rm_yaml_order.mjs` 复拍 Pod/ConfigMap YAML **逐行一致**（3670 / 3416 字节，仅差原版末尾零宽字符）；`tools/kb_rm_yaml_toggles.mjs` 四种开关组合两侧同长（3670/5440 vs 3672/5442，差 2 字节零宽字符），取消勾选「隐藏 ManagedFields」两侧文本都不变） |
 | ISSUE-163 | P3 | 前端 | **资源全景图详情抽屉「YAML」页签的键序与原版不同**（原版 ConfigMap 顶层 `metadata → apiVersion → data → kind`、metadata 内 `uid → resourceVersion → name → namespace → creationTimestamp → annotations`；复刻端是字母序 `apiVersion → data → kind → metadata`） | ✅ 已修（2026-12-16：**前端** `detailYaml.ts` 加 Java `String.hashCode` + `HashMap` 桶序（`tableSizeFor`）重排**顶层与 metadata**；43 双侧 `tools/kb_rm_yaml_order.mjs` 复拍：ConfigMap 逐行一致（归一化零宽字符/不换行空格/行尾空白）、Pod/Service 顶层与 metadata 键序一致（提交 `a6a7b5a`）。**残留**：嵌套对象字段序仍为字母序（后端落库时把 JSON 解成 Go map 丢了原序） ⇒ 归 **ISSUE-166**） |
 | ISSUE-160 | P2 | 前端 | **/k8s/config-storage（configmaps）列表「大小」列与原版不一致**：原版按 data 各值 **UTF-8 字节数**之和、**1024 进制**、>=10 取整渲染（3983 B ⇒ `3.9 KB`），复刻旧实现用 `String.length` + 十进制 1000 且含 binaryData（⇒ `4.0 KB`） | ✅ 已修（2026-12-15：`columns.ts` 改 `humanSizeOriginal` + `configMapDataBytes`（TextEncoder UTF-8、1024 进制、>=10 取整、不含 binaryData）；补回归测试 5 例 + 变异自证；43 复拍 configmaps/deployments 两页 0 差异） |
 | ISSUE-162 | P2 | 性能 | **授权目录 cluster/namespace discovery 逐 group 串行 HTTP**（ISSUE-099 新实现）：一次 authority-option / catalog 请求对 /apis/ 里每个 API group 串行 GET /apis/{groupVersion}（k3s43 42 个 group，44 次出站请求次第累加 RTT） | ✅ 已修（2026-12-15：`authHandleClusterOption` 改为按 /apis/ 原序收集 group、8 并发有界拉取、再按原序装配与记日志（失败跳过/空资源组不输出语义不变）；新增 TestAuthAuthorityOptionsParallelDiscoveryPreservesOrder（乱序回包仍保序、并发上限≤8、单组 500 跳过）；真实 k3s43 discovery 夹具对拍串行/并行输出逐字节一致（25694 B / 44 请求），模拟 8ms RTT 下 386.8ms → 59.8ms（6.46x）；`make check` 全绿；43 已部署 efb5d2f 指纹核对） |
@@ -8562,17 +8562,35 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 **验证**：`tools/kb_rm_drawer_ab2.mjs`（两侧同跑）＋ `tools/kb_tmp_copy7.mjs`（注入假 clipboard 抓实参）。
 **未验证**：clipboard API 存在但 `writeText` 被拒（`NotAllowedError`）时原版弹什么提示——只观察到原版在无 API 时静默；此刻复刻沿用既有 catch ⇒ `复制失败，请手动选择文本`（**推断**，未实测原版失败分支）。
 
-### ISSUE-166 抽屉 YAML 的嵌套对象字段序对齐原版（P3 · 后端）—— open
+### ISSUE-166 抽屉 YAML 的嵌套对象字段序 / managedFields / null 对齐原版（P3 · 后端）—— ✅ 已修（2026-12-16）
 
-**现象**：原版嵌套对象保 **Kubernetes apiserver 原始字段序**（Pod `spec` 先 `volumes` 再 `containers`；实测 37/37 与 `/tmp/k8s_api_order.json` 的原始 API 返回一致）。复刻是**字母序**（`containers` 在 `volumes` 前）。
+**现象**（43 双侧实测）：原版缓存对象保 **Kubernetes apiserver 原始嵌套字段序**（Pod `spec` 先 `volumes` 再 `containers`），顶层与 `metadata` 是 **Java HashMap 桶序**；缓存里**没有** `metadata.managedFields`、也没有 `:null`。复刻此前是全层字母序 + 有 managedFields + 有 `:null`（`status.conditions[].lastProbeTime:null`）。
 
-**根因（静态读本仓库）**：`kubuddy-service/biz/service/cluster_sync.go` 的 `saveSyncDataItemObj` 把对象解成 Go `map[string]any`，`mcpMarshalOrdered(obj, kind, apiVersion)`（约 1274 行）对顶层键 `sort.Strings` 后序列化；嵌套的 `map[string]any` 由 Go 序列化器按键字母序输出 ⇒ 原序丢失。仓库已有保序工具：`pkg/orderedmap/ordered.go`、`biz/service/json_order.go` 的 `decodeJSONPreserveOrder`。
+**根因（静态读本仓库）**：`biz/service/cluster_sync.go:saveSyncDataItemObj` 把对象解成 Go `map[string]any`，`mcpMarshalOrdered` 对顶层 `sort.Strings` 后序列化，嵌套 map 由 Go 序列化器按键字母序输出；输出侧 `cluster_cache_list.go:clusterCacheItemOut.Data` 也是 `map[string]any`，`encoding/json` 输出时再次字母序化。
 
-**待做**：
-1. 落库时保留原始 JSON 的嵌套字段序（只在顶层补 `apiVersion`/`kind` 与顶层重排），保持 `mcpOwnerUIDs`、`cluster_id`/`k8s_namespace`/`k8s_uid` 等列抽取逻辑不变；
-2. Go 单测（注意别改挂 `cluster_sync_shared_uid_test.go`、`cluster_sync_scope_test.go`）；
-3. `go build ./... && go test ./biz/service/...`；重编 linux 二进制并 `deploy.sh apply`；
-4. 线上旧数据需重新全量同步才会更新（`ClusterControllerRestartFullSync`，`biz/handler/cluster/cluster_controller.go:179`），或台账注明「新同步对象才对齐」；
-5. 复跑 `tools/kb_rm_yaml_order.mjs` 双侧，期望 Pod/Service YAML 逐行一致。
+**修复**（提交见 `git log`）：
+1. 新增 `biz/service/cluster_object_content.go`：`clusterObjectContent(item, kind, apiVersion)`
+   - `decodeJSONPreserveOrder` 保序解码（`*orderedmap.Map`，嵌套原序自动保留）；
+   - 删 `metadata.managedFields`；
+   - **顶层 + metadata** 用 `javaHashMapKeyOrder` 按 Java HashMap 桶序重排（桶数 `tableSizeFor(n*4/3+1)`，桶内按 `javaHashMapTopCanonical` / `javaHashMapMetadataCanonical` 次序）；
+   - `orderedmap.Map.Put` 自带 NON_NULL 语义 ⇒ 值为 null 的字段不输出；
+   - `kind`/`apiVersion` 由任务元数据补齐（与旧路径同口径）。
+2. `cluster_sync.go:saveSyncDataItemObj` 改调 `clusterObjectContent`（失败回退旧的 `mcpMarshalOrdered`，不丢对象）。
+3. `cluster_cache_list.go:toClusterCacheItem` 的 `Data` 从 `map[string]any` 改为保序结构（`any` 装 `*orderedmap.Map`），否则输出时又会被字母序化。
+4. `cluster_cache2.go:listK8sObjectDirectly`（缓存为空时的直连兜底）同样改为保序解码 + 原序输出（该路径原版**保留** managedFields ⇒ 这里不删）。
+5. `pkg/orderedmap/ordered.go` 新增 `Keys/Reorder/Delete` 三个方法（走 `Put`，保持 NON_NULL）。
+6. 新增单测 `biz/service/cluster_object_content_test.go`（4 例：顶层/metadata 桶序、嵌套原序、null 丢弃、managedFields 删除、DTO 输出键序）。
 
-**相关观察（未确认）**：原版缓存里 `managedFields` 不在（`metadata` 9 个键里无它，原始 API 有）；null 计数复刻 payload 0、原版缓存未测——需重测，不影响本条结论。
+**门禁**：`go build ./...` 0；`go vet` 0；`gofmt -l` 0；`go test ./biz/service/... ./pkg/...` 全过（唯一红的是 `./test` 里需要本地 MySQL/Postgres 的 e2e，与本次无关）。
+
+**线上验证（43 双侧，2026-12-16）**：
+- `deploy.sh apply` 后 `POST /api/cluster.kubuddy.cn/v4/cluster/a1nexfdjki68/restart-full-sync?scope=all` 触发全量重同步；
+- 复刻 cluster-cache：`managedFields` 0 次、`:null` 0 次（pods/services/configmaps/deployments）；原版同口径也是 0/0 ⇒ 对齐；
+- 逐层键序比对：14/14 对象全层级一致（含 `spec.containers[0]`、`status.conditions[0]`）；
+- `tools/kb_rm_yaml_order.mjs`：Pod / ConfigMap 详情抽屉 YAML **逐行一致**（3670 / 3416 字节；仅差原版编辑器末尾的零宽字符）；
+- `tools/kb_rm_yaml_toggles.mjs` 四种开关组合：两侧同长（复刻 3670/5440 vs 原版 3672/5442，差 2 字节零宽字符）；取消勾选「隐藏 ManagedFields」两侧文本都不变。
+
+**仍未做 / 未确认**：
+- 旧数据行需重新全量同步才更新（本次已在 43 手动触发；其他环境需同样操作）；
+- 原版 Pod 顶层有两种形态（`metadata,apiVersion,spec,kind,status` vs `metadata,apiVersion,kind,spec,status`）的遗留疑问已随「桶序 + 桶内插入序」模型解决（15/15 对象用该模型命中）；但 `status`/`spec` 内部出现 null 的其它资源类型（如 events、CRD）未抽样验证；
+- 「复制」文本格式（原版 = js-yaml 默认 dump）仍未对齐，属另一议题。

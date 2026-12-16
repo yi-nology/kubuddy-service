@@ -51,8 +51,8 @@ func seedLabelKeysCluster(t *testing.T, s *Services, id, name string) {
 	}
 }
 
-// seedLabelKeysAuthority 给用户授「集群作用域 / api->nodes / list」。
-func seedLabelKeysAuthority(t *testing.T, s *Services, userID, clusterID string) {
+// seedClusterNodesAuthority 给用户授「集群作用域 / api->nodes / list」。
+func seedClusterNodesAuthority(t *testing.T, s *Services, userID, clusterID string) {
 	t.Helper()
 	if err := s.DB.Create(&db.TableGroup{
 		ID: "g-" + userID, Name: "g-" + userID, Description: "", Status: "enabled",
@@ -125,7 +125,7 @@ func labelKeysEnvelope(t *testing.T, c *app.RequestContext) []string {
 func TestLabelKeysPrefixFilter(t *testing.T) {
 	s := newLabelKeysServices(t)
 	seedLabelKeysCluster(t, s, "c1", "cluster-one")
-	seedLabelKeysAuthority(t, s, "u1", "c1")
+	seedClusterNodesAuthority(t, s, "u1", "c1")
 	seedLabelKeysNode(t, s, "c1", "n1", `{"app":"web","tier":"frontend"}`)
 	seedLabelKeysNode(t, s, "c1", "n2", `{"app":"db","tier":"backend"}`)
 
@@ -145,7 +145,7 @@ func TestLabelKeysPrefixFilter(t *testing.T) {
 func TestLabelKeysAllKeysSorted(t *testing.T) {
 	s := newLabelKeysServices(t)
 	seedLabelKeysCluster(t, s, "c2", "cluster-two")
-	seedLabelKeysAuthority(t, s, "u2", "c2")
+	seedClusterNodesAuthority(t, s, "u2", "c2")
 	seedLabelKeysNode(t, s, "c2", "n1", `{"tier":"frontend","app":"web"}`)
 	seedLabelKeysNode(t, s, "c2", "n2", `{"app":"db"}`)
 

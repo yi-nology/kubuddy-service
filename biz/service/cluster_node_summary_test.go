@@ -8,7 +8,6 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
-	"time"
 
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/oekit/gormx/sqlitedrv"
@@ -49,42 +48,6 @@ func seedNodeSummaryCluster(t *testing.T, s *Services, id, name, health string) 
 		ImportStatus: strPtr("success"), CacheHealthStatus: strPtr(health),
 	}).Error; err != nil {
 		t.Fatalf("造集群行失败: %v", err)
-	}
-}
-
-// seedNodeSummaryNodesAuthority 给用户授「集群作用域 / api->nodes / list」。
-func seedNodeSummaryNodesAuthority(t *testing.T, s *Services, userID, clusterID string) {
-	t.Helper()
-	if err := s.DB.Create(&db.TableGroup{
-		ID: "g-" + userID, Name: "g-" + userID, Description: "", Status: "enabled",
-	}).Error; err != nil {
-		t.Fatalf("造用户组失败: %v", err)
-	}
-	if err := s.DB.Create(&db.TableRole{
-		ID: "r-" + userID, Name: "r-" + userID, Description: "", ScopeType: "cluster",
-		Rules: `{"rules":[{"apiGroup":"api","resource":"nodes","verbs":["list"]}]}`,
-	}).Error; err != nil {
-		t.Fatalf("造角色失败: %v", err)
-	}
-	if err := s.DB.Create(&db.TableGroupRole{
-		ID: "gr-" + userID, KBGroupID: "g-" + userID, KBRoleID: "r-" + userID,
-		ScopeCluster: clusterID, ScopeNamespace: "",
-	}).Error; err != nil {
-		t.Fatalf("造组角色失败: %v", err)
-	}
-	expiry := time.Now().Add(time.Hour)
-	if err := s.DB.Create(&db.TableUserGroup{
-		ID: "ug-" + userID, KBUserID: userID, KBUserSource: "dao",
-		KBGroupID: "g-" + userID, Status: "enabled", ExpiryDate: &expiry,
-	}).Error; err != nil {
-		t.Fatalf("造组成员失败: %v", err)
-	}
-	// ⚠️ kb_u_user_group.expiry_date 是 date 列（sqlite 下截断到天），
-	//    而授权装配的条件是 "expiry_date > CURRENT_TIMESTAMP" ⇒ 必须把值推到
-	//    明天之后，否则该成员行被判过期、授权装配为空集。
-	if err := s.DB.Exec("UPDATE kb_u_user_group SET expiry_date = datetime('now', '+10 years') WHERE id = ?",
-		"ug-"+userID).Error; err != nil {
-		t.Fatalf("更新成员有效期失败: %v", err)
 	}
 }
 
@@ -190,7 +153,7 @@ func TestNodeSummaryNotCached(t *testing.T) {
 func TestNodeSummaryEndpointShape(t *testing.T) {
 	s := newNodeSummaryServices(t)
 	seedNodeSummaryCluster(t, s, "c1", "cluster-one", "ready")
-	seedNodeSummaryNodesAuthority(t, s, "u1", "c1")
+	seedClusterNodesAuthority(t, s, "u1", "c1")
 	seedNodeSummaryNode(t, s, "c1", "n1", nodeSummaryJSON("n1", "True", "false", "4", "8Gi", "110", ""))
 
 	ctx := auth.WithUser(context.Background(), &auth.User{ID: "u1", Username: "tester"})
@@ -251,7 +214,7 @@ func TestNodeSummaryForbidden(t *testing.T) {
 func TestNodeSummaryEmptyNodesArray(t *testing.T) {
 	s := newNodeSummaryServices(t)
 	seedNodeSummaryCluster(t, s, "c9", "cluster-empty", "ready")
-	seedNodeSummaryNodesAuthority(t, s, "u9", "c9")
+	seedClusterNodesAuthority(t, s, "u9", "c9")
 
 	ctx := auth.WithUser(context.Background(), &auth.User{ID: "u9", Username: "tester"})
 	c := app.NewContext(0)

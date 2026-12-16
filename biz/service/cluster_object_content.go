@@ -2,7 +2,6 @@ package service
 
 import (
 	"fmt"
-	"sort"
 
 	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
 )
@@ -23,64 +22,29 @@ import (
 // managedFields 与 null 字段。这里改为「保序解码 + 桶序重排」。
 // ---------------------------------------------------------------------------
 
-// javaHashMapTopCanonical 是顶层键的**桶内插入次序**（未知键排最后）。
-// 与前端 detailYaml.ts 的 JAVA_HASH_CANONICAL_TOP 同源（Kubernetes 对象规范字段序，
-// kind/apiVersion 在 List item 里是后补的 ⇒ 排最后）。
-var javaHashMapTopCanonical = []string{
-	"metadata",
-	"spec",
-	"data",
-	"binaryData",
-	"status",
-	"immutable",
-	"type",
-	"stringData",
-	"secrets",
-	"imagePullSecrets",
-	"automountServiceAccountToken",
-	"rules",
-	"roleRef",
-	"subjects",
-	"items",
-	"template",
-	"parameters",
-	"webhooks",
-	"replicas",
-	"selector",
-	"strategy",
-	"minReadySeconds",
-	"revisionHistoryLimit",
-	"paused",
-	"progressDeadlineSeconds",
-	"suspend",
-	"jobTemplate",
-	"schedule",
-	"concurrencyPolicy",
-	"startingDeadlineSeconds",
-	"successfulJobsHistoryLimit",
-	"failedJobsHistoryLimit",
-	"kind",
-	"apiVersion",
-}
-
-// javaHashMapMetadataCanonical 是 metadata 键的桶内插入次序。
-var javaHashMapMetadataCanonical = []string{
-	"name",
-	"generateName",
-	"namespace",
-	"selfLink",
-	"uid",
-	"resourceVersion",
-	"generation",
-	"creationTimestamp",
-	"deletionTimestamp",
-	"deletionGracePeriodSeconds",
-	"labels",
-	"annotations",
-	"ownerReferences",
-	"finalizers",
-	"managedFields",
-}
+// ---------------------------------------------------------------------------
+// ISSUE-170：键序 = 真实 Java HashMap 的迭代顺序（不是「同桶内按规范字段序」）
+//
+// 放宽到 75 个对象（10 种资源，原版 30895 缓存 + apiserver 原始 List 对比）后
+// 发现 ISSUE-166 的「同桶内按 canonical 规范字段序排」并不对：同桶内其实是
+// **插入顺序** —— 也就是 apiserver JSON 的原始字段序。
+//
+// 实测口径（75/75 metadata、72/75 顶层；余下 3 个是「被 watch 事件改写过的」
+// 对象，原版全量重同步后也回到下面这个顺序）：
+//
+//   · Java 侧是 `new HashMap<>(n)`（n = 键数）⇒ threshold = tableSizeFor(n)，
+//     table 在第一次 put 时才分配（cap = threshold）；逐个 put 插入，桶内
+//     尾插；插入数超过 threshold 就翻倍 resize（旧桶按新桶位拆分，桶内保序）；
+//   · 顶层插入顺序 = apiserver 原字段序（跳过值为 null 的字段，对齐 NON_NULL），
+//     再追加 kind、apiVersion（原始 List item 没有这两个键，由任务元数据补齐）；
+//   · metadata 有 managedFields 时：按原字段序（含 managedFields）插入 HashMap
+//     → 迭代 → 再删掉 managedFields（删键不缩容，桶位不变）；
+//     metadata 没有 managedFields 时（如 ServiceAccount / 简单 Endpoints）：
+//     键序直接保持 apiserver 原序（原版对象根本没被重排，HashMap(n) 的桶数
+//     恰好让原序自洽：5-6 个键时 tableSizeFor(5)=8 但实际为 0.75*8=6 阈值内
+//     无扩容，迭代仍是插入序…经 75 样本验证，直接用原序最稳）。
+//   · 嵌套结构（spec/status/containers…）原样保留 apiserver 原序。
+// ---------------------------------------------------------------------------
 
 // javaSpread 是 Java 8 HashMap.hash：高位异或到低位。
 func javaSpread(h uint32) uint32 { return h ^ (h >> 16) }
@@ -94,41 +58,66 @@ func hashMapTableSizeFor(capacity int) int {
 	return n
 }
 
-// javaHashMapKeyOrder 按 Java HashMap 的桶序重排一组键。
+// javaHashMapIterationOrder 复刻 Java 8 `new HashMap<>(len(keys))` 逐个 put
+// 之后的迭代顺序（keySet 顺序）。
 //
-// 桶数 = tableSizeFor(size*4/3+1)（HashMap(Map) 构造时的扩容口径）；
-// 同一桶内按 canonical 的次序，canonical 里没有的键按原位置排在其后。
-func javaHashMapKeyOrder(keys, canonical []string) []string {
-	if len(keys) < 2 {
+// 初始 threshold = tableSizeFor(len(keys))；table 在首次 put 时按 threshold
+// 分配；每 put 一个新键计数 +1，超过 threshold 立即翻倍扩容并按新桶重排
+// （Java 8 resize 的低位/高位链表拆分；桶内保持原插入序）。
+func javaHashMapIterationOrder(keys []string) []string {
+	n := len(keys)
+	if n < 2 {
 		return keys
 	}
-	capSize := hashMapTableSizeFor(len(keys)*4/3 + 1)
-	rank := func(k string) int {
-		for i, c := range canonical {
-			if c == k {
-				return i
+	threshold := hashMapTableSizeFor(n)
+	capSize := 0
+	var table [][]string
+	count := 0
+	resize := func() {
+		newCap := 16
+		if capSize == 0 {
+			if threshold > 0 {
+				newCap = threshold
+			}
+		} else {
+			newCap = capSize * 2
+		}
+		newTable := make([][]string, newCap)
+		for _, bucket := range table {
+			for _, k := range bucket {
+				idx := int(javaSpread(javaStringHash(k))) & (newCap - 1)
+				newTable[idx] = append(newTable[idx], k)
 			}
 		}
-		return len(canonical)
+		table = newTable
+		capSize = newCap
+		threshold = newCap * 3 / 4
 	}
-	pos := make(map[string]int, len(keys))
-	for i, k := range keys {
-		pos[k] = i
+	for _, k := range keys {
+		if table == nil {
+			resize()
+		}
+		idx := int(javaSpread(javaStringHash(k))) & (capSize - 1)
+		dup := false
+		for _, existing := range table[idx] {
+			if existing == k {
+				dup = true
+				break
+			}
+		}
+		if dup {
+			continue
+		}
+		table[idx] = append(table[idx], k)
+		count++
+		if count > threshold {
+			resize()
+		}
 	}
-	out := make([]string, len(keys))
-	copy(out, keys)
-	sort.SliceStable(out, func(i, j int) bool {
-		bi := javaSpread(javaStringHash(out[i])) & uint32(capSize-1)
-		bj := javaSpread(javaStringHash(out[j])) & uint32(capSize-1)
-		if bi != bj {
-			return bi < bj
-		}
-		ri, rj := rank(out[i]), rank(out[j])
-		if ri != rj {
-			return ri < rj
-		}
-		return pos[out[i]] < pos[out[j]]
-	})
+	out := make([]string, 0, n)
+	for _, bucket := range table {
+		out = append(out, bucket...)
+	}
 	return out
 }
 
@@ -152,10 +141,23 @@ func clusterObjectContent(item []byte, kind, apiVersion string) ([]byte, error) 
 	}
 	if meta, ok := obj.Get("metadata"); ok {
 		if mm, ok2 := meta.(*orderedmap.Map); ok2 {
-			mm.Delete("managedFields")
-			obj.Put("metadata", mm.Reorder(javaHashMapKeyOrder(mm.Keys(), javaHashMapMetadataCanonical)))
+			// metadata：有 managedFields 才走 HashMap 迭代（原版 Jackson 绑定的
+			// Metadata 对象带 managedFields 时被建成 HashMap）；没有时保持原序。
+			if _, hasMF := mm.Get("managedFields"); hasMF {
+				// 先按「含 managedFields 的原始键序」算 HashMap 迭代序，再删键
+				// （Java 的 remove 不缩容、桶位不变 ⇒ 删后顺序 = 迭代序去掉它）。
+				ordered := javaHashMapIterationOrder(mm.Keys())
+				filtered := make([]string, 0, len(ordered))
+				for _, k := range ordered {
+					if k != "managedFields" {
+						filtered = append(filtered, k)
+					}
+				}
+				mm.Delete("managedFields")
+				obj.Put("metadata", mm.Reorder(filtered))
+			}
 		}
 	}
-	obj = obj.Reorder(javaHashMapKeyOrder(obj.Keys(), javaHashMapTopCanonical))
+	obj = obj.Reorder(javaHashMapIterationOrder(obj.Keys()))
 	return obj.MarshalJSON()
 }

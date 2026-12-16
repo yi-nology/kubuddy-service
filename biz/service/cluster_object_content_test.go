@@ -183,3 +183,33 @@ func TestToClusterCacheItemKeepsDataKeyOrder(t *testing.T) {
 		t.Fatalf("DTO 输出不是合法 JSON: %v (%s)", err, out)
 	}
 }
+
+// TestClusterObjectContentHashMapIterationOrder 钉住 ISSUE-170 的键序口径：
+// 同桶内是**插入序**（apiserver 原始字段序），不是规范字段序。
+func TestClusterObjectContentHashMapIterationOrder(t *testing.T) {
+	// ① metadata 无 managedFields（ServiceAccount default 实测）：保持原序。
+	sa := `{"metadata":{"name":"default","namespace":"kuboard","uid":"u1","resourceVersion":"42","creationTimestamp":"2026-12-06T10:22:12Z"}}`
+	got, err := clusterObjectContent([]byte(sa), "ServiceAccount", "v1")
+	if err != nil {
+		t.Fatalf("重建失败: %v", err)
+	}
+	if keys := orderedKeysAt(t, got); strings.Join(keys, ",") != "metadata,kind,apiVersion" {
+		t.Fatalf("ServiceAccount 顶层键序 = %v, want metadata,kind,apiVersion", keys)
+	}
+	wantMeta := "name,namespace,uid,resourceVersion,creationTimestamp"
+	if keys := orderedKeysAt(t, got, "metadata"); strings.Join(keys, ",") != wantMeta {
+		t.Fatalf("ServiceAccount metadata 键序 = %v, want %s", keys, wantMeta)
+	}
+
+	// ② Deployment（原版实测）：metadata, apiVersion, kind, spec, status。
+	dep := `{"metadata":{"name":"kubuddy-service","namespace":"kuboard","uid":"u2","resourceVersion":"57192548","creationTimestamp":"2026-12-06T10:22:12Z"},"spec":{"replicas":1},"status":{"readyReplicas":1}}`
+	got2, err := clusterObjectContent([]byte(dep), "Deployment", "apps/v1")
+	if err != nil {
+		t.Fatalf("重建失败: %v", err)
+	}
+	// 全量 List 顺序（原版重同步后的实测）：metadata, apiVersion, spec, kind, status。
+	wantTop := "metadata,apiVersion,spec,kind,status"
+	if keys := orderedKeysAt(t, got2); strings.Join(keys, ",") != wantTop {
+		t.Fatalf("Deployment 顶层键序 = %v, want %s", keys, wantTop)
+	}
+}

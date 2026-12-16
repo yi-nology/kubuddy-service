@@ -192,6 +192,7 @@
 | ISSUE-161 | P2 | 后端/前端 | **/helm/releases/list 非空态差异**：① 列表 API `updated` 复刻为 RFC3339，原版是 helm CLI `list -o json` 的 Go `time.String()`（`2026-12-15 18:02:44.890778 +0800 CST`）⇒ 原版前端 dayjs 解析后页面「更新时间」也差 14 小时；② 详情 API 复刻多出 `chart/chartName/chartVersion`（原版读 `helm status -o json` 顶层 chart，helm 3.x 无此键）；③ 对拍采集器只读主表行（排除 vxe fixed-right 克隆）⇒ 复刻固定右列「详情/升级」采成空，且缺 `--namespace` 作用域 | ✅ 已修（2026-12-15：`helmSummaryOf` 改 `helmListUpdatedTime`；`helmDetailOf` 不填 chart 三键；采集器补固定右列克隆回退 + `--namespace`；回归测试 + 变异自证；43 沉临时 release 复拍 `pagesIdentical=1`、list/detail/revisions API 去 timestamp 均逐字节一致；采集器回归 3 页 + 空态复拍均 0 差异；夹具已清理） |
 | ISSUE-164 | P3 | 前端 | **资源全景图自动「适应屏幕」的缩放比原版小约 2%**（43 同参数、1600×1000 视口：原版 `scale=0.860645`，复刻端 `scale=0.843882`；卡片逻辑尺寸两侧同为 260×80，屏幕投影 223.8×68.9 vs 219.4×67.5；分组框屏幕尺寸同样小 2%） | ✅ 已修（2026-12-16：`fitMetrics` 包围盒口径对齐原版；43 双侧 `tools/kb_rm_fit_ab.mjs` 复拍，复刻 `scale=0.860645` 与原版一致（提交 `1777f23`）） |
 | ISSUE-165 | P3 | 前端 | **资源全景图抽屉 YAML「复制」：① 非安全上下文（内网 http）下原版静默无反应，复刻弹「复制失败，请手动选择文本」；② 复制内容口径**（原版复制的是**完整对象**（含 `status`），不受「隐藏 ManagedFields / 隐藏 Status」开关影响；复刻此前复制的是裁剪后的显示文本） | ✅ 已修（2026-12-16：`copyText` 在无 `navigator.clipboard` 时直接返回；`copySelectedYaml` 复制完整对象 YAML。43 实测：`tools/kb_rm_drawer_ab2.mjs` / `tools/kb_tmp_copy7.mjs`；原版复制文本 == js-yaml 默认 dump 该对象，5493 B） |
+| ISSUE-167 | P3 | 前端 | **资源全景图详情抽屉「复制」按钮复制出的 YAML 文本格式与原版不同**（原版写进剪贴板的是 **js-yaml 默认 `dump`**：字符串单引号、长标量按 80 列折成 `>-`、末尾带换行；复刻此前沿用编辑器那份 `detailYaml`（双引号、块标量 `|`、不折行）） | ✅ 已修（2026-12-17：`apps/web-ele/src/views/k8s/resourceMap/detailYaml.ts` 新增 `copyYaml()`（js-yaml 4.1.1 默认 `dump`）；`index.vue:copyNodeYaml` 改调 `copyYaml(node.kubeObject)` ⇒ 抽屉 YAML 页「复制」与右键「复制 YAML」共用。43 双侧 `tools/kb_rm_copy_ab.mjs`（注入假 `navigator.clipboard` 抓 `writeText` 实参）复拍：Pod `kb-image-import` **5493 == 5493 字节逐字符相同**、ConfigMap `kb-chartrepo` 3480 完全相同、Service `kb-chartrepo` 828 完全相同；两个开关（隐藏 ManagedFields / 隐藏 Status）取消后复制文本两侧都不变） |
 | ISSUE-166 | P3 | 后端 | **资源全景图抽屉 YAML 的嵌套对象字段序与原版不同，且缓存对象多出 `metadata.managedFields` 与 `null` 字段**（原版顶层/metadata 是 Java HashMap 桶序、嵌套保 apiserver 原序、NON_NULL 不写 null、缓存不含 managedFields；复刻此前全层字母序 + 有 managedFields + 有 `:null`。根因：`cluster_sync.go` 的 `saveSyncDataItemObj` 把对象解成 `map[string]any` 再 `mcpMarshalOrdered` 用 `sort.Strings` 序列化；输出侧 `clusterCacheItemOut.Data` 也是 `map[string]any`） | ✅ 已修（2026-12-16：`biz/service/cluster_object_content.go` 新增 `clusterObjectContent`（保序解码 → 删 `metadata.managedFields` → 顶层/metadata 按 Java HashMap 桶序 `javaHashMapKeyOrder` 重排、嵌套不动，`orderedmap.Map.Put` 自带 NON_NULL）；`cluster_sync.go:saveSyncDataItemObj` 改走它（失败回退旧路径）；`cluster_cache_list.go:toClusterCacheItem` 的 `Data` 改为保序结构；`cluster_cache2.go:listK8sObjectDirectly` 直连兜底同样保序。新增单测 `cluster_object_content_test.go` 4 例。**已实测**：`go test ./biz/service/... ./pkg/...` 全过；deploy 到 43 后 `restart-full-sync?scope=all` 重同步，43 双侧 cluster-cache 逐层键序 14/14 一致、`managedFields` 0 次、`:null` 0 次；`tools/kb_rm_yaml_order.mjs` 复拍 Pod/ConfigMap YAML **逐行一致**（3670 / 3416 字节，仅差原版末尾零宽字符）；`tools/kb_rm_yaml_toggles.mjs` 四种开关组合两侧同长（3670/5440 vs 3672/5442，差 2 字节零宽字符），取消勾选「隐藏 ManagedFields」两侧文本都不变） |
 | ISSUE-163 | P3 | 前端 | **资源全景图详情抽屉「YAML」页签的键序与原版不同**（原版 ConfigMap 顶层 `metadata → apiVersion → data → kind`、metadata 内 `uid → resourceVersion → name → namespace → creationTimestamp → annotations`；复刻端是字母序 `apiVersion → data → kind → metadata`） | ✅ 已修（2026-12-16：**前端** `detailYaml.ts` 加 Java `String.hashCode` + `HashMap` 桶序（`tableSizeFor`）重排**顶层与 metadata**；43 双侧 `tools/kb_rm_yaml_order.mjs` 复拍：ConfigMap 逐行一致（归一化零宽字符/不换行空格/行尾空白）、Pod/Service 顶层与 metadata 键序一致（提交 `a6a7b5a`）。**残留**：嵌套对象字段序仍为字母序（后端落库时把 JSON 解成 Go map 丢了原序） ⇒ 归 **ISSUE-166**） |
 | ISSUE-160 | P2 | 前端 | **/k8s/config-storage（configmaps）列表「大小」列与原版不一致**：原版按 data 各值 **UTF-8 字节数**之和、**1024 进制**、>=10 取整渲染（3983 B ⇒ `3.9 KB`），复刻旧实现用 `String.length` + 十进制 1000 且含 binaryData（⇒ `4.0 KB`） | ✅ 已修（2026-12-15：`columns.ts` 改 `humanSizeOriginal` + `configMapDataBytes`（TextEncoder UTF-8、1024 进制、>=10 取整、不含 binaryData）；补回归测试 5 例 + 变异自证；43 复拍 configmaps/deployments 两页 0 差异） |
@@ -8593,4 +8594,30 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 **仍未做 / 未确认**：
 - 旧数据行需重新全量同步才更新（本次已在 43 手动触发；其他环境需同样操作）；
 - 原版 Pod 顶层有两种形态（`metadata,apiVersion,spec,kind,status` vs `metadata,apiVersion,kind,spec,status`）的遗留疑问已随「桶序 + 桶内插入序」模型解决（15/15 对象用该模型命中）；但 `status`/`spec` 内部出现 null 的其它资源类型（如 events、CRD）未抽样验证；
-- 「复制」文本格式（原版 = js-yaml 默认 dump）仍未对齐，属另一议题。
+- 「复制」文本格式（原版 = js-yaml 默认 dump）已另立 **ISSUE-167** 并修完 ✅（2026-12-17）。
+
+### ISSUE-167 抽屉「复制」按钮复制出的 YAML 文本格式对齐原版（P3 · 前端）—— ✅ 已修（2026-12-17）
+
+**现象**（43 双侧实测）：原版 30895 Pod `kb-image-import` 点「复制」，写进剪贴板的是 **5493 字符**、字符串带**单引号**、长注解折成 `>-` 多行、结尾有换行；复刻此前复制的是编辑器里显示的那份（**双引号**、块标量 `|`、不折行、无尾换行）。
+
+**口径（实测，别再猜）**：原版复制文本 == **js-yaml 默认 `dump(obj)`**（无任何选项）。用仓库本地 js-yaml 4.1.1 对同一对象（缓存对象 / 复刻端缓存对象分别试过）`dump()`，与原版剪贴板文本**逐字节相等**（5493 B）。编辑器显示的那份则是另一个序列化器（js-yaml `dump` 带 `lineWidth:0`/双引号风格，即既有 `detailYaml`）。
+
+**修复**：
+1. `apps/web-ele/src/views/k8s/resourceMap/detailYaml.ts` 新增 `copyYaml(obj)` = `dump(obj ?? {})`（js-yaml 默认选项）；异常回退 `JSON.stringify`。
+2. `apps/web-ele/src/views/k8s/resourceMap/index.vue:copyNodeYaml` 改调 `copyYaml(node.kubeObject)`（原来是 `detailYaml(..., {hideManagedFields:false,hideStatus:false})`）⇒ **右键「复制 YAML」与抽屉 YAML 页「复制」共用**。
+3. 依赖：`js-yaml` 4.1.1 + `@types/js-yaml` 4.0.9 加进 `apps/web-ele/package.json`，版本按仓库约定走 `catalog:`（`pnpm-workspace.yaml` 对应两条）；`pnpm-lock.yaml` 增量 2 个 catalog 条目 + importer 4 行。
+
+**未改动**：编辑器显示的 YAML（`detailYaml`）仍是原口径，A/B 不回归。
+
+**门禁**（全过）：`npx oxfmt --check` 4 文件 0 差异；`npx vsh lint` **0 error**（20 个 `vue/one-component-per-file` warning 是既有的，非本次）；`npx vue-tsc --noEmit` 0；`npx vitest run` **122 文件 / 1020 用例全过**（`detail-yaml.test.ts` 新增 4 例：单引号+尾换行、80 列折行用 `>-`、保持传入键序不重排、空/畸形输入不抛）；`npx vite build --mode production` 通过（5.48s）。
+
+**线上验证（43 双侧，2026-12-17；`deploy.sh apply` 后）**：
+- 新探针 `kubuddy-frontend/tools/kb_rm_copy_ab.mjs`：`addInitScript` 注入假 `navigator.clipboard`（内网 http 下页面本来没有），点抽屉 YAML 页「复制」后读 `writeText` 实参 + toast；再取消「隐藏 ManagedFields」「隐藏 Status」两个勾后复点。
+- Pod `kb-image-import`：原版 5493 == 复刻 5493，**逐字节相同**；两侧 toast 都是「YAML 已复制到剪贴板」。
+- ConfigMap `kb-chartrepo`：3480 == 3480，逐字节相同（`SRC=pods,configmaps,services`）。
+- Service `kb-chartrepo`：828 == 828，逐字节相同（`SRC=services`）。
+- 开关不影响：两侧「取消两个勾后复点」的文本与首次完全相同（`sameText: true`）；原版/复刻一致。
+
+**仍未做 / 未确认**：
+- 节点文字标签：复刻 Service 节点追加了 `Service / kuboard` 前缀（如 `Service / kb-chartrepoService / kuboardkb-chartrepo`），原版是 `Service / kuboardkb-chartrepo` —— **与本次无关的既有差异**，未修；
+- 其他资源类型（Node / Ingress / Deployment / Secret 等）的复制文本未逐一复拍（本次只抽 Pod / ConfigMap / Service 三类；口径已由 `copyYaml` 统一）。

@@ -8560,7 +8560,7 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 - `copySelectedYaml()` 改为用 `detailYaml(node.kubeObject, { hideManagedFields: false, hideStatus: false })`，即完整对象，不再用 `selectedYaml`（受开关影响的显示文本）。
 
 **验证**：`tools/kb_rm_drawer_ab2.mjs`（两侧同跑）＋ `tools/kb_tmp_copy7.mjs`（注入假 clipboard 抓实参）。
-**未验证**：clipboard API 存在但 `writeText` 被拒（`NotAllowedError`）时原版弹什么提示——只观察到原版在无 API 时静默；此刻复刻沿用既有 catch ⇒ `复制失败，请手动选择文本`（**推断**，未实测原版失败分支）。
+**失败分支**：clipboard API 存在但 `writeText` 被拒时，原版弹 toast「复制失败，请手动选择文本」（`/tmp/copy6b_orig.json`：`events [['writeText',5493]]`、`toasts ['复制失败，请手动选择文本']`），与复刻 catch 分支文案一致。
 
 ### ISSUE-166 抽屉 YAML 的嵌套对象字段序 / managedFields / null 对齐原版（P3 · 后端）—— ✅ 已修（2026-12-16）
 

@@ -657,6 +657,20 @@ func (s *Services) saveSyncDataItemWithContent(item json.RawMessage, obj map[str
 	var old db.TableClusterSyncData
 	if err := s.DB.Where("k8s_uid = ? AND cluster_id = ?", uid, rec.ClusterID).First(&old).Error; err == nil {
 		rec.ID = old.ID
+		// ISSUE-170：resourceVersion 没变 ⇒ 对象字节没变。原版缓存里该对象的
+		// 内容只会在对象变化（watch 事件）时被重写；复刻的全量同步每 5 分钟
+		// 重列一次，若照常重写会把增量同步写入的 watch 键序（apiVersion/kind
+		// 在前）整批冲成 List 序。
+		// ⇒ 同 rv 时：若已存内容恰好等于「本次 watch 形态」，沿用（= 原版）；
+		//   否则照常按 List 形态重写（派生逻辑/键序修复仍会在 ≤5min 内生效）。
+		if !watch && old.K8sResourceVersion != nil && *old.K8sResourceVersion == rv &&
+			old.K8sObjectContent != nil && *old.K8sObjectContent != "" &&
+			*old.K8sObjectContent != content {
+			if wc, werr := clusterObjectContentWatch(item, kind, apiVersion); werr == nil &&
+				string(wc) == *old.K8sObjectContent {
+				rec.K8sObjectContent = old.K8sObjectContent
+			}
+		}
 		return uid, s.DB.Model(&db.TableClusterSyncData{}).Where("id = ?", old.ID).
 			Updates(map[string]any{
 				"cluster_id":                   rec.ClusterID,

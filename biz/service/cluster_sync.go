@@ -485,7 +485,9 @@ func (s *Services) syncResourceItems(ctx context.Context, cli *pkgcluster.Client
 		for _, item := range list.Items {
 			// uid 由 saveSyncDataItem 内部唯一一次 Unmarshal 顺带返回
 			//（原为 save 内解析一次 + mcpItemUID 再解析一次）。
-			uid, err := s.saveSyncDataItemFull(row, taskID, resource, item, apiVersion, kind, false)
+			// ISSUE-170：已有缓存行 ⇒ 之后的新增/变更对象按 watch 形态写；
+			// 首次同步（还没有任何缓存行）⇒ List 形态（= 原版首次全量同步）。
+			uid, err := s.saveSyncDataItemFull(row, taskID, resource, item, apiVersion, kind, hadRows > 0, true)
 			if err != nil {
 				return total, lastResourceVersion, err
 			}
@@ -554,17 +556,27 @@ func (s *Services) saveSyncDataItemWatch(item json.RawMessage, obj map[string]an
 	return s.saveSyncDataItemWithContent(item, obj, row, taskID, resource, apiVersion, kind, true)
 }
 
-// saveSyncDataItemFull 是全量同步的写入入口：watchStyle = 已有缓存行时按 watch
-// 形态写（原版新增/变更对象都由 watch 送来），否则按 List 形态写（首次同步）。
-func (s *Services) saveSyncDataItemFull(row *db.TableCluster, taskID, resource string, item json.RawMessage, apiVersion, kind string, watchStyle bool) (string, error) {
+// saveSyncDataItemFull 是全量同步的写入入口。
+//
+// ISSUE-170：两个独立开关（别再把它们合成一个）：
+//   - watchStyle：内容按 watch 形态重建（apiVersion/kind 在前）。原版只有在
+//     **首次**全量同步时看到的是 List（kind/apiVersion 在末尾）；之后的新增 /
+//     变更对象都是 watch 事件送来的 ⇒ watch 形态。
+//   - keepOnSameRV：resourceVersion 没变 ⇒ 对象字节没变 ⇒ 沿用已存内容
+//     （原版缓存只会在对象变化时重写）。
+func (s *Services) saveSyncDataItemFull(row *db.TableCluster, taskID, resource string, item json.RawMessage, apiVersion, kind string, watchStyle, keepOnSameRV bool) (string, error) {
 	var obj map[string]any
 	if err := json.Unmarshal(item, &obj); err != nil {
 		return "", nil
 	}
-	return s.saveSyncDataItemWithContent(item, obj, row, taskID, resource, apiVersion, kind, watchStyle)
+	return s.saveSyncDataItemWrite(item, obj, row, taskID, resource, apiVersion, kind, watchStyle, keepOnSameRV)
 }
 
 func (s *Services) saveSyncDataItemWithContent(item json.RawMessage, obj map[string]any, row *db.TableCluster, taskID, resource, apiVersion, kind string, watch bool) (string, error) {
+	return s.saveSyncDataItemWrite(item, obj, row, taskID, resource, apiVersion, kind, watch, false)
+}
+
+func (s *Services) saveSyncDataItemWrite(item json.RawMessage, obj map[string]any, row *db.TableCluster, taskID, resource, apiVersion, kind string, watch, keepOnSameRV bool) (string, error) {
 	// apiserver 的 List **item 不含 apiVersion/kind**（只在 List 对象上），
 	// 原版用**任务元数据**补齐后再落库。复刻不补的话：
 	// ① 缓存行的 k8s_api_group 为空 ⇒ cluster-cache 按 apiGroup 过滤时
@@ -680,9 +692,11 @@ func (s *Services) saveSyncDataItemWithContent(item json.RawMessage, obj map[str
 		// ISSUE-170：resourceVersion 没变 ⇒ 对象字节没变 ⇒ 沿用已存内容。
 		// 原版缓存里对象的内容只会在对象变化（watch 事件）时被重写；复刻的
 		// 全量同步每 5 分钟重列一次，若照常重写会把不动对象的键序改掉
-		//（首次同步的 List 序 ↔ watch 序 ↔ 旧版算法序都会被冲成同一形态）。
-		// HEAL-TEMP: 不保留旧内容，全部按 List 形态重写
-		_ = watch
+		//（首次同步的 List 序 ↔ watch 序都会被冲成同一形态）。
+		if keepOnSameRV && old.K8sResourceVersion != nil && *old.K8sResourceVersion == rv &&
+			old.K8sObjectContent != nil && *old.K8sObjectContent != "" {
+			rec.K8sObjectContent = old.K8sObjectContent
+		}
 		return uid, s.DB.Model(&db.TableClusterSyncData{}).Where("id = ?", old.ID).
 			Updates(map[string]any{
 				"cluster_id":                   rec.ClusterID,

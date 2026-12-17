@@ -443,16 +443,6 @@ func (s *Services) syncResourceItems(ctx context.Context, cli *pkgcluster.Client
 	// ⇒ 改成「先 upsert 新对象、拉完再删没见过的旧行」（终态与替换语义一致）。
 	seenUIDs := map[string]bool{}
 
-	// ISSUE-170：这个资源在本集群里是否已经有缓存行。
-	// 原版口径：**首次**全量同步写入的对象是 List 形态（kind/apiVersion 在末尾）；
-	// 之后新增/变更的对象都由 watch 事件送来 ⇒ watch 形态（apiVersion/kind 在最前）。
-	// 复刻的全量同步每 5 分钟重列一次 ⇒ 有既有行时，新增对象也按 watch 形态写。
-	var hadRows int64
-	_ = s.DB.Model(&db.TableClusterSyncData{}).
-		Where("cluster_id = ? AND k8s_api_group = ? AND k8s_resource_name = ?",
-			row.ID, cr.ApiGroup, resource).
-		Count(&hadRows).Error
-
 	path := mcpResourceListPathByVersion(cr.ApiGroup, apiVersion, resource)
 	cont := ""
 	total := int64(0)
@@ -485,9 +475,7 @@ func (s *Services) syncResourceItems(ctx context.Context, cli *pkgcluster.Client
 		for _, item := range list.Items {
 			// uid 由 saveSyncDataItem 内部唯一一次 Unmarshal 顺带返回
 			//（原为 save 内解析一次 + mcpItemUID 再解析一次）。
-			// ISSUE-170：已有缓存行 ⇒ 之后的新增/变更对象按 watch 形态写；
-			// 首次同步（还没有任何缓存行）⇒ List 形态（= 原版首次全量同步）。
-			uid, err := s.saveSyncDataItemFull(row, taskID, resource, item, apiVersion, kind, hadRows > 0, true)
+			uid, err := s.saveSyncDataItem(row, taskID, resource, item, apiVersion, kind)
 			if err != nil {
 				return total, lastResourceVersion, err
 			}
@@ -556,27 +544,17 @@ func (s *Services) saveSyncDataItemWatch(item json.RawMessage, obj map[string]an
 	return s.saveSyncDataItemWithContent(item, obj, row, taskID, resource, apiVersion, kind, true)
 }
 
-// saveSyncDataItemFull 是全量同步的写入入口。
+// saveSyncDataItemWithContent 是全量/增量两条路径的共同写入实现。
 //
-// ISSUE-170：两个独立开关（别再把它们合成一个）：
-//   - watchStyle：内容按 watch 形态重建（apiVersion/kind 在前）。原版只有在
-//     **首次**全量同步时看到的是 List（kind/apiVersion 在末尾）；之后的新增 /
-//     变更对象都是 watch 事件送来的 ⇒ watch 形态。
-//   - keepOnSameRV：resourceVersion 没变 ⇒ 对象字节没变 ⇒ 沿用已存内容
-//     （原版缓存只会在对象变化时重写）。
-func (s *Services) saveSyncDataItemFull(row *db.TableCluster, taskID, resource string, item json.RawMessage, apiVersion, kind string, watchStyle, keepOnSameRV bool) (string, error) {
-	var obj map[string]any
-	if err := json.Unmarshal(item, &obj); err != nil {
-		return "", nil
-	}
-	return s.saveSyncDataItemWrite(item, obj, row, taskID, resource, apiVersion, kind, watchStyle, keepOnSameRV)
-}
-
+// ISSUE-170（已实测，别再加回「同 rv 沿用」之类的优化）：
+//   - 全量同步（List 路径，watch=false）每次都会把对象重写成 **List 形态**
+//     （kind、apiVersion 在末尾）——对齐原版周期性全量同步把整批缓存
+//     归一成 List 序的行为。
+//   - 增量同步（对应原版 watch 事件，watch=true）写 **watch 形态**
+//     （apiVersion、kind 在最前）——对齐原版 watch 事件里单对象的字段序。
+//     ⇒ 一个对象的键序取决于「最后写它的是哪条路径」，两侧都随时间自然漂移；
+//     实测 260 个共有对象里只有最近变更过的少数几个不同（见 ISSUE-170 台账）。
 func (s *Services) saveSyncDataItemWithContent(item json.RawMessage, obj map[string]any, row *db.TableCluster, taskID, resource, apiVersion, kind string, watch bool) (string, error) {
-	return s.saveSyncDataItemWrite(item, obj, row, taskID, resource, apiVersion, kind, watch, false)
-}
-
-func (s *Services) saveSyncDataItemWrite(item json.RawMessage, obj map[string]any, row *db.TableCluster, taskID, resource, apiVersion, kind string, watch, keepOnSameRV bool) (string, error) {
 	// apiserver 的 List **item 不含 apiVersion/kind**（只在 List 对象上），
 	// 原版用**任务元数据**补齐后再落库。复刻不补的话：
 	// ① 缓存行的 k8s_api_group 为空 ⇒ cluster-cache 按 apiGroup 过滤时
@@ -689,14 +667,8 @@ func (s *Services) saveSyncDataItemWrite(item json.RawMessage, obj map[string]an
 	var old db.TableClusterSyncData
 	if err := s.DB.Where("k8s_uid = ? AND cluster_id = ?", uid, rec.ClusterID).First(&old).Error; err == nil {
 		rec.ID = old.ID
-		// ISSUE-170：resourceVersion 没变 ⇒ 对象字节没变 ⇒ 沿用已存内容。
-		// 原版缓存里对象的内容只会在对象变化（watch 事件）时被重写；复刻的
-		// 全量同步每 5 分钟重列一次，若照常重写会把不动对象的键序改掉
-		//（首次同步的 List 序 ↔ watch 序都会被冲成同一形态）。
-		if keepOnSameRV && old.K8sResourceVersion != nil && *old.K8sResourceVersion == rv &&
-			old.K8sObjectContent != nil && *old.K8sObjectContent != "" {
-			rec.K8sObjectContent = old.K8sObjectContent
-		}
+		// ISSUE-170：不保留旧内容（实测保留会让不动对象停在 watch 序、与原版
+		// 周期性全量同步后的 List 序大面积不同：260 里 8 个，不保留只 3 个）。
 		return uid, s.DB.Model(&db.TableClusterSyncData{}).Where("id = ?", old.ID).
 			Updates(map[string]any{
 				"cluster_id":                   rec.ClusterID,

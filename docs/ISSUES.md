@@ -121,7 +121,7 @@
 | ISSUE-093 | P1 | 前端 | **`/cluster/modify-version` 页语义完全跑偏**：菜单节点（两侧逐字一致）是 `ModifyK8sVersion` / 「**调整镜像版本**」，原版该页＝选集群/类型/命名空间 → 列 workload → 改容器镜像 tag → 批量 PUT；复刻却做成「平台版本信息」页并调用**原版不存在**的 `/api/health.kuboard.cn/v4/health` | ✅ 已收口（2026-11-30：按原版语义重做该页 ＋ 修掉「门禁只构建不部署」的假绿面；终版前端门禁 15 步全绿） |
 | ISSUE-094 | P1 | 前端 | **`/cluster/import` 与 `/cluster/export` 两页语义完全跑偏**：菜单节点（两侧逐字一致）是 `ImportK8sObjects`/`ExportK8sObjects`（「导入 K8S 对象」/「导出 K8S 对象」），原版分别是**6 步导入向导**（选择导入文件→选择导入对象→调整存储卷参数→调整 NodePort→调整 Ingress 参数→确认，含 apply/create/delete、目标名称空间、依赖镜像替换标签）与**按类别导出 YAML**（工作负载/服务/配置/应用路由/Secrets/其他对象）；复刻把 import **跳转到「导入集群」表单**、把 export 做成**「配置快照」JSON** | ✅ 已收口（2026-11-30 第十三轮：按原版语义重做两页 ＋ EP 注册表补 7 个组件 ＋ 页面对拍覆盖率 0→≥0.9） |
 | ISSUE-095 | P1 | 前端 | **auth 用户/用户组/角色三页只读**：原版有 新增/编辑/删除/批量删除/重置密码 + 用户组绑定 + 角色授权（业务视图/API 视图/套用模板/保存授权）；复刻三页只有「查询/重置」⇒ **运维在复刻里根本建不了用户/组/角色**（后端 `v4/users`/`v4/group`/`v4/role` 的 POST/PUT/DELETE **复刻后端已具备**，纯前端缺口） | ✅ 已修（2026-12-17 复验结单：前端三页列表/详情/新增编辑表单/重置密码/绑定授权均已落地，双侧 UI 核对新增表单抽屉字段/按钮一致（仅品牌词 Kuboard↔KuBuddy 差异）；auth 端点双侧读取一致（role 列表/详情、group 详情逐字一致；user 详情仅 resourceVersion）；写边界矩阵修复后 14/14 一致；仅列表数量因复刻多测试数据不同） |
-| ISSUE-096 | P1 | 前端 | **首页语义与原版不同**：原版首页＝资源对象计数 / 节点 Pod 分布 / 异常工作负载（类型·名称·原因·命名空间）/ 最近事件（原因·消息·时间）；复刻＝通用统计卡片（集群总数/健康集群/异常集群）+ 快捷入口 + 集群列表 | 🚧 进行中（2026-11-30 第十五轮：**已按原版重做**——`views/home/` 新增 constants/helpers ＋ 5 个组件（集群卡片 / 两张 echarts 图 / 异常工作负载表 / 最近事件表），取数走原版同源的 5 个 `cluster-cache/*` 端点；**待对拍复测**） |
+| ISSUE-096 | P1 | 前端 | **首页语义与原版不同**：原版首页＝资源对象计数 / 节点 Pod 分布 / 异常工作负载（类型·名称·原因·命名空间）/ 最近事件（原因·消息·时间）；复刻＝通用统计卡片（集群总数/健康集群/异常集群）+ 快捷入口 + 集群列表 | ✅ 已修（2026-12-17 复验结单：首页已按原版重做并与 43 原版双侧核对——集群概览/当前集群概览/资源用量、5 KPI 标签与提示、资源对象计数/节点 Pod 分布/异常工作负载/最近事件 图表与表头、集群卡片格式均一致；选中同一 k3s43 后节点 3、容器组 227、异常工作负载 1（同一 Pod loadgenerator 行）、告警事件 1 对齐；差异仅为活数据采样/集群数量（复刻 23 vs 原版 1 集群）与请求形态细差） |
 | ISSUE-097 | P2 | 前端 | **`/config/health`、`/config/systemconfigs`、`/config/backup` 三页语义不同**：原版＝「问题检测 + 集群同步状态表（K8s 版本/apiserver/导入状态/同步方式/最近全量同步/轮询间隔/缓存健康…）+ 检测连通性/开始探测/重启全量同步」/「分栏设置（JWT Token/集群缓存/日志参数/用户登录/审计策略/界面/节点 Shell/MCP Server/配置备份/菜单项）+ 重新生成」/「导出配置快照（包含内容/导出格式 JSON·YAML/敏感信息/上次导出）」；复刻＝「平台信息+诊断结论」/「配置对象列表」/「备份提醒」 | ✅ 已修（2026-12-17 复验结单：三页 UI 关键控件/文案双侧齐全一致（health / systemconfigs / backup）；后端端点均在且结构同构——diagnostics 200、system-config 列表 200 逐字一致、disableable 200 一致、menu-tree 200、login-backup-reminder/status 200、backup 导出 200（sections 完全一致）；差异仅复刻测试数据/残留（23 vs 1 集群、多测试用户/组/Helm 仓库、ConfigLogin 残留 OIDC 字段/allowMultipleLogins、admin 有备份提醒静音记录）；旧台账“后端无 backup / login-backup-reminder 端点”已过时） |
 | ISSUE-099 | P2 | 后端 | **授权目录按 scopeType 过滤**：复刻 `authority-option/catalog?type=kuboard` 只返回 kuboard 作用域的 4 个分组（集群管理 / 应用管理 / …），而原版业务视图树展示**全量资源**（节点 / 服务 / 部署 / 存储卷 / …）并把「其他类型角色的授权项仅作展示，请在对应类型角色中配置。」置为只读 ⇒ kuboard 角色页在复刻里看不到 cluster/namespace 资源，**授权面比原版窄** | ✅ 已修（2026-12-15：cluster/namespace 作用域改走集群 discovery 对齐原版——clusterIds/模板集群(ready,update_time desc,最多3个)/warnings/无ready集群回落静态JSON/verbs固定序/flowcontrol版本过滤；新增 auth_authority_discovery_test.go 4 例 + 变异自证；43 带 clusterIds 指定同一 k3s43 的 options 与 catalog JSON 与原版完全一致） |
 | ISSUE-098 | P3 | 前端 | **菜单分组节点可点击性分歧**：原版 `/auth`、`/config`、`/cluster-management`、`/app-management` 等**分组节点无 component ⇒ 点进去是 404 页**；复刻把它们**渲染成了真实页面**（用户列表/系统设置/集群列表/Helm Release） | 记档（2026-11-30：有意分歧，**不改**——原版行为是缺陷、复刻是改进；记档防后续对拍误判为 bug） |
@@ -4762,7 +4762,7 @@ API 视图（高级）/ 套用模板 / 仅显示 Kuboard 类型的授权项 / �
 **后续**：按「列表页补 CRUD → 详情页补绑定/授权编辑」顺序做；
 本轮已把差距量化并纳入棘轮基线（覆盖率不得回退），后续每轮都会带着它跑。
 
-### ISSUE-096 首页语义与原版不同 —— 🚧 进行中（2026-11-30 第十三轮挖出，第十五轮已重做）
+### ISSUE-096 首页语义与原版不同 —— ✅ 已修（2026-12-17 复验结单；原 🚧 2026-11-30 第十五轮已重做）
 
 **原版首页**（运行态实测）＝按集群的运维概览四块：
 「资源对象计数」/「节点 Pod 分布」/「异常工作负载」表（类型·名称·原因·命名空间）/
@@ -8788,5 +8788,22 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 - `GET /api/config.kuboard.cn/v4/backup`：200；`spec` sections 两侧完全一致（roles/groups/groupRoles/userGroups/users/systemConfigs/clusters/helmRepos/licenses/keySecrets）；差异仅为数据量（groups 1 vs 2、users 1 vs 3、groupRoles 3 vs 6、userGroups 1 vs 3、clusters 1 vs 23、helmRepos 0 vs 1）与 `metadata` 版本/快照号/时间（brand：kuboardVersion v4.3.7.2 vs kubuddyVersion v0.3.16-…）。
 
 **结论**：三页与后端能力均已具备且双侧结构一致；剩余差异均为复刻测试数据/残留（非代码缺陷）。
+
+### ISSUE-096 首页语义与原版不同 —— 复验（2026-12-17）—— ✅ 已修
+
+**背景**：2026-11-30 第十五轮已按原版重做 `views/home/`（Kb* 组件族 + 5 个同源数据端点），台账一直停在 🚧「待对拍复测」。
+
+**双侧 UI 实测**（`/tmp/issue096_home_ab.mjs`；43 原版 30895 ↔ 复刻 30893；复刻端因有 23 个集群，先点击 `k3s43` 卡片对齐原版唯一集群）：
+- 区块标题两侧一致：`集群概览` / `当前集群概览` / `资源用量`；图表/列表标题 `资源对象计数` / `节点 Pod 分布` / `异常工作负载` / `最近事件` 两侧一致；
+- 5 张 KPI 标签与提示格式一致：`节点` / `CPU 使用率` / `内存使用率` / `异常工作负载` / `告警事件`（含 `N 个容器组`、`used / total 核`、`used / total GiB`、`面板内 N 个异常对象`、`最近 N 条事件中的 Warning`）；
+- 表格列头一致：异常工作负载 `类型 名称 原因 命名空间`，最近事件 `原因 消息 时间`；
+- 选中 `k3s43` 后：两侧 `节点 3 / 227 个容器组`、`异常工作负载 1`（同为 `Pod loadgenerator-c4f9c7cdb-ss22b Failed · Error deepflow-ingress-demo`）、`告警事件 1` 完全对齐；CPU / 内存百分比为实时采样，不同时刻有正常漂移；
+- 集群卡片格式一致：`k3s43 健康 CPU xx% 内存 xx% v1.32.5+k3s1`。
+
+**请求面对比（`/tmp/home_reqs.json`）**：两侧同源端点集合一致 —— `select-cluster?includeAllImportStatus=true`、7 类 `cache-status`、`cache-data-count`、`pod-count-on-nodes`、6 类异常负载 `cluster-cache?onlyAbnormal=true&abnormalWorkloadFirst=true`、`events?orderBy=lastTimestamp,desc`、`/k8s-api/<cid>/api/v1/nodes`、`cache/metrics-server/nodes`。原版多 1 条 `resource-name-to-kind?resource=nodes` 与 1 条普通 `select-cluster`（复刻用本地 kind 映射 / 已有当前集群缓存，结果等价）。
+
+**过程中排除的伪差异**：① 首次对比时复刻异常工作负载 3 vs 原版 2，原因是复刻缓存中 `argus/migrate` Job 仍为旧状态（active=1），触发复刻 `restart-full-sync?scope=all` 后该 Job 转为 succeeded，异常数与行恢复为 1 == 1；② 原版存在 2 个隐藏的 `.kb-sparkline > canvas`（点数不足时仍初始化），复刻按 `v-if` 不渲染 canvas、空态同样显示 `—`，属不可见 DOM 细差。
+
+**门禁**：`npx vitest run src/views/home/__tests__/homeCluster.test.ts` 通过（2/2）；本轮无代码改动（仅台账）。
 
 

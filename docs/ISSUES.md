@@ -198,6 +198,7 @@
 | ISSUE-169 | P2 | 前端 | **资源全景图：命名空间筛选未下推到 `cluster-cache`，集群级对象（节点 / 名称空间 / ClusterRole …）被画进图（原版带 `clusterIdNamespaces`，这类对象返回 0 条、不画）** | ✅ 已修（2026-12-17；前端 `c010bff`：命名空间筛选下推 + 集群级资源不做直连兜底 + 去掉 `visibleNodes` 逆向补偿；43 双侧 4 组深链节点数/kinds 完全一致） |
 
 | ISSUE-171 | P2 | 前端 | **顶部「主题设置」抽屉缺失**：复刻顶部只有 vben 的 ThemeToggle（aria-label=dark，仅切暗/亮），没有原版的 450px 主题抽屉 / 6 套调色板 / 自定义主色 / 暗色三态 / 重置品牌主题 / 界面 5 开关 / 页脚 | ✅ 已修（2026-12-17：新增 theme/kubuddyTheme.ts + components/KubuddyThemeSettings.vue（替换 ThemeToggle 插槽）+ components/KubuddyFooter.vue；6 套 palette 与 5 色×12 变量按原版算法（暗色混合目标通道等效 20.5）生成，350 个变量与原版快照 0 差异；kuboard-global / kuboard-brand-override 持久化，切换/自定义主色/暗色三态/重置/页脚开关均跨刷新生效；页脚默认显示 https://kuboard.cn 高 31px） |
+| ISSUE-172 | P2 | 前端 | **深色主题 UI 未对齐**：切深色后 Element Plus 语义变量停留在浅色（抽屉/表格/输入框白底）；首页与资源列表页局部硬编码浅色令牌覆盖根令牌；资源全景图 VueUse useDark 独立改写 html.dark 覆盖主题抽屉；创建页/导入页/登录页硬编码白色；深色布局底色取 vben 默认（#14161a/#1c1e23）而非原版（#0a0d14/#11151d） | ✅ 已修（2026-12-17；global.css 统一原版全部 --kb-* 令牌到 html:root + html.dark:root/.dark，补齐 EP 表格/标签页/error 暗色调色板；home/list 移除局部令牌块继承根令牌；资源全景图改用 preferences.isDark；创建页/构造菜单/登录页/OIDC/编辑器暗色适配；light Vben 布局 token 对齐。43 实测深色 14 个页面无白色区域，表格/抽屉/标题/背景色与原版一致，浅色主背景/文字/表格色也一致） |
 | ISSUE-166 | P3 | 后端 | **资源全景图抽屉 YAML 的嵌套对象字段序与原版不同，且缓存对象多出 `metadata.managedFields` 与 `null` 字段**（原版顶层/metadata 是 Java HashMap 桶序、嵌套保 apiserver 原序、NON_NULL 不写 null、缓存不含 managedFields；复刻此前全层字母序 + 有 managedFields + 有 `:null`。根因：`cluster_sync.go` 的 `saveSyncDataItemObj` 把对象解成 `map[string]any` 再 `mcpMarshalOrdered` 用 `sort.Strings` 序列化；输出侧 `clusterCacheItemOut.Data` 也是 `map[string]any`） | ✅ 已修（2026-12-16：`biz/service/cluster_object_content.go` 新增 `clusterObjectContent`（保序解码 → 删 `metadata.managedFields` → 顶层/metadata 按 Java HashMap 桶序 `javaHashMapKeyOrder` 重排、嵌套不动，`orderedmap.Map.Put` 自带 NON_NULL）；`cluster_sync.go:saveSyncDataItemObj` 改走它（失败回退旧路径）；`cluster_cache_list.go:toClusterCacheItem` 的 `Data` 改为保序结构；`cluster_cache2.go:listK8sObjectDirectly` 直连兜底同样保序。新增单测 `cluster_object_content_test.go` 4 例。**已实测**：`go test ./biz/service/... ./pkg/...` 全过；deploy 到 43 后 `restart-full-sync?scope=all` 重同步，43 双侧 cluster-cache 逐层键序 14/14 一致、`managedFields` 0 次、`:null` 0 次；`tools/kb_rm_yaml_order.mjs` 复拍 Pod/ConfigMap YAML **逐行一致**（3670 / 3416 字节，仅差原版末尾零宽字符）；`tools/kb_rm_yaml_toggles.mjs` 四种开关组合两侧同长（3670/5440 vs 3672/5442，差 2 字节零宽字符），取消勾选「隐藏 ManagedFields」两侧文本都不变） |
 | ISSUE-163 | P3 | 前端 | **资源全景图详情抽屉「YAML」页签的键序与原版不同**（原版 ConfigMap 顶层 `metadata → apiVersion → data → kind`、metadata 内 `uid → resourceVersion → name → namespace → creationTimestamp → annotations`；复刻端是字母序 `apiVersion → data → kind → metadata`） | ✅ 已修（2026-12-16：**前端** `detailYaml.ts` 加 Java `String.hashCode` + `HashMap` 桶序（`tableSizeFor`）重排**顶层与 metadata**；43 双侧 `tools/kb_rm_yaml_order.mjs` 复拍：ConfigMap 逐行一致（归一化零宽字符/不换行空格/行尾空白）、Pod/Service 顶层与 metadata 键序一致（提交 `a6a7b5a`）。**残留**：嵌套对象字段序仍为字母序（后端落库时把 JSON 解成 Go map 丢了原序） ⇒ 归 **ISSUE-166**） |
 | ISSUE-160 | P2 | 前端 | **/k8s/config-storage（configmaps）列表「大小」列与原版不一致**：原版按 data 各值 **UTF-8 字节数**之和、**1024 进制**、>=10 取整渲染（3983 B ⇒ `3.9 KB`），复刻旧实现用 `String.length` + 十进制 1000 且含 binaryData（⇒ `4.0 KB`） | ✅ 已修（2026-12-15：`columns.ts` 改 `humanSizeOriginal` + `configMapDataBytes`（TextEncoder UTF-8、1024 进制、>=10 取整、不含 binaryData）；补回归测试 5 例 + 变异自证；43 复拍 configmaps/deployments 两页 0 差异） |
@@ -8823,6 +8824,29 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 **43 复刻实测（/tmp/clone_theme_verify2.mjs）**：抽屉文本/6 卡名称/testid/圆点/三态/5 开关/标题/450px 宽度与原版一致；初始、切换 slate、浅色、深色、重置后 kuboard 暗色 变量与原版快照 0 差异（除 inline→computed 的映射变量解析值，实际色值相等）；自定义 #123456 → primary #123456、light-1 #2a4867、light-3 #597189、light-9 #e7ebee、dark-2 #132b42，override {paletteId:"kuboard",brandColor:"#123456"}；slate/dark/页脚关闭均跨 reload 保持，重置后 toast 正确且暗色保持；页脚文案 https://kuboard.cn、高 30（内层）。
 
 **门禁**：oxfmt ✓；vue-tsc ✓；vsh lint 0 error / 20 既有 warning；kb_ep_registry_check ✓（53 模板 / 54 注册）；pnpm run build:ele ✓；43 deploy apply + /ping 200 ✓。
+### ISSUE-172 深色主题 UI 对齐 —— ✅ 已修（2026-12-17）
+
+**根因**：
+1. `useElementPlusDesignTokens` 用了 `updateCSSVariables` 注入 `:root`（specificity 0,1,0），且其 `rootStyles` 在浅色初始化时捕获旧值，切深色后 `--el-bg-color / --el-text-color-* / --el-fill-color-*` 仍停在浅色 ⇒ 抽屉、表格、弹窗、输入框白底；
+2. `home.css (.kb-home)` 与 `list.css (.kb-list)` 各自硬编码了一份浅色 `--kb-*` / `--el-*` 令牌块，覆盖根节点深色令牌（首页卡片、资源列表页全白）；
+3. `resourceMap/index.vue` 用 VueUse `useDark()`（独立 localStorage key），加载时改写 `html.dark`，覆盖主题设置抽屉的暗色模式（全屏路由下尤甚）；
+4. 创建页 `create-form.css`、资源节点右键菜单、登录/OIDC 回调、集群导入编辑器硬编码白色/浅色文字；
+5. 深色布局底色取 vben 默认深色 token（main `#14161a` / header+sidebar `#1c1e23`），原版为 main `#0a0d14` / header+sidebar+card `#11151d` / overlay `#171c26` / border `#262a33`。
+
+**修复（kubuddy-frontend fac2aa0）**：
+- `apps/web-ele/src/styles/global.css`：从 `list.css/.kb-list` 抽出完整原版设计令牌迁到 `html:root, html:root .light`（specificity 0,1,1 压过 vben 运行时 `:root`，并把浅色 vben 布局 token 对齐原版 `#f6f7f9/#1f2329/#e5e7eb`）；`html.dark:root, html.dark .dark` 补原版深色 `--kb-*`、vben token（`--background: 222 33.3% 5.9%`、`--sidebar/--header: 220 26.1% 9%` 等）及 EP error 暗色 7 变量；补 `.el-table` 颜色变量（表体 bg-elevated / 表头 bg-subtle / 正文 text-primary / 表头 text-regular / 边框 border-lighter / 当前行 primary-light-9）与 `.el-tabs__item.is-active { color: var(--kb-color-primary-text) }`。
+- `home.css` / `list.css`：删除各自浅色令牌块，只保留字体/内边距，改为继承根令牌（两页自动随 `html.dark` 与调色板变化）。
+- `resourceMap/index.vue`：`useDark()` 改为 `usePreferences().isDark`，不再独立改写 `html.dark`。
+- `create-form.css` 硬编码 rgb/hex 全部替换为 `--kb-*` / `--el-color-*` 令牌；`NodeContextMenu`、`login.vue`、`oidc-callback.vue` 背景改令牌；`ClusterImportForm` 跟随主题编辑器深色底（由 global.css 统一覆盖 `.editor-body:not(.is-dark)`）。
+
+**43 实测（Playwright，`/tmp/dark_pages_ab.mjs`、`/tmp/dark_broad.mjs`、`/tmp/dark_create_ab.mjs`、`/tmp/dark_login_ab.mjs`）**：
+- 深色（原版 30895 vs 复刻 30893）：首页/部署列表/部署详情/用户/用户组/角色/系统设置/配置备份/健康诊断/集群列表/创建部署/导入集群/Helm 列表/资源全景图/登录页 白色面积均为 0；
+- 逐项一致：html/body/main bg `rgb(10,13,20)`、color `rgb(230,232,238)`、header bg `rgb(17,21,29)`、抽屉 bg `rgb(17,21,29)`、卡片 bg `rgb(17,21,29)` border `rgb(38,42,51)`、表格 bg `rgb(17,21,29)` / color `rgb(230,232,238)` / th bg `rgb(14,18,25)` / th color `rgb(182,187,198)`、健康页 error alert bg `rgb(42,29,29)`；
+- 深色调色板：切 `palette-teal` 后 `--el-color-primary / --kb-color-primary / --kb-brand-color` 均为 `#0f766e`；
+- 浅色对照：main bg `rgb(246,247,249)` / color `rgb(31,35,41)`、表格 bg `#fff` / color `#1f2329` / th bg `#f9fafb` / th color `#4b5563` 与原版一致。
+
+**门禁**：oxfmt ✓；vue-tsc ✓；vsh lint 0 error / 20 既有 warning；vitest resourceMap 19 文件 + home 1 文件共 115/115 ✓；pnpm run build:ele ✓；43 deploy apply + /ping 200 ✓。
+
 
 
 

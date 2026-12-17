@@ -50,6 +50,11 @@ func authListBody(c *app.RequestContext) ([]any, bool) {
 	if err := jsonUnmarshal(raw, &arr); err != nil {
 		return nil, false
 	}
+	// 顶层 `null`：Go 解成 nil slice 不报错，但原版 Jackson @RequestBody List
+	// 把 body null 当不可读 ⇒ 400 ProblemDetail "Failed to read request"。
+	if arr == nil {
+		return nil, false
+	}
 	return arr, true
 }
 

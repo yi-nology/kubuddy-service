@@ -120,9 +120,9 @@
 | ISSUE-092 | P1 | 后端 | **复刻自造两个健康端点**（`GET /healthz` / `GET /api/health.kuboard.cn/v4/health`）⇒ 抢占原版的 **SPA fallback**（原版 `/healthz` 走 SpaController 的单段无点规则返回 index.html，复刻返回自造健康 JSON）；登录态下后者原版 404、复刻 200 | ✅ 已收口（2026-11-30：删自造端点 ＋ 新增「路由暴露面」常驻门禁；修后 14/14 一致） |
 | ISSUE-093 | P1 | 前端 | **`/cluster/modify-version` 页语义完全跑偏**：菜单节点（两侧逐字一致）是 `ModifyK8sVersion` / 「**调整镜像版本**」，原版该页＝选集群/类型/命名空间 → 列 workload → 改容器镜像 tag → 批量 PUT；复刻却做成「平台版本信息」页并调用**原版不存在**的 `/api/health.kuboard.cn/v4/health` | ✅ 已收口（2026-11-30：按原版语义重做该页 ＋ 修掉「门禁只构建不部署」的假绿面；终版前端门禁 15 步全绿） |
 | ISSUE-094 | P1 | 前端 | **`/cluster/import` 与 `/cluster/export` 两页语义完全跑偏**：菜单节点（两侧逐字一致）是 `ImportK8sObjects`/`ExportK8sObjects`（「导入 K8S 对象」/「导出 K8S 对象」），原版分别是**6 步导入向导**（选择导入文件→选择导入对象→调整存储卷参数→调整 NodePort→调整 Ingress 参数→确认，含 apply/create/delete、目标名称空间、依赖镜像替换标签）与**按类别导出 YAML**（工作负载/服务/配置/应用路由/Secrets/其他对象）；复刻把 import **跳转到「导入集群」表单**、把 export 做成**「配置快照」JSON** | ✅ 已收口（2026-11-30 第十三轮：按原版语义重做两页 ＋ EP 注册表补 7 个组件 ＋ 页面对拍覆盖率 0→≥0.9） |
-| ISSUE-095 | P1 | 前端 | **auth 用户/用户组/角色三页只读**：原版有 新增/编辑/删除/批量删除/重置密码 + 用户组绑定 + 角色授权（业务视图/API 视图/套用模板/保存授权）；复刻三页只有「查询/重置」⇒ **运维在复刻里根本建不了用户/组/角色**（后端 `v4/users`/`v4/group`/`v4/role` 的 POST/PUT/DELETE **复刻后端已具备**，纯前端缺口） | open（2026-11-30 第十四轮：**三个列表页已按原版重做**——列口径 / 折叠筛选区 / 行内操作 / 批量删除 / 列设置抽屉 / 常驻详情面板，语义覆盖 0.26→0.82、0.22→0.73、0.28→0.77；第十五轮：**三个 `:uid` 详情页也已重做**（用户详情＋用户组绑定表＋拥有权限表 / 组详情＋关联用户＋角色绑定表 / 角色详情＋权限授权树＋关联用户组表），角色授权树补全作用域 ＋ 套用模板；**新增/编辑表单仍待补**） |
+| ISSUE-095 | P1 | 前端 | **auth 用户/用户组/角色三页只读**：原版有 新增/编辑/删除/批量删除/重置密码 + 用户组绑定 + 角色授权（业务视图/API 视图/套用模板/保存授权）；复刻三页只有「查询/重置」⇒ **运维在复刻里根本建不了用户/组/角色**（后端 `v4/users`/`v4/group`/`v4/role` 的 POST/PUT/DELETE **复刻后端已具备**，纯前端缺口） | ✅ 已修（2026-12-17 复验结单：前端三页列表/详情/新增编辑表单/重置密码/绑定授权均已落地，双侧 UI 核对新增表单抽屉字段/按钮一致（仅品牌词 Kuboard↔KuBuddy 差异）；auth 端点双侧读取一致（role 列表/详情、group 详情逐字一致；user 详情仅 resourceVersion）；写边界矩阵修复后 14/14 一致；仅列表数量因复刻多测试数据不同） |
 | ISSUE-096 | P1 | 前端 | **首页语义与原版不同**：原版首页＝资源对象计数 / 节点 Pod 分布 / 异常工作负载（类型·名称·原因·命名空间）/ 最近事件（原因·消息·时间）；复刻＝通用统计卡片（集群总数/健康集群/异常集群）+ 快捷入口 + 集群列表 | 🚧 进行中（2026-11-30 第十五轮：**已按原版重做**——`views/home/` 新增 constants/helpers ＋ 5 个组件（集群卡片 / 两张 echarts 图 / 异常工作负载表 / 最近事件表），取数走原版同源的 5 个 `cluster-cache/*` 端点；**待对拍复测**） |
-| ISSUE-097 | P2 | 前端 | **`/config/health`、`/config/systemconfigs`、`/config/backup` 三页语义不同**：原版＝「问题检测 + 集群同步状态表（K8s 版本/apiserver/导入状态/同步方式/最近全量同步/轮询间隔/缓存健康…）+ 检测连通性/开始探测/重启全量同步」/「分栏设置（JWT Token/集群缓存/日志参数/用户登录/审计策略/界面/节点 Shell/MCP Server/配置备份/菜单项）+ 重新生成」/「导出配置快照（包含内容/导出格式 JSON·YAML/敏感信息/上次导出）」；复刻＝「平台信息+诊断结论」/「配置对象列表」/「备份提醒」 | 📌 备料完成（2026-11-30 第十五轮：**原版三页的 DOM 结构与全部中文字面已从原版构建产物取全**——备份页 95 条 i18n（`index-sNxpP6jV.js`）、授权树/角色页（`RolePageAuthorities-rPwzAGI-.js`）、健康页 4 个子组件 chunk；**实现待做**；另记：复刻后端**没有** `config.kuboard.cn/v4/backup` 与 `login-backup-reminder/status` 端点 ⇒ 备份页要真落地需先补后端） |
+| ISSUE-097 | P2 | 前端 | **`/config/health`、`/config/systemconfigs`、`/config/backup` 三页语义不同**：原版＝「问题检测 + 集群同步状态表（K8s 版本/apiserver/导入状态/同步方式/最近全量同步/轮询间隔/缓存健康…）+ 检测连通性/开始探测/重启全量同步」/「分栏设置（JWT Token/集群缓存/日志参数/用户登录/审计策略/界面/节点 Shell/MCP Server/配置备份/菜单项）+ 重新生成」/「导出配置快照（包含内容/导出格式 JSON·YAML/敏感信息/上次导出）」；复刻＝「平台信息+诊断结论」/「配置对象列表」/「备份提醒」 | ✅ 已修（2026-12-17 复验结单：三页 UI 关键控件/文案双侧齐全一致（health / systemconfigs / backup）；后端端点均在且结构同构——diagnostics 200、system-config 列表 200 逐字一致、disableable 200 一致、menu-tree 200、login-backup-reminder/status 200、backup 导出 200（sections 完全一致）；差异仅复刻测试数据/残留（23 vs 1 集群、多测试用户/组/Helm 仓库、ConfigLogin 残留 OIDC 字段/allowMultipleLogins、admin 有备份提醒静音记录）；旧台账“后端无 backup / login-backup-reminder 端点”已过时） |
 | ISSUE-099 | P2 | 后端 | **授权目录按 scopeType 过滤**：复刻 `authority-option/catalog?type=kuboard` 只返回 kuboard 作用域的 4 个分组（集群管理 / 应用管理 / …），而原版业务视图树展示**全量资源**（节点 / 服务 / 部署 / 存储卷 / …）并把「其他类型角色的授权项仅作展示，请在对应类型角色中配置。」置为只读 ⇒ kuboard 角色页在复刻里看不到 cluster/namespace 资源，**授权面比原版窄** | ✅ 已修（2026-12-15：cluster/namespace 作用域改走集群 discovery 对齐原版——clusterIds/模板集群(ready,update_time desc,最多3个)/warnings/无ready集群回落静态JSON/verbs固定序/flowcontrol版本过滤；新增 auth_authority_discovery_test.go 4 例 + 变异自证；43 带 clusterIds 指定同一 k3s43 的 options 与 catalog JSON 与原版完全一致） |
 | ISSUE-098 | P3 | 前端 | **菜单分组节点可点击性分歧**：原版 `/auth`、`/config`、`/cluster-management`、`/app-management` 等**分组节点无 component ⇒ 点进去是 404 页**；复刻把它们**渲染成了真实页面**（用户列表/系统设置/集群列表/Helm Release） | 记档（2026-11-30：有意分歧，**不改**——原版行为是缺陷、复刻是改进；记档防后续对拍误判为 bug） |
 | ISSUE-100 | P1 | 前端 | **模板用了 `<el-radio-button>`，但 Element Plus 按需注册表里没有 `ElRadioButton`**：第十四轮 auth 角色页新增「业务视图 / API 视图（高级）」切换用了 `el-radio-button` ⇒ 组件注册门（`tools/kb_ep_registry_check.mjs`）判红 ⇒ `deploy_fe.sh` 中断 ⇒ **前端产物没更新到 `public/`**（部署面继续跑旧资产）；若只看「构建成功」会误判已部署 | ✅ 已收口（2026-11-30 第十六轮：`adapter/element-plus.ts` 按既有约定补 import / 组件导出 / `EP_COMPONENTS` 三处登记；注册门 36 个模板组件 / 41 个注册项通过；随后 `deploy_fe.sh` DEPLOY_OK，`public/index.html` 与最新构建 sha 一致） |
@@ -4740,7 +4740,7 @@ podschedulingreadiness / traefik CRD 页）⇒ 全部 `inScope: true`、`is404: 
 本轮**只验页面语义与标签覆盖**，**没有点过「确 定」**（写操作与 ISSUE-093 同口径：
 能力靠无副作用方式核验，破坏性动作留给人工在真实环境执行）。
 
-### ISSUE-095 auth 用户 / 用户组 / 角色三页只读 —— open（2026-11-30 第十三轮挖出）
+### ISSUE-095 auth 用户 / 用户组 / 角色三页只读 —— ✅ 已修（2026-12-17 复验结单；原 open 2026-11-30）
 
 **事实**：原版这三页都有完整 CRUD 与关联编辑 —— 用户页：新增用户 / 批量删除用户 / 编辑 / 删除 /
 重置密码（详情页还有「新增用户用户组绑定 / 批量删除用户用户组绑定」）；用户组页：新增用户组 /
@@ -4781,7 +4781,7 @@ NodePodChart / AbnormalWorkloadList / RecentEvents）；图表用 **`@vben/plugi
 `cluster-cache`（异常工作负载 6 类 round-robin 交错合并上限 50 ＋ 最近事件 10 条）。
 **待对拍复测后补覆盖率数字。**
 
-### ISSUE-097 config/health、config/systemconfigs、config/backup 三页语义不同 —— 📌 备料完成（实现待做）
+### ISSUE-097 config/health、config/systemconfigs、config/backup 三页语义不同 —— ✅ 已修（2026-12-17 复验结单；原 📌 备料 2026-11-30）
 
 > **第十五轮备料**：原版三页的 DOM 结构与**全部中文字面**已从原版构建产物取全，下一轮可直接落码：
 >
@@ -4977,7 +4977,7 @@ ISSUE-093（「调整镜像版本」页被做成「平台版本信息」页）�
 - **本轮挖出但未修（已记档）**：ISSUE-095（auth 三页只读）、ISSUE-096（首页语义不同）、
   ISSUE-097（config 三页语义不同）、ISSUE-098（菜单分组节点可点击性，有意分歧）。
 
-### ISSUE-095 auth 三页只读（列表页已重做，:uid 详情页待补）—— 🚧 进行中（2026-11-30 第十四轮）
+### ISSUE-095 auth 三页只读（列表页已重做，:uid 详情页待补）—— ✅ 已修（2026-12-17 复验结单；原 🚧 2026-11-30）
 
 **原症状**：`/auth/users`、`/auth/groups`、`/auth/roles`（含 `:uid`）只渲染只读列表，
 缺原版的列口径 / 筛选区 / 行内操作 / 批量删除 / 列设置 / 常驻详情面板 ⇒ 页面能打开但**不是原版那一页**。
@@ -8756,5 +8756,37 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
    - 复刻新采 vs 原版新采：除上述 4 条外全部一致。其间发现 43 复刻 `ConfigLogin.enableOidc=true`（测试遗留，`login-start` 302 跳外部 IdP）vs 原版 false（503 `oidc_not_configured`）⇒ 已 PUT 还原为 false（`/tmp/issue131_oidc_fix.log`，复测 clone `login-start` → 503 `oidc_not_configured`）。
    - 金本刷新：`tools/probe/golden/spa-golden-orig.json` + 新增 `spa-golden-orig-v4371-20261217.json`（token/garbage 以 12-17 活体重采为准；上述 4 条状态相关保留 12-07 规范态）；`SHA256SUMS` / `README.md` 同步。
 4. **门禁与部署**：`gofmt` 无改动；`go vet ./pkg/middleware/...` 通过；`go test ./pkg/middleware/...` 通过；`go build ./...` 通过；已部署 43（`/ping` 200）；`check_ledger_index.py` 通过（168 索引行 / 141 章节 / 115 可判状态一致）；`KB_PROBE_PASSWORD=<clone> python3 tools/probe/diff_contract.py http://10.60.226.43:30893 --golden tools/probe/golden/spa-golden-orig.json` → **TOTAL=819 REAL_MISMATCH=0（豁免 SPA×18 活数据×1）**（`/tmp/issue131_gate.log`）。**保留项**：`/k8s-api/zzz/version [token]` 4 条原版运行时状态相关项（金本保留 12-07 规范态；live-vs-live 模式已豁免）。
+
+### ISSUE-095 auth 三页只读（详情/表单/绑定授权）—— 复验（2026-12-17）—— ✅ 已修
+
+**复验背景**：台账还挂在 open / 🚧（"新增/编辑表单仍待补""重置密码复用 reset-mfa"），2026-12-17 对 43 原版 30895 ↔ 复刻 30893 做双侧 UI 与 auth 端点实测。
+
+**前端双侧 UI（Playwright，`/tmp/issue095_097_ui.mjs` / `/tmp/issue095_forms2.mjs`）**：
+- `/auth/users` `/auth/groups` `/auth/roles` 关键控件两侧一致：查询/重置/展开/新增用户|用户组|角色/批量删除用户|用户组|角色（行内 编辑/重置密码/删除）。
+- 点击「新增」打开抽屉：两侧标题与表单 label/input 数一致 —— 用户：编号/用户名/姓名/邮箱/失效日期（5 inputs）；用户组：ID/名称/描述（3）；角色：ID/名称/描述/作用域类型（4）；唯一差异是作用域选项品牌词 Kuboard ↔ KuBuddy（预期品牌差）。
+- 代码复核：`resetUserPassword` 已接 `users/{uid}/reset-password`（列表行内与 UserPage）；`UserFormDrawer`/`GroupFormDrawer`/`RoleFormDrawer`、用户组/角色绑定与授权对话框均在。
+
+**auth 端点双侧（`/tmp/issue095_097_ep.py`、`/tmp/issue095_097_werr.py`；结果 `/tmp/issue095_097_endpoints.json`、`/tmp/issue095_097_write_err.json`）**：
+- 读取：`GET users/00000000001` 仅 `metadata.resourceVersion` 差（0 vs 5，易变字段）；`group/00000000001`、`role` 列表、`role/00000000001`、`role/00000000002`、不存在 uid 的 404 归一后逐字一致；`user-group` / `group-role` 列表结构一致（条数差 = 复刻多测试数据）。
+- 写边界：修复 2 类 —— ① `POST user-group` / `group-role` body=`null`：原版 400 ProblemDetail `Failed to read request`，复刻曾 200 data=0（`authListBody` 现将 nil slice/`null` 判不可读）；② `POST users/{uid}/reset-mfa` 空体：原版 400 `Failed to read request`，复刻曾 400 `Invalid request content.`（`resetMfa` 先判空体）。修复后 14 例写边界矩阵双侧 **14/14 一致**。
+- 回归测试：新增 `biz/service/auth_list_body_null_test.go`；`auth_reset_mfa_fix_test.go` 增空体用例。
+**门禁/部署**：`go test ./biz/service/`、`go build ./...` 通过；部署 43 后复测 14/14。
+
+### ISSUE-097 config/health、systemconfigs、config/backup 三页 —— 复验（2026-12-17）—— ✅ 已修
+
+**前端双侧 UI（`/tmp/issue095_097_ui.mjs`，结果 `/tmp/issue095_097_ui.json`）**：
+- `/config/health`：问题检测 / 开始探测 / 检测连通性 / 重启全量同步 等两侧齐全；
+- `/config/systemconfigs`：JWT Token / 集群缓存 / 日志参数 / 用户登录 / 审计策略 / 界面 / 节点 Shell / MCP Server / 配置备份 / 菜单项 / 重新生成 两侧齐全；
+- `/config/backup`：导出配置快照 / 导入配置快照 / 包含内容 / 导出格式 / 上次导出 / 差异预检 两侧齐全。
+
+**后端端点双侧（`/tmp/issue095_097_ep.py`，结果 `/tmp/issue095_097_endpoints.json`）**：
+- `GET /api/config.kuboard.cn/v4/system-config`：200，归一后**逐字一致**（4612 bytes）。
+- `GET /api/config.kuboard.cn/v4/system-config/00000000500`：200，结构同构；差异为复刻环境/测试残留（`allowMultipleLogins=true` vs false；OIDC 测试字段 `oidcIssuerUri=http://10.60.226.44:30892`、`oidcClientId=kuboard`、`oidcClientSecret=ENC:…`、`oidcDisplayName=zeus`、`oidcAllowedOrigins` 3 项；以及 clone 多出的 `userRespositoryWebhookUrl`/`webhookSharedSecret`/`*RateLimit*` 空/默认字段）。`enableOidc` 已于 16:28 还原 false。
+- `GET /api/health.kuboard.cn/v4/diagnostics`：200，顶层 `timestamp/platform/clusters/cacheResources/license/proxy/webSocket/maxRequestHeaderBytes/requestSizeFormula/findings` 双侧同构；体积 19,918 vs 343,107 因复刻库 **23 集群 vs 原版 1 集群**（环境数据差）。
+- `GET /api/system-config.kuboard.cn/v4/k8s-resources/disableable`：200，归一后**逐字一致**（8189 bytes）；`menu-tree`：200，11 个顶层一致（数据量因集群数差）。
+- `GET /api/login.kuboard.cn/v4/login-backup-reminder/status`：200（**旧台账"后端没有此端点"已过时**）；字段集仅复刻多 `mutedUntil`（复刻 admin 有历史静音记录；原版无 ⇒ NON_NULL 省略），`lastExportTime` 差异为各自导出记录不同。
+- `GET /api/config.kuboard.cn/v4/backup`：200；`spec` sections 两侧完全一致（roles/groups/groupRoles/userGroups/users/systemConfigs/clusters/helmRepos/licenses/keySecrets）；差异仅为数据量（groups 1 vs 2、users 1 vs 3、groupRoles 3 vs 6、userGroups 1 vs 3、clusters 1 vs 23、helmRepos 0 vs 1）与 `metadata` 版本/快照号/时间（brand：kuboardVersion v4.3.7.2 vs kubuddyVersion v0.3.16-…）。
+
+**结论**：三页与后端能力均已具备且双侧结构一致；剩余差异均为复刻测试数据/残留（非代码缺陷）。
 
 

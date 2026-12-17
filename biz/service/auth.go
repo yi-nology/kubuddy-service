@@ -2102,6 +2102,12 @@ func (s *Services) resetMfa(ctx context.Context, c *app.RequestContext, req any)
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
+	// 空体：原版 Jackson @RequestBody 读不到内容 ⇒ HttpMessageNotReadableException ⇒
+	// 400 ProblemDetail "Failed to read request"（先于 @Valid 校验）。
+	if len(bytes.TrimSpace(c.Request.Body())) == 0 {
+		problem.Write(c, http.StatusBadRequest, "Bad Request", "Failed to read request")
+		return
+	}
 	body := authRawBody(c)
 	// ---- @Valid AdminResetMfaRequest：reason @NotEmpty @Size(max=500)、issueRecoveryCodes @NotNull ----
 	// 任一失败 ⇒ MethodArgumentNotValidException ⇒ 400 + KuboardResponse 信封

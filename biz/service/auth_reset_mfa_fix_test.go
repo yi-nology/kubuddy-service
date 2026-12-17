@@ -200,3 +200,16 @@ func TestResetMfaWritesAuditEvent(t *testing.T) {
 		t.Fatalf("user_name = %v, want admin", row.UserName)
 	}
 }
+
+// TestResetMfaEmptyBodyIsUnreadable 空请求体 ⇒ 400 ProblemDetail "Failed to read request"
+// （原版 Jackson @RequestBody 不可读，先于 @Valid 校验；2026-12-17 43 双侧实测）。
+func TestResetMfaEmptyBodyIsUnreadable(t *testing.T) {
+	s := newLoginTestServices(t, &db.TableUser{})
+	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/u1/reset-mfa")
+	fixJSONBody(c, "")
+	s.resetMfa(context.Background(), c, &auth.UserControllerResetMfaReq{UID: "u1"})
+	if c.Response.StatusCode() != http.StatusBadRequest ||
+		!strings.Contains(string(c.Response.Body()), `"detail":"Failed to read request"`) {
+		t.Fatalf("空体应为 400 Failed to read request，实际 status=%d body=%s", c.Response.StatusCode(), c.Response.Body())
+	}
+}

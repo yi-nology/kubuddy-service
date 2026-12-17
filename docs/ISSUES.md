@@ -127,7 +127,7 @@
 | ISSUE-098 | P3 | 前端 | **菜单分组节点可点击性分歧**：原版 `/auth`、`/config`、`/cluster-management`、`/app-management` 等**分组节点无 component ⇒ 点进去是 404 页**；复刻把它们**渲染成了真实页面**（用户列表/系统设置/集群列表/Helm Release） | 记档（2026-11-30：有意分歧，**不改**——原版行为是缺陷、复刻是改进；记档防后续对拍误判为 bug） |
 | ISSUE-100 | P1 | 前端 | **模板用了 `<el-radio-button>`，但 Element Plus 按需注册表里没有 `ElRadioButton`**：第十四轮 auth 角色页新增「业务视图 / API 视图（高级）」切换用了 `el-radio-button` ⇒ 组件注册门（`tools/kb_ep_registry_check.mjs`）判红 ⇒ `deploy_fe.sh` 中断 ⇒ **前端产物没更新到 `public/`**（部署面继续跑旧资产）；若只看「构建成功」会误判已部署 | ✅ 已收口（2026-11-30 第十六轮：`adapter/element-plus.ts` 按既有约定补 import / 组件导出 / `EP_COMPONENTS` 三处登记；注册门 36 个模板组件 / 41 个注册项通过；随后 `deploy_fe.sh` DEPLOY_OK，`public/index.html` 与最新构建 sha 一致） |
 | ISSUE-101 | P2 | 后端 | **DDL 咨询锁的键只按 sqlMode 取、不含目标库维度**：`pkg/ddl/ddl.go` 注释写「锁键取『目标库』维度」，实现是 `LockKey: "kuboard-ddl-" + sqlMode` ⇒ 同一个 MySQL 服务端上、**不同库**的两个实例会互相阻塞（实测：本机复刻实例持锁期间，集群内新 Pod 的建表在 `information_schema.processlist` 里显示 `User lock` 等待 4 分钟以上）；且进程被杀后 TCP 处于假死态时 `GET_LOCK` 随会话存活 ⇒ 锁不自动释放，需在服务端 `KILL` 会话才能放 | ✅ 已修（2026-12-15：锁键加入当前库名维度 `kuboard-ddl-<sqlMode>-<db>` + 单测；TCP 假死会话锁仍依赖服务端超时/DBA 处置的边界已记档） |
-| ISSUE-102 | P3 | 行为 | **「系统管理→资源定义」菜单树里，复刻自动登记了集群里发现的 11 个 CRD 组**（复刻 `CustomResources` 子项 **12** 个＝内建 `apiextensions.k8s.io-customresourcedefinitions` ＋ 11 个 `cr-*` 组；原版只列内建那 **1** 个）⇒ 根因（两库实测非推测）：复刻把 CRD 对象同步进 `kb_cluster_sync_data`（`k8s_api_group='apiextensions.k8s.io'` **66** 行），原版**一行 CRD 对象都没落**（**0** 行，CRD 实例进空 `api_group` 桶）⇒ 复刻是**超集**，用户菜单两侧完全一致 | 🚧 进行中（2026-11-30 第十六轮：记档待裁决，**本轮未改**——超集不破坏功能且对用户更友好；⚠ 原版侧该接口子项数实测在 12↔1 间漂 ⇒ 对拍须隔离复测后再定性） |
+| ISSUE-102 | P3 | 行为 | **「系统管理→资源定义」菜单树里，复刻自动登记了集群里发现的 11 个 CRD 组**（复刻 `CustomResources` 子项 **12** 个＝内建 `apiextensions.k8s.io-customresourcedefinitions` ＋ 11 个 `cr-*` 组；原版只列内建那 **1** 个）⇒ 根因（两库实测非推测）：复刻把 CRD 对象同步进 `kb_cluster_sync_data`（`k8s_api_group='apiextensions.k8s.io'` **66** 行），原版**一行 CRD 对象都没落**（**0** 行，CRD 实例进空 `api_group` 桶）⇒ 复刻是**超集**，用户菜单两侧完全一致 | 记档（不改，2026-12-17 复核：原版 `CustomResources` 子项 23 vs 复刻 32；差 9 个来自复刻 23 集群 vs 原版 1 集群的 CRD 并集；两侧 `login-menu` 12 项一致；有意超集、不判缺陷） |
 | ISSUE-103 | P1 | 后端 | **MCP 工具分类集合相对上游 v4.3.7.1 漂移**：上游 `WriteToolRegistry` 10 个（新增 `exec_pod_change`）、`PlanToolRegistry` 10 个（新增 5 个 plan 工具），复刻 `pkg/mcp/plantools.go` 仍只有**旧 5 个** ⇒ 审批门关闭时 5 个新 plan 工具**该藏没藏**（tools/list 多暴露 5 个）；`planStepAllowedTools` 只 9 个 ⇒ `exec_pod_change` **进不了 plan 审批流** | ✅ 已收口（2026-12-02 第十七轮：字节码级核实上游两个注册表（javap 常量池）⇒ 补齐 Go 侧两处集合；三条 tools/list 计数断言按上游新口径 24→31 / 5→10 / 28→31 更新并注明上游行号） |
 | ISSUE-104 | P1 | 判据 | **`extract_api.py` 的 `wire_name` 同时当「线上名」和「thrift 字段名」** ⇒ header 名 `X-User-Role` 被写进 thrift 字段名 ⇒ hz 解析报 `parse error near Letter … "X"` ⇒ **生成链整条断在 hz 阶段**（185 路由出不来） | ✅ 已收口（2026-12-02 第十七轮：字段名用 Java 变量名（合法标识符）、线上名单独走 `wire` 字段作 `api.header`/`api.query` 字面量 ⇒ 4 处线上名（`X-User-Role` / `logout_token` / `origin` / `Content-Type`）逐字对齐上游且生成链可复现（两次产物逐字节一致）） |
 | ISSUE-105 | P3 | 行为 | **上游 `Set.of(...)` 的迭代顺序跨 JVM 随机**：`WriteToolRegistry`/`PlanToolRegistry` 用 `Set.of` ⇒ `Set.toString()` 顺序由 JVM SALT 决定 ⇒ 同 jar 连跑 8 次得到 8 种顺序 ⇒ 复刻无法逐字照抄「allowed: [...]」清单的顺序 | ✅ 已收口（2026-12-02 第十七轮：实测确认（javap + 8 次连跑）；复刻侧固定一份确定性顺序并在注释注明上游非确定性 ⇒ 集合成员逐项对齐上游，顺序不保证逐字） |
@@ -5047,7 +5047,7 @@ reset-mfa / unlock / reset-password、user-group 与 group-role 绑定）前端 
 **改法（未实施）**：锁键加库名维度 ⇒ `kuboard-ddl-<sqlMode>-<db>`；并补「进程退出 / 连接断开必释放」的用例
 （当前 `advisory unlock failed: 会话锁将泄漏到持锁连接关闭（池 lifetime 兜底）` 的日志已经暴露了这个洞）。
 
-### ISSUE-102 「系统管理→资源定义」菜单树：复刻自动登记集群发现的 CRD 组 —— 🚧 进行中（2026-11-30 第十六轮）
+### ISSUE-102 「系统管理→资源定义」菜单树：复刻自动登记集群发现的 CRD 组 —— 记档（不改，2026-12-17 复核；原 🚧 2026-11-30 第十六轮）
 
 **现象**（168 路差分收敛到 8 处后，逐条复现只剩这 1 条**行为差异**）：
 
@@ -5073,6 +5073,8 @@ reset-mfa / unlock / reset-password、user-group 与 group-role 绑定）前端 
 
 **改法（未实施）**：若要对齐原版口径 ⇒ 资源定义树只列「已登记的 K8sResourceDef」，不把集群自动发现的 CRD 组直接登记为资源定义；
 **本轮不改**。
+
+**2026-12-17 复核（43 双侧）**：原版 `menu-tree` 的 `CustomResources` 子项 = **23**（已不再是早先的 1；再次印证原版侧状态会漂）；复刻 = **32**；差 9 个为复刻库多集群（23 集群）的 CRD 并集（`chaosblade.io` / `clickhouse.altinity.com` / `extensions.istio.io` 等）；两侧 `login-menu` 12 项逐项一致。结论不变：复刻有意超集，不判缺陷，**记档不改**。
 
 ### ISSUE-103 MCP 工具分类集合相对上游 v4.3.7.1 漂移 —— ✅ 已收口（2026-12-02 第十七轮）
 
@@ -7835,6 +7837,8 @@ issue #25 的判据允许「游标翻页接口**或**语义声明」⇒ 对外�
    仓内 `deploy/cluster-credential/kuboard-admin-sa-10.44.56.106.yaml` 是另一台集群的）；
 2. 在 KuBuddy 里重新导入（`importType=kubeconfig`），或确认这两台已退役后删除登记；
 3. 删除/重建后**重开标签页**即可恢复预载（前端对失败集群「会话内不自动重试」）。
+
+**2026-12-17 复核**：两集群仍为 `status=error`、`importStatus=success`，`healthStatusReason` 仍为 `401 Unauthorized on GET .../api`（最近检查 18:00:51）⇒ 环境侧未处理；其余代码侧无新增动作。
 
 ### ISSUE-143 受限集群的 403 每页必现，且时有时无（P2 · 行为）—— 🟡 已订正（2026-12-14 第三十二轮）
 

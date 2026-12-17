@@ -8738,7 +8738,7 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 - Node 的「复制」文本仍无法做 UI 级 A/B（原版界面不显示 Node，见 ISSUE-169）；本轮用缓存对象键序核验：
   3 个 Node 在 260 个对象扫描中顶层/metadata 键序一致（`metadata,apiVersion,spec,kind,status`，List 形态）。
 - `status`/`spec` 内部出现 null 的其它资源类型（events、CRD 等）未抽样。
-- ISSUE-169（命名空间筛选未下推）已于 2026-12-17 修复（见该条）；Service 节点文字标签前缀、深色主题、非 1600×1000 视口 仍 open。
+- ISSUE-169（命名空间筛选未下推）已于 2026-12-17 修复（见该条）；Service 节点悬停提示（`bf8802c`：title=Kind / namespace、aria-label=Kind name）与资源详情页 `objectYaml`（剔除顶层 `status` 与 `metadata.managedFields`，`yaml` stringify indent 2 / lineWidth 0；Deployment/Pod 双侧逐字节一致）已于 2026-12-17 对齐原版并部署；深色主题、非 1600×1000 视口 仍 open。
 
 ### ISSUE-131 43 原版 2026-12-05 重建后 403 权限提示形态 & 复验（P1 · 后端）—— ✅ 已修（2026-12-17 结单）
 

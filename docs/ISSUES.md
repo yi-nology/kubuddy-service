@@ -195,7 +195,7 @@
 | ISSUE-167 | P3 | 前端 | **资源全景图详情抽屉「复制」按钮复制出的 YAML 文本格式与原版不同**（原版写进剪贴板的是 **js-yaml 默认 `dump`**：字符串单引号、长标量按 80 列折成 `>-`、末尾带换行；复刻此前沿用编辑器那份 `detailYaml`（双引号、块标量 `|`、不折行）） | ✅ 已修（2026-12-16：`apps/web-ele/src/views/k8s/resourceMap/detailYaml.ts` 新增 `copyYaml()`（js-yaml 4.1.1 默认 `dump`）；`index.vue:copyNodeYaml` 改调 `copyYaml(node.kubeObject)` ⇒ 抽屉 YAML 页「复制」与右键「复制 YAML」共用。43 双侧 `tools/kb_rm_copy_ab.mjs`（注入假 `navigator.clipboard` 抓 `writeText` 实参）复拍：Pod `kb-image-import` **5493 == 5493 字节逐字符相同**、ConfigMap `kb-chartrepo` 3480 完全相同、Service `kb-chartrepo` 828 完全相同；两个开关（隐藏 ManagedFields / 隐藏 Status）取消后复制文本两侧都不变） |
 | ISSUE-168 | P3 | 前端 | **资源全景图详情抽屉「复制」YAML——剩余资源类型抽样 A/B（Deployment / Ingress / Secret / Node）** | 📝 已抽样（2026-12-16：Deployment `redis`（zeus）3845 == 3845、Ingress `zeus-oidc`（zeus）1735 == 1735、Secret `zeus-secrets`（zeus）1544 == 1544，**全部逐字节相同**；Node 原版界面不显示（见 ISSUE-169），改用缓存对象核验：复刻端复制文本 == js-yaml 默认 `dump` 该 Node 对象（13559 字符）逐字节相等，两侧 Node 缓存对象结构一致（仅 `resourceVersion`/`lastHeartbeatTime`/`bootID` 等心跳字段不同）⇒ 无需修复。2026-12-17 复核：键序模型改正后（见 ISSUE-170）重新双侧复拍，Deployment `kubuddy-service`（kuboard）4784 == 4784、Deployment `redis`（zeus）3845 == 3845、Ingress `zeus-oidc` 1735 == 1735、ServiceAccount `default` 201 == 201 **全部逐字节相同**） |
 | ISSUE-170 | P2 | 后端/前端 | **资源全景图抽屉「复制」YAML 键序：原版 = 真实 Java 8 `HashMap` 迭代序（桶升序 + 桶内插入序），不是「桶内按规范字段序」**（旧 ISSUE-166/163 的模型在 Deployment `kubuddy-service`、ServiceAccount 等对象上错序；且原版缓存对象有两种形态：全量 List 态（`kind`/`apiVersion` 在**末尾**）与 watch 态（`apiVersion`/`kind` 在**最前**）） | ✅ 已修（2026-12-17：后端 `cluster_object_content.go` 新增 `javaHashMapIterationOrder`（`hashMapTableSizeFor` + `javaSpread` + 扩容/尾插/迭代），metadata 有 `managedFields` 才重排、无则保原序；增量同步走 watch 形态（`clusterObjectContentWatch`）、全量同步走 List 形态；前端 `detailYaml.ts` 不再重排键序。43 实测：260 个共有对象顶层键序 0 差异、metadata 0 差异；UI「复制」文本 Deployment/Ingress/ServiceAccount/Node-Cache 逐字节相同） |
-| ISSUE-169 | P2 | 前端 | **资源全景图：命名空间筛选未下推到 `cluster-cache`，集群级对象（节点 / 名称空间 / ClusterRole …）被画进图（原版带 `clusterIdNamespaces`，这类对象返回 0 条、不画）** | open（2026-12-16 记档，未修；超出本轮「复制文本」范围） |
+| ISSUE-169 | P2 | 前端 | **资源全景图：命名空间筛选未下推到 `cluster-cache`，集群级对象（节点 / 名称空间 / ClusterRole …）被画进图（原版带 `clusterIdNamespaces`，这类对象返回 0 条、不画）** | ✅ 已修（2026-12-17；前端 `c010bff`：命名空间筛选下推 + 集群级资源不做直连兜底 + 去掉 `visibleNodes` 逆向补偿；43 双侧 4 组深链节点数/kinds 完全一致） |
 
 | ISSUE-166 | P3 | 后端 | **资源全景图抽屉 YAML 的嵌套对象字段序与原版不同，且缓存对象多出 `metadata.managedFields` 与 `null` 字段**（原版顶层/metadata 是 Java HashMap 桶序、嵌套保 apiserver 原序、NON_NULL 不写 null、缓存不含 managedFields；复刻此前全层字母序 + 有 managedFields + 有 `:null`。根因：`cluster_sync.go` 的 `saveSyncDataItemObj` 把对象解成 `map[string]any` 再 `mcpMarshalOrdered` 用 `sort.Strings` 序列化；输出侧 `clusterCacheItemOut.Data` 也是 `map[string]any`） | ✅ 已修（2026-12-16：`biz/service/cluster_object_content.go` 新增 `clusterObjectContent`（保序解码 → 删 `metadata.managedFields` → 顶层/metadata 按 Java HashMap 桶序 `javaHashMapKeyOrder` 重排、嵌套不动，`orderedmap.Map.Put` 自带 NON_NULL）；`cluster_sync.go:saveSyncDataItemObj` 改走它（失败回退旧路径）；`cluster_cache_list.go:toClusterCacheItem` 的 `Data` 改为保序结构；`cluster_cache2.go:listK8sObjectDirectly` 直连兜底同样保序。新增单测 `cluster_object_content_test.go` 4 例。**已实测**：`go test ./biz/service/... ./pkg/...` 全过；deploy 到 43 后 `restart-full-sync?scope=all` 重同步，43 双侧 cluster-cache 逐层键序 14/14 一致、`managedFields` 0 次、`:null` 0 次；`tools/kb_rm_yaml_order.mjs` 复拍 Pod/ConfigMap YAML **逐行一致**（3670 / 3416 字节，仅差原版末尾零宽字符）；`tools/kb_rm_yaml_toggles.mjs` 四种开关组合两侧同长（3670/5440 vs 3672/5442，差 2 字节零宽字符），取消勾选「隐藏 ManagedFields」两侧文本都不变） |
 | ISSUE-163 | P3 | 前端 | **资源全景图详情抽屉「YAML」页签的键序与原版不同**（原版 ConfigMap 顶层 `metadata → apiVersion → data → kind`、metadata 内 `uid → resourceVersion → name → namespace → creationTimestamp → annotations`；复刻端是字母序 `apiVersion → data → kind → metadata`） | ✅ 已修（2026-12-16：**前端** `detailYaml.ts` 加 Java `String.hashCode` + `HashMap` 桶序（`tableSizeFor`）重排**顶层与 metadata**；43 双侧 `tools/kb_rm_yaml_order.mjs` 复拍：ConfigMap 逐行一致（归一化零宽字符/不换行空格/行尾空白）、Pod/Service 顶层与 metadata 键序一致（提交 `a6a7b5a`）。**残留**：嵌套对象字段序仍为字母序（后端落库时把 JSON 解成 Go map 丢了原序） ⇒ 归 **ISSUE-166**） |
@@ -8651,7 +8651,7 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 
 **未做**：Node 原版界面不可达 ⇒ 无双侧 UI 级 A/B；深色主题、非 1600×1000 视口未复拍。
 
-### ISSUE-169 资源全景图：命名空间筛选未下推到 cluster-cache，集群级对象被画进图（P2 · 前端）—— open（2026-12-16 记档）
+### ISSUE-169 资源全景图：命名空间筛选未下推到 cluster-cache，集群级对象被画进图（P2 · 前端）—— ✅ 已修（2026-12-17）
 
 **现象（43 双侧实测）**：
 - 原版 30895 打开 `/k8s/resource-map?clusterId=<cid>&namespaces=kuboard&sources=pods`，再在「数据源」面板勾「节点」：请求为
@@ -8664,7 +8664,22 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 
 **影响**：在「选了部分命名空间」的常见使用下，复刻端资源全景图会多出 Node / Namespace / ClusterRole 等集群级节点（及其关系边），节点数/分组数与原版不同。这也是本轮 Node 复制文本无法做 UI 级 A/B 的直接原因。
 
-**未修（本轮范围是「复制文本」）**。修法方向：`fetchFromCache` 在 `src.namespaced === false` 且当前有命名空间筛选时，把 `clusterIdNamespaces`（逗号串 `cid/ns1,cid/ns2`，后端 `querySpec` 已支持该参数）一并传给 `listClusterCache`，并去掉 `visibleNodes` 里那条逆向补偿（改为直接按返回结果过滤）。注意要复核「不选任何命名空间」时的默认口径（原版此时不发该参数 ⇒ 节点能取到）。
+**修复（2026-12-17，`kubuddy-frontend` `c010bff`）**：
+
+- **命名空间筛选下推**：`views/k8s/resourceMap/index.vue::fetchFromCache` 新增 `namespaces` 入参；`load()` 传入当前 `namespaceFilter`，非空时对所有资源（命名空间级与集群级一视同仁）都带 `clusterIdNamespaces=<cid>/<ns>`，由请求层 `paramsSerializer: 'repeat'` 序列化成**重复参数**（原版抓包证实：默认全选 41 个命名空间 → 41 个重复参数；`namespaces=kuboard` → 1 个）。抽成 `cacheScope.ts::clusterIdNamespacesParam` ＋ 4 条单测。CRD 定义（`customresourcedefinitions`）取数不传，与原版一致。
+- **集群级资源不做直连兜底**：`load()` 中 `!src.namespaced && nsScope.length > 0` 且缓存为空 ⇒ 直接返回空（原版实测 `nodes` / `namespaces` / `runtimeclasses` 缓存为空时不发 `/cluster-cache/direct`；不修这里的话直连会把 Node / ClusterRole 又拉回来）。
+- **去掉 `visibleNodes` 逆向补偿**：删除「集群级对象（namespace 为空）不受命名空间过滤影响」的放行逻辑，改为选中命名空间时直接按返回结果的 `n.namespace` 过滤。
+
+**双侧实测（43，2026-12-17，`/tmp/rm169_verify.mjs` 输出 `/tmp/rm169_verify.json`）**：
+
+| 深链 | 原版 30895 | 复刻 30893 | 请求参数对比 |
+| --- | --- | --- | --- |
+| `sources=pods,nodes,namespaces`（默认，41 ns） | 144 节点，全 Pod；`clusterIdNamespaces` 计数 41 | 144 节点，全 Pod；计数 41 | 一致，无 `/direct` |
+| `namespaces=kuboard&sources=pods,nodes,namespaces` | 8 节点，全 Pod；计数 1 | 8 节点，全 Pod；计数 1 | 一致，无 `/direct` |
+| `namespaces=kuboard&sources=pods,nodes,namespaces,clusterroles` | 8 节点，全 Pod；计数 1 | 8 节点，全 Pod（不再画 ClusterRole）；计数 1 | 一致，无 `/direct` |
+| `namespaces=zeus&sources=pods,nodes,namespaces,clusterroles,deployments` | 0 节点；计数 1 | 0 节点；计数 1 | 一致，无 `/direct` |
+
+**门禁与部署**：`oxfmt --check` 通过；`vue-tsc --noEmit -p tsconfig.json` 通过；资源全景图 `vitest` 19 文件 / 113 用例全过；`vsh lint` 0 error（20 既有 warning）；`pnpm run build:ele` 成功；`deploy.sh apply` 完成（`/ping` 200、首页 200）；线上二进制与前端 `index.html` sha256 已核对与本地构建产物一致。
 
 ### ISSUE-170 抽屉「复制」YAML 键序 = 真实 Java 8 HashMap 迭代序（P2 · 后端/前端）—— ✅ 已修（2026-12-17）
 
@@ -8715,5 +8730,5 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 - Node 的「复制」文本仍无法做 UI 级 A/B（原版界面不显示 Node，见 ISSUE-169）；本轮用缓存对象键序核验：
   3 个 Node 在 260 个对象扫描中顶层/metadata 键序一致（`metadata,apiVersion,spec,kind,status`，List 形态）。
 - `status`/`spec` 内部出现 null 的其它资源类型（events、CRD 等）未抽样。
-- ISSUE-169（命名空间筛选未下推）、Service 节点文字标签前缀、深色主题、非 1600×1000 视口 仍 open。
+- ISSUE-169（命名空间筛选未下推）已于 2026-12-17 修复（见该条）；Service 节点文字标签前缀、深色主题、非 1600×1000 视口 仍 open。
 

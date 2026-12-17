@@ -193,7 +193,8 @@
 | ISSUE-164 | P3 | 前端 | **资源全景图自动「适应屏幕」的缩放比原版小约 2%**（43 同参数、1600×1000 视口：原版 `scale=0.860645`，复刻端 `scale=0.843882`；卡片逻辑尺寸两侧同为 260×80，屏幕投影 223.8×68.9 vs 219.4×67.5；分组框屏幕尺寸同样小 2%） | ✅ 已修（2026-12-16：`fitMetrics` 包围盒口径对齐原版；43 双侧 `tools/kb_rm_fit_ab.mjs` 复拍，复刻 `scale=0.860645` 与原版一致（提交 `1777f23`）） |
 | ISSUE-165 | P3 | 前端 | **资源全景图抽屉 YAML「复制」：① 非安全上下文（内网 http）下原版静默无反应，复刻弹「复制失败，请手动选择文本」；② 复制内容口径**（原版复制的是**完整对象**（含 `status`），不受「隐藏 ManagedFields / 隐藏 Status」开关影响；复刻此前复制的是裁剪后的显示文本） | ✅ 已修（2026-12-16：`copyText` 在无 `navigator.clipboard` 时直接返回；`copySelectedYaml` 复制完整对象 YAML。43 实测：`tools/kb_rm_drawer_ab2.mjs` / `tools/kb_tmp_copy7.mjs`；原版复制文本 == js-yaml 默认 dump 该对象，5493 B） |
 | ISSUE-167 | P3 | 前端 | **资源全景图详情抽屉「复制」按钮复制出的 YAML 文本格式与原版不同**（原版写进剪贴板的是 **js-yaml 默认 `dump`**：字符串单引号、长标量按 80 列折成 `>-`、末尾带换行；复刻此前沿用编辑器那份 `detailYaml`（双引号、块标量 `|`、不折行）） | ✅ 已修（2026-12-16：`apps/web-ele/src/views/k8s/resourceMap/detailYaml.ts` 新增 `copyYaml()`（js-yaml 4.1.1 默认 `dump`）；`index.vue:copyNodeYaml` 改调 `copyYaml(node.kubeObject)` ⇒ 抽屉 YAML 页「复制」与右键「复制 YAML」共用。43 双侧 `tools/kb_rm_copy_ab.mjs`（注入假 `navigator.clipboard` 抓 `writeText` 实参）复拍：Pod `kb-image-import` **5493 == 5493 字节逐字符相同**、ConfigMap `kb-chartrepo` 3480 完全相同、Service `kb-chartrepo` 828 完全相同；两个开关（隐藏 ManagedFields / 隐藏 Status）取消后复制文本两侧都不变） |
-| ISSUE-168 | P3 | 前端 | **资源全景图详情抽屉「复制」YAML——剩余资源类型抽样 A/B（Deployment / Ingress / Secret / Node）** | 📝 已抽样（2026-12-16：Deployment `redis`（zeus）3845 == 3845、Ingress `zeus-oidc`（zeus）1735 == 1735、Secret `zeus-secrets`（zeus）1544 == 1544，**全部逐字节相同**；Node 原版界面不显示（见 ISSUE-169），改用缓存对象核验：复刻端复制文本 == js-yaml 默认 `dump` 该 Node 对象（13559 字符）逐字节相等，两侧 Node 缓存对象结构一致（仅 `resourceVersion`/`lastHeartbeatTime`/`bootID` 等心跳字段不同）⇒ 无需修复） |
+| ISSUE-168 | P3 | 前端 | **资源全景图详情抽屉「复制」YAML——剩余资源类型抽样 A/B（Deployment / Ingress / Secret / Node）** | 📝 已抽样（2026-12-16：Deployment `redis`（zeus）3845 == 3845、Ingress `zeus-oidc`（zeus）1735 == 1735、Secret `zeus-secrets`（zeus）1544 == 1544，**全部逐字节相同**；Node 原版界面不显示（见 ISSUE-169），改用缓存对象核验：复刻端复制文本 == js-yaml 默认 `dump` 该 Node 对象（13559 字符）逐字节相等，两侧 Node 缓存对象结构一致（仅 `resourceVersion`/`lastHeartbeatTime`/`bootID` 等心跳字段不同）⇒ 无需修复。2026-12-17 复核：键序模型改正后（见 ISSUE-170）重新双侧复拍，Deployment `kubuddy-service`（kuboard）4784 == 4784、Deployment `redis`（zeus）3845 == 3845、Ingress `zeus-oidc` 1735 == 1735、ServiceAccount `default` 201 == 201 **全部逐字节相同**） |
+| ISSUE-170 | P2 | 后端/前端 | **资源全景图抽屉「复制」YAML 键序：原版 = 真实 Java 8 `HashMap` 迭代序（桶升序 + 桶内插入序），不是「桶内按规范字段序」**（旧 ISSUE-166/163 的模型在 Deployment `kubuddy-service`、ServiceAccount 等对象上错序；且原版缓存对象有两种形态：全量 List 态（`kind`/`apiVersion` 在**末尾**）与 watch 态（`apiVersion`/`kind` 在**最前**）） | ✅ 已修（2026-12-17：后端 `cluster_object_content.go` 新增 `javaHashMapIterationOrder`（`hashMapTableSizeFor` + `javaSpread` + 扩容/尾插/迭代），metadata 有 `managedFields` 才重排、无则保原序；增量同步走 watch 形态（`clusterObjectContentWatch`）、全量同步走 List 形态；前端 `detailYaml.ts` 不再重排键序。43 实测：260 个共有对象顶层键序 0 差异、metadata 0 差异；UI「复制」文本 Deployment/Ingress/ServiceAccount/Node-Cache 逐字节相同） |
 | ISSUE-169 | P2 | 前端 | **资源全景图：命名空间筛选未下推到 `cluster-cache`，集群级对象（节点 / 名称空间 / ClusterRole …）被画进图（原版带 `clusterIdNamespaces`，这类对象返回 0 条、不画）** | open（2026-12-16 记档，未修；超出本轮「复制文本」范围） |
 
 | ISSUE-166 | P3 | 后端 | **资源全景图抽屉 YAML 的嵌套对象字段序与原版不同，且缓存对象多出 `metadata.managedFields` 与 `null` 字段**（原版顶层/metadata 是 Java HashMap 桶序、嵌套保 apiserver 原序、NON_NULL 不写 null、缓存不含 managedFields；复刻此前全层字母序 + 有 managedFields + 有 `:null`。根因：`cluster_sync.go` 的 `saveSyncDataItemObj` 把对象解成 `map[string]any` 再 `mcpMarshalOrdered` 用 `sort.Strings` 序列化；输出侧 `clusterCacheItemOut.Data` 也是 `map[string]any`） | ✅ 已修（2026-12-16：`biz/service/cluster_object_content.go` 新增 `clusterObjectContent`（保序解码 → 删 `metadata.managedFields` → 顶层/metadata 按 Java HashMap 桶序 `javaHashMapKeyOrder` 重排、嵌套不动，`orderedmap.Map.Put` 自带 NON_NULL）；`cluster_sync.go:saveSyncDataItemObj` 改走它（失败回退旧路径）；`cluster_cache_list.go:toClusterCacheItem` 的 `Data` 改为保序结构；`cluster_cache2.go:listK8sObjectDirectly` 直连兜底同样保序。新增单测 `cluster_object_content_test.go` 4 例。**已实测**：`go test ./biz/service/... ./pkg/...` 全过；deploy 到 43 后 `restart-full-sync?scope=all` 重同步，43 双侧 cluster-cache 逐层键序 14/14 一致、`managedFields` 0 次、`:null` 0 次；`tools/kb_rm_yaml_order.mjs` 复拍 Pod/ConfigMap YAML **逐行一致**（3670 / 3416 字节，仅差原版末尾零宽字符）；`tools/kb_rm_yaml_toggles.mjs` 四种开关组合两侧同长（3670/5440 vs 3672/5442，差 2 字节零宽字符），取消勾选「隐藏 ManagedFields」两侧文本都不变） |
@@ -8566,7 +8567,7 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 **验证**：`tools/kb_rm_drawer_ab2.mjs`（两侧同跑）＋ `tools/kb_tmp_copy7.mjs`（注入假 clipboard 抓实参）。
 **失败分支**：clipboard API 存在但 `writeText` 被拒时，原版弹 toast「复制失败，请手动选择文本」（`/tmp/copy6b_orig.json`：`events [['writeText',5493]]`、`toasts ['复制失败，请手动选择文本']`），与复刻 catch 分支文案一致。
 
-### ISSUE-166 抽屉 YAML 的嵌套对象字段序 / managedFields / null 对齐原版（P3 · 后端）—— ✅ 已修（2026-12-16）
+### ISSUE-166 抽屉 YAML 的嵌套对象字段序 / managedFields / null 对齐原版（P3 · 后端）—— ✅ 已修（2026-12-16；其中键序模型已被 **ISSUE-170** 修正：改为真实 Java 8 HashMap 迭代序）
 
 **现象**（43 双侧实测）：原版缓存对象保 **Kubernetes apiserver 原始嵌套字段序**（Pod `spec` 先 `volumes` 再 `containers`），顶层与 `metadata` 是 **Java HashMap 桶序**；缓存里**没有** `metadata.managedFields`、也没有 `:null`。复刻此前是全层字母序 + 有 managedFields + 有 `:null`（`status.conditions[].lastProbeTime:null`）。
 
@@ -8625,7 +8626,7 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 - 节点文字标签：复刻 Service 节点追加了 `Service / kuboard` 前缀（如 `Service / kb-chartrepoService / kuboardkb-chartrepo`），原版是 `Service / kuboardkb-chartrepo` —— **与本次无关的既有差异**，未修；
 - 其他资源类型（Node / Ingress / Deployment / Secret 等）的复制文本未逐一复拍（本次只抽 Pod / ConfigMap / Service 三类；口径已由 `copyYaml` 统一）⇒ 已由 **ISSUE-168** 补抽（Deployment / Ingress / Secret 逐字节相同；Node 因原版界面不显示，见 **ISSUE-169**）。
 
-### ISSUE-168 抽屉「复制」YAML —— 剩余资源类型抽样 A/B（P3 · 前端）—— 📝 已抽样（2026-12-16）
+### ISSUE-168 抽屉「复制」YAML —— 剩余资源类型抽样 A/B（P3 · 前端）—— ✅ 已抽样（2026-12-16；2026-12-17 复核通过）
 
 **背景**：ISSUE-167 只抽了 Pod / ConfigMap / Service 三类（口径已统一走 `copyYaml` = js-yaml 默认 `dump`）。本轮按要求补抽 Deployment / Ingress / Secret / Node。
 
@@ -8664,3 +8665,55 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 **影响**：在「选了部分命名空间」的常见使用下，复刻端资源全景图会多出 Node / Namespace / ClusterRole 等集群级节点（及其关系边），节点数/分组数与原版不同。这也是本轮 Node 复制文本无法做 UI 级 A/B 的直接原因。
 
 **未修（本轮范围是「复制文本」）**。修法方向：`fetchFromCache` 在 `src.namespaced === false` 且当前有命名空间筛选时，把 `clusterIdNamespaces`（逗号串 `cid/ns1,cid/ns2`，后端 `querySpec` 已支持该参数）一并传给 `listClusterCache`，并去掉 `visibleNodes` 里那条逆向补偿（改为直接按返回结果过滤）。注意要复核「不选任何命名空间」时的默认口径（原版此时不发该参数 ⇒ 节点能取到）。
+
+### ISSUE-170 抽屉「复制」YAML 键序 = 真实 Java 8 HashMap 迭代序（P2 · 后端/前端）—— ✅ 已修（2026-12-17）
+
+**现象（43 双侧实测，2026-12-16 晚）**：Deployment `kubuddy-service`（ns `kuboard`）的「复制」文本两侧不同——
+原版顶层键序 `metadata, apiVersion, kind, spec, status`，复刻 `metadata, apiVersion, spec, kind, status`
+（其余键序全同、长度相同 4784）。ISSUE-166 用的「同桶内按规范字段序排」模型在这个对象上判错。
+
+**根因（实测推导，75 个对象 / 10 种类型样本）**：原版把对象放进 Java `HashMap`（`new HashMap<>(n)`）后迭代输出，
+按 `HashMap` 的真实迭代规则：
+- 容量 = `tableSizeFor(键数)`，首 put 时分配；`count > threshold`（0.75×容量）时翻倍 rehash（旧桶元素按**原遍历顺序**前插/尾插到新桶——JDK8 `resize` 是尾插保序）；
+- `spread(h) = h ^ (h >>> 16)`，下标 = `spread & (cap-1)`；
+- 输出 = 桶下标升序，桶内按插入顺序。
+- **顶层**插入序 = apiserver 原始 List item 的字段序（跳过值为 null 的键），末尾追加 `kind`、`apiVersion`。
+- **metadata**：有 `managedFields` 时——按含 `managedFields` 的原序插表 → 迭代 → 再去掉 `managedFields`；
+  **无 `managedFields` 时保持 apiserver 原序**（如 ServiceAccount `default`、简单 Endpoints）。
+- 命中率：metadata **75/75**，顶层 **72/75**；另 3 个（Deployment `kubuddy-service`、Pod
+  `kubuddy-service-64d8555449-mfs8g`、EndpointSlice `kubuddy-service-9p2ml`）正是**被 watch 事件改写过**的对象
+  ⇒ 原版缓存里对象的键序取决于「最后一次写它的是哪条路径」：
+  - 全量同步（List 路径）→ **List 形态**：`kind`/`apiVersion` 在**末尾**；
+  - 增量/watch 路径 → **watch 形态**：`apiVersion`/`kind` 在**最前**（实测被 watch 写过的对象顶层为
+    `metadata, apiVersion, kind, spec, status`）。
+  实测原版 `restart-full-sync?scope=all` 后这些对象又回到 List 序。
+
+**修复（三处，均已部署 43 并推送）**：
+1. 后端 `kubuddy-service/biz/service/cluster_object_content.go`：
+   - 新增 `javaSpread` / `hashMapTableSizeFor` / `javaHashMapIterationOrder(keys)`（忠实模拟 `new HashMap<>(n)`：分配、尾插、去重、扩容、桶升序+桶内插入序）；
+   - `clusterObjectContent`（全量/List 路径）：List item 原序 + 末尾 `kind`、`apiVersion`；metadata 有 `managedFields` 时按含它的原序重排后去掉；
+   - 新增 `clusterObjectContentWatch`（watch 路径）：`apiVersion`、`kind` 提到最前（`prependKeys`），其余同；
+   - 删除旧 `javaHashMapTopCanonical` / `javaHashMapMetadataCanonical`（ISSUE-166 的规范序模型）。
+2. 后端 `biz/service/cluster_sync.go`：增量同步（对应原版 watch 事件）调 `saveSyncDataItemWatch` ⇒ watch 形态；
+   全量同步走 List 形态。**已撤回**两次过度修正（「同 rv 沿用已存内容」「有既有行即 watch 形态」）——
+   实测全量同步每 5 分钟会把整批缓存归一成 List 序（原版亦如此），依赖「保留旧内容」反而造成 260 个里 8 处不同；
+   收敛后只有「刚变更、还没被下一轮全量同步覆盖」的对象两侧瞬态不同（260 里 3 个，且 rv 相同）。
+3. 前端 `apps/web-ele/src/views/k8s/resourceMap/detailYaml.ts`：去掉顶层/metadata 的前端重排（`const ordered = clone`），
+   键序完全以后端 `clusterObjectContent` 输出的缓存对象为准（前端旧模型会把 158 个真实对象里 80 个改错）；
+   `__tests__/detail-yaml.test.ts` 改为 3 个「保持传入键序」用例。
+
+**修复后实测（43 双侧，2026-12-17）**：
+- `cluster-cache` 键序扫描（19 种资源类型 / 4 个命名空间 / 260 个共有对象）：顶层键序 **0 差异**、metadata **0 差异**（双侧 `restart-full-sync?scope=all` 后）。
+- `tools/kb_rm_copy_ab.mjs`（双侧注入假 `navigator.clipboard`）
+  - Deployment `kubuddy-service`（kuboard）**4784 == 4784** 逐字节相同，顶层 `metadata,apiVersion,spec,kind,status`；
+  - Deployment `redis`（zeus）**3845 == 3845**（同顶层序）；
+  - Ingress `zeus-oidc`（zeus）**1735 == 1735**；ServiceAccount `default`（kuboard）**201 == 201**。
+- 注意：若某对象刚被 watch 写过（两侧时序不同），会瞬态出现 watch/List 形态差异（键序）→ 双侧各跑一次
+  `POST /api/cluster.<domain>.cn/v4/cluster/<cid>/restart-full-sync?scope=all` 再比即可稳定一致。
+
+**仍未做 / 未确认**：
+- Node 的「复制」文本仍无法做 UI 级 A/B（原版界面不显示 Node，见 ISSUE-169）；本轮用缓存对象键序核验：
+  3 个 Node 在 260 个对象扫描中顶层/metadata 键序一致（`metadata,apiVersion,spec,kind,status`，List 形态）。
+- `status`/`spec` 内部出现 null 的其它资源类型（events、CRD 等）未抽样。
+- ISSUE-169（命名空间筛选未下推）、Service 节点文字标签前缀、深色主题、非 1600×1000 视口 仍 open。
+

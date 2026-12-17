@@ -850,14 +850,14 @@ func deniedRender(c *app.RequestContext, path, method, userName string) {
 		}
 		// ⚠️ 原版 2026-12-05 重建后，这族 403 的**响应体形态**已变：
 		// 文案不再带用户名，且新增 data.required ⇒ 见 permission_deny.go。
-		renderPermissionDenied(c, group, resource, v)
+		renderPermissionDenied(c, "kuboard", group, resource, v, "", "")
 		return
 	}
 	// k8s 前缀：用分析器判定 scopeType ⇒ 决定 403deny 的文案形态。
 	//
 	// 原版 CustomAccessDeniedHandler 按 apiResource.getScopeType() 分三种：
-	//   cluster    ⇒ 用户[X]没有权限对集群[C]接口分组[G]中的资源[R]执行[V]操作
-	//   namespace  ⇒ 用户[X]没有权限对集群[C]名称空间[NS]接口分组[G]中的资源[R]执行[V]操作
+	//   cluster    ⇒ 需要「集群（<cluster>）作用域」的 G / R / V 权限（data.required 带 cluster）
+	//   namespace  ⇒ 需要「名称空间（<cluster> / <namespace>）作用域」的 G / R / V 权限（带 cluster / namespace）
 	//   null/其它  ⇒ 不支持此类请求URL <uri>
 	if k8sPrefix(path) {
 		res, err := authz.AnalyzeK8sRuntime(method, path)
@@ -866,18 +866,19 @@ func deniedRender(c *app.RequestContext, path, method, userName string) {
 			return
 		}
 		if res.Acceptable && res.ScopeType != "" && res.Resource != "" {
-			// ⚠️ 原版文案用的是**原始 group**（k8s 的 api 分支是空串 ""），
-			// 不是 evaluate 内部归一化后的 "api"（归一化只影响查表，不影响文案）。
+			// 2026-12-17 活体实测（43 原版 30895）：cluster / namespace 作用域与
+			// kuboard 作用域共用新文案模板 + data.required；核心组（res.Group==""）
+			// 原版写作 "api"（实测 POST /k8s-api/<cid>/api/v1/nodes ⇒ apiGroup:"api"）。
 			group := res.Group
-			var msg string
-			if res.ScopeType == authz.ScopeNamespace {
-				msg = "用户[" + denyUserName(userName) + "]没有权限对集群[" + res.Cluster + "]名称空间[" + res.Namespace +
-					"]接口分组[" + group + "]中的资源[" + res.Resource + "]执行[" + string(res.Verb) + "]操作"
-			} else {
-				msg = "用户[" + denyUserName(userName) + "]没有权限对集群[" + res.Cluster + "]接口分组[" + group +
-					"]中的资源[" + res.Resource + "]执行[" + string(res.Verb) + "]操作"
+			if group == "" {
+				group = "api"
 			}
-			response.KubuddyJSON(c, 403, msg, response.ModeClose, false, true)
+			scopeType := string(res.ScopeType)
+			namespace := ""
+			if res.ScopeType == authz.ScopeNamespace {
+				namespace = res.Namespace
+			}
+			renderPermissionDenied(c, scopeType, group, res.Resource, string(res.Verb), res.Cluster, namespace)
 			return
 		}
 	}
@@ -887,22 +888,6 @@ func deniedRender(c *app.RequestContext, path, method, userName string) {
 }
 
 // ---------- 固定渲染 ----------
-
-// denyUserName 解析 403 拒绝文案里的用户名。
-//
-// 原版 CustomAccessDeniedHandler 用 authentication.getUserName()：
-//   - JWT 主体 ⇒ 取 JWT 的 "un" claim；
-//   - 内建用户库/AK.SK ⇒ 取 AK.SK 的 username；
-//   - 其它（匿名、Webhook token）⇒ 字面量 "unkownUser"（原版拼写如此）。
-//
-// Go 侧只有 JWT 一条主体路径 ⇒ 传入 JWT 的 un（= auth.User.Username）；
-// 匿名请求传空串 ⇒ 落回 "unkownUser"。
-func denyUserName(userName string) string {
-	if userName == "" {
-		return "unkownUser"
-	}
-	return userName
-}
 
 func full401(c *app.RequestContext) {
 	response.Emit(c, response.Shape{

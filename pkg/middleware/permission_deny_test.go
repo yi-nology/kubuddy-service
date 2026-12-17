@@ -111,9 +111,80 @@ func TestPermissionDeniedNoUsername(t *testing.T) {
 
 // TestPermissionDeniedMessageUnit 钉住文案模板本身（含品牌口径的展示名）。
 func TestPermissionDeniedMessageUnit(t *testing.T) {
-	got := permissionDeniedMessage("cluster.kuboard.cn", "cluster", "create")
+	got := permissionDeniedMessage("kuboard", "cluster.kuboard.cn", "cluster", "create", "", "")
 	want := "你的账号没有执行此操作的权限。需要「KuBuddy 作用域」的 cluster.kuboard.cn / cluster / create 权限，请联系管理员在「认证管理 → 角色」中为你的角色添加。"
 	if got != want {
 		t.Fatalf("文案不符：\n got=%s\nwant=%s", got, want)
+	}
+}
+
+// TestPermissionDeniedClusterNamespaceScopes 钉住 cluster / namespace 两种作用域的
+// 403 新形态（2026-12-17 43 原版 30895 活体实测样本；文案与 data.required 均逐字对齐，
+// 核心组 apiGroup 原版写作 "api"、非核心组写实际 group）。
+func TestPermissionDeniedClusterNamespaceScopes(t *testing.T) {
+	const cid = "a2mrz71m66f4"
+	cases := []struct {
+		method, path, wantMsg, wantData string
+	}{
+		{
+			"POST", "/k8s-api/" + cid + "/api/v1/nodes",
+			"你的账号没有执行此操作的权限。需要「集群（" + cid + "）作用域」的 api / nodes / create 权限，请联系管理员在「认证管理 → 角色」中为你的角色添加。",
+			`"data":{"required":{"scopeType":"cluster","apiGroup":"api","resource":"nodes","verb":"create","cluster":"` + cid + `"}}`,
+		},
+		{
+			"PATCH", "/k8s-api/" + cid + "/api/v1/nodes",
+			"你的账号没有执行此操作的权限。需要「集群（" + cid + "）作用域」的 api / nodes / update 权限，请联系管理员在「认证管理 → 角色」中为你的角色添加。",
+			`"data":{"required":{"scopeType":"cluster","apiGroup":"api","resource":"nodes","verb":"update","cluster":"` + cid + `"}}`,
+		},
+		{
+			"DELETE", "/k8s-api/" + cid + "/api/v1/nodes/ubuntu-2404-k3s-master01",
+			"你的账号没有执行此操作的权限。需要「集群（" + cid + "）作用域」的 api / nodes / delete 权限，请联系管理员在「认证管理 → 角色」中为你的角色添加。",
+			`"data":{"required":{"scopeType":"cluster","apiGroup":"api","resource":"nodes","verb":"delete","cluster":"` + cid + `"}}`,
+		},
+		{
+			"POST", "/k8s-api/" + cid + "/apis/rbac.authorization.k8s.io/v1/clusterroles",
+			"你的账号没有执行此操作的权限。需要「集群（" + cid + "）作用域」的 rbac.authorization.k8s.io / clusterroles / create 权限，请联系管理员在「认证管理 → 角色」中为你的角色添加。",
+			`"data":{"required":{"scopeType":"cluster","apiGroup":"rbac.authorization.k8s.io","resource":"clusterroles","verb":"create","cluster":"` + cid + `"}}`,
+		},
+		{
+			"POST", "/k8s-api/" + cid + "/api/v1/namespaces/kuboard/pods",
+			"你的账号没有执行此操作的权限。需要「名称空间（" + cid + " / kuboard）作用域」的 api / pods / create 权限，请联系管理员在「认证管理 → 角色」中为你的角色添加。",
+			`"data":{"required":{"scopeType":"namespace","apiGroup":"api","resource":"pods","verb":"create","cluster":"` + cid + `","namespace":"kuboard"}}`,
+		},
+		{
+			"PUT", "/k8s-api/" + cid + "/apis/apps/v1/namespaces/kuboard/deployments",
+			"你的账号没有执行此操作的权限。需要「名称空间（" + cid + " / kuboard）作用域」的 apps / deployments / update 权限，请联系管理员在「认证管理 → 角色」中为你的角色添加。",
+			`"data":{"required":{"scopeType":"namespace","apiGroup":"apps","resource":"deployments","verb":"update","cluster":"` + cid + `","namespace":"kuboard"}}`,
+		},
+		{
+			"DELETE", "/k8s-api/" + cid + "/api/v1/namespaces/kuboard/pods/mypod",
+			"你的账号没有执行此操作的权限。需要「名称空间（" + cid + " / kuboard）作用域」的 api / pods / delete 权限，请联系管理员在「认证管理 → 角色」中为你的角色添加。",
+			`"data":{"required":{"scopeType":"namespace","apiGroup":"api","resource":"pods","verb":"delete","cluster":"` + cid + `","namespace":"kuboard"}}`,
+		},
+		{
+			"POST", "/k8s-proxy/" + cid + "/apis/apps/v1/namespaces/kuboard/deployments",
+			"你的账号没有执行此操作的权限。需要「名称空间（" + cid + " / kuboard）作用域」的 apps / deployments / create 权限，请联系管理员在「认证管理 → 角色」中为你的角色添加。",
+			`"data":{"required":{"scopeType":"namespace","apiGroup":"apps","resource":"deployments","verb":"create","cluster":"` + cid + `","namespace":"kuboard"}}`,
+		},
+	}
+	for _, tc := range cases {
+		c := denyCtx(tc.method, tc.path)
+		deniedRender(c, tc.path, tc.method, "")
+		if got := c.Response.StatusCode(); got != 403 {
+			t.Fatalf("%s %s ⇒ status=%d，期望 403", tc.method, tc.path, got)
+		}
+		if ct := string(c.Response.Header.Peek("Content-Type")); ct != "application/json;charset=utf-8" {
+			t.Fatalf("%s %s ⇒ CT=%q", tc.method, tc.path, ct)
+		}
+		body := string(c.Response.Body())
+		if !strings.Contains(body, `"message":"`+tc.wantMsg+`"`) {
+			t.Fatalf("%s %s ⇒ 文案不符，body=%s", tc.method, tc.path, body)
+		}
+		if !strings.Contains(body, tc.wantData) {
+			t.Fatalf("%s %s ⇒ data.required 不符，want=%s body=%s", tc.method, tc.path, tc.wantData, body)
+		}
+		if strings.Contains(body, "没有权限对集群") || strings.Contains(body, "没有权限对接口分组") || strings.Contains(body, "unkownUser") {
+			t.Fatalf("%s %s ⇒ 仍带旧文案/用户名，body=%s", tc.method, tc.path, body)
+		}
 	}
 }

@@ -201,6 +201,7 @@
 | ISSUE-172 | P2 | 前端 | **深色主题 UI 未对齐**：切深色后 Element Plus 语义变量停留在浅色（抽屉/表格/输入框白底）；首页与资源列表页局部硬编码浅色令牌覆盖根令牌；资源全景图 VueUse useDark 独立改写 html.dark 覆盖主题抽屉；创建页/导入页/登录页硬编码白色；深色布局底色取 vben 默认（#14161a/#1c1e23）而非原版（#0a0d14/#11151d） | ✅ 已修（2026-12-17；global.css 统一原版全部 --kb-* 令牌到 html:root + html.dark:root/.dark，补齐 EP 表格/标签页/error 暗色调色板；home/list 移除局部令牌块继承根令牌；资源全景图改用 preferences.isDark；创建页/构造菜单/登录页/OIDC/编辑器暗色适配；light Vben 布局 token 对齐。43 实测深色 14 个页面无白色区域，表格/抽屉/标题/背景色与原版一致，浅色主背景/文字/表格色也一致） |
 | ISSUE-173 | P2 | 前端 | **多视口/响应式布局基线差异**：复刻 vben 布局根为 min-h-full、html/body 可整体滚动 ⇒ 主内容区被内容撑高、页脚掉到文档末尾（原版固定视口、main 内部滚动、footer 贴底）；首页 `.kb-home .home-dashboard` 选择器因根元素合并 class 未命中导致缺 20px 内边距/内部滚动；资源列表 `.k8s-resource` 用 100vh-56 且残留固定主色；原版 ≤800px 隐藏页脚、<1024px 侧栏浮层隐藏、1024–1200px 自动折叠 66px | ✅ 已修（2026-12-17；`c367d6a`：vben-layout 根 `h-full` + html/body `100%/overflow:hidden` + `#app` 100% + main `min-height:0;overflow-y:auto`；首页根选择器 `.kb-home.home-dashboard` + Page `h-full`/`px-5 py-4` + content-box；`.k8s-resource` height:100% 并移除 `.k8s-resource.kb-list` 调色板覆盖；页脚 `@media (max-height:800px)` 归零；preferences isMobile 断点 `md→lg(1024)`、`collapseWidth:66`、basic layout resize 自动折叠/恢复。1600×1000/1280×800/1024×900/900×900 双侧 main/header/footer/aside 矩形一致，首页 dashboard 位置/高度一致） |
 | ISSUE-174 | P1 | 前端 | **Service 资源详情页缺三整块**：复刻只有元信息+事件，没有原版的 服务概览卡（类型徽标/描述/就绪徽标/集群 IP/集群内 DNS/选择器/提示语/高级配置折叠）与 端口表（名称/协议/服务端口/目标端口（命名端口→数字 + tooltip）/节点端口/代理 + 访问提示）、后端地址表（状态/容器组/IP/节点/端口 + 全部/就绪/未就绪筛选） | ✅ 已修（2026-12-17：新增 serviceDetail.ts 纯函数 + components/ServiceDetailBlocks.vue + 12 单测；detail.vue 接入 endpoints 取数；四类 Service（NodePort / Headless ClusterIP / LoadBalancer / ExternalName）43 双侧三块文字逐字一致） |
+| ISSUE-175 | P2 | 前端 | **资源详情页（Deployment/Pod/Service）剩余差异与复刻自造块**：① 发布版本区文案/结构（最大历史版本数 / 已创建 / 期望·就绪 / 正常·已缩容 / 回滚·YAML·删除）② Pod 状态条件（无标题、+08:00、固定顺序）③ 复刻多出的「变更历史」「端口代理」「刷新」「操作历史」及「更多 6」→「更多 5」④ 去掉原版无的 Pod 容器表/存储卷/Deployment 状态条件，补「调试容器」 | 🟡 部分收口（2026-12-17：①②③④ 已改并在 43 双侧对齐；仍余：复刻页签栏「详情/网络/YAML/关联资源」原版无、Pod 容器卡片结构与发布版本条目内嵌事件区、副本集分组标题文案） |
 | ISSUE-166 | P3 | 后端 | **资源全景图抽屉 YAML 的嵌套对象字段序与原版不同，且缓存对象多出 `metadata.managedFields` 与 `null` 字段**（原版顶层/metadata 是 Java HashMap 桶序、嵌套保 apiserver 原序、NON_NULL 不写 null、缓存不含 managedFields；复刻此前全层字母序 + 有 managedFields + 有 `:null`。根因：`cluster_sync.go` 的 `saveSyncDataItemObj` 把对象解成 `map[string]any` 再 `mcpMarshalOrdered` 用 `sort.Strings` 序列化；输出侧 `clusterCacheItemOut.Data` 也是 `map[string]any`） | ✅ 已修（2026-12-16：`biz/service/cluster_object_content.go` 新增 `clusterObjectContent`（保序解码 → 删 `metadata.managedFields` → 顶层/metadata 按 Java HashMap 桶序 `javaHashMapKeyOrder` 重排、嵌套不动，`orderedmap.Map.Put` 自带 NON_NULL）；`cluster_sync.go:saveSyncDataItemObj` 改走它（失败回退旧路径）；`cluster_cache_list.go:toClusterCacheItem` 的 `Data` 改为保序结构；`cluster_cache2.go:listK8sObjectDirectly` 直连兜底同样保序。新增单测 `cluster_object_content_test.go` 4 例。**已实测**：`go test ./biz/service/... ./pkg/...` 全过；deploy 到 43 后 `restart-full-sync?scope=all` 重同步，43 双侧 cluster-cache 逐层键序 14/14 一致、`managedFields` 0 次、`:null` 0 次；`tools/kb_rm_yaml_order.mjs` 复拍 Pod/ConfigMap YAML **逐行一致**（3670 / 3416 字节，仅差原版末尾零宽字符）；`tools/kb_rm_yaml_toggles.mjs` 四种开关组合两侧同长（3670/5440 vs 3672/5442，差 2 字节零宽字符），取消勾选「隐藏 ManagedFields」两侧文本都不变） |
 | ISSUE-163 | P3 | 前端 | **资源全景图详情抽屉「YAML」页签的键序与原版不同**（原版 ConfigMap 顶层 `metadata → apiVersion → data → kind`、metadata 内 `uid → resourceVersion → name → namespace → creationTimestamp → annotations`；复刻端是字母序 `apiVersion → data → kind → metadata`） | ✅ 已修（2026-12-16：**前端** `detailYaml.ts` 加 Java `String.hashCode` + `HashMap` 桶序（`tableSizeFor`）重排**顶层与 metadata**；43 双侧 `tools/kb_rm_yaml_order.mjs` 复拍：ConfigMap 逐行一致（归一化零宽字符/不换行空格/行尾空白）、Pod/Service 顶层与 metadata 键序一致（提交 `a6a7b5a`）。**残留**：嵌套对象字段序仍为字母序（后端落库时把 JSON 解成 Go map 丢了原序） ⇒ 归 **ISSUE-166**） |
 | ISSUE-160 | P2 | 前端 | **/k8s/config-storage（configmaps）列表「大小」列与原版不一致**：原版按 data 各值 **UTF-8 字节数**之和、**1024 进制**、>=10 取整渲染（3983 B ⇒ `3.9 KB`），复刻旧实现用 `String.length` + 十进制 1000 且含 binaryData（⇒ `4.0 KB`） | ✅ 已修（2026-12-15：`columns.ts` 改 `humanSizeOriginal` + `configMapDataBytes`（TextEncoder UTF-8、1024 进制、>=10 取整、不含 binaryData）；补回归测试 5 例 + 变异自证；43 复拍 configmaps/deployments 两页 0 差异） |
@@ -8894,3 +8895,29 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 **43 双侧 A/B（部署后）**：四类对象 × 三块文本逐字节相同（NodePort overview 387 / ports 64 / backends 222 字符；ClusterIP、Headless、LoadBalancer、ExternalName 均 ALL EQ）；图标节点 `I.kb-hint-icon` 一致、无字面 ⓘ、高级配置 10 个描述单元、端口行 1、后端行 2 一致。首次复验发现 Headless（kubelet）容器组列多出节点名 ⇒ 加 `targetRef.kind==='Pod'` 判定后复测 ALL EQ。
 
 **门禁**：oxfmt ✓；vue-tsc ✓；vsh lint 0 error / 20 既有 warning；vitest resourceMap __tests__ 34 文件（既有 listPageSize.test.ts 2 例在无 DOM 环境下失败，git stash 验证与本次无关）；vite build ✓；deploy.sh apply ✓；线上 index.html sha256 `b11501e0…` == 本地 dist。
+
+### ISSUE-175 资源详情页剩余差异（发布版本区 / 状态条件 / 自造按钮块）—— 🟡 部分收口（2026-12-17）
+
+**43 双侧实测（30895 原版 vs 30893 复刻，同一对象：`alert-platform/alert-platform-api` Deployment、其 Pod `…-lp7xm`、同名 Service）**：
+
+| 项 | 原版（30895） | 复刻（修前 30893） | 本轮处置 |
+| --- | --- | --- | --- |
+| 发布版本区 | 标题「发布版本」+ 徽标「最大历史版本数 10」；每条 `已创建 N 天前`〔非当前？`#NN 非当前版本`〕→ 副本集名 + `#NN` → `期望: n 就绪: n 正常/已缩容` → YAML / 删除 / [回滚] → 镜像 `alert-platform:release` | 平铺列表 `#46 5 天前 当前 健康 … 查看副本集 YAML / 删除副本集 / 回滚到 #45` | ✅ `WorkloadRevisions.vue` 重写；`revisionHealthText` 正常/已缩容（原「健康/已缩容为 0」） |
+| Pod 状态条件 | 无「状态条件」标题，直接 5 行时序：已初始化 / 已调度 / 可启动容器 / 容器组已就绪 / 容器已就绪，时间 `YYYY-MM-DD HH:mm:ss+08:00`，实心勾图标 | 带「状态条件」标题；时间 ISO `Z` 尾；顺序按数组原样；字符 `✓` | ✅ `PodConditionTimeline.vue`：无标题、`formatDisplayDateTime`、按 lastTransitionTime + 固定序排序、el-icon SVG；双侧条件行 5/5 逐字 EQ |
+| Deployment 状态条件 | 无 | 有表格 | ✅ 删除该块（`v-if="isPod"`） |
+| 顶部动作 | 编辑 / 调整镜像版本 / 重启 / CI/CD 集成 / YAML / 创建副本 / 更多 5 / 删除 | 多「刷新」「操作历史」，更多 6 | ✅ 删两者；更多项减至 5（去掉重复的「删除」项） |
+| Pod 容器表 / 存储卷 | 无表格（每容器一张卡片：镜像抓取策略 / 镜像 / 当前状态 Started·Ready / bash 终端 / 端口 / 调试容器） | 有「容器」表 +「存储卷」块 | ✅ 删除存储卷块；容器表保留（卡片结构另计） |
+| 底部按钮块 | 仅 Pod 有「调试容器」 | 「变更历史」「重启工作负载」「修改镜像 tag」「注入调试容器」「容器文件」「端口代理」 | ✅ 只剩「调试容器」（文案对齐） |
+| Service 顶部 | 无「变更历史」「端口代理」 | 有 | ✅ 删（随上述 ops 块一并移除） |
+
+**代码（kubuddy-frontend `df7b82d`）**：`components/WorkloadRevisions.vue`、`components/PodConditionTimeline.vue`、`workloadRelations.ts`、`detail.vue`、`__tests__/workloadDetail.test.ts`。
+
+**43 复验（部署后）**：Deployment 发布版本 11 条每行文案与原版一致（浅层文本比对：`#46 … 正常 / #36 … 已缩容` 逐条对齐）；Pod 条件行 `['已初始化 2026-12-12 20:02:36+08:00', …]` 两侧完全相同（5/5）；Service 顶部不再有「变更历史」「端口代理」。
+
+**仍余（下一轮）**：
+- 复刻仍有一排页签按钮「详情 / 网络 / YAML / 关联资源」（原版 30895 的 Deployment / Pod / Service 详情页均未见该按钮栏）；
+- Pod 详情原版是「卡片式容器」（无表头），复刻仍是表格；发布版本每条内嵌「原因/时间/次数/信息 + 没有与 … 关联的事件」事件区，复刻无；
+- 复刻「副本集 1 alert-platform-api-69886c7b65 #46 名称 状态 时间 C H 操作」表头与原版「名称 副本集 … 对应的容器组 …」分组标题不同；
+- 复刻顶部面包屑/导航与「缩放升降 ▲▼」原版无。
+
+**门禁**：oxfmt ✓；vue-tsc ✓；vsh lint 0 error / 20 既有 warning；vitest `views/k8s/resource/__tests__` 33/34 通过（既有 `listPageSize.test.ts` 2 例无 DOM 环境失败）；vite build ✓；deploy.sh apply ✓；线上 index.html sha256 `1450f6a4…` == 本地 dist。

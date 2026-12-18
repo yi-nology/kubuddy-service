@@ -9060,3 +9060,87 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 - 后端：`go build ./...` ✓；`go test ./biz/service/ -run 'TaskAffinity|PlanNormalizeTask|ApplyAfterApproval'` PASS。
 - 43：`deploy/k3s43/deploy.sh apply` ✓；本地 dist 与线上 `/` 的 index.html sha256 前缀一致 `782763471ad78847`；线上资源全景图实测通过（见 ①）。
 - `tools/zz_*.mjs` 全部删除；`check_ledger_index.py` RC=0。
+
+### 2026-12-18 第六轮：登录页外壳（架构全景 / 工具条 / 深色 / 断点）系统性 A/B 对齐
+
+**背景**：上一轮（第五轮）只处理了资源全景图 Service 节点文字前缀与 ISSUE-109 复核；登录页此前只做过
+「有没有 vben 模板痕迹」的门禁（`tools/kb_login_check.mjs`），**没有做过逐元素的样式/结构对拍**。
+本轮把 30895（原版）与 30893（复刻）登录页的 DOM 与 computed style 全量取回对照，查出 **5 处真实差异**并全部修掉。
+
+**取证方式**（两侧同一段 PROBE，结果落 `/tmp/*_orig.json` / `/tmp/*_ours.json`）：
+- 原版登录页 Vue scoped 样式表逐条 dump（`[data-v-d32a107d]` 全部 60 条规则，含 2 个 `@media` 与 1 个 `@supports`）；
+- 元素几何/字体/颜色对照（card / brand / logo / h1 / sub / items / wrap / actions / btnRects / foot）；
+- 工具条（`.login-toolbar`）三段：版本号链接 / `.toolbar-dark` 三态 radio（含三个图标的 path）/ 语言钮；
+- 三态主题切换实测（点「系统」/「深色」/「浅色」各等 700ms，读 `html.className` 与卡片/标题/阴影）；
+- 视口 1440×900 与 600×900 两档断点实测。
+
+**① 登录页左右「架构全景」整块缺失（新发现，P2）—— ✅ 已修**
+- 原版 `.login-architecture`（`position:relative; z-index:10; display:flex; gap:80px; padding:24px`）内含：
+  - `svg.arch-connectors`（`viewBox="0 0 1320 480"`，绝对居中 `translate(-50%,-50%)`）：左组 3 条虚线弧 + 3 个圆点 + **UI / MCP / OpenAPI 三个徽标**（`rect` 宽 32/40/52、高 18、`rx=4`，`text` 字号 10、等宽字体）；右组 3 条虚线弧 + 3 个圆点；
+  - `.arch-side--left`（`flex:0 0 360px`，纵向 `gap:60px`）：`User/用户/UI`、`AI Agent/AI 智能体/MCP`（紫徽标）、`CI / CD/持续集成/OpenAPI`（青徽标）三张卡；
+  - `.arch-side--right`：`prod-cluster/生产环境 · 12 节点/在线`、`staging-cluster/预发布 · 5 节点/在线`、`dev-cluster/开发测试 · 3 节点/同步中` 三张集群卡；
+  - `.arch-card`：`padding:28px 22px`（集群卡 `26px 22px`）、`background:rgba(255,255,255,.07)`、`backdrop-filter:blur(14px)`、`border:1px solid rgba(255,255,255,.16)`、`border-radius:var(--kb-radius-xl)`、悬停 `translateY(-2px)` + 底色 `.12`。
+- **复刻原先完全没有这一块**（只有 `.kb-auth` + `.kb-auth__bg` + 右上 `.kb-auth__tools` + 居中卡片）。
+- 修法：`apps/web-ele/src/layouts/auth.vue` 重写为原版外壳 —— `.kb-auth`（原版 `.login-container` 的深蓝径向渐变 + `@supports color-mix` 分支逐字）＋ `.kb-auth__bg`（原版 `.login-bg`）＋ `.kb-auth__toolbar` ＋ `.kb-auth__arch`（连接线 SVG + 左右各 3 张卡片）＋ `.kb-auth__wrap`。
+- 43 实测（部署后）：复刻 `nCards = 6`，卡片矩形 `[540,317,520,366]`（原版 `[540,317,520,367]`）。
+
+**② 登录卡片尺寸/配色/字号与原点差 —— ✅ 已修**
+| 项 | 原版（30895 实测） | 复刻（修前） | 复刻（修后） |
+|---|---|---|---|
+| 卡片宽 | `max-width:520px`（`.login-card-wrap` `width:min(520px,100%)`） | `width:440px` | `width:100%; max-width:520px` |
+| 卡片内距 | `44px 40px 36px` | `32px 40px 28px` | `44px 40px 36px` |
+| 圆角 | `var(--kb-radius-xl)` = 16px | 12px | 16px |
+| 底色 | `rgba(255,255,255,.96)` | `var(--kb-color-bg-elevated)` | `rgb(255 255 255 / 96%)` |
+| 阴影 | 三层（`rgba(7,12,36,.45) 0 24px 64px` + `.25 0 4px 12px` + 内高光 `rgba(255,255,255,.6) 0 1px inset`） | 单层 `--kb-shadow-lg` | 逐字照抄 |
+| 标题 | `24px / 700 / var(--kb-brand-color) #395a8f / letter-spacing .5px` | `28px / 700 / #1f5eff` | 24px / 700 / `var(--kb-brand-color)` / .5px |
+| logo→标题 | `gap:14px`，品牌行 `margin-bottom:4px` | `flex-direction:column`、`gap:12px`、`margin-bottom:24px` | 横排、`gap:14px`、`mb:4px` |
+| logo 滤镜 | `drop-shadow(rgba(49,108,229,.25) 0 2px 6px)` | 无 | 逐字 |
+| 副标题 | `13px / --el-text-color-secondary / 居中 / margin:0 0 28px` | `13px / #8a94a6 / margin:6px 0 0` | 逐字对齐 |
+| 底部站点链接 | `12px / --el-text-color-placeholder / margin-top:18px / 居中` | `12px / #8a94a6` | 逐字对齐 |
+
+**③ 输入框前缀 / 按钮图标是 lucide 描边，原版是 Element Plus 实心 —— ✅ 已修**
+- 原版：`.el-form-item` 里 `el-input--prefix` 的前缀 `<i class="el-icon el-input__icon"><svg viewBox="0 0 1024 1024">`，用户 = EP UserOutline，密码 = EP Lock（2 条 path）；
+  按钮 = `.login-btn` 内 `el-button el-button--large is-round`（重置）/ `el-button--primary el-button--large is-round`（登录），各带一个 `el-icon`（14×14）：重置 = EP CircleClose，登录 = EP UserFilled。
+- 复刻原先：`@kubuddy/icons` 的 lucide 描边（`viewBox 0 0 24 24`），**重置按钮完全没图标**。
+- 修法：新增 `apps/web-ele/src/components/epIcons.ts` —— 7 个图标**逐字抄自 30895 的 DOM path**（userOutline / lock / userFilled / circleClose / themeSystem / themeLight / themeDark），各返回只渲染 `<svg>` 的组件（EP 自己套 `<i class="el-icon">`）；为什么不装 `@element-plus/icons-vue`：本仓未声明该依赖，按 `components/AuthIcon.vue` 的先例内联。
+- 43 实测：两侧 `icons.pre = ['0 0 1024 1024','0 0 1024 1024']`、`icons.btn` 同为 1024，图标盒 14×14，按钮矩形 `[827,575,91,40]` / `[929,575,91,40]` **逐像素一致**。
+
+**④ 右上角 `.login-toolbar` 缺失（版本号 / 三态主题 / 语言） —— ✅ 已修**
+- 原版 `.login-toolbar`（`position:absolute; top:20px; right:24px; z-index:20; display:flex; gap:14px`）含三段：
+  1. `.toolbar-version` 的 `el-link ... kuboard-version`（`font-size:var(--kb-font-size-xs)`、`rgba(255,255,255,.7)`、内层 `span.text-mono`）；
+  2. `el-radio-group.toolbar-dark.small` 三个 `el-radio-button`：`system`（带 `el-icon style="transform: rotate(90deg)"` + 文字「系统」）、`white`、`dark`（后两个**只有图标没有文字**）；`padding:2px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.22); border-radius:var(--kb-radius-sm)`，选中项 `color:var(--kb-brand-color); background:#fff`；
+  3. `.toolbar-language` 的 `el-dropdown`（`.toolBar-icon` 字号 `var(--kb-font-size-xl)`，`rgba(255,255,255,.85)`）。
+- 复刻原先只有 `.kb-auth__tools`（`<ThemeToggle />` 单键暗/亮 + `<LanguageToggle />`），**没有版本号链接、没有三态**。
+- 修法：`auth.vue` 里自绘 `.kb-auth__toolbar`，三态 radio 直接绑 `useKubuddyTheme().state.mode` + `setDarkMode()`（复用 ISSUE-171 已建的 `theme/kubuddyTheme.ts`），图标用 `epIcons.ts` 的三个。
+- 43 实测：`.toolbar-dark .el-radio-button` 数 3，`innerText` 依次 `系统` / `` / ``（与原版一致），版本号链接在（复刻显示产品版本，见下「既定差异」）。
+
+**⑤ 深色主题：卡片未转深色 —— ✅ 已修，并踩到一个 Vue scoped 陷阱**
+- 原版 `html.dark .login-card`：`background:rgba(17,20,38,.92); backdrop-filter:blur(16px); border:1px solid rgba(255,255,255,.12); box-shadow:rgba(0,0,0,.55) 0 24px 64px, rgba(0,0,0,.4) 0 4px 12px, rgba(255,255,255,.08) 0 1px inset`；
+  `html.dark .login-brand-logo` 滤镜改蓝；`html.dark .login-brand-title` `color:rgb(157,180,255)`。
+- **陷阱（本轮踩过）**：在 Vue 的 `<style scoped>` 里写 `:global(html.dark) .kb-login { … }`，编译产物会变成
+  `html.dark{-webkit-backdrop-filter:…}` —— **后代选择器整个丢掉**，样式落到 `<html>` 上，深色完全不生效
+  （先在 `dist/css/login-*.css` 里看到这行、再在 30893 实测 `dark.cardBg = rgba(255,255,255,.96)` 复现）。
+  正确写法是本仓既有的 `html.dark .xxx`（同类先例：`components/KubuddyFooter.vue`、`views/k8s/resourceMap/components/NodeContextMenu.vue`）。
+- 43 实测（修后，点「深色」）：`html.className = "dark"`、`cardBg = rgba(17, 20, 38, 0.92)`、`title = rgb(157, 180, 255)`、`cardShadow = rgba(0,0,0,.55) 0 24px 64px, rgba(0,0,0,.4) 0 4px 12px, …` —— **与原版逐字段相同**。
+
+**⑥ 断点：600px 下工具条未贴边 —— ✅ 已修**
+- /tmp/pref_orig.json vs ours：1440×900 下两侧卡片两侧都 `display:none`（一致）；600×900 下卡片 `padding:32px 24px 24px`、标题 `20px` 两侧一致，但
+  **工具条** 原版 `top:12px; right:12px; gap:8px`、复刻 `20px 24px` —— 补 `@media (max-width: 600px)` 后复测一致。
+
+**既定差异（保留，不是缺陷）**
+- 底部链接：原版 `https://kuboard.cn`；复刻 `https://yi-nology.github.io/kubuddy`（本站）—— `tools/kb_login_check.mjs` 已钉。
+- 右上角版本号：原版 `v4.3.7.2`（上游基线 4 段）；复刻 `0.3.16`（产品版本 3 段）—— 同上。
+- 页面标题 `document.title`：原版 `Kuboard`；复刻 `KuBuddy` —— 同上。
+- 品牌文案：原版 `Kuboard` / `Kubernetes 多集群管理`；复刻 `KuBuddy` / `Kubernetes 多集群管理`。
+
+**本轮未做 / 仍未知（记档）**
+- 应用内（非登录页）深色主题只做了本轮的样式变量复核（ISSUE-172 已于上一轮收口）；**本轮没有逐页复拍应用内深色截图**。
+- 列表页排序/筛选/搜索/分页，创建/编辑/删除对话框（只开不提交），OIDC 引导页 `oidc-probe` 按钮、`request-on-nodes` 表单 —— 本轮**未逐一复拍**，状态沿用前几轮台账（`api/core/cluster-cache-ext.ts` 有封装无 UI；`biz/service/diagnostics.go` 的 `executeAction` 无 `oidc-probe`）。
+- 登录页输入框高度差 2px：原版 `inner 38px / wrapper 40px`（`box-sizing:content-box`），复刻 `inner 38px / wrapper 40px`（`box-sizing:border-box`）—— **外层 `el-input` 矩形两侧都是 `[580,459,440,40]`**，「高度」实测一致，仅内部的 box-sizing 取值不同（来自 `el-input__wrapper` 全局样式差异），未再深挖。
+- 架构全景卡片的**悬浮动效/动画**（原版 `transition: transform .4s, background-color .3s, border-color .3s`）已按同值抄；未做逐帧比对。
+
+**门禁（本轮）**
+- `npx oxfmt` ✓；`npx eslint` ✓；`npx vsh lint` —— **仅 `tools/zz_*.mjs` 临时探针报格式告警**（收尾时已删）；`npx vue-tsc --noEmit` ✓；
+  `npx vitest run src/views/k8s/resourceMap/__tests__ src/api/__tests__` **24 files / 146 tests PASS**；`npx vite build --mode production` ✓。
+- `node tools/kb_login_check.mjs --base http://10.60.226.43:30893` → **LOGIN_CHECK_OK**（failures: []、cdn: []）。
+- `deploy/k3s43/deploy.sh apply` ✓；本地 `dist/index.html` 与线上 `/` 的 sha256 前缀一致 `55ec6311e59cba51`。

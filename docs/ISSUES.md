@@ -137,7 +137,7 @@
 | ISSUE-112 | P1 | 后端 | **plan 事件不落库**：`kb_mcp_plan_event` / `kb_mcp_event_cursor` 两张表虽已随 ISSUE-106 登记，但 Go 侧**无任何写入** ⇒ 复刻端事件流是「用 plan + step 当前状态**合成**的」⇒ `busy` 恒 false、`replay` 恒空数组、无 per-plan 序号、无跨重启 / 跨实例续拉、无保留期清理 | ✅ 已收口（2026-12-02 第十八轮：新增 `biz/service/plan_event_log.go`（落库 / 游标读取 / 清理 / 等待者配额）＋ `biz/service/plan_event_bus.go`（事件构造与发布）＋ `mcp_tools_plan_events.go` 改为**读 DB**；清理 worker 接进启动点（`StartPlanEventCleanupWorker`，main.go 模板与 main.go 逐字一致）） |
 | ISSUE-107 | P1 | 判据 | **生成链的第二份真相源（`analysis/mcp-tools-schema.json`）是上游 v4.3.3.0 时期的 24 工具快照，生成器让它**优先于**「当前上游 Java 源码的新鲜抽取」** ⇒ `create_plan`（缺 `taskId`/`taskTitle`）、`apply_plan`（缺 `taskId`）、`list_k8s`（缺 `fieldSelector`/`labelSelector`/`limit`/`continueToken`）的 MCP 入参形状**落后上游一个版本**；连带 `apply_plan_after_approval` 的 taskId 亲和性校验**根本无从触发**（调用方既拿不到 taskId，也传不了 taskId） | ✅ 已收口（2026-12-02 第十八轮：新增 `tools/probe/capture_mcp_tools_schema.py`（从**运行实例**抓 tools/list；认证口径＝API Key `<AK>.<SK>`，上游 `kb_u_key_secret.secret` 是**明文**存储故可直接种测试 key）⇒ 用 v4.3.7.1 原版实例刷新快照（31 工具）⇒ 抽取器补 `format`（`Double`→`double`，victools 口径）、合成器透传 ⇒ 复刻 31 个上游工具的 inputSchema 与原版运行实例**逐字 0 差异**） |
 | ISSUE-108 | P2 | 后端 | **`ConfigMcp` 的落库默认配置串缺上游 v4.3.7.1 新增的 9 个字段 + `podExec` 子配置**（`pkg/sysconf/config_system.go` 的 `defaultConfigMcp`）⇒ 配置 API 回显的字段集比上游少 9 项；且 `ConfigMcpPrometheus` **没有** `discovery` 子结构（上游 `ConfigMcp.java:787` / `PrometheusDiscoveryConfig :983-1032` / `PerClusterDiscovery :453-469`）⇒ 按集群覆盖的 Prometheus 服务发现规则在复刻端**无处可配** | ✅ 已收口（2026-12-02 第十八轮：`defaultConfigMcp` 逐字对齐上游（程序化比对 == 原版实例 `kb_system_config.ConfigMcp` 行，**已断言相等**）；`ConfigMcpPrometheus` 补 `Discovery` ＋ 两个新类型（`ConfigMcpPrometheusDiscovery` / `ConfigMcpPerClusterDiscovery`），`DefaultMcp()` 同步给默认值） |
-| ISSUE-109 | P1 | 后端 | **`apply_plan_after_approval` 没有 taskId 亲和性校验，且 `create_plan` / `apply_plan` 根本不接受 taskId** ⇒ 复刻端**没有 client_task_id 的写入口** ⇒ 上游「防跨会话误执行」能力整体缺失（上游 `create_plan` 的 `taskId`/`taskTitle` 参数、`apply_plan` 的 `taskId` 参数、`checkTaskAffinity` 校验） | 🚧 进行中（2026-12-02 第十八轮：✅ 已收口（2026-12-02 第十八轮：新增 `biz/service/plan_task_affinity.go`（`normalizeTaskId` / `normalizeTaskTitle` / `checkTaskAffinity`，逐字对齐上游 `PlanToolset.java:1208-1231` 与 `McpChangePlanService.java:918-942`）＋ 接入 `create_plan`（落 `client_task_id` / `task_title` 并回显）与 `apply_plan`（校验）；`apply_plan_after_approval` 亦已接入（归一化排在取 plan **之前**、亲和性校验排在任何状态分支之前，逐字对齐上游 `PlanToolset.java:1353-1355`）） |
+| ISSUE-109 | P1 | 后端 | **`apply_plan_after_approval` 没有 taskId 亲和性校验，且 `create_plan` / `apply_plan` 根本不接受 taskId** ⇒ 复刻端**没有 client_task_id 的写入口** ⇒ 上游「防跨会话误执行」能力整体缺失（上游 `create_plan` 的 `taskId`/`taskTitle` 参数、`apply_plan` 的 `taskId` 参数、`checkTaskAffinity` 校验） | ✅ 已收口（2026-12-18 第四轮复核：四项全部落地 —— `biz/service/plan_task_affinity.go`（归一化/开关/亲和性校验）＋ `create_plan` 落 `client_task_id`/`task_title` 并回显 ＋ `apply_plan` 校验 ＋ `apply_plan_after_approval` 接入（归一化在取 plan 之前、校验在任何状态分支之前）；`pkg/mcp/tools.go` 三个工具 schema 均含 `taskId`（`create_plan` 另含 `taskTitle`）；单测 `plan_task_affinity_test.go` + `mcp_tools_plan_events_test.go` 四个用例（Terminal/TaskMismatch/OwnerForbidden）全绿，`go test ./biz/service/`（-run 过滤 TaskAffinity、PlanNormalizeTask、ApplyAfterApproval）通过） |
 | ISSUE-110 | P2 | 后端 | **`exec_pod` 的子配置被硬编码成上游默认值**：`podExecCurrentConfig()` 原注释自承「复刻端 sysconf.ConfigMcp 没有 podExec 子配置」⇒ 管理员在配置页改 `ConfigMcp.podExec.policy` / `maxTimeoutSeconds` / `maxOutputBytes` / `maxConcurrentPerUser` **不生效**（A1 批次已把 `PodExec` 子配置补进 `sysconf.ConfigMcp`，但消费侧没跟上） | ✅ 已收口（2026-12-02 第十八轮：`podExecCurrentConfig()` 改为真读 `cfg.PodExec`（6 个字段逐项映射），保留 `podExecConfigOverride` 单测注入口） |
 | ISSUE-114 | P1 | 后端 | **上游 v4.3.7.1 的安全头集合变了**（主链新增 `Referrer-Policy: no-referrer`；主链前置的静态缓存过滤器让静态类路径**不再有** Pragma/Expires）⇒ 复刻端 `SecHeaders` 恒发旧版 6 头 ⇒ 819 契约「实时对实时」**598 处不匹配**（100% 含 referrer-policy） | ✅ 已收口（2026-12-02 第十八轮：`pkg/response/render.go` 的 `SecHeaders` 改「按路径判链」（主链带 Referrer-Policy ＋ 按上游 `resolveCacheControl` 决定三头；MCP 链无 Referrer-Policy 且三头齐写）＋ 新增 `pkg/response/render_headers_test.go`（22 条表驱动 ＋ 5 场景）；**变异验证**：删 Referrer-Policy 行 / 忽略 resolveCacheControl 规则 ⇒ 两处均变红；**819 对拍 598 ⇒ 0**；黄金基线同步刷新到 v4.3.7.1） |
 | ISSUE-115 | P1 | 前端 | **前端产物投递断链 ⇒ `kuboard-go/public/` 只有 css/js/jse、缺 `index.html`** ⇒ 复刻端 SPA 兜底**整体 404**（`GET /`、`/audit/event`、`/cluster/x` …；`HEAD /` 更怪：200 但一个头都没有）⇒ 819 的 18 个 SPA 例 ＋ 路由暴露面门同时变红 | ✅ 已收口（2026-12-02 第十八轮：根因＝`deploy_fe.sh` 默认投递目录是 `kubuddy-service/public`（本机仓名 `kuboard-go`）且缺 `KB_GO_DIR` ⇒ 图标注册门判红 ⇒ `set -e` 中断在投递前 ⇒ 补 `KB_GO_DIR` ＋ `KUBUDDY_SERVICE_DIR` 跑通 DEPLOY_OK ⇒ `public/index.html` 就位；SPA 18 例两侧状态码与头键集逐条一致，路由暴露面 14/14 一致） |
@@ -5272,7 +5272,7 @@ else:
 
 **验收**：程序化比对 `defaultConfigMcp` 与上游实例行 —— `defaultConfigMcp == upstream: True`。
 
-### ISSUE-109 taskId 亲和性校验整体缺失 —— 🚧 进行中（2026-12-02 第十八轮）
+### ISSUE-109 taskId 亲和性校验整体缺失 —— ✅ 已收口（2026-12-02 第十八轮实现；2026-12-18 第四轮复核补齐 `apply_plan_after_approval` 并经单测验证）
 
 **上游语义**（真相源）：
 
@@ -9025,3 +9025,38 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 - `python3 tools/check_ledger_index.py` RC=0（122 个可判状态全部一致）。
 
 **门禁**：oxfmt ✓；vsh lint 0 error / 20 既有 warning；vue-tsc ✓；vitest `views/k8s/resource/__tests__` 362/364（既有 `listPageSize.test.ts` 2 例）；vite build ✓；deploy.sh apply ✓；线上 index.html sha256 与本地 dist 一致。
+
+---
+
+### 2026-12-18 第四轮续：资源全景图 Service 节点文字前缀 + ISSUE-109 复核结单 + 剩余 open 项逐条核实
+
+**① 资源全景图 Service 节点文字标签前缀差异 —— ✅ 已修（前端 `views/k8s/resourceMap/index.vue`）**
+- 双侧 DOM 对照（30895 原版 vs 30893 复刻，`/namespaces=argocd&sources=services`）：
+  - 原版 `.kube-object-node` textContent = `Service / argocdargocd-server-nodeport`（两个 `<div>`：`.node-subtitle title="Service / argocd"` 写 `Service / argocd`，`.node-label title="argocd-server-nodeport"` 写名字；副标题提示是 **DOM 属性** `title`，不占文本）；
+  - 复刻修复前 `<g class="rm-node">` textContent = `Service / argocdService / argocdargocd-server-nodeport` —— 多出的第二个 `Service / argocd` 来自 g 内的 **SVG `<title>` 子元素**（SVG 的 `<title>` 是节点文本节点，会被 `textContent` 算进去）。
+- 修法：删掉 `rm-node` 里的 `<title>` 子节点（悬停提示由速览卡承担）；保留 `aria-label="Service <name>"`（两侧一致）。
+- 43 实测（部署后）：`.rm-node` textContent = `Service / argocdargocd-server-nodeport`，`<title>` 子节点 0 个，`<text>` 子节点 2 个（`.node-kind` + `.node-name`）⇒ 文本前缀与原版一致。
+
+**② ISSUE-109（MCP taskId 亲和性）复核 —— ✅ 全部已实现，结单**
+- `biz/service/plan_task_affinity.go`：`planNormalizeTaskID` / `planNormalizeTaskTitle` / `planTaskAffinityEnabled`（配置缺失/异常 ⇒ true）/ `planCheckTaskAffinity`（文案逐字 `taskId does not match plan <planId>: apply requires the same taskId that created the plan`）；
+- `pkg/mcp/tools.go`：`create_plan` schema 含 `taskId` + `taskTitle`，`apply_plan` / `apply_plan_after_approval` schema 含 `taskId`；
+- `biz/service/mcp_tools_plan.go`：`create_plan` 落 `client_task_id`/`task_title` 并在非空时回显；`apply_plan` 在 token 归属 + owner 校验之后做亲和性校验；
+- `biz/service/mcp_tools_plan_events.go`：`apply_plan_after_approval` 的 `taskId` 归一化排在 `loadPlan` **之前**、`planCheckTaskAffinity` 排在**任何状态分支之前**（`operation="apply_after_approval"`）；
+- 单测：`plan_task_affinity_test.go`（归一化表驱动 + 四分支 + 开关关闭）＋ `mcp_tools_plan_events_test.go` 的 `TestPlanEventApplyAfterApprovalTerminal` / `TaskMismatch` / `OwnerForbidden` 全 PASS；`go build ./...` 通过。
+- 台账索引行与章节标题由 `🚧 进行中` 改为 `✅ 已收口`（`check_ledger_index.py` RC=0）。
+
+**③ 台账剩余 open / 🟡 / 🚧 项逐条核实（2026-12-18）**
+
+| ISSUE | 状态 | 核实结论 |
+|---|---|---|
+| ISSUE-122（P1 缺功能入口 46 条） | 🟡 剩余尾巴 | ① OIDC ② K8s 运维 ③ 监控 ④ 搜索 ⑥ 审计 ⑧ 品牌 已收口（前几轮）；本轮补齐最后一处 `useOidcSilentRefresh.ts` 静默续期成功后写 `accessStore.setTokenRefreshTime(new Date().toISOString())`（对齐上游 `e.setTokenRefreshTokenTime(new Date)`，供 `api/auth-refresh.ts` 的 login-refresh-token 1 分钟节流）。**仍未复刻（记档）**：`request-on-nodes` 只有 API 封装（`api/core/cluster-cache-ext.ts`）无 UI —— 原版宿主是 `NodePoolView` 的表单式创建器，本仓通用资源页是 YAML 编辑器（与既有「`k8s/list-nodes` 节点选择控件未复刻」同一记档口径）；原版 `OidcGuide` 的 `oidc-probe` 诊断按钮（本仓无 OidcGuide 组件，已在前轮记档）。 |
+| ISSUE-142 / 143 | open（环境侧） | 43 环境两台集群 CA 轮换导致 401 / 受限集群 403 —— 需环境侧重导 kubeconfig 或补 RBAC，本机无凭据，**记档不改**。 |
+| ISSUE-059 | open | 原版 JDK HttpClient 熔断快败（原版行为更差，属「复刻更优」），**记档不改**。 |
+| ISSUE-001 / 018 | open / monitor | 测试台硬件（rpi5 供电）与 log 页 WS 相位，非代码项。 |
+| ISSUE-123 / 125 / 133 / 134 / 139 / 168 | 🟡 已收口 / 订正 | 前几轮已逐项收口或订正（本轮复核：`check_ledger_index.py` 一致，无新差异）。 |
+
+**④ 门禁与交付**
+- 前端：`oxfmt` ✓；`eslint` ✓；`vsh lint` 0 error / 20 既有 warning；`vue-tsc --noEmit` ✓；`vitest run src/views/k8s/resourceMap/__tests__ src/api/__tests__` 24 文件 / 146 例全过；`vite build --mode production` ✓（4.13s）。
+- 后端：`go build ./...` ✓；`go test ./biz/service/ -run 'TaskAffinity|PlanNormalizeTask|ApplyAfterApproval'` PASS。
+- 43：`deploy/k3s43/deploy.sh apply` ✓；本地 dist 与线上 `/` 的 index.html sha256 前缀一致 `782763471ad78847`；线上资源全景图实测通过（见 ①）。
+- `tools/zz_*.mjs` 全部删除；`check_ledger_index.py` RC=0。

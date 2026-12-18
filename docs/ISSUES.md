@@ -201,7 +201,7 @@
 | ISSUE-172 | P2 | 前端 | **深色主题 UI 未对齐**：切深色后 Element Plus 语义变量停留在浅色（抽屉/表格/输入框白底）；首页与资源列表页局部硬编码浅色令牌覆盖根令牌；资源全景图 VueUse useDark 独立改写 html.dark 覆盖主题抽屉；创建页/导入页/登录页硬编码白色；深色布局底色取 vben 默认（#14161a/#1c1e23）而非原版（#0a0d14/#11151d） | ✅ 已修（2026-12-17；global.css 统一原版全部 --kb-* 令牌到 html:root + html.dark:root/.dark，补齐 EP 表格/标签页/error 暗色调色板；home/list 移除局部令牌块继承根令牌；资源全景图改用 preferences.isDark；创建页/构造菜单/登录页/OIDC/编辑器暗色适配；light Vben 布局 token 对齐。43 实测深色 14 个页面无白色区域，表格/抽屉/标题/背景色与原版一致，浅色主背景/文字/表格色也一致） |
 | ISSUE-173 | P2 | 前端 | **多视口/响应式布局基线差异**：复刻 vben 布局根为 min-h-full、html/body 可整体滚动 ⇒ 主内容区被内容撑高、页脚掉到文档末尾（原版固定视口、main 内部滚动、footer 贴底）；首页 `.kb-home .home-dashboard` 选择器因根元素合并 class 未命中导致缺 20px 内边距/内部滚动；资源列表 `.k8s-resource` 用 100vh-56 且残留固定主色；原版 ≤800px 隐藏页脚、<1024px 侧栏浮层隐藏、1024–1200px 自动折叠 66px | ✅ 已修（2026-12-17；`c367d6a`：vben-layout 根 `h-full` + html/body `100%/overflow:hidden` + `#app` 100% + main `min-height:0;overflow-y:auto`；首页根选择器 `.kb-home.home-dashboard` + Page `h-full`/`px-5 py-4` + content-box；`.k8s-resource` height:100% 并移除 `.k8s-resource.kb-list` 调色板覆盖；页脚 `@media (max-height:800px)` 归零；preferences isMobile 断点 `md→lg(1024)`、`collapseWidth:66`、basic layout resize 自动折叠/恢复。1600×1000/1280×800/1024×900/900×900 双侧 main/header/footer/aside 矩形一致，首页 dashboard 位置/高度一致） |
 | ISSUE-174 | P1 | 前端 | **Service 资源详情页缺三整块**：复刻只有元信息+事件，没有原版的 服务概览卡（类型徽标/描述/就绪徽标/集群 IP/集群内 DNS/选择器/提示语/高级配置折叠）与 端口表（名称/协议/服务端口/目标端口（命名端口→数字 + tooltip）/节点端口/代理 + 访问提示）、后端地址表（状态/容器组/IP/节点/端口 + 全部/就绪/未就绪筛选） | ✅ 已修（2026-12-17：新增 serviceDetail.ts 纯函数 + components/ServiceDetailBlocks.vue + 12 单测；detail.vue 接入 endpoints 取数；四类 Service（NodePort / Headless ClusterIP / LoadBalancer / ExternalName）43 双侧三块文字逐字一致） |
-| ISSUE-175 | P2 | 前端 | **资源详情页（Deployment/Pod/Service）剩余差异与复刻自造块**：① 发布版本区文案/结构 ② Pod 状态条件 ③ 复刻多出的「变更历史」「端口代理」「刷新」「操作历史」/「更多 6」→5 ④ 去掉原版无的 Pod 容器表/存储卷/Deployment 状态条件 ⑤ 页签栏「详情/网络/YAML/关联资源」移到顶栏上下文条 ⑥ Pod 容器改卡片式 ⑦ 发布版本每条内嵌事件区 ⑧ ConfigMap/Secret 条目区 ⑨ StatefulSet/DaemonSet 不渲染空「发布版本/副本集」+ 副本集分组标题对齐 | ✅ 已修（2026-12-18：43 双侧 A/B 8 类资源；frontend `1b3d31c`） |
+| ISSUE-175 | P2 | 前端 | **资源详情页（Deployment/Pod/Service）剩余差异与复刻自造块**：① 发布版本区文案/结构 ② Pod 状态条件 ③ 复刻多出的「变更历史」「端口代理」「刷新」「操作历史」/「更多 6」→5 ④ 去掉原版无的 Pod 容器表/存储卷/Deployment 状态条件 ⑤ 页签栏「详情/网络/YAML/关联资源」移到顶栏上下文条 ⑥ Pod 容器改卡片式 ⑦ 发布版本每条内嵌事件区 ⑧ ConfigMap/Secret 条目区 ⑨ StatefulSet/DaemonSet 不渲染空「发布版本/副本集」+ 副本集分组标题对齐 ⑩ 节点详情五块 + 头部按钮 ⑪ StatefulSet 版本视图卡 ⑫ DaemonSet 容器组卡 + 头部 API 参考/更多 4 ⑬ Job/CronJob/Ingress 详情对齐 | ✅ 已修（2026-12-18：43 双侧 A/B 8 类资源；frontend `1b3d31c` + 第三轮） |
 | ISSUE-166 | P3 | 后端 | **资源全景图抽屉 YAML 的嵌套对象字段序与原版不同，且缓存对象多出 `metadata.managedFields` 与 `null` 字段**（原版顶层/metadata 是 Java HashMap 桶序、嵌套保 apiserver 原序、NON_NULL 不写 null、缓存不含 managedFields；复刻此前全层字母序 + 有 managedFields + 有 `:null`。根因：`cluster_sync.go` 的 `saveSyncDataItemObj` 把对象解成 `map[string]any` 再 `mcpMarshalOrdered` 用 `sort.Strings` 序列化；输出侧 `clusterCacheItemOut.Data` 也是 `map[string]any`） | ✅ 已修（2026-12-16：`biz/service/cluster_object_content.go` 新增 `clusterObjectContent`（保序解码 → 删 `metadata.managedFields` → 顶层/metadata 按 Java HashMap 桶序 `javaHashMapKeyOrder` 重排、嵌套不动，`orderedmap.Map.Put` 自带 NON_NULL）；`cluster_sync.go:saveSyncDataItemObj` 改走它（失败回退旧路径）；`cluster_cache_list.go:toClusterCacheItem` 的 `Data` 改为保序结构；`cluster_cache2.go:listK8sObjectDirectly` 直连兜底同样保序。新增单测 `cluster_object_content_test.go` 4 例。**已实测**：`go test ./biz/service/... ./pkg/...` 全过；deploy 到 43 后 `restart-full-sync?scope=all` 重同步，43 双侧 cluster-cache 逐层键序 14/14 一致、`managedFields` 0 次、`:null` 0 次；`tools/kb_rm_yaml_order.mjs` 复拍 Pod/ConfigMap YAML **逐行一致**（3670 / 3416 字节，仅差原版末尾零宽字符）；`tools/kb_rm_yaml_toggles.mjs` 四种开关组合两侧同长（3670/5440 vs 3672/5442，差 2 字节零宽字符），取消勾选「隐藏 ManagedFields」两侧文本都不变） |
 | ISSUE-163 | P3 | 前端 | **资源全景图详情抽屉「YAML」页签的键序与原版不同**（原版 ConfigMap 顶层 `metadata → apiVersion → data → kind`、metadata 内 `uid → resourceVersion → name → namespace → creationTimestamp → annotations`；复刻端是字母序 `apiVersion → data → kind → metadata`） | ✅ 已修（2026-12-16：**前端** `detailYaml.ts` 加 Java `String.hashCode` + `HashMap` 桶序（`tableSizeFor`）重排**顶层与 metadata**；43 双侧 `tools/kb_rm_yaml_order.mjs` 复拍：ConfigMap 逐行一致（归一化零宽字符/不换行空格/行尾空白）、Pod/Service 顶层与 metadata 键序一致（提交 `a6a7b5a`）。**残留**：嵌套对象字段序仍为字母序（后端落库时把 JSON 解成 Go map 丢了原序） ⇒ 归 **ISSUE-166**） |
 | ISSUE-160 | P2 | 前端 | **/k8s/config-storage（configmaps）列表「大小」列与原版不一致**：原版按 data 各值 **UTF-8 字节数**之和、**1024 进制**、>=10 取整渲染（3983 B ⇒ `3.9 KB`），复刻旧实现用 `String.length` + 十进制 1000 且含 binaryData（⇒ `4.0 KB`） | ✅ 已修（2026-12-15：`columns.ts` 改 `humanSizeOriginal` + `configMapDataBytes`（TextEncoder UTF-8、1024 进制、>=10 取整、不含 binaryData）；补回归测试 5 例 + 变异自证；43 复拍 configmaps/deployments 两页 0 差异） |
@@ -8948,3 +8948,47 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 **门禁**：oxfmt ✓；vsh lint 0 error / 20 既有 warning；vue-tsc ✓；vitest `views/k8s/resource/__tests__` 362/364（既有 `listPageSize.test.ts` 2 例）；vite build ✓；deploy.sh apply ✓（先补 `GOOS=linux GOARCH=arm64 go build -o /tmp/kubuddy-service-linux-arm64`）；线上 index.html sha256 `0d1a1b5b…` == 本地 dist；kubuddy-frontend `1b3d31c`（已 rebase 到 origin/main `48a1add` 之上并推送，HEAD == origin/main）。
 
 **仍余**：DaemonSet 头部「API 参考 / 更多 4」与 `pods-root` 容器组卡；StatefulSet「发布版本 共 N 个 · 上限 N / 查看版本参数」版本视图；Node 详情的节点状态/标签与污点/资源与指标块；Job / CronJob / Ingress 抽样。
+
+### ISSUE-175（第三轮，2026-12-18）Node / StatefulSet / DaemonSet / Job / CronJob / Ingress 详情收尾 —— ✅ 已修
+
+双侧实测口径：30895（原版，cid `a2mrz71m66f4`）vs 30893（复刻，cid `a1nexfdjki68`），同对象同视口 1600×1000：
+
+| 资源 | 对象 |
+| --- | --- |
+| Node | `ubuntu-2404-k3s-worker02` |
+| StatefulSet | `argocd/devops-agent-argocd-application-controller` |
+| DaemonSet | `deepflow/deepflow-agent` |
+| Job | `kube-system/helm-install-traefik` |
+| CronJob | `argus/argus-pg-backup` |
+| Ingress | `deepflow-ingress-demo/demo-web` |
+
+**① Node 详情**
+- 新增 `views/k8s/resource/nodeDetail.ts`（条件标签、头部四元信息、容量条、六个指标、容器组 CIDR 行）与 `components/NodeDetailBlocks.vue`（三个 `only` 分段：`strip` / `status` / `rest`）。
+- 五块齐了：头部状态条「已就绪 可调度 操作系统镜像 … 操作系统内核 … 容器引擎 … 体系结构 arm64」＋角色标签（control-plane / etcd / master）；「节点状态」6 个条件标签（节点就绪 / 磁盘压力 / 内存压力 / 网络不可用 / 进程数压力 / EtcdIsVoter）＋「异常详情」＋「全部条件 (6)」；「标签与污点」（10 个标签按 key 排序，污点「无」）；「资源与指标」（内存 / 短暂存储 / 容器组数量三条容量条 + CPU 使用 / 内存使用 / CPU 请求 / CPU 限制 / 内存请求 / 内存限制 六个圆形指标，百分比 1 位小数、单位口径同原版「4.8/16 核」「23.61/31.27 GiB」）；「容器组 CIDR & 内网 IP」。
+- 头部按钮改为原版：`封禁（解禁）/ 清空节点 / Shell / YAML / 官方文档 / API 参考`，去掉复刻多出的「编辑 / 创建副本 / 删除」（封禁走 PATCH `spec.unschedulable`，Shell 复用既有 `NodeShellDialog`）。
+
+**② StatefulSet 版本视图卡**
+- 新增 `components/StatefulSetRevisions.vue`：`发布版本 共 5 个 · 上限 5` ＋ `全部容器组 1 个` 行 ＋ 每个 controllerrevision 一行（`#5 77dfc9 当前 2 个月前 · 1 个容器组 argocd:v2.11.7 查看版本参数 ›`，历史行同格式）＋ 底部说明「点击版本可只显示该版本的容器组；「全部容器组」为默认视图。」；点版本按 `controller-revision-hash` 过滤容器组。
+- 该 StatefulSet 的容器组改由 `PodsRootCard` 渲染。
+
+**③ DaemonSet 头部与容器组卡**
+- 头部：`编辑 调整镜像版本 重启 CI/CD 集成 YAML 创建副本 API 参考 删除 更多 4`（原版 `更多` 徽标是 4，且把「API 参考」直接摆在外面）。
+- 新增 `components/PodsRootCard.vue`（`pods-root`）：容器组列表行 `状态标签 名称 #修订短码 时间 C 容器组IP H 节点IP` ＋ 选中容器组的详情区（关联事件 → Prometheus CPU / 内存 → 「容器组 <name> <时间> YAML 删除」→ 所在节点 / 容器组IP / 状态 / 重启策略 → 条件时序 → 容器卡片 → 调试容器）。
+
+**④ Job / CronJob / Ingress**
+- Job：新增 `pods-root` 容器组卡（`job-name=<name>` 标签选）；头部无「更多」，直接 `编辑 YAML 创建副本 官方文档 API 参考 删除`；无事件区。
+- CronJob：新增 `components/CronJobJobs.vue`（`成功历史数 / 失败历史数` ＋ `定时任务 <name> 的任务` 列表＋ 选中 Job 的 `最大重试次数 / 并发容器组数 / 完成状态/时间` ＋ 其容器组卡）；头部 `API 参考` 独立按钮 ＋ `更多 4`。
+- Ingress：新增 `components/IngressDetailBlocks.vue`（`基本信息 / 元数据` 与 `详细信息 / 路由规则 Rule N <host> 路径 路径类型 服务名称 服务端口 / TLS 配置 / 默认后端 / 状态 入口地址`）；**去掉事件区**（原版 Ingress 详情没有）。
+- 本轮**未**临时创建资源：本集群已有可用对象（Job `kube-system/helm-install-traefik`、CronJob `argus/argus-pg-backup`、Ingress `deepflow-ingress-demo/demo-web`），无需清理。
+
+**双侧核对（30893 vs 30895，`f2_*.json` / `f3_*.json` 已保存 /tmp）**
+- 顶栏页签：6 类资源 `['详情','网络','YAML','关联资源']`（STS/DS）与 `['详情','YAML','关联资源']`（Node/Job/CronJob/Ingress）与原版逐项 EQ。
+- 头部动作按钮：Node `封禁 清空节点 Shell YAML 官方文档 API 参考`；STS `编辑 调整镜像版本 重启 CI/CD 集成 YAML 创建副本 更多 5 删除`；DS `… API 参考 … 更多 4 删除`；Job `编辑 YAML 创建副本 官方文档 API 参考 删除`；CronJob `编辑 YAML 创建副本 API 参考 更多 4 删除`；Ingress `编辑 YAML 创建副本 官方文档 API 参考 删除`。
+- 正文关键词双侧一致：节点五块 5/5 ✓；STS `共 5 个 · 上限 5` / `查看版本参数` ✓；DS 容器组列表 3 行 ✓；CronJob `成功历史数` / `定时任务` ✓；Ingress `基本信息` / `路由规则` / `TLS 配置` ✓ 且无事件区 ✓。
+
+**门禁**：oxfmt ✓；vsh lint 0 error / 20 既有 warning；vue-tsc ✓；vitest `views/k8s/resource/__tests__` 362/364（既有 `listPageSize.test.ts` 2 例）；vite build ✓；deploy.sh apply ✓；线上 index.html sha256 `ac7834d8…` == 本地 dist。
+
+**仍余（低优先，未在本轮处理）**
+- StatefulSet 的 `Prometheus CPU / Prometheus 内存` 图表区在复刻里用通用 MetricsPanel 占位（原版是折线图组件），文案一致、图形未逐像素对齐。
+- DaemonSet 头部「API 参考」按钮位置：原版在「创建副本」与「删除」之间，复刻同位置 ✓（已对齐）。
+- 节点「清空节点」按钮仅展示（不执行驱逐），避免误删线上容器组。

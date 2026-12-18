@@ -9144,3 +9144,69 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
   `npx vitest run src/views/k8s/resourceMap/__tests__ src/api/__tests__` **24 files / 146 tests PASS**；`npx vite build --mode production` ✓。
 - `node tools/kb_login_check.mjs --base http://10.60.226.43:30893` → **LOGIN_CHECK_OK**（failures: []、cdn: []）。
 - `deploy/k3s43/deploy.sh apply` ✓；本地 `dist/index.html` 与线上 `/` 的 sha256 前缀一致 `55ec6311e59cba51`。
+
+### 2026-12-18 第七轮：权限三页表格对齐 + 列表/设置/深色/视口系统性对拍（含"两侧不同库"结论）
+
+**本轮主轴**：按用户给的五块清单做系统性对拍 —— ①列表页排序/筛选/搜索/分页 ②创建/编辑/删除流程与对话框
+③设置/用户组/角色/授权配置页 ④深色主题与非 1600×1000 视口 ⑤台账剩余项。
+
+**先立一条前置结论（影响所有"计数类"对比）**
+- 30895 与 30893 **连的是两套不同的库**：`/cluster/clusters` 实测原版 **1** 个集群、复刻 **23** 个集群
+  （`/tmp/cls_orig.json` / `/tmp/cls_ours.json`）。⇒ 列表总数、行数、分页页数、架构图节点数**不可直接对比**。
+- 因此所有"行数/总数"类差异本轮**一律不判为缺陷**；只比结构、样式、交互行为与文字 label。
+- 附带确认：复刻默认语言 zh-CN（原版 en）—— 既有门禁 `tools/kb_login_check.mjs` 硬断言
+  「请输入密码 / 重置 / 登录」，属既定产品决定，不改，仅在此记录。
+
+**① 已修：权限三页（/auth/users、/auth/groups、/auth/roles）表格样式与列序**
+1. **表头底色 + 文字色 + 字号 + 字重**（`components/AuthListPage.vue`，新增 `:deep(.vxe-table …)` 段）
+   - 原版（el-table）：th 背景 `rgb(249,250,251)` / 文字 `rgb(75,85,99)` / `13px` / `600`。
+   - 复刻改前（vxe-grid）：th 背景**透明**（露卡片底）、文字 `rgba(0,0,0,.7)`、`12px`、`700`
+     —— 原因是 `.kb-list .vxe-table …` 那套规则写在 `views/k8s/resource/styles/list.css` 里、
+     只挂在 `.kb-list` 下，而 auth 页根节点是 `.auth-list`（`components/AuthListPage.vue:390`）⇒ 命中不到。
+   - 改后（复刻实测 `/tmp/v_ours3.json`）：`rgb(249, 250, 251)` / `rgb(75, 85, 99)` / `13px` / `600`，**逐值一致**。
+2. **行底色 + 行高**：原版 tr 背景 `rgb(255,255,255)`、行高 **44**；复刻改前 tr 透明、行高 40。
+   改后 `rgb(255, 255, 255)` / **44**，一致。
+   ⚠️ 中途误加 `.vxe-body--column{padding:8px 0}` 把行高顶到 56，已回退（原版 td padding 是 `8px 0px` 但
+   vxe 的盒模型下加 padding 会撑高行；保持 44px 这个可见结果优先）。
+3. **/auth/users 列首两列顺序反了**：原版 `[48, 70, 120, 140, …]`（展开列 48 在前、勾选 70 在后）；
+   复刻是 `[70, 48, …]`。新增 `checkboxFirst?: boolean` prop，roles/groups 传 `true`（它们原本就对），
+   users 不传 ⇒ 变成展开在前。改后三页列宽序列**完全相等**（users/roles 逐元素一致，groups 差 1–3px
+   在弹性列，见下"未做"）。
+4. **深色态复核**（同一处）：原版 th `rgb(14,18,25)` / 文字 `rgb(182,187,198)` / tr `rgb(17,21,29)` / 行高 44；
+   复刻改后**逐值一致**（`/tmp/vd_orig.json` vs `/tmp/vd_ours.json`）。
+
+**② 已查、结论为「非缺陷」的项（不修）**
+- **资源列表页 `/k8s/api/services`**：表格结构、表头、筛选卡、分页控件、操作按钮集合与原版一致
+  （`/tmp/list_orig.json` vs `/tmp/list_ours.json`、`/tmp/filter_*`）。可排序列原版 1 个（Creation Time）、
+  复刻 3 个 —— 复刻多出的两个是空文本列头里的排序控件，属 vxe 默认渲染，**未观察到视觉差异**，记档不修。
+- **登录页 4 视口 × 2 主题截图**（1600×1000 / 1440×900 / 1280×800 / 1024×768，浅/深共 8 张，
+  `/tmp/shot_orig_*.png` vs `/tmp/shot_ours_*.png`）：像素比对**逐像素差 ±1 个色阶、覆盖整屏**
+  ⇒ 查明来自登录背景 SVG 的**动画相位**（截图时刻不同），不是缺陷；背景 SVG 本体除标题文字外一致。
+- **登录页 `.login-architecture` / `.kb-auth__arch` 盒模型差**：原版 `box-sizing: content-box` +
+  `width:100%` + `padding:24px` ⇒ 元素盒 1600×1048（向外溢 24px）；复刻 `border-box` ⇒ 1600×1000。
+  实测**所有子元素（左右 6 张卡片、连接线 svg、中间 card wrap）坐标完全一致**（`/tmp/geo2_orig.json`
+  vs `/tmp/geo2_ours.json`）⇒ 无可视差异，记档不修。
+- **登录页工具条宽度 256 vs 239（差 17px）**：源于版本号文字长度（原版 `v4.3.7.2` 58px、复刻 `0.3.16` 43px）
+  —— 既定差异，非缺陷。
+- **深色下 `body` 背景**：原版 `rgb(10,13,20)`、复刻透明；但 `html` 的背景两侧相同且 body 在其上层可见区域
+  之外 ⇒ 无可视差异（`/tmp/bg_orig.json` vs `/tmp/bg_ours.json`），记档不修。
+
+**③ 未做 / 未完成（沿用前几轮状态，本轮同样未逐项做完）**
+- **创建/编辑/删除流程与确认对话框**：本轮**未点开**任何新增/编辑抽屉与删除确认框
+  —— 收敛取舍：auth 三页的抽屉是写操作入口，误触会改线上数据；且本轮已把三页的表格层对齐。
+- **列表页排序/筛选/搜索/分页的交互往返**：只做了 DOM/结构/控件比对，**未做「点一下看服务端请求与结果」**
+  （因两侧库不同，结果集本身不可比，需要同一库才能做有效往返验证）。
+- **/auth/groups 弹性列宽差 1–3px**：原版 `[70,48,140,123,123,123,…]` vs 复刻 `[70,48,140,125,126,126,…]`
+  —— 弹性列按内容分配，残留差异记档。
+- **台账遗留三项**（`resourceMap ~2805 <title>`、`request-on-nodes`、OIDC 引导页 `oidc-probe` 按钮）
+  **本轮未重新取证**，结论沿用前几轮记录。
+
+**门禁（本轮）**
+- `npx oxfmt` ✓；`npx stylelint`（AuthListPage.vue）✓；`npx vsh lint` **0 error / 20 既有 warning** ✓；
+  `npx vue-tsc --noEmit -p tsconfig.json` ✓；`npx vitest run src/views/k8s/resourceMap/__tests__ src/api/__tests__`
+  **24 files / 146 tests PASS**；`npx vite build --mode production` ✓（rebase 后再跑一遍，同上）。
+- 临时探针 `tools/zz_*.mjs` 已全部删除（含 `zz_routes.mjs.bak`）。
+- `deploy/k3s43/deploy.sh apply` ✓（rebase 后重新构建并部署）；本地 `dist/index.html` 与线上 `/` 的
+  sha256 前缀一致 **`c5f7e0f70aabd7d6`**。
+- 远端变基：`git fetch` 发现 origin/main 有 `f58fc91`（他人 CI 修复）⇒ `git rebase origin/main` 成功，
+  提交变 `66b483a`，已 push；`git ls-remote origin main` 回 `66b483a` 与本地同 sha。

@@ -206,6 +206,7 @@
 | ISSUE-177 | P1 | 后端 | **`/cluster-cache/search` 元数据与筛选口径不对**：组/命中条 `kind` 返回资源名（pods）而非单数 Kind（Pod）、`apiVersion` 只有 apiGroup 无版本（apps 而非 apps/v1）、`namespaced` 恒 true（Namespace/Node/CRD/Webhook 等应为 false）、组顺序未按 TYPE_PRIORITY 排、`resources` 过滤对 core 只认 `pods` 而原版只认 `/pods` | ✅ 已修（2026-12-19：补 33 类资源 kind/apiVersion 映射表 + namespaced 走 cacheSearchIsNamespaced + searchTypeList 按 typeRank 排序 + resources 规范键 apiGroup/resource；43 线上实测 groups 顺序与 kind/apiVersion 逐项与原版一致、`resources=/pods` 命中 / `resources=pods` 0 组；新增 cluster_cache_search_meta_test.go 3 例） |
 | ISSUE-178 | P2 | 前端 | **顶栏对齐收尾**：① 侧栏「集群 RBAC」被排到最末（单可见子项分组折叠时继承子节点 level=1，vben 按 order 排序掉底）② 「资源全景图」被从「运维与可观测」分组提为顶层菜单（原版在分组内，且点击后整屏无壳层）③ 原版全局搜索首次登录引导浮层（kb-gs-guide-popper / kb-global-search-guide-done）未复刻 | ✅ 已修（2026-12-19：B7 上提继承父级 order；hoistFullscreen 仅提隐藏整屏路由，可见整屏保留分组并由 BasicLayout 检测 meta.noBasicLayout 只渲染 RouterView；KubuddyHeader 增加 el-popover 引导浮层（300px / 试试看 / 知道了 / 点搜索或 Ctrl+K 收起并记 done）；43 实测菜单顺序/分组、资源全景图整屏、引导三入口与持久化均与原版一致） |
 | ISSUE-179 | P1 | 全栈 | **#741 滚动发布中的工作负载未计为异常并置顶**：① 原版 v4.3.7.3 的 `healthValue` 有第三档 **2 = 滚动进行中**（实测 30895 上 1510 条 Deployment 样本 0 偏差），复刻 `mcpHealthValue` 只有 0/1 ② 原版 `abnormalWorkloadFirst` 把 health_value 非 0 的（1 与 2 同组）提到前面、组内按 orderBy，复刻用 `health_value DESC`（hv=2 会被单独顶到最前）③ 列表「就绪」列复刻只有 success/danger 两色且无悬浮提示，原版 Deployment 按发布阶段四色 + failed/progressing 挂提示（StatefulSet/DaemonSet 按就绪数三色/primary + 提示） | ✅ 已修（2026-12-19：后端 `mcpHealthValue` 补 2 档 + `CASE WHEN health_value=0 THEN 1 ELSE 0 END` 分组排序（onlyAbnormal 仍只筛 =1）+ 新增 cluster_sync_health_value_test.go；前端新增 readyCell.ts 纯函数 + `#ready` 插槽三色/四色标签与 tooltip + readyCell.test.ts 15 例） |
+| ISSUE-180 | P2 | 前端 | **侧栏视觉与原版不一致**：菜单项高 42px（原版 40）/内边距与缩进错位/图标 16px（原版 18）/激活底色与字重不对（rgba 15% + 400 vs #ebeff4 + 500）；品牌 Logo 区未居中且高 55；菜单顶部多 8px 偏移；元素自带 `.light` 类把 `--el-color-primary` 重置回 EP 默认蓝 | ✅ 已修（2026-12-19：layout-sidebar Logo 高 56 + 菜单 paddingTop 0；Logo 链接全宽居中；global.css 覆盖 vben 菜单 CSS 变量（含嵌套子菜单）与缩进/字重；kubuddyTheme 新增 `--kb-current-primary` / `--kb-current-primary-soft`；43 实测菜单项/子项/图标/激活色/品牌区几何与原版一致） |
 | ISSUE-166 | P3 | 后端 | **资源全景图抽屉 YAML 的嵌套对象字段序与原版不同，且缓存对象多出 `metadata.managedFields` 与 `null` 字段**（原版顶层/metadata 是 Java HashMap 桶序、嵌套保 apiserver 原序、NON_NULL 不写 null、缓存不含 managedFields；复刻此前全层字母序 + 有 managedFields + 有 `:null`。根因：`cluster_sync.go` 的 `saveSyncDataItemObj` 把对象解成 `map[string]any` 再 `mcpMarshalOrdered` 用 `sort.Strings` 序列化；输出侧 `clusterCacheItemOut.Data` 也是 `map[string]any`） | ✅ 已修（2026-12-16：`biz/service/cluster_object_content.go` 新增 `clusterObjectContent`（保序解码 → 删 `metadata.managedFields` → 顶层/metadata 按 Java HashMap 桶序 `javaHashMapKeyOrder` 重排、嵌套不动，`orderedmap.Map.Put` 自带 NON_NULL）；`cluster_sync.go:saveSyncDataItemObj` 改走它（失败回退旧路径）；`cluster_cache_list.go:toClusterCacheItem` 的 `Data` 改为保序结构；`cluster_cache2.go:listK8sObjectDirectly` 直连兜底同样保序。新增单测 `cluster_object_content_test.go` 4 例。**已实测**：`go test ./biz/service/... ./pkg/...` 全过；deploy 到 43 后 `restart-full-sync?scope=all` 重同步，43 双侧 cluster-cache 逐层键序 14/14 一致、`managedFields` 0 次、`:null` 0 次；`tools/kb_rm_yaml_order.mjs` 复拍 Pod/ConfigMap YAML **逐行一致**（3670 / 3416 字节，仅差原版末尾零宽字符）；`tools/kb_rm_yaml_toggles.mjs` 四种开关组合两侧同长（3670/5440 vs 3672/5442，差 2 字节零宽字符），取消勾选「隐藏 ManagedFields」两侧文本都不变） |
 | ISSUE-163 | P3 | 前端 | **资源全景图详情抽屉「YAML」页签的键序与原版不同**（原版 ConfigMap 顶层 `metadata → apiVersion → data → kind`、metadata 内 `uid → resourceVersion → name → namespace → creationTimestamp → annotations`；复刻端是字母序 `apiVersion → data → kind → metadata`） | ✅ 已修（2026-12-16：**前端** `detailYaml.ts` 加 Java `String.hashCode` + `HashMap` 桶序（`tableSizeFor`）重排**顶层与 metadata**；43 双侧 `tools/kb_rm_yaml_order.mjs` 复拍：ConfigMap 逐行一致（归一化零宽字符/不换行空格/行尾空白）、Pod/Service 顶层与 metadata 键序一致（提交 `a6a7b5a`）。**残留**：嵌套对象字段序仍为字母序（后端落库时把 JSON 解成 Go map 丢了原序） ⇒ 归 **ISSUE-166**） |
 | ISSUE-160 | P2 | 前端 | **/k8s/config-storage（configmaps）列表「大小」列与原版不一致**：原版按 data 各值 **UTF-8 字节数**之和、**1024 进制**、>=10 取整渲染（3983 B ⇒ `3.9 KB`），复刻旧实现用 `String.length` + 十进制 1000 且含 binaryData（⇒ `4.0 KB`） | ✅ 已修（2026-12-15：`columns.ts` 改 `humanSizeOriginal` + `configMapDataBytes`（TextEncoder UTF-8、1024 进制、>=10 取整、不含 binaryData）；补回归测试 5 例 + 变异自证；43 复拍 configmaps/deployments 两页 0 差异） |
@@ -9549,3 +9550,32 @@ OidcGuide / `oidc-probe` 未复刻；列表页写操作（新增/编辑/删除�
 - ⑤ 其它只读/拦写巡检：本轮未做（上轮 tb_/sts_/nd_ blocked 0）→ **open**。
 - ⑥ 全局 HTTP 错误提示其它状态码（上轮旧账，需先给 128 处页面级 `ElMessage.error` 加 opt-out）→ **open**。
 - 旧账不变：资源全景图组标题无悬停提示、`request-on-nodes` 有 API 无 UI、OidcGuide / `oidc-probe` 无、`/auth/groups` 弹性列残差、`/auth/*` 多排序控件、新增/编辑/删除抽屉未提交。
+
+### ISSUE-180 侧栏视觉（品牌区 / 菜单项 / 子项 / 激活态）对齐原版 —— ✅ 已修（2026-12-19）
+
+**原版实测（30895 首页 + 展开 Workloads；与 30893 改前对照）**
+- 品牌区：div.logo 高 56、padding 0 16px、flex 居中；img.logo-img 28×28、margin-right 8px，rect [53,14,28,28]（品牌文案宽度差导致复刻 51）。
+- 一级菜单项：rect [8,58,194,40] → 步进 42；height 40、padding 0 20px、margin 2px 8px、radius 8px、font 14px/line-height 40px、weight 400（激活 500）；激活背景 rgb(235,239,244)、激活色 rgb(57,90,143)、普通色 rgb(75,85,99)；悬停背景 rgba(15,23,42,.05)、悬停色 rgb(31,35,41)；图标 18×18、x=28、margin-right 8。
+- 分组标题：高 40、padding 0 44px 0 20px、margin 2px 8px、radius 8px、font 14px/40px、颜色 rgb(75,85,99)；子项激活时分组标题色 rgb(57,90,143)、weight 400、无底色。
+- 展开子项：ref [8,228...] 步进 42；高 40、padding 0 20px 0 40px、图标 18×18 位于 x=48、margin-right 8。
+
+**复刻改前**
+- 菜单项高 42、padding 21px 12px 21px 8px（子项 32）、margin 0 8px 2px、line-height normal、图标 16×16、激活色 rgba(57,89,142,.15) + weight 400；分组标题 padding 21px 12px 21px 8px；品牌 Logo 左对齐（img x=16）且 Logo 区高 55；菜单 UL top=63（多 8px paddingTop）。
+- 根因：vben menu-ui 默认 CSS 变量（38/21/12/16/0/0）与 vben 自带 padding；Logo 外层默认左对齐；layout-sidebar headerStyle 写死 headerHeight-1 且 contentStyle paddingTop:8px；另外 global.css 的 html:root .light 块会在每个带 .light 主题类的组件（header/menu）上重设 --el-color-primary=#409eff，覆盖主题模块写在 html 上的动态主色。
+
+**修法**
+1. packages/@core/ui-kit/layout-ui/src/components/layout-sidebar.vue：headerStyle 高改为 headerHeight（56），contentStyle paddingTop 0（菜单紧贴 Logo 区）。
+2. apps/web-ele/src/layouts/basic.vue：aside a:has(img[alt='KuBuddy']) 加 flex:1 1 auto / justify-content:center / width:100% / height:56px，Logo 内容水平居中。
+3. apps/web-ele/src/styles/global.css：对 .vben-menu.is-vertical.is-light.is-rounded 及其嵌套 .vben-menu 覆盖菜单变量（height 40 / padding-y 0 / padding-x 20 / icon 18 / margin-y 2 / radius 8 / indent 20；颜色走 --kb-color-text-regular / --kb-color-bg-hover / --kb-current-primary）；补一级 padding-left 20px、子项由 indent 自动 40px、line-height 40px、激活 font-weight 500。
+4. apps/web-ele/src/theme/kubuddyTheme.ts：applyThemeVariables 额外写 --kb-current-primary / --kb-current-primary-soft（= mixHex(primary, lightTarget, 90)），不受 .light 硬编码块覆盖；菜单激活色/底色引用这两个变量，自定义调色板也可同步。
+
+**43 实测（线上 index.html sha256 前缀 33eb6af0582dd328，本地=线上）**
+- 一级激活项：rect [8,58,194,40]、bg rgb(235,239,244)、color rgb(57,90,143)、font 14px/500、pad 0 20px、margin 2px 8px、radius 8px、line-height 40px（与原版逐字段一致）。
+- 普通项 icon [28,111,18,18]、color rgb(75,85,99)；一级第二项 rect [8,100,194,40]；展开后子项 rect [8,226,194,40]、pad 0 20px 0 40px、icon [48,237,18,18]、line-height 40px；分组标题 [8,142,194,40]、line-height 40、margin 2px 8px（原版子项 y=228 vs 复刻 226，仅 2px 分组间距差）。
+- 品牌区 img [51,14,28,28]（原版 [53,14,28,28]，差为 KuBuddy/Kuboard 文案宽度）；侧栏折叠/展开回归：aside 211↔66、header x=66、无 console 错误。
+- 深色主题本次未逐项复测（菜单覆盖仅作用于 .is-light；暗色仍走 vben .is-dark 变量）。
+
+**门禁 / 部署**
+- 前端：oxfmt --check 目标 4 文件 ✓；eslint 目标 2 文件 0 error；stylelint global.css/basic.vue 0 error；vue-tsc --noEmit ✓；vitest run apps/web-ele/src/router/__tests__ apps/web-ele/src/api/__tests__ apps/web-ele/src/views/k8s/resource/__tests__ apps/web-ele/src/views/profile **44 files / 439 tests PASS**（含并发会话新增 readyCell 等测试）；pnpm run build:ele ✓。
+- 注：npx vsh lint 全量仍被并发会话遗留的未跟踪探针 tools/zz_*.mjs 的 oxfmt 全量检查阻断（非本轮文件）。
+- 部署：deploy/k3s43/deploy.sh apply ✓；线上 index.html sha256 前缀 33eb6af0582dd328 与本地 dist 一致；后端二进制保持 5a87984ad80aa1f1…。

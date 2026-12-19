@@ -9541,7 +9541,19 @@ OidcGuide / `oidc-probe` 未复刻；列表页写操作（新增/编辑/删除�
 - 后端：`gofmt -l` 0；`go vet ./biz/service/` ✓；`go test ./biz/service/ -count=1` PASS。
 - 前端：`npx oxfmt --check` ✓；`npx eslint` 目标 3 文件 0 error；`npx stylelint index.vue` ✓；`npx vsh lint` **0 error**（20 条既有 warning 全在他人测试文件）；`npx vue-tsc --noEmit` ✓；`npx vitest run apps/web-ele/src/views/k8s/resource/__tests__ apps/web-ele/src/views/k8s/resourceMap/__tests__` **55 files / 497 tests PASS**；`npx vite build --mode production` ✓。
 - 探针已删（`kubuddy-frontend/tools/zz_*.mjs` 计数 0）；
-- 线上复验见下（部署后补写）。
+- 部署：`KUBUDDY_FRONTEND_DIST=<干净 HEAD worktree>/apps/web-ele/dist bash deploy/k3s43/deploy.sh apply` ✓；
+  线上 `http://10.60.226.43:30893/` sha256 前缀 **`6fc3fe92df4a2c2c`** == 干净 HEAD 产物；容器内后端二进制 sha256 前缀 `46a00bad75fed3fc` == 本地 linux/arm64 构建。
+- 线上复验（2026-12-19，30893 复刻 vs 30895 原版）：
+  - 接口：`/api/cluster.kubuddy.cn/v4/cluster-cache?apiGroup=apps&resource=deployments&abnormalWorkloadFirst=true`（pageSize 200，无 clusterId）
+    → 复刻 total 1401，healthValue 分布 **0:1343 / 1:58**，异常 58 条排在列表最前面（原版基线 0:1400 / 1:94 / 2:16 也是异常前置）。
+  - 页面 `/k8s/apps/deployments`：两侧「就绪」列都出现 danger/warning 标签并且这些标签带 `el-tooltip__trigger`（可悬停），正常行是 success 且无 tooltip。
+  - 复刻悬停提示 HTML（`.deployment-tooltip`）：行序/类名/中文文案与原版实测 `/tmp/tip2_orig.json` 逐条一致
+    （状态+`text-mono tt-phase`(失败/进行中) → `期望 / 就绪` → `进度`(`tt-row tt-warn`) → `可用 / 最新` → `当前副本` → `不可用` → `tt-cond`(el-tag danger/success + `tt-reason` + `tt-msg`) → `tt-tip` 常见原因）。
+  - 计算样式逐项一致：根 `max-width:360px / font-size:12px / line-height:18px / color:rgb(31,35,41)`；`.tt-row` flex gap 12px space-between padding 2px 0；`.tt-tip` 11px / rgb(107,114,128) / 上虚线。
+  - **仍有两处全局主题差异（非本 issue，记档 open）**：弹层本身（`.el-popper`）圆角原版 8px（`--el-popper-border-radius: var(--kb-radius-md)`）复刻 4px；
+    边框色原版 `#d1d5db`（`.el-popper.is-light{border-color:var(--kb-color-border-strong)}`）复刻 `#eef0f3`；
+    另弹层实测宽度原版 360px、复刻 384px（复刻 `.deployment-tooltip` 的 360px 是内容盒，弹层另加 padding 22 + border 2；原因未定，推断为弹层宽度取值方式差异）。
+    这三条影响**所有** tooltip/popover，不属 #741 单点，下一轮可在 `styles/global.css` 统一补规则后双侧复验。
 
 **本轮未验 / 仍 open（记档）**
 - ② #746 外部数据源禁用分页不截断：仍未定位页面（主包 + zh chunk 无「外部数据源」/`externalDataSource` 文案；候选 `resourceMapSources-D_GGkzHp.js` 有「无权限访问」之类）→ **open**。

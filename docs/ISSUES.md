@@ -210,6 +210,7 @@
 | ISSUE-181 | P2 | 前端 | **Element Plus 全局弹层口径与原版不同**：`.el-popper` 圆角 4px（原版 8px）、浅色边框 `#eef0f3`（原版 `#d1d5db`）、`box-sizing` 被 Tailwind preflight 改成 border-box（原版 content-box；tooltip 计算宽度 384 vs 原版 360） | ✅ 已修（2026-12-19：global.css 统一 `.el-popper { box-sizing: content-box }`、`html .el-popper/.el-popover` 覆写 `--el-popper-border-radius`/`--el-popover-border-radius: var(--kb-radius-md)`、`.el-popper.is-light` 及箭头边框改 `--kb-color-border-strong`；实测 tooltip 圆角 8 / 边框 #d1d5db / content-box 计算宽 360、暗色 tooltip 圆角 8、引导浮层仍 300×148 border-box） |
 | ISSUE-182 | P1 | 前端 | **工作负载详情的「发布版本」内嵌事件区是假数据**：复刻 `.rs-timeline__events` 里写死 `el-empty`「没有与 X 关联的事件」、从不请求 events；原版按副本集 uid 调 `cluster-cache?...resource=events&ownerUid1=<rsUid>&pageSize=10&orderBy=creationTimestamp` 真拉事件，带「原因/时间/次数/信息」蓝底表头、全部事件/仅看告警档位、点事件行展开 el-descriptions、已显示 N 条共 M 条 + 查看更多；版本行是 role=button + aria-pressed 单选（点哪行事件区跟哪行，默认当前版本） | ✅ 已修（2026-12-19 第十一轮：WorkloadRevisions.vue 接真取数 + 单选切换 + 档位/分页/详情展开/空态；样式照原版 CSS；+2 单测；43 线上复验 2 条事件一致。剩 × 删事件/SSE kb-pulse-glow/KbAuth 包裹/StatefulSet 修订历史 记 open） |
 | ISSUE-183 | P1 | 后端 | **admin 初始口令环境变量缺失**：原版 v4.3.7.3 新增 `AdminDefaultPasswordInitializer`（`@EventListener(ApplicationReadyEvent)`），读环境变量 `KUBOARD_ADMIN_DEFAULT_PASSWORD`，仅当 admin(source=dao) 当前密码仍是内置默认 `Kuboard123` 时改它，同时清锁定/尝试计数、把 `password_expiry_date` 设为 now+3 天（配置读不到按 3 天）；env 空/超 72 字节/env==默认值/管理员已改过 一律忽略；新密码弱策略只 warn 仍应用；启动异常一律吞掉不阻断。复刻此前启动不读该变量，`auth.go` 硬编码 `Kuboard123` | ✅ 已修（2026-12-19 第十三轮：新增 `biz/service/admin_default_password.go` + 11 个单测，`main.go` 在 `HealSecurityConfig()` 后挂 `StartAdminDefaultPasswordHook()`；`go build ./...` / `go vet ./biz/service/` / `go test ./biz/service/ -run TestAdminDefaultPassword -count=1` 全过，`gofmt -l` 空；commit ca52f4f 已推送。未做：43 线上带 env 重启的**实测**（需改 k8s Deployment env 属部署动作，本轮收敛不做 ⇒ 留 open 实测项） |
+| ISSUE-184 | P1 | 前端 | **缺全局 HTTP 错误提示层**：原版 v4.3.7.3 在 axios 响应拦截器 rejected 里按状态码弹一条 带标题的错误提示（`uv`/`ra`/`DB`/`zxe`：400 请求失败！/404 你所访问的资源不存在！/409 冲突特判/429 请求过于频繁，请稍后重试！/500 服务异常！…，粗体标题 + `message: 正文`，grouping 合并、6 秒自动关、可手动关），并由 69 处 `{ignoreError:true}` 让页面自带的提示取代它；复刻**完全没有**这一层（`ignoreError` 0 处），实测伪造 500 时原版弹 1 条、复刻 0 条 | ✅ 已修（2026-12-19 第十四轮：`utils/http-error-toast.ts` 移植 `uv/ra/DB/zxe` 全部文案与样式、`api/http-error-handler.ts` 零依赖桥、`api/request.ts` rejected 调 `notifyHttpError`、`utils/error-toast-claim.ts` + `adapter/element-plus.ts` 的 ElMessage 包装实现「默认全局提示 + 局部认领即让位」（替代 74 个文件逐个加 ignoreError）；+12 单测；43 双侧伪造 404/409/429/500 文案逐字一致、条数一致） |
 | ISSUE-166 | P3 | 后端 | **资源全景图抽屉 YAML 的嵌套对象字段序与原版不同，且缓存对象多出 `metadata.managedFields` 与 `null` 字段**（原版顶层/metadata 是 Java HashMap 桶序、嵌套保 apiserver 原序、NON_NULL 不写 null、缓存不含 managedFields；复刻此前全层字母序 + 有 managedFields + 有 `:null`。根因：`cluster_sync.go` 的 `saveSyncDataItemObj` 把对象解成 `map[string]any` 再 `mcpMarshalOrdered` 用 `sort.Strings` 序列化；输出侧 `clusterCacheItemOut.Data` 也是 `map[string]any`） | ✅ 已修（2026-12-16：`biz/service/cluster_object_content.go` 新增 `clusterObjectContent`（保序解码 → 删 `metadata.managedFields` → 顶层/metadata 按 Java HashMap 桶序 `javaHashMapKeyOrder` 重排、嵌套不动，`orderedmap.Map.Put` 自带 NON_NULL）；`cluster_sync.go:saveSyncDataItemObj` 改走它（失败回退旧路径）；`cluster_cache_list.go:toClusterCacheItem` 的 `Data` 改为保序结构；`cluster_cache2.go:listK8sObjectDirectly` 直连兜底同样保序。新增单测 `cluster_object_content_test.go` 4 例。**已实测**：`go test ./biz/service/... ./pkg/...` 全过；deploy 到 43 后 `restart-full-sync?scope=all` 重同步，43 双侧 cluster-cache 逐层键序 14/14 一致、`managedFields` 0 次、`:null` 0 次；`tools/kb_rm_yaml_order.mjs` 复拍 Pod/ConfigMap YAML **逐行一致**（3670 / 3416 字节，仅差原版末尾零宽字符）；`tools/kb_rm_yaml_toggles.mjs` 四种开关组合两侧同长（3670/5440 vs 3672/5442，差 2 字节零宽字符），取消勾选「隐藏 ManagedFields」两侧文本都不变） |
 | ISSUE-163 | P3 | 前端 | **资源全景图详情抽屉「YAML」页签的键序与原版不同**（原版 ConfigMap 顶层 `metadata → apiVersion → data → kind`、metadata 内 `uid → resourceVersion → name → namespace → creationTimestamp → annotations`；复刻端是字母序 `apiVersion → data → kind → metadata`） | ✅ 已修（2026-12-16：**前端** `detailYaml.ts` 加 Java `String.hashCode` + `HashMap` 桶序（`tableSizeFor`）重排**顶层与 metadata**；43 双侧 `tools/kb_rm_yaml_order.mjs` 复拍：ConfigMap 逐行一致（归一化零宽字符/不换行空格/行尾空白）、Pod/Service 顶层与 metadata 键序一致（提交 `a6a7b5a`）。**残留**：嵌套对象字段序仍为字母序（后端落库时把 JSON 解成 Go map 丢了原序） ⇒ 归 **ISSUE-166**） |
 | ISSUE-160 | P2 | 前端 | **/k8s/config-storage（configmaps）列表「大小」列与原版不一致**：原版按 data 各值 **UTF-8 字节数**之和、**1024 进制**、>=10 取整渲染（3983 B ⇒ `3.9 KB`），复刻旧实现用 `String.length` + 十进制 1000 且含 binaryData（⇒ `4.0 KB`） | ✅ 已修（2026-12-15：`columns.ts` 改 `humanSizeOriginal` + `configMapDataBytes`（TextEncoder UTF-8、1024 进制、>=10 取整、不含 binaryData）；补回归测试 5 例 + 变异自证；43 复拍 configmaps/deployments 两页 0 差异） |
@@ -9801,3 +9802,60 @@ OidcGuide / `oidc-probe` 未复刻；列表页写操作（新增/编辑/删除�
 - 门禁：`go build ./...` / `go vet ./...` / `gofmt -l .` 空 / `go test ./biz/service/ -run TestAdminDefaultPassword` PASS；前端 `npx vsh lint` exit 0（20 warnings, 0 errors）。
 - `python3 tools/check_ledger_index.py` RC=0（130 索引 / 130 状态一致）。
 - 遗留 open 见上（③ 全局 HTTP 层、④ 事件面板、⑤ 修订历史、⑥ 只读巡检、旧账）。
+
+### ISSUE-184 全局 HTTP 错误提示层（uv / ra / DB / zxe）—— ✅ 已修（2026-12-19 第十四轮）
+
+**原版规格**（v4.3.7.3，本地 `/tmp/kbpub/public/assets/js/index-0TLyv65N.js`，第十三轮已逐字读全，本轮照此实现）
+- axios 响应拦截器 `rejected` 里 `const a = n.config?.ignoreError;`，随后按 `a` 决定是否提示：
+  超时 ⇒ `ElMessage.error('请求超时！请您稍后重试')`；`Network Error` ⇒ `ElMessage.error('网络错误！请您稍后重试')`；
+  有响应 ⇒ `uv(response)`。原版共 69 处 `{ignoreError:!0}`（36 个 chunk）。
+- `uv(e)`：先 `zxe(e)`（status ∈ [400,413,414,431] 且响应体**不是** `{code:number}` 形状 ⇒
+  「请求过大：筛选范围超出服务端 / 反向代理的请求长度上限，请减少同时选择的命名空间。 」）；
+  再 switch：400「请求失败！ 」/ 404「你所访问的资源不存在！ 」/ 405「请求方式错误！ 」/ 408「请求超时！ 」/
+  409（`DB(e)` 判定：`message` 含 `the object has been modified`，或 status 409 且 `data.reason==='Conflict' || data.kind==='Status' || message` 同串）
+  / 413「请求内容过大！ 」/ 414「请求地址过长！ 」/ 429「请求过于频繁，请稍后重试！ 」/ 431「请求头过大！ 」/
+  500「服务异常！ 」/ 502「网关错误！ 」/ 503「服务不可用！ 」/ 504「网关超时！ 」/ default「请求失败！ 」（**标题带尾空格**）。
+- `ra(e,t)`：`ElMessage({ message: h('div', [h('p',{style:'font-weight: bolder; line-height: 28px;' + Qx}, t), h('p', null, [h('span',{style:'font-weight: bolder;' + Qx}, 'message: '), h('span', null, e.message)])]), grouping: true, type: 'error', duration: 6000, showClose: true })`，
+  其中 `Qx = "font-family: Consolas, Menlo, 'Bitstream Vera Sans Mono', Monaco, '微软雅黑', monospace !important"`。
+
+**复刻实现（「默认全局提示 + 局部认领即让位」，不逐个改 74 个文件）**
+- `apps/web-ele/src/utils/http-error-toast.ts`：新增 `STATUS_TITLES`（上面 14 条逐字）、`TOO_LARGE_TITLE`、`CONFLICT_TITLE`、
+  `isHttpConflict`、`isTooLargeRequest`、`httpErrorToastContent`、`showHttpErrorToast`、`notifyHttpFailure`（返回 boolean，401/403 返 false 由各自处理器负责）、
+  `scheduleHttpErrorToast`。
+- `apps/web-ele/src/api/http-error-handler.ts`（新，零依赖桥，仿 `forbidden-handler.ts`）：
+  `setHttpErrorHandler` / `notifyHttpError` —— 为什么不让 `request.ts` 直接 import `http-error-toast`：后者要 `ElMessage`（只能从 `#/adapter/element-plus` 引），会拖进 element-plus 的 css，Node 单测会炸 `Unknown file extension ".css"`。
+- `apps/web-ele/src/api/request.ts` rejected：403 的 `notifyForbidden` 之后加
+  `if (!traced?.ignoreError) notifyHttpError({ body, message, status })`；`packages/effects/request/src/request-client/types.ts` 的 `RequestClientConfig` 新增 `ignoreError?: boolean`（对齐原版 axios config 字段名）。
+- `apps/web-ele/src/bootstrap.ts`：`setHttpErrorHandler(scheduleHttpErrorToast)`（紧挨 `setForbiddenHandler(showForbiddenToast)`）。
+- `apps/web-ele/src/utils/error-toast-claim.ts`（新）：`claimLocalErrorToast()`（页面弹错误时记 `lastClaimAt`）、
+  `isLocalErrorToastClaimed(failedAt)`（`lastClaimAt >= failedAt`）、`runAsGlobalToast` / `isInGlobalToast`（全局自己那条不算认领）、`resetLocalErrorToastClaim`（单测用）。
+- `apps/web-ele/src/adapter/element-plus.ts`：把 `export { ElMessage } from 'element-plus/es/components/message/index'` 换成**包装对象** ——
+  只有 `ElMessage.error(...)` 与 `ElMessage({ type:'error' })` 会认领（success/warning/info 不认领，避免「没有选中行」这类无关提示压掉真正的失败提示）。86 处业务文件都从这个出口取 ElMessage，所以只改这里即可。
+
+**为什么用「宏任务 + 认领」而不是逐点加 ignoreError**
+- 复刻 157 处 / 74 个文件 `ElMessage.error(...)`，几乎都在 `catch(e){ ElMessage.error(e?.message ?? '...') }`；逐个加开关易漏、且下次新增页面立刻复发。
+- 请求失败时 `scheduleHttpErrorToast` 记 `failedAt` 并 `setTimeout(..., 0)`；Promise catch 是微任务，必然先跑完并把 `lastClaimAt` 记上 ⇒ 全局那条到点时发现已认领就不弹。
+- 代价（已知、可接受）：页面为**无关原因**弹的错误提示也会压掉同刻的全局提示（用户眼前已有一条错误，不丢信息；与原版 `grouping` 的观感一致）。
+
+**单测** `apps/web-ele/src/utils/__tests__/http-error-notify.test.ts`（新，12 例）：500 标题+`message: ` 结构/grouping/6s/可关、404+429 标题、无 body.message 只出标题、
+409 冲突体 vs 非冲突体、400/413/414/431 `isTooLargeRequest`（含 `{code:400}` 反例）、timeout/Network Error 两句、
+401/403 不弹、延后宏任务「页面先弹 ⇒ 全局让位」「没人认领 ⇒ 照弹」、认领时间边界、toast 结构样式、`showHttpErrorToast` 选项。
+全仓 `npx vitest run` PASS（130 文件 / 1095 例）。
+
+**43 双侧实测**（`page.route` 把 `cluster-cache?...resource=deployments` 改成对应状态码与 `{code,message,success:false,data:null}`，两侧各开新 context）
+| 伪造响应 | 原版 30895 | 复刻 30893 |
+|---|---|---|
+| 404 `not-found-x` | 2 条：`你所访问的资源不存在！ message: not-found-x` | 同文案、同条数 |
+| 409 `the object has been modified; please apply your changes to the latest version` | 2 条 | 同文案、同条数 |
+| 429 `too-many-x` | 2 条：`请求过于频繁，请稍后重试！ message: too-many-x` | 同文案、同条数 |
+| 500 `boom-500` | 2 条：`服务异常！ message: boom-500` | 同文案、同条数 |
+（每页会有 2 个 `resource=deployments` 请求 ⇒ 两侧各 2 条；`.el-message` 的 className 与 innerText 逐字相同。数据文件 `/tmp/e_orig.json`、`/tmp/e_ours.json`。）
+
+**门禁**：`npx vue-tsc --noEmit -p apps/web-ele/tsconfig.json` 无输出；`npx vsh lint` exit 0（20 warnings / 0 errors）；`npx oxfmt --check` 干净。
+**提交**：kubuddy-frontend `feat(api): 对齐原版全局 HTTP 错误提示层（uv/ra/DB/zxe）+ 局部认领防双弹`（已推送）。
+**线上**：30893 `/` sha256 前缀 **`6db3ade76af3834f`** == 干净 HEAD 构建产物。
+
+**未做 / 留 open**
+- 401 / 403 的既有处理器（`notifyUnauthorized` / `showForbiddenToast`）保持原样，没有在本轮重测；
+- 原版 `!window.navigator.onLine && Ta.replace('/500')` 那条离线跳转未实现（复刻没有 `/500` 路由跳转逻辑）—— 记 open；
+- 「跨 tick 的认领」是时间近似（见上「代价」）。

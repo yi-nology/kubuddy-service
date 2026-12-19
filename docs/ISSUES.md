@@ -9282,3 +9282,58 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 
 **本轮未做 / 仍 open**：列表页筛选条件不进 URL（既有取舍）；资源全景图组标题无原生悬停提示；`request-on-nodes` 无 UI；
 OidcGuide / `oidc-probe` 未复刻；列表页写操作（新增/编辑/删除）**只开抽屉与确认框，未提交任何写请求**（安全收敛）。
+
+### 2026-12-19 第九轮：列表页筛选/排序/分页写地址栏对齐原版（含深链回填）+ 其余列表页巡检
+
+**本轮解决的上轮 open 项**：「列表页筛选条件未写入地址栏（原版 `?name=…`）」——已修，两侧逐项一致。
+
+**① 原版 30895 实测：URL query 的写入/清除时机、参数名、值格式**（探针 `/tmp/u1_orig.json` … `/tmp/u8_orig.json`，`page.route` 只读，blocked 0）
+
+| 操作 | 原版 30895 URL 变化 | 复刻 30893 改前 | 复刻 30893 改后 |
+|---|---|---|---|
+| 打开 `/k8s/api/pods` | 无 query | 无 query | 无 query（一致） |
+| 点表头排序（asc/desc/取消） | **不写** | 不写（一致） | 不写 |
+| 在「名称」框打字 | **不写** | 不写（一致） | 不写 |
+| 点「查询」（或名称框回车），name=`argocd` | `?name=argocd` | **不写** ⇒ 差异 | `?name=argocd` |
+| 「创建时间」范围 + 查询 | `?createTime=2026-01-01+00:00:00,2026-12-31+00:00:00`（空格编码 `+`，逗号分隔两段） | 不写 ⇒ 差异 | 同原版 |
+| 名称 + 范围 + 查询 | `?createTime=…&name=api`（顺序：pageSize → name → createTime） | 不写 | 同原版 |
+| 改每页条数 50 | `?pageSize=50` | 不写 ⇒ 差异 | `?pageSize=50` |
+| 选回默认档 20 | `pageSize` 从 URL **消失** | — | `pageSize` 消失 |
+| 点「重置」 | 只清 `name` / `createTime`，`pageSize` **保留** | — | 同原版 |
+| 翻页（第 2 页） | **不写 `pageNum`** | 不写（一致） | 不写 |
+| 圆形「刷新」按钮 | **不写** | 不写（一致） | 不写 |
+| 深链 `?name=cfg&pageNum=3` | 名称框回填 `cfg`；`pageNum` **不生效**（停在第 1 页） | 名称框空 ⇒ 差异 | 名称框 `cfg`，停第 1 页 |
+| 深链 `?createTime=…&name=api&pageSize=50` | 名称框 + 范围 + 50/page 全部回填；刷新后仍在；列表请求带 `createTimeStart/End`（RFC3339，+08:00，结束补 999ms） | 不回填 ⇒ 差异 | 全部回填，请求参数同口径 |
+| 深链带 `clusterId=` 再点查询 | 保留 `clusterId`（与 `scopes` 等其它参数） | 不写 | 保留（其它参数原样保留） |
+
+**② 其余列表页巡检**（`/tmp/u8_orig.json` vs `/tmp/u8_ours.json`，6 页 × 3 操作，blocked 0）
+- `/auth/users`、`/auth/groups`、`/auth/roles`、`/helm/releases/list`：搜索 / 查询后**两侧都不写 URL**；复刻 `/auth/*` 仍有「创建时间」排序控件（原版无），旧账，不变。
+- `/k8s/api/configmaps`、`/k8s/api/nodes`：`?name=a` 两侧一致，排序不写 URL。
+
+**修法**（`apps/web-ele/src/views/k8s/resource/index.vue`）
+1. 新函数 `syncListQuery()`：只写 `pageSize`（≠ `PAGE_SIZE` 时）、`name`（trim 后非空）、`createTime`（`start,end` 两段），**其它 query 原样保留**；
+   用 `window.history.replaceState(...)` 而非 `router.replace`（原因：vben 按 fullPath 当视图 key，router 改 query 会整页重建；
+   同先例 `views/config/systemconfigs/index.vue:200`、`views/k8s/resourceMap/index.vue:2362`）。
+2. 新增 `onSearch()` = `syncListQuery()` + `loadItems(true)`；「查询」按钮与名称框 `@keyup.enter` 改为 `onSearch`；
+   `reload()` 还原为纯 `loadItems(true)`（圆形「刷新」按钮仍用它，**不动地址栏**）。
+3. `onReset()`、`onPageSizeChange()` 各加一行 `syncListQuery()`（`pageSize` 变化才写；重置只清 `name`/`createTime`）。
+4. 深链回填：`keyword` 初值取 `route.query.name`（`queryString()` 处理数组形状）；`createTime` 初值用
+   `parseCreateTimeQuery(route.query.createTime)`（严格校验 `YYYY-MM-DD HH:mm:ss` 两段，否则忽略）；
+   `pageSize` 初值取 `route.query.pageSize`，**只接受 `LIST_PAGE_SIZES` 档位内的数**（10/20/50/100），否则回落 `PAGE_SIZE`。
+5. 测试：`__tests__/filterPanel.test.ts` 的「查询」按钮断言由 `@click="reload"` 改 `@click="onSearch"`（并注明「刷新」仍走 reload）；
+   新增 `__tests__/listQuerySync.test.ts`（5 个用例钉住接线，注释记录原版实测结论）。
+
+**门禁**：`npx oxfmt` ✓；`npx eslint` ✓（0 error）；`npx vsh lint` **0 error / 20 既有 warning** ✓；`npx vue-tsc --noEmit` ✓；
+`npx vitest run apps/web-ele/src/views/k8s/resource/__tests__` **35 files / 369 tests PASS**（含新 5 例）；
+`npx vite build --mode production` ✓。临时探针 `tools/zz_*.mjs` 全删。
+> ⚠️ 注意：vitest 必须**从仓库根**跑（`vitest run apps/web-ele/src/...`）。从 `apps/web-ele` 里跑不读根 `vitest.config.ts`
+> （happy-dom 环境），`window is not defined` ⇒ 3 个假红（listPageSize.test.ts 2 个 + 环境相关）。
+
+**部署**：`deploy/k3s43/deploy.sh apply` ✓；本地 `apps/web-ele/dist/index.html` 与线上 `/` sha256 前缀 **`72958321b974e83b`** 一致。
+
+**仍 open**（本轮未做/新记）
+- 资源全景图组标题无浏览器原生悬停提示（SVG `<title>` 与 textContent 二选一，已选不加）。
+- `request-on-nodes` 有 API 封装无 UI；OidcGuide / `oidc-probe` 本仓无该组件（后端亦无）。
+- `/auth/groups` 弹性列 1–3px 残差（旧账）。
+- 列表页深链的 `pageNum`：原版不认（实测 `?pageNum=3` 仍停第 1 页），复刻同样不认 ⇒ 已对齐，非 open。
+- 新增/编辑/删除抽屉仍**只开不提交**（本轮同样零写请求）。

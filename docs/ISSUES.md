@@ -9210,3 +9210,75 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
   sha256 前缀一致 **`c5f7e0f70aabd7d6`**。
 - 远端变基：`git fetch` 发现 origin/main 有 `f58fc91`（他人 CI 修复）⇒ `git rebase origin/main` 成功，
   提交变 `66b483a`，已 push；`git ls-remote origin main` 回 `66b483a` 与本地同 sha。
+
+### 2026-12-19 第八轮：抽屉/确认框安全对拍（route 拦写请求）+ 列表页交互往返 + 遗留三项重新取证
+
+**做法（安全护栏）**：所有双侧探针都在 Playwright 里挂 `page.route('**/*')`，把 `/api/`、`/k8s/` 下
+**非 GET 请求**（POST/PUT/PATCH/DELETE，登录 `/login` 除外）一律 `fulfill 200 {code:200,data:null}` 拦掉、不落到服务器
+（拦下的都会记入 `/tmp/dr*_*.json` 的 `blocked` 数组）。所有抽屉/确认框**只点开**，关掉一律用 Escape 或「取消/Cancel」，
+**从未点过任何「确定/OK/删除确认」**。确认框操作后 `blocked` 均为空 ⇒ 没有发出任何写请求。
+
+**① 抽屉与确认框（/auth/users、/auth/groups、/auth/roles）**
+
+| 项 | 原版 30895 | 复刻 30893（改前） | 结论 |
+|---|---|---|---|
+| 用户：新增抽屉字段 | UID(选填) / Username* / Full Name* / Email* / Expiry Date* | 编号(选填) / 用户名* / 姓名* / 邮箱* / 失效日期* | 一致（中英文文案既定差异） |
+| 用户：编辑抽屉字段 | 上面 5 个 + 用户状态 / 最近登录时间 / 密码尝试时间 / 尝试次数 / 最近登录时间 / 创建时间 / 更新时间 | 同左共 12 项，顺序一致 | 一致 |
+| **用户：重置密码确认** | **先弹确认框**（`.el-message-box`，`Please confirm` / `Do you confirm to reset user [admin] passwrod to [Kuboard123]?`，Cancel/OK） | **无确认框，一点就 POST `/api/auth.kubuddy.cn/v4/users/<uid>/reset-password`** | **真实差异 ⇒ 已修** |
+| 用户：删除确认 | `Do you confirm to delete user [admin]?` | `确认删除用户「admin」吗？` | 一致（都有确认框） |
+| 用户组：新增抽屉 | ID(选填) / Name* / Description(选填 TEXTAREA) | 编号(选填) / 名称* / 描述(选填 TEXTAREA) | 一致 |
+| 用户组：删除确认 | `Do you confirm to delete Group [administrators]?` | `确认删除用户组「administrators」吗？` | 一致 |
+| **角色：新增抽屉** | ID(选填) / Name* / **Description*（必填、单行 INPUT）** / Scope Type* | 编号 / 名称* / **描述(选填 TEXTAREA)** / 作用域类型* | **真实差异 ⇒ 已修** |
+| 角色：作用域类型下拉 | kuboard / cluster / namespace（默认 kuboard） | KuBuddy / 集群 / 名称空间（品牌文案既定差异，默认 KuBuddy） | 一致 |
+| 角色：抽屉底部按钮 | Cancel / OK | 取消 / 确认 | 一致 |
+| 角色：删除确认 | `Do you confirm to delete Role [admin-cluster]?` | `确认删除角色「admin-cluster」吗？` | 一致 |
+
+**修法**
+1. `apps/web-ele/src/views/auth/users/index.vue`、`users/UserPage.vue`：`onResetPassword` 前加 `ElMessageBox.confirm`
+   （标题「确认」，正文 `确认将用户「<name>」的密码重置为「Kuboard123」吗？`，`type: 'warning'`），取消即 return、不发请求。
+   43 实测（部署后 `/tmp/dr3_ours2.json`）：点「重置密码」后弹 `.el-message-box`（420×128，`确认` + `取消`/`确定`），
+   `blocked: []` ⇒ 未发任何写请求。
+2. `apps/web-ele/src/views/auth/roles/components/RoleFormDrawer.vue`：`spec.description` 加 `required` 规则、
+   `prop="spec.description"`、`el-input` 去掉 `type="textarea"`/`:rows` 改为单行。43 实测（`/tmp/dg2_ours2.json`）：
+   `('描述', True, 'INPUT')`，与原版 `('Description', True, 'INPUT')` 对齐。
+
+**② 资源列表页排序/筛选/搜索/分页的交互往返（/k8s/api/services）**
+- **请求参数两侧完全一致**（`/tmp/lq_orig.json` vs `/tmp/lq_ours.json`）：
+  - 排序：点「创建时间 / Creation Time」列头 ⇒ `?orderBy=creationTime&sortOrder=asc` 再点 `desc`（两次参数逐字一致）；
+  - 分页：「2」页 ⇒ `pageNum=2&pageSize=20`；每页大小改 50 ⇒ `pageSize=50&pageNum=1`；
+  - 筛选：名称框填 `argocd` 点「查询」⇒ `?name=argocd&pageNum=1`；点「重置」⇒ 清空输入框、参数回默认；
+  - 筛选卡字段：标签 名称 / 创建时间（第三个 Time Zone 两侧都隐藏）、控件同样是 input + 日期范围；按钮 查询/重置/展开 同集合（`/tmp/flt_orig.json` vs `/tmp/flt_ours.json`）。
+- **一处差异（未改，沿用既有取舍）**：原版点「查询」后把筛选条件写进地址栏（`/k8s/api/services?name=argocd`），复刻不写
+  （`/tmp/flt2_orig.json` vs `/tmp/flt2_ours.json` 的 `afterName_url`）。此前轮次已记档：写 query 会让列表组件重新挂载（丢状态/闪烁），
+  故不在本轮改。**记档保持 open。**
+- 深度展开按钮（展开/收起）两侧行为一致；展开后的字段两侧同为 3 个（Time Zone 仍在隐藏段）。
+
+**③ 台账遗留三项重新取证**
+1. **`resourceMap ~2805 <title>`** —— **已结案（非缺陷，结论明确）**。原版 30895 的资源全景图是 Vue Flow：
+   `.vue-flow__node-group` 里是 HTML `<div class="group-header">`，标题是 **`<span class="group-label" title="kube-system">`**
+   （DOM 属性 `title`，不占文本）；节点是 `.vue-flow__node` 里的 HTML div（`.node-subtitle`/`.node-label` 同样用 title 属性）。
+   复刻 30893 是 SVG（`.rm-node` / `.rm-group-box`）。**HTML 的 `title` 属性对 SVG 元素不生效**，SVG 只能用 `<title>` 子元素，
+   但 `<title>` 是文本节点、会进入 textContent —— 加后组名变 `kube-system kube-system`（本轮实测 `/tmp/rm5_ours.json` 确认，已回退）；
+   节点同理（上一轮已因同一原因删掉 rm-node 的 `<title>`，[台账第四轮续]）。**结论：二选一，保持「不加 `<title>`」**
+   （与既有口径一致：悬停提示由速览卡承担），**在 `resourceMap/index.vue:2809` 注释里写明取舍与复现**。
+   ⇒ 遗留差异实为「资源全景图组标题缺浏览器原生悬停提示」，记档 open（不可两全，需等改用 HTML foreignObject 才能两者兼得）。
+2. **`request-on-nodes`** —— **复核结论：有 API 封装、无 UI 调用**（沿用前轮）。证据：`apps/web-ele/src/api/core/cluster-cache-ext.ts:18`
+   注释 `request-on-nodes ← NodePoolView-BxEBqzC6.js`；全仓 grep `requestOnNodes`/`request-on-nodes` 除该注释外 0 处命中
+   （只查了 `apps/web-ele/src` 下的 .ts/.vue）。原版宿主是 NodePoolView 表单式创建器，本仓通用资源页是 YAML 编辑器 ——
+   与既有「节点选择控件未复刻」同一口径，**记档 open，不改**。
+3. **OIDC 引导页 `oidc-probe` 按钮** —— **复核结论：本仓无 OidcGuide 组件，无 `oidc-probe`**。前端 `views/_core/authentication/`
+   只有 `login.vue` / `oidc-callback.vue` / `loginI18n.ts`；后端 `kubuddy-service` 全仓 grep `oidc-probe|oidcProbe` 0 处命中。
+   43 上双侧实测（`/tmp/od_orig.json` vs `/tmp/od_ours.json`）：登录页按钮集合一致（Reset/Login ↔ 重置/登录），
+   直接访问 `/oidc-callback`、`/auth/oidc`、`/oidc`、`/login/oidc`、`/auth/login/oidc` 两侧都被路由守卫弹回 `/login?to=…`
+   （唯一差别：`/login/oidc` 原版回 `/login`、复刻回 `/login?to=/login/oidc`，属回跳 query 细节，无可见影响）。
+   **记档 open，不改。**
+
+**门禁（本轮）**：`npx oxfmt` ✓；`npx stylelint AuthListPage.vue` ✓；`npx eslint` ✓（0 error）；`npx vsh lint`
+**0 error / 20 既有 warning** ✓；`npx vue-tsc --noEmit -p tsconfig.json` ✓；`npx vitest run src/views/k8s/resourceMap/__tests__ src/api/__tests__`
+**24 files / 146 tests PASS**；`npx vite build --mode production` ✓。临时探针 `tools/zz_*.mjs` 已全删。
+
+**提交 / 部署**：`kubuddy-frontend` `c328a6d`（== origin/main，`ls-remote` 已核）；`deploy/k3s43/deploy.sh apply` ✓；
+本地 `dist/index.html` 与线上 `/` 的 sha256 前缀 **`5e9bde55fbef00e8`** 一致。
+
+**本轮未做 / 仍 open**：列表页筛选条件不进 URL（既有取舍）；资源全景图组标题无原生悬停提示；`request-on-nodes` 无 UI；
+OidcGuide / `oidc-probe` 未复刻；列表页写操作（新增/编辑/删除）**只开抽屉与确认框，未提交任何写请求**（安全收敛）。

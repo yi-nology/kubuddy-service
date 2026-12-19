@@ -9337,3 +9337,91 @@ OidcGuide / `oidc-probe` 未复刻；列表页写操作（新增/编辑/删除�
 - `/auth/groups` 弹性列 1–3px 残差（旧账）。
 - 列表页深链的 `pageNum`：原版不认（实测 `?pageNum=3` 仍停第 1 页），复刻同样不认 ⇒ 已对齐，非 open。
 - 新增/编辑/删除抽屉仍**只开不提交**（本轮同样零写请求）。
+
+### 2026-12-19 第十轮：以 v4.3.7.3 为基线双侧 A/B（403 结构化权限提示 + 登录失败分级内联）+ 其余变更巡检
+
+**基线**：43 上原版已是 **v4.3.7.3**（登录页版本号实测，`/tmp/v0_orig.json`；主包 `/assets/js/index-0TLyv65N.js`、
+登录表单 chunk `assets/js/LoginForm-DMY80-QI.js`，均已下载到 `/tmp/origjs/`）；复刻用 main 最新构建部署到 43。
+复刻版本号仍显示 0.3.16（既定差异，不改）。
+
+**① 真实差异 A：403 结构化权限提示（v4.3.7.2「403 响应携带结构化 required permissions」的前端一半；ISSUE-067 回归）**
+- 观测（`/tmp/f403_orig.json` vs `/tmp/f403_ours.json`，route 拦 `cluster-cache?...resource=services` 返回 403
+  `{message:'forbidden',code:403,data:{required:{scopeType:'namespace',apiGroup:'api',resource:'services',verb:'list',cluster:'…',namespace:'default'}}}` 后 reload）：
+  - 原版弹 `el-message--warning`：**你的账号没有执行此操作的权限。需要集群「<uid>」/ 名称空间「default」的 api/services 查看列表权限，请联系管理员在「认证管理 → 角色」中为你的角色添加。**
+  - 复刻 **toasts=[] 完全静默**（列表页 `catch {}` 吞掉）⇒ 差异。
+- 原版实现（主包 `uv(e)` → `case 403: qxe(r)`，clean-room 读 minified 字面量）：
+  - 文案拼装 `Wxe/Gxe/jxe`：`data.required.resource` 存在时拼「你的账号没有执行此操作的权限。需要{作用域}{apiGroup}/{resource} {动词}权限{等价注}，请联系管理员在「认证管理 → 角色」中为你的角色添加。」
+  - 作用域 `jxe`：`kuboard` ⇒「Kuboard 作用域的」；`namespace` ⇒ 集群「名」/ 名称空间「ns」的（无集群名⇒「名称空间的」）；`cluster` ⇒ 集群「名」的（无⇒「集群作用域的」）；其它⇒空串。
+    集群名 `Kxe` 读全局 store 的 `clusterNames[uid]`，**拿不到回落 uid 本身**。
+  - 动词 `Jx`：get→查看 / list→查看列表 / create→创建 / update→修改 / delete→删除；未列出的原样输出。
+  - 等价注：`aliasResource` 存在 ⇒「（该操作等价于 {apiGroup}/{aliasResource} 的 {aliasVerb}权限）」。
+  - 回落顺序：无 `required` 但 `message` 非空且**不是** K8s Status 体（`kind==='Status' || typeof reason==='string'`）⇒ 用 `message`；都没有 ⇒「你的账号没有执行此操作的权限。请联系管理员在「认证管理 → 角色」中为你的角色添加对应权限。」
+  - 形态：`ElMessage({ type:'warning', grouping:true, duration:8000, showClose:true, message: h('div',[h('p',{style:'line-height:22px'}, 文案)]) })`；**同键 2 秒去重**（键 = `[scopeType,cluster,namespace,apiGroup,resource,verb].join('|')`，表 > 50 条整清）。
+  - 复刻后端 `pkg/middleware/permission_deny.go` 早已按原版语义回 `data.required`（ISSUE-131）⇒ 缺的只是前端展示层。
+- 修法：新增 `apps/web-ele/src/utils/http-error-toast.ts`（`forbiddenMessage` / `forbiddenTextFromRequired` / `showForbiddenToast`，
+  逐字照抄上面三个模板 + 2s 去重）；新增 `apps/web-ele/src/api/forbidden-handler.ts`（零依赖回调桥）；
+  `api/request.ts` rejected 分支 `status === 403` 时调 `notifyForbidden(error?.response?.data)`；
+  `bootstrap.ts` 注册 `setForbiddenHandler(showForbiddenToast)`；`store/cluster.ts` 拉到集群列表时把 `uid→name`
+  写进新增的 `utils/cluster-names.ts`。
+  - ⚠️ **为什么走回调桥**：直接让 `request.ts` import 那个 utils 会把 `#/adapter/element-plus`（连带 element-plus 的
+    style/css）拖进单测依赖图 ⇒ `request-client.test.ts` 等 3 套件在 Node 里直接炸。与 401 的 `setUnauthorizedHandler` 同套路。
+  - ⚠️ **为什么本轮只补 403**：原版还有一层**对所有状态码**的「标题 + message: 正文」错误 toast
+    （`ra(e,t)` + `uv(e)` 的 switch；实测拦 services 返回 404/500/409/400 四种 ⇒ 原版**全部**有提示，
+    复刻 `/tmp/http2_ours.json` **全无提示**）。但复刻各页面自己 catch 后 `ElMessage.error(err.message)` 有 **128 处**
+    ⇒ 直接补全局层会**双弹**。403 这一层不同：复刻目前完全静默 ⇒ 纯增量、无重复。剩余状态码的全局提示记 **open**（见下）。
+- 测试：新增 `apps/web-ele/src/utils/__tests__/http-error-toast.test.ts`（6 例：namespace 逐字、cluster 逐字、
+  kuboard 品牌口径、Status 体回落、warning 形态 + 2s 去重、无 required 不去重）。
+
+**② 真实差异 B：登录失败分级提示（v4.3.7.2「登录失败分级提示」）**
+- 观测（`/tmp/lg3_ours.json` 600ms 步进采样 / `/tmp/lgdom_orig.json` / `/tmp/lgpos_*.json`）：
+  - 原版：**表单内最后一行** `div.login-error-message[data-testid=login-error-message]`（DOM 实测：form 的第 3 个子元素，
+    在最后一个 `el-form-item` 之后、按钮区之前；computed 12px / `rgb(244,70,86)` / `margin: 8px 0 0` / 居中 / 高 17px）。
+    文案按响应分级：401 ⇒「**用户名或密码错误，请重试**」（**不是 toast**）。
+  - 复刻：`ElMessage.error(error.message)` ⇒ toast + 后端原文「用户名或密码错误」⇒ 形态与文案两侧都不同。
+- 原版分支顺序（`LoginForm-DMY80-QI.js` catch，逐字）：
+  `data.mfaRequired` ⇒ 显示 TOTP；`data.mfaBindRequired` ⇒ 跳 `/profile/mfa`；`data.accountDisabled` / `data.accountLocked` /
+  `accessState === 'passwordExpired' | 'disabled' | 'expired' | 'locked'` ⇒ 各对应文案；
+  否则按 HTTP 状态码 `Ue` 表 `{400:errorBadRequest, 401:errorInvalidCredentials, 403:errorForbidden, 429:errorTooManyAttempts}`，
+  **400 且响应体 message 非空 ⇒ 用 message 原文**；无表项且 status ≥ 500 ⇒ errorServer，否则 errorUnknown。
+- 修法：新增 `apps/web-ele/src/views/_core/authentication/loginError.ts`（`classifyLoginFailure`，纯函数，兼容 KubuddyHttpError 与裸 axios error）；
+  `login.vue`：`catch` 改走它、去掉 `ElMessage`；表单末尾加 `div.login-error-message[data-testid=login-error-message]`；
+  样式 `.login-error-message { margin: 8px 0 0; font-size: 12px; font-weight: 400; color: #f44656; text-align: center; }`
+  （stylelint 的 `color-named`/`value-keyword-case` 规则要求小写十六进制）；`loginI18n.ts` 加 10 条分级文案（中英）。
+  - 顺带：**OIDC 错误与登录错误在原版是同一个槽位 `p.value`**（`?oidcError=<code>` 写 `p.value`，catch 也写 `p.value`，
+    重置按钮清空）。复刻此前用 `el-alert` 单独放了一块 ⇒ 合并成同一个 `div.login-error-message`（`loginErrorText = loginError || oidcErrorText`），
+    删掉 `el-alert` 与 `.kb-login__error`。
+- 测试：新增 `apps/web-ele/src/views/_core/authentication/__tests__/loginError.test.ts`（8 例，含裸 axios error 形状）。
+
+**③ 巡检（v4.3.7.2 其余变更 + 回归）**
+- **StatefulSet 详情修订历史列 / Deployment 修订历史展开与回滚 / 列表页行内调镜像版本**：只读巡检
+  （`/tmp/tb_orig.json` vs `/tmp/tb_ours.json`，`/tmp/sts_orig.json` vs `/tmp/sts_ours.json`；blocked 0）——
+  Deployment / StatefulSet 列表工具栏两侧均含「批量重启」「批量扩缩」（原版 `Restart` / `Batch scale`），位置同为工具栏第二行（y=225）；
+  行内动作两侧均为 6 个（名称 / 日志终端 / 副本 / 编辑 / YAML / 删除）。**修订历史展开与回滚**需进详情页才有，本轮未进（记 open，见下）。
+- **批量重启 / 批量扩缩位置**：已对齐（同上）。
+- **节点工具栏两行布局**：`/tmp/nd_30895.json` vs `/tmp/nd_30893.json` —— 按钮按 y 坐标分行为 `[0,80,132,140,191,197]` 完全一致；表头 10 列一致。**已对齐**。
+- **#741「滚动发布的工作负载计为异常并置顶」**：原版当前 135 个 Deployment 里 `healthValue=1` 的 **0 个**
+  （`/tmp/hv2_orig.json`）⇒ 无可观察样本；且对线上做滚动发布属破坏性操作，本轮**不做**。复刻侧排序走 DB 列
+  `health_value`（`biz/service/rpc_query.go:300 OnlyAbnormal → Where("d.health_value = 1")`），计算器 `biz/service/cluster_sync_calc.go:30 mcpHealthValue`。
+  **无法安全复现 ⇒ 未验，记 open**。
+- **#746「外部数据源列表在禁用分页时不再静默截断」**：主包与 zh i18n chunk 里**没有**「外部数据源」「externalDataSource」
+  相关文案或开关，本轮**未定位到该页面** ⇒ 未验，记 open。
+- **v4.3.7.3「内置 admin 初始口令可由环境变量设置」**：属后端/部署层；复刻 `biz/service/auth.go` 硬编码
+  `Kuboard123`（两处），无 `os.Getenv` 相关；原版 v4.3.7.3 前端包与 zh chunk 里**没有** `KUBOARD_ADMIN_PASSWORD`
+  之类变量名 ⇒ **变量名未知**，记 open。
+- **accessState**：复刻前端已有（访问状态列、仅看不可用、立即解锁、延长有效期）⇒ 无差异。
+- 既有 open（旧账，不变）：资源全景图组标题无原生悬停提示、`request-on-nodes` 有 API 无 UI、
+  OidcGuide / `oidc-probe` 本仓无、`/auth/groups` 弹性列 1–3px 残差、`/auth/*` 多「创建时间」排序控件、新增/编辑/删除抽屉从未提交。
+
+**门禁**：`npx oxfmt --check` ✓（1647 文件全过）；`npx eslint` ✓（改动 11 文件 0 error）；
+`npx vue-tsc --noEmit` ✓；`npx vitest run apps/web-ele/src/{utils,api/__tests__,store,views/_core/authentication}`
+**12 files / 83 tests PASS**；`npx vitest run apps/web-ele/src/views/k8s/resource/__tests__ apps/web-ele/src/views/k8s/resourceMap/__tests__`
+**54 files / 482 tests PASS**；`npx vite build --mode production` ✓（4.27s）。临时探针 `tools/zz_*.mjs` 已删。
+> ⚠️ 本轮工作区里**另有并行会话**的未提交改动（`KubuddyGlobalSearch.vue` / `KubuddyHeader.vue` / `global.css` /
+> `store/cluster.ts` 之外的一批 + service 的 `cluster_cache2.go`）。本轮**只暂存并提交自己的文件**；
+> 当时 `vsh lint` 的 7 个 stylelint error 全部落在对方那两个文件上（`KubuddyGlobalSearch.vue`、`global.css`），
+> 本轮未触碰（只对方新建的 `KubuddyHeader.vue` 做了一次 oxfmt 纯格式化，diff 为空）。
+
+**本轮新增 open**
+- 全局 HTTP 错误提示（原版 `uv(e)` 的 400/404/405/408/409/413/414/429/431/5xx 标题 + `message:` 正文）：
+  复刻此前只有 403 这一支，其余状态码**无全局提示**（页面层各自 catch）。要补需先给 128 处页面级
+  `ElMessage.error(err.message)` 加 opt-out（原版是靠 `config.ignoreError`），否则双弹 ⇒ 下一轮做。

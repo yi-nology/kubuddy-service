@@ -209,6 +209,7 @@
 | ISSUE-180 | P2 | 前端 | **侧栏视觉与原版不一致**：菜单项高 42px（原版 40）/内边距与缩进错位/图标 16px（原版 18）/激活底色与字重不对（rgba 15% + 400 vs #ebeff4 + 500）；品牌 Logo 区未居中且高 55；菜单顶部多 8px 偏移；元素自带 `.light` 类把 `--el-color-primary` 重置回 EP 默认蓝 | ✅ 已修（2026-12-19：layout-sidebar Logo 高 56 + 菜单 paddingTop 0；Logo 链接全宽居中；global.css 覆盖 vben 菜单 CSS 变量（含嵌套子菜单）与缩进/字重；kubuddyTheme 新增 `--kb-current-primary` / `--kb-current-primary-soft`；43 实测菜单项/子项/图标/激活色/品牌区几何与原版一致） |
 | ISSUE-181 | P2 | 前端 | **Element Plus 全局弹层口径与原版不同**：`.el-popper` 圆角 4px（原版 8px）、浅色边框 `#eef0f3`（原版 `#d1d5db`）、`box-sizing` 被 Tailwind preflight 改成 border-box（原版 content-box；tooltip 计算宽度 384 vs 原版 360） | ✅ 已修（2026-12-19：global.css 统一 `.el-popper { box-sizing: content-box }`、`html .el-popper/.el-popover` 覆写 `--el-popper-border-radius`/`--el-popover-border-radius: var(--kb-radius-md)`、`.el-popper.is-light` 及箭头边框改 `--kb-color-border-strong`；实测 tooltip 圆角 8 / 边框 #d1d5db / content-box 计算宽 360、暗色 tooltip 圆角 8、引导浮层仍 300×148 border-box） |
 | ISSUE-182 | P1 | 前端 | **工作负载详情的「发布版本」内嵌事件区是假数据**：复刻 `.rs-timeline__events` 里写死 `el-empty`「没有与 X 关联的事件」、从不请求 events；原版按副本集 uid 调 `cluster-cache?...resource=events&ownerUid1=<rsUid>&pageSize=10&orderBy=creationTimestamp` 真拉事件，带「原因/时间/次数/信息」蓝底表头、全部事件/仅看告警档位、点事件行展开 el-descriptions、已显示 N 条共 M 条 + 查看更多；版本行是 role=button + aria-pressed 单选（点哪行事件区跟哪行，默认当前版本） | ✅ 已修（2026-12-19 第十一轮：WorkloadRevisions.vue 接真取数 + 单选切换 + 档位/分页/详情展开/空态；样式照原版 CSS；+2 单测；43 线上复验 2 条事件一致。剩 × 删事件/SSE kb-pulse-glow/KbAuth 包裹/StatefulSet 修订历史 记 open） |
+| ISSUE-183 | P1 | 后端 | **admin 初始口令环境变量缺失**：原版 v4.3.7.3 新增 `AdminDefaultPasswordInitializer`（`@EventListener(ApplicationReadyEvent)`），读环境变量 `KUBOARD_ADMIN_DEFAULT_PASSWORD`，仅当 admin(source=dao) 当前密码仍是内置默认 `Kuboard123` 时改它，同时清锁定/尝试计数、把 `password_expiry_date` 设为 now+3 天（配置读不到按 3 天）；env 空/超 72 字节/env==默认值/管理员已改过 一律忽略；新密码弱策略只 warn 仍应用；启动异常一律吞掉不阻断。复刻此前启动不读该变量，`auth.go` 硬编码 `Kuboard123` | ✅ 已修（2026-12-19 第十三轮：新增 `biz/service/admin_default_password.go` + 11 个单测，`main.go` 在 `HealSecurityConfig()` 后挂 `StartAdminDefaultPasswordHook()`；`go build ./...` / `go vet ./biz/service/` / `go test ./biz/service/ -run TestAdminDefaultPassword -count=1` 全过，`gofmt -l` 空；commit ca52f4f 已推送。未做：43 线上带 env 重启的**实测**（需改 k8s Deployment env 属部署动作，本轮收敛不做 ⇒ 留 open 实测项） |
 | ISSUE-166 | P3 | 后端 | **资源全景图抽屉 YAML 的嵌套对象字段序与原版不同，且缓存对象多出 `metadata.managedFields` 与 `null` 字段**（原版顶层/metadata 是 Java HashMap 桶序、嵌套保 apiserver 原序、NON_NULL 不写 null、缓存不含 managedFields；复刻此前全层字母序 + 有 managedFields + 有 `:null`。根因：`cluster_sync.go` 的 `saveSyncDataItemObj` 把对象解成 `map[string]any` 再 `mcpMarshalOrdered` 用 `sort.Strings` 序列化；输出侧 `clusterCacheItemOut.Data` 也是 `map[string]any`） | ✅ 已修（2026-12-16：`biz/service/cluster_object_content.go` 新增 `clusterObjectContent`（保序解码 → 删 `metadata.managedFields` → 顶层/metadata 按 Java HashMap 桶序 `javaHashMapKeyOrder` 重排、嵌套不动，`orderedmap.Map.Put` 自带 NON_NULL）；`cluster_sync.go:saveSyncDataItemObj` 改走它（失败回退旧路径）；`cluster_cache_list.go:toClusterCacheItem` 的 `Data` 改为保序结构；`cluster_cache2.go:listK8sObjectDirectly` 直连兜底同样保序。新增单测 `cluster_object_content_test.go` 4 例。**已实测**：`go test ./biz/service/... ./pkg/...` 全过；deploy 到 43 后 `restart-full-sync?scope=all` 重同步，43 双侧 cluster-cache 逐层键序 14/14 一致、`managedFields` 0 次、`:null` 0 次；`tools/kb_rm_yaml_order.mjs` 复拍 Pod/ConfigMap YAML **逐行一致**（3670 / 3416 字节，仅差原版末尾零宽字符）；`tools/kb_rm_yaml_toggles.mjs` 四种开关组合两侧同长（3670/5440 vs 3672/5442，差 2 字节零宽字符），取消勾选「隐藏 ManagedFields」两侧文本都不变） |
 | ISSUE-163 | P3 | 前端 | **资源全景图详情抽屉「YAML」页签的键序与原版不同**（原版 ConfigMap 顶层 `metadata → apiVersion → data → kind`、metadata 内 `uid → resourceVersion → name → namespace → creationTimestamp → annotations`；复刻端是字母序 `apiVersion → data → kind → metadata`） | ✅ 已修（2026-12-16：**前端** `detailYaml.ts` 加 Java `String.hashCode` + `HashMap` 桶序（`tableSizeFor`）重排**顶层与 metadata**；43 双侧 `tools/kb_rm_yaml_order.mjs` 复拍：ConfigMap 逐行一致（归一化零宽字符/不换行空格/行尾空白）、Pod/Service 顶层与 metadata 键序一致（提交 `a6a7b5a`）。**残留**：嵌套对象字段序仍为字母序（后端落库时把 JSON 解成 Go map 丢了原序） ⇒ 归 **ISSUE-166**） |
 | ISSUE-160 | P2 | 前端 | **/k8s/config-storage（configmaps）列表「大小」列与原版不一致**：原版按 data 各值 **UTF-8 字节数**之和、**1024 进制**、>=10 取整渲染（3983 B ⇒ `3.9 KB`），复刻旧实现用 `String.length` + 十进制 1000 且含 binaryData（⇒ `4.0 KB`） | ✅ 已修（2026-12-15：`columns.ts` 改 `humanSizeOriginal` + `configMapDataBytes`（TextEncoder UTF-8、1024 进制、>=10 取整、不含 binaryData）；补回归测试 5 例 + 变异自证；43 复拍 configmaps/deployments 两页 0 差异） |
@@ -9411,10 +9412,10 @@ OidcGuide / `oidc-probe` 未复刻；列表页写操作（新增/编辑/删除�
   `health_value`（`biz/service/rpc_query.go:300 OnlyAbnormal → Where("d.health_value = 1")`），计算器 `biz/service/cluster_sync_calc.go:30 mcpHealthValue`。
   **无法安全复现 ⇒ 未验，记 open**。
 - **#746「外部数据源列表在禁用分页时不再静默截断」**：主包与 zh i18n chunk 里**没有**「外部数据源」「externalDataSource」
-  相关文案或开关，本轮**未定位到该页面** ⇒ 未验，记 open。
+  相关文案或开关，本轮**未定位到该页面** ⇒ 未验，记 open。**（订正：见第十三轮 —— 页面是 `/cluster/modify-version`「调整镜像版本」，不是「外部数据源」列表；复刻已对齐，无需改代码）**
 - **v4.3.7.3「内置 admin 初始口令可由环境变量设置」**：属后端/部署层；复刻 `biz/service/auth.go` 硬编码
   `Kuboard123`（两处），无 `os.Getenv` 相关；原版 v4.3.7.3 前端包与 zh chunk 里**没有** `KUBOARD_ADMIN_PASSWORD`
-  之类变量名 ⇒ **变量名未知**，记 open。
+  之类变量名 ⇒ **变量名未知**，记 open。**（订正：见第十三轮 —— 原版 jar 类 `cn/kuboard/auth/AdminDefaultPasswordInitializer` 的变量名是 `KUBOARD_ADMIN_DEFAULT_PASSWORD`，复刻已实现，ISSUE-183）**
 - **accessState**：复刻前端已有（访问状态列、仅看不可用、立即解锁、延长有效期）⇒ 无差异。
 - 既有 open（旧账，不变）：资源全景图组标题无原生悬停提示、`request-on-nodes` 有 API 无 UI、
   OidcGuide / `oidc-probe` 本仓无、`/auth/groups` 弹性列 1–3px 残差、`/auth/*` 多「创建时间」排序控件、新增/编辑/删除抽屉从未提交。
@@ -9558,8 +9559,8 @@ OidcGuide / `oidc-probe` 未复刻；列表页写操作（新增/编辑/删除�
     这三条影响**所有** tooltip/popover，不属 #741 单点，下一轮可在 `styles/global.css` 统一补规则后双侧复验。
 
 **本轮未验 / 仍 open（记档）**
-- ② #746 外部数据源禁用分页不截断：仍未定位页面（主包 + zh chunk 无「外部数据源」/`externalDataSource` 文案；候选 `resourceMapSources-D_GGkzHp.js` 有「无权限访问」之类）→ **open**。
-- ③ admin 初始口令环境变量：变量名仍未找到（前端包无 `KUBOARD_ADMIN_PASSWORD` 之类），复刻 `biz/service/auth.go` 硬编码 `Kuboard123` → **open**。
+- ② #746 外部数据源禁用分页不截断：仍未定位页面（**订正：见第十三轮，#746 实为「调整镜像版本」页，复刻已对齐**）（主包 + zh chunk 无「外部数据源」/`externalDataSource` 文案；候选 `resourceMapSources-D_GGkzHp.js` 有「无权限访问」之类）→ **open**。
+- ③ admin 初始口令环境变量：变量名仍未找到（**订正：见第十三轮，变量名 `KUBOARD_ADMIN_DEFAULT_PASSWORD`，ISSUE-183 已实现**）（前端包无 `KUBOARD_ADMIN_PASSWORD` 之类），复刻 `biz/service/auth.go` 硬编码 `Kuboard123` → **open**。
 - ④ Deployment/StatefulSet 详情修订历史展开 / 回滚 / 版本列交互：本轮未进详情页 → **open**。
 - ⑤ 其它只读/拦写巡检：本轮未做（上轮 tb_/sts_/nd_ blocked 0）→ **open**。
 - ⑥ 全局 HTTP 错误提示其它状态码（上轮旧账，需先给 128 处页面级 `ElMessage.error` 加 opt-out）→ **open**。
@@ -9650,3 +9651,78 @@ OidcGuide / `oidc-probe` 未复刻；列表页写操作（新增/编辑/删除�
   - StatefulSet 详情的修订历史（`StatefulSetRevisions.vue`）本轮未对拍。
 - **门禁**：`npx vsh lint` 0 error（仅别人测试文件既有 warning）；`npx oxfmt --check --threads=2` ✓；`npx stylelint` 该文件 0 error；`eslint` 0 error；`vue-tsc --noEmit` ✓；`vitest run views/k8s/resource/__tests__` ✓；`vite build --mode production` ✓。该章写入前已 `rm -f tools/zz_*.mjs`（`ls tools/ | grep -c zz` = 0）。
 - **仍未做（本轮未触及，状态不变）**：#746 外部数据源禁用分页不截断（未定位到页面）；admin 初始口令环境变量名（未查到）；全局 HTTP 其它状态码提示 vs 128 处页面级 `ElMessage.error`（需先加 `ignoreError` 开关，全量改动风险高，未动）；只读/拦写巡检（本轮未再跑一轮完整巡检）。
+
+### ISSUE-183 admin 初始口令可由环境变量 KUBOARD_ADMIN_DEFAULT_PASSWORD 设置 —— ✅ 已修（2026-12-19 第十三轮）
+
+原版 v4.3.7.3 的 `cn/kuboard/auth/AdminDefaultPasswordInitializer`（`@EventListener(ApplicationReadyEvent)`）读环境变量 `KUBOARD_ADMIN_DEFAULT_PASSWORD`；仅当 admin(source=dao) 的密码仍是内置默认 `Kuboard123` 时才应用（已改过绝不覆盖），同时清锁定/尝试计数并把 `password_expiry_date` 设成 now+3 天；env 空 / 超 72 字节 / 等于默认值 一律忽略；弱密码只 warn 仍应用；任何异常都不阻断启动。复刻已按字节码逐分支实现（`biz/service/admin_default_password.go` + 11 个单测，`main.go` 挂 hook）。详见下文「2026-12-19 第十三轮」①②节。
+
+### 2026-12-19 第十三轮：admin 初始口令（ISSUE-183）+ #746 查清（调整镜像版本页，复刻已对齐）
+
+**① admin 初始口令环境变量名 —— 已查清并实现（ISSUE-183，✅ 已修，commit ca52f4f）**
+
+- **真相源**：本地 docker 镜像 `swr.cn-east-2.myhuaweicloud.com/kuboard/kuboard:v4.3.7.3` 里的 jar（拷出到 `/tmp/kbjar/kuboard-server.jar`，解开 BOOT-INF/classes 到 `/tmp/kbjar/jar/`）。
+  类 **`cn/kuboard/auth/AdminDefaultPasswordInitializer.class`**（`@EventListener(ApplicationReadyEvent)`，无 JDK，用 Python 手写 class 解析器读常量池与 Code）。
+  类常量（已逐条读出）：`ADMIN_USERNAME="admin"`、`ADMIN_SOURCE_DAO="dao"`、`BUILT_IN_DEFAULT_PASSWORD="Kuboard123"`、
+  `BCRYPT_MAX_PASSWORD_BYTES=72`、`FALLBACK_INIT_PASSWORD_VALID_DAYS=3`，**环境变量名 `KUBOARD_ADMIN_DEFAULT_PASSWORD`**。
+- **原版行为（8 步，按字节码顺序）**：
+  1. env 空/纯空白 ⇒ 打日志跳过；
+  2. env 的 UTF-8 字节 > 72（BCrypt 上限）⇒ 忽略；
+  3. 查 source=dao 且 username=admin（未软删）：找不到 / 现有 password 为空 ⇒ 跳过；
+  4. 现有哈希已匹配 env 值 ⇒ 已应用过，跳过；
+  5. 现有哈希**不**匹配 `Kuboard123` ⇒ 管理员已改过 ⇒ **忽略（绝不覆盖）**；
+  6. env 值 == `Kuboard123` ⇒ 忽略；
+  7. 否则：清 `password_try_count/password_try_time/password_lock_count/password_lock_time`，
+     `password_expiry_date = now + initPasswordValidDays`（配置读不到按 3 天），`update_time = now`，
+     UPDATE 条件里带「旧哈希仍是默认」⇒ 并发安全（影响 0 行则跳过）；
+  8. 新密码不满足密码策略 ⇒ **只 warn 仍按原值应用**。
+  外层整个 try/catch，任何异常不影响启动（文案「【初始密码】启动检查失败，admin 密码保持现状（不影响 Kuboard 启动）」）。
+- **issue #744 原文**（`https://github.com/eip-work/kuboard-press/issues/744` 已抓到 `/tmp/i744.html`）、changelog v4.3.7.3（`https://kuboard.cn/zh/changelog/v4.x` → `/tmp/kbcl.html`）互证：本条真是 v4.3.7.3 的新特性。
+- **复刻实现（kubuddy-service）**
+  - 新增 `biz/service/admin_default_password.go`：常量 `kuboardAdminDefaultPasswordEnv="KUBOARD_ADMIN_DEFAULT_PASSWORD"` / `kuboardAdminUsername="admin"` /
+    `kuboardAdminSource="dao"` / `kuboardBuiltInDefaultPassword="Kuboard123"` / `kuboardBcryptMaxPasswordBytes=72` / `kuboardFallbackInitPasswordValidDays=3`；
+    `StartAdminDefaultPasswordHook()`（defer recover 不阻断）→ `applyAdminDefaultPasswordFromEnv()` → `osAdminDefaultPasswordEnv()`（`os.Getenv`，便于单测）
+    → `applyAdminDefaultPassword(defaultPassword string)`（上面 8 步逐条实现，`db.TableUser` + `s.Conf.LoadConfigLogin()` + `bcrypt.CompareHashAndPassword`）
+    + `warnIfPasswordPolicyViolated(password string)`（`regexp "[^A-Za-z0-9_]"` 判特殊字符）。
+  - `main.go`：`svc.HealSecurityConfig()` 之后 `svc.StartAdminDefaultPasswordHook()`（3 行注释 + 1 行调用）。
+  - 新增 `biz/service/admin_default_password_test.go`：11 例
+    （`…AppliedOnlyWhenStillBuiltInDefault` / `…SetsExpiryAndClearsLockColumns` / `…EnvEqualsBuiltInDefaultIgnored` / `…BlankEnvIgnored` /
+    `…TooLongIgnored` / `…MissingAdminIgnored` / `…Idempotent` / `…EmptyPasswordIgnored` / `…WeakPolicyStillApplied` / `…HookReadsEnv` / `…HookNoEnvNoop`）。
+    复用 `login_fix_test.go` 的 `newLoginTestServices` / `setLoginTestConfig`。
+  - **门禁**：`go build ./...` ✓、`go vet ./biz/service/` ✓、`gofmt -l .` 空、`go test ./biz/service/ -run 'TestAdminDefaultPassword' -count=1` **全 PASS**。
+  - **未做（记 open）**：43 上的**真机实测**（给 kubuddy-service 的 Deployment 加 env 重启属部署动作、且会改线上 admin 口令，属危险操作 ⇒ 本轮不做）；
+    单测已覆盖 env 读取与 8 步分支。
+
+**② #746「cluster/modify-version【常用操作】-【修改镜像版本】…服务数与前端返回的 deployments 个数不符合」—— 已查清，复刻已对齐（无需改代码）**
+
+- **订正上一轮的错误定位**：上一轮按「外部数据源列表 + 禁用分页」找页面，主包 / zh chunk / jar / OpenAPI 里都 0 命中 ⇒ 记了 open。
+  真实来源是 issue 原文：`https://github.com/eip-work/kuboard-press/issues/746`（200，已抓 `/tmp/i746.html`），
+  标题「cluster/modify-version 【常用操作】-【修改镜像版本】…部分命名空间页面显示的服务数与前端返回的 deployments 个数不符合」，
+  维护者回复（逐字）：「此前『调整镜像版本』页面展示工作负载时**只渲染第一页的数据量（窗口较矮时为 10 条、常规窗口为 20 条），且没有翻页入口**，
+  超出部分既不可见也无法点选。升级到 **v4.3.7.3** 后，选中命名空间会**完整展示该命名空间下的全部工作负载**，接口返回多少就显示多少。」
+  ⇒ 与「外部数据源」无关，是「工作负载表格的分页被砍掉、全量渲染」。
+- **原版前端证据（v4.3.7.3 镜像内 `/app/public/assets/js`，已 tar 到 `/tmp/kbpub/public`）**：
+  列表页 chunk `index-DfmTULoy.js`（~20KB）里有 `pagination:!1`（即不分页）；`index-8y9KVJDs.js` 里 `forceDirect?…`、`directChunkSize|chunk-size` 是别处。
+  且 `k8sList-D2BS6s8u.js` 的 `pagingMode` 分 `cursor`（直连 apiserver 走 `continueToken` 累加）与 默认（缓存族分页）。
+- **复刻实现**：`kubuddy-frontend/apps/web-ele/src/views/cluster/modify-version/index.vue` 用 el-table 直接渲染 `k8sList` 返回的全部行，**本来就没有分页器**。
+- **双侧对拍（同一集群 k3s43，命名空间 `monitoring`，26 个 Deployment）**，脚本 `/tmp` 临时 `tools/zz_mv.mjs`（已删）：
+  - 原版 30895（`/cluster/modify-version`）：`rows=26`、`pager=false`、名称集合 = 26 个；
+  - 复刻 30893（`/cluster/modify-version`）：`rows=26`、`pager=false`、名称集合**完全相同**（`set(orig)==set(ours)` 为 true）。
+  ⇒ **行为已一致，无需改动**；记录在开 issue「#746 已查清且复刻已对齐」。
+- 顺带：`/cluster/modify-version` 这条路由在**复刻与 原版都有**（`page.evaluate` 取 vue-router routes 在原版拿到 `/cluster/modify-version`），
+  复刻的路由是 history 模式（**不带 `#`**），原版是 `#`（hash）。
+
+**③ 本轮未做（open 不变）**
+- 全局 HTTP 其它状态码提示 vs 128 处页面级 `ElMessage.error` 去重（要先给 `RequestClientConfig` 加 `ignoreError` 再补全局层，全量改动风险高）⇒ **open**。
+- 发布版本事件面板剩余：× 删事件（`el-popover` 确认 + 「同时清除本对象其他错误事件」勾选 + 删事件接口）、SSE `kb-pulse-glow` 闪烁 6s、
+  「查看更多」带 `el-icon-more`、`KbAuth` 权限包裹、`countView` 档位 ⇒ **open**（ISSUE-182 记 open 项不变）。
+- Deployment/StatefulSet 详情修订历史（展开/回滚/版本列）与 StatefulSet 修订历史（`StatefulSetRevisions.vue`）双侧对拍 ⇒ **open**。
+- 只读/拦写巡检（本轮未再跑完整一轮）⇒ **open**。
+- 旧账不变（资源全景图组标题无原生悬停提示、`request-on-nodes` 有 API 无 UI、OidcGuide / `oidc-probe` 本仓无、
+  `/auth/groups` 弹性列 1–3px 残差、`/auth/*` 多「创建时间」排序控件、新增/编辑/删除抽屉从未提交、#741 滚动发布异常置顶无样本）。
+
+**④ 本轮环境笔记（给下一轮省时间）**
+- 抓 issue 原文：`curl -sL https://github.com/eip-work/kuboard-press/issues/<n>` → 从 `<title>` 与正文取；**仓库是 `eip-work/kuboard-press`**（不是 `kuboard-issues`，后者 404）。
+- 原版 v4.3.7.3 的**完整前端**可从镜像拷出：
+  `docker run --rm --entrypoint sh -v /tmp/kbjar:/out <image> -c 'tar -cf /out/public.tar -C /app public'` ⇒ 解到 `/tmp/kbpub/public/assets/js`。
+- 原版与复刻的**登录**：原版 `POST /api/login.kuboard.cn/v4/login`（带 `userSource`)；浏览器探针用登录页表单最稳（`input[type=password]` + 提交按钮）。
+- 原版 `#` hash 路由、复刻 history 路由；探针两套都要试。

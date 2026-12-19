@@ -207,6 +207,7 @@
 | ISSUE-178 | P2 | 前端 | **顶栏对齐收尾**：① 侧栏「集群 RBAC」被排到最末（单可见子项分组折叠时继承子节点 level=1，vben 按 order 排序掉底）② 「资源全景图」被从「运维与可观测」分组提为顶层菜单（原版在分组内，且点击后整屏无壳层）③ 原版全局搜索首次登录引导浮层（kb-gs-guide-popper / kb-global-search-guide-done）未复刻 | ✅ 已修（2026-12-19：B7 上提继承父级 order；hoistFullscreen 仅提隐藏整屏路由，可见整屏保留分组并由 BasicLayout 检测 meta.noBasicLayout 只渲染 RouterView；KubuddyHeader 增加 el-popover 引导浮层（300px / 试试看 / 知道了 / 点搜索或 Ctrl+K 收起并记 done）；43 实测菜单顺序/分组、资源全景图整屏、引导三入口与持久化均与原版一致） |
 | ISSUE-179 | P1 | 全栈 | **#741 滚动发布中的工作负载未计为异常并置顶**：① 原版 v4.3.7.3 的 `healthValue` 有第三档 **2 = 滚动进行中**（实测 30895 上 1510 条 Deployment 样本 0 偏差），复刻 `mcpHealthValue` 只有 0/1 ② 原版 `abnormalWorkloadFirst` 把 health_value 非 0 的（1 与 2 同组）提到前面、组内按 orderBy，复刻用 `health_value DESC`（hv=2 会被单独顶到最前）③ 列表「就绪」列复刻只有 success/danger 两色且无悬浮提示，原版 Deployment 按发布阶段四色 + failed/progressing 挂提示（StatefulSet/DaemonSet 按就绪数三色/primary + 提示） | ✅ 已修（2026-12-19：后端 `mcpHealthValue` 补 2 档 + `CASE WHEN health_value=0 THEN 1 ELSE 0 END` 分组排序（onlyAbnormal 仍只筛 =1）+ 新增 cluster_sync_health_value_test.go；前端新增 readyCell.ts 纯函数 + `#ready` 插槽三色/四色标签与 tooltip + readyCell.test.ts 15 例） |
 | ISSUE-180 | P2 | 前端 | **侧栏视觉与原版不一致**：菜单项高 42px（原版 40）/内边距与缩进错位/图标 16px（原版 18）/激活底色与字重不对（rgba 15% + 400 vs #ebeff4 + 500）；品牌 Logo 区未居中且高 55；菜单顶部多 8px 偏移；元素自带 `.light` 类把 `--el-color-primary` 重置回 EP 默认蓝 | ✅ 已修（2026-12-19：layout-sidebar Logo 高 56 + 菜单 paddingTop 0；Logo 链接全宽居中；global.css 覆盖 vben 菜单 CSS 变量（含嵌套子菜单）与缩进/字重；kubuddyTheme 新增 `--kb-current-primary` / `--kb-current-primary-soft`；43 实测菜单项/子项/图标/激活色/品牌区几何与原版一致） |
+| ISSUE-181 | P2 | 前端 | **Element Plus 全局弹层口径与原版不同**：`.el-popper` 圆角 4px（原版 8px）、浅色边框 `#eef0f3`（原版 `#d1d5db`）、`box-sizing` 被 Tailwind preflight 改成 border-box（原版 content-box；tooltip 计算宽度 384 vs 原版 360） | ✅ 已修（2026-12-19：global.css 统一 `.el-popper { box-sizing: content-box }`、`html .el-popper/.el-popover` 覆写 `--el-popper-border-radius`/`--el-popover-border-radius: var(--kb-radius-md)`、`.el-popper.is-light` 及箭头边框改 `--kb-color-border-strong`；实测 tooltip 圆角 8 / 边框 #d1d5db / content-box 计算宽 360、暗色 tooltip 圆角 8、引导浮层仍 300×148 border-box） |
 | ISSUE-166 | P3 | 后端 | **资源全景图抽屉 YAML 的嵌套对象字段序与原版不同，且缓存对象多出 `metadata.managedFields` 与 `null` 字段**（原版顶层/metadata 是 Java HashMap 桶序、嵌套保 apiserver 原序、NON_NULL 不写 null、缓存不含 managedFields；复刻此前全层字母序 + 有 managedFields + 有 `:null`。根因：`cluster_sync.go` 的 `saveSyncDataItemObj` 把对象解成 `map[string]any` 再 `mcpMarshalOrdered` 用 `sort.Strings` 序列化；输出侧 `clusterCacheItemOut.Data` 也是 `map[string]any`） | ✅ 已修（2026-12-16：`biz/service/cluster_object_content.go` 新增 `clusterObjectContent`（保序解码 → 删 `metadata.managedFields` → 顶层/metadata 按 Java HashMap 桶序 `javaHashMapKeyOrder` 重排、嵌套不动，`orderedmap.Map.Put` 自带 NON_NULL）；`cluster_sync.go:saveSyncDataItemObj` 改走它（失败回退旧路径）；`cluster_cache_list.go:toClusterCacheItem` 的 `Data` 改为保序结构；`cluster_cache2.go:listK8sObjectDirectly` 直连兜底同样保序。新增单测 `cluster_object_content_test.go` 4 例。**已实测**：`go test ./biz/service/... ./pkg/...` 全过；deploy 到 43 后 `restart-full-sync?scope=all` 重同步，43 双侧 cluster-cache 逐层键序 14/14 一致、`managedFields` 0 次、`:null` 0 次；`tools/kb_rm_yaml_order.mjs` 复拍 Pod/ConfigMap YAML **逐行一致**（3670 / 3416 字节，仅差原版末尾零宽字符）；`tools/kb_rm_yaml_toggles.mjs` 四种开关组合两侧同长（3670/5440 vs 3672/5442，差 2 字节零宽字符），取消勾选「隐藏 ManagedFields」两侧文本都不变） |
 | ISSUE-163 | P3 | 前端 | **资源全景图详情抽屉「YAML」页签的键序与原版不同**（原版 ConfigMap 顶层 `metadata → apiVersion → data → kind`、metadata 内 `uid → resourceVersion → name → namespace → creationTimestamp → annotations`；复刻端是字母序 `apiVersion → data → kind → metadata`） | ✅ 已修（2026-12-16：**前端** `detailYaml.ts` 加 Java `String.hashCode` + `HashMap` 桶序（`tableSizeFor`）重排**顶层与 metadata**；43 双侧 `tools/kb_rm_yaml_order.mjs` 复拍：ConfigMap 逐行一致（归一化零宽字符/不换行空格/行尾空白）、Pod/Service 顶层与 metadata 键序一致（提交 `a6a7b5a`）。**残留**：嵌套对象字段序仍为字母序（后端落库时把 JSON 解成 Go map 丢了原序） ⇒ 归 **ISSUE-166**） |
 | ISSUE-160 | P2 | 前端 | **/k8s/config-storage（configmaps）列表「大小」列与原版不一致**：原版按 data 各值 **UTF-8 字节数**之和、**1024 进制**、>=10 取整渲染（3983 B ⇒ `3.9 KB`），复刻旧实现用 `String.length` + 十进制 1000 且含 binaryData（⇒ `4.0 KB`） | ✅ 已修（2026-12-15：`columns.ts` 改 `humanSizeOriginal` + `configMapDataBytes`（TextEncoder UTF-8、1024 进制、>=10 取整、不含 binaryData）；补回归测试 5 例 + 变异自证；43 复拍 configmaps/deployments 两页 0 差异） |
@@ -9591,3 +9592,26 @@ OidcGuide / `oidc-probe` 未复刻；列表页写操作（新增/编辑/删除�
 - 前端：oxfmt --check 目标 4 文件 ✓；eslint 目标 2 文件 0 error；stylelint global.css/basic.vue 0 error；vue-tsc --noEmit ✓；vitest run apps/web-ele/src/router/__tests__ apps/web-ele/src/api/__tests__ apps/web-ele/src/views/k8s/resource/__tests__ apps/web-ele/src/views/profile **44 files / 439 tests PASS**（含并发会话新增 readyCell 等测试）；pnpm run build:ele ✓。
 - 注：npx vsh lint 全量仍被并发会话遗留的未跟踪探针 tools/zz_*.mjs 的 oxfmt 全量检查阻断（非本轮文件）。
 - 部署：deploy/k3s43/deploy.sh apply ✓；线上 index.html sha256 前缀 33eb6af0582dd328 与本地 dist 一致；后端二进制保持 5a87984ad80aa1f1…。
+
+### ISSUE-181 Element Plus 全局弹层（popper / tooltip）口径对齐原版 —— ✅ 已修（2026-12-19）
+
+**取证（30895 vs 30893，双实测 + 合成 DOM 测量）**
+- 原版 .el-popper：border-radius 8px；box-sizing content-box；浅色边框 rgb(209,213,219)=#d1d5db；暗色 tooltip 边框/背景均为 rgb(31,35,41)、圆角 8px；padding 5px 11px、font 12/20；浅色 deployment-tooltip 的 computed width 为 360px（content-box，外框 rect 384px）；el-popover（引导浮层）自身 box-sizing: border-box（300×148）。
+- 复刻改前：border-radius 4px（EP 默认 --el-popper-border-radius: var(--el-popover-border-radius,4px)）；浅色边框 rgb(238,240,243)=#eef0f3（EP --el-border-color-light）；.el-popper box-sizing border-box（Tailwind preflight * 规则）⇒ tooltip computed width 384px、内层 .deployment-tooltip 360px。
+- 口径澄清（更正 ISSUE-179 记档中“原版 360 / 复刻 384”）：原版 computed width 是 content-box 内容宽 360，外框 rect 同样是 384；复刻 border-box 下 computed width 直接是外框 384。视觉外框宽度两侧皆为 384，真正差异是 box-sizing 取值与由此决定的 computed width。
+
+**修法（apps/web-ele/src/styles/global.css）**
+1. .el-popper { box-sizing: content-box; } —— 普通 tooltip 回到原版 content-box；.el-popover.el-popper（EP 0,2,0）仍保留 border-box（与引导浮层 300×148 一致）。
+2. html .el-popper, html .el-popover { --el-popper-border-radius: var(--kb-radius-md); --el-popover-border-radius: var(--kb-radius-md); } —— 圆角统一 8px。
+3. html .el-popper.is-light { border-color: var(--kb-color-border-strong); } 及 > .el-popper__arrow::before 同色 —— 浅色弹层边框 #d1d5db（箭头同步）。
+
+**43 线上实测（部署 index.html sha256 前缀 9f2669f4def6e7fb，本地=线上）**
+- 引导浮层 .kb-gs-guide-popper：rect [945,56,300,148]、radius 8px、border rgb(209,213,219)、boxSizing border-box（与改前及原版一致，未被误伤）。
+- 就绪 tooltip（.el-popper.is-light.el-tooltip）：rect [1015,366,384,342]、radius 8px、border rgb(209,213,219)、boxSizing content-box、computed width 360px、padding 5px 11px、内层 .deployment-tooltip 360×330 max-width 360 —— 与原版计算值逐项一致。
+- 顶栏暗色 tooltip（收起菜单）：radius 8px、border/bg rgb(31,35,41)。
+- 全量 npx vsh lint：**0 error / 20 既有 warning**（本轮不再被并发探针阻断）。
+
+**门禁 / 部署**
+- oxfmt --check global.css ✓；stylelint global.css 0 error；vue-tsc --noEmit ✓；vitest readyCell.test.ts 15 PASS（仅 CSS 改动）；pnpm run build:ele ✓。
+- deploy/k3s43/deploy.sh apply ✓；线上 index.html sha256 前缀 9f2669f4def6e7fb 与本地 dist 一致；后端未改动。
+- 说明：本轮初对 ISSUE-180 侧栏的深色主题未逐项复测仍沿用旧账；本次 popper 修复已覆盖暗色 tooltip 圆角实测。

@@ -9726,3 +9726,78 @@ OidcGuide / `oidc-probe` 未复刻；列表页写操作（新增/编辑/删除�
   `docker run --rm --entrypoint sh -v /tmp/kbjar:/out <image> -c 'tar -cf /out/public.tar -C /app public'` ⇒ 解到 `/tmp/kbpub/public/assets/js`。
 - 原版与复刻的**登录**：原版 `POST /api/login.kuboard.cn/v4/login`（带 `userSource`)；浏览器探针用登录页表单最稳（`input[type=password]` + 提交按钮）。
 - 原版 `#` hash 路由、复刻 history 路由；探针两套都要试。
+
+**⑤ 全局 HTTP 错误提示层 —— 原版规格已双端逐字读全（本轮只读、**未实现** ⇒ 下轮直接照此编码）**
+
+原版（v4.3.7.3 镜像 `/app/public/assets/js/index-0TLyv65N.js`，已 tar 到 `/tmp/kbpub/public/assets/js`，2586662 字节）：
+
+- **拦截点**：`t.interceptors.response.use(ok, rejected)` 的 rejected 里：
+  ```js
+  const a = n.config?.ignoreError;
+  if (!a && n.message.indexOf('timeout') !== -1) Rn.error('请求超时！请您稍后重试');
+  if (!a && n.message.indexOf('Network Error') !== -1) Rn.error('网络错误！请您稍后重试');
+  if (r && !a) uv(n);                                   // r = n.response
+  if (!window.navigator.onLine) Ta.replace('/500');
+  return Promise.reject(n);
+  ```
+  即：**一个 config 开关 `ignoreError` 管全部**（原版共 **69 处** `{ignoreError:!0}`，分布在 36 个 chunk；复刻 0 处）。
+- **`uv(e)`**（整份 switch，逐字）：
+  ```js
+  const {response:t} = e; if(!t) return;
+  const n = t.status, r = t.data;
+  if (zxe(e)) { ra({}, '请求过大：筛选范围超出服务端 / 反向代理的请求长度上限，请减少同时选择的命名空间。 '); return; }
+  switch (n) {
+    case 400: ra(r,'请求失败！ '); break;
+    case 401: MB(); break;                                   // MB = 登出
+    case 403: qxe(r); break;                                 // ← 已实现（上轮）
+    case 404: ra(r,'你所访问的资源不存在！ '); break;
+    case 405: ra(r,'请求方式错误！ '); break;
+    case 408: ra(r,'请求超时！ '); break;
+    case 409: DB(e) ? ra({},'对象已被其他操作修改，请刷新页面后重新编辑。 ') : ra(r,'请求失败！ '); break;
+    case 413: ra(r,'请求内容过大！ '); break;
+    case 414: ra(r,'请求地址过长！ '); break;
+    case 429: ra(r,'请求过于频繁，请稍后重试！ '); break;
+    case 431: ra(r,'请求头过大！ '); break;
+    case 500: ra(r,'服务异常！ '); break;
+    case 502: ra(r,'网关错误！ '); break;
+    case 503: ra(r,'服务不可用！ '); break;
+    case 504: ra(r,'网关超时！ '); break;
+    default: ra(r,'请求失败！ ');
+  }
+  ```
+  （标题里的**尾空格**是原版原文，`ra` 把它放进 `<p>` 里就带上了 ⇒ 实测文案就是 `服务异常！ message: boom-500` 这样的。）
+- **`ra(e,t)`**（错误 toast 工厂，**grouping:true** 同文案去重、`duration:6000`、`showClose:true`、`type:'error'`）：
+  ```js
+  function ra(e, t) {
+    const n = [h('p', { style: 'font-weight: bolder; line-height: 28px;' + Qx }, t)];
+    if (e.message) n.push(h('p', null, [
+      h('span', { style: 'font-weight: bolder;' + Qx }, 'message: '),
+      h('span', null, e.message),
+    ]));
+    ElMessage({ message: h('div', null, n), grouping: true, type: 'error', duration: 6000, showClose: true });
+  }
+  ```
+  其中 `Qx = "font-family: Consolas, Menlo, 'Bitstream Vera Sans Mono', Monaco, '微软雅黑', monospace !important"`。
+- **`zxe(e)`**（「请求过大」特判）：`status ∈ [400,413,414,431]`，且响应体**不是** `{code: number}` 形状的对象（即没有 `typeof n.code === 'number'`）⇒ 命中。
+- **`DB(e)`**（409 冲突判定）：
+  `e.message` 含 `the object has been modified`（不分大小写），**或** `(e.response ?? e)` 的 `status === 409` 且其 `data` 满足
+  `reason === 'Conflict' || kind === 'Status' || (typeof message === 'string' && /the object has been modified/i.test(message))`。
+- **实测对拍**（本轮 `/tmp/t500_orig.json` vs `/tmp/t500_ours.json`，`page.route` 把 `cluster-cache?...resource=deployments` 改成 HTTP 500 `{code:500,message:'boom-500',success:false}`）：
+  - 原版 30895：**1 条** `.el-message` = `服务异常！ message: boom-500`；
+  - 复刻 30893：**0 条**（只有上一轮那个「权限不足」warning 因为没有 `required` 而兜底 — 注意那是 403 分支，不是 500）。
+  - ⇒ 缺口确认：**复刻完全没有非 403 的全局错误提示层**。
+- **为什么仍不直接补**：复刻 **157 处 / 74 个文件** `ElMessage.error(...)`（`grep -rn "ElMessage.error(" apps/web-ele/src | grep -v __tests__ | wc -l`）。
+  直接补 `ra(...)` 会与页面级 catch 的提示**双弹**。落地顺序（下轮）：
+  1. `apps/web-ele/src/api/request.ts` 的 `rejected` 里按 `(traced as any).ignoreError` 判，加 `notifyHttpError()`（新 `utils/http-error-toast.ts` 增导出）；
+  2. 给 74 个文件的 `ElMessage.error(...)` 所在调用点加 `{ ignoreError: true }`（需逐个看是「请求失败的兜底」还是「业务校验失败」，后者不用加）；
+  3. 只在 43 上以 `page.route` 造 404/409/429/500 复测两侧，确认各 1 条且文案一致。
+  - **本轮未动**：风险高且 74 个文件需语义逐个判断 ⇒ **open**（下轮按上面 3 步做）。
+- **未读到的细节（下轮注意）**：`case 401: MB()` 的 `MB` 是否等于登出且是否清 token（复刻已有 `notifyUnauthorized`，逻辑已对齐 401，无需再补）；
+  `zxe` 的「不是 `{code:number}`」这个反向条件在复刻里对应的是 `KubuddyApiError`/`KubuddyHttpError` 两种形状（复刻 `request.ts:150-210` 已把 HTTP 失败归一成 `KubuddyHttpError(status, 'HTTP <status>')`，没有 `response.data`）。
+
+**⑥ 本轮结束状态**
+- 线上 30893 `/` sha256 前缀 = **`2f76de47f3e0c956`** == 干净 HEAD（frontend `72e15da`）构建产物；后端线上二进制 sha256 前缀 = `2f6507cbedc2545d` == 本地 `GOOS=linux GOARCH=arm64` 构建。
+- 推送：frontend `b246e63` → ff 到 `72e15da`（拉取别人那个 cspell 提交）；service `ca52f4f` → `639f26e`（台账）。
+- 门禁：`go build ./...` / `go vet ./...` / `gofmt -l .` 空 / `go test ./biz/service/ -run TestAdminDefaultPassword` PASS；前端 `npx vsh lint` exit 0（20 warnings, 0 errors）。
+- `python3 tools/check_ledger_index.py` RC=0（130 索引 / 130 状态一致）。
+- 遗留 open 见上（③ 全局 HTTP 层、④ 事件面板、⑤ 修订历史、⑥ 只读巡检、旧账）。

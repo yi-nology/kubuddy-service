@@ -9425,3 +9425,19 @@ OidcGuide / `oidc-probe` 未复刻；列表页写操作（新增/编辑/删除�
 - 全局 HTTP 错误提示（原版 `uv(e)` 的 400/404/405/408/409/413/414/429/431/5xx 标题 + `message:` 正文）：
   复刻此前只有 403 这一支，其余状态码**无全局提示**（页面层各自 catch）。要补需先给 128 处页面级
   `ElMessage.error(err.message)` 加 opt-out（原版是靠 `config.ignoreError`），否则双弹 ⇒ 下一轮做。
+
+**部署 + 线上双侧复验（2026-12-19，`/tmp/verify_orig.json` vs `/tmp/verify_ours.json`，blocked 0）**
+- ⚠️ 部署产物是用 `git worktree add --detach /tmp/fe-head HEAD` 从**干净 HEAD（30a4e29）**重编的：
+  当时工作区里有并行会话的未提交改动（脏区 build 出 `74563dccf990c62e`、干净 HEAD build 出 **`6c4ac29394e8af5a`**），
+  直接 `vite build` 会把别人的半成品带上线。`KUBUDDY_FRONTEND_DIST=/tmp/fe-head/apps/web-ele/dist bash deploy/k3s43/deploy.sh apply`。
+- 线上 sha：`curl /` = **`6c4ac29394e8af5a`** == 干净 HEAD 产物 ✓。
+- **登录失败**：两侧都 `found:true`、`text:"用户名或密码错误，请重试"`、`cls:"login-error-message"`、
+  `color:rgb(244, 70, 86)`、`fontSize:12px`、`margin:8px 0px 0px`、`textAlign:center`、`h:17`、
+  `formChildIndex:2`（form 第 3 个子元素）、**toasts: []**（不再弹 toast）——**逐字段一致**（y 差 1px：566 vs 567）。
+- **403 required**：两侧都弹 `el-message--warning is-closable is-center`，文案逐字一致：
+  「你的账号没有执行此操作的权限。需要集群「c1」/ 名称空间「default」的 api/services 查看列表权限，请联系管理员在「认证管理 → 角色」中为你的角色添加。」
+- **余留一条差异（记档）**：复刻端在同一次开页里还多一条兜底文案「你的账号没有执行此操作的权限。请联系管理员在「认证管理 → 角色」中为你的角色添加对应权限。」——
+  来源是**受限集群**（`k3s43-restricted`）的 `/k8s-api/<cid>/api/v1/namespaces` 返回原生 K8s `Status` 型 403
+  （`reason:"Forbidden"`、`message:"namespaces is forbidden: User \"system:serviceaccount:default:rm-lim\" …"`）；原版库里没有受限集群 ⇒ 观察不到这一支。
+  **补测确认该分支原版行为一致**（`/tmp/f403c_orig.json` vs `/tmp/f403c_ours.json`：把 `resource=services` 的 403 响应体换成 K8s Status 体
+  ⇒ **两侧都只弹同一句兜底文案**，且因为「无 required 不去重」）。

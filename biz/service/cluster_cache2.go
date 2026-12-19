@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -1483,7 +1484,58 @@ type searchableType struct {
 	namespaced bool
 }
 
+// searchResourceMetaByType 缓存资源类型 → (kind, apiVersion) 映射。
+//
+// 原版 ClusterCacheSearchService 返回的组 / 命中条里：
+//   - kind 是 K8s 的**单数 Kind**（Pod / Deployment / CustomResourceDefinition …），
+//     不是资源名（pods / deployments）；
+//   - apiVersion 带版本（v1 / apps/v1 / autoscaling/v2 …），不是只有 apiGroup。
+//
+// 复刻此前错把 kind=resource、apiVersion=apiGroup 直接当元数据吐出去
+// （2026-12-19 与 30895 的 /cluster-cache/search 实测逐组对拍发现）。
+// key 口径与 TYPE_PRIORITY 一致：apiGroup + "/" + resource（core 组 apiGroup 为空 ⇒ "/pods"）。
+var searchResourceMetaByType = map[string]struct {
+	apiVersion string
+	kind       string
+}{
+	"/pods":             {"v1", "Pod"},
+	"/namespaces":       {"v1", "Namespace"},
+	"/nodes":            {"v1", "Node"},
+	"/events":           {"v1", "Event"},
+	"apps/deployments":  {"apps/v1", "Deployment"},
+	"apps/daemonsets":   {"apps/v1", "DaemonSet"},
+	"apps/statefulsets": {"apps/v1", "StatefulSet"},
+	"apiextensions.k8s.io/customresourcedefinitions": {"apiextensions.k8s.io/v1", "CustomResourceDefinition"},
+	"/services":                              {"v1", "Service"},
+	"/endpoints":                             {"v1", "Endpoints"},
+	"discovery.k8s.io/endpointslices":        {"discovery.k8s.io/v1", "EndpointSlice"},
+	"/configmaps":                            {"v1", "ConfigMap"},
+	"/secrets":                               {"v1", "Secret"},
+	"/persistentvolumeclaims":                {"v1", "PersistentVolumeClaim"},
+	"networking.k8s.io/ingresses":            {"networking.k8s.io/v1", "Ingress"},
+	"networking.k8s.io/networkpolicies":      {"networking.k8s.io/v1", "NetworkPolicy"},
+	"autoscaling/horizontalpodautoscalers":   {"autoscaling/v2", "HorizontalPodAutoscaler"},
+	"batch/jobs":                             {"batch/v1", "Job"},
+	"batch/cronjobs":                         {"batch/v1", "CronJob"},
+	"rbac.authorization.k8s.io/roles":        {"rbac.authorization.k8s.io/v1", "Role"},
+	"rbac.authorization.k8s.io/rolebindings": {"rbac.authorization.k8s.io/v1", "RoleBinding"},
+	"/serviceaccounts":                       {"v1", "ServiceAccount"},
+	"admissionregistration.k8s.io/mutatingwebhookconfigurations":     {"admissionregistration.k8s.io/v1", "MutatingWebhookConfiguration"},
+	"admissionregistration.k8s.io/validatingwebhookconfigurations":   {"admissionregistration.k8s.io/v1", "ValidatingWebhookConfiguration"},
+	"admissionregistration.k8s.io/validatingadmissionpolicies":       {"admissionregistration.k8s.io/v1", "ValidatingAdmissionPolicy"},
+	"admissionregistration.k8s.io/validatingadmissionpolicybindings": {"admissionregistration.k8s.io/v1", "ValidatingAdmissionPolicyBinding"},
+	"flowcontrol.apiserver.k8s.io/flowschemas":                       {"flowcontrol.apiserver.k8s.io/v1", "FlowSchema"},
+	"flowcontrol.apiserver.k8s.io/prioritylevelconfigurations":       {"flowcontrol.apiserver.k8s.io/v1", "PriorityLevelConfiguration"},
+	"node.k8s.io/runtimeclasses":                                     {"node.k8s.io/v1", "RuntimeClass"},
+	"resource.k8s.io/resourceclaims":                                 {"resource.k8s.io/v1beta1", "ResourceClaim"},
+	"resource.k8s.io/resourceclaimtemplates":                         {"resource.k8s.io/v1beta1", "ResourceClaimTemplate"},
+	"resource.k8s.io/resourceslices":                                 {"resource.k8s.io/v1beta1", "ResourceSlice"},
+	"resource.k8s.io/podschedulingreadiness":                         {"resource.k8s.io/v1beta1", "PodSchedulingReadiness"},
+}
+
 // searchableTypes 解析可搜索的资源类型清单。
+//
+// 顺序对齐原版：typeRank 升序（TYPE_PRIORITY），同权重再按 apiGroup、resource 升序。
 func (s *Services) searchTypeList(apiGroups, resources []string) []searchableType {
 	var wantedGroups map[string]bool
 	if len(apiGroups) > 0 {
@@ -1511,21 +1563,38 @@ func (s *Services) searchTypeList(apiGroups, resources []string) []searchableTyp
 		if wantedGroups != nil && !wantedGroups[cr.ApiGroup] {
 			continue
 		}
-		key := cr.Resource
-		if cr.ApiGroup != "" {
-			key = cr.ApiGroup + "/" + cr.Resource
-		}
-		if wantedTypes != nil && !wantedTypes[key] && !wantedTypes[cr.Resource] {
+		// 原版 typeKey 恒为 apiGroup + "/" + resource（core 组带前导斜杠 ⇒ "/pods"），
+		// 只认这个规范键；实测原版 resources=pods 返回 0 组、resources=/pods 才命中。
+		key := cr.ApiGroup + "/" + cr.Resource
+		if wantedTypes != nil && !wantedTypes[key] {
 			continue
+		}
+		meta, ok := searchResourceMetaByType[key]
+		kind := cr.Resource
+		apiVersion := cr.ApiGroup
+		if ok {
+			kind = meta.kind
+			apiVersion = meta.apiVersion
 		}
 		out = append(out, searchableType{
 			apiGroup:   cr.ApiGroup,
 			resource:   cr.Resource,
-			kind:       cr.Resource,
-			apiVersion: cr.ApiGroup,
-			namespaced: true,
+			kind:       kind,
+			apiVersion: apiVersion,
+			namespaced: cacheSearchIsNamespaced(cr.ApiGroup, cr.Resource),
 		})
 	}
+	sort.SliceStable(out, func(i, j int) bool {
+		ri := cacheSearchTypeRank(out[i].apiGroup, out[i].resource)
+		rj := cacheSearchTypeRank(out[j].apiGroup, out[j].resource)
+		if ri != rj {
+			return ri < rj
+		}
+		if out[i].apiGroup != out[j].apiGroup {
+			return out[i].apiGroup < out[j].apiGroup
+		}
+		return out[i].resource < out[j].resource
+	})
 	return out
 }
 

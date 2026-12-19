@@ -202,6 +202,8 @@
 | ISSUE-173 | P2 | 前端 | **多视口/响应式布局基线差异**：复刻 vben 布局根为 min-h-full、html/body 可整体滚动 ⇒ 主内容区被内容撑高、页脚掉到文档末尾（原版固定视口、main 内部滚动、footer 贴底）；首页 `.kb-home .home-dashboard` 选择器因根元素合并 class 未命中导致缺 20px 内边距/内部滚动；资源列表 `.k8s-resource` 用 100vh-56 且残留固定主色；原版 ≤800px 隐藏页脚、<1024px 侧栏浮层隐藏、1024–1200px 自动折叠 66px | ✅ 已修（2026-12-17；`c367d6a`：vben-layout 根 `h-full` + html/body `100%/overflow:hidden` + `#app` 100% + main `min-height:0;overflow-y:auto`；首页根选择器 `.kb-home.home-dashboard` + Page `h-full`/`px-5 py-4` + content-box；`.k8s-resource` height:100% 并移除 `.k8s-resource.kb-list` 调色板覆盖；页脚 `@media (max-height:800px)` 归零；preferences isMobile 断点 `md→lg(1024)`、`collapseWidth:66`、basic layout resize 自动折叠/恢复。1600×1000/1280×800/1024×900/900×900 双侧 main/header/footer/aside 矩形一致，首页 dashboard 位置/高度一致） |
 | ISSUE-174 | P1 | 前端 | **Service 资源详情页缺三整块**：复刻只有元信息+事件，没有原版的 服务概览卡（类型徽标/描述/就绪徽标/集群 IP/集群内 DNS/选择器/提示语/高级配置折叠）与 端口表（名称/协议/服务端口/目标端口（命名端口→数字 + tooltip）/节点端口/代理 + 访问提示）、后端地址表（状态/容器组/IP/节点/端口 + 全部/就绪/未就绪筛选） | ✅ 已修（2026-12-17：新增 serviceDetail.ts 纯函数 + components/ServiceDetailBlocks.vue + 12 单测；detail.vue 接入 endpoints 取数；四类 Service（NodePort / Headless ClusterIP / LoadBalancer / ExternalName）43 双侧三块文字逐字一致） |
 | ISSUE-175 | P2 | 前端 | **资源详情页（Deployment/Pod/Service）剩余差异与复刻自造块**：① 发布版本区文案/结构 ② Pod 状态条件 ③ 复刻多出的「变更历史」「端口代理」「刷新」「操作历史」/「更多 6」→5 ④ 去掉原版无的 Pod 容器表/存储卷/Deployment 状态条件 ⑤ 页签栏「详情/网络/YAML/关联资源」移到顶栏上下文条 ⑥ Pod 容器改卡片式 ⑦ 发布版本每条内嵌事件区 ⑧ ConfigMap/Secret 条目区 ⑨ StatefulSet/DaemonSet 不渲染空「发布版本/副本集」+ 副本集分组标题对齐 ⑩ 节点详情五块 + 头部按钮 ⑪ StatefulSet 版本视图卡 ⑫ DaemonSet 容器组卡 + 头部 API 参考/更多 4 ⑬ Job/CronJob/Ingress 详情对齐 ⑭ Prometheus CPU/内存折线图按原版画布重绘（279×120 canvas、#f4f5f7 网格、#3b82f6 / #395a8f 折线、#6b7280 刻度、旋转纵轴标题、横排两图 gap 8）⑮ 节点「清空节点」= 排空节点对话框 + JSON Patch 封锁 + 逐 Pod Eviction | ✅ 已修（2026-12-18：43 双侧 A/B 8 类资源；frontend `1b3d31c` + 第三/四轮） |
+| ISSUE-176 | P1 | 前端 | **顶栏（header）与全局搜索 / 头像菜单 / 控件尺寸整体未对齐原版 v4.3.7.3**：复刻仍是 vben 默认件（lucide 折叠/刷新键、集群选择器、行内搜索框、右侧「搜索 ⌘ K」气泡、无版本号/控件尺寸/用户名；头像菜单只有 2 项；全局搜索是顶栏行内输入而非模态框；详情页顶栏父级面包屑「工作负载」+ 正文重复面包屑） | ✅ 已修（2026-12-19：自绘 KubuddyHeader + 全局搜索模态（范围多选/分组结果/高亮/键盘/查看全部）+ 头像 6 项与退出确认 + 控件尺寸三档与持久化/EP 全局尺寸 + EP 图标逐字复用 + 详情页两段式顶栏面包屑；43 双侧实测顶栏右侧 7 控件 x 坐标逐像素一致、搜索弹窗结构与交互一致） |
+| ISSUE-177 | P1 | 后端 | **`/cluster-cache/search` 元数据与筛选口径不对**：组/命中条 `kind` 返回资源名（pods）而非单数 Kind（Pod）、`apiVersion` 只有 apiGroup 无版本（apps 而非 apps/v1）、`namespaced` 恒 true（Namespace/Node/CRD/Webhook 等应为 false）、组顺序未按 TYPE_PRIORITY 排、`resources` 过滤对 core 只认 `pods` 而原版只认 `/pods` | ✅ 已修（2026-12-19：补 33 类资源 kind/apiVersion 映射表 + namespaced 走 cacheSearchIsNamespaced + searchTypeList 按 typeRank 排序 + resources 规范键 apiGroup/resource；43 线上实测 groups 顺序与 kind/apiVersion 逐项与原版一致、`resources=/pods` 命中 / `resources=pods` 0 组；新增 cluster_cache_search_meta_test.go 3 例） |
 | ISSUE-166 | P3 | 后端 | **资源全景图抽屉 YAML 的嵌套对象字段序与原版不同，且缓存对象多出 `metadata.managedFields` 与 `null` 字段**（原版顶层/metadata 是 Java HashMap 桶序、嵌套保 apiserver 原序、NON_NULL 不写 null、缓存不含 managedFields；复刻此前全层字母序 + 有 managedFields + 有 `:null`。根因：`cluster_sync.go` 的 `saveSyncDataItemObj` 把对象解成 `map[string]any` 再 `mcpMarshalOrdered` 用 `sort.Strings` 序列化；输出侧 `clusterCacheItemOut.Data` 也是 `map[string]any`） | ✅ 已修（2026-12-16：`biz/service/cluster_object_content.go` 新增 `clusterObjectContent`（保序解码 → 删 `metadata.managedFields` → 顶层/metadata 按 Java HashMap 桶序 `javaHashMapKeyOrder` 重排、嵌套不动，`orderedmap.Map.Put` 自带 NON_NULL）；`cluster_sync.go:saveSyncDataItemObj` 改走它（失败回退旧路径）；`cluster_cache_list.go:toClusterCacheItem` 的 `Data` 改为保序结构；`cluster_cache2.go:listK8sObjectDirectly` 直连兜底同样保序。新增单测 `cluster_object_content_test.go` 4 例。**已实测**：`go test ./biz/service/... ./pkg/...` 全过；deploy 到 43 后 `restart-full-sync?scope=all` 重同步，43 双侧 cluster-cache 逐层键序 14/14 一致、`managedFields` 0 次、`:null` 0 次；`tools/kb_rm_yaml_order.mjs` 复拍 Pod/ConfigMap YAML **逐行一致**（3670 / 3416 字节，仅差原版末尾零宽字符）；`tools/kb_rm_yaml_toggles.mjs` 四种开关组合两侧同长（3670/5440 vs 3672/5442，差 2 字节零宽字符），取消勾选「隐藏 ManagedFields」两侧文本都不变） |
 | ISSUE-163 | P3 | 前端 | **资源全景图详情抽屉「YAML」页签的键序与原版不同**（原版 ConfigMap 顶层 `metadata → apiVersion → data → kind`、metadata 内 `uid → resourceVersion → name → namespace → creationTimestamp → annotations`；复刻端是字母序 `apiVersion → data → kind → metadata`） | ✅ 已修（2026-12-16：**前端** `detailYaml.ts` 加 Java `String.hashCode` + `HashMap` 桶序（`tableSizeFor`）重排**顶层与 metadata**；43 双侧 `tools/kb_rm_yaml_order.mjs` 复拍：ConfigMap 逐行一致（归一化零宽字符/不换行空格/行尾空白）、Pod/Service 顶层与 metadata 键序一致（提交 `a6a7b5a`）。**残留**：嵌套对象字段序仍为字母序（后端落库时把 JSON 解成 Go map 丢了原序） ⇒ 归 **ISSUE-166**） |
 | ISSUE-160 | P2 | 前端 | **/k8s/config-storage（configmaps）列表「大小」列与原版不一致**：原版按 data 各值 **UTF-8 字节数**之和、**1024 进制**、>=10 取整渲染（3983 B ⇒ `3.9 KB`），复刻旧实现用 `String.length` + 十进制 1000 且含 binaryData（⇒ `4.0 KB`） | ✅ 已修（2026-12-15：`columns.ts` 改 `humanSizeOriginal` + `configMapDataBytes`（TextEncoder UTF-8、1024 进制、>=10 取整、不含 binaryData）；补回归测试 5 例 + 变异自证；43 复拍 configmaps/deployments 两页 0 差异） |
@@ -9441,3 +9443,48 @@ OidcGuide / `oidc-probe` 未复刻；列表页写操作（新增/编辑/删除�
   （`reason:"Forbidden"`、`message:"namespaces is forbidden: User \"system:serviceaccount:default:rm-lim\" …"`）；原版库里没有受限集群 ⇒ 观察不到这一支。
   **补测确认该分支原版行为一致**（`/tmp/f403c_orig.json` vs `/tmp/f403c_ours.json`：把 `resource=services` 的 403 响应体换成 K8s Status 体
   ⇒ **两侧都只弹同一句兜底文案**，且因为「无 required 不去重」）。
+
+### ISSUE-176 顶栏 / 全局搜索 / 头像菜单 / 控件尺寸对齐原版 v4.3.7.3 —— ✅ 已修（2026-12-19）
+
+**取证**（30895 v4.3.7.3 与 30893 双侧实测，探针脚本仅在 /tmp，未入库）
+- 原版顶栏 DOM：`header.el-header`（padding 0 20px）> `.tool-bar-lf`（`#collapseIcon` + `#breadcrumb` + `.tool-bar-lf__context`）＋ `.tool-bar-ri`（`.header-icon` 内按序：版本号链接 / 全局搜索钮 / 控件尺寸 / 语言 / 主题 / 消息通知 / 全屏，随后 `span.username` + 头像 dropdown）。
+- 中文界面文案逐字：收起/展开菜单、全局搜索 (Ctrl K)、控件尺寸（默认/大型/小型）、语言、主题设置、消息通知、全屏；头像菜单 6 项：个人信息 / 修改密码 / 所属分组 / 权限信息 / 访问密钥 / 退出登录（对应 `/profile?tab=profile|password|groups|authorities|keySecrets`，退出先弹 `温馨提示 / 您是否确认退出登录？ / 取消 / 确定`）。
+- 原版全局搜索是 660px 宽模态卡（mask z-index 3000、padding-top 60、palette 12px 圆角 / 1px #e5e7eb / 阴影 0 12px 32px rgba(16,24,40,.12)；输入框 46px 主色边 + 3px 光环 + ⌘K 徽标；Scope 行两个多选：全部集群 / 全部资源类型 + 耗时；空态「输入关键词开始搜索」；结果按 Kind 分组，组头「· N 项 / 共 M 项」+「查看全部 →」跳对应资源列表页，条目 36px 高、关键词 `<mark>` 主色加粗、命名空间右对齐等宽字体；页脚「↑↓ 选择 · Enter 打开 · Esc 关闭」）。
+
+**改动（kubuddy-frontend，均未提交原生样式源码，仅按 DOM/computed style 对齐）**
+1. 新增 `apps/web-ele/src/layouts/KubuddyHeader.vue`（自绘顶栏）+ `components/KubuddyDensityControl.vue`；`layouts/basic.vue` 改走 `#header` 插槽；`packages/effects/layouts/src/basic/layout.vue` 透传 `header` 槽；`layout-header.vue` 容器 padding 改 `px-5`（原版 0 20px）。
+2. 去掉 vben 自带折叠（`widget.sidebarToggle=false`）/刷新键/内置全局搜索气泡/集群选择器/行内搜索；顶栏从 `KubuddyHeader` 统一渲染，EP 图标路径逐字写入 `components/epIcons.ts`（收起/展开/搜索/尺寸/铃铛/全屏/编辑/设置/退出）。
+3. 重写 `components/KubuddyGlobalSearch.vue` 为原版模态：Ctrl/⌘+K 打开、Esc/点遮罩关闭；范围多选（集群来自 `listClusters`，类型来自新增 `listSearchableTypes()`，含 监听/轮询/集群不支持 状态）；下拉 `popper-class="kb-gs-popper"` 提到 z-index 3001（否则被 3000 遮罩压住不可点）；300ms 防抖；`<mark>` 高亮；↑↓ 选项、Enter 进详情；「查看全部 →」跳 `/k8s/<apiGroup|api>/<resource>`。
+4. `KubuddyNotice.vue` 改 EP 铃铛按钮 + badge；`KubuddyThemeSettings.vue` 根 id `themeSetting`；`language-toggle.vue` 圆角 6→8。
+5. 头像菜单 + 用户名/头像文字（realName 首字、40px 圆、#2196f3）落地；退出走确认框后复用 `authStore.logout(true)`。
+6. 控件尺寸：`theme/kubuddyTheme.ts` 增加 `assemblySize` 状态（读/写 `kuboard-global.assemblySize`、html `kb-size--{default|large|small}`），`app.vue` 把 `:size` 传给 `ElConfigProvider`，`global.css` 补 vxe 行高与范围树过滤框高（44/36/69 与 32/24/40、输入 30/22/38）。
+7. 详情页面包屑：`detailTabs.ts` 增加 `resourceLabel/listPath`；顶栏详情时渲染 `<Kind> / <Kind>详情` 两段；删除正文重复 `.crumbs`。
+
+**43 实测（部署 `index.html` sha256 前缀 `cd42e7c6e193cc32`，线上与本地一致）**
+- 顶栏几何：header `[211,0,1389,56]`、padding `0px 20px`；右侧控件 x 坐标 1213（搜索）/1249（尺寸）/1285（语言）/1321（主题）/1357（通知）/1393（全屏）/1441（用户名）/1528（头像）与原版逐像素一致；版本号文案为产品版本 `0.3.16`（既定品牌/版本差异），所以 `.tool-bar-ri` 左边界 1175 vs 原版 1151。
+- 折叠：`aside 211→66`，aria 收起菜单↔展开菜单，路径切换。
+- 头像菜单 6 项文案/图标数与跳转（个人信息 → `/profile?tab=profile`）通过；退出确认框文案/按钮通过、取消停留原页。
+- 全局搜索：模态各区块尺寸/颜色/阴影与原文一致（palette 660×800 最大高、input 634×46、scope 45、body 109 空态、foot 34）；类型选 `deployments (apps)` 后结果只剩 Deployment 且请求为 `...?keyword=api&apiGroups=apps&resources=apps/deployments&limit=5&globalLimit=30`；↑↓ 高亮切换、Enter 跳详情路径、查看全部 → `/k8s/api/pods`、遮罩点击关闭、Ctrl+K 重开均通过；结果分组顺序与原版一致（Pod/Deployment/Service/ConfigMap/Secret/Role/RoleBinding…，数据量差来自两库）。
+- 控件尺寸：默认 44/30/32/32、小型 36/22/24/24、大型 69/—/—/40；刷新后保持小型（html `kb-size--small` + kuboard-global `small`）；已复原默认。
+- 多页冒烟（home / deployments / auth/users / config/systemconfigs / pods 列表 / 详情）：顶栏存在、无横向溢出、console 0 新错误；详情页顶栏文本 `容器组 / 容器组详情 集群名称 … 详情 YAML 关联资源`，正文无重复面包屑。
+- 既定差异/未做：版本号文案 0.3.16 vs v4.3.7.3；通知角标数 20 vs 原版即时数（库不同）；**原版全局搜索首次登录的引导浮层（`kb-gs-guide-popper` / localStorage `kb-global-search-guide-done`）本轮未复刻**——记档 open；侧栏菜单顺序与额外「资源全景图」入口未在本轮处理（旧账/另轮）。
+
+**门禁**：`oxfmt --check` 目标文件 ✓；`eslint` 目标文件 0 error；`vue-tsc --noEmit` ✓；`vitest run apps/web-ele/src/api/__tests__ apps/web-ele/src/views/k8s/resource/__tests__ apps/web-ele/src/views/profile` **41 files / 411 tests PASS**；`npx vsh lint` **0 error / 20 既有 warning**（stylelint 修掉本轮 7 条样式顺序/大小写问题）；`pnpm run build:ele` ✓。
+
+### ISSUE-177 `/cluster-cache/search` 响应元数据 / 分组排序 / resources 过滤键对齐原版 —— ✅ 已修（2026-12-19）
+
+**原版实测（30895 API 直连；30893 改前）**
+- 原版 `keyword=a&limit=3&globalLimit=100`：27 个组，字段 `kind` 为 `Pod/Deployment/StatefulSet/DaemonSet/Job/CronJob/Service/Ingress/ConfigMap/Secret/PersistentVolumeClaim/Namespace/Node/HorizontalPodAutoscaler/...`，`hits[].apiVersion` 为 `v1 / apps/v1 / batch/v1 / autoscaling/v2 / rbac.authorization.k8s.io/v1 …`，集群级资源 `namespaced=false`；组顺序按 TYPE_PRIORITY（Pod 100 → RuntimeClass 1430）。
+- 原版 `resources` 过滤键＝`apiGroup + "/" + resource`（core 带前导斜杠）：`resources=/pods` 命中 Pod；`resources=pods`、`resources=deployments` 0 组；`resources=apps/deployments` 命中 Deployment。
+- 复刻改前：`kind`=`pods`、`apiVersion`=`""`/`apps`、`namespaced` 恒 true、组顺序取自 cachedResourceList；`resources=pods` 命中而 `/pods` 0 组。
+
+**修法（kubuddy-service `biz/service/cluster_cache2.go`）**
+1. 新增 `searchResourceMetaByType`（33 个缓存资源 → 单数 Kind + 带版本 apiVersion，key=apiGroup+"/"+resource）；`searchTypeList` 用它填 `kind/apiVersion`，`namespaced` 改走既有 `cacheSearchIsNamespaced`。
+2. `searchTypeList` 末尾按 `cacheSearchTypeRank` → apiGroup → resource 排序（与 searchable-types 同口径）。
+3. `searchTypeList` 的 `resources` 过滤改用规范键（core = `/pods`，非 core = `apps/deployments`），去掉旧的 `wantedTypes[cr.Resource]` 宽松匹配。
+4. 新增单测 `biz/service/cluster_cache_search_meta_test.go`（元数据表、资源过滤键、排序 3 例）。
+
+**线上复验（43）**
+- `resources=pods` → 0 组；`resources=/pods` → 1 组 `(Pod, pods)`；`resources=apps/deployments` → 1 组 `(Deployment, deployments)`。
+- `keyword=api` 组序：Pod → Deployment → Service → ConfigMap → Secret → Role → RoleBinding（与原版一致）；首条 `apiVersion` 依次 `v1 / apps/v1 / v1 / v1 / v1 / rbac.authorization.k8s.io/v1 / rbac.authorization.k8s.io/v1`；集群级 kind 的 namespaced 为 false。
+- 门禁：`gofmt -l` 0；`go build ./...` ✓；`go test ./biz/service/ -run 'TestSearchTypeList|TestCacheSearchTypeRank|TestSortSearchableTypes|TestSearchTypeTotals'` PASS。

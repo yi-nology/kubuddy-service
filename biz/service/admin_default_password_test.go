@@ -4,6 +4,7 @@ package service
 // 真相源：v4.3.7.3 jar 里 cn/kuboard/auth/AdminDefaultPasswordInitializer.class 的字节码。
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -126,10 +127,7 @@ func TestAdminDefaultPasswordBlankEnvIgnored(t *testing.T) {
 func TestAdminDefaultPasswordTooLongIgnored(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	seedAdminUser(t, s, "Kuboard123")
-	long := ""
-	for i := 0; i < 73; i++ {
-		long += "a"
-	}
+	long := strings.Repeat("a", 73)
 	s.applyAdminDefaultPassword(long)
 	u := adminRow(t, s)
 	if bcrypt.CompareHashAndPassword([]byte(*u.Password), []byte("Kuboard123")) != nil {

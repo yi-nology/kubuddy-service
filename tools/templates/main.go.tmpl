@@ -198,6 +198,11 @@ func main() {
 		logx.Error("SECURITY: JWT 密钥自愈失败，终止启动", "err", err)
 		os.Exit(1)
 	}
+
+	// 原版 AdminDefaultPasswordInitializer（@EventListener(ApplicationReadyEvent)）：
+	// 环境变量 KUBOARD_ADMIN_DEFAULT_PASSWORD 设置内置 admin 初始密码。
+	// **不阻断启动**（原版 catch 全部异常只打日志）。
+	svc.StartAdminDefaultPasswordHook()
 	// 调度 leader 租约（ISSUE-007）：抢占 kb_instance_runtime 单槽位。
 	// 单实例部署 ⇒ 恒为 leader（与原版 SingleInstanceSchedulerLeader 恒真一致）；
 	// 多实例部署 ⇒ 只有租约持有者执行调度类 worker。

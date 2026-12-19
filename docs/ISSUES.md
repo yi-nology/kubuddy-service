@@ -212,6 +212,7 @@
 | ISSUE-183 | P1 | 后端 | **admin 初始口令环境变量缺失**：原版 v4.3.7.3 新增 `AdminDefaultPasswordInitializer`（`@EventListener(ApplicationReadyEvent)`），读环境变量 `KUBOARD_ADMIN_DEFAULT_PASSWORD`，仅当 admin(source=dao) 当前密码仍是内置默认 `Kuboard123` 时改它，同时清锁定/尝试计数、把 `password_expiry_date` 设为 now+3 天（配置读不到按 3 天）；env 空/超 72 字节/env==默认值/管理员已改过 一律忽略；新密码弱策略只 warn 仍应用；启动异常一律吞掉不阻断。复刻此前启动不读该变量，`auth.go` 硬编码 `Kuboard123` | ✅ 已修（2026-12-19 第十三轮：新增 `biz/service/admin_default_password.go` + 11 个单测，`main.go` 在 `HealSecurityConfig()` 后挂 `StartAdminDefaultPasswordHook()`；`go build ./...` / `go vet ./biz/service/` / `go test ./biz/service/ -run TestAdminDefaultPassword -count=1` 全过，`gofmt -l` 空；commit ca52f4f 已推送。未做：43 线上带 env 重启的**实测**（需改 k8s Deployment env 属部署动作，本轮收敛不做 ⇒ 留 open 实测项） |
 | ISSUE-184 | P1 | 前端 | **缺全局 HTTP 错误提示层**：原版 v4.3.7.3 在 axios 响应拦截器 rejected 里按状态码弹一条 带标题的错误提示（`uv`/`ra`/`DB`/`zxe`：400 请求失败！/404 你所访问的资源不存在！/409 冲突特判/429 请求过于频繁，请稍后重试！/500 服务异常！…，粗体标题 + `message: 正文`，grouping 合并、6 秒自动关、可手动关），并由 69 处 `{ignoreError:true}` 让页面自带的提示取代它；复刻**完全没有**这一层（`ignoreError` 0 处），实测伪造 500 时原版弹 1 条、复刻 0 条 | ✅ 已修（2026-12-19 第十四轮：`utils/http-error-toast.ts` 移植 `uv/ra/DB/zxe` 全部文案与样式、`api/http-error-handler.ts` 零依赖桥、`api/request.ts` rejected 调 `notifyHttpError`、`utils/error-toast-claim.ts` + `adapter/element-plus.ts` 的 ElMessage 包装实现「默认全局提示 + 局部认领即让位」（替代 74 个文件逐个加 ignoreError）；+12 单测；43 双侧伪造 404/409/429/500 文案逐字一致、条数一致） |
 | ISSUE-185 | P1 | 前端 | **工作负载详情「发布版本」面板在 v4.3.7.3 是全新三态布局，复刻仍是旧版大卡片列表**：原版 `ReplicaSets.vue`（chunk `ReplicaSets-CBtuzDap.js`，22.8 KB）是 `rs-root__body` 左右分栏：**full**（容器宽 ≥1280）= 左栏 `rs-head`（`发布版本` hover 提示 + `最大历史版本数 N` 标签）+ `el-timeline` 里每行一张 `ReplicaSetsItem` 卡（**只有选中行**才在下面嵌 `EventsRegardingObject`）；**narrow**（960≤宽<1280）= `narrow-col`（`发布版本` + 版本数）+ `narrow-row` 行（状态圆点 / `#179` / KbTime / `当前` 徽标 + 右侧 3 个图标按钮：回滚 `ElIconRefreshLeft`(warning) / 查看副本集 YAML `ElIconDocument`(info) / 删除副本集 `ElIconDelete`(danger)，每个都包 `auth-*` 权限）；**compact**（宽<960）= `compact-bar`（KbDisclosure 弹层 + `#179` 芯片条）；右栏永远是 `Pods`（`replicaset <名> 对应的容器组` + 可选「回滚到 #N」按钮 + `DeletePodsInRs` + `pods-head__notice`「正在查看发布版本 #N · 该版本可能已缩容」），两栏之间有可拖拽 `splitter`（宽存 localStorage `kuboard-deploy-history-width`，300–560px，键盘 ←/→ 微调 16px）；回滚走 `compareAsYamlAndSave`（PUT 整份 RS 的 template 到 Deployment，确认框「是否回滚到此版本？」/「已发起回滚，正在等待 N 个副本就绪。」），删 RS 走 `handleK8sDelete`。复刻现状：`WorkloadRevisions.vue` 是旧的一列大卡片（`revision__meta` / `期望: 2 就绪: 2 正常` / 回滚+YAML+删除 文字按钮 / 镜像行），`WorkloadReplicaSets.vue` 是另一张独立表，没有左右分栏、没有三态自适应、没有 splitter；43 实测 1440 视口原版走 narrow 模式、复刻是卡片列表 | **✅ 已修（第十五轮）**：前端 `42937ba` + `df49862`。新增 `leftColumnLayout.ts`（断点 960/1280、左栏 300..560 默认 375、键盘 16px、两个 localStorage 键）、`ReplicaSetsPanel.vue`（Deployment 三态 + splitter + pods-head + 内嵌事件区）、`StatefulSetWorkbench.vue`（sts-workbench 三态 + rev-card/rev-narrow/rev-chip）、`EventsRegardingObject.vue`（从旧 WorkloadRevisions 抽出）；删除旧 `WorkloadRevisions.vue` / `WorkloadReplicaSets.vue` / `StatefulSetRevisions.vue`；回滚二次确认改由面板做、成功弹原版 Notification；element-plus 注册 ElTimeline/ElTimelineItem；DetailIcon 加 delete/document；新增 `leftColumnLayout.test.ts`（12 例）。43 双侧只读 A/B（Deployment/StatefulSet/DaemonSet × 1600/1180/900）body 类、左栏宽、版本行数、右栏 pods-head、splitter role/键盘步进、缩容 notice 文案逐项一致；线上 `/` sha256 `d6d9645a8b152d90`。残留 3 条见章节「未复刻（open）」 |
+| ISSUE-186 | P2 | 前端 | **侧栏菜单 Element Plus 图标仍是 lucide 近似图标**：原版 meta.icon 的 16 个 EP 图标是 1024 viewBox 实心 path（HomeFilled / Monitor / Lock / Star / Edit / Download / Upload / DataAnalysis / Share / Tickets / SetUp / Setting / Medal / FirstAidKit / FolderOpened / User），复刻 `menu-adapter.ts` 的 `EL_ICON_MAP` 映射到 lucide（24 viewBox 描边组件），字形明显不同 | ✅ 已修（2026-12-19 第十七轮：`components/epIcons.ts` 补齐 12 个 EP 路径并导出组件，`EL_ICON_MAP` 全量切换为本地 EP 组件；+3 单测；43 双侧 DOM 对比 16 个 EP 图标 path 逐字一致、尺寸 18×18） |
 | ISSUE-166 | P3 | 后端 | **资源全景图抽屉 YAML 的嵌套对象字段序与原版不同，且缓存对象多出 `metadata.managedFields` 与 `null` 字段**（原版顶层/metadata 是 Java HashMap 桶序、嵌套保 apiserver 原序、NON_NULL 不写 null、缓存不含 managedFields；复刻此前全层字母序 + 有 managedFields + 有 `:null`。根因：`cluster_sync.go` 的 `saveSyncDataItemObj` 把对象解成 `map[string]any` 再 `mcpMarshalOrdered` 用 `sort.Strings` 序列化；输出侧 `clusterCacheItemOut.Data` 也是 `map[string]any`） | ✅ 已修（2026-12-16：`biz/service/cluster_object_content.go` 新增 `clusterObjectContent`（保序解码 → 删 `metadata.managedFields` → 顶层/metadata 按 Java HashMap 桶序 `javaHashMapKeyOrder` 重排、嵌套不动，`orderedmap.Map.Put` 自带 NON_NULL）；`cluster_sync.go:saveSyncDataItemObj` 改走它（失败回退旧路径）；`cluster_cache_list.go:toClusterCacheItem` 的 `Data` 改为保序结构；`cluster_cache2.go:listK8sObjectDirectly` 直连兜底同样保序。新增单测 `cluster_object_content_test.go` 4 例。**已实测**：`go test ./biz/service/... ./pkg/...` 全过；deploy 到 43 后 `restart-full-sync?scope=all` 重同步，43 双侧 cluster-cache 逐层键序 14/14 一致、`managedFields` 0 次、`:null` 0 次；`tools/kb_rm_yaml_order.mjs` 复拍 Pod/ConfigMap YAML **逐行一致**（3670 / 3416 字节，仅差原版末尾零宽字符）；`tools/kb_rm_yaml_toggles.mjs` 四种开关组合两侧同长（3670/5440 vs 3672/5442，差 2 字节零宽字符），取消勾选「隐藏 ManagedFields」两侧文本都不变） |
 | ISSUE-163 | P3 | 前端 | **资源全景图详情抽屉「YAML」页签的键序与原版不同**（原版 ConfigMap 顶层 `metadata → apiVersion → data → kind`、metadata 内 `uid → resourceVersion → name → namespace → creationTimestamp → annotations`；复刻端是字母序 `apiVersion → data → kind → metadata`） | ✅ 已修（2026-12-16：**前端** `detailYaml.ts` 加 Java `String.hashCode` + `HashMap` 桶序（`tableSizeFor`）重排**顶层与 metadata**；43 双侧 `tools/kb_rm_yaml_order.mjs` 复拍：ConfigMap 逐行一致（归一化零宽字符/不换行空格/行尾空白）、Pod/Service 顶层与 metadata 键序一致（提交 `a6a7b5a`）。**残留**：嵌套对象字段序仍为字母序（后端落库时把 JSON 解成 Go map 丢了原序） ⇒ 归 **ISSUE-166**） |
 | ISSUE-160 | P2 | 前端 | **/k8s/config-storage（configmaps）列表「大小」列与原版不一致**：原版按 data 各值 **UTF-8 字节数**之和、**1024 进制**、>=10 取整渲染（3983 B ⇒ `3.9 KB`），复刻旧实现用 `String.length` + 十进制 1000 且含 binaryData（⇒ `4.0 KB`） | ✅ 已修（2026-12-15：`columns.ts` 改 `humanSizeOriginal` + `configMapDataBytes`（TextEncoder UTF-8、1024 进制、>=10 取整、不含 binaryData）；补回归测试 5 例 + 变异自证；43 复拍 configmaps/deployments 两页 0 差异） |
@@ -9957,3 +9958,38 @@ OidcGuide / `oidc-probe` 未复刻；列表页写操作（新增/编辑/删除�
 - ① 原版 `kbPageRegisterSseListener({scope:'namespace', kind:'Pod'})` → 命中的 RS 打 `kb_flashing` 6 秒、容器宽变化整块 `kb-pulse-glow` 6 秒：本仓没有 SSE 通道（`grep EventSource` 0 处），未实现；
 - ② 原版 `RevisionDetailDrawer`（STS 版本详情抽屉）**已于第十六轮补做**（见下）；仍 open 的只剩 Deployment full 模式 `ReplicaSetsItem` 里 `KbButtonEdit` / `KbButtonDelete` 包裹的 `auth-*` 权限指令：本仓无 `auth-*` 指令，权限由后端拦截 + 全局 403 提示层兜底，未逐按钮挂权限；
 - ③ chip 模式下原版 `KbDisclosure` 是 el-popover（popper-class `rs-compact-popper`），复刻用内联展开面板（无 popper）；narrow 模式 3 个图标按钮的 tooltip 文案用的是固定中文（「回滚到 #N」「查看副本集 YAML」「删除副本集」），未走 i18n 表。
+
+### ISSUE-186 侧栏菜单 Element Plus 图标形状对齐 —— ✅ 已修（第十七轮）
+
+**怎么发现的**：ISSUE-180 对齐侧栏视觉时，原版侧栏 meta.icon 来自 Element Plus 图标（1024 viewBox 实心 path）；
+复刻 `apps/web-ele/src/router/menu-adapter.ts` 的 `EL_ICON_MAP` 在 ISSUE-072 修离线图标时把它们映射成了 lucide 本地组件（24 viewBox 描边），
+字形与粗细一眼不同（首页/集群管理/常用操作/运维与可观测/系统管理 等 16 个）。
+
+**原版规格**（30895 DOM 逐字取得，16 个 `ElIcon*` 全部 path）：
+- 首页 HomeFilled `M512 128 128 447.936V896h255.936V640H640v256h255.936V447.936z`
+- 集群管理 Monitor、集群 RBAC Lock、常用操作 Star、调整镜像版本 Edit、导入 K8S 对象 Download、导出 K8S 对象 Upload、
+  运维与可观测 DataAnalysis、资源全景图 Share、操作审计 Tickets、审计策略 SetUp（4 path）、
+  系统管理/设置/系统设置 Setting、授权文件 Medal（2 path）、平台健康诊断 FirstAidKit（2 path）、
+  配置备份 FolderOpened、个人信息 User（与登录页输入框前缀同 path）。
+- 图标渲染：`<svg viewBox="0 0 1024 1024"><path fill="currentColor" d="…"/></svg>`，侧栏内 18×18（`--menu-item-icon-size: 18px`）。
+
+**复刻实现**：
+- `apps/web-ele/src/components/epIcons.ts`：新增 `homeFilled / monitor / star / download / upload / dataAnalysis / share / tickets / setUp / medal / firstAidKit / folderOpened` 12 组 path（逐字取自 30895 DOM），
+  复用已有的 `lock / edit / setting / userOutline`，导出 `EpHomeFilled / EpMonitor / EpStar / EpDownload / EpUpload / EpDataAnalysis / EpShare / EpTickets / EpSetUp / EpMedal / EpFirstAidKit / EpFolderOpened / EpUserOutline`；
+- `router/menu-adapter.ts`：`EL_ICON_MAP` 16 项改为上述本地 EP 组件（仅保留 `Square` 作未知图标兜底），不再引用 lucide 近似图标；
+- 单测 `apps/web-ele/src/router/__tests__/menu-adapter-icons.test.ts`（新，3 组用例 18 例）：16 个 `ElIcon*` → 对应 EP 组件、未知回落 Square、svgicon 优先于 icon。
+
+**43 双侧实测**（Playwright 登录后采集 aside 全部 201/224 条菜单项，按规范化标题比对）：16 个 EP 图标在两侧 `path d` 完全一致、
+viewBox 均为 `0 0 1024 1024`、渲染尺寸均为 18×18；首页 / 集群管理 / 集群 RBAC / 常用操作 / 运维与可观测 / 系统管理 / 设置 / 系统设置 /
+调整镜像版本 / 导入 K8S 对象 / 导出 K8S 对象 / 资源全景图 / 操作审计 / 审计策略 / 授权文件 / 平台健康诊断 / 配置备份 全部匹配。
+（采集数据：`/tmp/menu_orig_dom2.json`、`/tmp/menu_ours_dom2.json`。）
+
+**门禁**：`npx oxfmt --check` 干净；`npx eslint` 目标文件 0 error；`npx vue-tsc --noEmit -p apps/web-ele/tsconfig.json` 无输出；
+`npx vitest run` 菜单相关 2 文件 28 例 PASS；`pnpm run build:ele` 成功。
+**提交**：kubuddy-frontend `fix(layout): 侧栏菜单 Element Plus 图标形状对齐原版（16 项 EP 实心 path）`（已推送）。
+**线上**：30893 首页 `index.html` sha256 `7864c30fb22ab4db…` == 本地构建产物；后端二进制 sha256 `2f6507cb…` 未变。
+
+**未做 / 留 open**
+- 原版「定制资源」下的 CRD 分组行只有展开箭头、无前置图标；复刻 `SubMenuContent` 的 `VbenIcon fallback` 会渲染默认列表图标（`M4 5h16…` 三条横线）—— 属子菜单 fallback 行为差异，记 open；
+- 原版 sprite 图标（`<use xlink:href="#icon-*">`）与复刻（iconify 内联 path，`svg:kb-*`）表现形态不同，本轮未做像素级对比（ISSUE-180 已视觉核对），记 open；
+- `ElIconUser`（个人信息，侧栏不可见）已一并对齐路径，未在页面上复验。

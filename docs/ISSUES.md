@@ -205,6 +205,7 @@
 | ISSUE-176 | P1 | 前端 | **顶栏（header）与全局搜索 / 头像菜单 / 控件尺寸整体未对齐原版 v4.3.7.3**：复刻仍是 vben 默认件（lucide 折叠/刷新键、集群选择器、行内搜索框、右侧「搜索 ⌘ K」气泡、无版本号/控件尺寸/用户名；头像菜单只有 2 项；全局搜索是顶栏行内输入而非模态框；详情页顶栏父级面包屑「工作负载」+ 正文重复面包屑） | ✅ 已修（2026-12-19：自绘 KubuddyHeader + 全局搜索模态（范围多选/分组结果/高亮/键盘/查看全部）+ 头像 6 项与退出确认 + 控件尺寸三档与持久化/EP 全局尺寸 + EP 图标逐字复用 + 详情页两段式顶栏面包屑；43 双侧实测顶栏右侧 7 控件 x 坐标逐像素一致、搜索弹窗结构与交互一致） |
 | ISSUE-177 | P1 | 后端 | **`/cluster-cache/search` 元数据与筛选口径不对**：组/命中条 `kind` 返回资源名（pods）而非单数 Kind（Pod）、`apiVersion` 只有 apiGroup 无版本（apps 而非 apps/v1）、`namespaced` 恒 true（Namespace/Node/CRD/Webhook 等应为 false）、组顺序未按 TYPE_PRIORITY 排、`resources` 过滤对 core 只认 `pods` 而原版只认 `/pods` | ✅ 已修（2026-12-19：补 33 类资源 kind/apiVersion 映射表 + namespaced 走 cacheSearchIsNamespaced + searchTypeList 按 typeRank 排序 + resources 规范键 apiGroup/resource；43 线上实测 groups 顺序与 kind/apiVersion 逐项与原版一致、`resources=/pods` 命中 / `resources=pods` 0 组；新增 cluster_cache_search_meta_test.go 3 例） |
 | ISSUE-178 | P2 | 前端 | **顶栏对齐收尾**：① 侧栏「集群 RBAC」被排到最末（单可见子项分组折叠时继承子节点 level=1，vben 按 order 排序掉底）② 「资源全景图」被从「运维与可观测」分组提为顶层菜单（原版在分组内，且点击后整屏无壳层）③ 原版全局搜索首次登录引导浮层（kb-gs-guide-popper / kb-global-search-guide-done）未复刻 | ✅ 已修（2026-12-19：B7 上提继承父级 order；hoistFullscreen 仅提隐藏整屏路由，可见整屏保留分组并由 BasicLayout 检测 meta.noBasicLayout 只渲染 RouterView；KubuddyHeader 增加 el-popover 引导浮层（300px / 试试看 / 知道了 / 点搜索或 Ctrl+K 收起并记 done）；43 实测菜单顺序/分组、资源全景图整屏、引导三入口与持久化均与原版一致） |
+| ISSUE-179 | P1 | 全栈 | **#741 滚动发布中的工作负载未计为异常并置顶**：① 原版 v4.3.7.3 的 `healthValue` 有第三档 **2 = 滚动进行中**（实测 30895 上 1510 条 Deployment 样本 0 偏差），复刻 `mcpHealthValue` 只有 0/1 ② 原版 `abnormalWorkloadFirst` 把 health_value 非 0 的（1 与 2 同组）提到前面、组内按 orderBy，复刻用 `health_value DESC`（hv=2 会被单独顶到最前）③ 列表「就绪」列复刻只有 success/danger 两色且无悬浮提示，原版 Deployment 按发布阶段四色 + failed/progressing 挂提示（StatefulSet/DaemonSet 按就绪数三色/primary + 提示） | ✅ 已修（2026-12-19：后端 `mcpHealthValue` 补 2 档 + `CASE WHEN health_value=0 THEN 1 ELSE 0 END` 分组排序（onlyAbnormal 仍只筛 =1）+ 新增 cluster_sync_health_value_test.go；前端新增 readyCell.ts 纯函数 + `#ready` 插槽三色/四色标签与 tooltip + readyCell.test.ts 15 例） |
 | ISSUE-166 | P3 | 后端 | **资源全景图抽屉 YAML 的嵌套对象字段序与原版不同，且缓存对象多出 `metadata.managedFields` 与 `null` 字段**（原版顶层/metadata 是 Java HashMap 桶序、嵌套保 apiserver 原序、NON_NULL 不写 null、缓存不含 managedFields；复刻此前全层字母序 + 有 managedFields + 有 `:null`。根因：`cluster_sync.go` 的 `saveSyncDataItemObj` 把对象解成 `map[string]any` 再 `mcpMarshalOrdered` 用 `sort.Strings` 序列化；输出侧 `clusterCacheItemOut.Data` 也是 `map[string]any`） | ✅ 已修（2026-12-16：`biz/service/cluster_object_content.go` 新增 `clusterObjectContent`（保序解码 → 删 `metadata.managedFields` → 顶层/metadata 按 Java HashMap 桶序 `javaHashMapKeyOrder` 重排、嵌套不动，`orderedmap.Map.Put` 自带 NON_NULL）；`cluster_sync.go:saveSyncDataItemObj` 改走它（失败回退旧路径）；`cluster_cache_list.go:toClusterCacheItem` 的 `Data` 改为保序结构；`cluster_cache2.go:listK8sObjectDirectly` 直连兜底同样保序。新增单测 `cluster_object_content_test.go` 4 例。**已实测**：`go test ./biz/service/... ./pkg/...` 全过；deploy 到 43 后 `restart-full-sync?scope=all` 重同步，43 双侧 cluster-cache 逐层键序 14/14 一致、`managedFields` 0 次、`:null` 0 次；`tools/kb_rm_yaml_order.mjs` 复拍 Pod/ConfigMap YAML **逐行一致**（3670 / 3416 字节，仅差原版末尾零宽字符）；`tools/kb_rm_yaml_toggles.mjs` 四种开关组合两侧同长（3670/5440 vs 3672/5442，差 2 字节零宽字符），取消勾选「隐藏 ManagedFields」两侧文本都不变） |
 | ISSUE-163 | P3 | 前端 | **资源全景图详情抽屉「YAML」页签的键序与原版不同**（原版 ConfigMap 顶层 `metadata → apiVersion → data → kind`、metadata 内 `uid → resourceVersion → name → namespace → creationTimestamp → annotations`；复刻端是字母序 `apiVersion → data → kind → metadata`） | ✅ 已修（2026-12-16：**前端** `detailYaml.ts` 加 Java `String.hashCode` + `HashMap` 桶序（`tableSizeFor`）重排**顶层与 metadata**；43 双侧 `tools/kb_rm_yaml_order.mjs` 复拍：ConfigMap 逐行一致（归一化零宽字符/不换行空格/行尾空白）、Pod/Service 顶层与 metadata 键序一致（提交 `a6a7b5a`）。**残留**：嵌套对象字段序仍为字母序（后端落库时把 JSON 解成 Go map 丢了原序） ⇒ 归 **ISSUE-166**） |
 | ISSUE-160 | P2 | 前端 | **/k8s/config-storage（configmaps）列表「大小」列与原版不一致**：原版按 data 各值 **UTF-8 字节数**之和、**1024 进制**、>=10 取整渲染（3983 B ⇒ `3.9 KB`），复刻旧实现用 `String.length` + 十进制 1000 且含 binaryData（⇒ `4.0 KB`） | ✅ 已修（2026-12-15：`columns.ts` 改 `humanSizeOriginal` + `configMapDataBytes`（TextEncoder UTF-8、1024 进制、>=10 取整、不含 binaryData）；补回归测试 5 例 + 变异自证；43 复拍 configmaps/deployments 两页 0 差异） |
@@ -9514,3 +9515,37 @@ OidcGuide / `oidc-probe` 未复刻；列表页写操作（新增/编辑/删除�
 - 前端：oxfmt --check 目标文件 ✓；eslint 目标文件 0 error；stylelint 目标文件 0 error；vue-tsc --noEmit ✓；vitest run apps/web-ele/src/router/__tests__ apps/web-ele/src/api/__tests__ apps/web-ele/src/views/k8s/resource/__tests__ apps/web-ele/src/views/profile **43 files / 424 tests PASS**；pnpm run build:ele ✓。
 - 注：npx vsh lint 全量被并发会话遗留的未跟踪探针 tools/zz_*.mjs 的 oxfmt 全量检查阻断（非本轮文件；本轮已逐项跑 oxfmt/eslint/stylelint/oxlint 目标门）。
 - 部署：deploy/k3s43/deploy.sh apply ✓；线上 index.html sha256 前缀 **22f5b2d51f9b8da3** 与本地 dist 一致；后端二进制保持 5a87984ad80aa1f1… 一致。
+
+### ISSUE-179 #741 滚动发布中的工作负载计为异常并置顶（healthValue=2 + 就绪列三色/提示） —— ✅ 已修（2026-12-19）
+
+**基线**：原版 30895 = v4.3.7.3；复刻 30893 = main。临时样本来自 k3s43 的临时命名空间 `kb-ab-741-zz`（Deployment zz-roll2 / zz-roll3 等，验后已删）。
+
+**① 后端：healthValue 第三档 2 = 滚动进行中（实测规则）**
+- 原版对「滚动进行中且可用数仍足」的 Deployment 返回 `healthValue=2`（样本 zz-roll2 / zz-roll3 / zz-multi-741 / zz-stall-741）；`1` = 可用数不足 / Progressing=False / Available=False（zz-a-mu1、zz-crash-741、zz-badcreate）；`0` = paused（zz-pause-741）、缩容到 0（zz-zero-741）、滚动完成（zz-ok-741）。
+  StatefulSet / DaemonSet 样本未见 2（仍 0/1）。
+- 规则（1510 条原版样本 0 偏差）：
+  status 缺失 → 0；`spec.paused===true` → 0；`spec.replicas` 缺省 1、为 0 → 0；
+  Progressing=False 或 Available=False → 1；`availableReplicas < spec.replicas` → 1；
+  `Progressing=True && reason==='ReplicaSetUpdated'` → **2**；否则 0。
+- 修法：`biz/service/cluster_sync_calc.go` 的 `mcpHealthValue` Deployment 分支按上式重写，新增 `mcpDeploymentConditionIs` / `mcpDeploymentProgressingReplicaSetUpdated`；StatefulSet / DaemonSet 分支未动。
+- 排序：`biz/service/rpc_query.go` 的 `abnormalWorkloadFirst` 由 `ORDER BY d.health_value DESC` 改为 `ORDER BY CASE WHEN d.health_value IS NULL OR d.health_value = 0 THEN 1 ELSE 0 END ASC`（异常组 1 与 2 同组，组内仍按 orderBy；原版实测 hv=2 与 hv=1 按 name 交错）。`onlyAbnormal=true` 保持 `d.health_value = 1`（原版实测不含 2，别改成 >0）。
+- 单测：新增 `biz/service/cluster_sync_health_value_test.go`（Deployment 9 例 / STS+DS 2 例 / 排序+onlyAbnormal 1 例，内存 sqlite）。
+
+**② 前端：列表「就绪」列三色/四色标签 + 悬浮提示（原版 v4.3.7.3 逐字）**
+- 原版 Deployment 列表（`index-WMB8V_GM.js`）标签颜色由**发布阶段**决定：failed→danger、progressing→warning、complete→success、paused / scaledToZero→info；**只有 failed / progressing 才挂 tooltip**（`.deployment-tooltip`）。StatefulSet（`index-ByodViIM.js`）按 `we(readyReplicas, spec.replicas)`：相等 success / ready=0 warning / desired=0 danger / 其它 primary；DaemonSet（`index-BxKHWUX1.js`）同理但 desired===0 → warning。STS/DS 的提示框类名分别为 `.sts-tooltip` / `.ds-tooltip`。
+- 修法：新增 `apps/web-ele/src/views/k8s/resource/readyCell.ts`（纯函数 `readyCellOf(obj)` 返回 `{text,type,needAttention,tooltipClass,rows,conditions,commonCauses}`；复用已有 `workloadStatus.ts` 的 `computeWorkloadStatus` / `workloadPhaseTone`）；`index.vue` 的 `#ready` 插槽按 `readyCellOf(row.__raw)` 渲染 `el-tag` + `el-tooltip`（`effect="light"`、`placement="top"`、`show-after=200`），提示行结构 `.tt-row / .tt-warn / .tt-phase / .tt-cond / .tt-reason / .tt-msg / .tt-tip`；样式按原版 `index-DpTMYF8x.css` 逐条（`max-width:360px; font-size:var(--kb-font-size-xs); line-height:1.5`；`.tt-row` flex gap 12px space-between）。其它 kind（Pod / ReplicaSet）返回 null 沿用旧二色渲染。
+- 单测：新增 `apps/web-ele/src/views/k8s/resource/__tests__/readyCell.test.ts`（15 例，夹具取自原版实测响应 `/tmp/ready2_orig.json` / `/tmp/tip2_orig.json`）。
+
+**门禁 / 部署**
+- 后端：`gofmt -l` 0；`go vet ./biz/service/` ✓；`go test ./biz/service/ -count=1` PASS。
+- 前端：`npx oxfmt --check` ✓；`npx eslint` 目标 3 文件 0 error；`npx stylelint index.vue` ✓；`npx vsh lint` **0 error**（20 条既有 warning 全在他人测试文件）；`npx vue-tsc --noEmit` ✓；`npx vitest run apps/web-ele/src/views/k8s/resource/__tests__ apps/web-ele/src/views/k8s/resourceMap/__tests__` **55 files / 497 tests PASS**；`npx vite build --mode production` ✓。
+- 探针已删（`kubuddy-frontend/tools/zz_*.mjs` 计数 0）；
+- 线上复验见下（部署后补写）。
+
+**本轮未验 / 仍 open（记档）**
+- ② #746 外部数据源禁用分页不截断：仍未定位页面（主包 + zh chunk 无「外部数据源」/`externalDataSource` 文案；候选 `resourceMapSources-D_GGkzHp.js` 有「无权限访问」之类）→ **open**。
+- ③ admin 初始口令环境变量：变量名仍未找到（前端包无 `KUBOARD_ADMIN_PASSWORD` 之类），复刻 `biz/service/auth.go` 硬编码 `Kuboard123` → **open**。
+- ④ Deployment/StatefulSet 详情修订历史展开 / 回滚 / 版本列交互：本轮未进详情页 → **open**。
+- ⑤ 其它只读/拦写巡检：本轮未做（上轮 tb_/sts_/nd_ blocked 0）→ **open**。
+- ⑥ 全局 HTTP 错误提示其它状态码（上轮旧账，需先给 128 处页面级 `ElMessage.error` 加 opt-out）→ **open**。
+- 旧账不变：资源全景图组标题无悬停提示、`request-on-nodes` 有 API 无 UI、OidcGuide / `oidc-probe` 无、`/auth/groups` 弹性列残差、`/auth/*` 多排序控件、新增/编辑/删除抽屉未提交。

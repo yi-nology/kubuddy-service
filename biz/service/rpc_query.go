@@ -318,13 +318,14 @@ func (s *Services) ListK8sObjectsCore(q K8sObjectQuery) (*K8sObjectListResult, e
 				tx = tx.Where("d.cluster_id_and_k8s_namespace IN ?", nsScopes)
 			}
 		}
-		// 排序（对齐原 searchByEw 分支）：
+		// 排序（对齐原 v4.3.7.3 的 searchByEwFanOut splitAbnormal 分支）：
 		//   · abnormalWorkloadFirst 且 apps/{deployments,statefulsets,daemonsets}
-		//     ⇒ health_value DESC 打头；
+		//     ⇒ 「异常组」（health_value 非 0 / 非空）打头，组内不再区分 1 与 2，
+		//       仍旧按下面的 orderBy 排（实测原版：hv=2 夹在 hv=1 之间按名字交错）；
 		//   · orderBy 精确等于 "name" ⇒ (c.name, k8s_namespace, k8s_name) 升序；
 		//   · 其余（含前端传的 "name,asc"！）⇒ k8s_creation_timestamp 降序。
 		if q.AbnormalWorkloadFirst && isWorkloadResource(q.ApiGroup, q.Resource) {
-			tx = tx.Order("d.health_value DESC")
+			tx = tx.Order("CASE WHEN d.health_value IS NULL OR d.health_value = 0 THEN 1 ELSE 0 END ASC")
 		}
 		for _, order := range clusterCacheOrderClauses(q.OrderBy, q.SortOrder) {
 			tx = tx.Order(order)

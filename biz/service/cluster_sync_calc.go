@@ -26,7 +26,14 @@ import (
 
 // mcpHealthValue 对齐原 HealthValueCalculator.calculateHealthValue。
 //
-// 返回 0 = 正常，1 = 异常；不认识的 kind 一律 0。
+// 返回 0 = 正常，1 = 异常，2 = 滚动发布进行中；不认识的 kind 一律 0。
+//
+// ⚠️ 2 是新口径（原版 v4.3.7.3 实测，v4.3.7.1 源码只有 0/1）：
+//
+//	Deployment 且 spec.paused !== true、
+//	Progressing=True && reason=ReplicaSetUpdated（k8s 正在滚动）、
+//	且 availableReplicas >= spec.replicas（滚动中新旧副本都够用）⇒ 2。
+//	若可用数不足 / Progressing=False / Available=False ⇒ 仍按 1（异常）。
 func mcpHealthValue(kind string, obj map[string]any) int {
 	if obj == nil || kind == "" {
 		return 0
@@ -36,12 +43,27 @@ func mcpHealthValue(kind string, obj map[string]any) int {
 		if _, ok := mcpMapField(obj, "status"); !ok {
 			return 0
 		}
-		available := mcpIntField(obj, "status.availableReplicas", 0)
+		if v, ok := mcpField(obj, "spec.paused"); ok {
+			if b, ok2 := v.(bool); ok2 && b {
+				return 0
+			}
+		}
 		replicas := mcpIntField(obj, "spec.replicas", 1)
-		if available >= replicas {
+		if replicas <= 0 {
 			return 0
 		}
-		return 1
+		if mcpDeploymentConditionIs(obj, "Progressing", "False") ||
+			mcpDeploymentConditionIs(obj, "Available", "False") {
+			return 1
+		}
+		available := mcpIntField(obj, "status.availableReplicas", 0)
+		if available < replicas {
+			return 1
+		}
+		if mcpDeploymentProgressingReplicaSetUpdated(obj) {
+			return 2
+		}
+		return 0
 	case "StatefulSet":
 		if _, ok := mcpMapField(obj, "status"); !ok {
 			return 0
@@ -100,6 +122,57 @@ func mcpHealthValue(kind string, obj map[string]any) int {
 		return 0
 	}
 	return 0
+}
+
+// mcpDeploymentConditionIs 判断 status.conditions 里 type=<type> 的 status 是否等于 want。
+func mcpDeploymentConditionIs(obj map[string]any, condType, want string) bool {
+	status, ok := mcpMapField(obj, "status")
+	if !ok {
+		return false
+	}
+	list, ok := status["conditions"].([]any)
+	if !ok {
+		return false
+	}
+	for _, item := range list {
+		m, ok := item.(map[string]any)
+		if !ok {
+			continue
+		}
+		if t, _ := m["type"].(string); t != condType {
+			continue
+		}
+		if s, _ := m["status"].(string); s == want {
+			return true
+		}
+	}
+	return false
+}
+
+// mcpDeploymentProgressingReplicaSetUpdated 判断 Progressing=True 且
+// reason=ReplicaSetUpdated（k8s 正在滚动发布）。
+func mcpDeploymentProgressingReplicaSetUpdated(obj map[string]any) bool {
+	status, ok := mcpMapField(obj, "status")
+	if !ok {
+		return false
+	}
+	list, ok := status["conditions"].([]any)
+	if !ok {
+		return false
+	}
+	for _, item := range list {
+		m, ok := item.(map[string]any)
+		if !ok {
+			continue
+		}
+		if t, _ := m["type"].(string); t != "Progressing" {
+			continue
+		}
+		s, _ := m["status"].(string)
+		r, _ := m["reason"].(string)
+		return s == "True" && r == "ReplicaSetUpdated"
+	}
+	return false
 }
 
 // mcpPodStatus 对齐原 PodStatusCalculator.calculate。

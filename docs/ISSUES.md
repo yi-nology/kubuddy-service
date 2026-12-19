@@ -9911,7 +9911,49 @@ OidcGuide / `oidc-probe` 未复刻；列表页写操作（新增/编辑/删除�
 - 门禁：`npx oxfmt --check` 干净；`npx vsh lint` exit 0（20 warnings / 0 errors）；`npx vue-tsc --noEmit -p apps/web-ele/tsconfig.json` 无输出；`npx vitest run` 全仓 PASS（131 文件 / 1107 例）；`vite build` exit 0。
 - 提交：kubuddy-frontend `42937ba` + `df49862`（已推送 == origin/main）；干净 HEAD worktree 构建 → `deploy/k3s43/deploy.sh apply` → 30893 `/` sha256 前缀 **`d6d9645a8b152d90`** == 本地构建产物。
 
+
+
+**第十六轮（2026-12-19）：StatefulSet 版本详情抽屉 `RevisionDetailDrawer` 补齐**
+- 43 原版实测（30895 `clickhouse`，点「查看版本参数 ›」/窄栏「›」/芯片「›」）：
+  - 抽屉 `.rev-drawer.el-drawer.rtl`，inline `style="width: 420px"`，矩形 left=1180 / width=420 / height=900；
+    overlay `el-overlay` 背景 `rgba(0,0,0,0.5)`；关闭后 `document.body.className` 回到 `vertical`（无残留）。
+  - 头部：`rev-drawer__head`（380×46）→ `rev-drawer__heading` → `rev-drawer__title`「版本 #2」（16px/600）
+    + `rev-drawer__sub`（`el-tag` 当前[primary] / 最新[success] / 历史[info] + `rev-drawer__name.kb-mono` 修订名）
+    + 右上 `rev-drawer__close`（`el-button is-text`，14px 图标，44×32）。
+  - `el-descriptions.rev-drawer__meta`（380×123，三行 40/40/42，bordered）：创建时间(relTime) / 该版本容器组数 / 发布版本 `#2` + `(7655c7)`。
+  - `rev-drawer__section`「容器镜像」（13px/600）→ `rev-drawer__images` 每容器一张 `rev-image`
+    （bg `rgb(249,250,251)`、radius 4、padding 4px 8px；`rev-image__line` 容器名 12px +
+    `rev-image__value.kb-mono` 镜像全名 12px `word-break: break-all`）。
+  - `rev-drawer__note`（bg `rgb(246,247,249)`、padding 8、radius 4、11px/16.5px）说明段。
+  - footer（`el-drawer__footer` padding 10px 20px 20px、上边框 1px）：`关闭`（default，32 高）/
+    `只看该版本的容器组`（primary plain）/ `用此版本回滚（规划中）`（disabled，外有 tooltip：
+    「StatefulSet 暂不支持原生回滚：把旧模板写回会再产生一个新版本，该能力仍在规划中。」）。
+  - 交互：`Escape`、点遮罩、点右上关闭、点「关闭」都能关；点「只看该版本的容器组」= 选中该版本 +
+    关抽屉 + 右栏出现 `pods-notice--revision`「仅显示版本 #6c6477 的容器组 | 显示全部」，
+    若该版本无容器组再出现 `pods-notice--info`「没有读取到容器组：该版本可能已缩容，或集群中确实没有容器组。」
+- 复刻实现：新 `apps/web-ele/src/views/k8s/resource/components/RevisionDetailDrawer.vue`
+  （`el-drawer direction=rtl :size=420 :with-header=false` + 上述全部区块与文案）；
+  `StatefulSetWorkbench.vue`：版本卡「查看版本参数 ›」、窄栏「›」、芯片「›」都打开抽屉；
+  `imagesOf()` 改为保留 `{image, name}`（卡片仍显示短名、抽屉显示全名）；
+  `PodsRootCard.vue`：加 `clearFilter` 事件 + `pods-notice--revision` / `pods-notice--info` 两条提示
+  （「显示全部」清掉过滤，回到「全部容器组」）。
+- 43 双侧只读 A/B（每 case 新 context）：抽屉宽 420 / 左侧 1180 / overlay `rgba(0,0,0,0.5)` 同；
+  `版本 #2` / `当前` / `clickhouse-7655c788c6` / 三行描述（`创建时间=2 天前`、`该版本容器组数=1`、
+  `发布版本=#2(7655c7)`）/ 镜像 `clickhouse` + `tuxbuddy/clickhouse-server:k3s43` / 说明段 /
+  footer 三按钮（`关闭:on`、`只看该版本的容器组:on`、`用此版本回滚（规划中）:off`）逐字同；
+  历史版本（`版本 #1` / `历史` / `0` 个容器组 / `#1(6c6477)` / `clickhouse/clickhouse-server:23.8.8.20`）同；
+  Esc / 关闭按钮 / 遮罩点击后 `open=false` 同；hover 回滚按钮 tooltip 文案同；
+  窄栏（1180）与 chip（900）打开抽屉宽 420 同；
+  点「只看该版本的容器组」后两侧右栏提示条文案逐字同（`仅显示版本 #6c6477 的容器组 | 显示全部 | 没有读取到容器组：该版本可能已缩容，或集群中确实没有容器组。`）。
+- 残留（未复刻，写进 open）：原版描述表里「创建时间」用 `kb-time__`（带悬停 tooltip 绝对时间），
+  复刻只出相对时间纯文本（无 tooltip）；原版空列表 `el-empty` 底部还有「没有符合条件的容器组」「请选择一个容器组」
+  两处（复刻右栏为空时只剩表头「名称」）。
+- 提交：kubuddy-frontend `9a344ec`（RevisionDetailDrawer）、`f9e3e04`（过滤条）、`db3f9b1`（pods-notice 重做）；
+  干净 HEAD worktree 构建 → `deploy/k3s43/deploy.sh apply` → 30893 `/` sha256 前缀 **`92294ad92baa31f4`** == 本地产物。
+- 门禁：`npx oxfmt --check` 干净；`npx vsh lint` exit 0（20 warnings / 0 errors）；`vue-tsc` 无输出；
+  `npx vitest run` 131 文件 / 1107 例 PASS；`vite build` exit 0。
+
 **未复刻（open，下一轮）**
 - ① 原版 `kbPageRegisterSseListener({scope:'namespace', kind:'Pod'})` → 命中的 RS 打 `kb_flashing` 6 秒、容器宽变化整块 `kb-pulse-glow` 6 秒：本仓没有 SSE 通道（`grep EventSource` 0 处），未实现；
-- ② 原版 StatefulSet 的版本详情抽屉 `RevisionDetailDrawer`（420px）、以及 Deployment full 模式 `ReplicaSetsItem` 里的 `KbButtonEdit` / `KbButtonDelete` 包裹的 `auth-*` 权限指令：本仓无 `auth-*` 指令，权限由后端拦截 + 全局 403 提示层兜底，未逐按钮挂权限；
+- ② 原版 `RevisionDetailDrawer`（STS 版本详情抽屉）**已于第十六轮补做**（见下）；仍 open 的只剩 Deployment full 模式 `ReplicaSetsItem` 里 `KbButtonEdit` / `KbButtonDelete` 包裹的 `auth-*` 权限指令：本仓无 `auth-*` 指令，权限由后端拦截 + 全局 403 提示层兜底，未逐按钮挂权限；
 - ③ chip 模式下原版 `KbDisclosure` 是 el-popover（popper-class `rs-compact-popper`），复刻用内联展开面板（无 popper）；narrow 模式 3 个图标按钮的 tooltip 文案用的是固定中文（「回滚到 #N」「查看副本集 YAML」「删除副本集」），未走 i18n 表。

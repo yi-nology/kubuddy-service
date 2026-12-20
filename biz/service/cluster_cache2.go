@@ -361,31 +361,18 @@ func (s *Services) shouldCacheResource(apiGroup, resource string) bool {
 }
 
 // resourceExistsInCluster 判断集群里是否存在该资源类型（需要连 apiserver）。
+//
+// 走 mapResourceNameToKindByApiVersion 的 discovery 缓存（kindMap：按集群 + apiGroup
+// 缓存整份 discovery 文档的所有兄弟资源）。原实现每次请求实时打 apiserver discovery
+// ⇒ clusterNamespaceTree 在 N 个集群上就是每集群 1~2 次 HTTP 往返（43 集群 ⇒ 43+ 次），
+// 而这是打开「新建资源 / 作用域选择」面板的热路径。缓存后首次之后的请求零 HTTP 调用；
+// 失败不缓存（与原行为同：集群不可达时下次仍会重试）。
+//
+// 判定与原实现等价：要求 discovery resources 里有同名条目
+// （子资源名含 "/" 不属于可缓存资源类型，不在本函数调用口径内）。
 func (s *Services) resourceExistsInCluster(cl *db.TableCluster, apiGroup, resource string) bool {
-	cli, err := pkgcluster.BuildClient(cl)
-	if err != nil {
-		return false
-	}
-	if apiGroup == "" {
-		body, err := clusterGet(cli, "/api/v1/")
-		if err != nil {
-			return false
-		}
-		return apiserverHasResource(body, resource)
-	}
-	body, err := clusterGet(cli, "/apis/"+apiGroup)
-	if err != nil {
-		return false
-	}
-	groupVersion := apiserverPreferredGroupVersion(body)
-	if groupVersion == "" {
-		return false
-	}
-	body2, err := clusterGet(cli, "/apis/"+groupVersion+"/")
-	if err != nil {
-		return false
-	}
-	return apiserverHasResource(body2, resource)
+	info, err := s.mapResourceNameToKindByApiVersion(cl.ID, apiGroup, resource)
+	return err == nil && info != nil
 }
 
 // ---------------------------------------------------------------------------
@@ -1322,16 +1309,18 @@ func (s *Services) search(ctx context.Context, c *app.RequestContext, req any) {
 		acc := map[string]*groupAccumulator{}
 		order := make([]string, 0)
 
+		// 全部资源类型 × 全部候选集群的命中总数：**一条** GROUP BY 聚合查出
+		//（原实现按类型循环、每类型一条 ⇒ len(types) 次 LIKE 全表扫，实测配置 28 次）。
+		//
+		// 口径等价性：每个 (类型, 集群) 的计数 WHERE 与下面取行的 WHERE 完全相同
+		//（cluster_id + api_group + resource + name LIKE），聚合只是把同批 WHERE
+		// 按 (cluster_id, k8s_api_group, k8s_resource_name) 分组求和 ⇒ 逐项相等。
+		// 关键字含 % 或 _ 时 LIKE 语义不变（两侧同参）。
+		keywordLike := "%" + keyword + "%"
+		totalsByType := s.searchTypeTotalsBatch(clusters, types, keywordLike)
+
 		for _, t := range types {
-			// 本类型在**所有候选集群**上的命中总数：一条 GROUP BY 聚合查出，
-			// 而不是逐集群再打一次 Count（types×clusters 次 LIKE 全表扫）。
-			//
-			// 口径等价性：逐集群 Count 的 WHERE 与下面逐集群 Find 的 WHERE 完全相同
-			//（cluster_id + api_group + resource + name LIKE），聚合是把同一批
-			// WHERE 按 cluster_id 分组求和 ⇒ 每组的 COUNT 与原逐集群 Count 相等。
-			// 关键字含 % 或 _ 时 LIKE 语义不变（两侧同参）。
-			keywordLike := "%" + keyword + "%"
-			typeTotals := s.searchTypeTotals(clusters, t, keywordLike)
+			typeTotals := totalsByType[t.apiGroup+"/"+t.resource]
 
 			for _, cl := range clusters {
 				total := typeTotals[cl.ID]
@@ -1347,7 +1336,9 @@ func (s *Services) search(ctx context.Context, c *app.RequestContext, req any) {
 					// 零命中 ⇒ 改为「每类型 1 次聚合 + 仅对有命中的组合取行」。
 					continue
 				}
+				// 只取构造 hit 用到的 4 列（不取 MEDIUMTEXT 的 k8s_object_content）。
 				q := s.DB.Model(&db.TableClusterSyncData{}).
+					Select("k8s_namespace", "k8s_name", "k8s_uid", "k8s_creation_timestamp").
 					Where("cluster_id = ? AND k8s_api_group = ? AND k8s_resource_name = ?",
 						cl.ID, t.apiGroup, t.resource).
 					Where("k8s_name LIKE ?", keywordLike).
@@ -1471,6 +1462,58 @@ func (s *Services) searchTypeTotals(clusters []db.TableCluster, t searchableType
 	}
 	for _, r := range rows {
 		out[r.ClusterID] = r.N
+	}
+	return out
+}
+
+// searchTypeTotalsBatch 一次聚合查询统计「全部候选资源类型 × 各候选集群」的命中行数。
+//
+// 返回 key = apiGroup + "/" + resource ⇒ clusterID ⇒ 命中数（缺键视为 0）。
+//
+// 为什么需要批量版：search() 按类型逐个调 searchTypeTotals 时，每个类型各打一条
+// LIKE 全表扫（实测配置约 28 类型 ⇒ 28 次）；把所有 (api_group, resource) 用 OR
+// 并进同一条 WHERE，按 (cluster_id, k8s_api_group, k8s_resource_name) 分组 ⇒ 1 次。
+// 聚合口径与逐类型版逐项相等（同表、同 WHERE 条件、同分组）。查询失败 ⇒ 返回空表，
+// 与原实现「聚合出错 ⇒ 计数全 0」同口径。
+func (s *Services) searchTypeTotalsBatch(clusters []db.TableCluster, types []searchableType, keywordLike string) map[string]map[string]int64 {
+	out := make(map[string]map[string]int64, len(types))
+	if len(clusters) == 0 || len(types) == 0 {
+		return out
+	}
+	ids := make([]string, 0, len(clusters))
+	for i := range clusters {
+		ids = append(ids, clusters[i].ID)
+	}
+	type batchRow struct {
+		ClusterID string `gorm:"column:cluster_id"`
+		APIGroup  string `gorm:"column:k8s_api_group"`
+		Resource  string `gorm:"column:k8s_resource_name"`
+		N         int64  `gorm:"column:n"`
+	}
+	conds := make([]string, 0, len(types))
+	whereArgs := make([]any, 0, len(types)*2+2)
+	whereArgs = append(whereArgs, ids, keywordLike)
+	for _, t := range types {
+		conds = append(conds, "(k8s_api_group = ? AND k8s_resource_name = ?)")
+		whereArgs = append(whereArgs, t.apiGroup, t.resource)
+	}
+	var rows []batchRow
+	where := "cluster_id IN ? AND k8s_name LIKE ? AND (" + strings.Join(conds, " OR ") + ")"
+	if err := s.DB.Model(&db.TableClusterSyncData{}).
+		Select("cluster_id, k8s_api_group, k8s_resource_name, COUNT(*) AS n").
+		Where(where, whereArgs...).
+		Group("cluster_id, k8s_api_group, k8s_resource_name").
+		Scan(&rows).Error; err != nil {
+		return map[string]map[string]int64{}
+	}
+	for _, r := range rows {
+		key := r.APIGroup + "/" + r.Resource
+		m := out[key]
+		if m == nil {
+			m = make(map[string]int64, len(clusters))
+			out[key] = m
+		}
+		m[r.ClusterID] = r.N
 	}
 	return out
 }
@@ -1860,24 +1903,6 @@ func apiserverGroupVersions(body string) []string {
 		}
 	}
 	return out
-}
-
-// apiserverHasResource 判断 apiserver 的资源清单里是否有该 resource。
-func apiserverHasResource(body, resource string) bool {
-	var parsed struct {
-		Resources []struct {
-			Name string `json:"name"`
-		} `json:"resources"`
-	}
-	if err := json.Unmarshal([]byte(body), &parsed); err != nil {
-		return false
-	}
-	for _, res := range parsed.Resources {
-		if res.Name == resource {
-			return true
-		}
-	}
-	return false
 }
 
 // clampInt 把值夹到 [min, max]（oekit pkg/mathx）。

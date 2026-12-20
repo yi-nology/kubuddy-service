@@ -443,6 +443,21 @@ func (s *Services) syncResourceItems(ctx context.Context, cli *pkgcluster.Client
 	// ⇒ 改成「先 upsert 新对象、拉完再删没见过的旧行」（终态与替换语义一致）。
 	seenUIDs := map[string]bool{}
 
+	// 批量落库缓冲：每批最多 syncDataWriteBatchSize 行（同 uid 本批内去重、后者覆盖）。
+	var pending []*db.TableClusterSyncData
+	pendingIdx := map[string]int{}
+	flushPending := func() error {
+		if len(pending) == 0 {
+			return nil
+		}
+		if err := s.syncDataWriteBatchByDialect(pending); err != nil {
+			return err
+		}
+		pending = pending[:0]
+		pendingIdx = map[string]int{}
+		return nil
+	}
+
 	path := mcpResourceListPathByVersion(cr.ApiGroup, apiVersion, resource)
 	cont := ""
 	total := int64(0)
@@ -473,14 +488,33 @@ func (s *Services) syncResourceItems(ctx context.Context, cli *pkgcluster.Client
 			lastResourceVersion = list.Metadata.ResourceVersion
 		}
 		for _, item := range list.Items {
-			// uid 由 saveSyncDataItem 内部唯一一次 Unmarshal 顺带返回
-			//（原为 save 内解析一次 + mcpItemUID 再解析一次）。
-			uid, err := s.saveSyncDataItem(row, taskID, resource, item, apiVersion, kind)
-			if err != nil {
-				return total, lastResourceVersion, err
+			// 一页内的对象先组装成待落库行，按批 upsert（见 syncDataWriteBatchByDialect）：
+			// 旧实现每对象 2 条语句（SELECT 旧整行 + UPDATE/INSERT），批量后每 200 行 1 条。
+			var obj map[string]any
+			if err := json.Unmarshal(item, &obj); err != nil {
+				total++
+				if run != nil {
+					run.addProcessed(1)
+					run.addObjectWritten(1)
+				}
+				continue
 			}
+			rec, uid := buildSyncDataRecord(item, obj, row, taskID, resource, apiVersion, kind, false)
 			if uid != "" {
 				seenUIDs[uid] = true
+			}
+			if rec != nil {
+				if idx, dup := pendingIdx[rec.ID]; dup {
+					pending[idx] = rec
+				} else {
+					pendingIdx[rec.ID] = len(pending)
+					pending = append(pending, rec)
+				}
+				if len(pending) >= syncDataWriteBatchSize {
+					if err := flushPending(); err != nil {
+						return total, lastResourceVersion, err
+					}
+				}
 			}
 			total++
 			if run != nil {
@@ -488,6 +522,9 @@ func (s *Services) syncResourceItems(ctx context.Context, cli *pkgcluster.Client
 				run.addProcessed(1)
 				run.addObjectWritten(1)
 			}
+		}
+		if err := flushPending(); err != nil {
+			return total, lastResourceVersion, err
 		}
 		pageIndex++
 		if run != nil {
@@ -500,32 +537,33 @@ func (s *Services) syncResourceItems(ctx context.Context, cli *pkgcluster.Client
 		}
 	}
 	// 拉完了 ⇒ 删掉这次没见到的旧对象（集群里已被删除的）
-	var stale []db.TableClusterSyncData
-	if err := s.DB.Where("cluster_id = ? AND k8s_api_group = ? AND k8s_resource_name = ?",
-		row.ID, cr.ApiGroup, resource).Find(&stale).Error; err == nil {
-		// 目标行集合与原逐行循环相同，合并为一条 IN 删除（同样忽略错误）
-		staleIDs := make([]string, 0)
-		for i := range stale {
-			if seenUIDs[stale[i].K8sUID] {
-				continue
-			}
-			staleIDs = append(staleIDs, stale[i].ID)
-		}
-		if len(staleIDs) > 0 {
-			_ = s.DB.Where("id IN ?", staleIDs).Delete(&db.TableClusterSyncData{}).Error
-		}
-	}
+	s.pruneStaleSyncData(row.ID, cr.ApiGroup, resource, seenUIDs)
 	return total, lastResourceVersion, nil
 }
 
-// saveSyncDataItem 把一个 K8s 对象写入 kb_cluster_sync_data，返回对象 uid。
-// 解析失败 / 无 uid ⇒ ("", nil)——与原「静默跳过、不进 seen」语义一致。
-func (s *Services) saveSyncDataItem(row *db.TableCluster, taskID, resource string, item json.RawMessage, apiVersion, kind string) (string, error) {
-	var obj map[string]any
-	if err := json.Unmarshal(item, &obj); err != nil {
-		return "", nil
+// pruneStaleSyncData 删除某 (集群, apiGroup, resource) 下本次全量同步没见到的旧行。
+//
+// 只取 id / k8s_uid：原实现 Find 整行会把全部 MEDIUMTEXT 的 k8s_object_content
+// 读回内存里、实际只用这两列。IN 删除按 syncDataDeleteChunkSize 分批。
+// 查询/删除失败忽略（与原实现同口径：清理失败不影响本轮同步结果）。
+func (s *Services) pruneStaleSyncData(clusterID, apiGroup, resource string, seenUIDs map[string]bool) {
+	var stale []db.TableClusterSyncData
+	if err := s.DB.Select("id", "k8s_uid").
+		Where("cluster_id = ? AND k8s_api_group = ? AND k8s_resource_name = ?",
+			clusterID, apiGroup, resource).Find(&stale).Error; err != nil {
+		return
 	}
-	return s.saveSyncDataItemObj(item, obj, row, taskID, resource, apiVersion, kind)
+	staleIDs := make([]string, 0)
+	for i := range stale {
+		if seenUIDs[stale[i].K8sUID] {
+			continue
+		}
+		staleIDs = append(staleIDs, stale[i].ID)
+	}
+	for start := 0; start < len(staleIDs); start += syncDataDeleteChunkSize {
+		end := min(start+syncDataDeleteChunkSize, len(staleIDs))
+		_ = s.DB.Where("id IN ?", staleIDs[start:end]).Delete(&db.TableClusterSyncData{}).Error
+	}
 }
 
 // saveSyncDataItemObj 用已解析对象落库——增量轮要先取 uid 决定跳过/记 seen，
@@ -544,17 +582,11 @@ func (s *Services) saveSyncDataItemWatch(item json.RawMessage, obj map[string]an
 	return s.saveSyncDataItemWithContent(item, obj, row, taskID, resource, apiVersion, kind, true)
 }
 
-// saveSyncDataItemWithContent 是全量/增量两条路径的共同写入实现。
+// buildSyncDataRecord 把一条 List/watch 对象组装成待落库行（纯内存，不访问数据库）。
 //
-// ISSUE-170（已实测，别再加回「同 rv 沿用」之类的优化）：
-//   - 全量同步（List 路径，watch=false）每次都会把对象重写成 **List 形态**
-//     （kind、apiVersion 在末尾）——对齐原版周期性全量同步把整批缓存
-//     归一成 List 序的行为。
-//   - 增量同步（对应原版 watch 事件，watch=true）写 **watch 形态**
-//     （apiVersion、kind 在最前）——对齐原版 watch 事件里单对象的字段序。
-//     ⇒ 一个对象的键序取决于「最后写它的是哪条路径」，两侧都随时间自然漂移；
-//     实测 260 个共有对象里只有最近变更过的少数几个不同（见 ISSUE-170 台账）。
-func (s *Services) saveSyncDataItemWithContent(item json.RawMessage, obj map[string]any, row *db.TableCluster, taskID, resource, apiVersion, kind string, watch bool) (string, error) {
+// 返回 uid 供调用方记 seen / 统计；对象缺 metadata.uid 时返回 (nil, "")，
+// 与原「静默跳过、不进 seen」语义一致。
+func buildSyncDataRecord(item json.RawMessage, obj map[string]any, row *db.TableCluster, taskID, resource, apiVersion, kind string, watch bool) (*db.TableClusterSyncData, string) {
 	// apiserver 的 List **item 不含 apiVersion/kind**（只在 List 对象上），
 	// 原版用**任务元数据**补齐后再落库。复刻不补的话：
 	// ① 缓存行的 k8s_api_group 为空 ⇒ cluster-cache 按 apiGroup 过滤时
@@ -567,11 +599,11 @@ func (s *Services) saveSyncDataItemWithContent(item json.RawMessage, obj map[str
 	}
 	meta, _ := obj["metadata"].(map[string]any)
 	if meta == nil {
-		return "", nil
+		return nil, ""
 	}
 	uid, _ := meta["uid"].(string)
 	if uid == "" {
-		return "", nil
+		return nil, ""
 	}
 	name, _ := meta["name"].(string)
 	ns, _ := meta["namespace"].(string)
@@ -655,48 +687,31 @@ func (s *Services) saveSyncDataItemWithContent(item json.RawMessage, obj map[str
 		}
 	}
 
-	// ⚠️ 全量同步与增量同步可能**并发写同一行**（同一 uid）⇒ 「先查后插」会撞主键。
-	// 原版用 REPLACE INTO（幂等）⇒ 这里改成 ON DUPLICATE KEY UPDATE（按主键 upsert）。
-	// 主键 = clusterId/uid（与原版 id 格式一致）⇒ 天然按对象去重。
-	// ⚠️ 必须带 cluster_id（不只是 k8s_uid）：同一物理集群可以被登记两次
-	// （如 43 的 k3s43 / k3s43-restricted），两边的同一对象 k8s_uid 相同；
-	// 只按 k8s_uid 取旧行会把另一集群的行「搬」到当前集群（改 cluster_id），
-	// 两个集群的同步循环互相改写 ⇒ 行在集群间来回跳、列表随机变 0。
-	// 唯一键是 (k8s_uid, cluster_id)，主键 id 是 clusterId/uid（对齐原版
-	// SyncTaskFullSyncResource.buildDataEntity:1042）。
-	var old db.TableClusterSyncData
-	if err := s.DB.Where("k8s_uid = ? AND cluster_id = ?", uid, rec.ClusterID).First(&old).Error; err == nil {
-		rec.ID = old.ID
-		// ISSUE-170：不保留旧内容（实测保留会让不动对象停在 watch 序、与原版
-		// 周期性全量同步后的 List 序大面积不同：260 里 8 个，不保留只 3 个）。
-		return uid, s.DB.Model(&db.TableClusterSyncData{}).Where("id = ?", old.ID).
-			Updates(map[string]any{
-				"cluster_id":                   rec.ClusterID,
-				"cluster_sync_task_id":         rec.ClusterSyncTaskID,
-				"k8s_api_group":                rec.K8sAPIGroup,
-				"k8s_api_version":              rec.K8sAPIVersion,
-				"k8s_kind":                     rec.K8sKind,
-				"k8s_resource_name":            rec.K8sResourceName,
-				"k8s_namespace":                rec.K8sNamespace,
-				"cluster_id_and_k8s_namespace": rec.ClusterIDAndK8sNamespace,
-				"k8s_name":                     rec.K8sName,
-				"k8s_resource_version":         rec.K8sResourceVersion,
-				"k8s_owner_uid_1":              rec.K8sOwnerUID1,
-				"k8s_owner_uid_2":              rec.K8sOwnerUID2,
-				"k8s_owner_uid_3":              rec.K8sOwnerUID3,
-				"k8s_object_content":           rec.K8sObjectContent,
-				"k8s_creation_timestamp":       rec.K8sCreationTimestamp,
-				"column_1":                     rec.Column1,
-				"column_2":                     rec.Column2,
-				"column_3":                     rec.Column3,
-				"health_value":                 rec.HealthValue,
-				"request_cpu_milli":            rec.RequestCPUMilli,
-				"request_memory_byte":          rec.RequestMemoryByte,
-			}).Error
+	// 主键 id = clusterId/uid 且唯一键 (k8s_uid, cluster_id) 保证同一对象幂等；
+	// 写入走单条 upsert（不再先 SELECT 整行旧内容回读再 UPDATE）。
+	return &rec, uid
+}
+
+// saveSyncDataItemWithContent 把已解析对象落库（全量/增量共用的单条写入）。
+//
+// ISSUE-170（已实测，别再加回「同 rv 沿用」之类的优化）：
+//   - 全量同步（List 路径，watch=false）每次都会把对象重写成 **List 形态**
+//     （kind、apiVersion 在末尾）——对齐原版周期性全量同步把整批缓存
+//     归一成 List 序的行为。
+//   - 增量同步（对应原版 watch 事件，watch=true）写 **watch 形态**
+//     （apiVersion、kind 在最前）——对齐原版 watch 事件里单对象的字段序。
+//     ⇒ 一个对象的键序取决于「最后写它的是哪条路径」，两侧都随时间自然漂移；
+//     实测 260 个共有对象里只有最近变更过的少数几个不同（见 ISSUE-170 台账）。
+//
+// 性能：原实现每次写入前先 SELECT 旧行（整行，含 MEDIUMTEXT 的 k8s_object_content）
+// 只为复用旧主键再 UPDATE；主键与唯一键本就保证幂等 ⇒ 改为直接单条 upsert：
+// 每对象语句数 2 → 1，且不再把大字段读回来。
+func (s *Services) saveSyncDataItemWithContent(item json.RawMessage, obj map[string]any, row *db.TableCluster, taskID, resource, apiVersion, kind string, watch bool) (string, error) {
+	rec, uid := buildSyncDataRecord(item, obj, row, taskID, resource, apiVersion, kind, watch)
+	if rec == nil {
+		return "", nil
 	}
-	// 主键冲突（并发写同一对象）⇒ 幂等 upsert，不当作失败。
-	// openGauss 方言走 MERGE（syncDataWriteByDialect 分发，对齐原版 merge 分支）。
-	return uid, s.syncDataWriteByDialect(&rec)
+	return uid, s.syncDataWriteByDialect(rec)
 }
 
 // incrementalSyncInterval 增量同步轮询间隔。
@@ -948,26 +963,35 @@ func (s *Services) incrementalSyncOnce(clusterID, taskID string, cr *cluster.Cac
 	}
 
 	// 消失的对象 ⇒ 删除缓存行（对齐 watch 的 DELETED 事件）
+	// 只取实际用到的列（id/k8s_uid/k8s_namespace/k8s_kind/k8s_name/k8s_object_content）；
+	// 删除合并为分批 IN（原实现逐行 DELETE，删 N 个对象就是 N 次往返）。
 	var old []db.TableClusterSyncData
-	if err := s.DB.Where("cluster_id = ? AND k8s_resource_name = ? AND k8s_api_group = ?",
-		clusterID, cr.Resource, cr.ApiGroup).Find(&old).Error; err == nil {
+	if err := s.DB.Select("id", "k8s_uid", "k8s_namespace", "k8s_kind", "k8s_name", "k8s_object_content").
+		Where("cluster_id = ? AND k8s_resource_name = ? AND k8s_api_group = ?",
+			clusterID, cr.Resource, cr.ApiGroup).Find(&old).Error; err == nil {
+		deletedIDs := make([]string, 0)
 		for i := range old {
-			if !seen[old[i].K8sUID] {
-				_ = s.DB.Where("id = ?", old[i].ID).Delete(&db.TableClusterSyncData{}).Error
-				// M7：消失对象按原版 watch DELETED 广播（ns/kind 取行内字段，
-				// object 用行内缓存的最后对象字节；非法 JSON 由广播侧丢 object）。
-				ns := ""
-				if old[i].K8sNamespace != nil {
-					ns = *old[i].K8sNamespace
-				}
-				var obj json.RawMessage
-				if old[i].K8sObjectContent != nil {
-					obj = json.RawMessage(*old[i].K8sObjectContent)
-				}
-				McpBroadcastResourceChange(
-					"k8s://"+row.Name+"/"+ns+"/"+old[i].K8sKind+"/"+old[i].K8sName,
-					"DELETED", obj)
+			if seen[old[i].K8sUID] {
+				continue
 			}
+			deletedIDs = append(deletedIDs, old[i].ID)
+			// M7：消失对象按原版 watch DELETED 广播（ns/kind 取行内字段，
+			// object 用行内缓存的最后对象字节；非法 JSON 由广播侧丢 object）。
+			ns := ""
+			if old[i].K8sNamespace != nil {
+				ns = *old[i].K8sNamespace
+			}
+			var obj json.RawMessage
+			if old[i].K8sObjectContent != nil {
+				obj = json.RawMessage(*old[i].K8sObjectContent)
+			}
+			McpBroadcastResourceChange(
+				"k8s://"+row.Name+"/"+ns+"/"+old[i].K8sKind+"/"+old[i].K8sName,
+				"DELETED", obj)
+		}
+		for start := 0; start < len(deletedIDs); start += syncDataDeleteChunkSize {
+			end := min(start+syncDataDeleteChunkSize, len(deletedIDs))
+			_ = s.DB.Where("id IN ?", deletedIDs[start:end]).Delete(&db.TableClusterSyncData{}).Error
 		}
 	}
 

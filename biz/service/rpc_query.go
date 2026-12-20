@@ -333,15 +333,20 @@ func (s *Services) ListK8sObjectsCore(q K8sObjectQuery) (*K8sObjectListResult, e
 		return tx
 	}
 
-	var total int64
-	if err := baseCond().Count(&total).Error; err != nil {
-		return nil, errors.New("查询缓存数量失败")
-	}
-
 	var rows []db.TableClusterSyncData
 	if err := baseCond().Select("d.*").Offset(int((pageNum - 1) * pageSize)).Limit(int(pageSize)).
 		Find(&rows).Error; err != nil {
 		return nil, errors.New("查询缓存失败")
+	}
+
+	// total：首页且返回不足一页（pageNum==1 && len(rows) < pageSize）⇒ 不可能还有
+	// 下一页 ⇒ total 就是本页行数，省掉一次带 JOIN 与全部过滤条件的 COUNT 查询。
+	// 其余情况（翻页 / 满页）仍查总数，口径不变。
+	var total int64
+	if pageNum == 1 && len(rows) < int(pageSize) {
+		total = int64(len(rows))
+	} else if err := baseCond().Count(&total).Error; err != nil {
+		return nil, errors.New("查询缓存数量失败")
 	}
 
 	// clusterName：原版从 kb_cluster JOIN 出来（ClusterSyncDataExtEntity.clusterName）

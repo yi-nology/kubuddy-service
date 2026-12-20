@@ -721,11 +721,25 @@ func (s *Services) helmPollResourceStatus(clusterID, namespace, releaseName stri
 	}
 	selector := "app.kubernetes.io/instance%3D" + releaseName
 
-	if body, err := helmClusterGet(client, "/api/v1/namespaces/"+namespace+"/pods?labelSelector="+selector); err == nil {
-		out = append(out, helmParsePodStatuses(body)...)
+	// Pods 与 Deployments 两次查询互不依赖：并行发出（输出顺序仍保持 Pods → Deployments）。
+	var podsBody, deployBody string
+	var podsErr, deployErr error
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		podsBody, podsErr = helmClusterGet(client, "/api/v1/namespaces/"+namespace+"/pods?labelSelector="+selector)
+	}()
+	go func() {
+		defer wg.Done()
+		deployBody, deployErr = helmClusterGet(client, "/apis/apps/v1/namespaces/"+namespace+"/deployments?labelSelector="+selector)
+	}()
+	wg.Wait()
+	if podsErr == nil {
+		out = append(out, helmParsePodStatuses(podsBody)...)
 	}
-	if body, err := helmClusterGet(client, "/apis/apps/v1/namespaces/"+namespace+"/deployments?labelSelector="+selector); err == nil {
-		out = append(out, helmParseDeploymentStatuses(body)...)
+	if deployErr == nil {
+		out = append(out, helmParseDeploymentStatuses(deployBody)...)
 	}
 	return out
 }
@@ -905,27 +919,67 @@ func (s *Services) helmGetManagedResources(ctx context.Context, c *app.RequestCo
 		return
 	}
 	refs := helmParseManifestObjects(manifest, r.Ns)
-	for _, ref := range refs {
-		url := helmResourceURL(ref)
-		if url == "" {
-			continue
-		}
-		body, err := helmClusterGet(client, url)
-		if err != nil {
-			// 原版 fetchObject 失败时返回 null ⇒ status="查询失败"
-			out = append(out, helmManagedResourceOut{
-				Kind:            ref.kind,
-				Name:            ref.name,
-				Namespace:       ref.namespace,
-				Status:          "查询失败",
-				APIGroupVersion: ref.apiGroupVersion,
-				Resource:        ref.resource,
-			})
-			continue
-		}
-		out = append(out, helmParseManagedResource(ref, body))
-	}
+	out = fetchHelmManagedResources(refs, func(url string) (string, error) {
+		return helmClusterGet(client, url)
+	})
 	response.OK(c, out)
+}
+
+// helmManagedResourceFetchConcurrency 是受管资源实时状态并发拉取上限。
+const helmManagedResourceFetchConcurrency = 8
+
+// fetchHelmManagedResources 并发拉取 manifest 里各对象的实时状态。
+//
+// 输出顺序与 refs 原序一致（url 为空的跳过），逐对象失败仍产出一条
+// status="查询失败"（与原串行实现逐项等价）；仅把 N 次串行 RTT 降为有界并发。
+func fetchHelmManagedResources(refs []helmManifestObject, get func(url string) (string, error)) []helmManagedResourceOut {
+	type fetchItem struct {
+		ref helmManifestObject
+		url string
+	}
+	items := make([]fetchItem, 0, len(refs))
+	for _, ref := range refs {
+		if url := helmResourceURL(ref); url != "" {
+			items = append(items, fetchItem{ref: ref, url: url})
+		}
+	}
+	if len(items) == 0 {
+		return []helmManagedResourceOut{}
+	}
+	results := make([]helmManagedResourceOut, len(items))
+	workers := min(len(items), helmManagedResourceFetchConcurrency)
+	jobs := make(chan int, len(items))
+	for i := range items {
+		jobs <- i
+	}
+	close(jobs)
+	var wg sync.WaitGroup
+	wg.Add(workers)
+	for range workers {
+		go func() {
+			defer wg.Done()
+			for idx := range jobs {
+				item := items[idx]
+				body, err := get(item.url)
+				if err != nil {
+					// 原版 fetchObject 失败时返回 null ⇒ status="查询失败"
+					results[idx] = helmManagedResourceOut{
+						Kind:            item.ref.kind,
+						Name:            item.ref.name,
+						Namespace:       item.ref.namespace,
+						Status:          "查询失败",
+						APIGroupVersion: item.ref.apiGroupVersion,
+						Resource:        item.ref.resource,
+					}
+					continue
+				}
+				results[idx] = helmParseManagedResource(item.ref, body)
+			}
+		}()
+	}
+	wg.Wait()
+	out := make([]helmManagedResourceOut, 0, len(results))
+	return append(out, results...)
 }
 
 // helmManifestObject 是 manifest 里解析出来的一个 K8s 对象引用。

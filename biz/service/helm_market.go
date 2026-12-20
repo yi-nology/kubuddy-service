@@ -21,6 +21,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/oekit/logx"
@@ -355,6 +356,7 @@ func (s *Services) helmMarketDeleteRepo(ctx context.Context, c *app.RequestConte
 		response.Fail(c, http.StatusInternalServerError, "删除 Chart 仓库失败")
 		return
 	}
+	helmRepoIndexCacheInvalidate(helmRepoIndexPath(row.Name))
 	// 对齐原 HelmMarketController.deleteRepo(:134)：成功落 delete_repo 审计（instance=id）。
 	s.helmAuditRecord(helmCurrentUserID(ctx), "global", r.ID, "delete_repo")
 	helmMarketOK(c, http.StatusOK, "Chart repo deleted", map[string]any{})
@@ -897,6 +899,8 @@ func (s *Services) helmMarketUpdateRepoIndex(name string) error {
 	chartRepo.CachePath = helmSettings().RepositoryCache
 	// 同上：索引下载失败不算失败（原版 helm repo update 退出码仍是 0）。
 	_, _ = chartRepo.DownloadIndexFile()
+	// 索引刷新后显式丢弃已解析缓存（防文件系统 mtime 粒度导致同指纹误命中）。
+	helmRepoIndexCacheInvalidate(helmRepoIndexPath(name))
 	return nil
 }
 
@@ -921,11 +925,60 @@ func (s *Services) helmMarketLoadRepoIndex(repoName string) (*repo.IndexFile, er
 	if _, err := s.helmMarketRepoEntry(repoName); err != nil {
 		return nil, err
 	}
-	indexPath := helmRepoIndexPath(repoName)
-	if _, err := os.Stat(indexPath); err != nil {
+	return loadHelmRepoIndexCached(helmRepoIndexPath(repoName))
+}
+
+// helmRepoIndexCacheEntry 是以文件指纹（mtime + size）校验的索引缓存条目。
+type helmRepoIndexCacheEntry struct {
+	modTime time.Time
+	size    int64
+	index   *repo.IndexFile
+}
+
+var helmRepoIndexCache = struct {
+	sync.Mutex
+	entries map[string]helmRepoIndexCacheEntry
+}{entries: map[string]helmRepoIndexCacheEntry{}}
+
+// helmRepoIndexCacheInvalidate 丢弃某仓库索引文件的缓存条目（索引刷新/仓库删除时调用）。
+func helmRepoIndexCacheInvalidate(indexPath string) {
+	helmRepoIndexCache.Lock()
+	delete(helmRepoIndexCache.entries, indexPath)
+	helmRepoIndexCache.Unlock()
+}
+
+// loadHelmRepoIndexCached 解析仓库 index.yaml 并按文件指纹缓存。
+//
+// 为什么：Chart 市场列表/搜索每次请求都会对所有 ready 仓库逐个读盘并完整
+// YAML 解析 index（bitnami 等索引可达数 MB）；仓库索引只有在 repo update /
+// refresh 后才会变化 ⇒ 以 (path, mtime, size) 为指纹复用已解析的 IndexFile。
+// 文件被替换/删除时指纹不匹配或 stat 失败 ⇒ 自然重载（并清掉旧条目）。
+// ⚠ 返回的 *repo.IndexFile 由多个请求共享，调用方只读消费、不得修改。
+func loadHelmRepoIndexCached(indexPath string) (*repo.IndexFile, error) {
+	st, err := os.Stat(indexPath)
+	if err != nil {
+		helmRepoIndexCacheInvalidate(indexPath)
 		return nil, err
 	}
-	return repo.LoadIndexFile(indexPath)
+	helmRepoIndexCache.Lock()
+	entry, ok := helmRepoIndexCache.entries[indexPath]
+	helmRepoIndexCache.Unlock()
+	if ok && entry.modTime.Equal(st.ModTime()) && entry.size == st.Size() {
+		return entry.index, nil
+	}
+	index, err := repo.LoadIndexFile(indexPath)
+	if err != nil {
+		return nil, err
+	}
+	// 以读完后的文件状态作指纹：若加载期间文件被替换，下次调用会重新加载。
+	if st2, err := os.Stat(indexPath); err == nil {
+		helmRepoIndexCache.Lock()
+		helmRepoIndexCache.entries[indexPath] = helmRepoIndexCacheEntry{
+			modTime: st2.ModTime(), size: st2.Size(), index: index,
+		}
+		helmRepoIndexCache.Unlock()
+	}
+	return index, nil
 }
 
 // helmRepoIndexPath 返回本地缓存里的仓库索引文件路径。

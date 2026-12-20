@@ -1319,8 +1319,27 @@ func (s *Services) search(ctx context.Context, c *app.RequestContext, req any) {
 		keywordLike := "%" + keyword + "%"
 		totalsByType := s.searchTypeTotalsBatch(clusters, types, keywordLike)
 
+		// 已收集到的命中总数（按 types 顺序累计）：全局上限用尽后，后续类型
+		// 只可能在最终裁剪阶段被丢弃 ⇒ 无需再为它们逐集群取行。
+		cumulativeHits := 0
 		for _, t := range types {
-			typeTotals := totalsByType[t.apiGroup+"/"+t.resource]
+			key := t.apiGroup + "/" + t.resource
+			typeTotals := totalsByType[key]
+
+			if cumulativeHits >= globalCap {
+				// 原实现在该分支会为有命中的后续类型照样取行建组，但最终裁剪在
+				// 全局上限处 break ⇒ 结果只有「truncated=true / 组被丢弃 / 不进
+				// groups」。这里只需判断该类型有没有命中来保持 truncated 与
+				// searchedTypes 等价。
+				for _, cl := range clusters {
+					if typeTotals[cl.ID] > 0 {
+						truncated = true
+						break
+					}
+				}
+				searchedTypes++
+				continue
+			}
 
 			for _, cl := range clusters {
 				total := typeTotals[cl.ID]
@@ -1336,6 +1355,17 @@ func (s *Services) search(ctx context.Context, c *app.RequestContext, req any) {
 					// 零命中 ⇒ 改为「每类型 1 次聚合 + 仅对有命中的组合取行」。
 					continue
 				}
+				g, exists := acc[key]
+				if exists && len(g.hits) >= perTypeLimit {
+					// 该类型命中数已达每类上限 perTypeLimit：原实现仍会对本集群
+					// 再查一次（取到的行在 append 前就 break 掉了）⇒ 跳过这次查询，
+					// 仅保留 total 累加与 truncated 判据 ⇒ 输出等价。
+					g.total += total
+					if total > int64(len(g.hits)) {
+						truncated = true
+					}
+					continue
+				}
 				// 只取构造 hit 用到的 4 列（不取 MEDIUMTEXT 的 k8s_object_content）。
 				q := s.DB.Model(&db.TableClusterSyncData{}).
 					Select("k8s_namespace", "k8s_name", "k8s_uid", "k8s_creation_timestamp").
@@ -1349,9 +1379,7 @@ func (s *Services) search(ctx context.Context, c *app.RequestContext, req any) {
 					continue
 				}
 
-				key := t.apiGroup + "/" + t.resource
-				g, ok := acc[key]
-				if !ok {
+				if !exists {
 					g = &groupAccumulator{apiGroup: t.apiGroup, resource: t.resource,
 						kind: t.kind, namespaced: t.namespaced}
 					acc[key] = g
@@ -1379,6 +1407,9 @@ func (s *Services) search(ctx context.Context, c *app.RequestContext, req any) {
 				if total > int64(len(g.hits)) {
 					truncated = true
 				}
+			}
+			if g, ok := acc[key]; ok {
+				cumulativeHits += len(g.hits)
 			}
 			searchedTypes++
 		}

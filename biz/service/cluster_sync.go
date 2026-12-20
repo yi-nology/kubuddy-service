@@ -180,41 +180,81 @@ func mcpDiscoverCacheableResources(ctx context.Context, cli *pkgcluster.Client, 
 	}
 	// core group 追加在最后（对齐原 apiGroups.add(v1Group)）
 	groups = append(groups, apiGroup{"", "v1"})
+	if len(groups) == 0 {
+		return out
+	}
 
-	for _, g := range groups {
-		url := "/apis/" + g.groupVersion
-		if g.name == "" {
-			url = "/api/v1"
-		}
-		body, err := mcpClusterGet(ctx, cli, url)
-		if err != nil {
+	// 各 group 的 discovery GET 用有界并发（k3s43 有 42 个 group；串行 RTT 累加是
+	// 每次全量同步的主要延迟源）。结果按 /apis 原序 + core 末尾装配，失败跳过
+	// 语义与原串行实现一致 ⇒ 任务行创建顺序不变。
+	type groupFetchResult struct {
+		resources []mcpDiscoveredResource
+		failed    bool
+	}
+	results := make([]groupFetchResult, len(groups))
+	workers := min(len(groups), mcpDiscoveryGroupConcurrency)
+	jobs := make(chan int, len(groups))
+	for i := range groups {
+		jobs <- i
+	}
+	close(jobs)
+	var wg sync.WaitGroup
+	wg.Add(workers)
+	for range workers {
+		go func() {
+			defer wg.Done()
+			for idx := range jobs {
+				g := groups[idx]
+				url := "/apis/" + g.groupVersion
+				if g.name == "" {
+					url = "/api/v1"
+				}
+				body, err := mcpClusterGet(ctx, cli, url)
+				if err != nil {
+					results[idx] = groupFetchResult{failed: true}
+					continue
+				}
+				var res map[string]any
+				if err := json.Unmarshal(body, &res); err != nil {
+					results[idx] = groupFetchResult{failed: true}
+					continue
+				}
+				items, _ := res["resources"].([]any)
+				discovered := make([]mcpDiscoveredResource, 0, len(items))
+				for _, it := range items {
+					im, ok := it.(map[string]any)
+					if !ok {
+						continue
+					}
+					name, _ := im["name"].(string)
+					kind, _ := im["kind"].(string)
+					if _, ok := cfg[g.name+"/"+name]; !ok {
+						continue // nocache ⇒ 不建任务
+					}
+					discovered = append(discovered, mcpDiscoveredResource{
+						APIGroup:   g.name,
+						APIVersion: g.groupVersion,
+						Resource:   name,
+						Kind:       kind,
+					})
+				}
+				results[idx] = groupFetchResult{resources: discovered}
+			}
+		}()
+	}
+	wg.Wait()
+	for i := range results {
+		if results[i].failed {
 			continue
 		}
-		var res map[string]any
-		if err := json.Unmarshal(body, &res); err != nil {
-			continue
-		}
-		items, _ := res["resources"].([]any)
-		for _, it := range items {
-			im, ok := it.(map[string]any)
-			if !ok {
-				continue
-			}
-			name, _ := im["name"].(string)
-			kind, _ := im["kind"].(string)
-			if _, ok := cfg[g.name+"/"+name]; !ok {
-				continue // nocache ⇒ 不建任务
-			}
-			out = append(out, mcpDiscoveredResource{
-				APIGroup:   g.name,
-				APIVersion: g.groupVersion,
-				Resource:   name,
-				Kind:       kind,
-			})
-		}
+		out = append(out, results[i].resources...)
 	}
 	return out
 }
+
+// mcpDiscoveryGroupConcurrency 是集群全量同步发现阶段并发拉取 API group 的上限
+// （与授权目录 discovery 同款思路：有界并发避免 40+ 个 group 串行 RTT 累加）。
+const mcpDiscoveryGroupConcurrency = 8
 
 // cachedResourceMap 返回 "apiGroup/resource" → syncType 的缓存配置表。
 func (s *Services) cachedResourceMap() map[string]string {
@@ -963,31 +1003,49 @@ func (s *Services) incrementalSyncOnce(clusterID, taskID string, cr *cluster.Cac
 	}
 
 	// 消失的对象 ⇒ 删除缓存行（对齐 watch 的 DELETED 事件）
-	// 只取实际用到的列（id/k8s_uid/k8s_namespace/k8s_kind/k8s_name/k8s_object_content）；
+	// 先只取轻量列（id/k8s_uid/k8s_namespace/k8s_kind/k8s_name）判断消失集合，
+	// 不读 MEDIUMTEXT 的 k8s_object_content：本循环每 15s 一轮，常态（没有对象
+	// 消失）不应把整张资源表的对象内容读回内存。只有确实有对象消失时，才按
+	// 消失行的 id 分批回读对象内容用于 DELETED 广播（顺序仍按 old 扫描序）。
 	// 删除合并为分批 IN（原实现逐行 DELETE，删 N 个对象就是 N 次往返）。
 	var old []db.TableClusterSyncData
-	if err := s.DB.Select("id", "k8s_uid", "k8s_namespace", "k8s_kind", "k8s_name", "k8s_object_content").
+	if err := s.DB.Select("id", "k8s_uid", "k8s_namespace", "k8s_kind", "k8s_name").
 		Where("cluster_id = ? AND k8s_resource_name = ? AND k8s_api_group = ?",
 			clusterID, cr.Resource, cr.ApiGroup).Find(&old).Error; err == nil {
 		deletedIDs := make([]string, 0)
+		deletedRows := make([]int, 0)
 		for i := range old {
 			if seen[old[i].K8sUID] {
 				continue
 			}
 			deletedIDs = append(deletedIDs, old[i].ID)
+			deletedRows = append(deletedRows, i)
+		}
+		deletedContent := map[string]json.RawMessage{}
+		for start := 0; start < len(deletedIDs); start += syncDataDeleteChunkSize {
+			end := min(start+syncDataDeleteChunkSize, len(deletedIDs))
+			var chunk []db.TableClusterSyncData
+			if err := s.DB.Model(&db.TableClusterSyncData{}).
+				Select("id", "k8s_object_content").
+				Where("id IN ?", deletedIDs[start:end]).Find(&chunk).Error; err != nil {
+				continue
+			}
+			for i := range chunk {
+				if chunk[i].K8sObjectContent != nil {
+					deletedContent[chunk[i].ID] = json.RawMessage(*chunk[i].K8sObjectContent)
+				}
+			}
+		}
+		for _, i := range deletedRows {
 			// M7：消失对象按原版 watch DELETED 广播（ns/kind 取行内字段，
 			// object 用行内缓存的最后对象字节；非法 JSON 由广播侧丢 object）。
 			ns := ""
 			if old[i].K8sNamespace != nil {
 				ns = *old[i].K8sNamespace
 			}
-			var obj json.RawMessage
-			if old[i].K8sObjectContent != nil {
-				obj = json.RawMessage(*old[i].K8sObjectContent)
-			}
 			McpBroadcastResourceChange(
 				"k8s://"+row.Name+"/"+ns+"/"+old[i].K8sKind+"/"+old[i].K8sName,
-				"DELETED", obj)
+				"DELETED", deletedContent[old[i].ID])
 		}
 		for start := 0; start < len(deletedIDs); start += syncDataDeleteChunkSize {
 			end := min(start+syncDataDeleteChunkSize, len(deletedIDs))

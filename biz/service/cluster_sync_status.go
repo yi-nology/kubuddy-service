@@ -112,6 +112,15 @@ func (c *syncStatusContext) cachedRowsTotal(tasks []db.TableClusterSyncTask) int
 	return total
 }
 
+// clusterCachedRowsTTL 是集群各任务缓存行数快照的缓存时长（上游 60s）。
+const clusterCachedRowsTTL = 60 * time.Second
+
+// cachedRowsEntry 是一次集群缓存行数快照（只读共享）。
+type cachedRowsEntry struct {
+	rows map[string]int64
+	at   time.Time
+}
+
 // clusterCachedRowsByTask 统计每个同步任务在集群缓存里的行数。
 //
 // 对齐上游 SyncRowCountService.load → dataMapper.countRowsByTaskInCluster：
@@ -119,12 +128,21 @@ func (c *syncStatusContext) cachedRowsTotal(tasks []db.TableClusterSyncTask) int
 //	SELECT cluster_sync_task_id, COUNT(*) FROM kb_cluster_sync_data
 //	WHERE cluster_id = ? GROUP BY cluster_sync_task_id
 //
-// 上游有 60s 快照缓存 + 首次冷启等待；本仓按需现算（值等价，延迟口径不同）。
+// 上游有 60s 快照缓存；本仓此前按需现算 ⇒ 集群详情每次请求都对整张
+// kb_cluster_sync_data 做 GROUP BY（大集群明显）。这里按 Services 实例缓存
+// 60s 快照（实例内零值可用），命中时直接复用；过期后重查。返回值只读消费。
 func (s *Services) clusterCachedRowsByTask(clusterID string) map[string]int64 {
 	out := map[string]int64{}
 	if clusterID == "" {
 		return out
 	}
+	now := time.Now()
+	s.cachedRowsMu.Lock()
+	if e, ok := s.cachedRowsCache[clusterID]; ok && now.Sub(e.at) < clusterCachedRowsTTL {
+		s.cachedRowsMu.Unlock()
+		return e.rows
+	}
+	s.cachedRowsMu.Unlock()
 	type row struct {
 		TaskID string
 		Count  int64
@@ -140,6 +158,12 @@ func (s *Services) clusterCachedRowsByTask(clusterID string) map[string]int64 {
 	for _, r := range rows {
 		out[r.TaskID] = r.Count
 	}
+	s.cachedRowsMu.Lock()
+	if s.cachedRowsCache == nil {
+		s.cachedRowsCache = map[string]cachedRowsEntry{}
+	}
+	s.cachedRowsCache[clusterID] = cachedRowsEntry{rows: out, at: now}
+	s.cachedRowsMu.Unlock()
 	return out
 }
 

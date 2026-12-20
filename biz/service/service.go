@@ -61,6 +61,11 @@ type Services struct {
 	auditOmitMu    sync.Mutex
 	auditOmitCache map[string]auditOmitEntry
 
+	// cachedRowsMu / cachedRowsCache 是每个集群各任务缓存行数的 60s 快照
+	//（对齐上游 SyncRowCountService 的 60s 快照缓存；零值可用，懒初始化 map）。
+	cachedRowsMu    sync.Mutex
+	cachedRowsCache map[string]cachedRowsEntry
+
 	// redisProbe 是就绪探针用的 Redis 客户端（nil ⇒ 未启用 Redis 通道，
 	// 此时 Redis 不是依赖，不得把实例判成不就绪）。
 	redisProbe *redis.Client

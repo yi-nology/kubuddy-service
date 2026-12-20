@@ -129,21 +129,15 @@ func (s *Services) backupReminderTodo(c *app.RequestContext, user *db.TableUser)
 	if !backup.Enabled {
 		return nil
 	}
-	// hasBackupAuthority：config.kuboard.cn/backup + list（对齐原 hasBackupAuthority）
-	rules, err := s.buildAccessRules(user.ID, user.Source)
-	if err != nil {
-		return nil
-	}
-	ev := newMenuAuthority(rules)
-	if !ev.evaluate("config.kuboard.cn", "backup", "list") {
-		return nil
-	}
+	// 先做便宜的短路判定（静音 / 最近已备份）再查权限规则：
+	// 原顺序先 buildAccessRules（5 条 DB 查询）再查最近备份时间；对按时备份的
+	// 部署，绝大多数页面加载都会在「最近已备份」处返回 nil ⇒ 省掉 5 条权限查询。
+	// 判定均为无副作用的布尔短路，返回结果与原顺序逐步等价。
 	if user.BackupReminderMutedUntil != nil && user.BackupReminderMutedUntil.After(time.Now()) {
 		return nil
 	}
-
 	var last db.TableBackupRecord
-	err = s.DB.Order("export_time DESC").First(&last).Error
+	err := s.DB.Select("export_time").Order("export_time DESC").First(&last).Error
 	hasRecord := err == nil
 	intervalDays := max(backup.ReminderIntervalDays, 1)
 	daysSince := -1
@@ -152,6 +146,15 @@ func (s *Services) backupReminderTodo(c *app.RequestContext, user *db.TableUser)
 		if daysSince < intervalDays {
 			return nil
 		}
+	}
+	// hasBackupAuthority：config.kuboard.cn/backup + list（对齐原 hasBackupAuthority）
+	rules, err := s.buildAccessRules(user.ID, user.Source)
+	if err != nil {
+		return nil
+	}
+	ev := newMenuAuthority(rules)
+	if !ev.evaluate("config.kuboard.cn", "backup", "list") {
+		return nil
 	}
 
 	actionable := true

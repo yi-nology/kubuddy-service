@@ -45,6 +45,77 @@ type Route struct {
 
 var byPattern = map[string]*Route{}
 
+// trieNode 是按段切分的路由前缀树（Match 热路径用）。
+//
+// 为什么：非字面路径（带 {uid}/{clusterId} 等参数）占真实请求大多数，
+// 原实现每次 Match 都切分路径并线性扫全部 141 条 pattern；一次请求在
+// 中间件里还会调 Match 多次。前缀树把匹配降到 O(段数)，并保持与线性
+// 扫描完全相同的特异度顺序（字面段 > {param} 段 > **，param 段按名字
+// 字典序，前缀相同时更长者优先）。
+type trieNode struct {
+	literals map[string]*trieNode
+	params   []paramChild
+	route    *Route // 以本节点为完整长度的 pattern
+	wildcard *Route // 以本节点 + 末尾 ** 的 pattern
+}
+
+type paramChild struct {
+	seg  string
+	node *trieNode
+}
+
+var routeTrie = &trieNode{}
+
+func isParamSeg(s string) bool {
+	return strings.HasPrefix(s, "{") && strings.HasSuffix(s, "}")
+}
+
+func (n *trieNode) add(segs []string, r *Route) {
+	cur := n
+	for i, seg := range segs {
+		if i == len(segs)-1 && seg == "**" {
+			cur.wildcard = r
+			return
+		}
+		if isParamSeg(seg) {
+			var child *trieNode
+			for j := range cur.params {
+				if cur.params[j].seg == seg {
+					child = cur.params[j].node
+					break
+				}
+			}
+			if child == nil {
+				child = &trieNode{}
+				cur.params = append(cur.params, paramChild{seg: seg, node: child})
+			}
+			cur = child
+			continue
+		}
+		if cur.literals == nil {
+			cur.literals = map[string]*trieNode{}
+		}
+		child := cur.literals[seg]
+		if child == nil {
+			child = &trieNode{}
+			cur.literals[seg] = child
+		}
+		cur = child
+	}
+	cur.route = r
+}
+
+// sortParams 按段名升序整理 param 分支（对齐 moreSpecific 的同秩字典序）。
+func (n *trieNode) sortParams() {
+	sort.SliceStable(n.params, func(i, j int) bool { return n.params[i].seg < n.params[j].seg })
+	for i := range n.params {
+		n.params[i].node.sortParams()
+	}
+	for _, child := range n.literals {
+		child.sortParams()
+	}
+}
+
 // methodWeight 是 405 Allow 头的黄金排序权重。
 // 黄金唯一多方法例：cluster = "GET, DELETE, POST"（非元数据序、非枚举序）。
 var methodWeight = map[string]int{
@@ -91,6 +162,10 @@ func init() {
 		})
 		e.patSegs = split(e.MatchedPath)
 	}
+	for p, e := range byPattern {
+		routeTrie.add(split(p), e)
+	}
+	routeTrie.sortParams()
 }
 
 // Match 查找路径命中的真路由（单段 {param} 通配）。
@@ -105,50 +180,42 @@ func Match(path string) (*Route, bool) {
 	if r, ok := byPattern[path]; ok {
 		return r, true
 	}
-	segs := split(path)
-	var best *Route
-	var bestSegs []string
-	for _, r := range byPattern {
-		pat := r.patSegs // 启动期预切（init 已算好），热路径不再 strings.Split
-		if !matchSegs(pat, segs) {
-			continue
-		}
-		if best == nil || moreSpecific(pat, bestSegs) {
-			best, bestSegs = r, pat
-		}
-	}
-	if best == nil {
+	return matchTrie(routeTrie, strings.Trim(path, "/"))
+}
+
+// matchTrie 按段在路由前缀树上匹配（不切分 path，零分配）。
+//
+// 顺序即特异度顺序：字面分支 → param 分支（段名升序）→ 末尾 **。
+// 同一节点 path 恰好耗尽时：**（比本节点多一段，按「前缀相同更长者优先」）
+// 先于本节点的精确路由（与旧 moreSpecific 的 len 比较结果一致）。
+func matchTrie(n *trieNode, rest string) (*Route, bool) {
+	if n == nil {
 		return nil, false
 	}
-	return best, true
-}
-
-// moreSpecific 比较两条命中的 pattern 的特异度（Spring PathPattern 语义）。
-func moreSpecific(a, b []string) bool {
-	n := min(len(b), len(a))
-	for i := range n {
-		if a[i] == b[i] {
-			continue
+	if rest == "" {
+		if n.wildcard != nil {
+			return n.wildcard, true
 		}
-		ra, rb := segRank(a[i]), segRank(b[i])
-		if ra != rb {
-			return ra > rb
+		if n.route != nil {
+			return n.route, true
 		}
-		// 同秩（都是字面段不可能走到这；都是 {param}）⇒ 字典序定序，保证确定性
-		return a[i] < b[i]
+		return nil, false
 	}
-	return len(a) > len(b)
-}
-
-// segRank 段特异度：字面段 2 > {param} 段 1 > ** 段 0。
-func segRank(s string) int {
-	if s == "**" {
-		return 0
+	seg, next, _ := strings.Cut(rest, "/")
+	if child := n.literals[seg]; child != nil {
+		if r, ok := matchTrie(child, next); ok {
+			return r, true
+		}
 	}
-	if strings.HasPrefix(s, "{") && strings.HasSuffix(s, "}") {
-		return 1
+	for i := range n.params {
+		if r, ok := matchTrie(n.params[i].node, next); ok {
+			return r, true
+		}
 	}
-	return 2
+	if n.wildcard != nil {
+		return n.wildcard, true
+	}
+	return nil, false
 }
 
 // Has 返回该路径在真路由里允许的方法集合（Allow 头用）。
@@ -166,27 +233,4 @@ func split(p string) []string {
 		return nil
 	}
 	return strings.Split(p, "/")
-}
-
-func matchSegs(pattern, path []string) bool {
-	// 末段 "**" 匹配任意多段（Spring 的 AntPathMatcher /** 语义）：
-	//   /k8s-api/{clusterId}/** ⇒ /k8s-api/x/api/v1/pods 也命中。
-	if len(pattern) > 0 && pattern[len(pattern)-1] == "**" {
-		if len(path) < len(pattern)-1 {
-			return false
-		}
-		return matchSegs(pattern[:len(pattern)-1], path[:len(pattern)-1])
-	}
-	if len(pattern) != len(path) {
-		return false
-	}
-	for i := range pattern {
-		if strings.HasPrefix(pattern[i], "{") && strings.HasSuffix(pattern[i], "}") {
-			continue
-		}
-		if pattern[i] != path[i] {
-			return false
-		}
-	}
-	return true
 }

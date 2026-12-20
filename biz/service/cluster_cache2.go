@@ -275,6 +275,10 @@ func (s *Services) getClusterNamespaceTree(ctx context.Context, c *app.RequestCo
 	response.OK(c, tree)
 }
 
+// clusterNamespaceTreeProbeConcurrency 是命名空间树构建时并发探测各集群
+// 资源存在性（discovery）的上限。
+const clusterNamespaceTreeProbeConcurrency = 8
+
 // clusterNamespaceTree 构造集群/命名空间树。
 func (s *Services) clusterNamespaceTree(apiGroup, resource string, namespaced bool) []*orderedmap.Map {
 	var clusters []db.TableCluster
@@ -298,14 +302,33 @@ func (s *Services) clusterNamespaceTree(apiGroup, resource string, namespaced bo
 		return items
 	}
 
-	// 命名空间作用域：先过滤「集群里确实存在该资源类型」的集群
+	// 命名空间作用域：先过滤「集群里确实存在该资源类型」的集群。
+	// 冷缓存时每个集群要打 1~2 次 apiserver discovery：有界并发（上限 8）避免
+	// N 个集群串行 RTT 累加；结果按原集群顺序装配（输出顺序不变）。
+	keptFlags := make([]bool, len(clusters))
+	workers := min(len(clusters), clusterNamespaceTreeProbeConcurrency)
+	jobs := make(chan int, len(clusters))
+	for i := range clusters {
+		jobs <- i
+	}
+	close(jobs)
+	var wg sync.WaitGroup
+	wg.Add(workers)
+	for range workers {
+		go func() {
+			defer wg.Done()
+			for idx := range jobs {
+				keptFlags[idx] = s.resourceExistsInCluster(&clusters[idx], apiGroup, resource)
+			}
+		}()
+	}
+	wg.Wait()
 	kept := make([]*orderedmap.Map, 0, len(items))
 	for i := range clusters {
-		cl := &clusters[i]
-		if !s.resourceExistsInCluster(cl, apiGroup, resource) {
+		if !keptFlags[i] {
 			continue
 		}
-		kept = append(kept, byID[cl.ID])
+		kept = append(kept, byID[clusters[i].ID])
 	}
 
 	// 挂命名空间

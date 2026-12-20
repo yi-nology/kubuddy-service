@@ -211,10 +211,17 @@ func TestIncrementalSyncSkipsObjectContentReadWhenNothingDeleted(t *testing.T) {
 	sqls := captureIncrementalSQL(t, f.db, func() {
 		f.s.incrementalSyncOnce("c1", "t1", cr)
 	})
+	dataScans := 0
 	for _, q := range sqls {
 		if strings.Contains(q, "k8s_object_content") {
 			t.Fatalf("无对象消失的增量轮不应读取 k8s_object_content: %s", q)
 		}
+		if strings.Contains(q, "FROM `kb_cluster_sync_data`") && strings.HasPrefix(q, "SELECT") {
+			dataScans++
+		}
+	}
+	if dataScans != 1 {
+		t.Fatalf("增量轮对 kb_cluster_sync_data 的 SELECT 次数 = %d, want 1（快照与消失判定合并为一次轻量扫描）; sqls=%v", dataScans, sqls)
 	}
 	select {
 	case ev := <-ch:

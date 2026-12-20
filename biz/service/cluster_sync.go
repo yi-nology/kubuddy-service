@@ -420,12 +420,21 @@ func (s *Services) fullSyncCluster(row *db.TableCluster) error {
 	//    会顺带清掉旧孤儿行；若永远不回来，孤儿行也保留（与原版一致）。
 	//    早前这里连数据行一起删 ⇒ apiserver 发现偶发失败（隧道抖动）时
 	//    误删整类缓存 ⇒ cache-data-count 凭空清零，是与原版的真实语义差。
+	// 收集「配置里有、但本轮没发现」的任务行，合并为**一条** DELETE
+	//（原实现按资源逐条删除 ⇒ 有 N 个不支持/消失的资源就多 N 次往返）。
+	staleConds := make([]string, 0)
+	staleArgs := make([]any, 0, 1+len(cachedResourceList)*2)
+	staleArgs = append(staleArgs, row.ID)
 	for _, cr := range cachedResourceList {
 		if discoveredSet[cr.APIGroup+"/"+cr.Resource] {
 			continue
 		}
-		_ = s.DB.Where("cluster_id = ? AND k8s_resource_name = ? AND k8s_api_group = ?",
-			row.ID, cr.Resource, cr.APIGroup).Delete(&db.TableClusterSyncTask{}).Error
+		staleConds = append(staleConds, "(k8s_resource_name = ? AND k8s_api_group = ?)")
+		staleArgs = append(staleArgs, cr.Resource, cr.APIGroup)
+	}
+	if len(staleConds) > 0 {
+		_ = s.DB.Where("cluster_id = ? AND ("+strings.Join(staleConds, " OR ")+")", staleArgs...).
+			Delete(&db.TableClusterSyncTask{}).Error
 	}
 
 	// 5) 维护 apiSyncTaskManger 伪任务（对齐原版 SyncTaskFullSyncCacheKind）：
@@ -880,6 +889,19 @@ func (s *Services) startIncrementalSync(clusterID, taskID string, cr *cluster.Ca
 	}
 }
 
+// incrementalListItemMeta 是增量同步只需要从 list item 里读的元数据（轻量解码）。
+//
+// 为什么单独定义：常态（rv 未变）下对象内容不需要重建，用全量
+// map[string]any 解码每个对象是 15s 轮询里最大的 CPU/分配浪费。
+type incrementalListItemMeta struct {
+	Metadata struct {
+		Name            string `json:"name"`
+		Namespace       string `json:"namespace"`
+		UID             string `json:"uid"`
+		ResourceVersion string `json:"resourceVersion"`
+	} `json:"metadata"`
+}
+
 // incrementalSyncOnce 跑一轮增量同步：list → upsert 变化项 → 删除消失项 → 计数 +1。
 func (s *Services) incrementalSyncOnce(clusterID, taskID string, cr *cluster.CachedResourceConfig) {
 	// worker ctx：关停时能中止在飞的分页拉取，避免 incremental_sync_status
@@ -905,13 +927,17 @@ func (s *Services) incrementalSyncOnce(clusterID, taskID string, cr *cluster.Cac
 		}
 	}
 	path := mcpResourceListPathByVersion(cr.ApiGroup, apiVersion, cr.Resource)
-	// rv 快照（写放大消除）：一次查询取本资源现存行的 uid→resourceVersion。
+	// rv 快照（写放大消除）：一次查询取本资源现存行的轻量列（id/uid/rv/ns/kind/name，
+	// 不含 MEDIUMTEXT 的 k8s_object_content）。同时复用为本轮「消失对象」判定与
+	// DELETED 广播所需的行信息 ⇒ 每 15s 一轮只扫一次 kb_cluster_sync_data
+	//（原先后两次全量扫描：先 uid+rv，列表返回后再 id+uid+ns+kind+name）。
 	// rv 相等 ⇒ 对象字节未变 ⇒ 全部派生列由同一输入经同一代码生成必然同值
-	// ⇒ 跳过逐对象「First + Updates」；5min 全量同步仍全量重写，派生逻辑
-	// 升级的过期窗口 ≤5min。快照查询失败 ⇒ 空表 ⇒ 全部按变更写（= 原行为）。
+	// ⇒ 跳过逐对象写入；5min 全量同步仍全量重写，派生逻辑升级的过期窗口 ≤5min。
+	// 快照查询失败 ⇒ 空表 ⇒ 全部按变更写（= 原行为），消失对象判定退回列表后查询。
+	snapCols := []string{"id", "k8s_uid", "k8s_resource_version", "k8s_namespace", "k8s_kind", "k8s_name"}
 	var snapRows []db.TableClusterSyncData
-	_ = s.DB.Model(&db.TableClusterSyncData{}).
-		Select("k8s_uid, k8s_resource_version").
+	snapErr := s.DB.Model(&db.TableClusterSyncData{}).
+		Select(snapCols).
 		Where("cluster_id = ? AND k8s_api_group = ? AND k8s_resource_name = ?",
 			clusterID, cr.ApiGroup, cr.Resource).
 		Find(&snapRows).Error
@@ -957,33 +983,36 @@ func (s *Services) incrementalSyncOnce(clusterID, taskID string, cr *cluster.Cac
 			lastResourceVersion = list.Metadata.ResourceVersion
 		}
 		for _, item := range list.Items {
-			var obj map[string]any
-			if err := json.Unmarshal(item, &obj); err != nil {
+			// 常态（rv 未变）占绝大多数：只按轻量元数据结构解码 metadata，
+			// 不再把整个对象解码成 map[string]any（原实现对每个对象全量建树 ⇒
+			// 大集群 15s 一轮的大量分配/GC）。变化项才做完整的 map 解码。
+			var meta incrementalListItemMeta
+			if err := json.Unmarshal(item, &meta); err != nil {
 				continue
 			}
-			meta, _ := obj["metadata"].(map[string]any)
-			if meta == nil {
-				continue
-			}
-			uid, _ := meta["uid"].(string)
+			uid := meta.Metadata.UID
 			if uid == "" {
 				continue
 			}
 			seen[uid] = true
 			// rv 相等且非空 ⇒ 行内容与现写入结果逐列相同，跳过写入
 			//（rv 为空的退化情形不跳，保持原「每次都写」行为）。
-			if rv, _ := meta["resourceVersion"].(string); rv != "" {
+			if rv := meta.Metadata.ResourceVersion; rv != "" {
 				if prev, ok := existingRV[uid]; ok && prev == rv {
 					continue
 				}
+			}
+			var obj map[string]any
+			if err := json.Unmarshal(item, &obj); err != nil {
+				continue
 			}
 			// M7：变更对象广播 MCP 资源变更（对齐原版
 			// SyncTaskIncrementalSyncResource:541-547 的 uri 构造：
 			// k8s://<clusterName>/<namespace>/<Kind>/<name>）。
 			// 类型按 rv 快照推断 ADDED/MODIFIED——轮询架构没有 watch 事件流，
 			// 这是单进程近似（原版从 watch 事件取类型），有意偏离记档。
-			ns, _ := meta["namespace"].(string)
-			name, _ := meta["name"].(string)
+			ns := meta.Metadata.Namespace
+			name := meta.Metadata.Name
 			evType := "MODIFIED"
 			if _, ok := existingRV[uid]; !ok {
 				evType = "ADDED"
@@ -1003,15 +1032,19 @@ func (s *Services) incrementalSyncOnce(clusterID, taskID string, cr *cluster.Cac
 	}
 
 	// 消失的对象 ⇒ 删除缓存行（对齐 watch 的 DELETED 事件）
-	// 先只取轻量列（id/k8s_uid/k8s_namespace/k8s_kind/k8s_name）判断消失集合，
-	// 不读 MEDIUMTEXT 的 k8s_object_content：本循环每 15s 一轮，常态（没有对象
-	// 消失）不应把整张资源表的对象内容读回内存。只有确实有对象消失时，才按
-	// 消失行的 id 分批回读对象内容用于 DELETED 广播（顺序仍按 old 扫描序）。
-	// 删除合并为分批 IN（原实现逐行 DELETE，删 N 个对象就是 N 次往返）。
-	var old []db.TableClusterSyncData
-	if err := s.DB.Select("id", "k8s_uid", "k8s_namespace", "k8s_kind", "k8s_name").
-		Where("cluster_id = ? AND k8s_resource_name = ? AND k8s_api_group = ?",
-			clusterID, cr.Resource, cr.ApiGroup).Find(&old).Error; err == nil {
+	// 默认复用列表前的轻量快照 snapRows（只扫一次表）；快照查询失败时退回
+	// 列表后补查同一组轻量列（保持「快照失败仍能清理消失对象」的原有韧性）。
+	// 只有确实有对象消失时，才按消失行的 id 分批回读 k8s_object_content 用于
+	// DELETED 广播（不读 MEDIUMTEXT 常态路径）。删除合并为分批 IN。
+	old := snapRows
+	oldErr := snapErr
+	if snapErr != nil {
+		old = nil
+		oldErr = s.DB.Select(snapCols).
+			Where("cluster_id = ? AND k8s_resource_name = ? AND k8s_api_group = ?",
+				clusterID, cr.Resource, cr.ApiGroup).Find(&old).Error
+	}
+	if oldErr == nil {
 		deletedIDs := make([]string, 0)
 		deletedRows := make([]int, 0)
 		for i := range old {

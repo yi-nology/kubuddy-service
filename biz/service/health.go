@@ -36,6 +36,7 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/oekit/logx"
@@ -95,6 +96,13 @@ func (s *Services) StartHealthWorker() {
 // 加 ctx（workerCtx）+ 单次上限后，关停能穿透、故障只影响自己那一轮。
 const healthProbeTimeout = 30 * time.Second
 
+// healthCheckConcurrency 是一轮健康检查内并发探测集群的上限。
+//
+// 每个集群探测带 healthProbeTimeout（30s）；原实现串行遍历 ⇒ 多个失联集群
+// （黑洞连接）会把整轮拖到 N×30s，其余集群（含已恢复集群）状态刷新被饿死。
+// 有界并发（8）保持单集群探测语义不变，同时限制出站压力。
+const healthCheckConcurrency = 8
+
 func (s *Services) runHealthCheckOnce(ctx context.Context) {
 	defer func() {
 		if r := recover(); r != nil {
@@ -110,17 +118,36 @@ func (s *Services) runHealthCheckOnce(ctx context.Context) {
 		logx.Error("查询待健康检查集群失败", "err", err)
 		return
 	}
+	if len(rows) == 0 {
+		return
+	}
 
+	workers := min(len(rows), healthCheckConcurrency)
+	jobs := make(chan int, len(rows))
 	for i := range rows {
-		// 每轮循环前看一次关停信号：一个慢集群不得把整轮拖到 StopWorkers 超时。
-		select {
-		case <-ctx.Done():
-			logx.Info("健康检查轮次被关停中止", "remaining", len(rows)-i)
-			return
-		default:
-		}
-		row := &rows[i]
-		s.checkOneCluster(ctx, row)
+		jobs <- i
+	}
+	close(jobs)
+	var wg sync.WaitGroup
+	wg.Add(workers)
+	for range workers {
+		go func() {
+			defer wg.Done()
+			for idx := range jobs {
+				// 每个集群探测前看一次关停信号：一个慢集群不得把整轮拖到
+				// StopWorkers 超时（与串行实现的每轮检查语义一致）。
+				select {
+				case <-ctx.Done():
+					return
+				default:
+				}
+				s.checkOneCluster(ctx, &rows[idx])
+			}
+		}()
+	}
+	wg.Wait()
+	if ctx.Err() != nil {
+		logx.Info("健康检查轮次被关停中止")
 	}
 }
 

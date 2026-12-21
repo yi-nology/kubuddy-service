@@ -213,6 +213,7 @@
 | ISSUE-184 | P1 | 前端 | **缺全局 HTTP 错误提示层**：原版 v4.3.7.3 在 axios 响应拦截器 rejected 里按状态码弹一条 带标题的错误提示（`uv`/`ra`/`DB`/`zxe`：400 请求失败！/404 你所访问的资源不存在！/409 冲突特判/429 请求过于频繁，请稍后重试！/500 服务异常！…，粗体标题 + `message: 正文`，grouping 合并、6 秒自动关、可手动关），并由 69 处 `{ignoreError:true}` 让页面自带的提示取代它；复刻**完全没有**这一层（`ignoreError` 0 处），实测伪造 500 时原版弹 1 条、复刻 0 条 | ✅ 已修（2026-12-19 第十四轮：`utils/http-error-toast.ts` 移植 `uv/ra/DB/zxe` 全部文案与样式、`api/http-error-handler.ts` 零依赖桥、`api/request.ts` rejected 调 `notifyHttpError`、`utils/error-toast-claim.ts` + `adapter/element-plus.ts` 的 ElMessage 包装实现「默认全局提示 + 局部认领即让位」（替代 74 个文件逐个加 ignoreError）；+12 单测；43 双侧伪造 404/409/429/500 文案逐字一致、条数一致） |
 | ISSUE-185 | P1 | 前端 | **工作负载详情「发布版本」面板在 v4.3.7.3 是全新三态布局，复刻仍是旧版大卡片列表**：原版 `ReplicaSets.vue`（chunk `ReplicaSets-CBtuzDap.js`，22.8 KB）是 `rs-root__body` 左右分栏：**full**（容器宽 ≥1280）= 左栏 `rs-head`（`发布版本` hover 提示 + `最大历史版本数 N` 标签）+ `el-timeline` 里每行一张 `ReplicaSetsItem` 卡（**只有选中行**才在下面嵌 `EventsRegardingObject`）；**narrow**（960≤宽<1280）= `narrow-col`（`发布版本` + 版本数）+ `narrow-row` 行（状态圆点 / `#179` / KbTime / `当前` 徽标 + 右侧 3 个图标按钮：回滚 `ElIconRefreshLeft`(warning) / 查看副本集 YAML `ElIconDocument`(info) / 删除副本集 `ElIconDelete`(danger)，每个都包 `auth-*` 权限）；**compact**（宽<960）= `compact-bar`（KbDisclosure 弹层 + `#179` 芯片条）；右栏永远是 `Pods`（`replicaset <名> 对应的容器组` + 可选「回滚到 #N」按钮 + `DeletePodsInRs` + `pods-head__notice`「正在查看发布版本 #N · 该版本可能已缩容」），两栏之间有可拖拽 `splitter`（宽存 localStorage `kuboard-deploy-history-width`，300–560px，键盘 ←/→ 微调 16px）；回滚走 `compareAsYamlAndSave`（PUT 整份 RS 的 template 到 Deployment，确认框「是否回滚到此版本？」/「已发起回滚，正在等待 N 个副本就绪。」），删 RS 走 `handleK8sDelete`。复刻现状：`WorkloadRevisions.vue` 是旧的一列大卡片（`revision__meta` / `期望: 2 就绪: 2 正常` / 回滚+YAML+删除 文字按钮 / 镜像行），`WorkloadReplicaSets.vue` 是另一张独立表，没有左右分栏、没有三态自适应、没有 splitter；43 实测 1440 视口原版走 narrow 模式、复刻是卡片列表 | **✅ 已修（第十五轮）**：前端 `42937ba` + `df49862`。新增 `leftColumnLayout.ts`（断点 960/1280、左栏 300..560 默认 375、键盘 16px、两个 localStorage 键）、`ReplicaSetsPanel.vue`（Deployment 三态 + splitter + pods-head + 内嵌事件区）、`StatefulSetWorkbench.vue`（sts-workbench 三态 + rev-card/rev-narrow/rev-chip）、`EventsRegardingObject.vue`（从旧 WorkloadRevisions 抽出）；删除旧 `WorkloadRevisions.vue` / `WorkloadReplicaSets.vue` / `StatefulSetRevisions.vue`；回滚二次确认改由面板做、成功弹原版 Notification；element-plus 注册 ElTimeline/ElTimelineItem；DetailIcon 加 delete/document；新增 `leftColumnLayout.test.ts`（12 例）。43 双侧只读 A/B（Deployment/StatefulSet/DaemonSet × 1600/1180/900）body 类、左栏宽、版本行数、右栏 pods-head、splitter role/键盘步进、缩容 notice 文案逐项一致；线上 `/` sha256 `d6d9645a8b152d90`。残留 3 条见章节「未复刻（open）」 |
 | ISSUE-186 | P2 | 前端 | **侧栏菜单 Element Plus 图标仍是 lucide 近似图标**：原版 meta.icon 的 16 个 EP 图标是 1024 viewBox 实心 path（HomeFilled / Monitor / Lock / Star / Edit / Download / Upload / DataAnalysis / Share / Tickets / SetUp / Setting / Medal / FirstAidKit / FolderOpened / User），复刻 `menu-adapter.ts` 的 `EL_ICON_MAP` 映射到 lucide（24 viewBox 描边组件），字形明显不同 | ✅ 已修（2026-12-19 第十七轮：`components/epIcons.ts` 补齐 12 个 EP 路径并导出组件，`EL_ICON_MAP` 全量切换为本地 EP 组件；+3 单测；43 双侧 DOM 对比 16 个 EP 图标 path 逐字一致、尺寸 18×18） |
+| ISSUE-187 | P2 | 前端 | **「定制资源」下 CRD 分组行多出默认列表图标**：原版这类动态 CRD 分组无前置图标（只有右侧展开箭头，标题起始 x=48）；复刻 `SubMenuContent.vue` 的 `<VbenIcon :icon="icon" fallback>` 对 `icon=undefined` 渲染默认三条横线列表图标（`lucide-menu`，18×18），标题被推到 x=74 | ✅ 已修（2026-12-21 第十八轮：`sub-menu-content.vue` 改为 `v-if="!isMenuMore && icon"` 且去掉 `fallback`，无图标分组不渲染前置图标；+1 单测；43 双侧复验 CRD 行无前置图标、标题 x=48 与原版一致；线上 index.html sha256 `74bc51c079f41cd1…`） |
 | ISSUE-166 | P3 | 后端 | **资源全景图抽屉 YAML 的嵌套对象字段序与原版不同，且缓存对象多出 `metadata.managedFields` 与 `null` 字段**（原版顶层/metadata 是 Java HashMap 桶序、嵌套保 apiserver 原序、NON_NULL 不写 null、缓存不含 managedFields；复刻此前全层字母序 + 有 managedFields + 有 `:null`。根因：`cluster_sync.go` 的 `saveSyncDataItemObj` 把对象解成 `map[string]any` 再 `mcpMarshalOrdered` 用 `sort.Strings` 序列化；输出侧 `clusterCacheItemOut.Data` 也是 `map[string]any`） | ✅ 已修（2026-12-16：`biz/service/cluster_object_content.go` 新增 `clusterObjectContent`（保序解码 → 删 `metadata.managedFields` → 顶层/metadata 按 Java HashMap 桶序 `javaHashMapKeyOrder` 重排、嵌套不动，`orderedmap.Map.Put` 自带 NON_NULL）；`cluster_sync.go:saveSyncDataItemObj` 改走它（失败回退旧路径）；`cluster_cache_list.go:toClusterCacheItem` 的 `Data` 改为保序结构；`cluster_cache2.go:listK8sObjectDirectly` 直连兜底同样保序。新增单测 `cluster_object_content_test.go` 4 例。**已实测**：`go test ./biz/service/... ./pkg/...` 全过；deploy 到 43 后 `restart-full-sync?scope=all` 重同步，43 双侧 cluster-cache 逐层键序 14/14 一致、`managedFields` 0 次、`:null` 0 次；`tools/kb_rm_yaml_order.mjs` 复拍 Pod/ConfigMap YAML **逐行一致**（3670 / 3416 字节，仅差原版末尾零宽字符）；`tools/kb_rm_yaml_toggles.mjs` 四种开关组合两侧同长（3670/5440 vs 3672/5442，差 2 字节零宽字符），取消勾选「隐藏 ManagedFields」两侧文本都不变） |
 | ISSUE-163 | P3 | 前端 | **资源全景图详情抽屉「YAML」页签的键序与原版不同**（原版 ConfigMap 顶层 `metadata → apiVersion → data → kind`、metadata 内 `uid → resourceVersion → name → namespace → creationTimestamp → annotations`；复刻端是字母序 `apiVersion → data → kind → metadata`） | ✅ 已修（2026-12-16：**前端** `detailYaml.ts` 加 Java `String.hashCode` + `HashMap` 桶序（`tableSizeFor`）重排**顶层与 metadata**；43 双侧 `tools/kb_rm_yaml_order.mjs` 复拍：ConfigMap 逐行一致（归一化零宽字符/不换行空格/行尾空白）、Pod/Service 顶层与 metadata 键序一致（提交 `a6a7b5a`）。**残留**：嵌套对象字段序仍为字母序（后端落库时把 JSON 解成 Go map 丢了原序） ⇒ 归 **ISSUE-166**） |
 | ISSUE-160 | P2 | 前端 | **/k8s/config-storage（configmaps）列表「大小」列与原版不一致**：原版按 data 各值 **UTF-8 字节数**之和、**1024 进制**、>=10 取整渲染（3983 B ⇒ `3.9 KB`），复刻旧实现用 `String.length` + 十进制 1000 且含 binaryData（⇒ `4.0 KB`） | ✅ 已修（2026-12-15：`columns.ts` 改 `humanSizeOriginal` + `configMapDataBytes`（TextEncoder UTF-8、1024 进制、>=10 取整、不含 binaryData）；补回归测试 5 例 + 变异自证；43 复拍 configmaps/deployments 两页 0 差异） |
@@ -9990,6 +9991,38 @@ viewBox 均为 `0 0 1024 1024`、渲染尺寸均为 18×18；首页 / 集群管�
 **线上**：30893 首页 `index.html` sha256 `7864c30fb22ab4db…` == 本地构建产物；后端二进制 sha256 `2f6507cb…` 未变。
 
 **未做 / 留 open**
-- 原版「定制资源」下的 CRD 分组行只有展开箭头、无前置图标；复刻 `SubMenuContent` 的 `VbenIcon fallback` 会渲染默认列表图标（`M4 5h16…` 三条横线）—— 属子菜单 fallback 行为差异，记 open；
+- 原版「定制资源」下的 CRD 分组行只有展开箭头、无前置图标；复刻 `SubMenuContent` 的 `VbenIcon fallback` 会渲染默认列表图标 —— **已于 ISSUE-187 修复**；
 - 原版 sprite 图标（`<use xlink:href="#icon-*">`）与复刻（iconify 内联 path，`svg:kb-*`）表现形态不同，本轮未做像素级对比（ISSUE-180 已视觉核对），记 open；
 - `ElIconUser`（个人信息，侧栏不可见）已一并对齐路径，未在页面上复验。
+
+### ISSUE-187 定制资源 CRD 分组行去掉默认列表图标 —— ✅ 已修（第十八轮）
+
+**怎么发现的**：ISSUE-186 双侧采集中发现原版「定制资源」下按 API group 分组的行（`application.kubesphere.io`、
+`argoproj.io`、`cluster.kubesphere.io`、`crd.projectcalico.org` …）只有右侧展开箭头、没有前置图标；
+复刻每行前置了一个 lucide `menu` 三横线图标（18×18），标题起始 x 被推到 74（原版 48）。
+
+**原版规格**（30895 DOM，`aside .el-sub-menu__title`）：
+- 行 `x=8, w=194, h=40`、`padding-left: 40px`、`padding-right: 44px`；无任何前置图标元素；
+- 标题 `.sle` 起始 `x=48`（= 行左边 8 + padding 40）；右侧展开箭头 12×12 位于 `x=156`。
+
+**复刻原因**：`packages/@core/ui-kit/menu-ui/src/components/sub-menu-content.vue` 中
+`<VbenIcon :icon="icon" fallback />` 在 `icon=undefined`（`resolveMenuIcon` 对既无 `icon` 又无 `svgicon` 的分组返回 `undefined`）时
+由 `VbenIcon` 的 `fallback` 分支渲染 `IconDefault`（三条横线列表图标）。
+
+**修复**：`sub-menu-content.vue` 改为 `v-if="!isMenuMore && icon"` 并去掉 `fallback` —— 有图标的分组照旧，无图标分组不渲染前置图标；
+`menu-adapter-icons.test.ts` 增 1 例（无 `icon/svgicon` 的 meta ⇒ `resolveMenuIcon` 返回 `undefined`）。
+
+**43 双侧复验**（Playwright 点击「定制资源」展开，采集前 4 个 CRD 分组行）：
+| 指标 | 原版 30895 | 复刻 30893 |
+|---|---|---|
+| 前置图标 svg（不含箭头） | 0 个 | 0 个 |
+| 标题起始 x | 48 | 48 |
+| 行 rect | x=8 w=194 h=40 | x=8 w=194 h=40 |
+| padding-left | 40px | 40px |
+
+**门禁**：`oxfmt --check`、`eslint` 目标文件通过；`vue-tsc` 无输出；菜单单测 2 文件 29 例 PASS；`pnpm run build:ele` 成功。
+**部署**：`deploy/k3s43/deploy.sh apply` 成功；线上首页 sha256 `74bc51c079f41cd1…` == 本地构建产物；后端二进制 `ebc4df8578922b11…`（063f928）未变。
+**提交**：kubuddy-frontend `fix(layout): 无图标子菜单分组不再渲染默认列表图标（CRD 分组行对齐原版）`（已推送）。
+
+**未做 / 留 open**
+- 观测到复刻子菜单展开箭头为 16×16、位于 x=176（right 10px），原版为 12×12、位于 x=156；该差异属所有子菜单行的既有箭头样式，不在本轮「去掉默认列表图标」范围内，记 open。

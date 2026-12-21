@@ -220,6 +220,7 @@
 | ISSUE-191 | P2 | 前端 | **顶栏按钮图标尺寸与悬停/暗色配色未对齐**：原版顶栏图标 18×18（搜索 20×20）、hover 文字走主色文字版（亮色 rgb(57,90,143)、暗色 primary 55% 混正文）、hover 底 `--kb-color-bg-hover`（亮 rgba(15,23,42,.05) / 暗 rgba(255,255,255,.06)），暗色搜索按钮也是 55% 混色；复刻图标 16×16、hover 底用 fill-color-light（亮 rgb(249,250,251) / 暗 rgb(14,18,25)）、暗色搜索按钮/悬停仍是主色原色 rgb(57,90,143)，主题按钮与语言按钮另有组件内样式覆盖 | ✅ 已修（2026-12-21 第二十二轮：`global.css` 新增 `--kb-current-primary-text`（亮=当前主色、暗=55% 混正文）供顶栏按钮使用，`.header-icon-btn .el-icon/svg` 18×18 且 `.el-icon` font-size 18px，悬停色/底改 `--kb-current-primary-text` / `--kb-color-bg-hover`；`language-toggle.vue` 与 `KubuddyThemeSettings.vue` 的组件内 `.header-icon-btn` 悬停与图标尺寸同步对齐；43 双侧复验图标 18、搜索 20、明暗 hover 色/底、暗色搜索色逐值一致；线上 index.html sha256 `6b8ec0edc7ccf67d…`） |
 | ISSUE-192 | P2 | 前端 | **Element Plus 链接按钮（is-link）暗色配色与字重未对齐**：原版 `el-button--primary.is-link` 亮色 rgb(57,90,143) / 暗色 color(srgb .5288 .6035 .7284)（primary 55% 混正文），hover 亮 color(srgb .167451 .234314 .340784) / 暗 color(srgb .596667 .659216 .765686)（primary 45% 混正文），字重 400；复刻暗色仍为主色原色 rgb(57,90,143)、hover rgb(39,55,82)、字重 500（影响列表对象名链接、展开、行内 创建副本/编辑/YAML 等） | ✅ 已修（2026-12-21 第二十三轮：`global.css` 新增 `--kb-current-primary-text-hover`（亮暗同为 primary 45% 混正文），`.el-button.is-link { font-weight:400 }`、`.el-button.el-button--primary.is-link` 颜色走 `--kb-current-primary-text`、hover/focus 走 `--kb-current-primary-text-hover`；43 双侧复验明暗默认/hover 色与字重逐值一致；线上 index.html sha256 `0c1ea5f5dbf1b165…`） |
 | ISSUE-193 | P2 | 前端 | **全局搜索弹窗暗色主题与 ⌘K 徽标/范围条未对齐**：暗色遮罩 rgba(15,17,21,.32)（原版 rgba(0,0,0,.6)）、卡片阴影仍为亮色（原版 rgba(0,0,0,.55)）、输入框底色 rgb(14,18,25)（原版 rgb(10,13,20)）、输入框焦点环 rgba(120,160,220,.18)（原版 primary 24%）、图标/范围/分组/命名空间/页脚等辅助文字 #6b7280（原版暗色 rgb(139,145,157)）、激活项背景 rgb(14,18,25)（原版 primary 24%）、`<mark>` 高亮与查看全部仍为主色原色（原版 55% 混正文）；另 ⌘K 徽标缺 1px/2px 边框（同为 19 高但原版 content-box 带边框，宽 28.45 vs 26.45）、范围条多一条上边框（高度 46 vs 45）、底部/范围条分隔色 #eef0f3（原版 #f4f5f7），引导浮层暗色阴影未切 | ✅ 已修（2026-12-21 第二十四轮：`KubuddyGlobalSearch.vue` 遮罩/卡片/输入框/徽标/范围条/激活项/高亮/辅助文字全面改用主题变量（`--kb-color-bg-mask`、`--kb-shadow-lg`、`--kb-color-bg-base`、`--kb-color-primary-soft`、`--kb-current-primary-text`、`--kb-color-text-secondary`、`--kb-color-border-lighter` 等），徽标改 content-box + 1px/2px 边框 + line-height normal，范围条去掉上边框；`global.css` 暗色引导浮层补 `box-shadow: var(--kb-shadow-overlay)`；43 双侧复验明暗配色/阴影/尺寸逐项一致；线上 index.html sha256 `52a6d57c930a5c0c…`） |
+| ISSUE-194 | P2 | 前端 | **主题设置抽屉暗色细节未对齐**：抽屉阴影暗色仍为亮色阴影 rgba(16,24,40,.12)（原版 rgba(0,0,0,.55)）；未选中色板卡片边框亮 #eef0f3 / 暗 #1f232b（原版 --kb-color-border：#e5e7eb / #262a33）；色点内描边硬编码 #e5e7eb（原版暗色 #262a33）；选中对勾主色原色 #395a8f（原版暗色 55% 混正文）；accent 色点暗色仍用 #3b82f6（原版暗色 #60a5fa accentDark） | ✅ 已修（2026-12-21 第二十五轮：`KubuddyThemeSettings.vue` 抽屉阴影/卡片边框/圆点描边改用主题变量，对勾色改 `--kb-current-primary-text`，accent 圆点加 `palette-dot--accent` 类（亮 `--dot-light`=accent / 暗 `--dot-dark`=accentDark）；43 双侧复验阴影、边框、描边、对勾、accent 色点亮暗逐项一致；线上 index.html sha256 `59b7ffa4b04f66b6…`） |
 | ISSUE-166 | P3 | 后端 | **资源全景图抽屉 YAML 的嵌套对象字段序与原版不同，且缓存对象多出 `metadata.managedFields` 与 `null` 字段**（原版顶层/metadata 是 Java HashMap 桶序、嵌套保 apiserver 原序、NON_NULL 不写 null、缓存不含 managedFields；复刻此前全层字母序 + 有 managedFields + 有 `:null`。根因：`cluster_sync.go` 的 `saveSyncDataItemObj` 把对象解成 `map[string]any` 再 `mcpMarshalOrdered` 用 `sort.Strings` 序列化；输出侧 `clusterCacheItemOut.Data` 也是 `map[string]any`） | ✅ 已修（2026-12-16：`biz/service/cluster_object_content.go` 新增 `clusterObjectContent`（保序解码 → 删 `metadata.managedFields` → 顶层/metadata 按 Java HashMap 桶序 `javaHashMapKeyOrder` 重排、嵌套不动，`orderedmap.Map.Put` 自带 NON_NULL）；`cluster_sync.go:saveSyncDataItemObj` 改走它（失败回退旧路径）；`cluster_cache_list.go:toClusterCacheItem` 的 `Data` 改为保序结构；`cluster_cache2.go:listK8sObjectDirectly` 直连兜底同样保序。新增单测 `cluster_object_content_test.go` 4 例。**已实测**：`go test ./biz/service/... ./pkg/...` 全过；deploy 到 43 后 `restart-full-sync?scope=all` 重同步，43 双侧 cluster-cache 逐层键序 14/14 一致、`managedFields` 0 次、`:null` 0 次；`tools/kb_rm_yaml_order.mjs` 复拍 Pod/ConfigMap YAML **逐行一致**（3670 / 3416 字节，仅差原版末尾零宽字符）；`tools/kb_rm_yaml_toggles.mjs` 四种开关组合两侧同长（3670/5440 vs 3672/5442，差 2 字节零宽字符），取消勾选「隐藏 ManagedFields」两侧文本都不变） |
 | ISSUE-163 | P3 | 前端 | **资源全景图详情抽屉「YAML」页签的键序与原版不同**（原版 ConfigMap 顶层 `metadata → apiVersion → data → kind`、metadata 内 `uid → resourceVersion → name → namespace → creationTimestamp → annotations`；复刻端是字母序 `apiVersion → data → kind → metadata`） | ✅ 已修（2026-12-16：**前端** `detailYaml.ts` 加 Java `String.hashCode` + `HashMap` 桶序（`tableSizeFor`）重排**顶层与 metadata**；43 双侧 `tools/kb_rm_yaml_order.mjs` 复拍：ConfigMap 逐行一致（归一化零宽字符/不换行空格/行尾空白）、Pod/Service 顶层与 metadata 键序一致（提交 `a6a7b5a`）。**残留**：嵌套对象字段序仍为字母序（后端落库时把 JSON 解成 Go map 丢了原序） ⇒ 归 **ISSUE-166**） |
 | ISSUE-160 | P2 | 前端 | **/k8s/config-storage（configmaps）列表「大小」列与原版不一致**：原版按 data 各值 **UTF-8 字节数**之和、**1024 进制**、>=10 取整渲染（3983 B ⇒ `3.9 KB`），复刻旧实现用 `String.length` + 十进制 1000 且含 binaryData（⇒ `4.0 KB`） | ✅ 已修（2026-12-15：`columns.ts` 改 `humanSizeOriginal` + `configMapDataBytes`（TextEncoder UTF-8、1024 进制、>=10 取整、不含 binaryData）；补回归测试 5 例 + 变异自证；43 复拍 configmaps/deployments 两页 0 差异） |
@@ -10245,3 +10246,34 @@ viewBox 均为 `0 0 1024 1024`、渲染尺寸均为 18×18；首页 / 集群管�
 **门禁**：`oxfmt --check`、`eslint`、`stylelint`、`vue-tsc`、`pnpm run build:ele` 全过。
 **部署**：`deploy/k3s43/deploy.sh apply` 成功；线上首页 sha256 `52a6d57c930a5c0c…` == 本地产物。
 **提交**：kubuddy-frontend `fix(ui): 全局搜索弹窗暗色主题与 ⌘K 徽标/范围条对齐原版`（已推送）。
+
+### ISSUE-194 主题设置抽屉暗色细节对齐 —— ✅ 已修（第二十五轮）
+
+**怎么发现的**：ISSUE-193 之后打开顶栏「主题设置」抽屉（450px rtl），在明/暗两侧采集抽屉、色板卡片、色点、选中对勾的 computed style。
+
+**原版规格（30895 实测）**：
+- 抽屉：亮底 rgb(255,255,255) / 暗底 rgb(17,21,29)，圆角 12px 0 0 12px；阴影亮 `0 12px 32px rgba(16,24,40,.12)` / 暗 `0 12px 32px rgba(0,0,0,.55)` = `--kb-shadow-lg`；
+- 色板卡片（未选中）：底 `--el-bg-color`，边框 `--kb-color-border`（亮 rgb(229,231,235) / 暗 rgb(38,42,51)）；选中边框/外环 = 主色 rgb(57,90,143)；
+- 色点：14×14 圆，内描边 `inset 0 0 0 1px var(--kb-color-border)`（亮 #e5e7eb / 暗 #262a33）；前 5 颗为 primary/success/warning/danger/info，最后一颗 accent 亮色 #3b82f6 / 暗色 #60a5fa（accentDark）；
+- 选中对勾：亮 rgb(57,90,143) / 暗 `color(srgb .5288 .6035 .7284)`（主色文字版混色）。
+
+**修复**（`apps/web-ele/src/components/KubuddyThemeSettings.vue`）：
+- `.kubuddy-theme-drawer.el-drawer` 阴影改 `var(--kb-shadow-lg)`；
+- `.palette-card` 边框改 `var(--el-border-color)`；
+- `.palette-dot` 内描边改 `var(--kb-color-border)`；
+- `.palette-check` 颜色改 `var(--kb-current-primary-text, var(--kb-color-primary-text))`；
+- accent 圆点：模板加 `palette-dot--accent` 类（第 6 颗）并写 `--dot-light` / `--dot-dark`（= `palette.accent` / `palette.accentDark`），新增 `.palette-dot--accent { background-color: var(--dot-light) }` 与 `html.dark … { background-color: var(--dot-dark) }`。
+
+**43 双侧复验（30895 / 30893）**：
+| 指标 | 原版 30895 | 复刻 30893 |
+|---|---|---|
+| 暗色抽屉阴影 | rgba(0,0,0,.55) 0 12px 32px | 一致 |
+| 色板卡片未选中边框（亮/暗） | rgb(229,231,235) / rgb(38,42,51) | 一致 |
+| 色点内描边（暗） | rgb(38,42,51) inset | 一致 |
+| accent 色点（亮/暗） | rgb(59,130,246) / rgb(96,165,250) | 一致 |
+| 选中对勾（暗） | color(srgb .5288 .6035 .7284) | 一致 |
+| 亮色阴影 / 标签颜色 / 标题 | 未变 | 保持一致 |
+
+**门禁**：`oxfmt --check`、`eslint`、`stylelint`、`vue-tsc`、`pnpm run build:ele` 全过。
+**部署**：`deploy/k3s43/deploy.sh apply` 成功；线上首页 sha256 `59b7ffa4b04f66b6…` == 本地产物。
+**提交**：kubuddy-frontend `fix(ui): 主题设置抽屉暗色阴影/色板边框/色点描边/accent 色点对齐原版`（已推送）。

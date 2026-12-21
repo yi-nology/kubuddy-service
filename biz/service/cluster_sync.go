@@ -256,13 +256,19 @@ func mcpDiscoverCacheableResources(ctx context.Context, cli *pkgcluster.Client, 
 // （与授权目录 discovery 同款思路：有界并发避免 40+ 个 group 串行 RTT 累加）。
 const mcpDiscoveryGroupConcurrency = 8
 
-// cachedResourceMap 返回 "apiGroup/resource" → syncType 的缓存配置表。
-func (s *Services) cachedResourceMap() map[string]string {
+// cachedResourceSyncTypes 是 "apiGroup/resource" → syncType 的只读静态表
+// （启动期构建一次；全量同步发现阶段只读消费）。
+var cachedResourceSyncTypes = func() map[string]string {
 	out := make(map[string]string, len(cachedResourceList))
 	for _, cr := range cachedResourceList {
 		out[cr.APIGroup+"/"+cr.Resource] = cr.SyncType
 	}
 	return out
+}()
+
+// cachedResourceMap 返回 "apiGroup/resource" → syncType 的缓存配置表（只读）。
+func (s *Services) cachedResourceMap() map[string]string {
+	return cachedResourceSyncTypes
 }
 
 // fullSyncCluster 对单个集群做全量同步：按 apiserver 发现顺序建任务 → 逐种落库。
@@ -481,6 +487,65 @@ func (s *Services) refreshSyncTaskManager(row *db.TableCluster) error {
 	return s.DB.Create(&task).Error
 }
 
+// syncPageBuildConcurrency 是全量同步单页内并行构建待写记录的上限。
+//
+// 单条记录的构建包含两次 JSON 解析（字段 map + 保序内容）与派生列计算，
+// 一页最多 500 个对象 ⇒ 页内并行可把这段纯 CPU 工作压到多核上；写库仍
+// 按原顺序组装后批量 upsert。
+const syncPageBuildConcurrency = 8
+
+// syncPageBuildResult 是页内单条对象的构建结果（parseOk=false 表示 JSON 非法，
+// 与原实现一样跳过且仍计入 total/run 计数）。
+type syncPageBuildResult struct {
+	rec     *db.TableClusterSyncData
+	uid     string
+	parseOk bool
+}
+
+// buildSyncPageRecords 并行（小页串行）构建一页对象的待落库记录。
+//
+// 输出下标与 items 一一对应；buildSyncDataRecord 及其调用的派生列函数均为
+// 纯函数，不访问共享状态 ⇒ 并发安全。结果按原下标返回 ⇒ 调用方顺序消费时
+// seenUIDs / pending 去重与批量边界与串行版逐项一致。
+func buildSyncPageRecords(items []json.RawMessage, row *db.TableCluster, taskID, resource, apiVersion, kind string) []syncPageBuildResult {
+	results := make([]syncPageBuildResult, len(items))
+	if len(items) == 0 {
+		return results
+	}
+	buildOne := func(idx int, item json.RawMessage) {
+		var obj map[string]any
+		if err := json.Unmarshal(item, &obj); err != nil {
+			return
+		}
+		rec, uid := buildSyncDataRecord(item, obj, row, taskID, resource, apiVersion, kind, false)
+		results[idx] = syncPageBuildResult{rec: rec, uid: uid, parseOk: true}
+	}
+	workers := min(len(items), syncPageBuildConcurrency)
+	if len(items) < 32 || workers <= 1 {
+		for i := range items {
+			buildOne(i, items[i])
+		}
+		return results
+	}
+	jobs := make(chan int, len(items))
+	for i := range items {
+		jobs <- i
+	}
+	close(jobs)
+	var wg sync.WaitGroup
+	wg.Add(workers)
+	for range workers {
+		go func() {
+			defer wg.Done()
+			for idx := range jobs {
+				buildOne(idx, items[idx])
+			}
+		}()
+	}
+	wg.Wait()
+	return results
+}
+
 // syncResourceItems 拉取一种资源的所有对象并写入 kb_cluster_sync_data。
 //
 // 返回写入条数与 apiserver 的 resourceVersion。
@@ -536,32 +601,27 @@ func (s *Services) syncResourceItems(ctx context.Context, cli *pkgcluster.Client
 		if list.Metadata.ResourceVersion != "" {
 			lastResourceVersion = list.Metadata.ResourceVersion
 		}
-		for _, item := range list.Items {
-			// 一页内的对象先组装成待落库行，按批 upsert（见 syncDataWriteBatchByDialect）：
-			// 旧实现每对象 2 条语句（SELECT 旧整行 + UPDATE/INSERT），批量后每 200 行 1 条。
-			var obj map[string]any
-			if err := json.Unmarshal(item, &obj); err != nil {
-				total++
-				if run != nil {
-					run.addProcessed(1)
-					run.addObjectWritten(1)
+		// 一页内的对象先组装成待落库行（单对象解析/派生列计算是纯 CPU，按页内
+		// 有界并发构建；结果按原顺序消费以保持 pending 去重/批量语义不变），
+		// 再按批 upsert（见 syncDataWriteBatchByDialect）。
+		buildResults := buildSyncPageRecords(list.Items, row, taskID, resource, apiVersion, kind)
+		for i := range buildResults {
+			br := buildResults[i]
+			if br.parseOk {
+				if br.uid != "" {
+					seenUIDs[br.uid] = true
 				}
-				continue
-			}
-			rec, uid := buildSyncDataRecord(item, obj, row, taskID, resource, apiVersion, kind, false)
-			if uid != "" {
-				seenUIDs[uid] = true
-			}
-			if rec != nil {
-				if idx, dup := pendingIdx[rec.ID]; dup {
-					pending[idx] = rec
-				} else {
-					pendingIdx[rec.ID] = len(pending)
-					pending = append(pending, rec)
-				}
-				if len(pending) >= syncDataWriteBatchSize {
-					if err := flushPending(); err != nil {
-						return total, lastResourceVersion, err
+				if br.rec != nil {
+					if idx, dup := pendingIdx[br.rec.ID]; dup {
+						pending[idx] = br.rec
+					} else {
+						pendingIdx[br.rec.ID] = len(pending)
+						pending = append(pending, br.rec)
+					}
+					if len(pending) >= syncDataWriteBatchSize {
+						if err := flushPending(); err != nil {
+							return total, lastResourceVersion, err
+						}
 					}
 				}
 			}
@@ -825,12 +885,7 @@ func (s *Services) scheduleTemporarySync(clusterID, apiGroup, resource string) {
 //
 // 对齐原版 SystemConfig.clusteSyncCacheResourceConfigByName。
 func (s *Services) cachedResourceConfig(apiGroup, resource string) *cluster.CachedResourceConfig {
-	for _, cr := range s.cachedResources() {
-		if cr.ApiGroup == apiGroup && cr.Resource == resource {
-			return cr
-		}
-	}
-	return nil
+	return cachedResourceByKey[apiGroup+"/"+resource]
 }
 
 // startIncrementalSync 启动某集群某资源的增量同步循环（幂等）。

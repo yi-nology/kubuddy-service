@@ -356,7 +356,10 @@ var cachedResourceList = []cachedResource{
 	{"resource.k8s.io", "podschedulingreadiness", "watch"},
 }
 
-func (s *Services) cachedResources() []*model_cluster.CachedResourceConfig {
+// cachedResourcesStatic 是启动期构建一次的只读缓存资源配置表
+// （此前每次 cachedResources() 都重建 33 个对象；写请求的 scheduleTemporarySync、
+// 搜索、缓存计数与命名空间树热路径都会调用它）。
+var cachedResourcesStatic = func() []*model_cluster.CachedResourceConfig {
 	out := make([]*model_cluster.CachedResourceConfig, 0, len(cachedResourceList))
 	for _, cr := range cachedResourceList {
 		out = append(out, &model_cluster.CachedResourceConfig{
@@ -366,6 +369,20 @@ func (s *Services) cachedResources() []*model_cluster.CachedResourceConfig {
 		})
 	}
 	return out
+}()
+
+// cachedResourceByKey 是 "apiGroup/resource" → 配置的只读索引（热路径 O(1) 查找）。
+var cachedResourceByKey = func() map[string]*model_cluster.CachedResourceConfig {
+	m := make(map[string]*model_cluster.CachedResourceConfig, len(cachedResourcesStatic))
+	for _, cr := range cachedResourcesStatic {
+		m[cr.ApiGroup+"/"+cr.Resource] = cr
+	}
+	return m
+}()
+
+// cachedResources 返回只读的缓存资源配置清单（调用方不得修改元素/切片）。
+func (s *Services) cachedResources() []*model_cluster.CachedResourceConfig {
+	return cachedResourcesStatic
 }
 
 // cacheStatus 实现 GET .../cluster-cache/cache-status。

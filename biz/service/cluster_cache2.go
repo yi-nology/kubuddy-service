@@ -375,12 +375,8 @@ func (s *Services) clusterNamespaceTree(apiGroup, resource string, namespaced bo
 //
 // 对应原 ClusterCacheService.shouldCacheApiResource。
 func (s *Services) shouldCacheResource(apiGroup, resource string) bool {
-	for _, cr := range s.cachedResources() {
-		if cr.ApiGroup == apiGroup && cr.Resource == resource {
-			return cr.SyncType != "nocache"
-		}
-	}
-	return false
+	cr, ok := cachedResourceByKey[apiGroup+"/"+resource]
+	return ok && cr.SyncType != "nocache"
 }
 
 // resourceExistsInCluster 判断集群里是否存在该资源类型（需要连 apiserver）。
@@ -1630,42 +1626,17 @@ var searchResourceMetaByType = map[string]struct {
 	"resource.k8s.io/podschedulingreadiness":                         {"resource.k8s.io/v1beta1", "PodSchedulingReadiness"},
 }
 
-// searchableTypes 解析可搜索的资源类型清单。
-//
-// 顺序对齐原版：typeRank 升序（TYPE_PRIORITY），同权重再按 apiGroup、resource 升序。
-func (s *Services) searchTypeList(apiGroups, resources []string) []searchableType {
-	var wantedGroups map[string]bool
-	if len(apiGroups) > 0 {
-		wantedGroups = map[string]bool{}
-		for _, g := range apiGroups {
-			wantedGroups[strings.TrimSpace(g)] = true
-		}
-	}
-	var wantedTypes map[string]bool
-	for _, t := range resources {
-		if strings.TrimSpace(t) == "" {
-			continue
-		}
-		if wantedTypes == nil {
-			wantedTypes = map[string]bool{}
-		}
-		wantedTypes[strings.TrimSpace(t)] = true
-	}
-
-	out := make([]searchableType, 0)
-	for _, cr := range s.cachedResources() {
+// searchableTypesAll 是启动期预构建并按原版顺序排好序的只读类型清单
+// （搜索每次都会调用 searchTypeList；原实现每次重建 33 项并排序）。
+var searchableTypesAll = func() []searchableType {
+	out := make([]searchableType, 0, len(cachedResourcesStatic))
+	for _, cr := range cachedResourcesStatic {
 		if cr.SyncType == "nocache" {
-			continue
-		}
-		if wantedGroups != nil && !wantedGroups[cr.ApiGroup] {
 			continue
 		}
 		// 原版 typeKey 恒为 apiGroup + "/" + resource（core 组带前导斜杠 ⇒ "/pods"），
 		// 只认这个规范键；实测原版 resources=pods 返回 0 组、resources=/pods 才命中。
 		key := cr.ApiGroup + "/" + cr.Resource
-		if wantedTypes != nil && !wantedTypes[key] {
-			continue
-		}
 		meta, ok := searchResourceMetaByType[key]
 		kind := cr.Resource
 		apiVersion := cr.ApiGroup
@@ -1692,6 +1663,43 @@ func (s *Services) searchTypeList(apiGroups, resources []string) []searchableTyp
 		}
 		return out[i].resource < out[j].resource
 	})
+	return out
+}()
+
+// searchableTypes 解析可搜索的资源类型清单。
+//
+// 顺序对齐原版：typeRank 升序（TYPE_PRIORITY），同权重再按 apiGroup、resource 升序。
+func (s *Services) searchTypeList(apiGroups, resources []string) []searchableType {
+	var wantedGroups map[string]bool
+	if len(apiGroups) > 0 {
+		wantedGroups = map[string]bool{}
+		for _, g := range apiGroups {
+			wantedGroups[strings.TrimSpace(g)] = true
+		}
+	}
+	var wantedTypes map[string]bool
+	for _, t := range resources {
+		if strings.TrimSpace(t) == "" {
+			continue
+		}
+		if wantedTypes == nil {
+			wantedTypes = map[string]bool{}
+		}
+		wantedTypes[strings.TrimSpace(t)] = true
+	}
+	if wantedGroups == nil && wantedTypes == nil {
+		return searchableTypesAll
+	}
+	out := make([]searchableType, 0, len(searchableTypesAll))
+	for _, t := range searchableTypesAll {
+		if wantedGroups != nil && !wantedGroups[t.apiGroup] {
+			continue
+		}
+		if wantedTypes != nil && !wantedTypes[t.apiGroup+"/"+t.resource] {
+			continue
+		}
+		out = append(out, t)
+	}
 	return out
 }
 

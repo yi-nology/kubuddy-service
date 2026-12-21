@@ -214,6 +214,7 @@
 | ISSUE-185 | P1 | 前端 | **工作负载详情「发布版本」面板在 v4.3.7.3 是全新三态布局，复刻仍是旧版大卡片列表**：原版 `ReplicaSets.vue`（chunk `ReplicaSets-CBtuzDap.js`，22.8 KB）是 `rs-root__body` 左右分栏：**full**（容器宽 ≥1280）= 左栏 `rs-head`（`发布版本` hover 提示 + `最大历史版本数 N` 标签）+ `el-timeline` 里每行一张 `ReplicaSetsItem` 卡（**只有选中行**才在下面嵌 `EventsRegardingObject`）；**narrow**（960≤宽<1280）= `narrow-col`（`发布版本` + 版本数）+ `narrow-row` 行（状态圆点 / `#179` / KbTime / `当前` 徽标 + 右侧 3 个图标按钮：回滚 `ElIconRefreshLeft`(warning) / 查看副本集 YAML `ElIconDocument`(info) / 删除副本集 `ElIconDelete`(danger)，每个都包 `auth-*` 权限）；**compact**（宽<960）= `compact-bar`（KbDisclosure 弹层 + `#179` 芯片条）；右栏永远是 `Pods`（`replicaset <名> 对应的容器组` + 可选「回滚到 #N」按钮 + `DeletePodsInRs` + `pods-head__notice`「正在查看发布版本 #N · 该版本可能已缩容」），两栏之间有可拖拽 `splitter`（宽存 localStorage `kuboard-deploy-history-width`，300–560px，键盘 ←/→ 微调 16px）；回滚走 `compareAsYamlAndSave`（PUT 整份 RS 的 template 到 Deployment，确认框「是否回滚到此版本？」/「已发起回滚，正在等待 N 个副本就绪。」），删 RS 走 `handleK8sDelete`。复刻现状：`WorkloadRevisions.vue` 是旧的一列大卡片（`revision__meta` / `期望: 2 就绪: 2 正常` / 回滚+YAML+删除 文字按钮 / 镜像行），`WorkloadReplicaSets.vue` 是另一张独立表，没有左右分栏、没有三态自适应、没有 splitter；43 实测 1440 视口原版走 narrow 模式、复刻是卡片列表 | **✅ 已修（第十五轮）**：前端 `42937ba` + `df49862`。新增 `leftColumnLayout.ts`（断点 960/1280、左栏 300..560 默认 375、键盘 16px、两个 localStorage 键）、`ReplicaSetsPanel.vue`（Deployment 三态 + splitter + pods-head + 内嵌事件区）、`StatefulSetWorkbench.vue`（sts-workbench 三态 + rev-card/rev-narrow/rev-chip）、`EventsRegardingObject.vue`（从旧 WorkloadRevisions 抽出）；删除旧 `WorkloadRevisions.vue` / `WorkloadReplicaSets.vue` / `StatefulSetRevisions.vue`；回滚二次确认改由面板做、成功弹原版 Notification；element-plus 注册 ElTimeline/ElTimelineItem；DetailIcon 加 delete/document；新增 `leftColumnLayout.test.ts`（12 例）。43 双侧只读 A/B（Deployment/StatefulSet/DaemonSet × 1600/1180/900）body 类、左栏宽、版本行数、右栏 pods-head、splitter role/键盘步进、缩容 notice 文案逐项一致；线上 `/` sha256 `d6d9645a8b152d90`。残留 3 条见章节「未复刻（open）」 |
 | ISSUE-186 | P2 | 前端 | **侧栏菜单 Element Plus 图标仍是 lucide 近似图标**：原版 meta.icon 的 16 个 EP 图标是 1024 viewBox 实心 path（HomeFilled / Monitor / Lock / Star / Edit / Download / Upload / DataAnalysis / Share / Tickets / SetUp / Setting / Medal / FirstAidKit / FolderOpened / User），复刻 `menu-adapter.ts` 的 `EL_ICON_MAP` 映射到 lucide（24 viewBox 描边组件），字形明显不同 | ✅ 已修（2026-12-19 第十七轮：`components/epIcons.ts` 补齐 12 个 EP 路径并导出组件，`EL_ICON_MAP` 全量切换为本地 EP 组件；+3 单测；43 双侧 DOM 对比 16 个 EP 图标 path 逐字一致、尺寸 18×18） |
 | ISSUE-187 | P2 | 前端 | **「定制资源」下 CRD 分组行多出默认列表图标**：原版这类动态 CRD 分组无前置图标（只有右侧展开箭头，标题起始 x=48）；复刻 `SubMenuContent.vue` 的 `<VbenIcon :icon="icon" fallback>` 对 `icon=undefined` 渲染默认三条横线列表图标（`lucide-menu`，18×18），标题被推到 x=74 | ✅ 已修（2026-12-21 第十八轮：`sub-menu-content.vue` 改为 `v-if="!isMenuMore && icon"` 且去掉 `fallback`，无图标分组不渲染前置图标；+1 单测；43 双侧复验 CRD 行无前置图标、标题 x=48 与原版一致；线上 index.html sha256 `74bc51c079f41cd1…`） |
+| ISSUE-188 | P2 | 前端 | **侧栏子菜单展开箭头尺寸/位置/字形与原版不同**：原版为 Element Plus ArrowDown（1024 viewBox 实心 path）12×12，位于 x=156（行右边缘距离 34px），行右内距 44px，标题占满剩余宽度（104/110px，超长省略）；复刻为 lucide ChevronDown（24 viewBox 描边）16×16，位于 x=176（right 10px），行右内距 20px，标题仅自然宽度（max-width 140） | ✅ 已修（2026-12-21 第十九轮：`SubMenuContent.vue` 箭头换为内联 EP ArrowDown path、去掉 `size-4`、展开态补 `rotateZ(180deg)`/`transform:none`；`global.css` 侧栏竖排菜单覆写 padding-right 44px、标题 `flex:1 1 auto; min-width:0; max-width:none`、箭头 right 34px / 12×12 / margin-top -6px / transition 0.3s；43 双侧复验几何、标题宽度、展开旋转逐项一致；线上 index.html sha256 `4a9121ff06c5c0bd…`） |
 | ISSUE-166 | P3 | 后端 | **资源全景图抽屉 YAML 的嵌套对象字段序与原版不同，且缓存对象多出 `metadata.managedFields` 与 `null` 字段**（原版顶层/metadata 是 Java HashMap 桶序、嵌套保 apiserver 原序、NON_NULL 不写 null、缓存不含 managedFields；复刻此前全层字母序 + 有 managedFields + 有 `:null`。根因：`cluster_sync.go` 的 `saveSyncDataItemObj` 把对象解成 `map[string]any` 再 `mcpMarshalOrdered` 用 `sort.Strings` 序列化；输出侧 `clusterCacheItemOut.Data` 也是 `map[string]any`） | ✅ 已修（2026-12-16：`biz/service/cluster_object_content.go` 新增 `clusterObjectContent`（保序解码 → 删 `metadata.managedFields` → 顶层/metadata 按 Java HashMap 桶序 `javaHashMapKeyOrder` 重排、嵌套不动，`orderedmap.Map.Put` 自带 NON_NULL）；`cluster_sync.go:saveSyncDataItemObj` 改走它（失败回退旧路径）；`cluster_cache_list.go:toClusterCacheItem` 的 `Data` 改为保序结构；`cluster_cache2.go:listK8sObjectDirectly` 直连兜底同样保序。新增单测 `cluster_object_content_test.go` 4 例。**已实测**：`go test ./biz/service/... ./pkg/...` 全过；deploy 到 43 后 `restart-full-sync?scope=all` 重同步，43 双侧 cluster-cache 逐层键序 14/14 一致、`managedFields` 0 次、`:null` 0 次；`tools/kb_rm_yaml_order.mjs` 复拍 Pod/ConfigMap YAML **逐行一致**（3670 / 3416 字节，仅差原版末尾零宽字符）；`tools/kb_rm_yaml_toggles.mjs` 四种开关组合两侧同长（3670/5440 vs 3672/5442，差 2 字节零宽字符），取消勾选「隐藏 ManagedFields」两侧文本都不变） |
 | ISSUE-163 | P3 | 前端 | **资源全景图详情抽屉「YAML」页签的键序与原版不同**（原版 ConfigMap 顶层 `metadata → apiVersion → data → kind`、metadata 内 `uid → resourceVersion → name → namespace → creationTimestamp → annotations`；复刻端是字母序 `apiVersion → data → kind → metadata`） | ✅ 已修（2026-12-16：**前端** `detailYaml.ts` 加 Java `String.hashCode` + `HashMap` 桶序（`tableSizeFor`）重排**顶层与 metadata**；43 双侧 `tools/kb_rm_yaml_order.mjs` 复拍：ConfigMap 逐行一致（归一化零宽字符/不换行空格/行尾空白）、Pod/Service 顶层与 metadata 键序一致（提交 `a6a7b5a`）。**残留**：嵌套对象字段序仍为字母序（后端落库时把 JSON 解成 Go map 丢了原序） ⇒ 归 **ISSUE-166**） |
 | ISSUE-160 | P2 | 前端 | **/k8s/config-storage（configmaps）列表「大小」列与原版不一致**：原版按 data 各值 **UTF-8 字节数**之和、**1024 进制**、>=10 取整渲染（3983 B ⇒ `3.9 KB`），复刻旧实现用 `String.length` + 十进制 1000 且含 binaryData（⇒ `4.0 KB`） | ✅ 已修（2026-12-15：`columns.ts` 改 `humanSizeOriginal` + `configMapDataBytes`（TextEncoder UTF-8、1024 进制、>=10 取整、不含 binaryData）；补回归测试 5 例 + 变异自证；43 复拍 configmaps/deployments 两页 0 差异） |
@@ -10025,4 +10026,33 @@ viewBox 均为 `0 0 1024 1024`、渲染尺寸均为 18×18；首页 / 集群管�
 **提交**：kubuddy-frontend `fix(layout): 无图标子菜单分组不再渲染默认列表图标（CRD 分组行对齐原版）`（已推送）。
 
 **未做 / 留 open**
-- 观测到复刻子菜单展开箭头为 16×16、位于 x=176（right 10px），原版为 12×12、位于 x=156；该差异属所有子菜单行的既有箭头样式，不在本轮「去掉默认列表图标」范围内，记 open。
+- 观测到复刻子菜单展开箭头为 16×16、位于 x=176（right 10px），原版为 12×12、位于 x=156 —— **已于 ISSUE-188 修复**。
+
+### ISSUE-188 侧栏子菜单展开箭头 / 行右内距 / 标题省略对齐 —— ✅ 已修（第十九轮）
+
+**原版规格**（30895 DOM 实测，`aside .el-sub-menu__title` 与其箭头）：
+- 行：`padding-right: 44px`（顶层 `padding-left: 20px`，嵌套 `40px`）；
+- 箭头元素 `i.el-icon.el-sub-menu__icon-arrow`：`position:absolute; right:20px; margin-right:8px; width:18px; height:12px; margin-top:-6px; display:flex; font-size:12px; color:rgb(75,85,99); transition: transform 0.3s`；
+  内部 `<svg viewBox="0 0 1024 1024">` 为 Element Plus ArrowDown 实心 path（`M831.872 340.864 512 652.672 …`），渲染 12×12，视觉盒 `x=156..168`（行右边缘 `x=202` 向左 34px）；
+- 展开态：`transform: rotateZ(180deg)`（inline），收起态 `transform: none`；
+- 标题：占满剩余宽度（顶层 104px、嵌套 CRD 110px，右边缘均 `x=158`），`overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:none`；长 CRD 域名被省略截断，不侵入箭头区。
+
+**复刻修复前**：箭头是 lucide `ChevronDown`（24 viewBox 描边）16×16 `right:10px`（`x=176`），行右内距 20px，标题自然宽度（`max-width:140px`），长 CRD 域名视觉宽度 161px 压到箭头区域。
+
+**修复**：
+- `packages/@core/ui-kit/menu-ui/src/components/sub-menu-content.vue`：删掉 lucide `ChevronDown/ChevronRight`，内联 EP ArrowDown 组件 `MenuArrowDown`（path 逐字取自 30895 DOM），去掉 `size-4`；`iconArrowStyle` 展开/收起分别输出 `rotateZ(180deg)` / `none`；
+- `apps/web-ele/src/styles/global.css`（侧栏竖排非折叠作用域）：`.vben-sub-menu-content` 增 `padding-right:44px !important`；`.vben-sub-menu-content__title` 改 `flex:1 1 auto; min-width:0; max-width:none`；`.vben-sub-menu-content__icon-arrow` 改 `right:34px; width:12px; height:12px; margin-top:-6px; margin-right:0; font-size:12px; transition: transform 0.3s`。
+
+**43 双侧复验（30895 / 30893）**：
+| 指标 | 原版 30895 | 复刻 30893 |
+|---|---|---|
+| 箭头 svg rect | x=156 y=198 w=12 h=12（工作负载行 y=184） | x=156 y=198 w=12 h=12 |
+| 箭头 viewBox / 字形 | 0 0 1024 1024 / EP ArrowDown | 0 0 1024 1024 / EP ArrowDown |
+| 箭头展开态 inline | `transform: rotateZ(180deg)` | `transform: rotateZ(180deg)` |
+| 行 padding-right | 44px | 44px |
+| 标题容器 rect（工作负载 / CRD 行） | x=53.86 w=104.14 right=158 / x=48 w=110 right=158 | x=54 w=104 right=158 / x=48 w=110 right=158 |
+| 标题省略样式 | hidden/ellipsis/nowrap | hidden/ellipsis/nowrap |
+
+**门禁**：`oxfmt --check`、`eslint` 目标文件通过；`stylelint global.css` 通过；`vue-tsc` 无输出；`npx vsh lint` exit 0（20 既有 warnings / 0 errors）；`pnpm run build:ele` 成功。
+**部署**：`deploy/k3s43/deploy.sh apply` 成功；线上首页 sha256 `4a9121ff06c5c0bd…` == 本地构建产物；后端二进制 `ebc4df8578922b11…`（063f928）未变。
+**提交**：kubuddy-frontend `fix(layout): 侧栏子菜单展开箭头/右内距/标题省略对齐原版（EP ArrowDown 12×12）`（已推送）。

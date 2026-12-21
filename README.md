@@ -163,6 +163,7 @@ kubuddy/
 │   ├── response/               响应信封
 │   ├── static/                 静态资源 + SPA 兜底
 │   └── sysconf/                系统配置（kb_system_config）
+├── sdk/                        服务间对接 SDK（REST / MCP / RPC 客户端 + 19095 运维查询）
 └── test/                       端到端测试（真实 MySQL / PostgreSQL）
 ```
 
@@ -663,3 +664,26 @@ HTTP 面外，另开一个**只读**的 Kitex RPC 面，并随仓提供 `rpcx/` 
   | `KUBOARD_OTEL_INSECURE` | `true` | 跳过 TLS（生产设 false） |
   | `KUBOARD_OTEL_SAMPLE_RATE` | `1` | 采样率（0~1） |
   | `KUBOARD_OTEL_SERVICE_NAME` | `kubuddy` | resource 的 service.name |
+
+---
+
+## 17. 服务间对接 SDK（`sdk/`）
+
+平台 / 其他 Go 服务对接 kubuddy 的统一入口：`github.com/yi-nology/kubuddy-service/sdk`。
+三个子包对应三个对接面，另有 19095 运维查询面（审计 / 探针 / 指标）：
+
+| 包 | 对接面 | 入口 | 鉴权 |
+| --- | --- | --- | --- |
+| `sdk` | REST 主端口（9090）`/api/**`、`/k8s-api/**` | `sdk.NewClient(...)` | `<AK>.<SK>` 只读（需服务端 `AUTH_ACCEPT_ACCESS_KEY=1`）或人类 JWT |
+| `sdk/mcp` | MCP `POST /mcp`（同 9090） | `mcp.NewClient(...)` | 只认 `<AK>.<SK>`（JSON-RPC 2.0 + SSE，会话自动重建） |
+| `sdk/rpc` | Kitex 只读 RPC（9091，NNS 名 `kubuddy-rpc`） | `rpc.NewClient(...)` | metadata `x-kubuddy-access-key` = `<AK>.<SK>` |
+| `sdk`（Ops） | 19095 `/audit/events` `/healthz` `/readyz` `/metrics` | `WithOpsBaseURL` | 审计同 Bearer；探针 / 指标匿名 |
+
+已封装：集群列表 / 详情、集群缓存对象列表与缓存资源配置、变更计划列表 / 详情 / 审批 /
+拒绝 / 回滚 / 删除、审计事件游标翻页（`IterAuditEvents`）、探针与指标、MCP 工具调用、
+RPC 五个只读方法；其余 185 条路由可用 `Do` / `DoOps` 直调。
+通用能力：信封解包、`*APIError`（兼容信封 / ProblemDetail / `{error,reason}` / JSON-RPC
+error 并映射 `Err*` 哨兵）、只读请求重试（GET/HEAD/OPTIONS 429/5xx 退避，写请求不重试）、
+`Kb-Request-Id` 透传、泛型分页 `Page[T]` 与 `CollectPages`。
+
+代码示例与边界口径见 [`sdk/README.md`](sdk/README.md)。

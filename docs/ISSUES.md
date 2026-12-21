@@ -217,6 +217,7 @@
 | ISSUE-188 | P2 | 前端 | **侧栏子菜单展开箭头尺寸/位置/字形与原版不同**：原版为 Element Plus ArrowDown（1024 viewBox 实心 path）12×12，位于 x=156（行右边缘距离 34px），行右内距 44px，标题占满剩余宽度（104/110px，超长省略）；复刻为 lucide ChevronDown（24 viewBox 描边）16×16，位于 x=176（right 10px），行右内距 20px，标题仅自然宽度（max-width 140） | ✅ 已修（2026-12-21 第十九轮：`SubMenuContent.vue` 箭头换为内联 EP ArrowDown path、去掉 `size-4`、展开态补 `rotateZ(180deg)`/`transform:none`；`global.css` 侧栏竖排菜单覆写 padding-right 44px、标题 `flex:1 1 auto; min-width:0; max-width:none`、箭头 right 34px / 12×12 / margin-top -6px / transition 0.3s；43 双侧复验几何、标题宽度、展开旋转逐项一致；线上 index.html sha256 `4a9121ff06c5c0bd…`） |
 | ISSUE-189 | P2 | 前端 | **侧栏菜单悬停与展开子列表间距残留差异（深度对齐）**：① 复刻菜单标题 hover 文字/箭头颜色不变（原版变 rgb(31,35,41)），图标 hover 放大 scale(1.2) 且 transition 为 transform 0.25s（原版不放大、仅 fill 0.15s）；② 展开后首个子项 y=226（原版 228，顶层组整体少 2px/列表高少 4px，因 vben 子列表 ul 未建立 BFC，首末子项 margin 2px 折叠） | ✅ 已修（2026-12-21 第二十轮：`global.css` 侧栏作用域补标题 hover 颜色、图标 hover transform none + fill 过渡 0.15s、子列表 `display: flow-root`；43 双侧复验 hover 配色/箭头色、图标无放大、child y=228、展开收起与折叠侧栏正常；线上 index.html sha256 `4e910213d6613e75…`） |
 | ISSUE-190 | P1 | 前端 | **暗色主题侧栏整体未对齐 + 侧栏多出 vben 固定/折叠按钮 + 折叠态菜单尺寸错**：① 暗色菜单根节点切 `.is-dark` 未命中只在 `.is-light` 的覆盖变量 ⇒ 激活色 rgb(230,232,238)（原版 rgb(135,154,186)）、激活底 rgb(31,35,43)（原版 primary 24% 透明）、普通项 rgba(230,232,238,.8)（原版 rgb(182,187,198)）、hover 底不透明；② 暗色侧栏右边框 + 顶栏下边框 rgb(38,42,51)（原版 rgba(255,255,255,.08)）；③ 侧栏内多出固定 pin 按钮与底部折叠按钮占 42px，菜单区高 902（原版 944），折叠态菜单项 47 高 / x=6 / w=53（原版 40 / x=4 / w=57），折叠 logo x=18.5（原版 14.5） | ✅ 已修（2026-12-21 第二十一轮：`global.css` 菜单变量覆盖加 `.is-dark` 并补暗色激活色/底（55% 混正文、24% 透明）、侧栏/顶栏暗色分隔线 `border-hairline`、折叠态变量（collapse padding 0 20 / margin 2 4 / 高 40 / 圆角 8）；`preferences.ts` 关 `collapsedButton`/`fixedButton`，`layout-sidebar.vue` 折叠区高度按按钮开关计算、`layout-header.vue` 加 `kb-layout-header` 类；`basic.vue` 折叠 logo 补 margin-right 8px；43 双侧复验暗色菜单六项颜色逐值一致、边框一致、侧栏无按钮/菜单区 944、折叠项 40/x=4/w=57、logo x=14.5；线上 index.html sha256 `cb86df20405cf13a…`） |
+| ISSUE-191 | P2 | 前端 | **顶栏按钮图标尺寸与悬停/暗色配色未对齐**：原版顶栏图标 18×18（搜索 20×20）、hover 文字走主色文字版（亮色 rgb(57,90,143)、暗色 primary 55% 混正文）、hover 底 `--kb-color-bg-hover`（亮 rgba(15,23,42,.05) / 暗 rgba(255,255,255,.06)），暗色搜索按钮也是 55% 混色；复刻图标 16×16、hover 底用 fill-color-light（亮 rgb(249,250,251) / 暗 rgb(14,18,25)）、暗色搜索按钮/悬停仍是主色原色 rgb(57,90,143)，主题按钮与语言按钮另有组件内样式覆盖 | ✅ 已修（2026-12-21 第二十二轮：`global.css` 新增 `--kb-current-primary-text`（亮=当前主色、暗=55% 混正文）供顶栏按钮使用，`.header-icon-btn .el-icon/svg` 18×18 且 `.el-icon` font-size 18px，悬停色/底改 `--kb-current-primary-text` / `--kb-color-bg-hover`；`language-toggle.vue` 与 `KubuddyThemeSettings.vue` 的组件内 `.header-icon-btn` 悬停与图标尺寸同步对齐；43 双侧复验图标 18、搜索 20、明暗 hover 色/底、暗色搜索色逐值一致；线上 index.html sha256 `6b8ec0edc7ccf67d…`） |
 | ISSUE-166 | P3 | 后端 | **资源全景图抽屉 YAML 的嵌套对象字段序与原版不同，且缓存对象多出 `metadata.managedFields` 与 `null` 字段**（原版顶层/metadata 是 Java HashMap 桶序、嵌套保 apiserver 原序、NON_NULL 不写 null、缓存不含 managedFields；复刻此前全层字母序 + 有 managedFields + 有 `:null`。根因：`cluster_sync.go` 的 `saveSyncDataItemObj` 把对象解成 `map[string]any` 再 `mcpMarshalOrdered` 用 `sort.Strings` 序列化；输出侧 `clusterCacheItemOut.Data` 也是 `map[string]any`） | ✅ 已修（2026-12-16：`biz/service/cluster_object_content.go` 新增 `clusterObjectContent`（保序解码 → 删 `metadata.managedFields` → 顶层/metadata 按 Java HashMap 桶序 `javaHashMapKeyOrder` 重排、嵌套不动，`orderedmap.Map.Put` 自带 NON_NULL）；`cluster_sync.go:saveSyncDataItemObj` 改走它（失败回退旧路径）；`cluster_cache_list.go:toClusterCacheItem` 的 `Data` 改为保序结构；`cluster_cache2.go:listK8sObjectDirectly` 直连兜底同样保序。新增单测 `cluster_object_content_test.go` 4 例。**已实测**：`go test ./biz/service/... ./pkg/...` 全过；deploy 到 43 后 `restart-full-sync?scope=all` 重同步，43 双侧 cluster-cache 逐层键序 14/14 一致、`managedFields` 0 次、`:null` 0 次；`tools/kb_rm_yaml_order.mjs` 复拍 Pod/ConfigMap YAML **逐行一致**（3670 / 3416 字节，仅差原版末尾零宽字符）；`tools/kb_rm_yaml_toggles.mjs` 四种开关组合两侧同长（3670/5440 vs 3672/5442，差 2 字节零宽字符），取消勾选「隐藏 ManagedFields」两侧文本都不变） |
 | ISSUE-163 | P3 | 前端 | **资源全景图详情抽屉「YAML」页签的键序与原版不同**（原版 ConfigMap 顶层 `metadata → apiVersion → data → kind`、metadata 内 `uid → resourceVersion → name → namespace → creationTimestamp → annotations`；复刻端是字母序 `apiVersion → data → kind → metadata`） | ✅ 已修（2026-12-16：**前端** `detailYaml.ts` 加 Java `String.hashCode` + `HashMap` 桶序（`tableSizeFor`）重排**顶层与 metadata**；43 双侧 `tools/kb_rm_yaml_order.mjs` 复拍：ConfigMap 逐行一致（归一化零宽字符/不换行空格/行尾空白）、Pod/Service 顶层与 metadata 键序一致（提交 `a6a7b5a`）。**残留**：嵌套对象字段序仍为字母序（后端落库时把 JSON 解成 Go map 丢了原序） ⇒ 归 **ISSUE-166**） |
 | ISSUE-160 | P2 | 前端 | **/k8s/config-storage（configmaps）列表「大小」列与原版不一致**：原版按 data 各值 **UTF-8 字节数**之和、**1024 进制**、>=10 取整渲染（3983 B ⇒ `3.9 KB`），复刻旧实现用 `String.length` + 十进制 1000 且含 binaryData（⇒ `4.0 KB`） | ✅ 已修（2026-12-15：`columns.ts` 改 `humanSizeOriginal` + `configMapDataBytes`（TextEncoder UTF-8、1024 进制、>=10 取整、不含 binaryData）；补回归测试 5 例 + 变异自证；43 复拍 configmaps/deployments 两页 0 差异） |
@@ -10142,3 +10143,38 @@ viewBox 均为 `0 0 1024 1024`、渲染尺寸均为 18×18；首页 / 集群管�
 **未做 / 留 open**
 - 折叠态折叠菜单 hover 弹层（原版 el-tooltip / vben VbenTooltip）未逐像素对比，记 open；
 - 折叠 logo 纵向 0.5px 偏差（原版 img y=13.5 vs 复刻 14）未深究，记 open。
+
+### ISSUE-191 顶栏按钮图标尺寸 / 悬停 / 暗色配色对齐 —— ✅ 已修（第二十二轮）
+
+**怎么发现的**：ISSUE-190 之后继续对比暗色/亮色顶栏、页脚与内容区（30895 vs 30893 实测 computed style）。
+
+**原版规格（30895 实测）**：
+- 顶栏图标按钮 32×32、圆角 8；图标 18×18（全局搜索 glyph 20×20，色 = 主色文字版）；
+- 按钮默认色：亮 `rgb(75,85,99)` / 暗 `rgb(182,187,198)`；搜索按钮：亮 `rgb(57,90,143)` / 暗 `color(srgb 0.528824 0.603529 0.728431)`（primary 55% 混正文）；
+- hover：文字色 = 主色文字版（亮 `rgb(57,90,143)` / 暗 `color(srgb 0.528824 0.603529 0.728431)`），背景 `rgba(15,23,42,0.05)`（亮）/ `rgba(255,255,255,0.06)`（暗）= `--kb-color-bg-hover`。
+
+**复刻修复前**：图标 16×16（`.header-icon-btn svg` 被 Element Plus `.el-icon svg{width:1em}` 以及组件内样式压住）；hover 背景走 `--el-fill-color-light`（亮 `rgb(249,250,251)` / 暗 `rgb(14,18,25)`）；暗色搜索按钮与 hover 文字仍是 `rgb(57,90,143)`（原始主色、未混正文）。
+
+**修复**：
+- `apps/web-ele/src/styles/global.css`：
+  - 亮色根块新增 `--kb-current-primary-text: var(--kb-current-primary, #395a8f)`，暗色根块新增 `color-mix(in srgb, var(--kb-current-primary, #395a8f) 55%, var(--kb-color-text-primary))`（避开 `html:root .light` 把 `--el-color-primary` 重置成 #409eff 的坑）；
+  - `.header-icon-btn:hover:not(:disabled)` 颜色/背景改为 `var(--kb-current-primary-text, var(--kb-color-primary-text))` 与 `var(--kb-color-bg-hover)`；`.header-icon-btn--accent` 同色；
+  - `.header-icon-btn .el-icon, .header-icon-btn svg { width:18px; height:18px }` + `.header-icon-btn .el-icon { font-size:18px }`（使 EP 的 1em 规则同为 18）。
+- `packages/effects/layouts/src/widgets/language-toggle.vue`（scoped 样式）与 `apps/web-ele/src/components/KubuddyThemeSettings.vue`（非 scoped 样式）：组件内 `.header-icon-btn` 的 hover 色/底同步改为 `--kb-current-primary-text` / `--kb-color-bg-hover`，主题按钮图标 `.el-icon` 18px / svg 18×18。
+
+**43 双侧复验（30895 / 30893）**：
+| 指标 | 原版 30895 | 复刻 30893 |
+|---|---|---|
+| 收起/控件尺寸/语言/主题/全屏 svg | 18×18 | 18×18 |
+| 全局搜索 glyph | 20×20 | 20×20 |
+| 亮色搜索色 / hover 色 / hover 底 | rgb(57,90,143) / rgb(57,90,143) / rgba(15,23,42,0.05) | 一致 |
+| 暗色搜索色 / hover 色 / hover 底 | color(srgb .5288 .6035 .7284) / 同 / rgba(255,255,255,0.06) | 一致 |
+| 顶栏背景 / 下边框（暗） | rgb(17,21,29) / rgba(255,255,255,0.08) | 一致 |
+| 页脚（暗） | 透明底 / 31px 高 / 文案一致 | 一致 |
+
+**门禁**：`oxfmt --check`、`stylelint`、`eslint`、`vue-tsc`、`pnpm run build:ele` 全过。
+**部署**：`deploy/k3s43/deploy.sh apply` 成功；线上首页 sha256 `6b8ec0edc7ccf67d…` == 本地产物。
+**提交**：kubuddy-frontend `fix(layout): 顶栏按钮图标尺寸与悬停/暗色配色对齐原版`（已推送）。
+
+**未做 / 留 open**
+- 控件尺寸/语言按钮的 font-size 原版为 14px、复刻为 16px（仅图标按钮无文字，视觉无差），记 open。

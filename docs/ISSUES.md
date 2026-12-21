@@ -215,6 +215,7 @@
 | ISSUE-186 | P2 | 前端 | **侧栏菜单 Element Plus 图标仍是 lucide 近似图标**：原版 meta.icon 的 16 个 EP 图标是 1024 viewBox 实心 path（HomeFilled / Monitor / Lock / Star / Edit / Download / Upload / DataAnalysis / Share / Tickets / SetUp / Setting / Medal / FirstAidKit / FolderOpened / User），复刻 `menu-adapter.ts` 的 `EL_ICON_MAP` 映射到 lucide（24 viewBox 描边组件），字形明显不同 | ✅ 已修（2026-12-19 第十七轮：`components/epIcons.ts` 补齐 12 个 EP 路径并导出组件，`EL_ICON_MAP` 全量切换为本地 EP 组件；+3 单测；43 双侧 DOM 对比 16 个 EP 图标 path 逐字一致、尺寸 18×18） |
 | ISSUE-187 | P2 | 前端 | **「定制资源」下 CRD 分组行多出默认列表图标**：原版这类动态 CRD 分组无前置图标（只有右侧展开箭头，标题起始 x=48）；复刻 `SubMenuContent.vue` 的 `<VbenIcon :icon="icon" fallback>` 对 `icon=undefined` 渲染默认三条横线列表图标（`lucide-menu`，18×18），标题被推到 x=74 | ✅ 已修（2026-12-21 第十八轮：`sub-menu-content.vue` 改为 `v-if="!isMenuMore && icon"` 且去掉 `fallback`，无图标分组不渲染前置图标；+1 单测；43 双侧复验 CRD 行无前置图标、标题 x=48 与原版一致；线上 index.html sha256 `74bc51c079f41cd1…`） |
 | ISSUE-188 | P2 | 前端 | **侧栏子菜单展开箭头尺寸/位置/字形与原版不同**：原版为 Element Plus ArrowDown（1024 viewBox 实心 path）12×12，位于 x=156（行右边缘距离 34px），行右内距 44px，标题占满剩余宽度（104/110px，超长省略）；复刻为 lucide ChevronDown（24 viewBox 描边）16×16，位于 x=176（right 10px），行右内距 20px，标题仅自然宽度（max-width 140） | ✅ 已修（2026-12-21 第十九轮：`SubMenuContent.vue` 箭头换为内联 EP ArrowDown path、去掉 `size-4`、展开态补 `rotateZ(180deg)`/`transform:none`；`global.css` 侧栏竖排菜单覆写 padding-right 44px、标题 `flex:1 1 auto; min-width:0; max-width:none`、箭头 right 34px / 12×12 / margin-top -6px / transition 0.3s；43 双侧复验几何、标题宽度、展开旋转逐项一致；线上 index.html sha256 `4a9121ff06c5c0bd…`） |
+| ISSUE-189 | P2 | 前端 | **侧栏菜单悬停与展开子列表间距残留差异（深度对齐）**：① 复刻菜单标题 hover 文字/箭头颜色不变（原版变 rgb(31,35,41)），图标 hover 放大 scale(1.2) 且 transition 为 transform 0.25s（原版不放大、仅 fill 0.15s）；② 展开后首个子项 y=226（原版 228，顶层组整体少 2px/列表高少 4px，因 vben 子列表 ul 未建立 BFC，首末子项 margin 2px 折叠） | ✅ 已修（2026-12-21 第二十轮：`global.css` 侧栏作用域补标题 hover 颜色、图标 hover transform none + fill 过渡 0.15s、子列表 `display: flow-root`；43 双侧复验 hover 配色/箭头色、图标无放大、child y=228、展开收起与折叠侧栏正常；线上 index.html sha256 `4e910213d6613e75…`） |
 | ISSUE-166 | P3 | 后端 | **资源全景图抽屉 YAML 的嵌套对象字段序与原版不同，且缓存对象多出 `metadata.managedFields` 与 `null` 字段**（原版顶层/metadata 是 Java HashMap 桶序、嵌套保 apiserver 原序、NON_NULL 不写 null、缓存不含 managedFields；复刻此前全层字母序 + 有 managedFields + 有 `:null`。根因：`cluster_sync.go` 的 `saveSyncDataItemObj` 把对象解成 `map[string]any` 再 `mcpMarshalOrdered` 用 `sort.Strings` 序列化；输出侧 `clusterCacheItemOut.Data` 也是 `map[string]any`） | ✅ 已修（2026-12-16：`biz/service/cluster_object_content.go` 新增 `clusterObjectContent`（保序解码 → 删 `metadata.managedFields` → 顶层/metadata 按 Java HashMap 桶序 `javaHashMapKeyOrder` 重排、嵌套不动，`orderedmap.Map.Put` 自带 NON_NULL）；`cluster_sync.go:saveSyncDataItemObj` 改走它（失败回退旧路径）；`cluster_cache_list.go:toClusterCacheItem` 的 `Data` 改为保序结构；`cluster_cache2.go:listK8sObjectDirectly` 直连兜底同样保序。新增单测 `cluster_object_content_test.go` 4 例。**已实测**：`go test ./biz/service/... ./pkg/...` 全过；deploy 到 43 后 `restart-full-sync?scope=all` 重同步，43 双侧 cluster-cache 逐层键序 14/14 一致、`managedFields` 0 次、`:null` 0 次；`tools/kb_rm_yaml_order.mjs` 复拍 Pod/ConfigMap YAML **逐行一致**（3670 / 3416 字节，仅差原版末尾零宽字符）；`tools/kb_rm_yaml_toggles.mjs` 四种开关组合两侧同长（3670/5440 vs 3672/5442，差 2 字节零宽字符），取消勾选「隐藏 ManagedFields」两侧文本都不变） |
 | ISSUE-163 | P3 | 前端 | **资源全景图详情抽屉「YAML」页签的键序与原版不同**（原版 ConfigMap 顶层 `metadata → apiVersion → data → kind`、metadata 内 `uid → resourceVersion → name → namespace → creationTimestamp → annotations`；复刻端是字母序 `apiVersion → data → kind → metadata`） | ✅ 已修（2026-12-16：**前端** `detailYaml.ts` 加 Java `String.hashCode` + `HashMap` 桶序（`tableSizeFor`）重排**顶层与 metadata**；43 双侧 `tools/kb_rm_yaml_order.mjs` 复拍：ConfigMap 逐行一致（归一化零宽字符/不换行空格/行尾空白）、Pod/Service 顶层与 metadata 键序一致（提交 `a6a7b5a`）。**残留**：嵌套对象字段序仍为字母序（后端落库时把 JSON 解成 Go map 丢了原序） ⇒ 归 **ISSUE-166**） |
 | ISSUE-160 | P2 | 前端 | **/k8s/config-storage（configmaps）列表「大小」列与原版不一致**：原版按 data 各值 **UTF-8 字节数**之和、**1024 进制**、>=10 取整渲染（3983 B ⇒ `3.9 KB`），复刻旧实现用 `String.length` + 十进制 1000 且含 binaryData（⇒ `4.0 KB`） | ✅ 已修（2026-12-15：`columns.ts` 改 `humanSizeOriginal` + `configMapDataBytes`（TextEncoder UTF-8、1024 进制、>=10 取整、不含 binaryData）；补回归测试 5 例 + 变异自证；43 复拍 configmaps/deployments 两页 0 差异） |
@@ -10056,3 +10057,40 @@ viewBox 均为 `0 0 1024 1024`、渲染尺寸均为 18×18；首页 / 集群管�
 **门禁**：`oxfmt --check`、`eslint` 目标文件通过；`stylelint global.css` 通过；`vue-tsc` 无输出；`npx vsh lint` exit 0（20 既有 warnings / 0 errors）；`pnpm run build:ele` 成功。
 **部署**：`deploy/k3s43/deploy.sh apply` 成功；线上首页 sha256 `4a9121ff06c5c0bd…` == 本地构建产物；后端二进制 `ebc4df8578922b11…`（063f928）未变。
 **提交**：kubuddy-frontend `fix(layout): 侧栏子菜单展开箭头/右内距/标题省略对齐原版（EP ArrowDown 12×12）`（已推送）。
+
+### ISSUE-189 侧栏菜单悬停与展开子列表间距对齐 —— ✅ 已修（第二十轮）
+
+**怎么发现的**：ISSUE-188 之后继续对侧栏做深度双侧比对（激活态 / 悬停态 / 展开子列表盒模型）。
+
+**原版规格**（30895 DOM 实测，`aside .el-menu-item` / `.el-sub-menu__title`）：
+- 悬停：
+  - 行背景 `rgba(15, 23, 42, 0.05)`；子菜单标题 hover 时行/标题/箭头颜色都变 `rgb(31, 35, 41)`（图标 `color` 同步变深、`fill` 仍为 `rgb(75, 85, 99)`）；
+  - 图标 `transform: none`（不放大），`transition: fill 0.15s cubic-bezier(0.4, 0, 0.2, 1)`；
+  - 激活项 hover 颜色/背景保持不变（icon 也不放大）。
+- 展开子列表：原版 `ul.el-menu--inline` 建立独立格式上下文（`overflow-x: clip`），首/末子项 `margin: 2px 8px` **不折叠**：
+  工作负载组（y=184 h=40）展开后列表 y=226，首个子项「部署」y=228、h=40，holder 高 338。
+
+**复刻修复前**：
+- 子菜单标题 hover 背景变但文字/箭头颜色不变（vben 把 hover color 注释掉了）；
+- 图标 hover 被 `.vben-menu-item:hover .vben-menu__icon { transform: scale(1.2) }` 放大，`transition: transform 0.25s`；
+- 展开子列表首个子项 y=226（margin 折叠）、holder 高 334。
+
+**修复**（`apps/web-ele/src/styles/global.css`，侧栏 `.vben-menu.is-vertical` 作用域）：
+- `.vben-sub-menu-content:not(.is-active):hover { color: var(--kb-color-text-primary) }`；
+- `.vben-menu__icon { transition: fill 0.15s cubic-bezier(0.4, 0, 0.2, 1) }`；hover 时 `.vben-menu__icon { transform: none }`；
+- `.vben-sub-menu > ul { display: flow-root }`（仅 `:not(.is-collapse)`；关闭态 v-show 内联 `display:none` 仍生效）。
+
+**43 双侧复验（30895 / 30893）**：
+| 指标 | 原版 30895 | 复刻 30893 |
+|---|---|---|
+| 标题行 hover color / bg | rgb(31,35,41) / rgba(15,23,42,0.05) | 一致 |
+| hover 箭头 color | rgb(31,35,41) | rgb(31,35,41) |
+| hover 图标 transform / transition | none / fill 0.15s cubic-bezier(0.4,0,0.2,1) | 一致 |
+| 激活项 hover | bg rgb(235,239,244) color rgb(57,90,143) icon transform none | 一致 |
+| 展开子项「部署」rect | x=8 y=228 w=194 h=40 | x=8 y=228 w=194 h=40 |
+| 展开 holder 高 | 338 | 338 |
+| 展开/收起切换 + 折叠侧栏 | — | 关闭后列表 display:none / 折叠宽 66 正常 |
+
+**门禁**：`stylelint global.css`、`oxfmt --check` 通过；`pnpm run build:ele` 成功。
+**部署**：`deploy/k3s43/deploy.sh apply` 成功；线上首页 sha256 `4e910213d6613e75…` == 本地构建产物。
+**提交**：kubuddy-frontend `fix(layout): 侧栏菜单悬停配色/图标缩放与子列表间距对齐原版`（已推送）。

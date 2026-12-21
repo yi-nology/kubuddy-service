@@ -218,6 +218,7 @@
 | ISSUE-189 | P2 | 前端 | **侧栏菜单悬停与展开子列表间距残留差异（深度对齐）**：① 复刻菜单标题 hover 文字/箭头颜色不变（原版变 rgb(31,35,41)），图标 hover 放大 scale(1.2) 且 transition 为 transform 0.25s（原版不放大、仅 fill 0.15s）；② 展开后首个子项 y=226（原版 228，顶层组整体少 2px/列表高少 4px，因 vben 子列表 ul 未建立 BFC，首末子项 margin 2px 折叠） | ✅ 已修（2026-12-21 第二十轮：`global.css` 侧栏作用域补标题 hover 颜色、图标 hover transform none + fill 过渡 0.15s、子列表 `display: flow-root`；43 双侧复验 hover 配色/箭头色、图标无放大、child y=228、展开收起与折叠侧栏正常；线上 index.html sha256 `4e910213d6613e75…`） |
 | ISSUE-190 | P1 | 前端 | **暗色主题侧栏整体未对齐 + 侧栏多出 vben 固定/折叠按钮 + 折叠态菜单尺寸错**：① 暗色菜单根节点切 `.is-dark` 未命中只在 `.is-light` 的覆盖变量 ⇒ 激活色 rgb(230,232,238)（原版 rgb(135,154,186)）、激活底 rgb(31,35,43)（原版 primary 24% 透明）、普通项 rgba(230,232,238,.8)（原版 rgb(182,187,198)）、hover 底不透明；② 暗色侧栏右边框 + 顶栏下边框 rgb(38,42,51)（原版 rgba(255,255,255,.08)）；③ 侧栏内多出固定 pin 按钮与底部折叠按钮占 42px，菜单区高 902（原版 944），折叠态菜单项 47 高 / x=6 / w=53（原版 40 / x=4 / w=57），折叠 logo x=18.5（原版 14.5） | ✅ 已修（2026-12-21 第二十一轮：`global.css` 菜单变量覆盖加 `.is-dark` 并补暗色激活色/底（55% 混正文、24% 透明）、侧栏/顶栏暗色分隔线 `border-hairline`、折叠态变量（collapse padding 0 20 / margin 2 4 / 高 40 / 圆角 8）；`preferences.ts` 关 `collapsedButton`/`fixedButton`，`layout-sidebar.vue` 折叠区高度按按钮开关计算、`layout-header.vue` 加 `kb-layout-header` 类；`basic.vue` 折叠 logo 补 margin-right 8px；43 双侧复验暗色菜单六项颜色逐值一致、边框一致、侧栏无按钮/菜单区 944、折叠项 40/x=4/w=57、logo x=14.5；线上 index.html sha256 `cb86df20405cf13a…`） |
 | ISSUE-191 | P2 | 前端 | **顶栏按钮图标尺寸与悬停/暗色配色未对齐**：原版顶栏图标 18×18（搜索 20×20）、hover 文字走主色文字版（亮色 rgb(57,90,143)、暗色 primary 55% 混正文）、hover 底 `--kb-color-bg-hover`（亮 rgba(15,23,42,.05) / 暗 rgba(255,255,255,.06)），暗色搜索按钮也是 55% 混色；复刻图标 16×16、hover 底用 fill-color-light（亮 rgb(249,250,251) / 暗 rgb(14,18,25)）、暗色搜索按钮/悬停仍是主色原色 rgb(57,90,143)，主题按钮与语言按钮另有组件内样式覆盖 | ✅ 已修（2026-12-21 第二十二轮：`global.css` 新增 `--kb-current-primary-text`（亮=当前主色、暗=55% 混正文）供顶栏按钮使用，`.header-icon-btn .el-icon/svg` 18×18 且 `.el-icon` font-size 18px，悬停色/底改 `--kb-current-primary-text` / `--kb-color-bg-hover`；`language-toggle.vue` 与 `KubuddyThemeSettings.vue` 的组件内 `.header-icon-btn` 悬停与图标尺寸同步对齐；43 双侧复验图标 18、搜索 20、明暗 hover 色/底、暗色搜索色逐值一致；线上 index.html sha256 `6b8ec0edc7ccf67d…`） |
+| ISSUE-192 | P2 | 前端 | **Element Plus 链接按钮（is-link）暗色配色与字重未对齐**：原版 `el-button--primary.is-link` 亮色 rgb(57,90,143) / 暗色 color(srgb .5288 .6035 .7284)（primary 55% 混正文），hover 亮 color(srgb .167451 .234314 .340784) / 暗 color(srgb .596667 .659216 .765686)（primary 45% 混正文），字重 400；复刻暗色仍为主色原色 rgb(57,90,143)、hover rgb(39,55,82)、字重 500（影响列表对象名链接、展开、行内 创建副本/编辑/YAML 等） | ✅ 已修（2026-12-21 第二十三轮：`global.css` 新增 `--kb-current-primary-text-hover`（亮暗同为 primary 45% 混正文），`.el-button.is-link { font-weight:400 }`、`.el-button.el-button--primary.is-link` 颜色走 `--kb-current-primary-text`、hover/focus 走 `--kb-current-primary-text-hover`；43 双侧复验明暗默认/hover 色与字重逐值一致；线上 index.html sha256 `0c1ea5f5dbf1b165…`） |
 | ISSUE-166 | P3 | 后端 | **资源全景图抽屉 YAML 的嵌套对象字段序与原版不同，且缓存对象多出 `metadata.managedFields` 与 `null` 字段**（原版顶层/metadata 是 Java HashMap 桶序、嵌套保 apiserver 原序、NON_NULL 不写 null、缓存不含 managedFields；复刻此前全层字母序 + 有 managedFields + 有 `:null`。根因：`cluster_sync.go` 的 `saveSyncDataItemObj` 把对象解成 `map[string]any` 再 `mcpMarshalOrdered` 用 `sort.Strings` 序列化；输出侧 `clusterCacheItemOut.Data` 也是 `map[string]any`） | ✅ 已修（2026-12-16：`biz/service/cluster_object_content.go` 新增 `clusterObjectContent`（保序解码 → 删 `metadata.managedFields` → 顶层/metadata 按 Java HashMap 桶序 `javaHashMapKeyOrder` 重排、嵌套不动，`orderedmap.Map.Put` 自带 NON_NULL）；`cluster_sync.go:saveSyncDataItemObj` 改走它（失败回退旧路径）；`cluster_cache_list.go:toClusterCacheItem` 的 `Data` 改为保序结构；`cluster_cache2.go:listK8sObjectDirectly` 直连兜底同样保序。新增单测 `cluster_object_content_test.go` 4 例。**已实测**：`go test ./biz/service/... ./pkg/...` 全过；deploy 到 43 后 `restart-full-sync?scope=all` 重同步，43 双侧 cluster-cache 逐层键序 14/14 一致、`managedFields` 0 次、`:null` 0 次；`tools/kb_rm_yaml_order.mjs` 复拍 Pod/ConfigMap YAML **逐行一致**（3670 / 3416 字节，仅差原版末尾零宽字符）；`tools/kb_rm_yaml_toggles.mjs` 四种开关组合两侧同长（3670/5440 vs 3672/5442，差 2 字节零宽字符），取消勾选「隐藏 ManagedFields」两侧文本都不变） |
 | ISSUE-163 | P3 | 前端 | **资源全景图详情抽屉「YAML」页签的键序与原版不同**（原版 ConfigMap 顶层 `metadata → apiVersion → data → kind`、metadata 内 `uid → resourceVersion → name → namespace → creationTimestamp → annotations`；复刻端是字母序 `apiVersion → data → kind → metadata`） | ✅ 已修（2026-12-16：**前端** `detailYaml.ts` 加 Java `String.hashCode` + `HashMap` 桶序（`tableSizeFor`）重排**顶层与 metadata**；43 双侧 `tools/kb_rm_yaml_order.mjs` 复拍：ConfigMap 逐行一致（归一化零宽字符/不换行空格/行尾空白）、Pod/Service 顶层与 metadata 键序一致（提交 `a6a7b5a`）。**残留**：嵌套对象字段序仍为字母序（后端落库时把 JSON 解成 Go map 丢了原序） ⇒ 归 **ISSUE-166**） |
 | ISSUE-160 | P2 | 前端 | **/k8s/config-storage（configmaps）列表「大小」列与原版不一致**：原版按 data 各值 **UTF-8 字节数**之和、**1024 进制**、>=10 取整渲染（3983 B ⇒ `3.9 KB`），复刻旧实现用 `String.length` + 十进制 1000 且含 binaryData（⇒ `4.0 KB`） | ✅ 已修（2026-12-15：`columns.ts` 改 `humanSizeOriginal` + `configMapDataBytes`（TextEncoder UTF-8、1024 进制、>=10 取整、不含 binaryData）；补回归测试 5 例 + 变异自证；43 复拍 configmaps/deployments 两页 0 差异） |
@@ -10178,3 +10179,32 @@ viewBox 均为 `0 0 1024 1024`、渲染尺寸均为 18×18；首页 / 集群管�
 
 **未做 / 留 open**
 - 控件尺寸/语言按钮的 font-size 原版为 14px、复刻为 16px（仅图标按钮无文字，视觉无差），记 open。
+
+### ISSUE-192 列表页链接按钮（is-link）配色与字重对齐 —— ✅ 已修（第二十三轮）
+
+**怎么发现的**：ISSUE-191 之后对比部署列表页（`/k8s/apps/deployments`）在亮/暗两侧的表格与工具栏样式，发现表头、行高、行底、分页、筛选按钮、范围切换等已一致，唯 `el-button is-link` 系列（对象名链接、`展开`、行内 `创建副本`/`编辑`/`YAML`）有差异。
+
+**原版规格（30895 实测）**：
+- `el-button--primary.is-link` 默认色：亮 `rgb(57,90,143)` / 暗 `color(srgb 0.528824 0.603529 0.728431)`（= primary 55% 混 `--kb-color-text-primary`）；
+- hover 色：亮 `color(srgb 0.167451 0.234314 0.340784)` / 暗 `color(srgb 0.596667 0.659216 0.765686)`（= primary 45% 混正文）；
+- 字重：`is-link` 按钮 400（实心/默认按钮仍 500）；
+- 行内操作非链接图标按钮的色调（绿/蓝/红）与大小保持不变。
+
+**复刻修复前**：暗色链接按钮仍是主色原色 `rgb(57,90,143)`，hover 为 `rgb(39,55,82)`；字重 500（Element Plus 默认 `--el-button-font-weight`）。
+
+**修复**（`apps/web-ele/src/styles/global.css`）：
+- 亮/暗根块新增 `--kb-current-primary-text-hover: color-mix(in srgb, var(--kb-current-primary, #395a8f) 45%, var(--kb-color-text-primary))`（公式在两个主题下分别得到原版两种 hover 色）；
+- `.el-button.is-link { font-weight: 400; }`；
+- `.el-button.el-button--primary.is-link { color: var(--kb-current-primary-text, var(--kb-color-primary-text)); }`，`:not(.is-disabled):hover/:focus` 走 `--kb-current-primary-text-hover`（特异性压过 Element Plus 的 `.el-button--primary.is-link` 变量与 `.el-button.is-link:hover`）。
+
+**43 双侧复验（30895 / 30893）**：
+| 指标 | 原版 30895 | 复刻 30893 |
+|---|---|---|
+| 亮色 is-link 默认 / hover | rgb(57,90,143) / color(srgb .167451 .234314 .340784) | 一致 |
+| 暗色 is-link 默认 / hover | color(srgb .528824 .603529 .728431) / color(srgb .596667 .659216 .765686) | 一致 |
+| is-link 字重 / 实心按钮字重 | 400 / 500 | 400 / 500 |
+| 部署列表表头 / 行高 / 行底 / 分页 | 已一致（未改动） | 一致 |
+
+**门禁**：`stylelint`、`oxfmt --check`、`pnpm run build:ele` 通过。
+**部署**：`deploy/k3s43/deploy.sh apply` 成功；线上首页 sha256 `0c1ea5f5dbf1b165…` == 本地产物。
+**提交**：kubuddy-frontend `fix(ui): 列表页 is-link 链接按钮配色与字重对齐原版`（已推送）。

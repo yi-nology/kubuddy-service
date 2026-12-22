@@ -3,6 +3,14 @@
 > 本文件由 `scripts/gen-changelog.sh` 从 git tag + 提交信息自动生成，请勿手工编辑。
 > 发布流程：`git tag vX.Y.Z && git push origin vX.Y.Z && ./scripts/gen-changelog.sh`。
 
+## [v0.3.18] - 2026-12-23
+
+### 修复
+
+- 防止集群同步误归档并修复多副本租约与会话共享 (42e6e73)
+- 修 HPA 1↔2 抖动（scaleUp 稳定窗 120s）+ 镜像版部署模板对齐现网运维面 (07b8deb)
+- 二进制发布构建补充 oekit/core/version 注入（对齐 Dockerfile） (1a4c00e)
+
 ## [v0.3.17] - 2026-12-22
 
 ### 新增

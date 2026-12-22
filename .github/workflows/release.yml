@@ -117,11 +117,14 @@ jobs:
           BUILD_TIME: ${{ steps.buildtime.outputs.value }}
         run: |
           set -euo pipefail
-          mkdir -p dist
+          # 先在检出目录外构建，避免前一份二进制让后续平台带上 +dirty。
+          build_dir="$(mktemp -d "${RUNNER_TEMP}/kubuddy.XXXXXXXX")"
+          trap 'rm -rf -- "$build_dir"' EXIT
           for target in linux/amd64 linux/arm64 darwin/arm64; do
             os="${target%/*}"; arch="${target#*/}"
+            binary="${build_dir}/kubuddy-${os}-${arch}"
             GOOS="$os" GOARCH="$arch" CGO_ENABLED=0 \
-              go build -trimpath -tags timetzdata \
+              go build -buildvcs=true -trimpath -tags timetzdata \
               -ldflags "-s -w \
                 -X github.com/yi-nology/kubuddy-service/pkg/version.version=${TAG} \
                 -X github.com/yi-nology/kubuddy-service/pkg/version.commit=${COMMIT} \
@@ -130,8 +133,14 @@ jobs:
                 -X github.com/oekit/core/version.BuildCommit=${COMMIT} \
                 -X github.com/oekit/core/version.BuildBranch=main \
                 -X github.com/oekit/core/version.BuildTime=${BUILD_TIME}" \
-              -o "dist/kubuddy-${os}-${arch}" .
+              -o "$binary" .
+            if ! go version -m "$binary" | grep -Fx $'\tbuild\tvcs.modified=false' >/dev/null; then
+              echo "::error::${target} 缺少 vcs.modified=false，工作区有改动或二进制缺少版本控制信息"
+              exit 1
+            fi
           done
+          mkdir -p dist
+          mv "${build_dir}"/kubuddy-* dist/
           ( cd dist && shasum -a 256 ./* > kubuddy-checksums.txt )
 
       # 机器可读的「产物清单」：版本 ↔ 提交 ↔ 每个二进制的 sha256 一一对应，

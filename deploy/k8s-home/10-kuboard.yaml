@@ -163,6 +163,27 @@ spec:
               value: redis
             - name: KUBOARD_CACHE_REDIS_NODES
               value: "redis.kuboard.svc.cluster.local:6379"
+            # 服务注册与发现（NNS，2026-12-22）：平台 Nacos 实例 = fuxi/fuxi-nacos
+            # （HTTP 8848 / gRPC 9848，auth_enabled=true）。namespace 与 group 沿用
+            # 平台口径（enjoydream / DEFAULT_GROUP，fuxi-* 服务同源）；HTTP 端点
+            # kubuddy-service（9090）与 RPC 端点 kubuddy-rpc（9091）分名注册。
+            # NACOS_PASSWORD 占位符由 deploy/secret-render.sh 从本机注入（公开仓不落真值）。
+            # ⚠ 配置了 NACOS_ADDR 也会启用配置中心拉取（dataId=kubuddy.yaml，见 README）：
+            #   enjoydream 下未发布该配置 ⇒ 空内容回落本地配置（仅 WARN，不阻断启动）。
+            - name: NACOS_ADDR
+              value: "fuxi-nacos.fuxi.svc.cluster.local:8848"
+            - name: NACOS_NAMESPACE_ID
+              value: enjoydream
+            - name: NACOS_GROUP
+              value: DEFAULT_GROUP
+            - name: NACOS_SERVICE_NAME
+              value: kubuddy-service
+            - name: NACOS_RPC_SERVICE_NAME
+              value: kubuddy-rpc
+            - name: NACOS_USERNAME
+              value: nacos
+            - name: NACOS_PASSWORD
+              value: "__KB_NACOS_PASSWORD__"
           ports:
             - name: http
               containerPort: 9090

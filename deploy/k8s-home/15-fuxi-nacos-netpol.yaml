@@ -1,0 +1,36 @@
+# 放行 kuboard 命名空间的 kubuddy-service 访问平台 Nacos（fuxi/fuxi-nacos）。
+#
+# 背景（2026-12-22 实测）：fuxi 命名空间有两条默认 NetworkPolicy：
+#   - fuxi-default-deny-ingress（全拒绝入站）
+#   - fuxi-allow-intra-and-lan（只放行 fuxi 本命名空间、kube-system、
+#     rental-platform、fuxi-monitoring 以及 10.10.0.0/16 节点网段）
+# kuboard 命名空间不在白名单里 ⇒ Pod 访问 fuxi-nacos.fuxi.svc.cluster.local:8848/9848
+# 被 Connection refused/超时 ⇒ kubuddy 的 Nacos 注册失败（client not connected, STARTING）。
+#
+# 本策略是**最小追加白名单**：只放行 kuboard → app=nacos 的 8848（HTTP）+ 9848（gRPC），
+# 不改动 fuxi 既有两条策略（避免 kuboard 获得访问 fuxi 其它服务的权限）。
+#
+# 应用：kubectl --context prod-home apply -f deploy/k8s-home/15-fuxi-nacos-netpol.yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-kuboard-to-nacos
+  namespace: fuxi
+  labels:
+    app.kubernetes.io/managed-by: kubuddy-deploy
+spec:
+  podSelector:
+    matchLabels:
+      app: nacos
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kuboard
+      ports:
+        - protocol: TCP
+          port: 8848
+        - protocol: TCP
+          port: 9848

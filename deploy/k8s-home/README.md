@@ -756,10 +756,12 @@ tar -xzf /tmp/$FILE && ( [ -f /app/bin/kubuddy-service ] && chmod +x /app/bin/ku
 
 本仓已转公开，**清单里不落真口令**：
 `deploy/k8s-home/00-mysql.yaml` 用 `__KB_MYSQL_ROOT_PASSWORD__` / `__KB_MYSQL_APP_PASSWORD__`，
-`10-kuboard.yaml` 的 `DB_PASSWORD` 与 `30-orig.yaml`（原版 Kuboard）用 `__KB_MYSQL_APP_PASSWORD__`。
+`10-kuboard.yaml` 的 `DB_PASSWORD` 与 `30-orig.yaml`（原版 Kuboard）用 `__KB_MYSQL_APP_PASSWORD__`；
+2026-12-22 起 `10-kuboard.yaml` 的 `NACOS_PASSWORD` 用 `__KB_NACOS_PASSWORD__`。
 
 真值只在本机，取值顺序：**环境变量 → 本机文件** `~/.kb-local/mysql.env`
-（`KB_MYSQL_ROOT_PASSWORD=...` / `KB_MYSQL_APP_PASSWORD=...`）。
+（`KB_MYSQL_ROOT_PASSWORD=...` / `KB_MYSQL_APP_PASSWORD=...`）；Nacos 鉴权口令放在
+`~/.kb-local/nacos.env`（`KB_NACOS_PASSWORD=...`，值与 `fuxi/fuxi-secrets` 的 `NACOS_PASSWORD` 一致）。
 
 `deploy.sh apply` 会调 `../secret-render.sh` 渲染占位符后再 apply；
 **取不到口令直接中止**，绝不把占位符原样下发（应用会拿占位符当口令连库 ⇒
@@ -822,8 +824,53 @@ bash deploy/k3s43/deploy.sh apply
 | SSE 事件通道 | Redis（`KUBOARD_CACHE_PROVIDER=redis` + `redis.kuboard.svc.cluster.local:6379`） | 多副本必须用 Redis 通道：发布/订阅与回放历史都在 Redis（内存模式换副本即补不到事件）|
 | MCP 会话 / clientInfo | Redis 共享存储（`kubuddy:mcp:session:<id>` / `kubuddy:mcp:client:<userID>`） | 会话在副本 A 建、后续请求落到副本 B 仍有效；Redis 故障回退进程内 map |
 | 后台同步/清理 worker | DB 租约 leader 选举（`pkg/leader`） | 仅 leader 执行集群同步/清理/计划恢复，多副本不重复跑 |
-| RPC 面 | 未在本环境配 Nacos | 平台侧按 NNS 发现 `kubuddy-rpc` 需配 `NACOS_ADDR` 等（本环境 RPC 只做端口转发冒烟）|
+| 服务发现（NNS） | Nacos `fuxi-nacos.fuxi.svc.cluster.local:8848`（namespace `enjoydream` / group `DEFAULT_GROUP`） | HTTP 端点 `kubuddy-service`（9090）与 RPC 端点 `kubuddy-rpc`（9091）分名注册；需 fuxi 命名空间 NetworkPolicy 放行（见下节）|
 
 ⚠️ Redis 是无持久化的 emptyDir/best-effort 缓存（`--save "" --appendonly no --maxmemory 128mb allkeys-lru`）：
 Redis 重启会丢 SSE 回放历史与 MCP 会话（客户端重连/重新 initialize 即可恢复）；Redis 不可用期间
 `/readyz` 会 503（副本摘流量）。
+
+### 服务注册与发现（Nacos / NNS，2026-12-22）
+
+`10-kuboard.yaml` 已为 kubuddy-service 接上平台 Nacos（`fuxi/fuxi-nacos` v2.5.4，auth_enabled=true）：
+
+| 环境变量 | 值 | 说明 |
+| --- | --- | --- |
+| `NACOS_ADDR` | `fuxi-nacos.fuxi.svc.cluster.local:8848` | 同集群跨命名空间；gRPC 端口由 SDK 默认取 port+1000=9848（Service 已暴露 8848/9848） |
+| `NACOS_NAMESPACE_ID` | `enjoydream` | 与平台 `fuxi-*` 服务同一 namespace（Nacos 里已注册 9 个 fuxi-* 服务） |
+| `NACOS_GROUP` | `DEFAULT_GROUP` | — |
+| `NACOS_SERVICE_NAME` | `kubuddy-service` | HTTP 端点注册名，端口 9090 |
+| `NACOS_RPC_SERVICE_NAME` | `kubuddy-rpc` | RPC 端点注册名，端口 9091（NNS Instance 单端口模型 ⇒ HTTP/RPC 分名注册） |
+| `NACOS_USERNAME` / `NACOS_PASSWORD` | `nacos` / `__KB_NACOS_PASSWORD__` | 口令占位符，由 `secret-render.sh` 从 `~/.kb-local/nacos.env` 注入（不落仓） |
+
+已注册实例（多副本各一条）：`kubuddy-rpc` → `<podIP>:9091`，`kubuddy-service` → `<podIP>:9090`，
+元数据带 `version`（如 `v0.3.16-114-ge5a375d`）。滚动更新/缩容时旧 Pod 关闭前 deregister。
+
+⚠️ **配置中心连带副作用**：`NACOS_ADDR` 一配齐，启动期 `config.StartNacosConfig` 也会启用。
+当前 namespace `enjoydream` ≠ `prod` ⇒ 推导 dataId = `kubuddy.yaml`（不触发 prod 的 `-prod` 强校验）；
+该 dataId 未发布 ⇒ `GetConfig` 返回空内容 ⇒ 仅 WARN 并保留本地配置（不阻断启动）。
+**不要**把 `deploy/nacos/kubuddy-prod.yaml` 原样发到这里：它的 `database.url` / `redis.nodes` 指向
+`*.databases.svc.cluster.local`（不是本集群的 `mysql.kuboard.svc.cluster.local` / `redis.kuboard.svc.cluster.local`），
+发布后会在启动期覆盖本地连接串。
+
+⚠️ **NetworkPolicy 前置（fuxi 命名空间）**：`fuxi` 有 `fuxi-default-deny-ingress` +
+`fuxi-allow-intra-and-lan`（只白名单 fuxi 自身、kube-system、rental-platform、fuxi-monitoring 与
+10.10.0.0/16 节点网段）⇒ `kuboard` 命名空间 Pod 访问 `fuxi-nacos:8848/9848` 会被拒/超时，表现为
+Pod 启动日志：
+
+```
+level=ERROR msg="nns register failed (deferred) — service will NOT be discoverable" ... err="registry/nacos: register [kubuddy-rpc]: client not connected, current status:STARTING"
+```
+
+且 Nacos 里 `kubuddy-service` / `kubuddy-rpc` 实例数为 0。放行策略已入库
+`deploy/k8s-home/15-fuxi-nacos-netpol.yaml`（`allow-kuboard-to-nacos`：仅放行 kuboard → `app=nacos`
+的 8848/9848，不改 fuxi 既有两条策略）；新集群部署前先执行：
+
+```bash
+kubectl --context prod-home apply -f deploy/k8s-home/15-fuxi-nacos-netpol.yaml
+```
+
+验证：`kubectl -n kuboard logs deploy/kubuddy-service | grep -E "Nacos|NNS|registered"` 应看到
+`NNS initialized` 与 `registered (deferred)`（service=kubuddy-service / kubuddy-rpc）；
+Nacos 查询 `GET /nacos/v1/ns/instance/list?serviceName=kubuddy-rpc&namespaceId=enjoydream`
+返回各副本 Pod IP:9091。

@@ -668,19 +668,20 @@ HTTP 面外，另开一个**只读**的 Kitex RPC 面，并随仓提供 `rpcx/` 
 
 ## 17. 服务间对接 SDK（独立仓库 `kubuddy-sdk`）
 
-平台 / 其他 Go 服务对接 kubuddy 的 SDK 已拆分为独立仓库：
-[`yi-nology/kubuddy-sdk`](https://github.com/yi-nology/kubuddy-sdk)（模块
-`github.com/yi-nology/kubuddy-sdk`，初始版本 `v0.1.0`）。本仓不再内嵌 SDK 代码；
-契约面变化时需同步更新该仓（RPC 生成代码内嵌于 SDK 仓 `rpc/internal/kubuddyrpc/`）。
+平台 / 其他 Go 服务对接 kubuddy 的 SDK 在独立仓库：
+[`yi-nology/kubuddy-sdk`](https://github.com/yi-nology/kubuddy-sdk)（多语言布局：共享
+`spec/` 契约 + `go/`、`python/`、`java/`、`rust/` 语言目录；Go 模块
+`github.com/yi-nology/kubuddy-sdk/go`，tag `go/v0.2.0`）。本仓不再内嵌 SDK 代码；
+契约面变化时按该仓 `tools/sync-spec.py` 同步（RPC 生成代码内嵌于 `go/rpc/internal/kubuddyrpc/`）。
 
 | 包（导入路径） | 对接面 | 鉴权 |
 | --- | --- | --- |
-| `github.com/yi-nology/kubuddy-sdk` | REST 主端口（9090）`/api/**`、`/k8s-api/**` + 19095 运维查询面（审计 / 探针 / 指标） | `<AK>.<SK>` 只读（需本仓 `AUTH_ACCEPT_ACCESS_KEY=1`）或人类 JWT |
-| `github.com/yi-nology/kubuddy-sdk/mcp` | MCP `POST /mcp`（同 9090，JSON-RPC 2.0 + SSE，会话自动重建） | 只认 `<AK>.<SK>` |
-| `github.com/yi-nology/kubuddy-sdk/rpc` | Kitex 只读 RPC（9091，NNS 名 `kubuddy-rpc`） | metadata `x-kubuddy-access-key` = `<AK>.<SK>` |
+| `github.com/yi-nology/kubuddy-sdk/go` | REST 主端口（9090）`/api/**`、`/k8s-api/**` + 19095 运维查询面（审计 / 探针 / 指标） | `<AK>.<SK>` 只读（需本仓 `AUTH_ACCEPT_ACCESS_KEY=1`）或人类 JWT |
+| `github.com/yi-nology/kubuddy-sdk/go/mcp` | MCP `POST /mcp`（同 9090，JSON-RPC 2.0 + SSE，会话自动重建） | 只认 `<AK>.<SK>` |
+| `github.com/yi-nology/kubuddy-sdk/go/rpc` | Kitex 只读 RPC（9091，NNS 名 `kubuddy-rpc`） | metadata `x-kubuddy-access-key` = `<AK>.<SK>` |
 
 ```bash
-go get github.com/yi-nology/kubuddy-sdk@v0.1.0
+go get github.com/yi-nology/kubuddy-sdk/go@v0.2.0
 ```
 
 安装、代码示例、错误 / 重试口径与 RPC 契约同步步骤见该仓

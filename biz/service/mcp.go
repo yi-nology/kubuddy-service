@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -14,6 +15,7 @@ import (
 	"github.com/cloudwego/hertz/pkg/protocol/consts"
 	"github.com/oekit/authx/uidgen"
 	"github.com/oekit/logx"
+	"github.com/redis/go-redis/v9"
 
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/authz"
@@ -46,6 +48,51 @@ var (
 	mcpSessionsMu sync.RWMutex
 	mcpSessions   = map[string]*mcpSession{}
 )
+
+// MCP 会话与 clientInfo 的跨实例共享存储（KUBOARD_CACHE_PROVIDER=redis 时由 service.New 注入）。
+//
+// 多副本部署时 kube-proxy 会在副本间轮询：initialize 在副本 A 建的会话，后续 tools/list
+// 可能落到副本 B ⇒ 无共享存储时必然 404 Session not found。Redis 模式把会话存在
+// 「kubuddy:mcp:session:<id>」、clientInfo 存在「kubuddy:mcp:client:<userID>」，读写失败
+// 回退进程内 map（与 SSE 通道的 fail-open 口径一致）。nil ⇒ 单实例/测试的进程内形态。
+const (
+	mcpRedisSessionPrefix = "kubuddy:mcp:session:"
+	mcpRedisClientPrefix  = "kubuddy:mcp:client:"
+	mcpRedisOpTimeout     = 2 * time.Second
+)
+
+var (
+	mcpSharedRedisMu sync.RWMutex
+	mcpSharedRedis   *redis.Client
+)
+
+// setMCPSharedRedis 注入（或清除）MCP 共享存储客户端。
+func setMCPSharedRedis(rdb *redis.Client) {
+	mcpSharedRedisMu.Lock()
+	mcpSharedRedis = rdb
+	mcpSharedRedisMu.Unlock()
+}
+
+func getMCPSharedRedis() *redis.Client {
+	mcpSharedRedisMu.RLock()
+	defer mcpSharedRedisMu.RUnlock()
+	return mcpSharedRedis
+}
+
+// mcpStoreSession 登记会话：本地内存始终写入（Redis 故障时本实例仍可用），Redis 可用时同步写共享键。
+func mcpStoreSession(sess *mcpSession) {
+	mcpSessionsMu.Lock()
+	mcpSessions[sess.ID] = sess
+	mcpSessionsMu.Unlock()
+	if rdb := getMCPSharedRedis(); rdb != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), mcpRedisOpTimeout)
+		err := rdb.Set(ctx, mcpRedisSessionPrefix+sess.ID, sess.UserID, 0).Err()
+		cancel()
+		if err != nil {
+			logx.Warn("MCP 会话共享存储写入失败（本实例内存仍可用）", "err", err)
+		}
+	}
+}
 
 // RegisterMCP 注册 MCP 端点。
 //
@@ -237,11 +284,9 @@ func (s *Services) handleMCP(c *app.RequestContext) {
 		// register + recordLastClientInfo）：plan.client_name 与审计的
 		// client_name/client_version/user_agent 都取它。
 		mcpRecordClientInfo(user.ID, req.Params)
-		mcpSessionsMu.Lock()
-		mcpSessions[sessionID] = &mcpSession{
+		mcpStoreSession(&mcpSession{
 			ID: sessionID, UserID: user.ID, Username: user.Username, CreatedAt: time.Now(),
-		}
-		mcpSessionsMu.Unlock()
+		})
 
 		c.Response.Header.Set("Mcp-Session-Id", sessionID)
 		c.Response.Header.Set("Vary", "origin,access-control-request-method,access-control-request-headers,accept-encoding")
@@ -367,8 +412,20 @@ func mcpInitializeResult() *orderedmap.Map {
 	return out
 }
 
-// mcpSessionExists 判断会话是否有效。
+// mcpSessionExists 判断会话是否有效：Redis 共享存储命中即有效（跨副本），
+// 未命中或 Redis 异常时回退本实例进程内会话表。
 func mcpSessionExists(id string) bool {
+	if rdb := getMCPSharedRedis(); rdb != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), mcpRedisOpTimeout)
+		n, err := rdb.Exists(ctx, mcpRedisSessionPrefix+id).Result()
+		cancel()
+		if err == nil && n > 0 {
+			return true
+		}
+		if err != nil {
+			logx.Warn("MCP 会话共享存储查询失败，回退进程内会话表", "err", err)
+		}
+	}
 	mcpSessionsMu.RLock()
 	defer mcpSessionsMu.RUnlock()
 	_, ok := mcpSessions[id]
@@ -833,11 +890,34 @@ func mcpRecordClientInfo(userID string, params map[string]any) {
 	mcpClientInfoMu.Lock()
 	mcpLastClientInfo[userID] = info
 	mcpClientInfoMu.Unlock()
+	if rdb := getMCPSharedRedis(); rdb != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), mcpRedisOpTimeout)
+		payload, _ := json.Marshal(map[string]string{"name": info.name, "version": info.version})
+		err := rdb.Set(ctx, mcpRedisClientPrefix+userID, payload, 0).Err()
+		cancel()
+		if err != nil {
+			logx.Warn("MCP clientInfo 共享存储写入失败（本实例内存仍可用）", "err", err)
+		}
+	}
 }
 
 // mcpLastClient 取该用户最近一次上报的 clientInfo；无记录 ⇒ unknown/unknown
-// （对齐原 PlanToolset.resolveClientName 的 "unknown" 兜底）。
+// （对齐原 PlanToolset.resolveClientName 的 "unknown" 兜底）。Redis 共享存储优先，未命中回退内存。
 func mcpLastClient(userID string) mcpClientInfo {
+	if rdb := getMCPSharedRedis(); rdb != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), mcpRedisOpTimeout)
+		b, err := rdb.Get(ctx, mcpRedisClientPrefix+userID).Bytes()
+		cancel()
+		switch {
+		case err == nil:
+			var m map[string]string
+			if json.Unmarshal(b, &m) == nil && m["name"] != "" {
+				return mcpClientInfo{name: m["name"], version: m["version"]}
+			}
+		case !errors.Is(err, redis.Nil):
+			logx.Warn("MCP clientInfo 共享存储查询失败，回退进程内缓存", "err", err)
+		}
+	}
 	mcpClientInfoMu.RLock()
 	defer mcpClientInfoMu.RUnlock()
 	if info, ok := mcpLastClientInfo[userID]; ok {

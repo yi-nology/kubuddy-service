@@ -117,6 +117,7 @@ func New(d *gorm.DB, cfg *config.Config) *Services {
 		if err != nil {
 			// 构造失败不阻断启动：降级为进程内通道（对齐原版 Redis 异常 fail-open）。
 			logx.Error("Redis 客户端构造失败，SSE 降级为进程内通道", "err", err)
+			setMCPSharedRedis(nil)
 			memPub := NewMemorySsePublisher(NewMemorySseListener(sseMgr))
 			ssePub = memPub
 			sseReplay = memPub
@@ -124,9 +125,11 @@ func New(d *gorm.DB, cfg *config.Config) *Services {
 			sseRedisListener := NewRedisSseListener(rdb, sseMgr)
 			s.clusterEvict = NewClusterClientEvictPublisher(rdb)
 			s.redisProbe = rdb
+			setMCPSharedRedis(rdb)
 			s.redisClose = func() {
 				sseRedisListener.Close()
 				s.clusterEvict.Close()
+				setMCPSharedRedis(nil)
 				_ = rdb.Close()
 			}
 			redisPub := NewRedisSsePublisher(rdb)
@@ -137,6 +140,7 @@ func New(d *gorm.DB, cfg *config.Config) *Services {
 			logx.Info("Redis 通道已启用", "addr", rdb.Options().Addr, "db", rdb.Options().DB)
 		}
 	} else {
+		setMCPSharedRedis(nil)
 		memPub := NewMemorySsePublisher(NewMemorySseListener(sseMgr))
 		ssePub = memPub
 		sseReplay = memPub

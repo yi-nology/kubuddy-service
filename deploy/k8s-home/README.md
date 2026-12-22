@@ -790,3 +790,40 @@ bash deploy/k3s43/deploy.sh apply
 
 ⚠️ 改完口令**必须重启原版 Pod**：老连接池里的连接在重建前仍能继续用，
 表现为「改完还能跑」，等连接回收后才会突然 1045（2026-12-12 实测）。
+
+## 滚动更新与弹性扩缩容（2026-12-22）
+
+### 滚动更新（Deployment 级）
+
+`10-kuboard.yaml` 的 kubuddy-service Deployment 已显式配置：
+
+- **策略**：`RollingUpdate`，`maxUnavailable: 0` / `maxSurge: 1`（单副本时先起新 Pod、Ready 后才终止旧 Pod），
+  `minReadySeconds: 5`、`progressDeadlineSeconds: 300`、`revisionHistoryLimit: 5`；
+- **探针**（19095 独立端口，不打 9090 对拍契约面）：`startupProbe` `/healthz`（最多 60s）、
+  `livenessProbe` `/healthz`（静态存活，依赖故障不重启）、`readinessProbe` `/readyz`（DB + Redis 就绪判定）；
+- **优雅退出**：`preStop sleep 5` 给 Endpoint 摘除留传播窗口；`terminationGracePeriodSeconds: 30`；
+- **PDB**：`PodDisruptionBudget minAvailable: 1`（自愿驱逐至少保留 1 副本）。
+
+⚠️ RWO local-path PV 钉在 rpi5-023 ⇒ 滚动更新的新 Pod 也调度在同一节点并同时挂载该卷（同节点多 Pod 可挂载）。
+
+### 弹性扩缩容（HPA，autoscaling/v2）
+
+- 依赖集群已装的 `metrics-server`（`kubectl top nodes` 可用）。
+- `HorizontalPodAutoscaler kubuddy-service`：`minReplicas: 1` / `maxReplicas: 2`，CPU 目标
+  `averageUtilization: 70`（以 requests 100m 为基准）；扩容 `1 Pod/60s`（无稳定窗），缩容稳定窗 300s、`1 Pod/60s`。
+- **为什么上限是 2**：现役 PVC 是 RWO local-path 且 PV 钉在 rpi5-023，所有副本只能落在同一节点；该节点 4C/8G
+  还要承载 MySQL 等，2 副本是当前拓扑下的保守上限。要跨节点多副本/更高上限，需先把应用静动资源迁出
+  节点本地 RWO 卷（如 RWX 存储 / 镜像化二进制与静态资源）。
+
+### 多副本前置条件（已接入）
+
+| 依赖 | 现状 | 说明 |
+| --- | --- | --- |
+| SSE 事件通道 | Redis（`KUBOARD_CACHE_PROVIDER=redis` + `redis.kuboard.svc.cluster.local:6379`） | 多副本必须用 Redis 通道：发布/订阅与回放历史都在 Redis（内存模式换副本即补不到事件）|
+| MCP 会话 / clientInfo | Redis 共享存储（`kubuddy:mcp:session:<id>` / `kubuddy:mcp:client:<userID>`） | 会话在副本 A 建、后续请求落到副本 B 仍有效；Redis 故障回退进程内 map |
+| 后台同步/清理 worker | DB 租约 leader 选举（`pkg/leader`） | 仅 leader 执行集群同步/清理/计划恢复，多副本不重复跑 |
+| RPC 面 | 未在本环境配 Nacos | 平台侧按 NNS 发现 `kubuddy-rpc` 需配 `NACOS_ADDR` 等（本环境 RPC 只做端口转发冒烟）|
+
+⚠️ Redis 是无持久化的 emptyDir/best-effort 缓存（`--save "" --appendonly no --maxmemory 128mb allkeys-lru`）：
+Redis 重启会丢 SSE 回放历史与 MCP 会话（客户端重连/重新 initialize 即可恢复）；Redis 不可用期间
+`/readyz` 会 503（副本摘流量）。

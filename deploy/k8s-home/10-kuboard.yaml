@@ -15,6 +15,92 @@ spec:
     requests:
       storage: 1Gi
 ---
+# Redis：SSE 未知事件通道 + MCP 会话共享存储（多副本必需）。
+# 说明：镜像 redis:7-alpine 已缓存于 rpi4-012（enjoydream/redis-0 同镜像）⇒ 用 nodeSelector 固定
+# 到该节点避免外网拉镜像；无持久化（emptyDir），重启丢 SSE 回放历史 / MCP 会话，客户端会重连/重新 initialize。
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: kuboard
+  labels:
+    app: redis
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    metadata:
+      labels:
+        app: redis
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: rpi4-012
+      tolerations:
+        - key: CriticalAddonsOnly
+          operator: Equal
+          value: "true"
+          effect: NoExecute
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          imagePullPolicy: IfNotPresent
+          args:
+            - redis-server
+            - --save
+            - ""
+            - --appendonly
+            - "no"
+            - --maxmemory
+            - 128mb
+            - --maxmemory-policy
+            - allkeys-lru
+          ports:
+            - name: redis
+              containerPort: 6379
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 2
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 5
+            periodSeconds: 20
+            timeoutSeconds: 2
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 192Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: kuboard
+  labels:
+    app: redis
+spec:
+  selector:
+    app: redis
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: 6379
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -22,6 +108,14 @@ metadata:
   namespace: kuboard
 spec:
   replicas: 1
+  revisionHistoryLimit: 5
+  progressDeadlineSeconds: 300
+  minReadySeconds: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   selector:
     matchLabels:
       app: kubuddy-service
@@ -33,6 +127,7 @@ spec:
       # 不设 nodeSelector：调度位置由 local-path PV 的 nodeAffinity 决定
       #（现役卷 kuboard-app-v3 的 PV 在 rpi5-023）。钉死 hostname 会与 PV 亲和冲突
       # ⇒ 两者不一致时 Pod 永远 Pending（2026-12-14 事故的调度失败形态）。
+      terminationGracePeriodSeconds: 30
       tolerations:
         - key: CriticalAddonsOnly
           operator: Equal
@@ -63,21 +158,34 @@ spec:
               value: kuboard
             - name: DB_PASSWORD
               value: "__KB_MYSQL_APP_PASSWORD__"
+            # 多副本共享通道：SSE 事件/回放历史 + MCP 会话与 clientInfo 共享存储
+            - name: KUBOARD_CACHE_PROVIDER
+              value: redis
+            - name: KUBOARD_CACHE_REDIS_NODES
+              value: "redis.kuboard.svc.cluster.local:6379"
           ports:
             - name: http
               containerPort: 9090
+            - name: rpc
+              containerPort: 9091
             - name: logstream
               containerPort: 19095
           # 探针落 19095 独立端口：主端口的路径集合是**对拍契约面**
           # （/actuator/health 必须 404、/healthz 必须返回 index.html）
           # ⇒ 新增任何路径都会落进契约闸的 precheck/spaKind 判定。
-          # liveness 静态（依赖故障不重启 ⇒ 无重启风暴）；
+          # startupProbe 覆盖冷启动（最长 60s）；liveness 静态（依赖故障不重启 ⇒ 无重启风暴）；
           # readiness 带依赖判定（DB/Redis 不可用 ⇒ 503，不进流量但进程留着）。
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: logstream
+            periodSeconds: 2
+            timeoutSeconds: 2
+            failureThreshold: 30
           livenessProbe:
             httpGet:
               path: /healthz
               port: logstream
-            initialDelaySeconds: 10
             periodSeconds: 20
             timeoutSeconds: 3
             failureThreshold: 3
@@ -85,10 +193,15 @@ spec:
             httpGet:
               path: /readyz
               port: logstream
-            initialDelaySeconds: 5
-            periodSeconds: 10
+            periodSeconds: 5
             timeoutSeconds: 3
-            failureThreshold: 3
+            failureThreshold: 2
+            successThreshold: 1
+          lifecycle:
+            preStop:
+              exec:
+                # 给 kube-proxy/Ingress 摘除 Endpoint 留传播窗口；应用侧 SIGTERM 另有有界关停
+                command: ["sh", "-c", "sleep 5"]
           volumeMounts:
             - name: app
               mountPath: /app
@@ -124,3 +237,50 @@ spec:
       port: 19095
       targetPort: 19095
       nodePort: 30894
+---
+# 弹性扩缩容：metrics-server 已就绪（kube-system/metrics-server）；CPU 以 requests=100m 为基准。
+# 上限 2：现役 RWO local-path PV 钉在 rpi5-023（所有副本只能落同一节点），且单节点 4C/8G 还需承载 MySQL。
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: kubuddy-service
+  namespace: kuboard
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: kubuddy-service
+  minReplicas: 1
+  maxReplicas: 2
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 60
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 60
+---
+# 自愿中断保护：滚动更新用 maxUnavailable=0/1；驱逐时至少保留 1 个副本
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: kubuddy-service
+  namespace: kuboard
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: kubuddy-service

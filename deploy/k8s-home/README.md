@@ -882,3 +882,32 @@ kubectl --context prod-home apply -f deploy/k8s-home/15-fuxi-nacos-netpol.yaml
 `NNS initialized` 与 `registered (deferred)`（service=kubuddy-service / kubuddy-rpc）；
 Nacos 查询 `GET /nacos/v1/ns/instance/list?serviceName=kubuddy-rpc&namespaceId=enjoydream`
 返回各副本 Pod IP:9091。
+
+### 受限的 Deployment 观察凭据
+
+对接方可用 KuBuddy Go SDK 经 NNS 解析 `kubuddy-rpc`。观察凭据只能调用
+`ListK8sObjects`，不开放新的 HTTP 入口或 NodePort。未挂载策略时默认拒绝。
+现有数据库 API Key 仍走原鉴权。不要把用户 Key 或 kubeconfig 给观察方。
+
+两个部署模板均可从本命名空间的 Secret `kubuddy-deployment-observer` 读取
+`/var/run/secrets/kubuddy-observer/policy.json`。策略包含以下字段。
+
+| 字段 | 说明 |
+|---|---|
+| `tokenSHA256` | 完整观察凭据的 UTF-8 字节的 SHA-256，十六进制字符串。服务端只保存摘要 |
+| `expires` | 到期时刻，Unix 秒。过期后立即拒绝 |
+| `scope.clusterId`、`scope.apiServer` | 已导入、可信 CA 验证的 kubeconfig 集群及精确 HTTPS 入口 |
+| `scope.namespace`、`scope.targets` | 单个命名空间和 1–32 个明确的 Deployment 名到容器名的映射 |
+
+由运维端生成 `obs-` 加 16 位随机十六进制字符、点和 64 位随机十六进制字符组成的凭据，
+明文只写入调用方的独立 Secret。目录挂载允许 kubelet 原位更新。每次 RPC 重读策略。
+撤销时先移除策略并确认旧凭据被拒，再清理客户端。轮换期间可能有短暂不可用，
+调用方应停止展示上次结果。保留后端的原有集群读权，不向调用方授予新集群权限。
+
+只接受已绑定集群的 `apps/deployments` 第一页，页长不小于目标数且最多 32，
+其余查询字段留空。返回缓存的 Deployment 最小投影与 `rollout.schema=1`。
+`syncedAt` 是同步任务最近成功时间，`observedAt` 是本次运行信息采样时间，均为 Unix 秒。
+只按 Deployment、ReplicaSet 和 Pod 的控制器名称与 UID 确认归属。
+`pods` 包含名称、就绪和终止状态、重启次数、目标容器的 image 和实际 imageID。
+调用方须自行核对目标全集、时效、UID、资源版本、就绪副本及镜像。
+数据不完整、过期或无法读取时，禁止用作发布或回退授权。

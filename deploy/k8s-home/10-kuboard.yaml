@@ -225,6 +225,9 @@ spec:
                 # 给 kube-proxy/Ingress 摘除 Endpoint 留传播窗口；应用侧 SIGTERM 另有有界关停
                 command: ["sh", "-c", "sleep 5"]
           volumeMounts:
+            - name: kubuddy-observer
+              mountPath: /var/run/secrets/kubuddy-observer
+              readOnly: true
             - name: app
               mountPath: /app
           resources:
@@ -235,6 +238,14 @@ spec:
               cpu: "2"
               memory: 1Gi
       volumes:
+        - name: kubuddy-observer
+          secret:
+            secretName: kubuddy-deployment-observer
+            optional: true
+            defaultMode: 0400
+            items:
+              - key: policy.json
+                path: policy.json
         - name: app
           persistentVolumeClaim:
             # 现役卷 kuboard-app-v3（PV 钉在 rpi5-023）。旧卷 v1/v2 分别钉在

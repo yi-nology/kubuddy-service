@@ -117,6 +117,9 @@ func (s *Service) GetCluster(ctx context.Context, req *kubuddyrpc.GetClusterReq)
 
 // ListK8sObjects 实现 RPC 面 ListK8sObjects（集群缓存里的资源查询）。
 func (s *Service) ListK8sObjects(ctx context.Context, req *kubuddyrpc.ListK8sObjectsReq) (*kubuddyrpc.ListK8sObjectsResp, error) {
+	if isObserver(ctx) {
+		return s.observeDeployments(ctx, req, loadObserverPolicy())
+	}
 	if _, err := s.authorize(ctx); err != nil {
 		return nil, err
 	}
@@ -254,6 +257,9 @@ func (s *Service) GetChangePlan(ctx context.Context, req *kubuddyrpc.GetChangePl
 //
 // 每次调用都校验（不缓存）：凭据可能过期/被停用 ⇒ 缓存会把失效凭据放行。
 func (s *Service) authorize(ctx context.Context) (*caller, error) {
+	if isObserver(ctx) {
+		return nil, NewBizError(CodeForbidden, "deployment observer only permits the scoped resource query")
+	}
 	return resolveCaller(ctx, s.svc.DB)
 }
 

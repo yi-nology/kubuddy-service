@@ -261,6 +261,10 @@ spec:
 ---
 # 弹性扩缩容：metrics-server 已就绪（kube-system/metrics-server）；CPU 以 requests=100m 为基准。
 # 上限 2：现役 RWO local-path PV 钉在 rpi5-023（所有副本只能落同一节点），且单节点 4C/8G 还需承载 MySQL。
+# ⚠️ 2026-12-23 修抖：scaleUp.stabilizationWindowSeconds 0 → 120。实测线上 CPU 平时 ~16m、
+#   周期同步有 ~100–120m 短尖峰；窗 0 时每个尖峰立刻扩到 2，300s 后缩回 1 ⇒ 14h 内
+#   SuccessfulRescale ×92（1↔2 每 ~5 分钟一次，Pod 反复创建/销毁 + Nacos 摘挂抖动）。
+#    窗 120s 要求「持续」高于目标才扩容（短尖峰不触发），真持续负载仍会扩到 2。
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
@@ -282,7 +286,7 @@ spec:
           averageUtilization: 70
   behavior:
     scaleUp:
-      stabilizationWindowSeconds: 0
+      stabilizationWindowSeconds: 120
       policies:
         - type: Pods
           value: 1

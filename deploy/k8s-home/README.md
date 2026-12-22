@@ -24,7 +24,8 @@ kuboard-web/dist                ─┼─► kuboard-bundle.tgz ─► kb-seed(a
 | 文件 | 内容 |
 |---|---|
 | `00-mysql.yaml` | Namespace `kuboard` + MySQL 8.0（Deployment/Service/PVC，钉在 rpi5-023） |
-| `10-kuboard.yaml` | 应用 PVC + kubuddy-service Deployment + NodePort Service（http 30893 / logstream 30894） |
+| `10-kuboard.yaml` | 应用 PVC + Redis + kubuddy-service Deployment（滚动/探针/Nacos/Redis）+ NodePort Service + HPA + PDB（**现网二进制形态**，2026-12-22 起 prod-home 即此形态） |
+| `10-kuboard-image.yaml.tmpl` | 镜像形态模板（由 `release-image.yml` 用 `scripts/render-deploy-manifest.sh` 按 tag+digest 渲染；运维面已与 `10-kuboard.yaml` 对齐，仍含 `__KB_MYSQL_APP_PASSWORD__` / `__KB_NACOS_PASSWORD__` 占位符，apply 前须先渲染） |
 | `deploy.sh` | bundle → apply → 播种文件 → 等就绪 → 自检 |
 | `prune_public.sh` | 按 `index.html` 引用图清理 `/app/public` 里不再被引用的历史分包（默认 dry-run，`--apply` 才删） |
 
@@ -812,7 +813,10 @@ bash deploy/k3s43/deploy.sh apply
 
 - 依赖集群已装的 `metrics-server`（`kubectl top nodes` 可用）。
 - `HorizontalPodAutoscaler kubuddy-service`：`minReplicas: 1` / `maxReplicas: 2`，CPU 目标
-  `averageUtilization: 70`（以 requests 100m 为基准）；扩容 `1 Pod/60s`（无稳定窗），缩容稳定窗 300s、`1 Pod/60s`。
+  `averageUtilization: 70`（以 requests 100m 为基准）；扩容 `1 Pod/60s`、**稳定窗 120s**，缩容稳定窗 300s、`1 Pod/60s`。
+  - ⚠️ 2026-12-23 修抖：原扩容稳定窗为 0 ⇒ 周期性同步的短 CPU 尖峰（~100–120m，平时 ~16m）每次都会
+    立刻扩到 2，300s 后又缩回 1 ⇒ 14h 内 `SuccessfulRescale` ×92（Pod 反复创建/销毁、Nacos 实例摘挂抖动）。
+    改为 120s 稳定窗后，要求 CPU 持续高于目标才扩容，短尖峰不再触发；真正持续负载仍会扩到 2。
 - **为什么上限是 2**：现役 PVC 是 RWO local-path 且 PV 钉在 rpi5-023，所有副本只能落在同一节点；该节点 4C/8G
   还要承载 MySQL 等，2 副本是当前拓扑下的保守上限。要跨节点多副本/更高上限，需先把应用静动资源迁出
   节点本地 RWO 卷（如 RWX 存储 / 镜像化二进制与静态资源）。

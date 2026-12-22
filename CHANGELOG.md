@@ -3,6 +3,150 @@
 > 本文件由 `scripts/gen-changelog.sh` 从 git tag + 提交信息自动生成，请勿手工编辑。
 > 发布流程：`git tag vX.Y.Z && git push origin vX.Y.Z && ./scripts/gen-changelog.sh`。
 
+## [v0.3.17] - 2026-12-22
+
+### 新增
+
+- 接入平台 Nacos/NNS（HTTP+RPC 分名注册）+ fuxi 侧最小放行 NetworkPolicy (0c887e5)
+- 滚动更新探针/策略 + HPA/PDB + Redis 多副本（SSE 通道 + MCP 会话共享） (e5a375d)
+- 封装服务间对接 Go SDK（REST / MCP / RPC + 19095 运维查询面） (1043328)
+- 按原版 AdminDefaultPasswordInitializer 实现 KUBOARD_ADMIN_DEFAULT_PASSWORD 启动初始密码（ISSUE-183） (ca52f4f)
+
+### 修复
+
+- Kitex 监听端口接入 cfg.RPCPort（此前漏传，实际监听默认 8888 而非 9091） (f3665c9)
+- 升级 jsonparser v1.1.1 → v1.1.2（修复 GHSA-6g7g-w4f8-9c9x 高危 DoS） (7c3c28e)
+- 模板同步 StartAdminDefaultPasswordHook 调用 (f86ad61)
+- admin_default_password_test 消除 intrange/perfsprint lint (7808000)
+- #741 healthValue=2 滚动进行中 + 异常分组排序（ISSUE-179） (fda1f8d)
+- search 元数据/排序/resources 规范键对齐原版（ISSUE-177）+ 台账第十轮 (b8d8835)
+- ISSUE-095/097 复验收口——修 user-group/group-role null 体与 reset-mfa 空体边界；台账结单 (d4dd37b)
+- ISSUE-131 补齐 cluster/namespace 作用域 403 新文案 + 重采 token/garbage 531 例并刷新 819 金本 (cee9c28)
+- ISSUE-170 收敛为「全量=List 形态、增量=watch 形态」；撤回同 rv 沿用/有行即 watch 的两次过度修正（实测 260 里 8 处错序 → 3 处瞬态） (292bd62)
+- ISSUE-170 拆开 watchStyle 与 keepOnSameRV 两个开关：首次 List 形态，之后变更对象 watch 形态，同 rv 沿用已存内容 (6553bbe)
+- ISSUE-170 全量同步同 rv 沿用已存内容；首次之后的新增/变更对象按 watch 形态写 (5148818)
+- ISSUE-170 全量同步不再用 List 序覆盖增量同步写入的 watch 键序（同 rv 且已存内容==watch 形态则沿用） (9640740)
+- 主干 CI modernize 两处 slices.Contains 收敛 (7167245)
+- ISSUE-170 增量同步走 watch 形态键序（apiVersion/kind 在前） (1173fda)
+- ISSUE-170 键序改为真实 Java HashMap 迭代序（桶内插入序）; metadata 无 managedFields 保原序 (7e67665)
+- 缓存对象保序 + 去 managedFields/null（ISSUE-166） (58768f3)
+- 集群缓存对象落库保 apiserver 嵌套字段序、去 managedFields 与 null（ISSUE-166） (dc0c0d1)
+- 授权目录 cluster/namespace 作用域按集群 discovery 动态生成 (59ea49b)
+- 详情响应不输出 chart 三键对齐原版 (a57fb75)
+- 列表 updated 采用 helm list CLI 时间格式对齐原版 (904952f)
+- 权限缓存驱逐列名映射修复 + 后端 N+1 批量化（ISSUE-159） (62b33ac)
+- 集群同步对象按 (k8s_uid, cluster_id) 隔离 (7bd1391)
+- 集群同步最近成功时间指标落值 + app_build_info 构建元信息注入（ISSUE-153/156） (f21a033)
+- 受限集群 401/403 同步日志降级并按轮汇总（ISSUE-155） (f00af32)
+- DDL 咨询锁键加入目标库维度（ISSUE-101） (61e8fe0)
+- updateUser 校验分组改回 Default 单组（ISSUE-121 第 3 项） (5190932)
+
+### 性能
+
+- 全量同步页内并行、保序 JSON 直接解析与静态配置表 (95e7931)
+- 路由匹配前缀树、待办短路与行数快照缓存 (063f928)
+- 序列化共享写出器、增量轻量解码与探活并发 (d2442c7)
+- 增量同步去大字段回读、发现/Helm 并行与搜索额度跳过 (01fa0e1)
+- 同步批量 upsert、搜索聚合合一与热路径查询收敛 (adab4f6)
+- 授权目录 discovery 按 group 保序有界并发（ISSUE-162） (efb5d2f)
+- 存量月表缺列兜底按表缓存 omission，避免每次写入双重往返与刷 WARN（ISSUE-154） (39b8760)
+
+### 重构
+
+- SDK 迁至独立仓库 yi-nology/kubuddy-sdk (08a311d)
+
+### 文档
+
+- 指向多语言布局与 go/v0.2.0 模块路径 (eb19c16)
+- ISSUE-194 主题设置抽屉暗色对齐（第二十五轮） (4b83dec)
+- ISSUE-193 全局搜索弹窗暗色主题对齐（第二十四轮） (60287dd)
+- ISSUE-192 列表页链接按钮配色与字重对齐（第二十三轮） (19338b7)
+- ISSUE-191 顶栏按钮图标/悬停/暗色配色对齐（第二十二轮） (93bb633)
+- ISSUE-190 暗色侧栏/折叠态对齐（第二十一轮） (cee973c)
+- ISSUE-189 侧栏悬停与子列表间距对齐（第二十轮） (9fb5608)
+- ISSUE-188 侧栏子菜单展开箭头与标题省略对齐（第十九轮） (b4ff91b)
+- ISSUE-187 CRD 分组行去掉默认列表图标（第十八轮） (d05635c)
+- ISSUE-186 侧栏菜单 Element Plus 图标形状对齐（第十七轮） (5205906)
+- ISSUE-185 残留——StatefulSet 版本详情抽屉（420px）+ 右栏版本过滤提示条已补（第十六轮） (cc2f547)
+- ISSUE-185 发布版本面板三态分栏已修（第十五轮）+ 3 条残留 open (3a3f97b)
+- ISSUE-185 发布版本面板三态分栏规格（open）+ × 删事件原版为空壳 (4f09939)
+- ISSUE-184 全局 HTTP 错误提示层已修（第十四轮） (8649e0e)
+- 第十三轮补记 全局 HTTP 错误提示层原版规格（uv/ra/DB/zxe 逐字）+ 500 对拍 + 收尾状态 (37df04e)
+- ISSUE-183 admin 初始口令接原版环境变量 + #746 查清（调整镜像版本页已对齐）+ 订正第十一轮两处误记 (639f26e)
+- ISSUE-182 发布版本内嵌事件区接真数据 + popper 复测与线上产物不一致记档 (ef35966)
+- ISSUE-181 全局 popper 圆角/边框/box-sizing 对齐 (0131626)
+- ISSUE-179 线上复验结果与全局弹层主题差异记档 (6eada6a)
+- ISSUE-180 侧栏视觉对齐（菜单项/子项/品牌区/动态主色） (5f58796)
+- ISSUE-178 顶栏收尾（菜单顺序/资源全景图分组/搜索引导浮层） (a23faae)
+- 第十轮 补线上双侧复验证据（登录内联逐字段一致 / 403 required 逐字一致 / 受限集群 K8s Status 403 分支已对齐）+ 干净 HEAD 部署说明 (7416ed6)
+- 第十轮 以 v4.3.7.3 为基线双侧 A/B（403 required 提示 + 登录失败分级内联）+ 其余变更巡检 (c3d5430)
+- 第九轮 列表页筛选/分页写地址栏对齐 + 其余列表页巡检 (81dfbca)
+- 第八轮 抽屉/确认框安全对拍 + 列表页交互往返 + 遗留三项重新取证 (033232e)
+- 第七轮 权限三页表格对齐 + 列表/设置/深色/视口对拍（两库不同结论、非缺陷项、未做项） (0370e6c)
+- 登录页外壳（架构全景/工具条/深色/断点）A/B 对齐记录 + 资源全景图组框标题对齐 (b1cefbc)
+- 资源全景图节点文字前缀修复 + ISSUE-109 复核结单 + 剩余 open 项逐条核实 (0883d8a)
+- ISSUE-175 第四轮收口（折线图 canvas 重绘 + 节点清空节点排空流程） (269028f)
+- ISSUE-175 第三轮收口（Node 五块/STS 版本视图卡/DS pods-root/Job·CronJob·Ingress 详情） (1b596f4)
+- ISSUE-175 收口（页签栏移位/Pod 容器卡片/发布版本事件区/ConfigMap-Secret 条目区 + 8 类资源双侧抽样） (d674e0a)
+- ISSUE-175 资源详情页剩余差异（发布版本/状态条件/自造按钮块）部分收口 (4bb58bf)
+- ISSUE-174 Service 详情页三块（概览/端口/后端地址）已修 (a05f895)
+- 多视口与响应式布局基线对齐记录（ISSUE-173） (a6fd384)
+- 深色主题对齐记录（ISSUE-172） (9982c6a)
+- 顶部主题设置抽屉对齐记录（ISSUE-171） (4264cca)
+- 详情页 objectYaml 与节点悬停提示对齐记录 (bc33eac)
+- ISSUE-102 记档不改（原版 23 vs 复刻 32 CRD 子项）+ ISSUE-142 环境侧复核仍 401 (e1a576b)
+- ISSUE-096 首页双侧复验通过并结单 (5195c46)
+- ISSUE-170 复验记录（260 对象键序 0 差异 + 4 组复制文本逐字节相同）并结单 (0b2f42c)
+- ISSUE-169 结单——命名空间筛选已下推 cluster-cache，43 双侧节点数/kinds 一致 (d65df06)
+- ISSUE-170 键序=真实 Java HashMap 迭代序（含 List/watch 两形态）；ISSUE-168 复核通过改 ✅；ISSUE-166 注明被 170 修正 (79a289c)
+- ISSUE-168/169 日期订正为 2026-12-16 (5eba6ac)
+- ISSUE-168 复制 YAML 剩余类型抽样（Deployment/Ingress/Secret 逐字节一致）+ ISSUE-169 命名空间筛选未下推（集群级对象被画进图） (2c1dec8)
+- ISSUE-167 结单——抽屉「复制」YAML 文本对齐原版（js-yaml 默认 dump，双侧逐字节一致） (0baeb96)
+- ISSUE-165 订正——原版 writeText 被拒时弹「复制失败，请手动选择文本」（已实测 /tmp/copy6b_orig.json） (4d02e8b)
+- ISSUE-163/164 结单、新增 ISSUE-165（复制按钮）/ ISSUE-166（嵌套字段序） (d88eb30)
+- 资源全景图两条记档让位改号（YAML 键序 162→163、适应屏幕缩放 163→164） (14c68f3)
+- ISSUE-163 资源全景图自动适应屏幕缩放比原版小约 2%（43 双侧实测记档） (6aa2d3b)
+- ISSUE-162 资源全景图抽屉 YAML 页签键序差异（43 双侧实拍记档） (892ee51)
+- 登记 ISSUE-162 discovery 并发优化与 43 部署记录 (ed876e3)
+- 补 ISSUE-099 部署后契约与变体验证记录 (c39d925)
+- ISSUE-069 时区选择器对齐修复与 43 实测记录 (0e793ca)
+- ISSUE-099 授权目录动态 discovery 修复与 43 实测记录 (a69f6af)
+- 补采集器节点页工具栏指标口径修复与归零复测记录 (3434588)
+- 补 13 页语义对拍复测（ISSUE-160/161 修复后无回归） (c628cc8)
+- 补齐 ISSUE-161 详情 chart 三键差异与复测记录 (4c253e4)
+- 登记 ISSUE-161 与 Helm 列表非空态对拍记录 (c7a3eb9)
+- ISSUE-159 缓存驱逐 43 活体实测 + 新增权威缓存驱逐探针 (88926da)
+- 登记 ISSUE-160 与第三轮部署复测报告 (8305ca9)
+- 补三页复跑复核（分组路由 404 与等价页对拍） (c78ab28)
+- 补齐第二轮最终部署指纹与复测记录 (f01c495)
+- 登记 ISSUE-157/158 与第二轮 43 部署对拍修复报告 (8cf253f)
+- 登记 ISSUE-153~156、关闭 ISSUE-101，补 2026-12-15 43 部署与迭代报告 (e235fbd)
+
+### 测试
+
+- 合并两处完全相同的 seed 授权辅助 (57cb8e4)
+- 失败路径驱逐断言 + 测试 lint 修正（intrange/errcheck） (15f0857)
+
+### 杂项
+
+- 去掉 k8s/kustomize 兼容 hold，强制升级 k8s v0.38.0（接入 helm fork 补丁） (7fda5ce)
+- 升级 oekit 矩阵与 k8s v0.37.4 补丁线并同步版本锁 (227b162)
+- 三方依赖全量升级到最新（2026-12-20） (cba4fd0)
+- HEAL-TEMP 全量同步统一重写为 List 形态键序（修复 106d6ef 造成的批量错序，下一步换成精确规则） (783201e)
+
+### 其他
+
+- Merge pull request #78 from yi-nology/chore/deps-force-latest-20261220 (9fbc550)
+- Merge pull request #76 from yi-nology/chore/deps-latest-20261220 (990798a)
+- Merge pull request #75 from yi-nology/fix/kubuddy-service-jsonparser-1219 (296aae9)
+- Merge pull request #74 from yi-nology/fix/kubuddy-service-ci-lint-1219 (f9c8daf)
+- Merge pull request #73 from yi-nology/fix/kubuddy-service-ci-lint (13608c6)
+- Merge pull request #72 from yi-nology/release/v0.3.16 (dfaf377)
+
+### 其他
+
+- 修正 obs 指标测试 modernize 告警 (bf14d07)
+
 ## [v0.3.16] - 2026-12-15
 
 ### 新增

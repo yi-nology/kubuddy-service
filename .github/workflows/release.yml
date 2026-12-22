@@ -125,7 +125,11 @@ jobs:
               -ldflags "-s -w \
                 -X github.com/yi-nology/kubuddy-service/pkg/version.version=${TAG} \
                 -X github.com/yi-nology/kubuddy-service/pkg/version.commit=${COMMIT} \
-                -X github.com/yi-nology/kubuddy-service/pkg/version.buildTime=${BUILD_TIME}" \
+                -X github.com/yi-nology/kubuddy-service/pkg/version.buildTime=${BUILD_TIME} \
+                -X github.com/oekit/core/version.Version=${TAG} \
+                -X github.com/oekit/core/version.BuildCommit=${COMMIT} \
+                -X github.com/oekit/core/version.BuildBranch=main \
+                -X github.com/oekit/core/version.BuildTime=${BUILD_TIME}" \
               -o "dist/kubuddy-${os}-${arch}" .
           done
           ( cd dist && shasum -a 256 ./* > kubuddy-checksums.txt )

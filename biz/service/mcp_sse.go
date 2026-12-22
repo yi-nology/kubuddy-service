@@ -33,6 +33,8 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 
 	"github.com/oekit/concurrency/async"
+	"github.com/oekit/logx"
+	"github.com/redis/go-redis/v9"
 
 	"github.com/yi-nology/kubuddy-service/model/mcp"
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
@@ -49,7 +51,6 @@ func init() {
 var mcpSubscriptionIDPattern = regexp.MustCompile(`^[a-zA-Z0-9_-]{1,128}$`)
 
 const (
-	mcpSseTimeout          = 30 * time.Minute
 	mcpSseHeartbeatPeriod  = 25 * time.Second
 	mcpSseInvalidSubIDText = "<invalid-subscription-id>"
 )
@@ -61,37 +62,70 @@ type mcpSSESubscription struct {
 	// uri 是订阅时声明的资源前缀（resources/subscribe 的 uri 参数），
 	// 广播按原版 matchesUri（相等或 pushUri 以 subUri+"/" 前缀）过滤。
 	uri string
-	// push 携带已序列化的事件 JSON（缓冲 1；非阻塞发送 ⇒ 突发合并，
-	// 单进程简化——原版走 Redis pubsub 不丢事件，此处记为有意偏离）。
+	// 单实例的有界推送队列。注销时只关闭 done，不与广播方争用 push。
 	push chan string
+	done chan struct{}
 }
 
-// mcpSSERegistry 是进程内的订阅登记表。
-//
-// 原实现由 McpResourceSubscriptionManager 维护（内存态）；
-// 本仓暂无对应的订阅创建入口，这里保留最小的登记/查询能力，
-// 使 isOwner 的判定语义与原版一致（找不到 ⇒ 非 owner ⇒ 403）。
+// Redis 模式以共享登记为准，单机模式使用本地登记和推送通道。
 var mcpSSERegistry = struct {
 	sync.RWMutex
 	items map[string]*mcpSSESubscription
 }{items: map[string]*mcpSSESubscription{}}
 
-// unregisterMcpSubscription 注销一条订阅。
-func unregisterMcpSubscription(subscriptionID string) {
-	mcpSSERegistry.Lock()
-	defer mcpSSERegistry.Unlock()
-	delete(mcpSSERegistry.items, subscriptionID)
+func deleteLocalMCPSubscription(id string) {
+	if sub := mcpSSERegistry.items[id]; sub != nil && sub.done != nil {
+		close(sub.done)
+	}
+	delete(mcpSSERegistry.items, id)
 }
 
-// mcpSSEIsOwner 判定当前用户是否是订阅的 owner（对齐原 isOwner）。
-func mcpSSEIsOwner(subscriptionID, userID string) bool {
-	if subscriptionID == "" || userID == "" {
-		return false
+func unregisterMcpSubscription(id string) {
+	if rdb := runtimeRedis.Load(); rdb != nil {
+		sub, err := sharedSubscription(rdb, id)
+		if err == nil && sub != nil {
+			err = unregisterSharedSubscription(rdb, id, sub.ownerUserID, "")
+		}
+		if err != nil {
+			logx.Warn("MCP 注销订阅失败", "err", err)
+		}
+		return
+	}
+	mcpSSERegistry.Lock()
+	defer mcpSSERegistry.Unlock()
+	deleteLocalMCPSubscription(id)
+}
+
+func mcpUnsubscribe(owner, uri string) error {
+	if rdb := runtimeRedis.Load(); rdb != nil {
+		return unregisterSharedSubscription(rdb, "", owner, uri)
+	}
+	mcpSSERegistry.Lock()
+	defer mcpSSERegistry.Unlock()
+	for id, sub := range mcpSSERegistry.items {
+		if sub.ownerUserID == owner && sub.uri == uri {
+			deleteLocalMCPSubscription(id)
+		}
+	}
+	return nil
+}
+
+func mcpSubscription(id string) (*mcpSSESubscription, error) {
+	if rdb := runtimeRedis.Load(); rdb != nil {
+		return sharedSubscription(rdb, id)
 	}
 	mcpSSERegistry.RLock()
 	defer mcpSSERegistry.RUnlock()
-	sub, ok := mcpSSERegistry.items[subscriptionID]
-	return ok && sub.ownerUserID == userID
+	return mcpSSERegistry.items[id], nil
+}
+
+func (s *mcpSSESubscription) ownedBy(userID string) bool {
+	return s != nil && userID != "" && s.ownerUserID == userID && time.Since(s.createdAt) < mcpSseSubscriptionTTL
+}
+
+func mcpSSEIsOwner(id, userID string) bool {
+	sub, err := mcpSubscription(id)
+	return err == nil && sub.ownedBy(userID)
 }
 
 // mcpSseForbidden 渲染原 McpSubscriptionExceptionHandler 的 403 响应。
@@ -134,18 +168,36 @@ func (s *Services) mcpSubscribeSse(ctx context.Context, c *app.RequestContext, r
 			mcu = u
 		}
 	}
-	if !mcpSSEIsOwner(r.SubscriptionId, mcu.ID) {
-		mcpSseForbidden(c, r.SubscriptionId)
+	id := r.SubscriptionId
+	sub, err := mcpSubscription(id)
+	if err != nil {
+		response.Fail(c, http.StatusServiceUnavailable, "MCP 订阅暂时不可用")
 		return
 	}
-
-	// 取该订阅的推送通道（register 时创建；M7 资源变更事件从这里出）
-	mcpSSERegistry.RLock()
-	var pushCh chan string
-	if sub, ok := mcpSSERegistry.items[r.SubscriptionId]; ok {
-		pushCh = sub.push
+	if mcu == nil || !sub.ownedBy(mcu.ID) {
+		mcpSseForbidden(c, id)
+		return
 	}
-	mcpSSERegistry.RUnlock()
+	var remote <-chan *redis.Message
+	var closeFeed func()
+	if rdb := runtimeRedis.Load(); rdb != nil {
+		ps, err := openSharedSubscription(rdb, id, sub.uri)
+		if err != nil {
+			response.Fail(c, http.StatusServiceUnavailable, "MCP 事件连接暂时不可用")
+			return
+		}
+		// 订阅与建流之间可能发生了注销。先建立监听再复核，避免漏掉关闭消息。
+		if !mcpSSEIsOwner(id, mcu.ID) {
+			_ = ps.Close()
+			mcpSseForbidden(c, id)
+			return
+		}
+		remote = ps.Channel()
+		closeFeed = func() { _ = ps.Close() }
+	} else {
+		closeFeed = func() { unregisterMcpSubscription(id) }
+	}
+	owner := mcu.ID
 
 	// ---- 建立 SSE 流 ----
 	pr, pw := io.Pipe()
@@ -164,43 +216,49 @@ func (s *Services) mcpSubscribeSse(ctx context.Context, c *app.RequestContext, r
 	//	一条 connected 事件就 EOF，resources/updated 永不送达。
 	//
 	// 因此这里用 context.WithoutCancel：生命周期由 pw 写失败（客户端断连）
-	// 与 mcpSseTimeout 计时器承担（两者都不受 ctx 影响）。
+	// 与订阅到期计时器承担（两者都不受 ctx 影响）。
 	sseCtx := context.WithoutCancel(ctx)
 	async.GoSafe(func() {
 		defer func() {
 			_ = pw.Close()
-			unregisterMcpSubscription(r.SubscriptionId)
+			closeFeed()
 		}()
 		// 初始事件
-		initMsg := fmt.Sprintf(`{"type":"connected","subscriptionId":%s}`, mcpSseJSONString(r.SubscriptionId))
-		if _, err := fmt.Fprintf(pw, "id:%s\nevent:connected\ndata:%s\n\n", r.SubscriptionId, initMsg); err != nil {
+		initMsg := fmt.Sprintf(`{"type":"connected","subscriptionId":%s}`, mcpSseJSONString(id))
+		if _, err := fmt.Fprintf(pw, "id:%s\nevent:connected\ndata:%s\n\n", id, initMsg); err != nil {
 			return
 		}
 		ticker := time.NewTicker(mcpSseHeartbeatPeriod)
 		defer ticker.Stop()
-		timeout := time.NewTimer(mcpSseTimeout)
+		timeout := time.NewTimer(time.Until(sub.createdAt.Add(mcpSseSubscriptionTTL)))
 		defer timeout.Stop()
 		for {
+			var data string
 			select {
 			case <-sseCtx.Done():
 				// WithoutCancel 下永不触发；保留是为了将来若改回可取消 ctx 时行为明确。
 				return
 			case <-timeout.C:
 				return
+			case <-sub.done:
+				return
 			case <-ticker.C:
+				if remote != nil && !mcpSSEIsOwner(id, owner) {
+					return
+				}
 				if _, err := fmt.Fprint(pw, ":heartbeat\n\n"); err != nil {
 					return
 				}
-			case data, ok := <-pushCh:
-				if !ok {
+				continue
+			case msg := <-remote:
+				if msg == nil || msg.Payload == "" {
 					return
 				}
-				// M7：资源变更事件（对齐原版 pushHandler 的帧形态：
-				// id=<subId> / event=resources/updated / data=<事件 JSON>）
-				if _, err := fmt.Fprintf(pw, "id:%s\nevent:resources/updated\ndata:%s\n\n",
-					r.SubscriptionId, data); err != nil {
-					return
-				}
+				data = msg.Payload
+			case data = <-sub.push:
+			}
+			if _, err := fmt.Fprintf(pw, "id:%s\nevent:resources/updated\ndata:%s\n\n", id, data); err != nil {
+				return
 			}
 		}
 	})
@@ -216,7 +274,7 @@ func mcpSseMatchesURI(pushURI, subURI string) bool {
 }
 
 // McpBroadcastResourceChange 对齐原版 broadcastResourceChangeLocal
-// （单进程版，跨实例 Redis pubsub 不在本轮范围）：
+// Redis 模式由订阅连接接收广播，本地模式直接进入订阅队列。
 // 事件 JSON = {uri, type, object?}（LinkedHashMap 序 ⇒ 用 orderedmap 保序），
 // 只推给 matchesUri 命中的订阅；通道缓冲满 ⇒ 丢弃本次（突发合并，见 struct 注释）。
 func McpBroadcastResourceChange(uri, typ string, object json.RawMessage) {
@@ -229,6 +287,10 @@ func McpBroadcastResourceChange(uri, typ string, object json.RawMessage) {
 	}
 	data, err := json.Marshal(ev)
 	if err != nil {
+		return
+	}
+	if rdb := runtimeRedis.Load(); rdb != nil {
+		publishSharedResource(rdb, uri, data)
 		return
 	}
 	mcpSSERegistry.RLock()
@@ -268,16 +330,24 @@ const (
 // 常量 ⇒ 运维改配置无效。经 Current() 取服务（避开对 mcp.go 的并发编辑）；
 // 服务未就绪时回落常量 100（原版字段默认值）。显式配 0 ⇒ 恒拒（原版同）。
 func mcpRegisterSubscription(subscriptionID, ownerUserID, uri string) bool {
+	ok, err := mcpCreateSubscription(subscriptionID, ownerUserID, uri)
+	return err == nil && ok
+}
+
+func mcpCreateSubscription(subscriptionID, ownerUserID, uri string) (bool, error) {
 	quota := mcpSseSubscriptionQuota
 	if svc := Current(); svc != nil && svc.Conf != nil {
 		quota = svc.Conf.LoadMcp().MaxSubscriptionsPerUser
+	}
+	if rdb := runtimeRedis.Load(); rdb != nil {
+		return registerSharedSubscription(rdb, subscriptionID, ownerUserID, uri, quota)
 	}
 	mcpSSERegistry.Lock()
 	defer mcpSSERegistry.Unlock()
 	now := time.Now()
 	for id, e := range mcpSSERegistry.items {
 		if now.Sub(e.createdAt) >= mcpSseSubscriptionTTL {
-			delete(mcpSSERegistry.items, id)
+			deleteLocalMCPSubscription(id)
 		}
 	}
 	count := 0
@@ -287,11 +357,11 @@ func mcpRegisterSubscription(subscriptionID, ownerUserID, uri string) bool {
 		}
 	}
 	if count >= quota {
-		return false
+		return false, nil
 	}
 	mcpSSERegistry.items[subscriptionID] = &mcpSSESubscription{
 		ownerUserID: ownerUserID, createdAt: now, uri: uri,
-		push: make(chan string, 1),
+		push: make(chan string, 16), done: make(chan struct{}),
 	}
-	return true
+	return true, nil
 }

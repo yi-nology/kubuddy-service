@@ -15,11 +15,14 @@ import (
 //
 // 覆盖：A 抢占 ⇒ B 抢不到 ⇒ A 释放 ⇒ B 立即接管 ⇒ 心跳过期后可被接管。
 func TestLeaderLease(t *testing.T) {
+	foundRows := mysqlTestConfig()
+	foundRows.DBURL += "?clientFoundRows=true"
 	cases := []struct {
 		name string
 		cfg  *config.Config
 	}{
 		{"mysql", mysqlTestConfig()},
+		{"mysql-found-rows", foundRows},
 		{"postgres", postgresTestConfig()},
 	}
 	for _, tc := range cases {

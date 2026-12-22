@@ -24,7 +24,6 @@ package service
 // "ENC:" 前缀约定（存量明文原样使用，无需迁移）。
 
 import (
-	"context"
 	"crypto"
 	"crypto/rand"
 	"crypto/rsa"
@@ -43,8 +42,8 @@ import (
 	"sync"
 
 	"github.com/oekit/logx"
-	"github.com/oekit/pkg/cache"
 	"github.com/oekit/tracing/httpotel"
+	"github.com/redis/go-redis/v9"
 
 	"time"
 
@@ -63,25 +62,33 @@ type oidcStateEntry struct {
 	ExpiresAt      time.Time
 }
 
-// oidcStateStore 进程内 state 存储（对齐 CaffeineOidcStateStore 的 TTL 语义）。
-//
-// 用 oekit/pkg/cache.LocalCache 承载，理由与 pkg/auth/authority.go 的权威缓存同源：
-//
-//   - TTL     ≡ expireAfterWrite（写后过期，与原版 Caffeine 一致）；
-//   - 后台清扫 ⇒ 过期条目**即使再没人回调**也会被回收。原实现只在「消费 state」
-//     时才删（oidcConsumeState）⇒ 用户发起登录后**放弃回调**（关页面/超时/IdP 报错）
-//     的 state 永久滞留 ⇒ 内存随登录尝试数无界增长。
-//
-// 消费语义（取并删，一次性）用 Del 实现：先 Del 再 Get ——
-// 原实现是「Get 后 Delete」两步（同一把锁内），此处两步同样在 LocalCache 内部锁下完成，
-// 且 Del 先行的顺序保证「同一个 state 只可能被消费一次」（第二次拿到的是 nil）。
-var oidcStateStore = cache.NewLocalCache[oidcStateEntry](cache.LocalConfig[oidcStateEntry]{
-	TTL:         oidcStateTTL,
-	MaxSize:     1000, // 容量上界：原版 Caffeine 有 maximumSize
-	EvictPolicy: cache.EvictFIFO,
-})
+const (
+	oidcStateTTL         = 10 * time.Minute
+	oidcStateLimit       = 1000
+	oidcRedisStatePrefix = "kubuddy:oidc:state:"
+)
 
-const oidcStateTTL = 10 * time.Minute
+// 单机模式只保留一份有界状态表，避免另建键索引后无法跟随缓存淘汰。
+var (
+	oidcStateKeyMu  sync.Mutex
+	oidcStateKeySet = map[string]oidcStateEntry{}
+)
+
+// 调用者持有 oidcStateKeyMu。容量满时淘汰最早到期的那条。
+func pruneOIDCStatesLocked(now time.Time, limit int) {
+	var oldest string
+	var expires time.Time
+	for key, state := range oidcStateKeySet {
+		if !now.Before(state.ExpiresAt) {
+			delete(oidcStateKeySet, key)
+		} else if expires.IsZero() || state.ExpiresAt.Before(expires) {
+			oldest, expires = key, state.ExpiresAt
+		}
+	}
+	if len(oidcStateKeySet) > limit {
+		delete(oidcStateKeySet, oldest)
+	}
+}
 
 // oidcGenerateRandomURLSafe 生成 n 字节 URL-safe 随机串（对齐 generateState/generateNonce）。
 func oidcGenerateRandomURLSafe(n int) string {
@@ -98,59 +105,64 @@ func oidcCodeChallengeS256(verifier string) string {
 	return base64.RawURLEncoding.EncodeToString(sum[:])
 }
 
-func oidcStoreState(state, nonce, frontendOrigin, codeVerifier string) {
-	_ = oidcStateStore.Set(context.Background(), state, &oidcStateEntry{
-		Nonce:          nonce,
-		FrontendOrigin: frontendOrigin,
-		CodeVerifier:   codeVerifier,
-		ExpiresAt:      time.Now().Add(oidcStateTTL),
-	})
-	oidcStateKeyRecord(state)
-}
-
-// oidcStateKeyRecord 登记一条 state 键（供诊断/测试观测条目集合）。
-//
-// 为什么要单独记一份键：LocalCache 不暴露键集合 ⇒ 运维侧看不到「当前有多少
-// 未消费的 state」，测试侧也无法断言条目数。登记表只存键（不存值），
-// 且随消费/过期一并清理。
-var oidcStateKeyMu sync.Mutex
-
-var oidcStateKeySet = map[string]bool{}
-
-func oidcStateKeyRecord(state string) {
+func oidcStoreState(state, nonce, frontendOrigin, codeVerifier string) bool {
+	now := time.Now()
+	entry := oidcStateEntry{
+		Nonce: nonce, FrontendOrigin: frontendOrigin, CodeVerifier: codeVerifier,
+		ExpiresAt: now.Add(oidcStateTTL),
+	}
+	if rdb := runtimeRedis.Load(); rdb != nil {
+		payload, err := json.Marshal(entry)
+		if err != nil {
+			return false
+		}
+		ctx, cancel := runtimeRedisContext()
+		defer cancel()
+		if err := rdb.Set(ctx, oidcRedisStatePrefix+state, payload, oidcStateTTL).Err(); err != nil {
+			logx.Warn("OIDC 状态写入失败", "err", err)
+			return false
+		}
+		return true
+	}
 	oidcStateKeyMu.Lock()
-	oidcStateKeySet[state] = true
-	oidcStateKeyMu.Unlock()
+	defer oidcStateKeyMu.Unlock()
+	oidcStateKeySet[state] = entry
+	if len(oidcStateKeySet) > oidcStateLimit {
+		pruneOIDCStatesLocked(now, oidcStateLimit)
+	}
+	return true
 }
 
-func oidcStateKeyForget(state string) {
-	oidcStateKeyMu.Lock()
-	delete(oidcStateKeySet, state)
-	oidcStateKeyMu.Unlock()
-}
+// GET 与 DEL 必须在同一次操作内完成。Redis 模式绝不另存本地副本，
+// 即便回调重试落在发起登录的实例，也不能再次消费已经取走的 state。
+var takeOIDCState = redis.NewScript(`
+local value = redis.call("GET", KEYS[1])
+if value then redis.call("DEL", KEYS[1]) end
+return value
+`)
 
-// oidcStateMu 把「取并删」合成一步（对齐 consumeState 的一次性语义）。
-//
-// 为什么需要这把锁：LocalCache 的 Get 与 Del 是两个独立操作，单独用会出现两种破口 ——
-// 「先删后读」时，A 删完自己还没读，B 抢先删（空操作）后 A 读到 nil ⇒ A 拿不到自己
-// 刚发起的登录 state；「先读后删」时两个并发回调都读到条目 ⇒ 同一个 state 被消费两次
-// （凭据可重放）。故取并删必须在一把锁内完成。
-var oidcStateMu sync.Mutex
-
-// oidcConsumeState 取并删（对齐 consumeState 的一次性语义）；过期或不存在返回 ok=false。
 func oidcConsumeState(state string) (oidcStateEntry, bool) {
-	oidcStateMu.Lock()
-	defer oidcStateMu.Unlock()
-	entry, err := oidcStateStore.Get(context.Background(), state)
-	if err != nil || entry == nil {
+	var entry oidcStateEntry
+	if rdb := runtimeRedis.Load(); rdb != nil {
+		ctx, cancel := runtimeRedisContext()
+		defer cancel()
+		payload, err := takeOIDCState.Run(ctx, rdb, []string{oidcRedisStatePrefix + state}).Text()
+		if err != nil || json.Unmarshal([]byte(payload), &entry) != nil {
+			if err != nil && !errors.Is(err, redis.Nil) {
+				logx.Warn("OIDC 状态读取失败", "err", err)
+			}
+			return oidcStateEntry{}, false
+		}
+	} else {
+		oidcStateKeyMu.Lock()
+		entry = oidcStateKeySet[state]
+		delete(oidcStateKeySet, state)
+		oidcStateKeyMu.Unlock()
+	}
+	if !time.Now().Before(entry.ExpiresAt) {
 		return oidcStateEntry{}, false
 	}
-	_ = oidcStateStore.Del(context.Background(), state)
-	oidcStateKeyForget(state)
-	if !entry.ExpiresAt.IsZero() && time.Now().After(entry.ExpiresAt) {
-		return oidcStateEntry{}, false
-	}
-	return *entry, true
+	return entry, true
 }
 
 // oidcDiscovery 是 /.well-known/openid-configuration 的响应子集。
@@ -1212,7 +1224,10 @@ func (s *Services) oidcLoginStartReal(c *app.RequestContext, originParam string)
 	nonce := oidcGenerateRandomURLSafe(24)
 	verifier := oidcGenerateCodeVerifier()
 	challenge := oidcCodeChallengeS256(verifier)
-	oidcStoreState(state, nonce, frontendOrigin, verifier)
+	if !oidcStoreState(state, nonce, frontendOrigin, verifier) {
+		oidcSendOIDCError(c, http.StatusServiceUnavailable, "OIDC 登录状态暂时无法保存，请稍后重试")
+		return
+	}
 	scope := cfg.OidcScopes
 	if scope == "" {
 		scope = "openid profile email"

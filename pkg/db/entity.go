@@ -232,6 +232,7 @@ type TableClusterSyncData struct {
 	ClusterIDAndK8sNamespace string     `gorm:"column:cluster_id_and_k8s_namespace;type:varchar(128);not null"`
 	K8sName                  string     `gorm:"column:k8s_name;type:varchar(253);not null;index"`
 	K8sResourceVersion       *string    `gorm:"column:k8s_resource_version;type:varchar(48)"`
+	K8sResourceVersionNum    *int64     `gorm:"column:k8s_resource_version_num;->"`
 	K8sOwnerUID1             *string    `gorm:"column:k8s_owner_uid_1;type:varchar(253)"`
 	K8sOwnerUID2             *string    `gorm:"column:k8s_owner_uid_2;type:varchar(36)"`
 	K8sOwnerUID3             *string    `gorm:"column:k8s_owner_uid_3;type:varchar(36)"`

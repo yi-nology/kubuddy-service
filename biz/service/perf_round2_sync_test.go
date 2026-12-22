@@ -236,6 +236,7 @@ func TestIncrementalSyncSkipsObjectContentReadWhenNothingDeleted(t *testing.T) {
 
 func TestIncrementalSyncReadsObjectContentOnlyForDeletedRows(t *testing.T) {
 	f := newIncrementalPerfFixture(t, true)
+	createArchiveTable(t, f.db)
 	ch := make(chan string, 4)
 	mcpSSERegistry.Lock()
 	mcpSSERegistry.items["incr-perf-sub"] = &mcpSSESubscription{

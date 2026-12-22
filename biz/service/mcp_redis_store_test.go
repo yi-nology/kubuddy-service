@@ -140,26 +140,18 @@ func TestMCPSharedRedisSessionAndClientInfo(t *testing.T) {
 
 	const sid = "redis-shared-session-test"
 	const uid = "redis-shared-user-test"
-	mcpSessionsMu.Lock()
-	delete(mcpSessions, sid)
-	mcpSessionsMu.Unlock()
-	mcpClientInfoMu.Lock()
-	delete(mcpLastClientInfo, uid)
-	mcpClientInfoMu.Unlock()
+	_ = mcpSessions.Del(context.Background(), sid)
+	_ = mcpLastClientInfo.Del(context.Background(), uid)
 
 	mcpStoreSession(&mcpSession{ID: sid, UserID: uid, Username: "u"})
 	// 模拟另一个副本：本地内存没有该会话，但 Redis 共享键存在 ⇒ 会话有效
-	mcpSessionsMu.Lock()
-	delete(mcpSessions, sid)
-	mcpSessionsMu.Unlock()
+	_ = mcpSessions.Del(context.Background(), sid)
 	if !mcpSessionExists(sid) {
 		t.Fatal("session should be visible through redis across replicas")
 	}
 
 	mcpRecordClientInfo(uid, map[string]any{"clientInfo": map[string]any{"name": "sdk-x", "version": "9.9"}})
-	mcpClientInfoMu.Lock()
-	delete(mcpLastClientInfo, uid)
-	mcpClientInfoMu.Unlock()
+	_ = mcpLastClientInfo.Del(context.Background(), uid)
 	ci := mcpLastClient(uid)
 	if ci.name != "sdk-x" || ci.version != "9.9" {
 		t.Fatalf("clientInfo = %+v, want sdk-x/9.9", ci)

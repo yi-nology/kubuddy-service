@@ -12,14 +12,7 @@ package leader
 //   - cn.kuboard.config.SchedulerLeaderLease：Redis 模式下的 leader 租约
 //     （键 kbd:scheduler:leader，TTL 120s，续租 10s，Redis 异常 ⇒ fail-open）。
 //
-// ⚠️ 与原版的**有意差异**：原版的 leader 租约只存在于 Redis 模式
-// （@ConditionalOnProperty provider=redis），而本仓没有 Redis 客户端
-// （go.mod 无 redis 依赖，缓存提供方恒为本地）。因此这里把 leader 租约落到
-// **已有的** kb_instance_runtime 单槽位上：
-//
-//   - 单实例部署：启动即占住槽位 ⇒ 恒为 leader ⇒ 行为与「恒真」完全一致；
-//   - 多实例部署：只有槽位持有者跑调度类 worker，其余实例只服务读请求
-//     （集群缓存读写都在 kb_* 表里 ⇒ 非 leader 仍能读到正确数据）。
+// 单副本和多副本都使用数据库中的同一槽位，调度资格与缓存提供方无关。
 //
 // ⚠️ 与原版的**另一处修正**：原版 MultiInstanceDetector 在空库首次启动时，
 // 先插入一行（heartbeat=now）再执行 claimSingletonSlot（要求心跳已过期），
@@ -27,8 +20,7 @@ package leader
 // 「插入即占有」与「心跳过期才接管」合成一条判定：空库 ⇒ 直接占有；
 // 行已存在 ⇒ 只有「owner 是我」或「心跳已过期」才接管。
 //
-// 失败语义与原版一致：DB 异常 ⇒ fail-open（当自己是 leader，原版
-// DataAccessException 分支 isHolder=true），避免 DB 抖动导致调度全停。
+// 首次申请失败时只启动重试。续租失败不能延长上一次成功申请的有效期。
 
 import (
 	"context"
@@ -65,9 +57,12 @@ type Lease struct {
 	// 避免测试清理误删运行中服务的槽位）。
 	slot string
 
-	// mu 保护 leader 标志（心跳 goroutine 写、业务读）。
-	mu     sync.RWMutex
-	leader bool
+	// opMu 串行化续租和释放；查询调度资格不能被数据库 I/O 阻塞。
+	opMu              sync.Mutex
+	mu                sync.RWMutex
+	validUntil        time.Time
+	startOnce         sync.Once
+	heartbeatInterval time.Duration
 
 	stop     chan struct{}
 	stopOnce sync.Once
@@ -87,11 +82,12 @@ func NewWithSlot(database *gorm.DB, instanceID, ownerHost, slot string) *Lease {
 		slot = SlotID
 	}
 	return &Lease{
-		db:         database,
-		instanceID: instanceID,
-		ownerHost:  ownerHost,
-		slot:       slot,
-		stop:       make(chan struct{}),
+		db:                database,
+		instanceID:        instanceID,
+		ownerHost:         ownerHost,
+		slot:              slot,
+		stop:              make(chan struct{}),
+		heartbeatInterval: HeartbeatInterval,
 	}
 }
 
@@ -172,7 +168,7 @@ func (l *Lease) OwnerHost() string { return l.ownerHost }
 func (l *Lease) IsLeader() bool {
 	l.mu.RLock()
 	defer l.mu.RUnlock()
-	return l.leader
+	return time.Now().Before(l.validUntil)
 }
 
 // Start 抢占单槽位并启动心跳。
@@ -180,12 +176,12 @@ func (l *Lease) IsLeader() bool {
 // 抢占失败 ⇒ TTL 内已有别的实例在跑 ⇒ 本实例降级为非 leader
 // （只服务读请求，不跑调度类 worker）。
 //
-// 返回值：是否持有槽位。DB 异常时按 fail-open 处理（当自己是 leader），
-// 并把错误返回给调用方记录（对齐原版「DB 异常 ⇒ fail-open 启动」）。
+// 无论首轮成功与否都需要心跳，否则数据库恢复后实例无法重新参与选举。
 func (l *Lease) Start(ctx context.Context) (bool, error) {
 	held, err := l.TryAcquire()
+	l.startOnce.Do(func() { go l.loop(ctx) })
 	if err != nil {
-		return true, err
+		return held, err
 	}
 	if !held {
 		logx.Warn("[multi-instance] 检测到多实例：当前 instanceId=" + l.instanceID +
@@ -194,13 +190,12 @@ func (l *Lease) Start(ctx context.Context) (bool, error) {
 	} else {
 		logx.Info("[multi-instance] 单槽位抢占成功，instanceId=" + l.instanceID)
 	}
-	go l.loop(ctx)
 	return held, nil
 }
 
 // loop 心跳循环：每个 HeartbeatInterval 续租一次。
 func (l *Lease) loop(ctx context.Context) {
-	ticker := time.NewTicker(HeartbeatInterval)
+	ticker := time.NewTicker(l.heartbeatInterval)
 	defer ticker.Stop()
 	for {
 		select {
@@ -211,8 +206,7 @@ func (l *Lease) loop(ctx context.Context) {
 		case <-ticker.C:
 			held, err := l.TryAcquire()
 			if err != nil {
-				// fail-open：DB 抖动不应让调度全停（原版 Redis 异常同语义）
-				logx.Warn("[multi-instance] 心跳刷新失败（fail-open 继续当 leader）: " + err.Error())
+				logx.Warn("[multi-instance] 心跳刷新失败，保留原租约到期时间", "err", err)
 				continue
 			}
 			if !held {
@@ -227,14 +221,27 @@ func (l *Lease) loop(ctx context.Context) {
 // 心跳循环每 HeartbeatInterval 自动调一次；外部也可主动调用
 // （例如启动后想立刻确认一次归属）。
 func (l *Lease) TryAcquire() (bool, error) {
-	held, err := l.ensure()
-	if err != nil {
-		// fail-open：DB 异常时按 leader 处理（对齐原版 Redis 异常分支）
-		l.setLeader(true)
-		return true, err
+	l.opMu.Lock()
+	defer l.opMu.Unlock()
+	select {
+	case <-l.stop:
+		return false, context.Canceled
+	default:
 	}
-	l.setLeader(held)
-	return held, nil
+	// 以发起数据库操作的时间为准，慢查询不能让本地判断比数据库多出一个往返时间。
+	now := time.Now()
+	held, err := l.ensure(now)
+	if err != nil {
+		return l.IsLeader(), err
+	}
+	until := time.Time{}
+	if held {
+		until = now.Add(HeartbeatTTL)
+	}
+	l.mu.Lock()
+	l.validUntil = until
+	l.mu.Unlock()
+	return l.IsLeader(), nil
 }
 
 // ensure 抢槽位 / 续租：返回本实例当前是否持有槽位。
@@ -245,10 +252,12 @@ func (l *Lease) TryAcquire() (bool, error) {
 //     「先插后抢 ⇒ 首次启动必然抢不到」的缺陷）；
 //  2. heartbeat：行存在且 owner_id 是我 ⇒ 续租；
 //  3. claimSingletonSlot：行存在且心跳已过期 ⇒ 接管。
-func (l *Lease) ensure() (bool, error) {
-	now := time.Now()
+func (l *Lease) ensure(now time.Time) (bool, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), HeartbeatInterval)
+	defer cancel()
+	database := l.db.WithContext(ctx)
 
-	res := l.db.Clauses(clause.OnConflict{DoNothing: true}).Create(&db.TableInstanceRuntime{
+	res := database.Clauses(clause.OnConflict{DoNothing: true}).Create(&db.TableInstanceRuntime{
 		ID:          l.slot,
 		OwnerID:     l.instanceID,
 		OwnerHost:   l.ownerHost,
@@ -260,12 +269,15 @@ func (l *Lease) ensure() (bool, error) {
 	if res.Error != nil {
 		return false, res.Error
 	}
-	if res.RowsAffected == 1 {
+	// MySQL 的 DO NOTHING 会转换成 ON DUPLICATE KEY UPDATE id=id。
+	// clientFoundRows=true 时即使槽位归其他实例，也会返回 1，必须再按 owner 续租。
+	isMySQL := database.Name() == "mysql"
+	if !isMySQL && res.RowsAffected == 1 {
 		return true, nil
 	}
 
 	// 续租（owner_id 仍是我）
-	renew := l.db.Model(&db.TableInstanceRuntime{}).
+	renew := database.Model(&db.TableInstanceRuntime{}).
 		Where("id = ? AND owner_id = ?", l.slot, l.instanceID).
 		Updates(map[string]any{
 			"heartbeat_at": now,
@@ -280,7 +292,7 @@ func (l *Lease) ensure() (bool, error) {
 
 	// 接管（心跳已过期）
 	staleBefore := now.Add(-HeartbeatTTL)
-	take := l.db.Model(&db.TableInstanceRuntime{}).
+	take := database.Model(&db.TableInstanceRuntime{}).
 		Where("id = ? AND (heartbeat_at IS NULL OR heartbeat_at < ?)", l.slot, staleBefore).
 		Updates(map[string]any{
 			"owner_id":     l.instanceID,
@@ -292,7 +304,17 @@ func (l *Lease) ensure() (bool, error) {
 	if take.Error != nil {
 		return false, take.Error
 	}
-	return take.RowsAffected == 1, nil
+	if take.RowsAffected == 1 {
+		return true, nil
+	}
+	if !isMySQL {
+		return false, nil
+	}
+	// MySQL 默认只返回实际变更行数。同一毫秒内插入后立即续租，时间戳可能没变。
+	var owned int64
+	err := database.Model(&db.TableInstanceRuntime{}).
+		Where("id = ? AND owner_id = ?", l.slot, l.instanceID).Count(&owned).Error
+	return owned == 1, err
 }
 
 // Release 释放槽位（把心跳推到过期）并停止心跳 goroutine。
@@ -300,28 +322,17 @@ func (l *Lease) ensure() (bool, error) {
 // 对齐原版 MultiInstanceDetector.stop → release：把 heartbeat_at 写成
 // now-TTL，另一实例即可立即接管（不必等 TTL 自然过期）。
 func (l *Lease) Release() error {
+	l.opMu.Lock()
+	defer l.opMu.Unlock()
 	l.stopOnce.Do(func() { close(l.stop) })
-	if !l.IsLeader() {
-		return nil
-	}
-	now := time.Now()
-	staleBefore := now.Add(-HeartbeatTTL)
-	res := l.db.Model(&db.TableInstanceRuntime{}).
-		Where("id = ? AND owner_id = ?", l.slot, l.instanceID).
-		Updates(map[string]any{
-			"heartbeat_at": staleBefore,
-			"update_time":  now,
-		})
-	if res.Error != nil {
-		return res.Error
-	}
-	l.setLeader(false)
-	return nil
-}
-
-// setLeader 设置 leader 标志。
-func (l *Lease) setLeader(v bool) {
 	l.mu.Lock()
-	l.leader = v
+	l.validUntil = time.Time{}
 	l.mu.Unlock()
+	// 即使本地已经过期也可安全释放。owner_id 条件防止碰到新持有者。
+	now := time.Now()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	return l.db.WithContext(ctx).Model(&db.TableInstanceRuntime{}).
+		Where("id = ? AND owner_id = ?", l.slot, l.instanceID).
+		Updates(map[string]any{"heartbeat_at": now.Add(-HeartbeatTTL), "update_time": now}).Error
 }

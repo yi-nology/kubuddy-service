@@ -137,7 +137,10 @@ func TestPruneStaleSyncDataLeansQueryAndDeletesStale(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("注册回调失败: %v", err)
 	}
-	s.pruneStaleSyncData("c-prune", "", "pods", map[string]bool{"keep": true})
+	createArchiveTable(t, s.DB)
+	if err := s.pruneStaleSyncData(t.Context(), "c-prune", "", "pods", map[string]bool{"keep": true}); err != nil {
+		t.Fatal(err)
+	}
 	_ = cb.Query().Remove(cbName)
 
 	if len(selectSQL) == 0 {

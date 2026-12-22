@@ -193,26 +193,21 @@ func newOidcTestContext(host, rawQuery string) *app.RequestContext {
 // resetOidcStateStore 清空进程内 state（保证每个用例只看自己那条）。
 func resetOidcStateStore(t *testing.T) {
 	t.Helper()
-	oidcStateStore.Clear()
 	oidcStateKeyMu.Lock()
-	oidcStateKeySet = map[string]bool{}
+	clear(oidcStateKeySet)
 	oidcStateKeyMu.Unlock()
 }
 
 // oidcStateEntries 列出当前全部 state 条目（测试专用）。
-//
-// LocalCache 不暴露键集合 ⇒ 测试侧自己记一份键（登录流每次落 state 都登记）。
 func oidcStateEntries(t *testing.T) map[string]*oidcStateEntry {
 	t.Helper()
 	oidcStateKeyMu.Lock()
 	defer oidcStateKeyMu.Unlock()
 	out := map[string]*oidcStateEntry{}
-	for k := range oidcStateKeySet {
-		e, err := oidcStateStore.Get(context.Background(), k)
-		if err != nil || e == nil {
-			continue
+	for k, entry := range oidcStateKeySet {
+		if time.Now().Before(entry.ExpiresAt) {
+			out[k] = &entry
 		}
-		out[k] = e
 	}
 	return out
 }

@@ -6,6 +6,7 @@ package service
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"testing"
@@ -64,8 +65,8 @@ func TestFullSyncClusterBuildsPageRecordsConcurrentlyAndPreservesOrder(t *testin
 		t.Fatalf("读取集群行失败: %v", err)
 	}
 	s := &Services{DB: d, Cfg: &config.Config{}}
-	if err := s.fullSyncCluster(&row); err != nil {
-		t.Fatalf("fullSyncCluster 失败: %v", err)
+	if err := s.fullSyncCluster(&row); !errors.Is(err, errInvalidSyncItem) {
+		t.Fatalf("包含非法项的快照应跳过清理并返回不完整错误: %v", err)
 	}
 
 	var cnt int64

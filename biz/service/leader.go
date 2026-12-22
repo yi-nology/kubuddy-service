@@ -9,7 +9,7 @@ package service
 //   - cn.kuboard.config.SchedulerLeaderLease：Redis 模式下的 leader 租约；
 //   - cn.kuboard.config.MultiInstanceDetector：kb_instance_runtime 单槽位抢占。
 //
-// 本仓没有 Redis 客户端 ⇒ leader 租约落在 kb_instance_runtime 单槽位上
+// 所有缓存模式下 leader 租约均落在 kb_instance_runtime 单槽位上
 // （详见 pkg/leader 的包注释）。
 
 import (
@@ -26,8 +26,7 @@ func (s *Services) StartLeaderLease() {
 		return
 	}
 	if _, err := s.Leader.Start(context.Background()); err != nil {
-		// fail-open：DB 异常时按 leader 处理（对齐原版 DataAccessException 分支）
-		logx.Warn("调度 leader 租约启动异常（fail-open 按 leader 处理）", "err", err)
+		logx.Warn("调度租约首轮申请失败，暂停调度并等待心跳重试", "err", err)
 	}
 }
 

@@ -86,6 +86,7 @@ type Services struct {
 	workerMu       sync.Mutex
 	workerStopping bool
 	workerWG       sync.WaitGroup
+	syncLocks      sync.Map // 集群、API 组和资源名对应当前同步轮次的完成信号
 }
 
 // New 构造服务集合。

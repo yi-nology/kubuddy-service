@@ -15,9 +15,10 @@ spec:
     requests:
       storage: 1Gi
 ---
-# Redis：SSE 未知事件通道 + MCP 会话共享存储（多副本必需）。
+# Redis 共享 SSE、MCP、OIDC 和 Helm 临时状态。多副本需指向同一逻辑库。
 # 说明：镜像 redis:7-alpine 已缓存于 rpi4-012（enjoydream/redis-0 同镜像）⇒ 用 nodeSelector 固定
-# 到该节点避免外网拉镜像；无持久化（emptyDir），重启丢 SSE 回放历史 / MCP 会话，客户端会重连/重新 initialize。
+# 到该节点避免外网拉镜像。无持久化，重启或内存淘汰会丢失临时记录。
+# 单个 Helm 上传包可达 50 MiB，部署前请按并发量核算 Redis 和容器内存，见 README。
 apiVersion: apps/v1
 kind: Deployment
 metadata:

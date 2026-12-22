@@ -29,7 +29,6 @@ import (
 	"io"
 	"net/http"
 	"os"
-	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -221,139 +220,6 @@ type helmEvent struct {
 	ElapsedSeconds *int64                  `json:"elapsedSeconds,omitempty"`
 	TimeoutSeconds *int64                  `json:"timeoutSeconds,omitempty"`
 	Resources      []helmResourceStatusOut `json:"resources,omitempty"`
-}
-
-// helmSession 是一次异步 Helm 操作的会话。
-type helmSession struct {
-	mu         sync.Mutex
-	sessionID  string
-	userID     string
-	clusterID  string
-	release    string
-	namespace  string
-	action     string
-	createdAt  time.Time
-	events     []*helmEvent
-	terminated bool
-	// ctx 是本次操作的会话上下文：cancel 按钮通过取消它来真正中止在飞的
-	// helm 操作（对齐原版 cancel 里 process.destroyForcibly 的语义）。
-	ctx context.Context
-	// cancel 取消上面的 ctx（由 registry.create 创建；takeCancelFunc 取走）。
-	cancel context.CancelFunc
-}
-
-// helmSessionRegistry 是进程内的会话注册表（原版用 Caffeine，TTL 60 分钟）。
-type helmSessionRegistry struct {
-	mu       sync.Mutex
-	sessions map[string]*helmSession
-}
-
-// helmSessions 是全局会话注册表。
-var helmSessions = &helmSessionRegistry{sessions: map[string]*helmSession{}}
-
-// create 新建一个会话。
-func (r *helmSessionRegistry) create(userID, clusterID, release, namespace, action string) *helmSession {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	s := &helmSession{
-		sessionID: helmShortUID(),
-		userID:    userID,
-		clusterID: clusterID,
-		release:   release,
-		namespace: namespace,
-		action:    action,
-		createdAt: time.Now(),
-	}
-	// 会话上下文：cancel 按钮 / 会话失效时取消它，真正中止在飞操作。
-	s.ctx, s.cancel = context.WithCancel(context.Background())
-	r.sessions[s.sessionID] = s
-	return s
-}
-
-// lookup 查会话；不存在或已过期返回 nil。
-func (r *helmSessionRegistry) lookup(sessionID string) *helmSession {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	s, ok := r.sessions[sessionID]
-	if !ok {
-		return nil
-	}
-	if time.Since(s.createdAt) > 60*time.Minute {
-		delete(r.sessions, sessionID)
-		s.cancelContext()
-		return nil
-	}
-	return s
-}
-
-// push 追加一条事件。
-func (r *helmSessionRegistry) push(sessionID string, ev *helmEvent) {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	s, ok := r.sessions[sessionID]
-	if !ok {
-		return
-	}
-	// events/terminated 与 history()/isTerminated() 共用 s.mu：push 来自异步
-	// goroutine、history 来自 SSE handler，若一个用 registry 锁一个用 session 锁
-	// 就是 append vs copy 的数据竞争。
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if s.terminated {
-		// 首个终态事件之后的事件一律丢弃：SSE 在首个 terminated 事件处即结束
-		// （原版 pushEvent 在会话失效后同样丢弃，HelmSessionRegistry.java:57-58），
-		// 这里把「超时/取消后迟到的收尾事件」也挡掉，保证会话只有一个终态。
-		return
-	}
-	s.events = append(s.events, ev)
-	if ev.Terminated {
-		s.terminated = true
-	}
-}
-
-// invalidate 删除会话并释放其上下文。
-func (r *helmSessionRegistry) invalidate(sessionID string) {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	if s, ok := r.sessions[sessionID]; ok {
-		delete(r.sessions, sessionID)
-		s.cancelContext()
-	}
-}
-
-// cancelContext 幂等取消会话上下文（不取出 cancel，供失效/过期清理用）。
-func (s *helmSession) cancelContext() {
-	s.mu.Lock()
-	f := s.cancel
-	s.mu.Unlock()
-	if f != nil {
-		f()
-	}
-}
-
-// history 返回事件快照。
-func (s *helmSession) history() []*helmEvent {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	out := make([]*helmEvent, len(s.events))
-	copy(out, s.events)
-	return out
-}
-
-// isTerminated 报告会话是否已收到终态事件（s.mu 保护，供 cancel 判定用）。
-func (s *helmSession) isTerminated() bool {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.terminated
-}
-
-// takeCancelFunc 取出并清空取消回调。
-func (s *helmSession) takeCancelFunc() func() {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	f := s.cancel
-	s.cancel = nil
-	return f
 }
 
 // helmShortUID 生成 12 位小写短 ID（对齐原 KbUid.generateShortUid 的形态）。
@@ -1359,17 +1225,21 @@ func (s *Services) helmStreamEvents(ctx context.Context, c *app.RequestContext, 
 	}
 
 	session := helmSessions.lookup(r.SessionId)
-	if session == nil {
+	if !session.matches(helmCurrentUserID(ctx), r.ClusterId, r.Ns, r.Name) {
 		_ = w.WriteEvent("", "error", []byte("Session not found: "+r.SessionId))
 		return
 	}
 
 	cursor := 0
+	ticker := time.NewTicker(time.Second)
+	defer ticker.Stop()
 	for {
-		history := session.history()
-		if cursor < len(history) {
-			ev := history[cursor]
-			cursor++
+		history, next, err := session.eventsSince(cursor)
+		if err != nil {
+			_ = w.WriteEvent("", "error", []byte("Session events unavailable"))
+			return
+		}
+		for _, ev := range history {
 			data, err := json.Marshal(ev)
 			if err != nil {
 				return
@@ -1378,25 +1248,17 @@ func (s *Services) helmStreamEvents(ctx context.Context, c *app.RequestContext, 
 			if eventType == "" {
 				eventType = "message"
 			}
-			_ = w.WriteEvent("", eventType, data)
-			if ev.Terminated {
+			if w.WriteEvent("", eventType, data) != nil || ev.Terminated {
 				return
 			}
-			continue
 		}
+		cursor = next
 		select {
 		case <-ctx.Done():
 			return
-		case <-time.After(time.Second):
+		case <-ticker.C:
 		}
-		if err := w.WriteComment("heartbeat"); err != nil {
-			// 写失败 = 客户端已断开。此前忽略错误 + ctx 永不取消（hertz handler
-			// ctx 在链返回后才取消）⇒ goroutine 每秒空转（每次还全量拷贝事件
-			// 切片），直到会话终态或 30min 写超时。
-			logx.Warn("Helm SSE 心跳写失败，结束会话", "err", err)
-			return
-		}
-		if helmSessions.lookup(r.SessionId) == nil && cursor >= len(session.history()) {
+		if time.Since(session.createdAt) >= helmSessionTTL || w.WriteComment("heartbeat") != nil {
 			return
 		}
 	}
@@ -1481,9 +1343,14 @@ func (s *Services) helmInstall(ctx context.Context, c *app.RequestContext, req a
 	}
 
 	session := helmSessions.create(userID, r.ClusterId, r.Name, r.Ns, "install")
+	if session == nil {
+		response.Fail(c, http.StatusServiceUnavailable, "Helm 会话暂时不可用，操作未提交")
+		return
+	}
 	// 走带缓冲的 worker 池（原版 ThreadPoolExecutor(2,8,queue=100,AbortPolicy)）；
 	// 池满 ⇒ 拒绝，对应原版 RejectedExecutionException ⇒ HTTP 500。
 	if err := helmAsyncOps.Submit(func() { s.helmRunInstall(session, r, jwt) }); err != nil {
+		helmSessions.reject(session)
 		response.Fail(c, http.StatusInternalServerError, err.Error())
 		return
 	}
@@ -1517,7 +1384,12 @@ func (s *Services) helmUpgrade(ctx context.Context, c *app.RequestContext, req a
 	}
 
 	session := helmSessions.create(userID, r.ClusterId, r.Name, r.Ns, "upgrade")
+	if session == nil {
+		response.Fail(c, http.StatusServiceUnavailable, "Helm 会话暂时不可用，操作未提交")
+		return
+	}
 	if err := helmAsyncOps.Submit(func() { s.helmRunUpgrade(session, r, jwt) }); err != nil {
+		helmSessions.reject(session)
 		response.Fail(c, http.StatusInternalServerError, err.Error())
 		return
 	}
@@ -1535,7 +1407,12 @@ func (s *Services) helmRollback(ctx context.Context, c *app.RequestContext, req 
 	userID := helmCurrentUserID(ctx)
 
 	session := helmSessions.create(userID, r.ClusterId, r.Name, r.Ns, "rollback")
+	if session == nil {
+		response.Fail(c, http.StatusServiceUnavailable, "Helm 会话暂时不可用，操作未提交")
+		return
+	}
 	if err := helmAsyncOps.Submit(func() { s.helmRunRollback(session, int(r.Revision), r.Wait, int(r.Timeout), jwt) }); err != nil {
+		helmSessions.reject(session)
 		response.Fail(c, http.StatusInternalServerError, err.Error())
 		return
 	}
@@ -1553,7 +1430,12 @@ func (s *Services) helmUninstall(ctx context.Context, c *app.RequestContext, req
 	userID := helmCurrentUserID(ctx)
 
 	session := helmSessions.create(userID, r.ClusterId, r.Name, r.Ns, "uninstall")
+	if session == nil {
+		response.Fail(c, http.StatusServiceUnavailable, "Helm 会话暂时不可用，操作未提交")
+		return
+	}
 	if err := helmAsyncOps.Submit(func() { s.helmRunUninstall(session, jwt) }); err != nil {
+		helmSessions.reject(session)
 		response.Fail(c, http.StatusInternalServerError, err.Error())
 		return
 	}
@@ -1568,43 +1450,16 @@ type helmCancelRejection struct {
 	data    any
 }
 
-// helmCancelOperation 对齐原版 HelmService.cancel（HelmService.java:950-990）的核心语义：
-//
-//	· 会话不存在 ⇒ 40401
-//	· 会话已结束 ⇒ 40901（带 currentStatus）
-//	· 取消成功 ⇒ 真正中止在飞操作（原版 destroyForcibly 杀进程；Go：取消会话
-//	  ctx ⇒ RunWithContext / 集群请求立即中断）→ 推 CANCELED 终态事件 →
-//	  失效会话 → 落 helm_cancel 操作级审计。
-//
-// 关于「终态事件是否被丢弃」的原版考证：CANCELED 由 cancel 本身在 invalidate
-// **之前**推送（:957-958），客户端能收到；而被杀操作收尾时 catch 里再推的
-// FAILED 因会话已失效被 pushEvent 丢弃（HelmSessionRegistry.java:57-58
-// "event dropped"）。这里按原版来：CANCELED 是唯一送达的终态事件。
+// 取消与正常收尾竞争写入唯一终态。先提交取消事件，再取消执行上下文，
+// 防止底层操作返回的 context canceled 被误记为 FAILED。
 func (s *Services) helmCancelOperation(userID, clusterID, namespace, name, sessionID string) (*helmCancelResponseOut, *helmCancelRejection) {
 	session := helmSessions.lookup(sessionID)
-	if session == nil {
+	if !session.matches(userID, clusterID, namespace, name) {
 		return nil, &helmCancelRejection{status: http.StatusNotFound, code: 40401,
 			message: "session not found: " + sessionID}
 	}
-	history := session.history()
-	current := "TERMINATED"
-	for _, ev := range history {
-		if ev.Terminated {
-			current = ev.Type
-		}
-	}
-	if session.isTerminated() || current != "TERMINATED" {
-		return nil, &helmCancelRejection{status: http.StatusConflict, code: 40901,
-			message: "session already ended, cannot cancel",
-			data:    newOrderedMap().Put("currentStatus", current)}
-	}
-
-	// 真正中止：取消会话上下文，在飞的 helm 操作随之中断。
-	if cancel := session.takeCancelFunc(); cancel != nil {
-		cancel()
-	}
 	canceledAt := time.Now().UTC().Format("2006-01-02T15:04:05.000Z")
-	helmSessions.push(sessionID, &helmEvent{
+	prior, err := session.appendEvent(&helmEvent{
 		SessionID:   sessionID,
 		ReleaseName: name,
 		Namespace:   namespace,
@@ -1615,6 +1470,14 @@ func (s *Services) helmCancelOperation(userID, clusterID, namespace, name, sessi
 		Completed:   true,
 		Terminated:  true,
 	})
+	if err != nil {
+		return nil, &helmCancelRejection{status: http.StatusServiceUnavailable, code: 503, message: "Helm 取消请求未确认，请检查会话状态"}
+	}
+	if prior != "" {
+		return nil, &helmCancelRejection{status: http.StatusConflict, code: 40901,
+			message: "session already ended, cannot cancel",
+			data:    newOrderedMap().Put("currentStatus", prior)}
+	}
 	helmSessions.invalidate(sessionID)
 	s.helmAuditRecord(userID, clusterID, name, "helm_cancel")
 
@@ -2002,7 +1865,6 @@ func (s *Services) helmRunInstall(session *helmSession, r *helm.HelmControllerIn
 			stopMon()
 		}
 		stopHB()
-		helmChartUploads.Consume(r.ChartUploadId)
 		session.cancelContext()
 	}()
 
@@ -2023,6 +1885,8 @@ func (s *Services) helmRunInstall(session *helmSession, r *helm.HelmControllerIn
 		fail(err)
 		return
 	}
+	// 只有成功校验上传归属的操作才可以消费该引用。
+	defer helmChartUploads.Consume(r.ChartUploadId)
 	chrt, err := helmLocateChart(chartRef, r.Version)
 	if err != nil {
 		fail(err)
@@ -2090,7 +1954,6 @@ func (s *Services) helmRunUpgrade(session *helmSession, r *helm.HelmControllerUp
 			stopMon()
 		}
 		stopHB()
-		helmChartUploads.Consume(r.ChartUploadId)
 		session.cancelContext()
 	}()
 
@@ -2111,6 +1974,8 @@ func (s *Services) helmRunUpgrade(session *helmSession, r *helm.HelmControllerUp
 		fail(err)
 		return
 	}
+	// 只有成功校验上传归属的操作才可以消费该引用。
+	defer helmChartUploads.Consume(r.ChartUploadId)
 	chrt, err := helmLocateChart(chartRef, r.Version)
 	if err != nil {
 		fail(err)
@@ -2500,14 +2365,14 @@ func (s *Services) helmUploadChart(ctx context.Context, c *app.RequestContext, r
 	defer func() { _ = file.Close() }()
 
 	head := make([]byte, 2)
-	n, err := file.Read(head)
+	n, err := io.ReadFull(file, head)
 	if err != nil || n < 2 || head[0] != 0x1f || head[1] != 0x8b {
 		response.Fail(c, http.StatusBadRequest, "文件不是有效的 gzip 压缩包")
 		return
 	}
 
 	uploadID := helmShortUID()
-	stored, err := helmStoreUploadedChart(uploadID, file)
+	stored, err := helmStoreUploadedChart(io.MultiReader(bytes.NewReader(head), file))
 	if err != nil {
 		response.Fail(c, http.StatusInternalServerError, "保存上传文件失败: "+err.Error())
 		return
@@ -2520,13 +2385,20 @@ func (s *Services) helmUploadChart(ctx context.Context, c *app.RequestContext, r
 		return
 	}
 
-	helmChartUploads.Store(uploadID, &helmUploadedChart{
+	if !helmChartUploads.Store(uploadID, &helmUploadedChart{
 		uploadID: uploadID,
 		userID:   helmCurrentUserID(ctx),
 		path:     stored,
 		name:     meta.name,
 		version:  meta.version,
-	})
+	}) {
+		_ = helmRemoveFile(stored)
+		response.Fail(c, http.StatusServiceUnavailable, "无法保存共享 Chart 包，请稍后重试")
+		return
+	}
+	if runtimeRedis.Load() != nil {
+		stored = ""
+	}
 
 	response.OK(c, &helmChartUploadResultOut{
 		ChartUploadID: uploadID,
@@ -2666,9 +2538,10 @@ func (s *helmChartUploadStore) sweepExpired(ttl time.Duration) int {
 	return len(vs)
 }
 
-// StartHelmUploadSweepWorker 启动上传临时文件的后台清扫（挂 workerWG，可停）。
+// StartHelmUploadSweepWorker 清理放弃的上传文件和过期的进程内临时状态。
 func (s *Services) StartHelmUploadSweepWorker() {
 	s.goWorker(func(ctx context.Context) {
+		migrated := migrateMCPExpiry(ctx, s.redisProbe)
 		ticker := time.NewTicker(helmUploadSweepInterval)
 		defer ticker.Stop()
 		for {
@@ -2676,6 +2549,10 @@ func (s *Services) StartHelmUploadSweepWorker() {
 			case <-ctx.Done():
 				return
 			case <-ticker.C:
+				if !migrated {
+					migrated = migrateMCPExpiry(ctx, s.redisProbe)
+				}
+				sweepTemporaryState(time.Now())
 				if n := helmChartUploads.sweepExpired(helmUploadTTL); n > 0 {
 					logx.Info("清理过期上传 Chart", "count", n)
 				}
@@ -2685,11 +2562,24 @@ func (s *Services) StartHelmUploadSweepWorker() {
 }
 
 // Store 保存一个上传项。
-func (s *helmChartUploadStore) Store(id string, item *helmUploadedChart) {
+func (s *helmChartUploadStore) Store(id string, item *helmUploadedChart) bool {
+	item.createdAt = time.Now()
+	if rdb := runtimeRedis.Load(); rdb != nil {
+		if err := storeSharedChart(rdb, id, item); err != nil {
+			logx.Warn("Helm 上传存储失败", "err", err)
+			return false
+		}
+		if item.path != "" {
+			if err := helmRemoveFile(item.path); err != nil && !os.IsNotExist(err) {
+				logx.Warn("Helm 清理上传文件失败", "err", err)
+			}
+		}
+		return true
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	item.createdAt = time.Now()
 	s.items[id] = item
+	return true
 }
 
 // Load 取一个上传项；不存在或过期返回 nil。
@@ -2697,6 +2587,17 @@ func (s *helmChartUploadStore) Store(id string, item *helmUploadedChart) {
 // 过期时连临时文件一起删（原版 Caffeine 只淘汰缓存项、不删文件，属其缺陷；
 // 本仓按「操作终态后删临时文件」的口径把过期项也清掉，避免 /tmp 堆积）。
 func (s *helmChartUploadStore) Load(id string) *helmUploadedChart {
+	if rdb := runtimeRedis.Load(); rdb != nil {
+		meta, err := sharedChartMeta(rdb, id)
+		if err != nil {
+			logx.Warn("Helm 上传信息读取失败", "err", err)
+		}
+		return meta
+	}
+	return s.local(id)
+}
+
+func (s *helmChartUploadStore) local(id string) *helmUploadedChart {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	item, ok := s.items[id]
@@ -2716,7 +2617,17 @@ func (s *helmChartUploadStore) Load(id string) *helmUploadedChart {
 // Resolve 取上传项并做归属校验（对齐 HelmChartUploadService.resolve :111-126：
 // 过期/不存在 ⇒ 404；不属于当前用户 ⇒ 403）。
 func (s *helmChartUploadStore) Resolve(id, userID string) (*helmUploadedChart, error) {
-	item := s.Load(id)
+	var item *helmUploadedChart
+	rdb := runtimeRedis.Load()
+	if rdb != nil {
+		var err error
+		item, err = sharedChartMeta(rdb, id)
+		if err != nil {
+			return nil, &helmHTTPError{status: http.StatusServiceUnavailable, message: "Chart 上传存储暂时不可用"}
+		}
+	} else {
+		item = s.local(id)
+	}
 	if item == nil {
 		return nil, &helmHTTPError{status: http.StatusNotFound,
 			message: "Chart 上传引用已过期或不存在，请重新上传"}
@@ -2724,6 +2635,9 @@ func (s *helmChartUploadStore) Resolve(id, userID string) (*helmUploadedChart, e
 	if item.userID != userID {
 		return nil, &helmHTTPError{status: http.StatusForbidden,
 			message: "Chart 上传引用不属于当前用户"}
+	}
+	if rdb != nil {
+		return s.restoreSharedChart(rdb, item)
 	}
 	return item, nil
 }
@@ -2733,6 +2647,13 @@ func (s *helmChartUploadStore) Resolve(id, userID string) (*helmUploadedChart, e
 func (s *helmChartUploadStore) Consume(id string) {
 	if id == "" {
 		return
+	}
+	if rdb := runtimeRedis.Load(); rdb != nil {
+		ctx, cancel := runtimeRedisContext()
+		defer cancel()
+		if err := rdb.Del(ctx, helmUploadKey+id).Err(); err != nil {
+			logx.Warn("Helm 清理共享 Chart 失败", "err", err)
+		}
 	}
 	s.mu.Lock()
 	item, ok := s.items[id]
@@ -2748,21 +2669,6 @@ func (s *helmChartUploadStore) Consume(id string) {
 	}
 }
 
-// Remove 删除一个上传项（含临时文件）。
-func (s *helmChartUploadStore) Remove(id string) {
-	s.mu.Lock()
-	item, ok := s.items[id]
-	if ok {
-		delete(s.items, id)
-	}
-	s.mu.Unlock()
-	if ok {
-		if err := helmRemoveFile(item.path); err != nil && !os.IsNotExist(err) {
-			logx.Warn("删除上传 Chart 临时文件失败", "path", item.path, "err", err)
-		}
-	}
-}
-
 // helmChartMeta 是从 Chart.yaml 里解析出的元信息。
 type helmChartMeta struct {
 	name        string
@@ -2772,14 +2678,14 @@ type helmChartMeta struct {
 }
 
 // helmStoreUploadedChart 把上传内容落盘到临时文件。
-func helmStoreUploadedChart(uploadID string, src io.Reader) (string, error) {
-	path := filepath.Join(os.TempDir(), "kuboard-helm-upload-"+uploadID+".tgz")
-	out, err := os.Create(path)
+func helmStoreUploadedChart(src io.Reader) (string, error) {
+	out, err := os.CreateTemp("", "kuboard-helm-upload-*.tgz")
 	if err != nil {
 		return "", err
 	}
-	defer func() { _ = out.Close() }()
-	if _, err := io.Copy(out, src); err != nil {
+	path := out.Name()
+	_, copyErr := io.Copy(out, src)
+	if err := errors.Join(copyErr, out.Close()); err != nil {
 		// 失败必须删掉半截文件：否则 /tmp 里留下不完整的 .tgz（最大 50MB/个），
 		// 且它不在 helmChartUploads 表里 ⇒ 后台清理扫不到。
 		_ = os.Remove(path)

@@ -826,13 +826,17 @@ bash deploy/k3s43/deploy.sh apply
 | 依赖 | 现状 | 说明 |
 | --- | --- | --- |
 | SSE 事件通道 | Redis（`KUBOARD_CACHE_PROVIDER=redis` + `redis.kuboard.svc.cluster.local:6379`） | 多副本必须用 Redis 通道：发布/订阅与回放历史都在 Redis（内存模式换副本即补不到事件）|
-| MCP 会话 / clientInfo | Redis 共享存储（`kubuddy:mcp:session:<id>` / `kubuddy:mcp:client:<userID>`） | 会话在副本 A 建、后续请求落到副本 B 仍有效；Redis 故障回退进程内 map |
-| 后台同步/清理 worker | DB 租约 leader 选举（`pkg/leader`） | 仅 leader 执行集群同步/清理/计划恢复，多副本不重复跑 |
+| MCP 会话和订阅 | 会话、clientInfo 保存 24 小时，资源订阅保存 30 分钟 | 订阅归属和配额由 Redis 共享。变更通过 Pub/Sub 实时推送，断线期间的资源通知不回放。旧版没有期限的会话和 clientInfo 在启动后分批补上期限 |
+| OIDC 登录 | state 有效期 10 分钟 | 回调可落在不同副本，同一个 state 只能消费一次 |
+| Helm 操作 | 上传包和会话保存 60 分钟，单会话最多保留最近 2048 条事件 | 任意副本可读取上传、回放事件和请求取消。实际操作仍由原执行进程负责，进程终止后不会转移到其他副本继续执行 |
+| 后台同步/清理 worker | DB 租约 leader 选举（`pkg/leader`） | 首次抢占失败会等待心跳重试，续租失败不会延长租约。非调度副本收到轮询资源的写请求时，将临时刷新通知发给调度副本 |
 | 服务发现（NNS） | Nacos `fuxi-nacos.fuxi.svc.cluster.local:8848`（namespace `enjoydream` / group `DEFAULT_GROUP`） | HTTP 端点 `kubuddy-service`（9090）与 RPC 端点 `kubuddy-rpc`（9091）分名注册；需 fuxi 命名空间 NetworkPolicy 放行（见下节）|
 
-⚠️ Redis 是无持久化的 emptyDir/best-effort 缓存（`--save "" --appendonly no --maxmemory 128mb allkeys-lru`）：
-Redis 重启会丢 SSE 回放历史与 MCP 会话（客户端重连/重新 initialize 即可恢复）；Redis 不可用期间
-`/readyz` 会 503（副本摘流量）。
+多副本请为所有副本配置同一 Redis 实例和逻辑库，并使用独立于其他环境的库。内存模式下，OIDC 回调、Helm 操作和 MCP 订阅只能在原实例上继续。升级时，旧进程中的临时数据无法迁移，建议先等正在执行的 Helm 操作结束。
+
+⚠️ 示例 Redis 使用 `emptyDir`，关闭持久化，最大内存为 128 MiB，淘汰策略为 `allkeys-lru`。单个 Chart 上传包上限为 50 MiB。上线前应按并发上传量和事件量核算 Redis 与容器内存，并监控 `evicted_keys`。以上期限均为上限，重启或内存淘汰可能提前丢失数据。Redis 不可用期间，`/readyz` 返回 503。
+
+临时记录丢失时需要重新登录、初始化 MCP 或重新上传 Chart。若已提交 Helm 操作，先核对实际 Release 状态和历史，再决定是否重试。丢失会话记录不会自动取消执行中的操作。
 
 ### 服务注册与发现（Nacos / NNS，2026-12-22）
 

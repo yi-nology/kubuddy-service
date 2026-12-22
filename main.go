@@ -18,6 +18,8 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/cloudwego/hertz/pkg/app/server"
 	hzconfig "github.com/cloudwego/hertz/pkg/common/config"
+	kitexutils "github.com/cloudwego/kitex/pkg/utils"
+	kitexserver "github.com/cloudwego/kitex/server"
 
 	"github.com/oekit/bootstrap"
 	nacos "github.com/oekit/bootstrap/nacos"
@@ -389,7 +391,7 @@ func main() {
 		// 契约：idl/rpc/kubuddy.thrift（只读面：集群列表/详情、资源查询、变更计划
 		// 状态）；生成产物 kitex_gen/kubuddyrpc；客户端包 rpcx/（平台侧消费方引它）。
 		// 服务身份：机器凭据（AK.SK）经 RPC metadata 传递，与 REST 面同一套凭据表。
-		ekitkitex.RunServer(app, "kubuddy-rpc", rpcrepo.NewServer(svc),
+		ekitkitex.RunServer(app, "kubuddy-rpc", rpcrepo.NewServer(svc, kitexserver.WithServiceAddr(kitexutils.NewNetAddr("tcp", ":"+strconv.Itoa(cfg.RPCPort)))),
 			ekitkitex.WithOnReady(func(context.Context) {
 				logx.Info("Kitex RPC 服务已就绪",
 					"addr", ":"+strconv.Itoa(cfg.RPCPort), "service", rpcrepo.DiscoveryName)

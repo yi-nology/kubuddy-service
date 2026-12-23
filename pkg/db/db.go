@@ -3,7 +3,6 @@ package db
 import (
 	"context"
 	"fmt"
-	"os"
 	"time"
 
 	"github.com/oekit/gormx"
@@ -78,13 +77,3 @@ func Ping(ctx context.Context, d *gorm.DB) error {
 // 安全网；而且它的模型清单还漏了后来新增的两张 plan-event 表（即使接线也是
 // 残缺兜底）。schema 的唯一真相源是 pkg/ddl 下的原始 SQL 脚本。
 // 用 -skip-ddl 启动时 main.go 会打一条 Warn 说明「本次不做任何建表/升级」。
-
-// MustOpen 是测试用的便捷入口。
-func MustOpen(cfg *config.Config) *gorm.DB {
-	d, err := New(cfg)
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
-	}
-	return d
-}

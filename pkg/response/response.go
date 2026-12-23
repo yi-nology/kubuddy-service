@@ -110,22 +110,10 @@ func Success(data any) Response {
 	return Response{Code: consts.StatusOK, Data: data, Timestamp: Now()}
 }
 
-// SuccessMessage 构造带 message 的成功响应。
-func SuccessMessage(data any, message string) Response {
-	msg := message
-	return Response{Code: consts.StatusOK, Message: &msg, Data: data, Timestamp: Now()}
-}
-
 // Error 构造错误响应（对齐 KuboardResponse.error(code, message)）。
 func Error(code int, message string) Response {
 	msg := message
 	return Response{Code: code, Message: &msg, Timestamp: Now()}
-}
-
-// ErrorWithException 构造带 exception 字段的错误响应。
-func ErrorWithException(code int, message, exception string) Response {
-	msg, ex := message, exception
-	return Response{Code: code, Message: &msg, Exception: &ex, Timestamp: Now()}
 }
 
 // OK 把成功响应写回 Hertz 上下文。

@@ -20,7 +20,6 @@ import (
 	"context"
 	"embed"
 	"fmt"
-	"io/fs"
 	"strings"
 
 	"github.com/oekit/gormx/migrate"
@@ -97,28 +96,4 @@ func loadScriptList() (*scriptList, error) {
 		return nil, fmt.Errorf("解析 script-list.yaml: %w", err)
 	}
 	return &l, nil
-}
-
-// SplitStatements 把 SQL 文件切成单条语句（委托 oekit/gormx/migrate 同名原语）。
-//
-// gormx v0.14.0 起原语签名改为 ([]string, error)：未闭合块注释等「脚本面不完整」
-// 情形 fail-closed 报错（gormx#230），不再静默截断后当作迁移成功。这里原样透传
-// 错误语义，不吞掉——与本仓「出错即报、不静默降级」的既有口径一致。
-func SplitStatements(content string) ([]string, error) {
-	return migrate.SplitStatements(content)
-}
-
-// ListScripts 列出全部可用脚本（自检用）。
-func ListScripts() ([]string, error) {
-	var out []string
-	err := fs.WalkDir(files, ".", func(path string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		if !d.IsDir() && strings.HasSuffix(path, ".sql") {
-			out = append(out, path)
-		}
-		return nil
-	})
-	return out, err
 }

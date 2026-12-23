@@ -334,26 +334,6 @@ func (s *Services) oidcPersistSession(jti, userID, subject, sid string, tokens *
 	}
 }
 
-// oidcIDTokenHintByJTI 取会话行的 id_token hint（对齐原版 OidcSessionService
-// #findIdTokenHintByJti：查行 → 解密 idp_id_token；无行/无值 ⇒ 空串）。
-//
-// 解密失败返回 error：原版 decrypt 抛异常会被 OidcLogoutService 外层 catch 吞掉，
-// 整个 logout 返回 (null, null)——调用方据此短路（且不删会话行，见 oidcLogout）。
-func (s *Services) oidcIDTokenHintByJTI(jti string) (string, error) {
-	row, err := s.oidcSessionByJTI(jti)
-	if err != nil {
-		return "", err
-	}
-	if row == nil || row.IdpIDToken == nil || *row.IdpIDToken == "" {
-		return "", nil
-	}
-	plain, err := sysconf.NewOidcFieldCipher(s.Conf).Decrypt(*row.IdpIDToken)
-	if err != nil {
-		return "", fmt.Errorf("解密 OIDC 会话 idp_id_token 失败: %w", err)
-	}
-	return plain, nil
-}
-
 // oidcBuildIDPLogoutURL 组 IdP 登出跳转 URL（对齐原版 OidcLogoutService
 // #buildIdpLogoutUrl 的四个前置，任一不满足即返回空串＝原版 return null）：
 //

@@ -55,15 +55,5 @@ func SpringWhiteLabel(message string, firstLineNumber int) []byte {
 	return b
 }
 
-// StackFirstLineNumber 供自检用：返回资产里首帧的行号。
-func StackFirstLineNumber() int {
-	var frames []map[string]any
-	if err := json.Unmarshal(springStackJSON, &frames); err != nil || len(frames) == 0 {
-		return 0
-	}
-	n, _ := frames[0]["lineNumber"].(float64)
-	return int(n)
-}
-
 // Itoa 是 strconv.Itoa 的短别名（本包内多处用）。
 func Itoa(n int) string { return strconv.Itoa(n) }

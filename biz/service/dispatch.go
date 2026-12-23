@@ -3,7 +3,6 @@ package service
 import (
 	"context"
 	"net/http"
-	"sort"
 	"sync"
 
 	"github.com/cloudwego/hertz/pkg/app"
@@ -71,23 +70,4 @@ func Invoke(ctx context.Context, c *app.RequestContext, key string, req any) {
 	}
 	springListQueryFix(c, req)
 	h(ctx, c, req)
-}
-
-// Implemented 返回已实现路由的 key 列表（按字典序）。
-func Implemented() []string {
-	registryMu.RLock()
-	defer registryMu.RUnlock()
-	out := make([]string, 0, len(registry))
-	for k := range registry {
-		out = append(out, k)
-	}
-	sort.Strings(out)
-	return out
-}
-
-// ImplementedCount 返回已实现路由数量。
-func ImplementedCount() int {
-	registryMu.RLock()
-	defer registryMu.RUnlock()
-	return len(registry)
 }

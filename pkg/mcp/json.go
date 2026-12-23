@@ -27,12 +27,3 @@ func Marshal(v any) ([]byte, error) {
 	}
 	return b, nil
 }
-
-// MarshalString 是 Marshal 的字符串版（出错时返回 fallback）。
-func MarshalString(v any, fallback string) string {
-	b, err := Marshal(v)
-	if err != nil {
-		return fallback
-	}
-	return string(b)
-}

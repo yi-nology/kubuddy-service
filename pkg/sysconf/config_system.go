@@ -186,21 +186,6 @@ func GenerateOidcCipherKey() (string, error) {
 	return base64.StdEncoding.EncodeToString(buf), nil
 }
 
-// GenerateAuthTokenConfig 生成 ConfigAuthToken 的默认 JSON。
-//
-// 对应原实现 loader.Utils.generateTokenConfig。
-func GenerateAuthTokenConfig(privateKey, publicKey, authTimeSalt string) (string, error) {
-	buf, err := json.Marshal(map[string]string{
-		"authTimeSalt":       authTimeSalt,
-		"jwtTokenPrivateKey": privateKey,
-		"jwtTokenPublicKey":  publicKey,
-	})
-	if err != nil {
-		return "", err
-	}
-	return string(buf), nil
-}
-
 // 默认值（原样 JSON 文本，见包注释）。
 const (
 	// ConfigClusterSync：集群同步与缓存资源清单。

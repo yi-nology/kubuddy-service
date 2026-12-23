@@ -325,11 +325,6 @@ func dispInline(path string) bool {
 	return true
 }
 
-// HasDot 判断路径中是否出现 '.'（原版 SPA 正则 [^\\.]* 排除点号）。
-func HasDot(path string) bool {
-	return strings.Contains(path, ".")
-}
-
 func contentType(path string) string {
 	switch strings.ToLower(filepath.Ext(path)) {
 	case ".html":

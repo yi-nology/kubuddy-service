@@ -15,6 +15,8 @@ package service
 
 import (
 	"context"
+	"encoding/base64"
+	"encoding/json"
 	"net/http"
 	"net/url"
 	"strings"
@@ -102,6 +104,20 @@ func oidcInsertSessionRow(t *testing.T, svc *Services, jti, idTokenHint string) 
 		enc = &e
 	}
 	row := db.TableOidcSession{ID: jti, UserID: "user-1", IdpIDToken: enc}
+	// 与登录落库一致：从 id_token 的 sub/sid claim 填充 idp_sub / idp_sid。
+	if parts := strings.Split(idTokenHint, "."); len(parts) == 3 {
+		if payload, err := base64.RawURLEncoding.DecodeString(parts[1]); err == nil {
+			var claims map[string]any
+			if json.Unmarshal(payload, &claims) == nil {
+				if sub, ok := claims["sub"].(string); ok && sub != "" {
+					row.IdpSub = &sub
+				}
+				if sid, ok := claims["sid"].(string); ok && sid != "" {
+					row.IdpSid = &sid
+				}
+			}
+		}
+	}
 	if err := svc.DB.Create(&row).Error; err != nil {
 		t.Fatalf("直插会话行失败: %v", err)
 	}

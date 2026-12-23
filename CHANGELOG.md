@@ -3,6 +3,25 @@
 > 本文件由 `scripts/gen-changelog.sh` 从 git tag + 提交信息自动生成，请勿手工编辑。
 > 发布流程：`git tag vX.Y.Z && git push origin vX.Y.Z && ./scripts/gen-changelog.sh`。
 
+## [v0.3.19] - 2026-12-23
+
+### 新增
+
+- 新增 headless Service kubuddy-metrics（Prometheus 每 Pod 直抓 19095/metrics） (5e94b4a)
+- 提供限定集群与目标的 Deployment 缓存和运行镜像核对 (23e4484)
+
+### 修复
+
+- 避免 ARM64 发布产物带上 +dirty (5ae11fd)
+
+### 重构
+
+- 统一配置到 etc/config.yaml，env 解析收敛到 pkg/config (79c264f)
+
+### 测试
+
+- 修 TestFullYAMLSchemaMapsAllSections 在 CI TZ=Asia/Shanghai 下的假失败 (0efc67b)
+
 ## [v0.3.18] - 2026-12-23
 
 ### 修复

@@ -29,7 +29,7 @@ const (
 	//
 	// ⚠️ 保持与 DefaultVersion 一致的是 **kubuddy** 这个产品身份，
 	// 不是上游版本号 —— 上游基线见 UpstreamVersion。
-	DefaultVersion = "v0.3.18"
+	DefaultVersion = "v0.3.19"
 
 	// UpstreamVersion 是被复刻的上游（Kuboard）版本基线。
 	//

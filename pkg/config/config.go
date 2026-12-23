@@ -15,10 +15,8 @@ package config
 
 import (
 	"fmt"
-	"math"
 	"net"
 	"net/url"
-	"strconv"
 	"strings"
 	"time"
 
@@ -310,10 +308,9 @@ func Load(configFile string) (*Config, error) {
 // 字段用指针区分「键缺失」与「显式零值」：键缺失 ⇒ 保留字段默认值；显式写 0/false
 // ⇒ 按文件值覆盖（与旧实现一致）。
 //
-// 标量用宽松类型而不是 int/bool —— Spring 的松散绑定接受 `port: "8080"` 这类带
-// 引号的标量；yaml.v3 严格解码会直接报「cannot unmarshal !!str into int」把启动
-// 打挂。解析不了的真错值（如 port: abc）仍 fail-closed。严格模式（WithStrict）
-// 下未知键直接拒载，报错带嵌套路径与该层合法键清单。
+// 用原生 YAML 类型解码（int/bool/float/string）：不再兼容 Spring 松散绑定的
+// 带引号标量（`port: "8080"` 一类直接 fail-closed）。严格模式（WithStrict）下
+// 未知键直接拒载，报错带嵌套路径与该层合法键清单。
 type fileConfig struct {
 	Server   *fileServer   `yaml:"server"`
 	Log      *fileLog      `yaml:"log"`
@@ -329,230 +326,150 @@ type fileConfig struct {
 }
 
 type fileServer struct {
-	Port                     *lenientInt    `yaml:"port"`
-	RPCPort                  *lenientInt    `yaml:"rpc_port"`
-	LogStreamPort            *lenientInt    `yaml:"log_stream_port"`
-	StaticDir                *lenientString `yaml:"static_dir"`
-	MaxHTTPRequestHeaderSize *lenientString `yaml:"max_http_request_header_size"`
+	Port                     *int           `yaml:"port"`
+	RPCPort                  *int           `yaml:"rpc_port"`
+	LogStreamPort            *int           `yaml:"log_stream_port"`
+	StaticDir                *string        `yaml:"static_dir"`
+	MaxHTTPRequestHeaderSize *string        `yaml:"max_http_request_header_size"`
 	RequestIdle              *time.Duration `yaml:"request_idle"`
-	Timezone                 *lenientString `yaml:"timezone"`
+	Timezone                 *string        `yaml:"timezone"`
 }
 
 type fileLog struct {
-	Level     *lenientString `yaml:"level"`
-	AccessLog *lenientBool   `yaml:"access_log"`
+	Level     *string `yaml:"level"`
+	AccessLog *bool   `yaml:"access_log"`
 }
 
 type fileDatabase struct {
-	Driver       *lenientString `yaml:"driver"`
-	URL          *lenientString `yaml:"url"`
-	User         *lenientString `yaml:"user"`
-	Password     *lenientString `yaml:"password"`
-	MaxOpenConns *lenientInt    `yaml:"max_open_conns"`
-	MaxIdleConns *lenientInt    `yaml:"max_idle_conns"`
+	Driver       *string        `yaml:"driver"`
+	URL          *string        `yaml:"url"`
+	User         *string        `yaml:"user"`
+	Password     *string        `yaml:"password"`
+	MaxOpenConns *int           `yaml:"max_open_conns"`
+	MaxIdleConns *int           `yaml:"max_idle_conns"`
 	MaxLifetime  *time.Duration `yaml:"max_lifetime"`
 }
 
 type fileCache struct {
-	Provider *lenientString `yaml:"provider"`
-	Redis    *fileRedis     `yaml:"redis"`
+	Provider *string    `yaml:"provider"`
+	Redis    *fileRedis `yaml:"redis"`
 }
 
 type fileRedis struct {
-	Mode     *lenientString   `yaml:"mode"`
-	Nodes    *[]lenientString `yaml:"nodes"`
-	Master   *lenientString   `yaml:"master"`
-	Password *lenientString   `yaml:"password"`
-	DB       *lenientInt      `yaml:"db"`
+	Mode     *string   `yaml:"mode"`
+	Nodes    *[]string `yaml:"nodes"`
+	Master   *string   `yaml:"master"`
+	Password *string   `yaml:"password"`
+	DB       *int      `yaml:"db"`
 }
 
 type fileOutbound struct {
-	MaxIdleConnsPerHost *lenientInt    `yaml:"max_idle_conns_per_host"`
-	MaxConnsPerHost     *lenientInt    `yaml:"max_conns_per_host"`
+	MaxIdleConnsPerHost *int           `yaml:"max_idle_conns_per_host"`
+	MaxConnsPerHost     *int           `yaml:"max_conns_per_host"`
 	IdleConnTimeout     *time.Duration `yaml:"idle_conn_timeout"`
 	ConnectTimeout      *time.Duration `yaml:"connect_timeout"`
-	RetryMax            *lenientInt    `yaml:"retry_max"`
+	RetryMax            *int           `yaml:"retry_max"`
 	RetryBackoff        *time.Duration `yaml:"retry_backoff"`
 }
 
 type fileOTel struct {
-	Endpoint    *lenientString `yaml:"endpoint"`
-	Insecure    *lenientBool   `yaml:"insecure"`
-	SampleRate  *lenientFloat  `yaml:"sample_rate"`
-	ServiceName *lenientString `yaml:"service_name"`
+	Endpoint    *string  `yaml:"endpoint"`
+	Insecure    *bool    `yaml:"insecure"`
+	SampleRate  *float64 `yaml:"sample_rate"`
+	ServiceName *string  `yaml:"service_name"`
 }
 
 type fileMCP struct {
-	Enabled *lenientBool `yaml:"enabled"`
-	Port    *lenientInt  `yaml:"port"`
+	Enabled *bool `yaml:"enabled"`
+	Port    *int  `yaml:"port"`
 }
 
 type fileNacos struct {
-	Addr           *lenientString `yaml:"addr"`
-	ContextPath    *lenientString `yaml:"context_path"`
-	NamespaceID    *lenientString `yaml:"namespace_id"`
-	Group          *lenientString `yaml:"group"`
-	ServiceName    *lenientString `yaml:"service_name"`
-	RPCServiceName *lenientString `yaml:"rpc_service_name"`
-	DataID         *lenientString `yaml:"data_id"`
-	GrpcPort       *lenientUint   `yaml:"grpc_port"`
-	Username       *lenientString `yaml:"username"`
-	Password       *lenientString `yaml:"password"`
+	Addr           *string `yaml:"addr"`
+	ContextPath    *string `yaml:"context_path"`
+	NamespaceID    *string `yaml:"namespace_id"`
+	Group          *string `yaml:"group"`
+	ServiceName    *string `yaml:"service_name"`
+	RPCServiceName *string `yaml:"rpc_service_name"`
+	DataID         *string `yaml:"data_id"`
+	GrpcPort       *uint64 `yaml:"grpc_port"`
+	Username       *string `yaml:"username"`
+	Password       *string `yaml:"password"`
 }
 
 type fileKuboard struct {
-	Docs                 *fileDocs      `yaml:"docs"`
-	Sync                 *fileSync      `yaml:"sync"`
-	AdminDefaultPassword *lenientString `yaml:"admin_default_password"`
+	Docs                 *fileDocs `yaml:"docs"`
+	Sync                 *fileSync `yaml:"sync"`
+	AdminDefaultPassword *string   `yaml:"admin_default_password"`
 }
 
 type fileDocs struct {
-	EnableSwagger *lenientBool `yaml:"enable_swagger"`
+	EnableSwagger *bool `yaml:"enable_swagger"`
 }
 
 type fileSync struct {
-	DeletedDataTTLDays *lenientInt `yaml:"deleted_data_ttl_days"`
+	DeletedDataTTLDays *int `yaml:"deleted_data_ttl_days"`
 }
 
 type fileHelm struct {
-	StateDir *lenientString `yaml:"state_dir"`
+	StateDir *string `yaml:"state_dir"`
 }
 
 type fileAuth struct {
-	AcceptAccessKey *lenientBool `yaml:"accept_access_key"`
-}
-
-// lenientInt 接受 YAML 整数、整值浮点（8080.0）与带引号整数（"8080"）。
-// 非整值/非数字 fail-closed（Spring 绑定同样失败；旧实现的静默忽略是偏离）。
-type lenientInt int
-
-func (v *lenientInt) UnmarshalYAML(node *yaml.Node) error {
-	if node.Kind != yaml.ScalarNode {
-		return fmt.Errorf("第 %d 行：期望标量，实际是 %s", node.Line, node.ShortTag())
-	}
-	s := strings.TrimSpace(node.Value)
-	if n, err := strconv.Atoi(s); err == nil {
-		*v = lenientInt(n)
-		return nil
-	}
-	if f, err := strconv.ParseFloat(s, 64); err == nil && f == math.Trunc(f) {
-		*v = lenientInt(f)
-		return nil
-	}
-	return fmt.Errorf("第 %d 行：%q 不是整数", node.Line, node.Value)
-}
-
-// lenientUint 与 lenientInt 同口径，接受无符号整数。
-type lenientUint uint64
-
-func (v *lenientUint) UnmarshalYAML(node *yaml.Node) error {
-	if node.Kind != yaml.ScalarNode {
-		return fmt.Errorf("第 %d 行：期望标量，实际是 %s", node.Line, node.ShortTag())
-	}
-	s := strings.TrimSpace(node.Value)
-	if n, err := strconv.ParseUint(s, 10, 64); err == nil {
-		*v = lenientUint(n)
-		return nil
-	}
-	if f, err := strconv.ParseFloat(s, 64); err == nil && f >= 0 && f == math.Trunc(f) {
-		*v = lenientUint(f)
-		return nil
-	}
-	return fmt.Errorf("第 %d 行：%q 不是无符号整数", node.Line, node.Value)
-}
-
-// lenientFloat 接受 YAML 数字或带引号数字。
-type lenientFloat float64
-
-func (v *lenientFloat) UnmarshalYAML(node *yaml.Node) error {
-	if node.Kind != yaml.ScalarNode {
-		return fmt.Errorf("第 %d 行：期望标量，实际是 %s", node.Line, node.ShortTag())
-	}
-	f, err := strconv.ParseFloat(strings.TrimSpace(node.Value), 64)
-	if err != nil {
-		return fmt.Errorf("第 %d 行：%q 不是数字", node.Line, node.Value)
-	}
-	*v = lenientFloat(f)
-	return nil
-}
-
-// lenientBool 接受 YAML 布尔、带引号的 "true"/"false" 与 1/0（strconv.ParseBool 文法）。
-type lenientBool bool
-
-func (v *lenientBool) UnmarshalYAML(node *yaml.Node) error {
-	if node.Kind != yaml.ScalarNode {
-		return fmt.Errorf("第 %d 行：期望标量，实际是 %s", node.Line, node.ShortTag())
-	}
-	b, err := strconv.ParseBool(strings.TrimSpace(node.Value))
-	if err != nil {
-		return fmt.Errorf("第 %d 行：%q 不是布尔值", node.Line, node.Value)
-	}
-	*v = lenientBool(b)
-	return nil
-}
-
-// lenientString 把任意标量按字面值取字符串（旧实现走 fmt.Sprintf("%v")，同样接受数字）。
-type lenientString string
-
-func (v *lenientString) UnmarshalYAML(node *yaml.Node) error {
-	if node.Kind != yaml.ScalarNode {
-		return fmt.Errorf("第 %d 行：期望标量，实际是 %s", node.Line, node.ShortTag())
-	}
-	*v = lenientString(node.Value)
-	return nil
+	AcceptAccessKey *bool `yaml:"accept_access_key"`
 }
 
 // applyTo 把文件里**显式出现**的键覆盖到已填默认值的 Config 上（env 在之后覆盖）。
 func (fc *fileConfig) applyTo(c *Config) {
 	if s := fc.Server; s != nil {
 		if s.Port != nil {
-			c.Port = int(*s.Port)
+			c.Port = *s.Port
 		}
 		if s.RPCPort != nil {
-			c.RPCPort = int(*s.RPCPort)
+			c.RPCPort = *s.RPCPort
 		}
 		if s.LogStreamPort != nil {
-			c.LogStreamPort = int(*s.LogStreamPort)
+			c.LogStreamPort = *s.LogStreamPort
 		}
 		if s.StaticDir != nil {
-			c.StaticDir = string(*s.StaticDir)
+			c.StaticDir = *s.StaticDir
 		}
 		if s.MaxHTTPRequestHeaderSize != nil {
-			c.MaxHTTPRequestHeaderSize = string(*s.MaxHTTPRequestHeaderSize)
+			c.MaxHTTPRequestHeaderSize = *s.MaxHTTPRequestHeaderSize
 		}
 		if s.RequestIdle != nil {
 			c.RequestIdle = *s.RequestIdle
 		}
 		if s.Timezone != nil {
-			c.Timezone = string(*s.Timezone)
+			c.Timezone = *s.Timezone
 		}
 	}
 	if l := fc.Log; l != nil {
 		if l.Level != nil {
-			c.LogLevel = string(*l.Level)
+			c.LogLevel = *l.Level
 		}
 		if l.AccessLog != nil {
-			c.AccessLog = toggleFromBool(bool(*l.AccessLog))
+			c.AccessLog = toggleFromBool(*l.AccessLog)
 		}
 	}
 	if d := fc.Database; d != nil {
 		if d.Driver != nil {
-			c.DBDriver = string(*d.Driver)
+			c.DBDriver = *d.Driver
 		}
 		if d.URL != nil {
-			c.DBURL = string(*d.URL)
+			c.DBURL = *d.URL
 		}
 		if d.User != nil {
-			c.DBUser = string(*d.User)
+			c.DBUser = *d.User
 		}
 		if d.Password != nil {
-			c.DBPassword = string(*d.Password)
+			c.DBPassword = *d.Password
 		}
 		if d.MaxOpenConns != nil {
-			c.DBMaxOpen = int(*d.MaxOpenConns)
+			c.DBMaxOpen = *d.MaxOpenConns
 		}
 		if d.MaxIdleConns != nil {
-			c.DBMaxIdle = int(*d.MaxIdleConns)
+			c.DBMaxIdle = *d.MaxIdleConns
 		}
 		if d.MaxLifetime != nil {
 			c.DBMaxLife = *d.MaxLifetime
@@ -560,38 +477,38 @@ func (fc *fileConfig) applyTo(c *Config) {
 	}
 	if ca := fc.Cache; ca != nil {
 		if ca.Provider != nil {
-			c.CacheProvider = string(*ca.Provider)
+			c.CacheProvider = *ca.Provider
 		}
 		if r := ca.Redis; r != nil {
 			if r.Mode != nil {
-				c.RedisMode = string(*r.Mode)
+				c.RedisMode = *r.Mode
 			}
 			if r.Nodes != nil {
 				nodes := make([]string, 0, len(*r.Nodes))
 				for _, n := range *r.Nodes {
-					if s := strings.TrimSpace(string(n)); s != "" {
+					if s := strings.TrimSpace(n); s != "" {
 						nodes = append(nodes, s)
 					}
 				}
 				c.RedisNodes = nodes
 			}
 			if r.Master != nil {
-				c.RedisMaster = string(*r.Master)
+				c.RedisMaster = *r.Master
 			}
 			if r.Password != nil {
-				c.RedisPassword = string(*r.Password)
+				c.RedisPassword = *r.Password
 			}
 			if r.DB != nil {
-				c.RedisDB = int(*r.DB)
+				c.RedisDB = *r.DB
 			}
 		}
 	}
 	if o := fc.Outbound; o != nil {
 		if o.MaxIdleConnsPerHost != nil {
-			c.OutboundMaxIdleConnsPerHost = int(*o.MaxIdleConnsPerHost)
+			c.OutboundMaxIdleConnsPerHost = *o.MaxIdleConnsPerHost
 		}
 		if o.MaxConnsPerHost != nil {
-			c.OutboundMaxConnsPerHost = int(*o.MaxConnsPerHost)
+			c.OutboundMaxConnsPerHost = *o.MaxConnsPerHost
 		}
 		if o.IdleConnTimeout != nil {
 			c.OutboundIdleConnTimeout = *o.IdleConnTimeout
@@ -600,7 +517,7 @@ func (fc *fileConfig) applyTo(c *Config) {
 			c.OutboundConnectTimeout = *o.ConnectTimeout
 		}
 		if o.RetryMax != nil {
-			c.OutboundRetryMax = int(*o.RetryMax)
+			c.OutboundRetryMax = *o.RetryMax
 		}
 		if o.RetryBackoff != nil {
 			c.OutboundRetryBackoff = *o.RetryBackoff
@@ -608,74 +525,74 @@ func (fc *fileConfig) applyTo(c *Config) {
 	}
 	if ot := fc.OTel; ot != nil {
 		if ot.Endpoint != nil {
-			c.OtelEndpoint = string(*ot.Endpoint)
+			c.OtelEndpoint = *ot.Endpoint
 		}
 		if ot.Insecure != nil {
-			c.OtelInsecure = bool(*ot.Insecure)
+			c.OtelInsecure = *ot.Insecure
 		}
 		if ot.SampleRate != nil {
-			c.OtelSampleRate = float64(*ot.SampleRate)
+			c.OtelSampleRate = *ot.SampleRate
 		}
 		if ot.ServiceName != nil {
-			c.OtelServiceName = string(*ot.ServiceName)
+			c.OtelServiceName = *ot.ServiceName
 		}
 	}
 	if m := fc.MCP; m != nil {
 		if m.Enabled != nil {
-			c.MCPEnabled = bool(*m.Enabled)
+			c.MCPEnabled = *m.Enabled
 		}
 		if m.Port != nil {
-			c.MCPPort = int(*m.Port)
+			c.MCPPort = *m.Port
 		}
 	}
 	if n := fc.Nacos; n != nil {
 		if n.Addr != nil {
-			c.NacosAddr = string(*n.Addr)
+			c.NacosAddr = *n.Addr
 		}
 		if n.ContextPath != nil {
-			c.NacosContextPath = string(*n.ContextPath)
+			c.NacosContextPath = *n.ContextPath
 		}
 		if n.NamespaceID != nil {
-			c.NacosNamespaceID = string(*n.NamespaceID)
+			c.NacosNamespaceID = *n.NamespaceID
 		}
 		if n.Group != nil {
-			c.NacosGroup = string(*n.Group)
+			c.NacosGroup = *n.Group
 		}
 		if n.ServiceName != nil {
-			c.NacosServiceName = string(*n.ServiceName)
+			c.NacosServiceName = *n.ServiceName
 		}
 		if n.RPCServiceName != nil {
-			c.NacosRPCServiceName = string(*n.RPCServiceName)
+			c.NacosRPCServiceName = *n.RPCServiceName
 		}
 		if n.DataID != nil {
-			c.NacosDataId = string(*n.DataID)
+			c.NacosDataId = *n.DataID
 		}
 		if n.GrpcPort != nil {
-			c.NacosGrpcPort = uint64(*n.GrpcPort)
+			c.NacosGrpcPort = *n.GrpcPort
 		}
 		if n.Username != nil {
-			c.NacosUsername = string(*n.Username)
+			c.NacosUsername = *n.Username
 		}
 		if n.Password != nil {
-			c.NacosPassword = string(*n.Password)
+			c.NacosPassword = *n.Password
 		}
 	}
 	if k := fc.Kuboard; k != nil {
 		if k.Docs != nil && k.Docs.EnableSwagger != nil {
-			c.SwaggerOn = bool(*k.Docs.EnableSwagger)
+			c.SwaggerOn = *k.Docs.EnableSwagger
 		}
 		if k.Sync != nil && k.Sync.DeletedDataTTLDays != nil {
-			c.SyncDeletedDataTTLDays = int(*k.Sync.DeletedDataTTLDays)
+			c.SyncDeletedDataTTLDays = *k.Sync.DeletedDataTTLDays
 		}
 		if k.AdminDefaultPassword != nil {
-			c.AdminDefaultPassword = string(*k.AdminDefaultPassword)
+			c.AdminDefaultPassword = *k.AdminDefaultPassword
 		}
 	}
 	if h := fc.Helm; h != nil && h.StateDir != nil {
-		c.HelmStateDir = string(*h.StateDir)
+		c.HelmStateDir = *h.StateDir
 	}
 	if a := fc.Auth; a != nil && a.AcceptAccessKey != nil {
-		c.AuthAcceptAccessKey = toggleFromBool(bool(*a.AcceptAccessKey))
+		c.AuthAcceptAccessKey = toggleFromBool(*a.AcceptAccessKey)
 	}
 }
 

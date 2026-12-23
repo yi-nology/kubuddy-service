@@ -173,24 +173,25 @@ func TestGormDSNPostgreKeepsKVForm(t *testing.T) {
 	}
 }
 
-// TestFileScalarCoercion 钉住文件标量按 Spring 松散绑定解析（宽松标量层）：
-// 带引号的整数/布尔照常生效；真错值 fail-closed（Spring 绑定失败同结局）。
-func TestFileScalarCoercion(t *testing.T) {
-	t.Run("带引号的标量", func(t *testing.T) {
-		p := writeConf(t, "server:\n  port: \"18081\"\nkuboard:\n  docs:\n    enable_swagger: \"true\"\n")
-		c, err := Load(p)
-		if err != nil {
-			t.Fatalf("带引号标量不应报错: %v", err)
-		}
-		if c.Port != 18081 || !c.SwaggerOn {
-			t.Fatalf("port=%d swagger=%v, want 18081/true", c.Port, c.SwaggerOn)
+// TestFileStrictScalarTypes 钉住文件标量按 YAML 原生类型严格解析：
+// 不再兼容 Spring 松散绑定的带引号数字/布尔与整值浮点；真错值 fail-closed。
+func TestFileStrictScalarTypes(t *testing.T) {
+	t.Run("带引号数字被拒", func(t *testing.T) {
+		p := writeConf(t, "server:\n  port: \"18081\"\n")
+		if _, err := Load(p); err == nil {
+			t.Fatal("带引号数字不再兼容，应绑定失败")
 		}
 	})
-	t.Run("整值浮点", func(t *testing.T) {
+	t.Run("带引号布尔被拒", func(t *testing.T) {
+		p := writeConf(t, "kuboard:\n  docs:\n    enable_swagger: \"true\"\n")
+		if _, err := Load(p); err == nil {
+			t.Fatal("带引号布尔不再兼容，应绑定失败")
+		}
+	})
+	t.Run("整值浮点被拒", func(t *testing.T) {
 		p := writeConf(t, "server:\n  port: 18080.0\n")
-		c, err := Load(p)
-		if err != nil || c.Port != 18080 {
-			t.Fatalf("port=%d err=%v, want 18080", c.Port, err)
+		if _, err := Load(p); err == nil {
+			t.Fatal("整值浮点不再兼容，应绑定失败")
 		}
 	})
 	t.Run("非法值 fail-closed", func(t *testing.T) {

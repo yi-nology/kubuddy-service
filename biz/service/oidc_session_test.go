@@ -38,13 +38,6 @@ import (
 func newOidcSessionTestServices(t *testing.T, cfg *sysconf.ConfigLogin) *Services {
 	t.Helper()
 	svc := newOidcTestServices(t, cfg)
-	key, err := sysconf.GenerateOidcCipherKey()
-	if err != nil {
-		t.Fatalf("生成 OIDC cipherKey 失败: %v", err)
-	}
-	if err := svc.Conf.Set("ConfigOidc", "kuboard", "kuboard", &sysconf.ConfigOidc{CipherKey: key}); err != nil {
-		t.Fatalf("写入 ConfigOidc 失败: %v", err)
-	}
 	if err := svc.DB.AutoMigrate(&db.TableOidcSession{}); err != nil {
 		t.Fatalf("建 kb_u_oidc_session 失败: %v", err)
 	}
@@ -246,7 +239,17 @@ func TestOidcLoginNoSessionRowWhenMFARejected(t *testing.T) {
 func TestOidcLoginNoSessionRowWhenCipherKeyMissing(t *testing.T) {
 	idp := newOidcFakeIdP(t)
 	idp.nonce = "nonce-sess-3"
-	svc := newOidcTestServices(t, oidcTestConfig(idp.server.URL, []string{oidcTestOrigin}))
+	cfg := oidcTestConfig(idp.server.URL, []string{oidcTestOrigin})
+	svc := newOidcTestServices(t, cfg)
+	// 显式去掉 cipherKey 与 client_secret：登录继续（无 secret 的公共客户端形态），会话行跳过。
+	if err := svc.Conf.Set("ConfigOidc", "kuboard", "kuboard", &sysconf.ConfigOidc{CipherKey: ""}); err != nil {
+		t.Fatalf("清空 ConfigOidc 失败: %v", err)
+	}
+	loaded := svc.Conf.LoadConfigLogin()
+	loaded.OidcClientSecret = ""
+	if err := svc.Conf.Set("ConfigLogin", "kuboard", "kuboard", loaded); err != nil {
+		t.Fatalf("清空 client_secret 失败: %v", err)
+	}
 	if err := svc.DB.AutoMigrate(&db.TableOidcSession{}); err != nil {
 		t.Fatalf("建表失败: %v", err)
 	}

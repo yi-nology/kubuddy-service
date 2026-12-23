@@ -170,7 +170,11 @@ func (s *Services) oidcSilentRefresh(ctx context.Context, c *app.RequestContext,
 		response.OK(c, nil)
 		return
 	}
-	if !s.oidcRotateSessionIfPresent(u.TokenID, newJti, user.ID, subject, tokens) {
+	sid := claims.Sid
+	if sid == "" && session.IdpSid != nil {
+		sid = *session.IdpSid
+	}
+	if !s.oidcRotateSessionIfPresent(u.TokenID, newJti, user.ID, subject, sid, tokens) {
 		logx.Info("OIDC silent refresh: 旧会话已不存在（logout 竞态），放弃轮换", "jti", u.TokenID)
 		response.OK(c, nil)
 		return
@@ -267,7 +271,7 @@ func (s *Services) oidcLogout(ctx context.Context, c *app.RequestContext, req an
 //
 // subject 是 IdP 侧的 subject（上游 v4.3.4.0 起落 kb_u_oidc_session.idp_sub）：
 // 背通道登出按 (idp_sub, idp_sid) 定位会话 ⇒ 没有它就退不干净。
-func (s *Services) oidcPersistSession(jti, userID, subject string, tokens *oidcTokenResponse) {
+func (s *Services) oidcPersistSession(jti, userID, subject, sid string, tokens *oidcTokenResponse) {
 	if jti == "" {
 		// 原版：resp.getTokenId() 为空 ⇒ log.warn + skip（不落行）。
 		logx.Warn("OIDC 登录成功但 tokenId 为空，跳过会话行落库")
@@ -313,6 +317,9 @@ func (s *Services) oidcPersistSession(jti, userID, subject string, tokens *oidcT
 	}
 	if subject != "" {
 		row.IdpSub = &subject
+	}
+	if sid != "" {
+		row.IdpSid = &sid
 	}
 	if tokens.ExpiresIn > 0 {
 		expiresAt := now.Add(time.Duration(tokens.ExpiresIn) * time.Second)
@@ -448,7 +455,7 @@ func (s *Services) oidcTryLockForRefresh(jti string) bool {
 }
 
 // oidcNewSessionRow 按原版 toEntity 口径构造会话行（token 列加密、过期时间换算）。
-func (s *Services) oidcNewSessionRow(jti, userID, subject string, tokens *oidcTokenResponse) (*db.TableOidcSession, error) {
+func (s *Services) oidcNewSessionRow(jti, userID, subject, sid string, tokens *oidcTokenResponse) (*db.TableOidcSession, error) {
 	cipher := sysconf.NewOidcFieldCipher(s.Conf)
 	encryptField := func(v string) (*string, error) {
 		if v == "" {
@@ -484,6 +491,9 @@ func (s *Services) oidcNewSessionRow(jti, userID, subject string, tokens *oidcTo
 	if subject != "" {
 		row.IdpSub = &subject
 	}
+	if sid != "" {
+		row.IdpSid = &sid
+	}
 	if tokens.ExpiresIn > 0 {
 		expiresAt := now.Add(time.Duration(tokens.ExpiresIn) * time.Second)
 		row.IdpIDTokenExpiresAt = &expiresAt
@@ -497,11 +507,11 @@ func (s *Services) oidcNewSessionRow(jti, userID, subject string, tokens *oidcTo
 
 // oidcRotateSessionIfPresent 原子轮换会话行（对齐原版 OidcSessionService#rotateIfPresent）：
 // 旧 jti 已不存在（logout/背通道登出竞态）⇒ 返回 false，不插入新行。
-func (s *Services) oidcRotateSessionIfPresent(oldJti, newJti, userID, subject string, tokens *oidcTokenResponse) bool {
+func (s *Services) oidcRotateSessionIfPresent(oldJti, newJti, userID, subject, sid string, tokens *oidcTokenResponse) bool {
 	if oldJti == "" || newJti == "" {
 		return false
 	}
-	row, err := s.oidcNewSessionRow(newJti, userID, subject, tokens)
+	row, err := s.oidcNewSessionRow(newJti, userID, subject, sid, tokens)
 	if err != nil {
 		logx.Warn("OIDC silent refresh: 新会话行构造失败", "err", err)
 		return false

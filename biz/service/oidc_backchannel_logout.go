@@ -25,13 +25,9 @@ package service
 //	9. 不含 nonce            10. exp 未过期（容差 5min）
 //	11. sub 非空
 //
-// 复刻端与上游的两处**已知差异**（取舍见注释）：
-//
-//	· 查询参数名：生成的 req 结构体绑的是 logoutToken（query:"logoutToken"），
-//	  而上游是 logout_token ⇒ 这里**直接读原始 query**，logoutToken 仅作兼容兜底。
-//	· 会话定位：上游 kb_u_oidc_session 有 idp_sub / idp_sid 两列（上游 v4.3.4.0 加），
-//	  复刻端的写入侧还没回填这两列 ⇒ 这里按「列优先、缺失时从 idp_id_token 的
-//	  sub/sid claim 兜底」定位会话。
+// 参数名只认规范的 logout_token（没有 logoutToken 驼峰兜底）。
+// 会话定位：登录/续期时已把 ID Token 的 sub/sid 写入 idp_sub / idp_sid 列；
+// 旧行列为空的仍回退从 idp_id_token 的 sub/sid claim 读取。
 
 import (
 	"context"
@@ -76,8 +72,7 @@ func init() {
 
 // oidcBackchannelLogout 实现 POST /api/anonymous.kuboard.cn/v4/oidc/backchannel-logout。
 func (s *Services) oidcBackchannelLogout(ctx context.Context, c *app.RequestContext, req any) {
-	r, ok := req.(*auth.OidcBackchannelLogoutControllerBackchannelLogoutReq)
-	if !ok {
+	if _, ok := req.(*auth.OidcBackchannelLogoutControllerBackchannelLogoutReq); !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
@@ -93,7 +88,7 @@ func (s *Services) oidcBackchannelLogout(ctx context.Context, c *app.RequestCont
 		return
 	}
 
-	logoutToken, err := s.oidcVerifyLogoutToken(oidcBackchannelLogoutToken(c, r))
+	logoutToken, err := s.oidcVerifyLogoutToken(oidcBackchannelLogoutToken(c))
 	if err != nil {
 		if ve, ok := errors.AsType[*oidcLogoutError](err); ok {
 			response.Fail(c, ve.status, ve.message)
@@ -107,20 +102,10 @@ func (s *Services) oidcBackchannelLogout(ctx context.Context, c *app.RequestCont
 	response.OK(c, map[string]any{"revokedSessions": revoked})
 }
 
-// oidcBackchannelLogoutToken 取 logout_token（上游参数名是**下划线**）。
-//
-// 生成的 req 结构体绑的是 logoutToken（query:"logoutToken"）⇒ 上游口径的
-// logout_token 不会被绑定进来，这里直接读原始 query；logoutToken 只作兼容兜底。
-func oidcBackchannelLogoutToken(c *app.RequestContext, r *auth.OidcBackchannelLogoutControllerBackchannelLogoutReq) string {
-	if v := strings.TrimSpace(c.Query("logout_token")); v != "" {
-		return v
-	}
-	if r != nil {
-		if v := strings.TrimSpace(r.LogoutToken); v != "" {
-			return v
-		}
-	}
-	return strings.TrimSpace(c.Query("logoutToken"))
+// oidcBackchannelLogoutToken 取 logout_token（OIDC Back-Channel Logout §2.4 参数名是下划线）。
+// 已移除 logoutToken 驼峰参数兜底：只认规范字段 logout_token。
+func oidcBackchannelLogoutToken(c *app.RequestContext) string {
+	return strings.TrimSpace(c.Query("logout_token"))
 }
 
 // oidcLogoutError 带 HTTP 状态码的校验错误（对齐上游各自的 400/502）。

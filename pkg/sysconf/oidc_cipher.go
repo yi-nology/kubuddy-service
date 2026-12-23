@@ -12,9 +12,9 @@ package sysconf
 //	密钥 v1   SHA-256(ConfigAuthToken.jwtTokenPrivateKey)（回退，用于密钥轮换期）
 //	前缀      加密值带 "ENC:" 前缀
 //
-// ⚠️ 存量明文兼容：解密时**没有** "ENC:" 前缀的值原样返回（对齐原版
-// OidcProviderConfigCipher.decrypt 的分支），因此升级不需要迁移存量数据；
-// 写入侧是幂等的（已带前缀的值原样保存），前端「读出来再存回去」不会二次加密。
+// ⚠️ 明文兼容已移除：解密要求密文带 "ENC:" 前缀，缺前缀或解不开一律失败
+// （fail-closed）。写入侧仍幂等（已带前缀的值原样保存），前端「读出来再存回去」
+// 不会二次加密。
 //
 // ⚠️ 轮换 ConfigOidc.cipherKey 会让存量密文解不开——此时回退密钥 v1
 // （SHA-256(JWT 私钥)）仍可解开历史密文；两者都失效即解密失败（fail-closed）。
@@ -206,13 +206,13 @@ func (c *OidcProviderConfigCipher) Encrypt(plain string) (string, error) {
 	return OidcCipherPrefix + body, nil
 }
 
-// Decrypt 解密：空串原样返回；没有 "ENC:" 前缀的值视为存量明文原样返回。
+// Decrypt 解密：空串原样返回；没有 "ENC:" 前缀的值不再兼容（明文已退役，fail-closed）。
 func (c *OidcProviderConfigCipher) Decrypt(cipher string) (string, error) {
 	if cipher == "" {
 		return cipher, nil
 	}
 	if !strings.HasPrefix(cipher, OidcCipherPrefix) {
-		return cipher, nil
+		return "", errors.New("OIDC 配置密文缺少 ENC: 前缀（明文不再兼容，请通过系统配置接口重新保存）")
 	}
 	return c.field.Decrypt(strings.TrimPrefix(cipher, OidcCipherPrefix))
 }

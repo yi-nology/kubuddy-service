@@ -250,6 +250,21 @@ func newOidcTestServices(t *testing.T, cfg *sysconf.ConfigLogin) *Services {
 		t.Fatalf("建表失败: %v", err)
 	}
 	store := sysconf.New(d)
+	key, err := sysconf.GenerateOidcCipherKey()
+	if err != nil {
+		t.Fatalf("生成 OIDC cipherKey 失败: %v", err)
+	}
+	if err := store.Set("ConfigOidc", "kuboard", "kuboard", &sysconf.ConfigOidc{CipherKey: key}); err != nil {
+		t.Fatalf("写入 ConfigOidc 失败: %v", err)
+	}
+	// 明文 client_secret 已不再兼容：夹具统一加密落库。
+	if cfg.OidcClientSecret != "" && !strings.HasPrefix(cfg.OidcClientSecret, sysconf.OidcCipherPrefix) {
+		enc, err := sysconf.NewOidcProviderConfigCipher(store).Encrypt(cfg.OidcClientSecret)
+		if err != nil {
+			t.Fatalf("加密测试 client_secret 失败: %v", err)
+		}
+		cfg.OidcClientSecret = enc
+	}
 	if err := store.Set("ConfigLogin", "kuboard", "kuboard", cfg); err != nil {
 		t.Fatalf("写入 ConfigLogin 失败: %v", err)
 	}

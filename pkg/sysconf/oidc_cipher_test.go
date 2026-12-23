@@ -185,10 +185,9 @@ func TestOidcProviderConfigCipherPrefixSemantics(t *testing.T) {
 	st := newTestStore(t, randomKey(t), "")
 	c := NewOidcProviderConfigCipher(st)
 
-	// 存量明文：解密原样返回
-	plain, err := c.Decrypt("legacy-plaintext")
-	if err != nil || plain != "legacy-plaintext" {
-		t.Fatalf("Decrypt(存量明文) = %q, %v", plain, err)
+	// 存量明文不再兼容：缺 ENC: 前缀 ⇒ fail-closed
+	if _, err := c.Decrypt("legacy-plaintext"); err == nil {
+		t.Fatal("Decrypt(无 ENC: 前缀) 必须失败（明文兼容已移除）")
 	}
 	// 加密加前缀
 	enc, err := c.Encrypt("secret")

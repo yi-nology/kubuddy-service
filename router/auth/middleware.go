@@ -51,11 +51,6 @@ func _oidclogincontrollerloginstartMw() []app.HandlerFunc {
 	return nil
 }
 
-func _oidclogincontrollerlogoutMw() []app.HandlerFunc {
-	// your code...
-	return nil
-}
-
 func _auth_kuboard_cnMw() []app.HandlerFunc {
 	// your code...
 	return nil

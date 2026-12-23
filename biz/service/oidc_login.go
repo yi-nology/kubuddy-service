@@ -4,7 +4,6 @@ package service
 //
 //	GET  /api/anonymous.kuboard.cn/v4/oidc/callback
 //	POST /api/anonymous.kuboard.cn/v4/oidc/finish
-//	POST /api/anonymous.kuboard.cn/v4/oidc/logout（已弃用的兼容端点）
 //
 // 对齐原版 cn.kuboard.auth.oidc.OidcLoginController。
 //
@@ -39,9 +38,6 @@ func init() {
 	})
 	Register("OidcLoginController.finish", func(ctx context.Context, c *app.RequestContext, req any) {
 		Current().oidcFinish(ctx, c, req)
-	})
-	Register("OidcLoginController.logout", func(ctx context.Context, c *app.RequestContext, req any) {
-		Current().oidcLogoutAnonymous(ctx, c, req)
 	})
 }
 
@@ -142,16 +138,6 @@ func (s *Services) oidcFinish(ctx context.Context, c *app.RequestContext, req an
 		"tokenId":                   "", // 复刻的 issueToken 内部生成；保持字段存在对齐形态
 		"mfaRecoveryCodesRemaining": 0,
 	})
-}
-
-// oidcLogoutAnonymous 实现 POST /api/anonymous.kuboard.cn/v4/oidc/logout（已弃用端点）。
-//
-// 原版 OidcLogoutService#logoutAnonymousFallback 恒返回 (null, null)，
-// 且**不再删除任何 OIDC 会话**（已弃用，请改用 POST /api/auth.kuboard.cn/v4/oidc/logout）。
-//
-// Jackson NON_NULL ⇒ record 的两个字段都是 null ⇒ data = {}（对象存在，字段省略）。
-func (s *Services) oidcLogoutAnonymous(ctx context.Context, c *app.RequestContext, req any) {
-	response.OK(c, &oidcLogoutResult{})
 }
 
 // oidcRedirectLoginError 对齐原版 OidcLoginController#redirectLoginError。

@@ -471,10 +471,12 @@ func oidcJWKToRSAPublicKey(jwk oidcJWK) (*rsa.PublicKey, error) {
 
 // oidcClaims 是验签后提取的 claims 子集（对齐 OidcIdTokenVerifier.OidcClaims）。
 type oidcClaims struct {
-	Subject   string
-	Username  string
-	Email     string
-	FullName  string
+	Subject  string
+	Username string
+	Email    string
+	FullName string
+	// Sid 是 IdP 的会话标识（OIDC sid claim，背通道登出按 (sub, sid) 精确撤销会话）。
+	Sid       string
 	ExpiresAt time.Time
 	// Amr 是 IdP 声明的「本次登录用了哪些认证方法」（对齐 Java OidcClaims.amr）。
 	// MFA 门禁靠它判断「本次登录是否真的做过多因子认证」——没有它就只能相信配置开关。
@@ -626,6 +628,7 @@ func (s *Services) oidcVerifyIDToken(idToken, expectedNonce string, checkNonce b
 	amr := oidcReadStringListClaim(raw, "amr")
 	acr, _ := raw["acr"].(string)
 	authTime := oidcReadEpochSecondsClaim(raw, "auth_time")
+	sid, _ := raw["sid"].(string)
 	// 接线 IdpAdapterRegistry（对齐原版 OidcIdTokenVerifier#verifyInternal 尾部三连：
 	// adapterRegistry.normalizeAmr → normalizeUsername → postProcessClaims）。
 	// flavor 由 issuerUri 推断（对齐 toTransientProvider 的 detectFlavor 装配点）。
@@ -637,6 +640,7 @@ func (s *Services) oidcVerifyIDToken(idToken, expectedNonce string, checkNonce b
 		Username:  username,
 		Email:     email,
 		FullName:  fullName,
+		Sid:       strings.TrimSpace(sid),
 		ExpiresAt: expiresAt,
 		Amr:       amr,
 		AuthTime:  authTime,
@@ -1310,7 +1314,7 @@ func (s *Services) oidcCompleteLogin(c *app.RequestContext, code, state string, 
 	// 原版 OidcLoginController#persistSession（callback:161 / finish:206 两处调用）：
 	// 签发成功后落一行 OIDC 会话（jti=tokenId），供 silent-refresh 查行、logout 取
 	// id_token hint。失败只告警不阻断登录（原版 try/catch 同语义）。
-	s.oidcPersistSession(tokenID, user.ID, claims.Subject, tokens)
+	s.oidcPersistSession(tokenID, user.ID, claims.Subject, claims.Sid, tokens)
 	return entry.FrontendOrigin, token, nil
 }
 

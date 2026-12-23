@@ -105,10 +105,9 @@ func TestOidcClientSecretCipherE2E(t *testing.T) {
 				t.Fatalf("解密结果 = %q，期望 %q", got, plain)
 			}
 
-			// 存量明文：解密原样返回（无需迁移）
-			legacy, err := cipher.Decrypt("legacy-plaintext")
-			if err != nil || legacy != "legacy-plaintext" {
-				t.Fatalf("存量明文解密 = %q, %v", legacy, err)
+			// 存量明文不再兼容：缺 ENC: 前缀 ⇒ fail-closed
+			if _, err := cipher.Decrypt("legacy-plaintext"); err == nil {
+				t.Fatal("无 ENC: 前缀的明文解密必须失败（明文兼容已移除）")
 			}
 
 			// 库里的原文确实没有明文残留

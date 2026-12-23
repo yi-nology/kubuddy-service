@@ -30,7 +30,6 @@ func Register(r *server.Hertz) {
 					_oidc.GET("/callback", append(_oidclogincontrollercallbackMw(), auth.OidcLoginControllerCallback)...)
 					_oidc.POST("/finish", append(_oidclogincontrollerfinishMw(), auth.OidcLoginControllerFinish)...)
 					_oidc.GET("/login-start", append(_oidclogincontrollerloginstartMw(), auth.OidcLoginControllerLoginStart)...)
-					_oidc.POST("/logout", append(_oidclogincontrollerlogoutMw(), auth.OidcLoginControllerLogout)...)
 				}
 			}
 		}

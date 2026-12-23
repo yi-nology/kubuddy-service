@@ -120,7 +120,6 @@ PATCH /k8s-api/:clusterId/*path
 PATCH /k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path
 POST /api/anonymous.kuboard.cn/v4/oidc/backchannel-logout
 POST /api/anonymous.kuboard.cn/v4/oidc/finish
-POST /api/anonymous.kuboard.cn/v4/oidc/logout
 POST /api/auth.kuboard.cn/v4/group
 POST /api/auth.kuboard.cn/v4/group-role
 POST /api/auth.kuboard.cn/v4/oidc/logout

@@ -5,7 +5,7 @@
 # 改为「静态二进制 + 前端 dist 打包成 tgz → kubectl cp 进 PVC → alpine 容器里执行」。
 #
 # 用法：
-#   bash deploy.sh bundle     # 组包（bin/public/conf/certs → /tmp/kuboard-bundle.tgz）
+#   bash deploy.sh bundle     # 组包（bin/public/etc/certs → /tmp/kuboard-bundle.tgz）
 #   bash deploy.sh apply      # 部署 + 播种文件 + 等待就绪 + 自检
 #   bash deploy.sh status     # 查看状态
 set -euo pipefail
@@ -33,10 +33,10 @@ bundle() {
   echo "==> 组包"
   [ -x "$BIN" ] || { echo "!! 缺少后端二进制 $BIN（先跑 GOOS=linux GOARCH=arm64 go build -tags timetzdata）" >&2; exit 1; }
   [ -f "$ROOT/kuboard-web/dist/index.html" ] || { echo "!! 缺少前端 dist/index.html" >&2; exit 1; }
-  rm -rf "$STAGE"; mkdir -p "$STAGE"/{bin,conf,certs}
+  rm -rf "$STAGE"; mkdir -p "$STAGE"/{bin,etc,certs}
   cp "$BIN" "$STAGE/bin/kubuddy-service"
   cp -R "$ROOT/kuboard-web/dist" "$STAGE/public"
-  cp "$ROOT/kubuddy-service/conf/config.yaml" "$STAGE/conf/config.yaml"
+  cp "$ROOT/kubuddy-service/etc/config.yaml" "$STAGE/etc/config.yaml"
   cp /etc/ssl/cert.pem "$STAGE/certs/ca-certificates.crt"
   chmod +x "$STAGE/bin/kubuddy-service"
   tar -czf "$TGZ" -C "$STAGE" .
@@ -85,7 +85,7 @@ apply() {
   k -n "$NS" cp "$TGZ" kb-seed:/tmp/kuboard-bundle.tgz
   # 落地自证（2026-12-12 收紧）：解包失败必须立刻停。
   # 旧实现只 ls 一下就往下走 ⇒ 半截产物会被"自检通过 + 报告完成"掩盖。
-  k -n "$NS" exec kb-seed -- sh -c 'cd /app && tar -xzf /tmp/kuboard-bundle.tgz && chmod +x /app/bin/kubuddy-service && test -f /app/public/index.html && test -s /app/bin/kubuddy-service && echo LANDED_OK'
+  k -n "$NS" exec kb-seed -- sh -c 'cd /app && tar -xzf /tmp/kuboard-bundle.tgz && chmod +x /app/bin/kubuddy-service && test -f /app/public/index.html && test -s /app/bin/kubuddy-service && test -s /app/etc/config.yaml && echo LANDED_OK'
   # 指纹：解包后与重启后各取一次，用来证明"跑着的确实是刚投的那份"
   LANDED_HTML_SHA=$(k -n "$NS" exec kb-seed -- sha256sum /app/public/index.html | awk '{print $1}')
   LANDED_BIN_SHA=$(k -n "$NS" exec kb-seed -- sha256sum /app/bin/kubuddy-service | awk '{print $1}')

@@ -23,6 +23,7 @@ import (
 
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/yi-nology/kubuddy-service/pkg/middleware"
 )
 
 // newAuditQueryServices 起一套内存库服务集合（sqlite）。
@@ -390,7 +391,9 @@ func TestAuditQueryAuthenticate(t *testing.T) {
 	if _, ok := s.auditQueryAuthenticate(newReq("ak.sk")); ok {
 		t.Errorf("机器凭据默认必须关闭（AUTH_ACCEPT_ACCESS_KEY 未打开）")
 	}
-	t.Setenv("AUTH_ACCEPT_ACCESS_KEY", "1")
+	prevAccept := middleware.AccessKeyRESTEnabled()
+	middleware.SetAccessKeyRESTEnabled(true)
+	t.Cleanup(func() { middleware.SetAccessKeyRESTEnabled(prevAccept) })
 	if _, ok := s.auditQueryAuthenticate(newReq("ak.sk")); ok {
 		t.Errorf("不存在的机器凭据必须被拒")
 	}

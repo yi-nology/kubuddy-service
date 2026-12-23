@@ -2,7 +2,6 @@ package service
 
 import (
 	"fmt"
-	"os"
 	"regexp"
 	"strings"
 	"time"
@@ -27,7 +26,8 @@ import (
 //	FALLBACK_INIT_PASSWORD_VALID_DAYS = 3
 //
 // 行为（applyOnStartup 的字节码逐条对应）：
-//  1. 读环境变量 KUBOARD_ADMIN_DEFAULT_PASSWORD；空/纯空白 ⇒ 打日志并跳过（不报错）。
+//  1. 读配置 kuboard.admin_default_password（原 KUBOARD_ADMIN_DEFAULT_PASSWORD
+//     环境变量，经 pkg/config 统一解析）；空/纯空白 ⇒ 打日志并跳过（不报错）。
 //  2. UTF-8 字节数 > 72 ⇒ 打日志并忽略（BCrypt 上限）。
 //  3. 找内置 admin（source=dao 且 username=admin，未软删）：
 //     找不到 / password 为空 ⇒ 打日志并跳过。
@@ -42,17 +42,14 @@ import (
 //     影响 0 行 ⇒ 说明另一个实例或别人刚改过 ⇒ 打日志跳过。
 //  8. 若新密码不满足当前密码策略（长度区间 / 大写 / 小写 / 数字 / 特殊字符），只 warn，照旧应用。
 func (s *Services) applyAdminDefaultPasswordFromEnv() {
-	s.applyAdminDefaultPassword(osAdminDefaultPasswordEnv())
-}
-
-// osAdminDefaultPasswordEnv 读环境变量（单独抽出来便于测试替换）。
-func osAdminDefaultPasswordEnv() string {
-	return os.Getenv(kuboardAdminDefaultPasswordEnv)
+	defaultPassword := ""
+	if s.Cfg != nil {
+		defaultPassword = s.Cfg.AdminDefaultPassword
+	}
+	s.applyAdminDefaultPassword(defaultPassword)
 }
 
 const (
-	// kuboardAdminDefaultPasswordEnv 原版环境变量名（见真值源常量池）。
-	kuboardAdminDefaultPasswordEnv = "KUBOARD_ADMIN_DEFAULT_PASSWORD"
 	// kuboardAdminUsername / kuboardAdminSource 内置管理员。
 	kuboardAdminUsername = "admin"
 	kuboardAdminSource   = "dao"

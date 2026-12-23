@@ -389,28 +389,26 @@ func TestRoundMillis(t *testing.T) {
 	}
 }
 
+// TestAccessLogEnabled 钉住启动期配置注入开关（YAML/环境变量解析在 pkg/config）。
 func TestAccessLogEnabled(t *testing.T) {
-	cases := map[string]bool{
-		"":      true,
-		"on":    true,
-		"1":     true,
-		"off":   false,
-		"OFF":   false,
-		" 0 ":   false,
-		"false": false,
-		"no":    false,
+	prev := AccessLogEnabled()
+	t.Cleanup(func() { SetAccessLogEnabled(prev) })
+
+	SetAccessLogEnabled(false)
+	if AccessLogEnabled() {
+		t.Error("SetAccessLogEnabled(false) 后 AccessLogEnabled() 应为 false")
 	}
-	for v, want := range cases {
-		t.Setenv(accessLogEnv, v)
-		if got := AccessLogEnabled(); got != want {
-			t.Errorf("AccessLogEnabled(%q) = %v, 期望 %v", v, got, want)
-		}
+	SetAccessLogEnabled(true)
+	if !AccessLogEnabled() {
+		t.Error("SetAccessLogEnabled(true) 后 AccessLogEnabled() 应为 true")
 	}
 }
 
 // TestAccessLogDisabledSkipsLogging 钉住关闭开关真的不产生日志。
 func TestAccessLogDisabledSkipsLogging(t *testing.T) {
-	t.Setenv(accessLogEnv, "off")
+	prev := AccessLogEnabled()
+	SetAccessLogEnabled(false)
+	t.Cleanup(func() { SetAccessLogEnabled(prev) })
 	h := withRecordingLogger(t)
 	c := app.NewContext(0)
 	c.Request.SetRequestURI("/api/a.kuboard.cn/v4/x")

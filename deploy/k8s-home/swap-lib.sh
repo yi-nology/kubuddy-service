@@ -2,7 +2,7 @@
 # 换装逻辑（可独立测试）—— deploy_vben.sh / deliver_vben.sh 共用。
 #
 # 背景（2026-12-12 实测事故）：原换装段判据是「**目录**存在就换」
-#   for d in bin conf certs; do if [ -d "$STAGE/$d" ]; then mv ...; fi; done
+#   for d in bin etc certs; do if [ -d "$STAGE/$d" ]; then mv ...; fi; done
 # 而 SKIP_BACKEND=1 时包里**确实有空的 ./bin/ 目录** ⇒ 空 bin/ 被 rename 过去
 #   ⇒ 现网后端二进制被覆盖删除 ⇒ 重启后 `/app/bin/kubuddy-service: not found`
 #   ⇒ 现网下线。该脚本第 4 步的落地自检用的却是「**文件**存在」（-f bin/kubuddy-service），
@@ -31,7 +31,7 @@ kb_swap_dirs() {
 
   # ② 后端/配置/证书：**确有对应文件才换**，rename 原子替换（旧件留备份，可人工回滚）。
   local d
-  for d in bin conf certs; do
+  for d in bin etc certs; do
     [ -d "$stage/$d" ] || continue
     if [ "$d" = 'bin' ] && [ ! -f "$stage/bin/kubuddy-service" ]; then
       echo "    跳过 bin：包内无 kubuddy-service 文件（SKIP_BACKEND 场景），保留现网后端"

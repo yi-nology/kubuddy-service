@@ -51,8 +51,8 @@ digest 与渲染好的部署清单在 workflow `Release Image` 的 artifact `kub
 ## 已知限制（如实记录）
 
 - 本机已实跑镜像构建（`docker build` 成功：builder 阶段 `go build` 21.1s，镜像导出完成），
-  并核对镜像内 `/app/conf/config.yaml` 存在、`ENTRYPOINT`/`CMD`/`USER` 正确 ⇒ 容器可起；
+  并核对镜像内 `/app/etc/config.yaml` 存在、`ENTRYPOINT`/`CMD`/`USER` 正确 ⇒ 容器可起；
   未验证：GHCR 推送与多架构 manifest list 合并（需 CI 首次实跑）；
-- `conf/config.yaml` 随镜像走（只含端口与 swagger 开关，无敏感值）；DB/Redis 口令仍走 env 注入；
+- `etc/config.yaml` 随镜像走（完整 YAML 配置 schema，含本地开发默认值）；生产口令经 env 注入或挂载配置覆盖；
 - 镜像不含前端 dist（前端是独立仓 `kubuddy-frontend` 的发布面），
   ⇒ 部署时前端 dist 仍需经 PVC 挂载（与现网形态一致）。

@@ -13,32 +13,18 @@ import (
 
 // ---- 显式开关 ----
 
-// TestAccessKeyRESTEnabled 钉住开关取值口径：只有显式真值才开，其余（含未设置）
-// 一律关闭 ⇒ 默认配置下对拍契约逐字节不变。
+// TestAccessKeyRESTEnabled 钉住启动期配置注入开关（YAML/环境变量解析在 pkg/config）。
 func TestAccessKeyRESTEnabled(t *testing.T) {
-	cases := []struct {
-		name string
-		env  string
-		want bool
-	}{
-		{"未设置", "", false},
-		{"零", "0", false},
-		{"关闭", "off", false},
-		{"任意其它值", "yes-please", false},
-		{"一", "1", true},
-		{"真", "true", true},
-		{"是", "yes", true},
-		{"开", "on", true},
-		{"大小写混写", "TrUe", true},
-		{"带空格", "  1  ", true},
+	prev := accessKeyRESTEnabled()
+	t.Cleanup(func() { SetAccessKeyRESTEnabled(prev) })
+
+	SetAccessKeyRESTEnabled(false)
+	if accessKeyRESTEnabled() || AccessKeyRESTEnabled() {
+		t.Fatal("关闭后 accessKeyRESTEnabled()/AccessKeyRESTEnabled() 应为 false")
 	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			t.Setenv(accessKeyRESTEnv, tc.env)
-			if got := accessKeyRESTEnabled(); got != tc.want {
-				t.Fatalf("accessKeyRESTEnabled()=%v, want %v (env=%q)", got, tc.want, tc.env)
-			}
-		})
+	SetAccessKeyRESTEnabled(true)
+	if !accessKeyRESTEnabled() || !AccessKeyRESTEnabled() {
+		t.Fatal("开启后 accessKeyRESTEnabled()/AccessKeyRESTEnabled() 应为 true")
 	}
 }
 

@@ -22,6 +22,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/oekit/logx"
@@ -789,6 +790,13 @@ func helmChartUnprocessable(c *app.RequestContext, message string) {
 // Helm SDK：仓库与 Chart
 // ---------------------------------------------------------------------------
 
+// helmStateDirOverride 是 Helm 状态目录的配置覆盖值（etc/config.yaml 的
+// helm.state_dir；环境变量 HELM_STATE_DIR 经 pkg/config 统一解析）。
+var helmStateDirOverride atomic.Value
+
+// SetHelmStateDir 由启动装配按配置设置 Helm 仓库清单与索引缓存根目录。
+func SetHelmStateDir(dir string) { helmStateDirOverride.Store(dir) }
+
 // helmStateDir 是 Helm 仓库清单与索引缓存的根目录。
 //
 // ⚠️ 默认值与原版一致（os.TempDir()），但**容器里 /tmp 不在 PVC 上** ⇒ 每次 Pod
@@ -796,9 +804,10 @@ func helmChartUnprocessable(c *app.RequestContext, message string) {
 //
 //	couldn't load repositories file (/tmp/kuboard-helm-repos.yaml): no such file or directory
 //
-// 部署时用 HELM_STATE_DIR 指到 PVC 目录即可持久化（43 环境：/app/helm-state）。
+// 部署时用 helm.state_dir（或旧环境变量 HELM_STATE_DIR）指到 PVC 目录即可持久化
+// （43 环境：/app/helm-state）。
 func helmStateDir() string {
-	if dir := os.Getenv("HELM_STATE_DIR"); dir != "" {
+	if dir, ok := helmStateDirOverride.Load().(string); ok && dir != "" {
 		return dir
 	}
 	return os.TempDir()

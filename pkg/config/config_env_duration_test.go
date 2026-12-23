@@ -9,7 +9,7 @@ import (
 //
 // 背景（2026-12-07 审计）：同结构体里 DBMaxOpen/DBMaxIdle/DBPassword 都有 env tag，
 // 唯独 RequestIdle / DBMaxLife 没有 ⇒ 容器化部署想缩短连接寿命（云 LB / PGBouncer
-// 后面）或调长长连接空闲超时，只能改 conf/config.yaml 或重新编译，与其余 DB 参数
+// 后面）或调长长连接空闲超时，只能改 etc/config.yaml 或重新编译，与其余 DB 参数
 // 的运维口径不一致。默认值不变 ⇒ 不设 env 时行为与此前完全一致。
 func TestEnvOverridesDurations(t *testing.T) {
 	t.Setenv("KUBOARD_REQUEST_IDLE", "90s")

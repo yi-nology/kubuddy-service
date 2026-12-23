@@ -155,7 +155,7 @@ kubuddy/
 │   └── service/                业务实现（不被重新生成冲掉）
 ├── pkg/
 │   ├── auth/                   JWT(RS256) / HMAC 签名 / 密钥自举
-│   ├── config/                 配置（环境变量优先，沿用原变量名）
+│   ├── config/                 配置（oekit/core/config 严格加载 etc/config.yaml；env 覆盖兼容）
 │   ├── db/                     GORM 实体 + 连接 + 整型软删除
 │   ├── ddl/                    **原始 DDL 脚本**（mysql/postgre 双轨）+ 执行器
 │   ├── errs/                   KuboardException 语义
@@ -210,11 +210,12 @@ kb_helm_chart_repo  kb_jwt_blacklist  kb_cluster_sync_data_deleted
 ## 6. 运行
 
 ```bash
-# 后端
-export DB_URL="jdbc:mysql://127.0.0.1:3306/kuboard" \
-       DB_USERNAME=kuboard DB_PASSWORD=Kuboard123 \
-       SERVER_PORT=9090 STATIC_LOCATIONS=./public
+# 后端：默认读取 etc/config.yaml（完整配置项与默认值见该文件；未知键严格拒载）。
+# 既有环境变量注入仍兼容（env 命中即覆盖文件，例：SERVER_PORT=19090）。
 go run .
+
+# 或用 -config 指定其它路径
+go run . -config /path/to/config.yaml
 
 # 前端（开发）
 cd ../kubuddy-frontend && pnpm dev:ele     # :5173，已配 /api 等代理

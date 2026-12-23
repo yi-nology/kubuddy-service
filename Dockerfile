@@ -9,7 +9,7 @@
 #   · **静态二进制形态**（备选：节点拉不到镜像仓库时用）：
 #     「静态二进制 + 前端 dist 打包 → 放进 PVC」，见 deploy/k8s-home/10-kuboard.yaml。
 #     ⚠️ 现网自 2026-12-14 起已切**镜像形态**（ghcr.io/yi-nology/kubuddy-service:<tag>）：
-#     PVC 只提供 conf/certs/public（配置/证书/前端静态资源），二进制取自镜像 ⇒
+#     PVC 只提供 etc/certs/public（配置/证书/前端静态资源），二进制取自镜像 ⇒
 #     见 deploy/k8s-home/10-kuboard-image.yaml.tmpl。
 #
 # ⚠️ builder 阶段用 `golang:1.27-alpine`（浮动到最新 1.27.x）：
@@ -53,10 +53,11 @@ ENV TZ=Asia/Shanghai
 
 COPY --from=builder /out/kubuddy /usr/local/bin/kubuddy
 
-# 默认配置随镜像走（conf/config.yaml 无敏感值：只有端口与 swagger 开关；
-# DB 口令/Redis 口令等一律走 env 注入，镜像里不落明文）。
-# 缺了它 ⇒ ENTRYPOINT 的 `-conf /app/conf/config.yaml` 找不到文件 ⇒ 容器起不来。
-COPY --from=builder /src/conf /app/conf
+# 默认配置随镜像走（统一位置 /app/etc/config.yaml，完整 YAML schema；口令等
+# 敏感值部署时经 Secret 挂载配置或 env 注入覆盖，镜像内仅本地开发默认值）。
+# 缺了它 ⇒ ENTRYPOINT 的 `-config /app/etc/config.yaml` 找不到文件 ⇒ 容器起不来；
+# PVC 挂载 /app 时需由交付包在 /app/etc/config.yaml 提供配置。
+COPY --from=builder /src/etc /app/etc
 
 USER kubuddy
 WORKDIR /app
@@ -64,4 +65,4 @@ WORKDIR /app
 EXPOSE 9090 19095
 
 ENTRYPOINT ["/usr/local/bin/kubuddy"]
-CMD ["-conf", "/app/conf/config.yaml"]
+CMD ["-config", "/app/etc/config.yaml"]

@@ -155,27 +155,27 @@ func TestAdminDefaultPasswordMissingAdminIgnored(t *testing.T) {
 	}
 }
 
-// setUpAutoLoginEnv 验证真入口（StartAdminDefaultPasswordHook 读 os.Getenv）。
-func TestAdminDefaultPasswordHookReadsEnv(t *testing.T) {
+// 验证真入口（StartAdminDefaultPasswordHook 读 pkg/config 收敛后的配置值）。
+func TestAdminDefaultPasswordHookReadsConfig(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	seedAdminUser(t, s, "Kuboard123")
-	t.Setenv("KUBOARD_ADMIN_DEFAULT_PASSWORD", "HookEnv123!")
+	s.Cfg.AdminDefaultPassword = "HookEnv123!"
 	s.StartAdminDefaultPasswordHook()
 	u := adminRow(t, s)
 	if u.Password == nil || bcrypt.CompareHashAndPassword([]byte(*u.Password), []byte("HookEnv123!")) != nil {
-		t.Fatalf("StartAdminDefaultPasswordHook 应按环境变量设置 admin 密码")
+		t.Fatalf("StartAdminDefaultPasswordHook 应按配置设置 admin 密码")
 	}
 }
 
-// 环境变量未设置 ⇒ hook 不报错、不改密码。
-func TestAdminDefaultPasswordHookNoEnvNoop(t *testing.T) {
+// 配置未设置 ⇒ hook 不报错、不改密码。
+func TestAdminDefaultPasswordHookNoConfigNoop(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 	seedAdminUser(t, s, "Kuboard123")
-	t.Setenv("KUBOARD_ADMIN_DEFAULT_PASSWORD", "")
+	s.Cfg.AdminDefaultPassword = ""
 	s.StartAdminDefaultPasswordHook()
 	u := adminRow(t, s)
 	if bcrypt.CompareHashAndPassword([]byte(*u.Password), []byte("Kuboard123")) != nil {
-		t.Fatalf("未设环境变量不应改动密码")
+		t.Fatalf("未配置初始密码不应改动密码")
 	}
 }
 

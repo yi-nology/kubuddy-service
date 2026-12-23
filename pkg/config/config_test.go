@@ -199,11 +199,10 @@ func TestFileScalarCoercion(t *testing.T) {
 			t.Fatal("port: abc 应绑定失败（Spring 同结局），实际静默通过")
 		}
 	})
-	t.Run("未知键忽略", func(t *testing.T) {
+	t.Run("未知键严格拒载", func(t *testing.T) {
 		p := writeConf(t, "server:\n  port: 18082\n  unknown-key: 1\n")
-		c, err := Load(p)
-		if err != nil || c.Port != 18082 {
-			t.Fatalf("port=%d err=%v, want 18082", c.Port, err)
+		if _, err := Load(p); err == nil {
+			t.Fatal("严格模式（WithStrict）下未知键应拒载")
 		}
 	})
 }

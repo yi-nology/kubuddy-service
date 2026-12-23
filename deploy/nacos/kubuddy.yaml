@@ -7,7 +7,7 @@
 #
 # ⚠ **不要在本文件写口令**（判据 5）：托管面是**类型白名单**
 #   （InfraOverrides），db_password / redis_password / jwt 密钥等键
-#   **不会被解析** ⇒ 写了也白写。口令只走 env / 本地 conf/config.yaml。
+#   **不会被解析** ⇒ 写了也白写。口令只走 env / 本地 etc/config.yaml。
 #   ⇒ DSN 用 jdbc 形态且**不含** user/password（本仓口令是独立字段）。
 # ============================================================
 

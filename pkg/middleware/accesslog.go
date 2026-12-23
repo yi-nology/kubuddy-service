@@ -11,7 +11,8 @@
 //   - 每请求一行结构化日志；panic 也不吞（保持原有传播语义，Recovery 在内层兜底）。
 //   - **绝不打印** Authorization / Cookie / 请求体 / 响应体 / query 的**值**。
 //     query 只打**键名**（升序去重）—— 这些位置可能带 JWT、AK.SK、口令、kubeconfig。
-//   - 开关：KUBOARD_ACCESS_LOG=off|0|false|no 关闭（默认开启）。构造时读一次环境变量。
+//   - 开关：配置项 log.access_log（etc/config.yaml；env KUBOARD_ACCESS_LOG 兼容
+//     注入，off|0|false|no 关闭，默认开启）。启动时由 main 经 SetAccessLogEnabled 注入。
 //
 // 挂载位置（main.go）：紧跟 RequestID 之后、Recovery 之前 ——
 //
@@ -23,10 +24,10 @@ package middleware
 import (
 	"context"
 	"math"
-	"os"
 	"sort"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/cloudwego/hertz/pkg/app"
@@ -36,13 +37,20 @@ import (
 )
 
 const (
-	// accessLogEnv 是访问日志开关的环境变量名。
-	accessLogEnv = "KUBOARD_ACCESS_LOG"
 	// maxLogPathLen 是日志里 path 的最大 rune 数（防日志洪水 / 超长 URI 打爆行）。
 	maxLogPathLen = 512
 	// maxLogQueryKeys 是日志里 query 键名的最大条数（超出截断并标注余量）。
 	maxLogQueryKeys = 16
 )
+
+// accessLogEnabled 是访问日志总开关（默认开启，启动时由配置注入覆盖）。
+var accessLogEnabled atomic.Bool
+
+func init() { accessLogEnabled.Store(true) }
+
+// SetAccessLogEnabled 由启动装配按配置设置访问日志开关（etc/config.yaml 的
+// log.access_log，环境变量 KUBOARD_ACCESS_LOG 经 pkg/config 统一解析）。
+func SetAccessLogEnabled(enabled bool) { accessLogEnabled.Store(enabled) }
 
 // staticExts 是「静态资源」判定的扩展名白名单。
 // 命中 ⇒ 降到 Debug：SPA 页面刷新会拉几十个 bundle，逐条 Info 会把真正的
@@ -57,14 +65,7 @@ var staticExts = map[string]bool{
 }
 
 // AccessLogEnabled 判定访问日志是否开启（默认开启）。
-func AccessLogEnabled() bool {
-	switch strings.ToLower(strings.TrimSpace(os.Getenv(accessLogEnv))) {
-	case "off", "0", "false", "no":
-		return false
-	default:
-		return true
-	}
-}
+func AccessLogEnabled() bool { return accessLogEnabled.Load() }
 
 // AccessLog 返回访问日志中间件。
 func AccessLog() app.HandlerFunc {

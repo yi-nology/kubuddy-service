@@ -1,13 +1,16 @@
 // Package config 承载 Kuboard 的运行期配置。
 //
+// 配置文件统一位置：etc/config.yaml（仓库根目录；与 oekit LoadBootstrap 及同族
+// 项目约定一致）。亦可经 -config 指定任意路径。
+//
 // 取值优先级（与原 Spring 的 ${ENV:default} 语义一致）：
 //
-//	环境变量 > 配置文件（conf/config.yaml） > 字段默认值
+//	环境变量 > 配置文件（etc/config.yaml） > 字段默认值
 //
 // 装载管线（oekit/core/config）：FillDefaults（default tag = 字段初始化器）→
-// LoadFile（文件覆盖，仅本服务读取的键）→ ApplyEnvOverlay（env tag 命中即覆盖，
-// 含显式 false/0）。环境变量名沿用原 application.yaml 的命名（env tag），便于
-// 容器化部署时直接复用。
+// LoadFile（严格模式解码完整 YAML schema，未知键拒载）→ ApplyEnvOverlay（env tag
+// 命中即覆盖，含显式 false/0）。环境变量名沿用原 application.yaml 的命名（env
+// tag），便于容器化部署时直接复用。
 package config
 
 import (
@@ -23,6 +26,50 @@ import (
 	nacospkg "github.com/oekit/registry/nacos"
 	"gopkg.in/yaml.v3"
 )
+
+// DefaultPath 是配置文件的统一位置（仓库根目录，与同族项目一致）。
+const DefaultPath = "etc/config.yaml"
+
+// Toggle 是兼容 YAML 原生布尔与既有字符串写法的开关值。
+//
+// 既有部署的 env 开关文案是 "1/true/yes/on" 与 "off/0/false/no"（strconv.ParseBool
+// 不认 yes/on/no），为保持老环境变量语义同时让 YAML 可写原生 true/false，统一用
+// 字符串承载原始值，由 IsTrue/IsOn 按各自历史口径判定。
+type Toggle string
+
+// UnmarshalYAML 接受任意标量（YAML 布尔 / 字符串 / 数字）并保留字面值。
+func (t *Toggle) UnmarshalYAML(node *yaml.Node) error {
+	if node.Kind != yaml.ScalarNode {
+		return fmt.Errorf("第 %d 行：期望标量，实际是 %s", node.Line, node.ShortTag())
+	}
+	*t = Toggle(strings.TrimSpace(node.Value))
+	return nil
+}
+
+// IsTrue 按「1/true/yes/on 为真，其余为假」口径解析（REST 机器凭据开关）。
+func (t Toggle) IsTrue() bool {
+	switch strings.ToLower(strings.TrimSpace(string(t))) {
+	case "1", "true", "yes", "on":
+		return true
+	}
+	return false
+}
+
+// IsOn 按「off/0/false/no 为关，其余为开」口径解析（访问日志开关，默认开）。
+func (t Toggle) IsOn() bool {
+	switch strings.ToLower(strings.TrimSpace(string(t))) {
+	case "off", "0", "false", "no":
+		return false
+	}
+	return true
+}
+
+func toggleFromBool(b bool) Toggle {
+	if b {
+		return "true"
+	}
+	return "false"
+}
 
 // SQLMode 对应原 DatabaseIdConfig.SqlMode，决定执行哪一套 DDL 目录。
 type SQLMode string
@@ -47,12 +94,20 @@ type Config struct {
 	StaticDir   string        `default:"./public" env:"STATIC_LOCATIONS"`
 	SwaggerOn   bool          `env:"KUBOARD_SWAGGER_ENABLED"`
 	RequestIdle time.Duration `default:"30m" env:"KUBOARD_REQUEST_IDLE"`
+	// Timezone 是响应时间戳时区（原 TZ 环境变量，默认 Asia/Shanghai 对齐原版
+	// spring.jackson.time-zone）。
+	Timezone string `default:"Asia/Shanghai" env:"TZ"`
 
 	// LogLevel 是日志级别（issue #16 的 Nacos 托管面之一）。
 	//
 	// ⚠ env 名沿用 logx 的 LOG_LEVEL（logx 自己读它）⇒ 本字段与日志门面读的是
 	// **同一个** env，不会出现「配置说 info、日志门面说 debug」的分叉。
 	LogLevel string `env:"LOG_LEVEL"`
+	// AccessLog 是访问日志开关（原 KUBOARD_ACCESS_LOG 环境变量；默认开）。
+	AccessLog Toggle `default:"on" env:"KUBOARD_ACCESS_LOG"`
+	// LegacyLogLevel 是历史 KUBOARD_LOG_LEVEL 兼容位（旧实现只在 =debug 且
+	// LOG_LEVEL 未设时映射到 DEBUG）；归一化在 normalize 中完成。
+	LegacyLogLevel string `env:"KUBOARD_LOG_LEVEL"`
 	// LogStreamPort 是独立端口（日志流 / exec 终端 / plan SSE / 探针 / metrics）。
 	//
 	// ⚠ env 名沿用既有的 LOGSTREAM_PORT（原实现直接读 env）⇒ 行为不变，
@@ -126,8 +181,8 @@ type Config struct {
 	// ⚠ **零值（NacosAddr 为空）⇒ 不启用注册** ⇒ 本地开发与无 Nacos 环境
 	// **零副作用**（不连 Nacos、不注册实例、不反注册）。
 	//
-	// 字段口径对齐 oekit registry/nacos 的 Bootstrap，但**按本仓既有纪律**
-	// 走 env tag（运行期配置以 env 为主、文件为辅；见本文件头）。
+	// 字段口径对齐 oekit registry/nacos 的 Bootstrap；YAML 与 env tag 双通道
+	// （env 命中覆盖 etc/config.yaml；见本文件头）。
 	//
 	// · NacosNamespaceID：namespace 按环境隔离 —— 每个环境部署各自设置
 	//   （dev / prod 各用自己的 namespace），默认值只给本地开发用；
@@ -165,7 +220,22 @@ type Config struct {
 	// SyncDeletedDataTTLDays 即原 @Value("${kuboard.sync.deleted-data-ttl-days:30}")，
 	// 决定 kb_cluster_sync_data_deleted 的保留天数。
 	SyncDeletedDataTTLDays int `default:"30" env:"KUBOARD_SYNC_DELETED_DATA_TTL_DAYS"`
+	// AdminDefaultPassword 是内置 admin 初始密码（原 KUBOARD_ADMIN_DEFAULT_PASSWORD
+	// 环境变量；空/空白 = 跳过，不报错）。
+	AdminDefaultPassword string `env:"KUBOARD_ADMIN_DEFAULT_PASSWORD"`
+	// HelmStateDir 是 Helm 仓库清单与索引缓存根目录（原 HELM_STATE_DIR 环境变量；
+	// 空 = os.TempDir()）。
+	HelmStateDir string `env:"HELM_STATE_DIR"`
+	// AuthAcceptAccessKey 是 REST 机器凭据（<AK>.<SK>）只读面开关（原
+	// AUTH_ACCEPT_ACCESS_KEY 环境变量；默认关闭，保持对拍契约）。
+	AuthAcceptAccessKey Toggle `env:"AUTH_ACCEPT_ACCESS_KEY"`
 }
+
+// AccessLogEnabled 报告访问日志是否开启（默认开启）。
+func (c *Config) AccessLogEnabled() bool { return c.AccessLog.IsOn() }
+
+// AuthAcceptAccessKeyEnabled 报告 REST 机器凭据开关是否开启。
+func (c *Config) AuthAcceptAccessKeyEnabled() bool { return c.AuthAcceptAccessKey.IsTrue() }
 
 // NacosBootstrap 组装 oekit registry/nacos 的 Bootstrap 配置。
 //
@@ -206,8 +276,9 @@ func (c *Config) NacosRPCBootstrap() (nacospkg.Bootstrap, bool) {
 	return b, true
 }
 
-// Load 装载配置：字段默认值（default tag）→ 配置文件（conf/config.yaml，仅本服务
-// 读取的键）→ 环境变量（env tag，命中即覆盖，含显式 false/0）。
+// Load 装载配置：字段默认值（default tag）→ 配置文件（etc/config.yaml，完整
+// YAML schema，严格模式：未知键拒载）→ 环境变量（env tag，命中即覆盖，含显式
+// false/0）。
 //
 // 三级优先级与原 Spring 的 ${ENV:default} 语义一致：环境变量 > 配置文件 > 默认值。
 //
@@ -225,7 +296,7 @@ func Load(configFile string) (*Config, error) {
 	}
 	if configFile != "" {
 		var fc fileConfig
-		if err := coreconfig.LoadFile(configFile, &fc); err != nil {
+		if err := coreconfig.LoadFile(configFile, &fc, coreconfig.WithStrict()); err != nil {
 			return nil, err
 		}
 		fc.applyTo(c)
@@ -237,36 +308,127 @@ func Load(configFile string) (*Config, error) {
 	return c, nil
 }
 
-// fileConfig 镜像 conf/config.yaml 中本服务读取的键（其余键忽略，与旧实现一致）。
+// fileConfig 镜像 etc/config.yaml 的完整 YAML schema（分节 snake_case）。
 //
 // 字段用指针区分「键缺失」与「显式零值」：键缺失 ⇒ 保留字段默认值；显式写 0/false
-// ⇒ 按文件值覆盖（旧实现同样如此）。
+// ⇒ 按文件值覆盖（与旧实现一致）。
 //
 // 标量用宽松类型而不是 int/bool —— Spring 的松散绑定接受 `port: "8080"` 这类带
-// 引号的标量（旧实现经 fmt.Sprintf + Atoi 同样接受）；yaml.v3 严格解码会直接报
-// 「cannot unmarshal !!str into int」把启动打挂。解析不了的真错值（如 port: abc）
-// 仍 fail-closed，与 Spring 绑定失败一致（旧实现是静默忽略）。
+// 引号的标量；yaml.v3 严格解码会直接报「cannot unmarshal !!str into int」把启动
+// 打挂。解析不了的真错值（如 port: abc）仍 fail-closed。严格模式（WithStrict）
+// 下未知键直接拒载，报错带嵌套路径与该层合法键清单。
+//
+// 兼容旧键名：kuboard.docs.enable-swagger / kuboard.sync.deleted-data-ttl-days /
+// server.max-http-request-header-size 保留为别名（旧 conf/config.yaml 可直接平移）。
 type fileConfig struct {
-	Server  *fileServer  `yaml:"server"`
-	Kuboard *fileKuboard `yaml:"kuboard"`
+	Server   *fileServer   `yaml:"server"`
+	Log      *fileLog      `yaml:"log"`
+	Database *fileDatabase `yaml:"database"`
+	Cache    *fileCache    `yaml:"cache"`
+	Outbound *fileOutbound `yaml:"outbound"`
+	OTel     *fileOTel     `yaml:"otel"`
+	MCP      *fileMCP      `yaml:"mcp"`
+	Nacos    *fileNacos    `yaml:"nacos"`
+	Kuboard  *fileKuboard  `yaml:"kuboard"`
+	Helm     *fileHelm     `yaml:"helm"`
+	Auth     *fileAuth     `yaml:"auth"`
 }
 
 type fileServer struct {
-	Port                     *lenientInt    `yaml:"port"`
-	MaxHTTPRequestHeaderSize *lenientString `yaml:"max-http-request-header-size"`
+	Port                           *lenientInt    `yaml:"port"`
+	RPCPort                        *lenientInt    `yaml:"rpc_port"`
+	LogStreamPort                  *lenientInt    `yaml:"log_stream_port"`
+	StaticDir                      *lenientString `yaml:"static_dir"`
+	MaxHTTPRequestHeaderSize       *lenientString `yaml:"max_http_request_header_size"`
+	MaxHTTPRequestHeaderSizeLegacy *lenientString `yaml:"max-http-request-header-size"`
+	RequestIdle                    *time.Duration `yaml:"request_idle"`
+	Timezone                       *lenientString `yaml:"timezone"`
+}
+
+type fileLog struct {
+	Level     *lenientString `yaml:"level"`
+	AccessLog *lenientBool   `yaml:"access_log"`
+}
+
+type fileDatabase struct {
+	Driver       *lenientString `yaml:"driver"`
+	URL          *lenientString `yaml:"url"`
+	User         *lenientString `yaml:"user"`
+	Password     *lenientString `yaml:"password"`
+	MaxOpenConns *lenientInt    `yaml:"max_open_conns"`
+	MaxIdleConns *lenientInt    `yaml:"max_idle_conns"`
+	MaxLifetime  *time.Duration `yaml:"max_lifetime"`
+}
+
+type fileCache struct {
+	Provider *lenientString `yaml:"provider"`
+	Redis    *fileRedis     `yaml:"redis"`
+}
+
+type fileRedis struct {
+	Mode     *lenientString   `yaml:"mode"`
+	Nodes    *[]lenientString `yaml:"nodes"`
+	Master   *lenientString   `yaml:"master"`
+	Password *lenientString   `yaml:"password"`
+	DB       *lenientInt      `yaml:"db"`
+}
+
+type fileOutbound struct {
+	MaxIdleConnsPerHost *lenientInt    `yaml:"max_idle_conns_per_host"`
+	MaxConnsPerHost     *lenientInt    `yaml:"max_conns_per_host"`
+	IdleConnTimeout     *time.Duration `yaml:"idle_conn_timeout"`
+	ConnectTimeout      *time.Duration `yaml:"connect_timeout"`
+	RetryMax            *lenientInt    `yaml:"retry_max"`
+	RetryBackoff        *time.Duration `yaml:"retry_backoff"`
+}
+
+type fileOTel struct {
+	Endpoint    *lenientString `yaml:"endpoint"`
+	Insecure    *lenientBool   `yaml:"insecure"`
+	SampleRate  *lenientFloat  `yaml:"sample_rate"`
+	ServiceName *lenientString `yaml:"service_name"`
+}
+
+type fileMCP struct {
+	Enabled *lenientBool `yaml:"enabled"`
+	Port    *lenientInt  `yaml:"port"`
+}
+
+type fileNacos struct {
+	Addr           *lenientString `yaml:"addr"`
+	ContextPath    *lenientString `yaml:"context_path"`
+	NamespaceID    *lenientString `yaml:"namespace_id"`
+	Group          *lenientString `yaml:"group"`
+	ServiceName    *lenientString `yaml:"service_name"`
+	RPCServiceName *lenientString `yaml:"rpc_service_name"`
+	DataID         *lenientString `yaml:"data_id"`
+	GrpcPort       *lenientUint   `yaml:"grpc_port"`
+	Username       *lenientString `yaml:"username"`
+	Password       *lenientString `yaml:"password"`
 }
 
 type fileKuboard struct {
-	Docs *fileDocs `yaml:"docs"`
-	Sync *fileSync `yaml:"sync"`
+	Docs                 *fileDocs      `yaml:"docs"`
+	Sync                 *fileSync      `yaml:"sync"`
+	AdminDefaultPassword *lenientString `yaml:"admin_default_password"`
 }
 
 type fileDocs struct {
-	EnableSwagger *lenientBool `yaml:"enable-swagger"`
+	EnableSwagger       *lenientBool `yaml:"enable_swagger"`
+	EnableSwaggerLegacy *lenientBool `yaml:"enable-swagger"`
 }
 
 type fileSync struct {
-	DeletedDataTTLDays *lenientInt `yaml:"deleted-data-ttl-days"`
+	DeletedDataTTLDays       *lenientInt `yaml:"deleted_data_ttl_days"`
+	DeletedDataTTLDaysLegacy *lenientInt `yaml:"deleted-data-ttl-days"`
+}
+
+type fileHelm struct {
+	StateDir *lenientString `yaml:"state_dir"`
+}
+
+type fileAuth struct {
+	AcceptAccessKey *lenientBool `yaml:"accept_access_key"`
 }
 
 // lenientInt 接受 YAML 整数、整值浮点（8080.0）与带引号整数（"8080"）。
@@ -287,6 +449,40 @@ func (v *lenientInt) UnmarshalYAML(node *yaml.Node) error {
 		return nil
 	}
 	return fmt.Errorf("第 %d 行：%q 不是整数", node.Line, node.Value)
+}
+
+// lenientUint 与 lenientInt 同口径，接受无符号整数。
+type lenientUint uint64
+
+func (v *lenientUint) UnmarshalYAML(node *yaml.Node) error {
+	if node.Kind != yaml.ScalarNode {
+		return fmt.Errorf("第 %d 行：期望标量，实际是 %s", node.Line, node.ShortTag())
+	}
+	s := strings.TrimSpace(node.Value)
+	if n, err := strconv.ParseUint(s, 10, 64); err == nil {
+		*v = lenientUint(n)
+		return nil
+	}
+	if f, err := strconv.ParseFloat(s, 64); err == nil && f >= 0 && f == math.Trunc(f) {
+		*v = lenientUint(f)
+		return nil
+	}
+	return fmt.Errorf("第 %d 行：%q 不是无符号整数", node.Line, node.Value)
+}
+
+// lenientFloat 接受 YAML 数字或带引号数字。
+type lenientFloat float64
+
+func (v *lenientFloat) UnmarshalYAML(node *yaml.Node) error {
+	if node.Kind != yaml.ScalarNode {
+		return fmt.Errorf("第 %d 行：期望标量，实际是 %s", node.Line, node.ShortTag())
+	}
+	f, err := strconv.ParseFloat(strings.TrimSpace(node.Value), 64)
+	if err != nil {
+		return fmt.Errorf("第 %d 行：%q 不是数字", node.Line, node.Value)
+	}
+	*v = lenientFloat(f)
+	return nil
 }
 
 // lenientBool 接受 YAML 布尔、带引号的 "true"/"false" 与 1/0（strconv.ParseBool 文法）。
@@ -321,22 +517,198 @@ func (fc *fileConfig) applyTo(c *Config) {
 		if s.Port != nil {
 			c.Port = int(*s.Port)
 		}
-		if s.MaxHTTPRequestHeaderSize != nil {
+		if s.RPCPort != nil {
+			c.RPCPort = int(*s.RPCPort)
+		}
+		if s.LogStreamPort != nil {
+			c.LogStreamPort = int(*s.LogStreamPort)
+		}
+		if s.StaticDir != nil {
+			c.StaticDir = string(*s.StaticDir)
+		}
+		switch {
+		case s.MaxHTTPRequestHeaderSize != nil:
 			c.MaxHTTPRequestHeaderSize = string(*s.MaxHTTPRequestHeaderSize)
+		case s.MaxHTTPRequestHeaderSizeLegacy != nil:
+			c.MaxHTTPRequestHeaderSize = string(*s.MaxHTTPRequestHeaderSizeLegacy)
+		}
+		if s.RequestIdle != nil {
+			c.RequestIdle = *s.RequestIdle
+		}
+		if s.Timezone != nil {
+			c.Timezone = string(*s.Timezone)
+		}
+	}
+	if l := fc.Log; l != nil {
+		if l.Level != nil {
+			c.LogLevel = string(*l.Level)
+		}
+		if l.AccessLog != nil {
+			c.AccessLog = toggleFromBool(bool(*l.AccessLog))
+		}
+	}
+	if d := fc.Database; d != nil {
+		if d.Driver != nil {
+			c.DBDriver = string(*d.Driver)
+		}
+		if d.URL != nil {
+			c.DBURL = string(*d.URL)
+		}
+		if d.User != nil {
+			c.DBUser = string(*d.User)
+		}
+		if d.Password != nil {
+			c.DBPassword = string(*d.Password)
+		}
+		if d.MaxOpenConns != nil {
+			c.DBMaxOpen = int(*d.MaxOpenConns)
+		}
+		if d.MaxIdleConns != nil {
+			c.DBMaxIdle = int(*d.MaxIdleConns)
+		}
+		if d.MaxLifetime != nil {
+			c.DBMaxLife = *d.MaxLifetime
+		}
+	}
+	if ca := fc.Cache; ca != nil {
+		if ca.Provider != nil {
+			c.CacheProvider = string(*ca.Provider)
+		}
+		if r := ca.Redis; r != nil {
+			if r.Mode != nil {
+				c.RedisMode = string(*r.Mode)
+			}
+			if r.Nodes != nil {
+				nodes := make([]string, 0, len(*r.Nodes))
+				for _, n := range *r.Nodes {
+					if s := strings.TrimSpace(string(n)); s != "" {
+						nodes = append(nodes, s)
+					}
+				}
+				c.RedisNodes = nodes
+			}
+			if r.Master != nil {
+				c.RedisMaster = string(*r.Master)
+			}
+			if r.Password != nil {
+				c.RedisPassword = string(*r.Password)
+			}
+			if r.DB != nil {
+				c.RedisDB = int(*r.DB)
+			}
+		}
+	}
+	if o := fc.Outbound; o != nil {
+		if o.MaxIdleConnsPerHost != nil {
+			c.OutboundMaxIdleConnsPerHost = int(*o.MaxIdleConnsPerHost)
+		}
+		if o.MaxConnsPerHost != nil {
+			c.OutboundMaxConnsPerHost = int(*o.MaxConnsPerHost)
+		}
+		if o.IdleConnTimeout != nil {
+			c.OutboundIdleConnTimeout = *o.IdleConnTimeout
+		}
+		if o.ConnectTimeout != nil {
+			c.OutboundConnectTimeout = *o.ConnectTimeout
+		}
+		if o.RetryMax != nil {
+			c.OutboundRetryMax = int(*o.RetryMax)
+		}
+		if o.RetryBackoff != nil {
+			c.OutboundRetryBackoff = *o.RetryBackoff
+		}
+	}
+	if ot := fc.OTel; ot != nil {
+		if ot.Endpoint != nil {
+			c.OtelEndpoint = string(*ot.Endpoint)
+		}
+		if ot.Insecure != nil {
+			c.OtelInsecure = bool(*ot.Insecure)
+		}
+		if ot.SampleRate != nil {
+			c.OtelSampleRate = float64(*ot.SampleRate)
+		}
+		if ot.ServiceName != nil {
+			c.OtelServiceName = string(*ot.ServiceName)
+		}
+	}
+	if m := fc.MCP; m != nil {
+		if m.Enabled != nil {
+			c.MCPEnabled = bool(*m.Enabled)
+		}
+		if m.Port != nil {
+			c.MCPPort = int(*m.Port)
+		}
+	}
+	if n := fc.Nacos; n != nil {
+		if n.Addr != nil {
+			c.NacosAddr = string(*n.Addr)
+		}
+		if n.ContextPath != nil {
+			c.NacosContextPath = string(*n.ContextPath)
+		}
+		if n.NamespaceID != nil {
+			c.NacosNamespaceID = string(*n.NamespaceID)
+		}
+		if n.Group != nil {
+			c.NacosGroup = string(*n.Group)
+		}
+		if n.ServiceName != nil {
+			c.NacosServiceName = string(*n.ServiceName)
+		}
+		if n.RPCServiceName != nil {
+			c.NacosRPCServiceName = string(*n.RPCServiceName)
+		}
+		if n.DataID != nil {
+			c.NacosDataId = string(*n.DataID)
+		}
+		if n.GrpcPort != nil {
+			c.NacosGrpcPort = uint64(*n.GrpcPort)
+		}
+		if n.Username != nil {
+			c.NacosUsername = string(*n.Username)
+		}
+		if n.Password != nil {
+			c.NacosPassword = string(*n.Password)
 		}
 	}
 	if k := fc.Kuboard; k != nil {
-		if k.Docs != nil && k.Docs.EnableSwagger != nil {
-			c.SwaggerOn = bool(*k.Docs.EnableSwagger)
+		if k.Docs != nil {
+			switch {
+			case k.Docs.EnableSwagger != nil:
+				c.SwaggerOn = bool(*k.Docs.EnableSwagger)
+			case k.Docs.EnableSwaggerLegacy != nil:
+				c.SwaggerOn = bool(*k.Docs.EnableSwaggerLegacy)
+			}
 		}
-		if k.Sync != nil && k.Sync.DeletedDataTTLDays != nil {
-			c.SyncDeletedDataTTLDays = int(*k.Sync.DeletedDataTTLDays)
+		if k.Sync != nil {
+			switch {
+			case k.Sync.DeletedDataTTLDays != nil:
+				c.SyncDeletedDataTTLDays = int(*k.Sync.DeletedDataTTLDays)
+			case k.Sync.DeletedDataTTLDaysLegacy != nil:
+				c.SyncDeletedDataTTLDays = int(*k.Sync.DeletedDataTTLDaysLegacy)
+			}
 		}
+		if k.AdminDefaultPassword != nil {
+			c.AdminDefaultPassword = string(*k.AdminDefaultPassword)
+		}
+	}
+	if h := fc.Helm; h != nil && h.StateDir != nil {
+		c.HelmStateDir = string(*h.StateDir)
+	}
+	if a := fc.Auth; a != nil && a.AcceptAccessKey != nil {
+		c.AuthAcceptAccessKey = toggleFromBool(bool(*a.AcceptAccessKey))
 	}
 }
 
 // normalize 把 JDBC 风格的 URL 归一化成各驱动认识的形态，并推断 SQLMode。
 func (c *Config) normalize() {
+	// KUBOARD_LOG_LEVEL 兼容映射（原 main.setupLogger：仅 =debug 且 LOG_LEVEL
+	// 未设置时映射为 DEBUG）——收敛到配置层，main 不再直接读环境变量。
+	if strings.TrimSpace(c.LogLevel) == "" && strings.TrimSpace(c.LegacyLogLevel) == "debug" {
+		c.LogLevel = "debug"
+	}
+
 	switch {
 	case strings.Contains(c.DBDriver, "postgresql"), strings.Contains(c.DBURL, "jdbc:postgresql"):
 		c.SQLMode = SQLModePostgre

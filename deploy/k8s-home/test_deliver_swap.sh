@@ -19,12 +19,12 @@ check() {
 
 # ---------- 场景 A：包里 bin/ 是空目录（SKIP_BACKEND=1）----------
 APP="$ROOT/a-app"; STAGE="$ROOT/a-stage"
-mkdir -p "$APP"/{bin,conf,public} "$STAGE"/{bin,conf,public}
+mkdir -p "$APP"/{bin,etc,public} "$STAGE"/{bin,etc,public}
 printf 'SENTINEL-BACKEND' > "$APP/bin/kubuddy-service"
-printf 'old-conf' > "$APP/conf/config.yaml"
+printf 'old-conf' > "$APP/etc/config.yaml"
 printf 'old-html' > "$APP/public/index.html"
 printf 'new-html' > "$STAGE/public/index.html"
-printf 'new-conf' > "$STAGE/conf/config.yaml"
+printf 'new-conf' > "$STAGE/etc/config.yaml"
 # 关键：$STAGE/bin **存在但是空的**
 kb_swap_dirs "$APP" "$STAGE" stampA > "$ROOT/a.log" 2>&1
 cat "$ROOT/a.log"
@@ -32,11 +32,11 @@ cat "$ROOT/a.log"
 grep -q 'SENTINEL-BACKEND' "$APP/bin/kubuddy-service" 2>/dev/null && check 'A: 哨兵内容未变' yes || check 'A: 哨兵内容未变' no
 [ ! -d "$APP/bin.legacy.bak-stampA" ] && check 'A: 未产生空 bin 的 legacy 备份' yes || check 'A: 未产生空 bin 的 legacy 备份' no
 [ "$(cat "$APP/public/index.html")" = 'new-html' ] && check 'A: 前端已更新' yes || check 'A: 前端已更新' no
-[ "$(cat "$APP/conf/config.yaml")" = 'new-conf' ] && check 'A: 配置已更新' yes || check 'A: 配置已更新' no
+[ "$(cat "$APP/etc/config.yaml")" = 'new-conf' ] && check 'A: 配置已更新' yes || check 'A: 配置已更新' no
 
 # ---------- 场景 B：包里带后端二进制（完整包）----------
 APP="$ROOT/b-app"; STAGE="$ROOT/b-stage"
-mkdir -p "$APP"/{bin,conf,public} "$STAGE"/{bin,conf,public}
+mkdir -p "$APP"/{bin,etc,public} "$STAGE"/{bin,etc,public}
 printf 'OLD-BACKEND' > "$APP/bin/kubuddy-service"
 printf 'new-html' > "$STAGE/public/index.html"
 printf 'NEW-BACKEND' > "$STAGE/bin/kubuddy-service"

@@ -64,7 +64,7 @@ echo "    远端 sha256 = $GOT"
 [ "$GOT" = "$EXPECT" ] || fail "sha256 不一致（期望 $EXPECT）"
 
 echo "==> [4/6] 解包到 staging + 落地自证"
-# ⚠️ 只在**包里确实带后端二进制文件**时才动 bin/conf/certs。
+# ⚠️ 只在**包里确实带后端二进制文件**时才动 bin/etc/certs。
 #    2026-12-11 实测踩坑：SKIP_BACKEND=1（包里只有前端、bin/ 是空目录）时无条件
 #    rm -rf bin ⇒ 把 PVC 里的后端二进制删了 ⇒ 应用重启后 not found ⇒ 现网下线。
 #    旧实现用 grep -q '(^|/)bin/' 判断——POSIX BRE 里 | 是字面量 ⇒ 判据**永不命中**

@@ -21,28 +21,26 @@ package middleware
 
 import (
 	"net/http"
-	"os"
 	"strings"
+	"sync/atomic"
 
 	"gorm.io/gorm"
 
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 )
 
-// accessKeyRESTEnv 是显式开关的环境变量名。
-const accessKeyRESTEnv = "AUTH_ACCEPT_ACCESS_KEY"
-
 // accessKeyIDKey 是请求级暂存键：写入已解析出的 access key id。
 const accessKeyIDKey = "kb-access-key-id"
 
-// accessKeyRESTEnabled 读显式开关（1/true/yes/on）。
-func accessKeyRESTEnabled() bool {
-	switch strings.ToLower(strings.TrimSpace(os.Getenv(accessKeyRESTEnv))) {
-	case "1", "true", "yes", "on":
-		return true
-	}
-	return false
-}
+// accessKeyRESTFlag 是显式开关（默认关闭；启动时由配置注入覆盖）。
+var accessKeyRESTFlag atomic.Bool
+
+// SetAccessKeyRESTEnabled 由启动装配按配置设置机器凭据开关（etc/config.yaml 的
+// auth.accept_access_key，环境变量 AUTH_ACCEPT_ACCESS_KEY 经 pkg/config 统一解析）。
+func SetAccessKeyRESTEnabled(enabled bool) { accessKeyRESTFlag.Store(enabled) }
+
+// accessKeyRESTEnabled 读显式开关。
+func accessKeyRESTEnabled() bool { return accessKeyRESTFlag.Load() }
 
 // AccessKeyRESTEnabled 导出机器凭据开关的判定。
 //

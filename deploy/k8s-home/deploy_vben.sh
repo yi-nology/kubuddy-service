@@ -53,13 +53,13 @@ bundle() {
     [ -x "$BIN" ] || { echo "!! 缺少后端二进制 $BIN" >&2; exit 1; }
   fi
   [ -f "$FE_DIST/index.html" ] || { echo "!! 缺少前端产物 $FE_DIST/index.html" >&2; exit 1; }
-  rm -rf "$STAGE"; mkdir -p "$STAGE"/{bin,conf,certs}
+  rm -rf "$STAGE"; mkdir -p "$STAGE"/{bin,etc,certs}
   if [ "${SKIP_BACKEND:-0}" != "1" ]; then
     cp "$BIN" "$STAGE/bin/kubuddy-service"
     chmod +x "$STAGE/bin/kubuddy-service"
   fi
   cp -R "$FE_DIST" "$STAGE/public"
-  cp "$ROOT/kubuddy-service/conf/config.yaml" "$STAGE/conf/config.yaml"
+  cp "$ROOT/kubuddy-service/etc/config.yaml" "$STAGE/etc/config.yaml"
   cp /etc/ssl/cert.pem "$STAGE/certs/ca-certificates.crt"
   # macOS 下 tar 会把扩展属性打成 ._* 伴生文件（线上 public 曾被灌进 374 个垃圾文件）⇒ 禁掉并校验
   COPYFILE_DISABLE=1 tar -czf "$TGZ" -C "$STAGE" .
@@ -118,7 +118,7 @@ push() {
   # 旧哈希分包留在原地，两种 index.html 都能取到各自的分包。
   # 代价是 public 会缓慢累积历史分包，需要时按引用图清理（见 prune_public.sh）。
   #
-  # ⚠️ bin/conf/certs 只在**包里确实带对应文件**时才换：SKIP_BACKEND=1 时包里的 bin/ 是空目录，
+  # ⚠️ bin/etc/certs 只在**包里确实带对应文件**时才换：SKIP_BACKEND=1 时包里的 bin/ 是空目录，
   #    无条件 rm -rf bin 会把现网后端二进制删掉 ⇒ 重启后 not found ⇒ 现网下线（2026-12-11 实测）。
   INNER=$(cat <<EOF
 set -e

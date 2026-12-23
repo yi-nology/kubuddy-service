@@ -15,7 +15,7 @@ import (
 // syncDeletedCleanupRetentionDays 对齐原 kuboard.sync.deleted-data-ttl-days 默认 30 天。
 //
 // Java 侧是 @Value 注入 application.yaml（键不在 kb_system_config 里）；Go 侧已把该键
-// 收进配置面：conf/config.yaml 的 kuboard.sync.deleted-data-ttl-days，环境变量
+// 收进配置面：etc/config.yaml 的 kuboard.sync.deleted_data_ttl_days，环境变量
 // KUBOARD_SYNC_DELETED_DATA_TTL_DAYS 覆盖，缺省与原版 :30 一致。
 //
 // 未配置/非正数 ⇒ 回落 30：原版 @Value 解析失败会启动即炸，本仓配置面一贯容忍

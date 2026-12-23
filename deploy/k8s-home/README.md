@@ -15,7 +15,7 @@ Mac                                     集群 (rpi5-022 / rpi5-023)
 kubuddy-service (linux/arm64 静态)  ─┐
 kuboard-web/dist                ─┼─► kuboard-bundle.tgz ─► kb-seed(alpine)
                                  │                              └─ tar -xzf → PVC(kuboard-app-v3)
-/app/conf/config.yaml
+/app/etc/config.yaml
 /app/certs/ca-certificates.crt  ─┘
 ```
 

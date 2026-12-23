@@ -1,0 +1,109 @@
+# KuBuddy 服务端主配置（统一位置：etc/config.yaml）
+#
+# 用法：
+#   本地开发：直接改本文件（真实口令勿提交）
+#   生产部署：用 -config /path/to/config.yaml 指定，或挂载到仓库外
+#
+# 优先级（与原 Spring ${ENV:default} 语义一致）：
+#   环境变量（env tag） > 本文件 > 字段默认值
+#   ⇒ 既有部署的环境变量注入（DB_URL / NACOS_* 等）继续生效；也可以把全部配置写在本文件。
+#
+# 规则：
+#   - 未知键会拒绝启动（oekit/core/config 严格模式，报错带合法键清单）
+#   - 带默认值的键可省略（右侧注释即默认值）
+#   - 时长写 Go duration（5s / 30m / 24h）
+
+server:
+  # HTTP 主端口（SERVER_PORT）
+  port: 9090
+  # Kitex RPC 端点监听端口（SERVER_RPC_PORT）
+  rpc_port: 9091
+  # 独立端口：日志流 / exec 终端 / plan SSE / 探针 / metrics（LOGSTREAM_PORT）
+  log_stream_port: 19095
+  # 前端静态资源目录（STATIC_LOCATIONS）
+  static_dir: ./public
+  # 原 server.max-http-request-header-size（KUBOARD_MAX_HTTP_REQUEST_HEADER_SIZE）
+  max_http_request_header_size: 32KB
+  # 请求读写超时（KUBOARD_REQUEST_IDLE）
+  request_idle: 30m
+  # 响应时间戳时区（TZ）
+  timezone: Asia/Shanghai
+
+log:
+  # 日志级别：debug / info / warn / error（LOG_LEVEL）
+  level: info
+  # 访问日志开关（KUBOARD_ACCESS_LOG；off / 0 / false / no 关闭）
+  access_log: true
+
+database:
+  # mysql / mariadb / postgresql / opengauss（DB_DRIVER）
+  driver: mysql
+  # JDBC 形态或驱动原生 DSN（DB_URL）
+  url: "jdbc:mysql://localhost:3306/kuboard?serverTimezone=GMT%2B8&characterEncoding=UTF-8"
+  user: kuboard
+  password: Kuboard123
+  max_open_conns: 50
+  max_idle_conns: 10
+  max_lifetime: 1h
+
+cache:
+  # caffeine（进程内默认） / redis（多副本共享通道）
+  provider: caffeine
+  redis:
+    # standalone / sentinel
+    mode: standalone
+    nodes:
+      - localhost:6379
+    master: master
+    password: ""
+    db: 0
+
+# 出站 apiserver 调用的连接与重试参数
+outbound:
+  max_idle_conns_per_host: 10
+  max_conns_per_host: 0
+  idle_conn_timeout: 90s
+  connect_timeout: 10s
+  retry_max: 1
+  retry_backoff: 200ms
+
+otel:
+  # 留空 = 不启用链路追踪
+  endpoint: ""
+  insecure: true
+  sample_rate: 1
+  service_name: kubuddy
+
+mcp:
+  enabled: true
+  port: 9090
+
+# 服务注册与配置中心（留空 addr = 不启用，本地开发零副作用）
+nacos:
+  addr: ""
+  context_path: ""
+  namespace_id: dev
+  group: DEFAULT_GROUP
+  service_name: kubuddy-service
+  rpc_service_name: kubuddy-rpc
+  data_id: ""
+  grpc_port: 0
+  username: ""
+  password: ""
+
+kuboard:
+  docs:
+    enable_swagger: false
+  sync:
+    # kb_cluster_sync_data_deleted 保留天数
+    deleted_data_ttl_days: 30
+  # 原 KUBOARD_ADMIN_DEFAULT_PASSWORD：设置内置 admin 初始密码（留空 = 跳过）
+  admin_default_password: ""
+
+helm:
+  # Helm 仓库清单与索引缓存根目录（留空 = os.TempDir()；部署时指到 PVC 持久化）
+  state_dir: ""
+
+auth:
+  # REST 机器凭据（<AK>.<SK>）只读面开关（默认关闭，保持对拍契约）
+  accept_access_key: false

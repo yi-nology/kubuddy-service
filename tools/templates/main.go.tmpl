@@ -10,6 +10,7 @@ import (
 	"flag"
 	"log/slog"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -40,21 +41,41 @@ import (
 	"github.com/yi-nology/kubuddy-service/pkg/ddl"
 	"github.com/yi-nology/kubuddy-service/pkg/middleware"
 	"github.com/yi-nology/kubuddy-service/pkg/obs"
+	"github.com/yi-nology/kubuddy-service/pkg/response"
 	"github.com/yi-nology/kubuddy-service/pkg/static"
 	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
 	"github.com/yi-nology/kubuddy-service/pkg/version"
 )
 
 var (
-	configFile = flag.String("conf", "conf/config.yaml", "配置文件路径")
-	skipDDL    = flag.Bool("skip-ddl", false, "跳过数据库建表/升级脚本")
+	// -config 是主配置路径（默认 etc/config.yaml，与同族项目/oekit 约定一致）。
+	configFile = flag.String("config", config.DefaultPath, "配置文件路径")
+	// -conf 是已废弃别名（旧部署脚本用），等价于 -config。
+	legacyConfigFile = flag.String("conf", "", "已废弃：请改用 -config")
+	skipDDL          = flag.Bool("skip-ddl", false, "跳过数据库建表/升级脚本")
 )
 
 func main() {
 	flag.Parse()
+	if *legacyConfigFile != "" {
+		*configFile = *legacyConfigFile
+	}
 	setupLogger()
 
-	cfg, err := config.Load(*configFile)
+	// 统一位置是 etc/config.yaml；它不存在时回退同级的旧路径 conf/config.yaml
+	// （兼容升级中的现网 PVC，旧键名亦在 pkg/config 保留别名）。
+	resolvedConfigFile := *configFile
+	if _, err := os.Stat(resolvedConfigFile); err != nil && os.IsNotExist(err) {
+		if legacy := legacyConfigPath(resolvedConfigFile); legacy != "" {
+			if _, legacyErr := os.Stat(legacy); legacyErr == nil {
+				logx.Warn("未找到统一配置文件，回退旧路径（请迁移到 etc/config.yaml）",
+					"missing", *configFile, "legacy", legacy)
+				resolvedConfigFile = legacy
+			}
+		}
+	}
+
+	cfg, err := config.Load(resolvedConfigFile)
 	if err != nil {
 		logx.Error("加载配置失败", "err", err)
 		os.Exit(1)
@@ -91,6 +112,13 @@ func main() {
 	}
 	applyLogLevel(cfg.LogLevel)
 	logx.Info("配置就绪", "port", cfg.Port, "db", cfg.Redact(), "sqlMode", cfg.SQLMode)
+
+	// 散落在各包的环境变量读取统一收敛到 pkg/config（YAML 与 env 统一解析），
+	// 启动时把最终值注入消费方（详见 etc/config.yaml）。
+	response.SetTimezone(cfg.Timezone)
+	middleware.SetAccessLogEnabled(cfg.AccessLogEnabled())
+	middleware.SetAccessKeyRESTEnabled(cfg.AuthAcceptAccessKeyEnabled())
+	service.SetHelmStateDir(cfg.HelmStateDir)
 
 	// 指标面（issue #17 判据 1）：注册到 oekit/metrics 的 Registry —— 与平台
 	// 5 服务同款抓取面（kube-prometheus-stack 抓 19095 的 /metrics）。
@@ -258,7 +286,7 @@ func main() {
 	// 访问日志：紧跟 RequestID（rid 已写进 KV 可关联）、排在 Recovery 之前
 	//（整条链含 Contract 短路与 panic→500 都在其内，被闸拦掉的请求也有日志）。
 	// 只读中间件 —— 不改状态码/响应头/响应体，与原版对拍零影响；
-	// KUBOARD_ACCESS_LOG=off 可关。
+	// 开关见配置项 log.access_log（etc/config.yaml；旧环境变量 KUBOARD_ACCESS_LOG 仍兼容）。
 	// ⚠️ 本段必须与 tools/templates/main.go.tmpl 逐字一致（gen.sh 门禁）。
 	h.Use(middleware.AccessLog())
 	// 请求耗时/计数观测（issue #17 判据 1：请求延迟分位）；**只读中间件**
@@ -404,6 +432,16 @@ func main() {
 	}
 }
 
+// legacyConfigPath 把 .../etc/config.yaml 映射到同级的 .../conf/config.yaml
+// （旧配置位置）；其它路径返回空串。仅用于统一位置迁移期的兼容回退。
+func legacyConfigPath(path string) string {
+	clean := filepath.Clean(path)
+	if filepath.Base(clean) != "config.yaml" || filepath.Base(filepath.Dir(clean)) != "etc" {
+		return ""
+	}
+	return filepath.Join(filepath.Dir(filepath.Dir(clean)), "conf", "config.yaml")
+}
+
 // applyLogLevel 用配置里的日志级别重建日志门面（issue #16 的 Nacos 托管面）。
 //
 // 为什么要在 setupLogger 之后再做一次：setupLogger 必须在 config.Load 之前跑
@@ -430,10 +468,7 @@ func setupLogger() {
 	// 级别双闸门等价：logx 在 emit 前 ShouldLog 判级（BaseLogger.Level，
 	// 由 NewSlogLogger 构造时读 LOG_LEVEL），slog Handler 端再判一次
 	//（恒 Debug = 不拦）——原版语义是 Handler 单闸，两闸对最终输出的过滤
-	// 效果一致，差别只是双保险。KUBOARD_LOG_LEVEL=debug 兼容映射 LOG_LEVEL。
-	if os.Getenv("KUBOARD_LOG_LEVEL") == "debug" && os.Getenv("LOG_LEVEL") == "" {
-		_ = os.Setenv("LOG_LEVEL", "DEBUG")
-	}
+	// 效果一致，差别只是双保险。KUBOARD_LOG_LEVEL 兼容映射在 pkg/config 收敛。
 	handler := slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelDebug})
 	logx.SetDefault(logx.NewSlogLogger("kuboard", logx.WithHandler(handler)))
 }

@@ -29,7 +29,7 @@ def _admin_password() -> str:
 ADMIN_PASSWORD = _admin_password()
 
 DB_PASSWORD = ""
-for line in Path("/Users/zhangyi/kuboard/kubuddy-service/conf/config.yaml").read_text().splitlines():
+for line in Path("/Users/zhangyi/kuboard/kubuddy-service/etc/config.yaml").read_text().splitlines():
     if "password" in line and DB_PASSWORD == "":
         DB_PASSWORD = line.split(":", 1)[1].strip().strip('"')
 

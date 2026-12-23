@@ -8,7 +8,7 @@
 # 与同目录 10-kuboard.yaml 的关系（**运维面必须保持一致**）：
 #   · 10-kuboard.yaml = 静态二进制形态（alpine:3.20 + /app/bin/kubuddy-service from PVC）——
 #     2026-12-22 起 prod-home 现网实际运行的是这一形态（backend-only 流程换 /app/bin）；
-#   · 本模板 = 镜像形态（镜像内 /usr/local/bin/kubuddy，PVC 只提供 conf/certs/public）。
+#   · 本模板 = 镜像形态（镜像内 /usr/local/bin/kubuddy，PVC 只提供 etc/certs/public）。
 #   · 两者**运维面逐项对齐**：Redis + KUBOARD_CACHE_*、Nacos/NNS（NACOS_*）、滚动更新策略、
 #     startup/liveness/readiness 探针 + preStop、rpc 9091 端口、HPA、PDB、PVC kuboard-app-v3。
 #     （2026-12-23 补齐：此前模板停在 2026-12-14，缺 Redis/Nacos/HPA/PDB/滚动策略，
@@ -160,8 +160,8 @@ spec:
       containers:
         - name: kubuddy-service
           # ⚠️ 本行由渲染器填充（tag + digest 锚定）——**不要手写回模板**。
-          # 镜像 ENTRYPOINT/CMD = /usr/local/bin/kubuddy -conf /app/conf/config.yaml，
-          # 无需 command 覆盖（PVC 挂在 /app 提供 conf/certs/public）。
+          # 镜像 ENTRYPOINT/CMD = /usr/local/bin/kubuddy -config /app/etc/config.yaml，
+          # 无需 command 覆盖（PVC 挂在 /app 提供 etc/certs/public）。
           image: __KUBOARD_IMAGE__
           imagePullPolicy: IfNotPresent
           env:
@@ -246,7 +246,7 @@ spec:
               exec:
                 # 给 kube-proxy/Ingress 摘除 Endpoint 留传播窗口；应用侧 SIGTERM 另有有界关停
                 command: ["sh", "-c", "sleep 5"]
-          # 镜像默认 USER 是 kubuddy(10001)，PVC 内 conf/certs/public 属主 root
+          # 镜像默认 USER 是 kubuddy(10001)，PVC 内 etc/certs/public 属主 root
           # ⇒ 显式按 root 运行，避免 apply 后读 /app 下文件被拒。
           securityContext:
             runAsUser: 0

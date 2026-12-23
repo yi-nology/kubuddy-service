@@ -16,7 +16,6 @@ package response
 import (
 	"bytes"
 	"encoding/json"
-	"os"
 	"strings"
 	"time"
 
@@ -29,23 +28,30 @@ import (
 const TimeLayout = "2006-01-02T15:04:05.000Z07:00"
 
 // Location 固定为 Asia/Shanghai，与原 application.yaml 的
-// spring.jackson.time-zone: ${TZ:Asia/Shanghai} 对齐。
+// spring.jackson.time-zone: ${TZ:Asia/Shanghai} 对齐；启动时由 main 按配置
+// server.timezone（env TZ 经 pkg/config 统一解析）调用 SetTimezone 覆盖。
 var Location = loadLocation()
 
 func loadLocation() *time.Location {
-	if tz := envTimezone(); tz != "" {
-		if loc, err := time.LoadLocation(tz); err == nil {
-			return loc
-		}
+	if loc, err := time.LoadLocation("Asia/Shanghai"); err == nil {
+		return loc
 	}
 	return time.FixedZone("CST", 8*3600)
 }
 
-func envTimezone() string {
-	if v := os.Getenv("TZ"); v != "" {
-		return v
+// SetTimezone 设置响应时间戳时区（来自 etc/config.yaml server.timezone / TZ）。
+// 非法时区名只告警并保留原值（不阻断启动）。
+func SetTimezone(name string) {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return
 	}
-	return "Asia/Shanghai"
+	loc, err := time.LoadLocation(name)
+	if err != nil {
+		logx.Warn("非法时区配置，保留默认时区 Asia/Shanghai", "timezone", name, "err", err)
+		return
+	}
+	Location = loc
 }
 
 // AuditRespBodyKey 是审计响应体旁路捕获的上下文键（Emit 写出时存储）。

@@ -24,7 +24,8 @@ func writeHelmMarketIndexFile(t *testing.T, path, version string) {
 
 func TestHelmMarketRepoIndexCacheReusesAndReloads(t *testing.T) {
 	stateDir := t.TempDir()
-	t.Setenv("HELM_STATE_DIR", stateDir)
+	SetHelmStateDir(stateDir)
+	t.Cleanup(func() { SetHelmStateDir("") })
 
 	repos := "apiVersion: v1\nrepositories:\n  - name: r1\n    url: https://example.invalid/charts\n"
 	if err := os.WriteFile(filepath.Join(stateDir, "kuboard-helm-repos.yaml"), []byte(repos), 0o644); err != nil {

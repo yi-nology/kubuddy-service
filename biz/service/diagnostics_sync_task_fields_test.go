@@ -253,83 +253,11 @@ func TestDiagDegradedInfoCacheWindowFromConfig(t *testing.T) {
 	}
 }
 
-// TestDiagSyncTaskRowsOldTableWithoutDegradedColumn 钉住旧库（没有受限同步列）不炸。
-//
-// 上游旧库实体字段为 null ⇒ degraded=false；复刻端列不存在 ⇒ 同样按非受限处理。
-func TestDiagSyncTaskRowsOldTableWithoutDegradedColumn(t *testing.T) {
-	// 旧库场景：**不**迁移 db.TableClusterSyncTask（那会把受限同步四列建出来），
-	// 手工建一张只有上游 install DDL 列的表。
-	dsn := fmt.Sprintf("file:diagsynctaskold_%d?mode=memory&cache=shared", diagSyncTaskDBSeq.Add(1))
-	d, err := sqlitedrv.Open(dsn)
-	if err != nil {
-		t.Fatalf("打开内存库失败: %v", err)
-	}
-	s := &Services{DB: d, Cfg: &config.Config{}, Conf: sysconf.New(d)}
-
-	if err := d.Exec(`CREATE TABLE kb_cluster_sync_task (
-		id varchar(128) NOT NULL,
-		cluster_id varchar(36) NOT NULL,
-		k8s_api_group varchar(128) NOT NULL,
-		k8s_api_version varchar(512) NOT NULL,
-		k8s_kind varchar(128) NOT NULL,
-		k8s_resource_name varchar(128) NOT NULL,
-		k8s_resource_version varchar(128),
-		object_count bigint DEFAULT 0,
-		full_sync_status varchar(36) NOT NULL,
-		full_sync_start_time datetime,
-		full_sync_end_time datetime,
-		incremental_sync_status varchar(36),
-		incremental_sync_start_time datetime,
-		incremental_sync_end_time datetime,
-		incremental_sync_cycle_count bigint DEFAULT 0,
-		create_time datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-		PRIMARY KEY (id)
-	)`).Error; err != nil {
-		t.Fatalf("建旧表失败: %v", err)
-	}
-	if err := d.Exec(`INSERT INTO kb_cluster_sync_task
-		(id, cluster_id, k8s_api_group, k8s_api_version, k8s_kind, k8s_resource_name,
-		 k8s_resource_version, object_count, full_sync_status)
-		VALUES ('old1','c1','apps','v1','Deployment','deployments','999',7,'success')`).Error; err != nil {
-		t.Fatalf("插旧表数据失败: %v", err)
-	}
-
-	// 探测：受限同步四列不在旧表 ⇒ 走基本列集。
-	if s.diagTaskHasDegradedColumns() {
-		t.Fatalf("旧表不应含受限同步四列")
-	}
-
-	// 旧库查询不应报错（模拟旧库降级路径）。
-	rows, err := s.diagSyncTaskRows()
-	if err != nil {
-		t.Fatalf("旧库任务查询失败: %v", err)
-	}
-	if len(rows) != 1 {
-		t.Fatalf("旧库查询应返回 1 行，实际 %d", len(rows))
-	}
-	if rows[0].K8sResourceVersion == nil || *rows[0].K8sResourceVersion != "999" {
-		t.Fatalf("旧库查询应取到 k8s_resource_version，实际 %v", rows[0].K8sResourceVersion)
-	}
-	// 旧库没有受限同步列 ⇒ 非受限 ⇒ degradedInfo 为 nil。
-	if info := syncDegradedInfoOf(&rows[0], 0); info != nil {
-		t.Fatalf("旧库场景 degradedInfo 应为 nil，实际 %v", info)
-	}
-	// 旧库场景序列化也不该缺 degraded 键。
-	_, got := diagTaskJSON(t, &diagSyncTask{ID: rows[0].ID, Degraded: false})
-	if _, ok := got["degraded"]; !ok {
-		t.Fatalf("旧库场景 syncTask 仍应含 degraded 键")
-	}
-}
-
 // TestDiagSyncTaskRowsNewTableWithDegradedColumn 钉住新库（有受限同步四列）能读到受限同步数据。
 //
-// 与上面的旧库用例互为对照：列齐全 ⇒ 读全列 ⇒ 受限同步信息可装配；
-// 列缺失（旧库）⇒ 回落基本列集 ⇒ 按非受限处理。
+// 列齐全（启动期 DDL 保证）⇒ 读全列 ⇒ 受限同步信息可装配。
 func TestDiagSyncTaskRowsNewTableWithDegradedColumn(t *testing.T) {
 	s := newDiagSyncTaskServices(t)
-	if !s.diagTaskHasDegradedColumns() {
-		t.Fatalf("新库应含受限同步四列")
-	}
 
 	rv := "777"
 	reason := "handoff_expired"

@@ -300,29 +300,6 @@ func verifyReplica(t *testing.T, rdb *redis.Client, sid, upload string) {
 	}
 }
 
-func TestRuntimeLegacyMCPExpiry(t *testing.T) {
-	rdb := runtimeTestRedis(t)
-	ctx := t.Context()
-	prefix := mcpRedisSessionPrefix + "test-" + helmShortUID() + ":"
-	old, current, unrelated := prefix+"old", prefix+"new", prefix[:len(prefix)-1]+"other"
-	t.Cleanup(func() { _ = rdb.Del(context.Background(), old, current, unrelated).Err() })
-	for k, ttl := range map[string]time.Duration{old: 0, current: time.Minute, unrelated: 0} {
-		if err := rdb.Set(ctx, k, "user", ttl).Err(); err != nil {
-			t.Fatal(err)
-		}
-	}
-	for range 2 {
-		if err := expireLegacyMCPKeys(ctx, rdb, prefix); err != nil {
-			t.Fatal(err)
-		}
-		requireExpiringKey(t, rdb, old, mcpSessionTTL)
-		requireExpiringKey(t, rdb, current, time.Minute)
-		if ttl, err := rdb.PTTL(ctx, unrelated).Result(); err != nil || ttl != -1 {
-			t.Fatalf("更新了其他前缀的键: %v %v", ttl, err)
-		}
-	}
-}
-
 type helmTestStream struct{ bytes.Buffer }
 
 func (*helmTestStream) Flush() error    { return nil }

@@ -2541,7 +2541,6 @@ func (s *helmChartUploadStore) sweepExpired(ttl time.Duration) int {
 // StartHelmUploadSweepWorker 清理放弃的上传文件和过期的进程内临时状态。
 func (s *Services) StartHelmUploadSweepWorker() {
 	s.goWorker(func(ctx context.Context) {
-		migrated := migrateMCPExpiry(ctx, s.redisProbe)
 		ticker := time.NewTicker(helmUploadSweepInterval)
 		defer ticker.Stop()
 		for {
@@ -2549,9 +2548,6 @@ func (s *Services) StartHelmUploadSweepWorker() {
 			case <-ctx.Done():
 				return
 			case <-ticker.C:
-				if !migrated {
-					migrated = migrateMCPExpiry(ctx, s.redisProbe)
-				}
 				sweepTemporaryState(time.Now())
 				if n := helmChartUploads.sweepExpired(helmUploadTTL); n > 0 {
 					logx.Info("清理过期上传 Chart", "count", n)

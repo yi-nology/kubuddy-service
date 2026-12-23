@@ -50,7 +50,6 @@ import (
 	"github.com/yi-nology/kubuddy-service/model/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/response"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
 )
 
 const (
@@ -366,41 +365,19 @@ func (s *Services) oidcRevokeSessions(token *oidcLogoutToken) int {
 	return revoked
 }
 
-// oidcSessionRows 读全部 OIDC 会话行（按库里实际存在的列投影）。
+// oidcSessionRows 读全部 OIDC 会话行（idp_sub / idp_sid 由登录与静默续期写入）。
 func (s *Services) oidcSessionRows() []oidcSessionSubjectRow {
-	cols := []string{"id", "user_id", "idp_id_token"}
-	names := s.oidcSessionColumnSet()
-	if names["IDP_SUB"] {
-		cols = append(cols, "idp_sub")
-	}
-	if names["IDP_SID"] {
-		cols = append(cols, "idp_sid")
-	}
 	var rows []oidcSessionSubjectRow
-	if err := s.DB.Table("kb_u_oidc_session").Select(cols).Find(&rows).Error; err != nil {
+	if err := s.DB.Table("kb_u_oidc_session").
+		Select("id", "user_id", "idp_sub", "idp_sid").
+		Find(&rows).Error; err != nil {
 		logx.Warn("OIDC backchannel logout: 读会话行失败", "err", err)
 		return nil
 	}
 	return rows
 }
 
-// oidcSessionColumnSet 返回 kb_u_oidc_session 的实际列名集合（大写）。
-func (s *Services) oidcSessionColumnSet() map[string]bool {
-	out := map[string]bool{}
-	types, err := s.DB.Migrator().ColumnTypes(&db.TableOidcSession{})
-	if err != nil {
-		return out
-	}
-	for _, t := range types {
-		out[strings.ToUpper(t.Name())] = true
-	}
-	return out
-}
-
 // oidcSessionSubjectOf 取会话行对应的 (sub, sid)。
-//
-// 上游库里直接存 idp_sub / idp_sid；复刻端的写入侧还没回填 ⇒ 列缺失/为空时
-// 从 idp_id_token 的 claim 里取（该列一直有值）。
 func (s *Services) oidcSessionSubjectOf(row *oidcSessionSubjectRow) (string, string) {
 	sub := ""
 	sid := ""
@@ -410,45 +387,7 @@ func (s *Services) oidcSessionSubjectOf(row *oidcSessionSubjectRow) (string, str
 	if row.IDPSid != nil {
 		sid = strings.TrimSpace(*row.IDPSid)
 	}
-	if sub != "" && sid != "" {
-		return sub, sid
-	}
-	claims := s.oidcStoredIDTokenClaims(row.IDPToken)
-	if sub == "" {
-		if v, ok := claims["sub"].(string); ok {
-			sub = strings.TrimSpace(v)
-		}
-	}
-	if sid == "" {
-		if v, ok := claims["sid"].(string); ok {
-			sid = strings.TrimSpace(v)
-		}
-	}
 	return sub, sid
-}
-
-// oidcStoredIDTokenClaims 解密会话行的 idp_id_token 并解析其 claim（不验签）。
-func (s *Services) oidcStoredIDTokenClaims(enc *string) map[string]any {
-	if enc == nil || *enc == "" {
-		return nil
-	}
-	plain, err := sysconf.NewOidcFieldCipher(s.Conf).Decrypt(*enc)
-	if err != nil {
-		return nil
-	}
-	parts := strings.Split(plain, ".")
-	if len(parts) != 3 {
-		return nil
-	}
-	payload, err := base64.RawURLEncoding.DecodeString(parts[1])
-	if err != nil {
-		return nil
-	}
-	var claims map[string]any
-	if err := json.Unmarshal(payload, &claims); err != nil {
-		return nil
-	}
-	return claims
 }
 
 // oidcAuditSessionDropped 记一条「OIDC 会话被丢弃」审计事件

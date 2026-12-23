@@ -176,14 +176,19 @@ type oidcDiscovery struct {
 	TokenEndpoint         string `json:"token_endpoint"`
 	JwksURI               string `json:"jwks_uri"`
 	EndSessionEndpoint    string `json:"end_session_endpoint"`
+	RevocationEndpoint    string `json:"revocation_endpoint"`
 }
+
+const oidcDiscoveryTTL = 10 * time.Minute
 
 var (
 	oidcDiscoveryMu    sync.Mutex
-	oidcDiscoveryCache = map[string]oidcDiscovery{} // issuer → 缓存（TTL 10min）
+	oidcDiscoveryCache = map[string]oidcDiscovery{} // issuer → 缓存
+	oidcDiscoveryAt    = map[string]time.Time{}     // issuer → 缓存写入时刻（TTL 10min）
 )
 
-// oidcDiscover 拉取 discovery 文档（带 10min 缓存），issuer 校验宽松（对齐原版 warn 语义）。
+// oidcDiscover 拉取 discovery 文档（带 10min TTL 缓存）。
+// Zeus 对接标准 §2：客户端从预先信任的 issuer 加载配置并比对返回的 issuer。
 func (s *Services) oidcDiscover() (oidcDiscovery, error) {
 	cfg := s.oidcLoginConfig()
 	issuer := strings.TrimSuffix(strings.TrimSpace(cfg.OidcIssuerURI), "/")
@@ -191,7 +196,7 @@ func (s *Services) oidcDiscover() (oidcDiscovery, error) {
 		return oidcDiscovery{}, errors.New("oidc issuer 未配置")
 	}
 	oidcDiscoveryMu.Lock()
-	if d, ok := oidcDiscoveryCache[issuer]; ok {
+	if d, ok := oidcDiscoveryCache[issuer]; ok && time.Since(oidcDiscoveryAt[issuer]) < oidcDiscoveryTTL {
 		oidcDiscoveryMu.Unlock()
 		return d, nil
 	}
@@ -213,11 +218,15 @@ func (s *Services) oidcDiscover() (oidcDiscovery, error) {
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&doc); err != nil {
 		return oidcDiscovery{}, fmt.Errorf("OIDC discovery 解析失败: %w", err)
 	}
+	if doc.Issuer == "" || strings.TrimSuffix(strings.TrimSpace(doc.Issuer), "/") != issuer {
+		return oidcDiscovery{}, fmt.Errorf("OIDC discovery issuer 不匹配: 期望 %s，实际 %q", issuer, doc.Issuer)
+	}
 	if doc.AuthorizationEndpoint == "" || doc.TokenEndpoint == "" || doc.JwksURI == "" {
 		return oidcDiscovery{}, errors.New("OIDC discovery 缺 authorization/token/jwks 端点")
 	}
 	oidcDiscoveryMu.Lock()
 	oidcDiscoveryCache[issuer] = doc
+	oidcDiscoveryAt[issuer] = time.Now()
 	oidcDiscoveryMu.Unlock()
 	return doc, nil
 }
@@ -288,6 +297,83 @@ func (s *Services) oidcExchangeToken(tokenEndpoint, code, redirectURI, codeVerif
 	return &out, nil
 }
 
+// oidcRefreshTokenExchange 用 refresh_token 换新令牌（POST token_endpoint）。
+// 与授权码换票同样的 client_secret_post 认证；rejected=true 表示 IdP 明确拒绝（4xx）。
+// 与授权码换票的差异：Zeus 刷新响应不带 id_token（对接标准 §4.3），因此只要求 access_token 非空。
+func (s *Services) oidcRefreshTokenExchange(tokenEndpoint, refreshToken string) (out *oidcTokenResponse, rejected bool, err error) {
+	cfg := s.oidcLoginConfig()
+	form := url.Values{
+		"grant_type":    {"refresh_token"},
+		"refresh_token": {refreshToken},
+		"client_id":     {cfg.OidcClientID},
+	}
+	clientSecret, err := s.Conf.OidcProviderCipher().Decrypt(cfg.OidcClientSecret)
+	if err != nil {
+		return nil, false, fmt.Errorf("解密 OIDC client_secret 失败: %w", err)
+	}
+	if clientSecret != "" {
+		form.Set("client_secret", clientSecret)
+	}
+	req, err := http.NewRequest(http.MethodPost, tokenEndpoint, strings.NewReader(form.Encode()))
+	if err != nil {
+		return nil, false, err
+	}
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	resp, err := oidcHTTPClient.Do(req)
+	if err != nil {
+		return nil, false, fmt.Errorf("refresh 换票请求失败: %w", err)
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	if resp.StatusCode != http.StatusOK {
+		return nil, resp.StatusCode >= 400 && resp.StatusCode < 500, fmt.Errorf("refresh 换票返回 %d", resp.StatusCode)
+	}
+	var tok oidcTokenResponse
+	if err := json.Unmarshal(body, &tok); err != nil {
+		return nil, false, fmt.Errorf("refresh 响应解析失败: %w", err)
+	}
+	if tok.AccessToken == "" {
+		return nil, false, errors.New("refresh 响应缺 access_token")
+	}
+	if tok.RefreshToken == "" {
+		tok.RefreshToken = refreshToken // IdP 未轮换时沿用旧 refresh_token
+	}
+	return &tok, false, nil
+}
+
+// oidcRevokeRefreshToken 向 IdP 撤销刷新令牌（RFC 7009，best-effort：失败只告警不影响本地登出）。
+// Zeus 标准 §4.3：登出时作废本地会话并向 Zeus 撤销刷新令牌。
+func (s *Services) oidcRevokeRefreshToken(revocationEndpoint, refreshToken string) {
+	if revocationEndpoint == "" || refreshToken == "" {
+		return
+	}
+	cfg := s.oidcLoginConfig()
+	form := url.Values{
+		"token":           {refreshToken},
+		"token_type_hint": {"refresh_token"},
+		"client_id":       {cfg.OidcClientID},
+	}
+	if clientSecret, err := s.Conf.OidcProviderCipher().Decrypt(cfg.OidcClientSecret); err == nil && clientSecret != "" {
+		form.Set("client_secret", clientSecret)
+	}
+	req, err := http.NewRequest(http.MethodPost, revocationEndpoint, strings.NewReader(form.Encode()))
+	if err != nil {
+		logx.Warn("OIDC revoke 构造请求失败", "err", err)
+		return
+	}
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	resp, err := oidcHTTPClient.Do(req)
+	if err != nil {
+		logx.Warn("OIDC revoke 请求失败（不影响本地登出）", "err", err)
+		return
+	}
+	defer resp.Body.Close()
+	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 1<<20))
+	if resp.StatusCode != http.StatusOK {
+		logx.Warn("OIDC revoke 返回非 200（不影响本地登出）", "status", resp.StatusCode)
+	}
+}
+
 // oidcJWK 是 JWKS 响应里的一把 RSA 公钥。
 type oidcJWK struct {
 	Kty string `json:"kty"`
@@ -302,15 +388,22 @@ type oidcJWKS struct {
 	Keys []oidcJWK `json:"keys"`
 }
 
-var (
-	oidcJwksMu    sync.Mutex
-	oidcJwksCache = map[string]oidcJWKS{} // jwks_uri → 缓存（10min）
+const (
+	oidcJwksTTL             = 10 * time.Minute
+	oidcJwksForceRefreshMin = 30 * time.Second
 )
 
-// oidcFetchJWKS 拉 JWKS（带 10min 缓存）。
+var (
+	oidcJwksMu        sync.Mutex
+	oidcJwksCache     = map[string]oidcJWKS{}  // jwks_uri → 缓存（TTL 10min）
+	oidcJwksFetchedAt = map[string]time.Time{} // jwks_uri → 缓存写入时刻
+	oidcJwksForceAt   = map[string]time.Time{} // jwks_uri → 上次因未知 kid 强刷的时刻（限频）
+)
+
+// oidcFetchJWKS 拉 JWKS（带 10min TTL 缓存）。
 func oidcFetchJWKS(jwksURI string) (oidcJWKS, error) {
 	oidcJwksMu.Lock()
-	if k, ok := oidcJwksCache[jwksURI]; ok {
+	if k, ok := oidcJwksCache[jwksURI]; ok && time.Since(oidcJwksFetchedAt[jwksURI]) < oidcJwksTTL {
 		oidcJwksMu.Unlock()
 		return k, nil
 	}
@@ -329,8 +422,28 @@ func oidcFetchJWKS(jwksURI string) (oidcJWKS, error) {
 	}
 	oidcJwksMu.Lock()
 	oidcJwksCache[jwksURI] = jwks
+	oidcJwksFetchedAt[jwksURI] = time.Now()
 	oidcJwksMu.Unlock()
 	return jwks, nil
+}
+
+// oidcForceRefreshJWKS 未知 kid 时强刷 JWKS（对齐 Zeus 标准「未知 kid 限频刷新缓存」）：
+// 两次强制刷新至少间隔 oidcJwksForceRefreshMin；限频窗口内直接返回现有缓存（调用方找不到钥 ⇒ 验签失败）。
+func oidcForceRefreshJWKS(jwksURI string) (oidcJWKS, error) {
+	oidcJwksMu.Lock()
+	if last, ok := oidcJwksForceAt[jwksURI]; ok && time.Since(last) < oidcJwksForceRefreshMin {
+		k, has := oidcJwksCache[jwksURI]
+		oidcJwksMu.Unlock()
+		if has {
+			return k, nil
+		}
+		return oidcJWKS{}, errors.New("JWKS 强刷限频中")
+	}
+	oidcJwksForceAt[jwksURI] = time.Now()
+	delete(oidcJwksCache, jwksURI)
+	delete(oidcJwksFetchedAt, jwksURI)
+	oidcJwksMu.Unlock()
+	return oidcFetchJWKS(jwksURI)
 }
 
 // oidcJWKToRSAPublicKey 把 JWK 的 n/e（base64url）转成 *rsa.PublicKey。
@@ -415,10 +528,7 @@ func (s *Services) oidcVerifyIDToken(idToken, expectedNonce string, checkNonce b
 	}
 	pub = findKey()
 	if pub == nil {
-		oidcJwksMu.Lock()
-		delete(oidcJwksCache, discovery.JwksURI)
-		oidcJwksMu.Unlock()
-		if jwks2, err2 := oidcFetchJWKS(discovery.JwksURI); err2 == nil {
+		if jwks2, err2 := oidcForceRefreshJWKS(discovery.JwksURI); err2 == nil {
 			jwks = jwks2
 			pub = findKey()
 		}
@@ -609,6 +719,9 @@ func (s *Services) oidcEnsureUser(claims *oidcClaims) (*db.TableUser, error) {
 		var matches []db.TableUser
 		if err := s.DB.Where("email = ?", email).Find(&matches).Error; err == nil {
 			if target := oidcPickEmailMergeTarget(matches, username); target != nil {
+				if s.oidcSubjectBoundElsewhere(target.ID, claims.Subject) {
+					return nil, errors.New("OIDC subject mismatch with existing account")
+				}
 				if err := s.oidcBackfillUser(target, claims, email); err != nil {
 					return nil, err
 				}
@@ -619,6 +732,9 @@ func (s *Services) oidcEnsureUser(claims *oidcClaims) (*db.TableUser, error) {
 	var row db.TableUser
 	err := s.DB.Where("username = ? AND source = ?", username, "oidc").First(&row).Error
 	if err == nil {
+		if s.oidcSubjectBoundElsewhere(row.ID, claims.Subject) {
+			return nil, errors.New("OIDC subject mismatch with existing account")
+		}
 		if err := s.oidcBackfillUser(&row, claims, email); err != nil {
 			return nil, err
 		}
@@ -647,16 +763,15 @@ func oidcNormalizeClaimEmail(email string) string {
 	return strings.ToLower(strings.TrimSpace(email))
 }
 
-// oidcPickEmailMergeTarget 对齐 OidcUserProvisioningService.pickEmailMergeTarget。
+// oidcPickEmailMergeTarget 对齐 OidcUserProvisioningService.pickEmailMergeTarget 的前三轮：
 //
-// 四轮扫描（顺序即优先级，不能合并成一轮 —— 合并后「先遇到的同名行」会盖掉
-// 后面的空 username 占位行，与上游不符）：
-//
-//  1. source=oidc 且 username 为空   ⇒ admin 预建的占位行（首选）
+//  1. source=oidc 且 username 为空   ⇒ admin 预建的占位行（首选，预绑定依赖于此）
 //  2. source=oidc 且 username == preferred_username
 //  3. 任意 source=oidc 行
-//  4. 任意非受保护账号行
 //
+// 安全收紧（Zeus 对接标准 §4.1.5「用 (iss, sub) 作为账号身份」）：不再按 email 合并到
+// 非 oidc 本地账号（source=dao）。否则任意 IdP 账号只要 email 与某本地账号相同，
+// 首次登录即被并入该本地账号（含其角色/权限）——账号接管风险。
 // 全是受保护系统账号 ⇒ nil（不合并）。
 func oidcPickEmailMergeTarget(matches []db.TableUser, preferredUsername string) *db.TableUser {
 	for i := range matches {
@@ -680,13 +795,26 @@ func oidcPickEmailMergeTarget(matches []db.TableUser, preferredUsername string) 
 			return u
 		}
 	}
-	for i := range matches {
-		u := &matches[i]
-		if !oidcIsProtectedAccount(u) {
-			return u
+	return nil
+}
+
+// oidcSubjectBoundElsewhere 判断已有 OIDC 会话记录里，该 Kuboard 用户是否绑定过其它 IdP 主体。
+// 同一本地账号不能被不同 sub 的 IdP 身份反复占用（Zeus 标准：以 (iss, sub) 作为账号身份）。
+// 会话表缺失/查询失败时按未绑定处理（与登录主链路的容错口径一致）。
+func (s *Services) oidcSubjectBoundElsewhere(userID, subject string) bool {
+	if userID == "" || subject == "" {
+		return false
+	}
+	var rows []db.TableOidcSession
+	if err := s.DB.Where("user_id = ? AND idp_sub IS NOT NULL AND idp_sub <> ''", userID).Find(&rows).Error; err != nil {
+		return false
+	}
+	for i := range rows {
+		if rows[i].IdpSub != nil && *rows[i].IdpSub != "" && *rows[i].IdpSub != subject {
+			return true
 		}
 	}
-	return nil
+	return false
 }
 
 // oidcIsProtectedAccount 对齐 OidcUserProvisioningService.isProtectedAccount：

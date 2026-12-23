@@ -64,6 +64,19 @@ type oidcFakeIdP struct {
 	// lastIDToken 记录最近一次 /token 签出的 id_token 原文
 	//（会话行 idp_id_token 落库断言：解密后必须与它逐字相等）。
 	lastIDToken atomic.Value
+	// refreshToken 非空时授权码换票响应带 refresh_token（静默续期测试用）。
+	refreshToken string
+	// refreshCalls 统计 refresh_token grant 调用次数。
+	refreshCalls atomic.Int64
+	// refreshRejectStatus 非 0 时 refresh grant 返回该 HTTP 状态码。
+	refreshRejectStatus int
+	// revocationEndpoint 非空时 discovery 公布 revocation_endpoint。
+	revocationEndpoint string
+	// revokeToken / revokeHint 记录最近一次 /revoke 收到的参数。
+	revokeToken atomic.Value
+	revokeHint  atomic.Value
+	// issuerOverride 非空时 discovery 文档返回该 issuer（issuer 不一致测试用）。
+	issuerOverride string
 }
 
 func newOidcFakeIdP(t *testing.T) *oidcFakeIdP {
@@ -76,14 +89,21 @@ func newOidcFakeIdP(t *testing.T) *oidcFakeIdP {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/.well-known/openid-configuration", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
+		issuer := idp.server.URL
+		if idp.issuerOverride != "" {
+			issuer = idp.issuerOverride
+		}
 		doc := map[string]any{
-			"issuer":                 idp.server.URL,
+			"issuer":                 issuer,
 			"authorization_endpoint": idp.server.URL + "/auth",
 			"token_endpoint":         idp.server.URL + "/token",
 			"jwks_uri":               idp.server.URL + "/jwks",
 		}
 		if idp.endSessionEndpoint != "" {
 			doc["end_session_endpoint"] = idp.endSessionEndpoint
+		}
+		if idp.revocationEndpoint != "" {
+			doc["revocation_endpoint"] = idp.revocationEndpoint
 		}
 		_ = json.NewEncoder(w).Encode(doc)
 	})
@@ -99,15 +119,46 @@ func newOidcFakeIdP(t *testing.T) *oidcFakeIdP {
 	})
 	mux.HandleFunc("/token", func(w http.ResponseWriter, r *http.Request) {
 		idp.tokenCalls.Add(1)
+		_ = r.ParseForm()
+		if r.Form.Get("grant_type") == "refresh_token" {
+			idp.refreshCalls.Add(1)
+			if idp.refreshRejectStatus != 0 {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(idp.refreshRejectStatus)
+				_, _ = w.Write([]byte(`{"error":"invalid_grant"}`))
+				return
+			}
+			// Zeus 刷新响应不带 id_token（对接标准 §4.3）⇒ 用 at+jwt 访问令牌。
+			at := idp.signAccessToken(t, "oidc-sub-1")
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"access_token":  at,
+				"refresh_token": "rt-rotated",
+				"token_type":    "Bearer",
+				"expires_in":    3600,
+			})
+			return
+		}
 		idToken := idp.signIDToken(t)
 		idp.lastIDToken.Store(idToken)
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]any{
+		resp := map[string]any{
 			"id_token":     idToken,
 			"access_token": "test-access-token",
 			"token_type":   "Bearer",
 			"expires_in":   3600,
-		})
+		}
+		if idp.refreshToken != "" {
+			resp["refresh_token"] = idp.refreshToken
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(resp)
+	})
+	mux.HandleFunc("/revoke", func(w http.ResponseWriter, r *http.Request) {
+		_ = r.ParseForm()
+		idp.revokeToken.Store(r.Form.Get("token"))
+		idp.revokeHint.Store(r.Form.Get("token_type_hint"))
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{}`))
 	})
 	idp.server = httptest.NewServer(mux)
 	t.Cleanup(idp.server.Close)
@@ -139,6 +190,28 @@ func (p *oidcFakeIdP) signIDToken(t *testing.T) string {
 	return signed
 }
 
+// signAccessToken 签发一枚 Zeus 风格的访问令牌（header typ=at+jwt，RS256）。
+func (p *oidcFakeIdP) signAccessToken(t *testing.T, sub string) string {
+	t.Helper()
+	now := time.Now()
+	claims := map[string]any{
+		"iss":   p.server.URL,
+		"aud":   oidcTestClientID,
+		"sub":   sub,
+		"iat":   now.Unix(),
+		"exp":   now.Add(5 * time.Minute).Unix(),
+		"scope": "openid profile email",
+	}
+	tok := jwt.NewWithClaims(jwt.SigningMethodRS256, jwt.MapClaims(claims))
+	tok.Header["kid"] = p.kid
+	tok.Header["typ"] = "at+jwt"
+	signed, err := tok.SignedString(p.key)
+	if err != nil {
+		t.Fatalf("签发 access_token 失败: %v", err)
+	}
+	return signed
+}
+
 // ---------------------------------------------------------------------------
 // 测试脚手架
 // ---------------------------------------------------------------------------
@@ -161,6 +234,7 @@ func oidcTestConfig(issuer string, allowedOrigins []string) *sysconf.ConfigLogin
 		OidcAuthTimeMaxAgeSeconds: &maxAge,
 		OidcAllowedOrigins:        allowedOrigins,
 		SessionTimeoutInMinutes:   30,
+		OidcSilentRefreshEnabled:  true,
 	}
 }
 

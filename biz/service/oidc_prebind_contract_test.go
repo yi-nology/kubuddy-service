@@ -173,12 +173,12 @@ func TestPrebindIdempotentBackfillsFullName(t *testing.T) {
 	}
 }
 
-// TestOidcPickEmailMergeTargetPriority 钉住 pickEmailMergeTarget 的四轮优先级。
+// TestOidcPickEmailMergeTargetPriority 钉住 pickEmailMergeTarget 的优先级（安全收紧版）。
 //
 //  1. oidc + username 为空（占位行）优先
 //  2. oidc + username == preferred_username
 //  3. 任意 oidc 行
-//  4. 任意非受保护账号行
+//  4. 非 oidc 本地账号（source=dao）不参与 email 合并（防账号接管）
 //  5. 全是受保护系统账号 ⇒ nil
 func TestOidcPickEmailMergeTargetPriority(t *testing.T) {
 	strPtr := func(v string) *string { return &v }
@@ -202,11 +202,11 @@ func TestOidcPickEmailMergeTargetPriority(t *testing.T) {
 	if got == nil || got.ID != "u-x" {
 		t.Errorf("应选 oidc 行 u-x，实际 %v", got)
 	}
-	// ④ 非 oidc 但非受保护 ⇒ 也可合并（上游第 4 轮）。
+	// ④ 非 oidc 的本地账号（source=dao）不得被 email 合并（防 IdP 身份接管本地账号）。
 	dao := db.TableUser{ID: "u-dao", Username: strPtr("d"), Source: "dao"}
 	got = oidcPickEmailMergeTarget([]db.TableUser{dao}, "bob")
-	if got == nil || got.ID != "u-dao" {
-		t.Errorf("应选非保护 dao 行 u-dao，实际 %v", got)
+	if got != nil {
+		t.Errorf("非 oidc 本地账号不应被合并，实际选了 %s", got.ID)
 	}
 	// ⑤ 全是受保护账号 ⇒ nil。
 	got = oidcPickEmailMergeTarget([]db.TableUser{protected}, "bob")

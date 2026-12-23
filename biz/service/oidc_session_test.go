@@ -345,10 +345,12 @@ func TestOidcLogoutAzureAdOnlyIDTokenHint(t *testing.T) {
 		JwksURI:               issuer + "/jwks",
 		EndSessionEndpoint:    "https://login.microsoftonline.com/test-tenant/oauth2/v2.0/logout",
 	}
+	oidcDiscoveryAt[issuer] = time.Now()
 	oidcDiscoveryMu.Unlock()
 	t.Cleanup(func() {
 		oidcDiscoveryMu.Lock()
 		delete(oidcDiscoveryCache, issuer)
+		delete(oidcDiscoveryAt, issuer)
 		oidcDiscoveryMu.Unlock()
 	})
 

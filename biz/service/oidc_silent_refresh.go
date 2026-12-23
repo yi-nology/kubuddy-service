@@ -85,10 +85,101 @@ func (s *Services) oidcSilentRefresh(ctx context.Context, c *app.RequestContext,
 		return
 	}
 
-	// 原版这里会用 IdP refresh_token 换新 id_token、验签、重签 Kuboard JWT 并轮换会话。
-	// 复刻版没有 IdP 交互实现 ⇒ 保持会话不变、返回 null（不报错，
-	// 与原版「无法续期时 data=null，不报错」的对外契约一致）。
-	response.OK(c, nil)
+	cfg := s.oidcLoginConfig()
+	if cfg == nil || !cfg.OidcSilentRefreshEnabled {
+		logx.Debug("OIDC silent refresh: ConfigLogin 未启用静默续期")
+		response.OK(c, nil)
+		return
+	}
+	if session.IdpRefreshToken == nil || *session.IdpRefreshToken == "" {
+		response.OK(c, nil)
+		return
+	}
+	// 并发 CAS 锁（30s 窗口，对齐原版 OidcSessionService#tryLockForRefresh）：
+	// 同一条会话的并发静默续期只能有一个去消费 refresh_token——Zeus 对 refresh 重放会撤销整条授权链。
+	if !s.oidcTryLockForRefresh(u.TokenID) {
+		response.OK(c, nil)
+		return
+	}
+	refreshToken, err := sysconf.NewOidcFieldCipher(s.Conf).Decrypt(*session.IdpRefreshToken)
+	if err != nil || refreshToken == "" {
+		logx.Warn("OIDC silent refresh 解密 refresh_token 失败", "jti", u.TokenID, "err", err)
+		response.OK(c, nil)
+		return
+	}
+	discovery, err := s.oidcDiscover()
+	if err != nil {
+		logx.Warn("OIDC silent refresh: discovery 失败，保留会话", "jti", u.TokenID, "err", err)
+		response.OK(c, nil)
+		return
+	}
+	tokens, rejected, err := s.oidcRefreshTokenExchange(discovery.TokenEndpoint, refreshToken)
+	if err != nil {
+		if rejected {
+			logx.Info("OIDC silent refresh: IdP 拒绝 refresh_token，丢弃会话", "jti", u.TokenID, "err", err)
+			s.oidcDeleteSession(u.TokenID)
+			s.oidcAuditSessionDropped(session.UserID, u.TokenID)
+		} else {
+			logx.Warn("OIDC silent refresh: IdP 临时错误，保留会话", "jti", u.TokenID, "err", err)
+		}
+		response.OK(c, nil)
+		return
+	}
+	claims, err := s.oidcVerifyRefreshedToken(discovery, tokens)
+	if err != nil {
+		logx.Warn("OIDC silent refresh: 新令牌校验失败，保留会话", "jti", u.TokenID, "err", err)
+		response.OK(c, nil)
+		return
+	}
+	if session.IdpSub != nil && *session.IdpSub != "" && claims.Subject != *session.IdpSub {
+		logx.Warn("OIDC silent refresh: 新令牌 sub 与原会话不一致，保留会话", "jti", u.TokenID)
+		response.OK(c, nil)
+		return
+	}
+	subject := claims.Subject
+	if subject == "" && session.IdpSub != nil {
+		subject = *session.IdpSub
+	}
+	var user db.TableUser
+	if err := s.DB.Where("id = ?", session.UserID).First(&user).Error; err != nil {
+		logx.Info("OIDC silent refresh: 本地用户不存在，丢弃会话", "jti", u.TokenID, "user", session.UserID)
+		s.oidcDeleteSession(u.TokenID)
+		s.oidcAuditSessionDropped(session.UserID, u.TokenID)
+		response.OK(c, nil)
+		return
+	}
+	if user.Status != UserStatusEnabled {
+		logx.Info("OIDC silent refresh: 本地用户已禁用/过期，丢弃会话", "jti", u.TokenID, "user", user.ID)
+		s.oidcDeleteSession(u.TokenID)
+		s.oidcAuditSessionDropped(session.UserID, u.TokenID)
+		response.OK(c, nil)
+		return
+	}
+	policy := s.Conf.LoadConfigLogin()
+	newJti := newShortUID()
+	for newJti == u.TokenID {
+		newJti = newShortUID() + "1"
+	}
+	username := ""
+	if user.Username != nil {
+		username = *user.Username
+	}
+	token, err := s.issueToken(user.ID, username, "oidc", newJti, false, policy)
+	if err != nil {
+		logx.Warn("OIDC silent refresh: 签发 Kuboard JWT 失败", "jti", u.TokenID, "err", err)
+		response.OK(c, nil)
+		return
+	}
+	if !s.oidcRotateSessionIfPresent(u.TokenID, newJti, user.ID, subject, tokens) {
+		logx.Info("OIDC silent refresh: 旧会话已不存在（logout 竞态），放弃轮换", "jti", u.TokenID)
+		response.OK(c, nil)
+		return
+	}
+	response.OK(c, map[string]any{
+		"accessToken":               token,
+		"tokenId":                   newJti,
+		"mfaRecoveryCodesRemaining": 0,
+	})
 }
 
 // oidcLogout 实现 POST /api/auth.kuboard.cn/v4/oidc/logout。
@@ -109,15 +200,43 @@ func (s *Services) oidcLogout(ctx context.Context, c *app.RequestContext, req an
 
 	// 先取 hint（原版 findIdTokenHintByJti）：查行/解密失败 ⇒ 原版外层 catch 返回
 	// (null, null) 且**不删会话行**（deleteByJti 排在取 hint 之后）——这里同序同形。
-	hint, err := s.oidcIDTokenHintByJTI(u.TokenID)
+	row, err := s.oidcSessionByJTI(u.TokenID)
 	if err != nil {
-		logx.Warn("OIDC logout 取 id_token hint 失败，会话行保留", "jti", u.TokenID, "err", err)
+		logx.Warn("OIDC logout 查会话行失败", "jti", u.TokenID, "err", err)
 		response.OK(c, &oidcLogoutResult{})
 		return
+	}
+	cipher := sysconf.NewOidcFieldCipher(s.Conf)
+	hint := ""
+	if row != nil && row.IdpIDToken != nil && *row.IdpIDToken != "" {
+		plain, derr := cipher.Decrypt(*row.IdpIDToken)
+		if derr != nil {
+			logx.Warn("OIDC logout 取 id_token hint 失败，会话行保留", "jti", u.TokenID, "err", derr)
+			response.OK(c, &oidcLogoutResult{})
+			return
+		}
+		hint = plain
+	}
+	refreshToken := ""
+	if row != nil && row.IdpRefreshToken != nil && *row.IdpRefreshToken != "" {
+		if plain, derr := cipher.Decrypt(*row.IdpRefreshToken); derr == nil {
+			refreshToken = plain
+		} else {
+			logx.Warn("OIDC logout 解密 refresh_token 失败，跳过 IdP 撤销", "jti", u.TokenID, "err", derr)
+		}
 	}
 
 	// 原版：删除该 jti 的 OIDC 会话（物理删除），再拼 IdP 登出 URL。
 	s.oidcDeleteSession(u.TokenID)
+
+	// Zeus 标准 §4.3：登出时向 IdP 撤销刷新令牌（best-effort，失败不影响本地登出与响应形状）。
+	if refreshToken != "" {
+		if discovery, derr := s.oidcDiscover(); derr == nil {
+			s.oidcRevokeRefreshToken(discovery.RevocationEndpoint, refreshToken)
+		} else {
+			logx.Warn("OIDC logout: discovery 失败，跳过 IdP 撤销 refresh_token", "err", derr)
+		}
+	}
 
 	result := &oidcLogoutResult{JTI: &u.TokenID}
 	if logoutURL := s.oidcBuildIDPLogoutURL(c, hint); logoutURL != "" {
@@ -302,3 +421,108 @@ func (s *Services) oidcDeleteSession(jti string) {
 		logx.Warn("删除 OIDC 会话失败", "jti", jti, "err", err)
 	}
 }
+
+// oidcVerifyRefreshedToken 校验刷新后的新令牌：
+// 优先校验 id_token（常规 OIDC IdP）；Zeus 刷新响应不带 id_token（对接标准 §4.3）⇒ 校验新 access_token。
+// 两者都走 RS256/JWKS + iss/aud/exp，但跳过 nonce（刷新响应无 nonce）。
+func (s *Services) oidcVerifyRefreshedToken(discovery oidcDiscovery, tokens *oidcTokenResponse) (*oidcClaims, error) {
+	if tokens.IDToken != "" {
+		return s.oidcVerifyIDToken(tokens.IDToken, "", false, discovery)
+	}
+	if tokens.AccessToken == "" {
+		return nil, errors.New("refresh 响应既无 id_token 也无 access_token")
+	}
+	return s.oidcVerifyIDToken(tokens.AccessToken, "", false, discovery)
+}
+
+// oidcTryLockForRefresh CAS 抢占 30 秒刷新锁（对齐原版 OidcSessionService#tryLockForRefresh）。
+func (s *Services) oidcTryLockForRefresh(jti string) bool {
+	if jti == "" {
+		return false
+	}
+	now := time.Now()
+	res := s.DB.Model(&db.TableOidcSession{}).
+		Where("id = ? AND (refresh_lock_until IS NULL OR refresh_lock_until < ?)", jti, now).
+		Update("refresh_lock_until", now.Add(30*time.Second))
+	return res.Error == nil && res.RowsAffected > 0
+}
+
+// oidcNewSessionRow 按原版 toEntity 口径构造会话行（token 列加密、过期时间换算）。
+func (s *Services) oidcNewSessionRow(jti, userID, subject string, tokens *oidcTokenResponse) (*db.TableOidcSession, error) {
+	cipher := sysconf.NewOidcFieldCipher(s.Conf)
+	encryptField := func(v string) (*string, error) {
+		if v == "" {
+			return nil, nil
+		}
+		enc, err := cipher.Encrypt(v)
+		if err != nil {
+			return nil, err
+		}
+		return &enc, nil
+	}
+	idToken, err := encryptField(tokens.IDToken)
+	if err != nil {
+		return nil, fmt.Errorf("加密 idp_id_token 失败: %w", err)
+	}
+	refreshToken, err := encryptField(tokens.RefreshToken)
+	if err != nil {
+		return nil, fmt.Errorf("加密 idp_refresh_token 失败: %w", err)
+	}
+	accessToken, err := encryptField(tokens.AccessToken)
+	if err != nil {
+		return nil, fmt.Errorf("加密 idp_access_token 失败: %w", err)
+	}
+	now := time.Now()
+	row := &db.TableOidcSession{
+		ID:              jti,
+		UserID:          userID,
+		IdpIDToken:      idToken,
+		IdpRefreshToken: refreshToken,
+		IdpAccessToken:  accessToken,
+		LastRefreshAt:   &now,
+	}
+	if subject != "" {
+		row.IdpSub = &subject
+	}
+	if tokens.ExpiresIn > 0 {
+		expiresAt := now.Add(time.Duration(tokens.ExpiresIn) * time.Second)
+		row.IdpIDTokenExpiresAt = &expiresAt
+	}
+	if tokens.RefreshExpiresIn > 0 {
+		refreshExpiresAt := now.Add(time.Duration(tokens.RefreshExpiresIn) * time.Second)
+		row.IdpRefreshExpiresAt = &refreshExpiresAt
+	}
+	return row, nil
+}
+
+// oidcRotateSessionIfPresent 原子轮换会话行（对齐原版 OidcSessionService#rotateIfPresent）：
+// 旧 jti 已不存在（logout/背通道登出竞态）⇒ 返回 false，不插入新行。
+func (s *Services) oidcRotateSessionIfPresent(oldJti, newJti, userID, subject string, tokens *oidcTokenResponse) bool {
+	if oldJti == "" || newJti == "" {
+		return false
+	}
+	row, err := s.oidcNewSessionRow(newJti, userID, subject, tokens)
+	if err != nil {
+		logx.Warn("OIDC silent refresh: 新会话行构造失败", "err", err)
+		return false
+	}
+	err = s.DB.Transaction(func(tx *gorm.DB) error {
+		res := tx.Where("id = ?", oldJti).Delete(&db.TableOidcSession{})
+		if res.Error != nil {
+			return res.Error
+		}
+		if res.RowsAffected == 0 {
+			return errOIDCSessionGone
+		}
+		return tx.Create(row).Error
+	})
+	if err != nil {
+		if !errors.Is(err, errOIDCSessionGone) {
+			logx.Warn("OIDC silent refresh: 会话行轮换失败", "old", oldJti, "new", newJti, "err", err)
+		}
+		return false
+	}
+	return true
+}
+
+var errOIDCSessionGone = errors.New("oidc session gone")

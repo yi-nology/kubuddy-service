@@ -12,8 +12,7 @@ package service
 //
 //	请求头 X-Kuboard-Webhook-Signature: sha256=hex(HMAC-SHA256(body, secret))
 //	响应头 X-Kuboard-Webhook-Response-Signature 校验：
-//	  · 缺头 ⇒ warn + fail-open（向后兼容，原版同款）
-//	  · 不匹配 ⇒ 502 WebhookError: response signature verification failed
+//	  · 缺头或不匹配 ⇒ 502 WebhookError: response signature verification failed（fail-closed，旧版 fail-open 兼容已移除）
 //
 // 错误映射（KuboardWebhookResponse.code，对齐 codeToException）：
 //
@@ -211,18 +210,13 @@ func (s *Services) webhookAuthenticate(username, password string) (int, string) 
 		return webhookUnexpectedException("POST", baseUrl, msg)
 	}
 
-	// 响应签名校验（共享密钥非空时）：缺头 fail-open；不匹配 ⇒ 502
+	// 响应签名校验（共享密钥非空时）：缺头或不匹配一律 502（不再 fail-open 兼容）。
 	if secret != "" {
 		sig := resp.Header.Get(webhookHeaderResponseSignature)
-		if sig != "" {
-			expected := webhookSign(string(raw), secret)
-			if !webhookConstantTimeEqualsHex(expected, sig) {
-				logx.Error("Webhook response signature verification failed", "expected", expected, "got", sig)
-				return http.StatusBadGateway, "WebhookError: response signature verification failed"
-			}
-		} else {
-			logx.Warn("Webhook sharedSecret configured, but response does not carry " +
-				webhookHeaderResponseSignature + " header; response signature NOT verified (backwards-compatible fail-open)")
+		expected := webhookSign(string(raw), secret)
+		if sig == "" || !webhookConstantTimeEqualsHex(expected, sig) {
+			logx.Error("Webhook response signature verification failed", "expected", expected, "got", sig)
+			return http.StatusBadGateway, "WebhookError: response signature verification failed"
 		}
 	}
 

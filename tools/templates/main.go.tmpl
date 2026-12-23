@@ -10,7 +10,6 @@ import (
 	"flag"
 	"log/slog"
 	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -43,39 +42,20 @@ import (
 	"github.com/yi-nology/kubuddy-service/pkg/obs"
 	"github.com/yi-nology/kubuddy-service/pkg/response"
 	"github.com/yi-nology/kubuddy-service/pkg/static"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
 	"github.com/yi-nology/kubuddy-service/pkg/version"
 )
 
 var (
 	// -config 是主配置路径（默认 etc/config.yaml，与同族项目/oekit 约定一致）。
 	configFile = flag.String("config", config.DefaultPath, "配置文件路径")
-	// -conf 是已废弃别名（旧部署脚本用），等价于 -config。
-	legacyConfigFile = flag.String("conf", "", "已废弃：请改用 -config")
-	skipDDL          = flag.Bool("skip-ddl", false, "跳过数据库建表/升级脚本")
+	skipDDL    = flag.Bool("skip-ddl", false, "跳过数据库建表/升级脚本")
 )
 
 func main() {
 	flag.Parse()
-	if *legacyConfigFile != "" {
-		*configFile = *legacyConfigFile
-	}
 	setupLogger()
 
-	// 统一位置是 etc/config.yaml；它不存在时回退同级的旧路径 conf/config.yaml
-	// （兼容升级中的现网 PVC，旧键名亦在 pkg/config 保留别名）。
-	resolvedConfigFile := *configFile
-	if _, err := os.Stat(resolvedConfigFile); err != nil && os.IsNotExist(err) {
-		if legacy := legacyConfigPath(resolvedConfigFile); legacy != "" {
-			if _, legacyErr := os.Stat(legacy); legacyErr == nil {
-				logx.Warn("未找到统一配置文件，回退旧路径（请迁移到 etc/config.yaml）",
-					"missing", *configFile, "legacy", legacy)
-				resolvedConfigFile = legacy
-			}
-		}
-	}
-
-	cfg, err := config.Load(resolvedConfigFile)
+	cfg, err := config.Load(*configFile)
 	if err != nil {
 		logx.Error("加载配置失败", "err", err)
 		os.Exit(1)
@@ -199,21 +179,6 @@ func main() {
 		logx.Warn("已跳过数据库建表/升级（-skip-ddl）：schema 需由外部负责", "sqlMode", cfg.SQLMode)
 	}
 
-	// 系统配置默认值回填（幂等）：存量行的默认值快照会落后于代码的默认值
-	// （2026-12-10 43 环境实测：ConfigClusterSync 只有 11 个键，代码默认值 45 个，
-	// 缺 degrade* / fsyncWatch* / isyncReconcile* 与 cacheResources.nodes）。
-	// GetOrCreate 的语义是「有行就保留」，不会补新键 ⇒ 配置页看不到、改不了，
-	// 备份快照跟着丢字段。这里只补缺失键，已有值（含用户改过的）一律不动；
-	// 失败不阻断启动 —— 配置装载本就有默认值兜底。
-	if changes, err := sysconf.BackfillConfigDefaults(database); err != nil {
-		logx.Warn("系统配置默认值回填失败（不阻断启动）", "err", err)
-	} else {
-		for _, ch := range changes {
-			logx.Info("系统配置默认值已回填",
-				"name", ch.Name, "addedKeys", len(ch.AddedKeys), "addedCacheItems", ch.AddedCacheItems)
-		}
-	}
-
 	svc := service.New(database, cfg)
 	service.SetGlobal(svc)
 	// 多端登录开关（对齐原版 KuboardUserAuthorityCacheSupport:91-97 的
@@ -286,7 +251,7 @@ func main() {
 	// 访问日志：紧跟 RequestID（rid 已写进 KV 可关联）、排在 Recovery 之前
 	//（整条链含 Contract 短路与 panic→500 都在其内，被闸拦掉的请求也有日志）。
 	// 只读中间件 —— 不改状态码/响应头/响应体，与原版对拍零影响；
-	// 开关见配置项 log.access_log（etc/config.yaml；旧环境变量 KUBOARD_ACCESS_LOG 仍兼容）。
+	// 开关见配置项 log.access_log（etc/config.yaml）。
 	// ⚠️ 本段必须与 tools/templates/main.go.tmpl 逐字一致（gen.sh 门禁）。
 	h.Use(middleware.AccessLog())
 	// 请求耗时/计数观测（issue #17 判据 1：请求延迟分位）；**只读中间件**
@@ -432,16 +397,6 @@ func main() {
 	}
 }
 
-// legacyConfigPath 把 .../etc/config.yaml 映射到同级的 .../conf/config.yaml
-// （旧配置位置）；其它路径返回空串。仅用于统一位置迁移期的兼容回退。
-func legacyConfigPath(path string) string {
-	clean := filepath.Clean(path)
-	if filepath.Base(clean) != "config.yaml" || filepath.Base(filepath.Dir(clean)) != "etc" {
-		return ""
-	}
-	return filepath.Join(filepath.Dir(filepath.Dir(clean)), "conf", "config.yaml")
-}
-
 // applyLogLevel 用配置里的日志级别重建日志门面（issue #16 的 Nacos 托管面）。
 //
 // 为什么要在 setupLogger 之后再做一次：setupLogger 必须在 config.Load 之前跑
@@ -468,7 +423,6 @@ func setupLogger() {
 	// 级别双闸门等价：logx 在 emit 前 ShouldLog 判级（BaseLogger.Level，
 	// 由 NewSlogLogger 构造时读 LOG_LEVEL），slog Handler 端再判一次
 	//（恒 Debug = 不拦）——原版语义是 Handler 单闸，两闸对最终输出的过滤
-	// 效果一致，差别只是双保险。KUBOARD_LOG_LEVEL 兼容映射在 pkg/config 收敛。
 	handler := slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelDebug})
 	logx.SetDefault(logx.NewSlogLogger("kuboard", logx.WithHandler(handler)))
 }

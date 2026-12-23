@@ -56,11 +56,6 @@ type Services struct {
 	logStreamSrvMu sync.Mutex
 	logStreamSrv   *http.Server
 
-	// auditOmitCache 是审计月表缺列缓存（ISSUE-154：表名 → 该表缺失的列 + 时间戳）。
-	// 存量月表缺列时避免每条审计都先撞一次 Unknown column；零值可直接使用（懒初始化 map）。
-	auditOmitMu    sync.Mutex
-	auditOmitCache map[string]auditOmitEntry
-
 	// cachedRowsMu / cachedRowsCache 是每个集群各任务缓存行数的 60s 快照
 	//（对齐上游 SyncRowCountService 的 60s 快照缓存；零值可用，懒初始化 map）。
 	cachedRowsMu    sync.Mutex

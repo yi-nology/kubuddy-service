@@ -11,8 +11,8 @@
 //   - 每请求一行结构化日志；panic 也不吞（保持原有传播语义，Recovery 在内层兜底）。
 //   - **绝不打印** Authorization / Cookie / 请求体 / 响应体 / query 的**值**。
 //     query 只打**键名**（升序去重）—— 这些位置可能带 JWT、AK.SK、口令、kubeconfig。
-//   - 开关：配置项 log.access_log（etc/config.yaml；env KUBOARD_ACCESS_LOG 兼容
-//     注入，off|0|false|no 关闭，默认开启）。启动时由 main 经 SetAccessLogEnabled 注入。
+//   - 开关：配置项 log.access_log（etc/config.yaml，env KUBOARD_ACCESS_LOG 注入，
+//     off|0|false|no 关闭，默认开启）。启动时由 main 经 SetAccessLogEnabled 注入。
 //
 // 挂载位置（main.go）：紧跟 RequestID 之后、Recovery 之前 ——
 //

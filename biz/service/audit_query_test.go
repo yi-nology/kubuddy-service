@@ -201,15 +201,14 @@ func TestAuditQueryEventsCrossMonthPaging(t *testing.T) {
 	}
 }
 
-// TestAuditQueryEventsOldTableFallback 钉住判据 3 的存量兼容：
-// 没有 event_id 列的老月表照样能查（SELECT * 不会因缺列报错），
-// 事件标识降级用行主键 id。
-func TestAuditQueryEventsOldTableFallback(t *testing.T) {
+// TestAuditQueryEventsOldTableUpgrades 钉住存量月表的补列迁移：
+// 没有 event_id 列的老月表在首次写入时被补列，新行带 UUID 事件标识，查询按 event_id 返回。
+func TestAuditQueryEventsOldTableUpgrades(t *testing.T) {
 	s := newAuditQueryServices(t)
 	table := "kb_audit_event_202610"
 	createOldAuditMonthTable(t, s, table)
 	ts2 := time.Date(2026, 10, 5, 8, 0, 0, 0, time.UTC)
-	// 走生产写入路径：老月表没有 event_id 列 ⇒ 写入侧必须兜底（不丢事件）。
+	// 走生产写入路径：老月表缺 event_id ⇒ ensureAuditTable 补列后落库。
 	seedAuditRow(t, s, table, "old-1", ts2, nil)
 
 	q := url.Values{}
@@ -223,8 +222,8 @@ func TestAuditQueryEventsOldTableFallback(t *testing.T) {
 	if len(res.Items) != 1 {
 		t.Fatalf("条数 = %d, want 1", len(res.Items))
 	}
-	if res.Items[0].EventID != "old-1" {
-		t.Errorf("存量月表的事件标识应降级用主键 id, got %q", res.Items[0].EventID)
+	if len(res.Items[0].EventID) != 36 || res.Items[0].EventID == "old-1" {
+		t.Errorf("补列后的月表事件标识应是 36 位 UUID, got %q", res.Items[0].EventID)
 	}
 }
 

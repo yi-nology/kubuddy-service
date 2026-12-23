@@ -21,7 +21,7 @@ package service
 //
 // client_secret 已对齐原版：pkg/sysconf.OidcFieldCipher（AES/GCM/NoPadding，
 // 12B 随机 IV，128bit tag，base64url 无 padding）+ OidcProviderConfigCipher 的
-// "ENC:" 前缀约定（存量明文原样使用，无需迁移）。
+// "ENC:" 前缀约定（明文兼容已移除：缺前缀直接解密失败）。
 
 import (
 	"crypto"
@@ -263,9 +263,7 @@ func (s *Services) oidcExchangeToken(tokenEndpoint, code, redirectURI, codeVerif
 	if codeVerifier != "" {
 		form.Set("code_verifier", codeVerifier)
 	}
-	// client_secret 落盘是密文（ENC: 前缀），使用前解密——对齐原实现
-	// OidcProviderRegistry 里 providerConfigCipher.decrypt(cfg.getOidcClientSecret())。
-	// 存量明文（无前缀）原样使用。
+	// client_secret 落盘是密文（ENC: 前缀），使用前解密；缺前缀或解不开直接报错。
 	clientSecret, err := s.Conf.OidcProviderCipher().Decrypt(cfg.OidcClientSecret)
 	if err != nil {
 		return nil, fmt.Errorf("解密 OIDC client_secret 失败: %w", err)

@@ -42,7 +42,6 @@ import (
 	"github.com/yi-nology/kubuddy-service/pkg/obs"
 	"github.com/yi-nology/kubuddy-service/pkg/response"
 	"github.com/yi-nology/kubuddy-service/pkg/static"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
 	"github.com/yi-nology/kubuddy-service/pkg/version"
 )
 
@@ -180,21 +179,6 @@ func main() {
 		logx.Warn("已跳过数据库建表/升级（-skip-ddl）：schema 需由外部负责", "sqlMode", cfg.SQLMode)
 	}
 
-	// 系统配置默认值回填（幂等）：存量行的默认值快照会落后于代码的默认值
-	// （2026-12-10 43 环境实测：ConfigClusterSync 只有 11 个键，代码默认值 45 个，
-	// 缺 degrade* / fsyncWatch* / isyncReconcile* 与 cacheResources.nodes）。
-	// GetOrCreate 的语义是「有行就保留」，不会补新键 ⇒ 配置页看不到、改不了，
-	// 备份快照跟着丢字段。这里只补缺失键，已有值（含用户改过的）一律不动；
-	// 失败不阻断启动 —— 配置装载本就有默认值兜底。
-	if changes, err := sysconf.BackfillConfigDefaults(database); err != nil {
-		logx.Warn("系统配置默认值回填失败（不阻断启动）", "err", err)
-	} else {
-		for _, ch := range changes {
-			logx.Info("系统配置默认值已回填",
-				"name", ch.Name, "addedKeys", len(ch.AddedKeys), "addedCacheItems", ch.AddedCacheItems)
-		}
-	}
-
 	svc := service.New(database, cfg)
 	service.SetGlobal(svc)
 	// 多端登录开关（对齐原版 KuboardUserAuthorityCacheSupport:91-97 的
@@ -267,7 +251,7 @@ func main() {
 	// 访问日志：紧跟 RequestID（rid 已写进 KV 可关联）、排在 Recovery 之前
 	//（整条链含 Contract 短路与 panic→500 都在其内，被闸拦掉的请求也有日志）。
 	// 只读中间件 —— 不改状态码/响应头/响应体，与原版对拍零影响；
-	// 开关见配置项 log.access_log（etc/config.yaml；旧环境变量 KUBOARD_ACCESS_LOG 仍兼容）。
+	// 开关见配置项 log.access_log（etc/config.yaml）。
 	// ⚠️ 本段必须与 tools/templates/main.go.tmpl 逐字一致（gen.sh 门禁）。
 	h.Use(middleware.AccessLog())
 	// 请求耗时/计数观测（issue #17 判据 1：请求延迟分位）；**只读中间件**

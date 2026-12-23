@@ -347,55 +347,22 @@ var syncTodoTaskColumns = []string{
 	"sync_degraded",
 }
 
-// syncTodoTaskColumnsNoDegraded 是旧库（没有 sync_degraded 列）的降级列集。
-var syncTodoTaskColumnsNoDegraded = []string{
-	"id", "cluster_id", "k8s_api_group", "k8s_api_version", "k8s_resource_name",
-	"full_sync_status", "full_sync_start_time", "full_sync_end_time",
-	"incremental_sync_status", "incremental_sync_start_time", "incremental_sync_end_time",
-}
-
-// syncTodoHasDegradedColumn 探测 kb_cluster_sync_task 有没有 sync_degraded 列
-// （上游 v4.3.5.0 的 kb_cluster_sync_task_degraded.sql 才加）。
-//
-// 用 Migrator 的列清单探（各方言都支持，且**不产生 ERROR 日志**）；
-// 探不准时由 syncTodoFailedTaskRows 的查询失败兜底。
-func (s *Services) syncTodoHasDegradedColumn() bool {
-	return s.DB.Migrator().HasColumn(&db.TableClusterSyncTask{}, "sync_degraded")
-}
-
 // syncTodoFailedTaskRows 对齐原 listFailedTasks（LoginServiceTodo.java:221-244）：
 //
 //	(full_sync_status = 'failed' OR incremental_sync_status = 'failed')
 //	AND k8s_api_version <> 'apiSyncTaskManger'
 //	AND k8s_resource_name IS NOT NULL AND k8s_resource_name <> ''
 //
-// ⚠️ 复刻端的 kb_cluster_sync_task **没有** sync_degraded 列 ⇒ 查询时去掉该列，
-// 此时「受限同步」标记一律按「非受限」处理（退化语义，不阻断端点）；
-// 列存在时（上游 v4.3.5.0 之后的库）则照上游排除受限同步的任务。
+// sync_degraded 列由启动期 DDL 保证存在，固定读全列（不再探测/回退旧库列集）。
 func (s *Services) syncTodoFailedTaskRows() ([]syncTodoTaskRow, error) {
-	build := func(cols []string) *gorm.DB {
-		return s.DB.Table("kb_cluster_sync_task").
-			Where("(full_sync_status = ? OR incremental_sync_status = ?)", "failed", "failed").
-			Where("k8s_api_version <> ?", "apiSyncTaskManger").
-			Where("k8s_resource_name IS NOT NULL AND k8s_resource_name <> ''").
-			Select(cols)
-	}
-	withDegraded := s.syncTodoHasDegradedColumn()
-	cols := syncTodoTaskColumnsNoDegraded
-	if withDegraded {
-		cols = syncTodoTaskColumns
-	}
 	var rows []syncTodoTaskRow
-	if err := build(cols).Scan(&rows).Error; err == nil {
-		return rows, nil
-	}
-	// 探测与实际不一致（列在探测后被删 / 方言差异）⇒ 换另一组列重试。
-	alt := syncTodoTaskColumnsNoDegraded
-	if withDegraded {
-		alt = syncTodoTaskColumns
-	}
-	rows = nil
-	if err := build(alt).Scan(&rows).Error; err != nil {
+	err := s.DB.Table("kb_cluster_sync_task").
+		Where("(full_sync_status = ? OR incremental_sync_status = ?)", "failed", "failed").
+		Where("k8s_api_version <> ?", "apiSyncTaskManger").
+		Where("k8s_resource_name IS NOT NULL AND k8s_resource_name <> ''").
+		Select(syncTodoTaskColumns).
+		Scan(&rows).Error
+	if err != nil {
 		return nil, err
 	}
 	return rows, nil

@@ -42,17 +42,9 @@ type scriptList struct {
 // 之所以每次启动都全量执行（而不是记账只跑增量），是因为原实现就是这样：
 // 所有脚本都被设计成幂等（CREATE TABLE IF NOT EXISTS / INSERT IGNORE 等），
 // 重复执行靠幂等 + 异常兜底保证安全。
-//
-// ⚠ 脚本执行**之前**先做一次 kb_u_role.rules → role_rules 改名（ISSUE-118）：
-// install/2-init-data.sql 用新列名写内置角色 ⇒ 改名必须早于它，否则存量库会在
-// 种子阶段因「列不存在」中断启动（上游把改名放在 install/1-create-tables.sql 末尾，
-// 语义等价；差异见 role_rules.go 的注释）。
 func Run(d *gorm.DB, sqlMode string) error {
 	list, err := loadScriptList()
 	if err != nil {
-		return err
-	}
-	if err := migrateRoleRulesColumn(d, sqlMode); err != nil {
 		return err
 	}
 	return migrate.RunContext(context.Background(), d, migrate.Options{

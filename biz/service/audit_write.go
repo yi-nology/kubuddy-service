@@ -22,8 +22,6 @@ import (
 	"fmt"
 	"net/http"
 	"os"
-	"regexp"
-	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -786,150 +784,58 @@ func (s *Services) auditInsert(e *db.TableAuditEvent) error {
 	if e.EventID == nil || *e.EventID == "" {
 		e.EventID = strPtr(uidgen.UUIDWithHyphen())
 	}
-	return s.auditInsertRows(table, e)
+	return s.DB.Table(table).Create(e).Error
 }
 
-// auditInsertRows 写审计行；遇到「列不存在」时省略该列重试。
-//
-// 为什么需要兜底：月表是**历史累积**的 —— 本仓历次给审计月表新增的列
-// （uid / client_kind / client_name / client_version / session_id / access_key_id /
-// session_id_origin / plan_id / plan_step_id / event_id）只进 CREATE TABLE，
-// **不会**回填已存在的月表：
-//
-//	· 回填要么 ALTER 历史表（openGauss / MySQL 5.7 上 ADD COLUMN 会重写整表，
-//	  期间阻塞审计写入），要么走逐月手工运维；
-//	· 本仓口径是「DDL 只管新建表，存量表靠写入侧兜底」。
-//
-// 于是老月表缺列时 INSERT 直接报 Unknown column ⇒ 审计事件整条丢失（只留一条 warn）。
-// 这里把「缺列」降级成「该列不写」：**事件本身必须落库**，缺的列只是空值。
-//
-// 性能/日志（ISSUE-154）：存量月表缺列时，旧实现**每条**审计事件都要先撞一次
-// Unknown column、记一条 WARN、再省略列重试 ⇒ 一次写入两次 DB 往返 + 每次一条告警。
-// 现场（43 环境 kb_audit_event_202612 缺 event_id）实测每条写入都触发。
-// 现在把「该表缺哪些列」按表缓存在 Services 上（TTL 见 auditOmitTTL）：
-//   - 命中新鲜缓存 ⇒ 直接带 Omit 写入，零失败往返、零告警；
-//   - 首次发现缺列才记 WARN；后续同一列降为 Debug；
-//   - 缓存过期后重新完整探测一次（运维给老表补列后最多一个 TTL 自愈）。
-func (s *Services) auditInsertRows(table string, e *db.TableAuditEvent) error {
-	now := time.Now()
-	omit, remembered := s.auditCachedOmitColumns(table, now)
-	// 最多按「缺列数」重试：每轮至少消掉一列，轮数上限 = 可缺列总数 + 1。
-	for range len(auditAdditiveColumns) + 1 {
-		q := s.DB.Table(table)
-		if len(omit) > 0 {
-			q = q.Omit(omit...)
-		}
-		err := q.Create(e).Error
-		if err == nil {
-			// 缓存过期后的重新探测成功且无需省略任何列 ⇒ 表已不缺列（或本来就不缺），
-			// 清掉旧条目，后续写入走完整列。
-			if len(omit) == 0 && len(remembered) > 0 {
-				s.dropAuditOmitCache(table)
-			}
-			return nil
-		}
-		col, ok := auditMissingColumn(err)
-		if !ok || slices.Contains(omit, col) {
-			return err
-		}
-		omit = append(omit, col)
-		if !slices.Contains(remembered, col) {
-			logx.Warn("审计月表缺列，已省略该列重试", "table", table, "column", col)
-		} else {
-			logx.Debug("审计月表缺列（缓存复核），已省略该列重试", "table", table, "column", col)
-		}
-		// 每发现一列就更新缓存：即使后续某列重试失败，已确认缺失的列也不用再撞。
-		s.storeAuditOmitColumns(table, omit, now)
+// auditAdditiveColumnDefs 是本仓历次给审计月表**新增**过的列（存量月表可能缺）。
+// 由 ensureAuditTable 在建表后对已存在的月表补齐（ALTER TABLE ADD COLUMN）；
+// 写入路径不再做缺列重试/省略兜底。
+var auditAdditiveColumnDefs = []struct{ name, ddl string }{
+	{"uid", "varchar(36)"},
+	{"client_kind", "varchar(32)"},
+	{"client_name", "varchar(64)"},
+	{"client_version", "varchar(64)"},
+	{"session_id", "varchar(64)"},
+	{"access_key_id", "varchar(64)"},
+	{"session_id_origin", "varchar(128)"},
+	{"plan_id", "varchar(64)"},
+	{"plan_step_id", "varchar(64)"},
+	{"event_id", "varchar(36)"},
+}
+
+// auditUpgradeMonthTableColumns 给已存在的月表补齐历次新增列（幂等）。
+func (s *Services) auditUpgradeMonthTableColumns(table string) error {
+	types, err := s.DB.Migrator().ColumnTypes(table)
+	if err != nil {
+		return fmt.Errorf("读取审计月表 %s 列清单失败: %w", table, err)
 	}
-	return fmt.Errorf("审计事件写入失败（缺列重试耗尽）: %s", table)
-}
-
-// auditOmitTTL 是「某张月表缺哪些列」缓存的有效期。过期后重新完整探测一次，
-// 让运维给存量表补列后无需重启即可恢复写满列（最多延迟一个 TTL）。
-var auditOmitTTL = 10 * time.Minute
-
-// auditOmitEntry 是单张月表的缺列缓存条目。
-type auditOmitEntry struct {
-	cols []string
-	at   time.Time
-}
-
-// auditCachedOmitColumns 读某张表的缺列缓存。
-//
-// 返回值：omit = 可直接省略的列（仅当缓存新鲜时非空）；remembered = 已确认缺过的列
-// （缓存过期时仍返回，用于区分「首次发现」与「复核」的日志级别）。
-func (s *Services) auditCachedOmitColumns(table string, now time.Time) (omit, remembered []string) {
-	s.auditOmitMu.Lock()
-	defer s.auditOmitMu.Unlock()
-	ent, ok := s.auditOmitCache[table]
-	if !ok {
-		return nil, nil
+	have := make(map[string]bool, len(types))
+	for _, t := range types {
+		have[strings.ToLower(t.Name())] = true
 	}
-	cp := append([]string(nil), ent.cols...)
-	if now.Sub(ent.at) > auditOmitTTL {
-		return nil, cp
-	}
-	return cp, nil
-}
-
-// storeAuditOmitColumns 写/刷新某张表的缺列缓存（拷贝入参，避免调用方后续 append 改到缓存）。
-func (s *Services) storeAuditOmitColumns(table string, cols []string, now time.Time) {
-	s.auditOmitMu.Lock()
-	defer s.auditOmitMu.Unlock()
-	if s.auditOmitCache == nil {
-		s.auditOmitCache = map[string]auditOmitEntry{}
-	}
-	s.auditOmitCache[table] = auditOmitEntry{cols: append([]string(nil), cols...), at: now}
-}
-
-// dropAuditOmitCache 删除某张表的缺列缓存。
-func (s *Services) dropAuditOmitCache(table string) {
-	s.auditOmitMu.Lock()
-	defer s.auditOmitMu.Unlock()
-	delete(s.auditOmitCache, table)
-}
-
-// auditAdditiveColumns 是本仓历次给审计月表**新增**过的列（存量月表可能缺）。
-//
-// 用途：缺列兜底时只允许省略这张表里的列 —— 解析出来的列名必须命中它，
-// 否则说明错误不是「缺列」（语法错 / 权限错 / 类型错）⇒ 不该盲目重试。
-var auditAdditiveColumns = map[string]bool{
-	"uid": true, "client_kind": true, "client_name": true, "client_version": true,
-	"session_id": true, "access_key_id": true, "session_id_origin": true,
-	"plan_id": true, "plan_step_id": true, "event_id": true,
-}
-
-// auditMissingColumnPatterns 是各方言「列不存在」错误的文案形态。
-//
-//	MySQL  : Error 1054 (42S22): Unknown column 'event_id' in 'field list'
-//	PG     : ERROR: column "event_id" does not exist (SQLSTATE 42703)
-//	sqlite : table kb_audit_event_202612 has no column named event_id
-var auditMissingColumnPatterns = []*regexp.Regexp{
-	regexp.MustCompile(`(?i)unknown column '([a-z0-9_]+)'`),
-	regexp.MustCompile(`(?i)column "([a-z0-9_]+)" does not exist`),
-	regexp.MustCompile(`(?i)has no column named ([a-z0-9_]+)`),
-}
-
-// auditMissingColumn 从 INSERT 错误里解析出「不存在的列名」。
-//
-// 只认 auditAdditiveColumns 里的列：其余列名说明不是「缺列」问题（可能是
-// 语法错 / 权限错），盲目重试只会把同一个错误重试到耗尽。
-func auditMissingColumn(err error) (string, bool) {
-	if err == nil {
-		return "", false
-	}
-	msg := err.Error()
-	for _, re := range auditMissingColumnPatterns {
-		m := re.FindStringSubmatch(msg)
-		if m == nil {
+	for _, c := range auditAdditiveColumnDefs {
+		if have[c.name] {
 			continue
 		}
-		if !auditAdditiveColumns[m[1]] {
-			return "", false
+		if err := s.DB.Exec("ALTER TABLE " + table + " ADD COLUMN " + c.name + " " + c.ddl).Error; err != nil {
+			// 并发首启：另一副本可能已补上该列 ⇒ 复查列是否存在，是则视为成功。
+			if types2, e2 := s.DB.Migrator().ColumnTypes(table); e2 == nil {
+				exists := false
+				for _, t := range types2 {
+					if strings.EqualFold(t.Name(), c.name) {
+						exists = true
+						break
+					}
+				}
+				if exists {
+					continue
+				}
+			}
+			return fmt.Errorf("审计月表 %s 补列 %s 失败: %w", table, c.name, err)
 		}
-		return m[1], true
+		logx.Info("审计月表补列", "table", table, "column", c.name)
 	}
-	return "", false
+	return nil
 }
 
 // auditEnsureTablesMu 防并发 DDL：锁必须覆盖「读缓存 → DDL → 写缓存」**整段**。
@@ -983,10 +889,8 @@ func (s *Services) ensureAuditTable(table string) error {
 	var stmt string
 	if pg {
 		stmt = "CREATE TABLE IF NOT EXISTS " + table + " (" +
-			// ISSUE-27：event_id 是跨月唯一的事件标识（平台幂等入库的键）。
-			// 只进**新建**表的 DDL；存量月表没有这一列 ⇒ 写入侧缺列兜底
-			//（auditInsertWithColumnFallback），不回填历史表（openGauss / MySQL 5.7
-			// 上 ADD COLUMN 会重写整表）。
+			// ISSUE-27：event_id 是跨月唯一的事件标识（平台幂等入库的键）；
+			// 存量月表缺列由 auditUpgradeMonthTableColumns 在建表检查时补齐。
 			"id varchar(36) NOT NULL, event_id varchar(36) NULL, request_id varchar(36) NOT NULL, app_name varchar(42) NOT NULL, host_name varchar(128), " +
 			"user_id varchar(36), user_name varchar(120), user_agent varchar(512), user_source varchar(10), remote_ip varchar(40), " +
 			"verb varchar(64), method varchar(64), scope_type varchar(10), api_group varchar(128), resource varchar(64), " +
@@ -998,10 +902,8 @@ func (s *Services) ensureAuditTable(table string) error {
 			"CONSTRAINT " + table + "_PK PRIMARY KEY (id))"
 	} else {
 		stmt = "CREATE TABLE IF NOT EXISTS `" + table + "` (" +
-			// ISSUE-27：event_id 是跨月唯一的事件标识（平台幂等入库的键）。
-			// 只进**新建**表的 DDL；存量月表没有这一列 ⇒ 写入侧缺列兜底
-			//（auditInsertWithColumnFallback），不回填历史表（openGauss / MySQL 5.7
-			// 上 ADD COLUMN 会重写整表）。
+			// ISSUE-27：event_id 是跨月唯一的事件标识（平台幂等入库的键）；
+			// 存量月表缺列由 auditUpgradeMonthTableColumns 在建表检查时补齐。
 			"id varchar(36) NOT NULL, event_id varchar(36) NULL, request_id varchar(36) NOT NULL, app_name varchar(42) NOT NULL, host_name varchar(128), " +
 			"user_id varchar(36), user_name varchar(120), user_agent varchar(512), user_source varchar(10), remote_ip varchar(40), " +
 			"verb varchar(64), method varchar(64), scope_type varchar(10), api_group varchar(128), resource varchar(64), " +
@@ -1049,6 +951,10 @@ func (s *Services) ensureAuditTable(table string) error {
 				return err
 			}
 		}
+	}
+	// 补齐历次新增列（幂等：新建表已是全列，存量表在此一次性迁移；替代旧的写入侧缺列兜底）。
+	if err := s.auditUpgradeMonthTableColumns(table); err != nil {
+		return err
 	}
 	auditEnsureTablesDone[table] = true
 	return nil

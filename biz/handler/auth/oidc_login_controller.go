@@ -87,4 +87,3 @@ func OidcLoginControllerFinish(ctx context.Context, c *app.RequestContext) {
 
 	service.Invoke(ctx, c, "OidcLoginController.finish", &req)
 }
-

@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/cloudwego/hertz/pkg/app"
+	"github.com/oekit/pkg/stringx"
 
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/authz"
@@ -264,12 +265,9 @@ func mcpDoWithContentType(cl *cluster.Client, method, path string, body []byte, 
 	return data, resp.StatusCode, nil
 }
 
-// truncate 截断字符串。
+// truncate 按 rune 截断并追加省略号（oekit/pkg/stringx.FirstN）。
 func truncate(s string, n int) string {
-	if len(s) <= n {
-		return s
-	}
-	return s[:n] + "..."
+	return stringx.FirstN(s, n, "...")
 }
 
 // mcpClusterClient 取集群客户端（失败 ⇒ error 信封）。

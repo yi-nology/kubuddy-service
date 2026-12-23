@@ -162,7 +162,7 @@ func resolveBackupSections(csv string) []string {
 		if name == "" {
 			continue
 		}
-		if !containsString(backupAllSections, name) {
+		if !slices.Contains(backupAllSections, name) {
 			continue // 忽略未知 section
 		}
 		if seen[name] {
@@ -181,10 +181,6 @@ func resolveBackupSections(csv string) []string {
 //
 // 原用 oekit/pkg/slicex.Contains，该符号已被上游标记废弃（#536d，已委托 stdlib
 // slices.Contains，语义完全一致）⇒ 直接用标准库，别再吃已废弃的封装。
-func containsString(list []string, s string) bool {
-	return slices.Contains(list, s)
-}
-
 // snapshotRuleOut 是快照里的一条权限规则。
 type snapshotRuleOut struct {
 	APIGroup string   `json:"apiGroup"`
@@ -392,7 +388,7 @@ func (s *Services) exportSnapshot(ctx context.Context, c *app.RequestContext) {
 	// ⚠️ 读库失败必须让**整个导出失败**：曾用 `_ = ...Error` 吞掉错误，
 	// 读不到行也照样回 200 + 一份缺角色/缺用户组/缺用户的快照，运维恢复时
 	// 会静默丢数据（原版 MyBatis 抛异常即 500）。
-	if containsString(sections, backupSectionRoles) {
+	if slices.Contains(sections, backupSectionRoles) {
 		rows, err := s.rolesOfSnapshot()
 		if err != nil {
 			logx.Error("备份导出读取角色失败", "section", backupSectionRoles, "err", err)
@@ -404,7 +400,7 @@ func (s *Services) exportSnapshot(ctx context.Context, c *app.RequestContext) {
 		}
 		s.exportSnapshotRoles(snapshot.Spec, rows)
 	}
-	if containsString(sections, backupSectionGroups) {
+	if slices.Contains(sections, backupSectionGroups) {
 		rows, err := s.groupsOfSnapshot()
 		if err != nil {
 			logx.Error("备份导出读取用户组失败", "section", backupSectionGroups, "err", err)
@@ -416,7 +412,7 @@ func (s *Services) exportSnapshot(ctx context.Context, c *app.RequestContext) {
 		}
 		s.exportSnapshotGroups(snapshot.Spec, rows)
 	}
-	if containsString(sections, backupSectionUsers) {
+	if slices.Contains(sections, backupSectionUsers) {
 		rows, err := s.usersOfSnapshot()
 		if err != nil {
 			logx.Error("备份导出读取用户失败", "section", backupSectionUsers, "err", err)
@@ -428,25 +424,25 @@ func (s *Services) exportSnapshot(ctx context.Context, c *app.RequestContext) {
 		}
 		s.exportSnapshotUsers(snapshot.Spec, rows, includeMfa)
 	}
-	if containsString(sections, backupSectionGroupRoles) {
+	if slices.Contains(sections, backupSectionGroupRoles) {
 		s.exportSnapshotGroupRoles(snapshot.Spec, roleByID, groupByID)
 	}
-	if containsString(sections, backupSectionUserGroups) {
+	if slices.Contains(sections, backupSectionUserGroups) {
 		s.exportSnapshotUserGroups(snapshot.Spec, userByID, groupByID)
 	}
-	if containsString(sections, backupSectionSystemCfg) {
+	if slices.Contains(sections, backupSectionSystemCfg) {
 		s.exportSnapshotSystemConfigs(snapshot.Spec)
 	}
-	if containsString(sections, backupSectionClusters) {
+	if slices.Contains(sections, backupSectionClusters) {
 		s.exportSnapshotClusters(snapshot.Spec, includeClusterSecret, &snapshot.Metadata.Warnings)
 	}
-	if containsString(sections, backupSectionHelmRepos) {
+	if slices.Contains(sections, backupSectionHelmRepos) {
 		s.exportSnapshotHelmRepos(snapshot.Spec, includeHelmPassword)
 	}
-	if containsString(sections, backupSectionLicenses) {
+	if slices.Contains(sections, backupSectionLicenses) {
 		s.exportSnapshotLicenses(snapshot.Spec)
 	}
-	if containsString(sections, backupSectionKeySecrets) {
+	if slices.Contains(sections, backupSectionKeySecrets) {
 		s.exportSnapshotKeySecrets(snapshot.Spec, userByID)
 	}
 
@@ -1003,7 +999,7 @@ func (s *Services) applySnapshot(snapshot *snapshotOut, mode string, dryRun, ove
 	}
 
 	// 角色
-	if containsString(sections, backupSectionRoles) {
+	if slices.Contains(sections, backupSectionRoles) {
 		for _, item := range spec.Roles {
 			var row db.TableRole
 			err := s.DB.Where("name = ?", item.Name).First(&row).Error
@@ -1067,7 +1063,7 @@ func (s *Services) applySnapshot(snapshot *snapshotOut, mode string, dryRun, ove
 	}
 
 	// 用户组
-	if containsString(sections, backupSectionGroups) {
+	if slices.Contains(sections, backupSectionGroups) {
 		for _, item := range spec.Groups {
 			var row db.TableGroup
 			err := s.DB.Where("name = ?", item.Name).First(&row).Error
@@ -1125,7 +1121,7 @@ func (s *Services) applySnapshot(snapshot *snapshotOut, mode string, dryRun, ove
 	}
 
 	// 系统配置
-	if containsString(sections, backupSectionSystemCfg) {
+	if slices.Contains(sections, backupSectionSystemCfg) {
 		for _, item := range spec.SystemConfigs {
 			uid := strings.TrimSpace(item.UID)
 			switch {
@@ -1193,31 +1189,31 @@ func (s *Services) applySnapshot(snapshot *snapshotOut, mode string, dryRun, ove
 	//
 	// users / clusters 两段带资源版本 ⇒ 先做「版本冲突 / 内容一致」预判，
 	// 预判掉的条目不再交给写入段（对齐原 applyUsers / applyClusters 的判定顺序）。
-	if containsString(sections, backupSectionUsers) && len(spec.Users) > 0 {
+	if slices.Contains(sections, backupSectionUsers) && len(spec.Users) > 0 {
 		kept, slots := s.backupPrefilterUsers(spec.Users, overwrite, result)
 		start := len(result.Items)
 		s.backupApplyUsers(&snapshotSpecOut{Users: kept}, dryRun, result)
 		backupMergeSectionItems(result, start, slots)
 	}
-	if containsString(sections, backupSectionUserGroups) && len(spec.UserGroups) > 0 {
+	if slices.Contains(sections, backupSectionUserGroups) && len(spec.UserGroups) > 0 {
 		s.backupApplyUserGroups(spec, dryRun, result)
 	}
-	if containsString(sections, backupSectionGroupRoles) && len(spec.GroupRoles) > 0 {
+	if slices.Contains(sections, backupSectionGroupRoles) && len(spec.GroupRoles) > 0 {
 		s.backupApplyGroupRoles(spec, dryRun, result)
 	}
-	if containsString(sections, backupSectionKeySecrets) && len(spec.KeySecrets) > 0 {
+	if slices.Contains(sections, backupSectionKeySecrets) && len(spec.KeySecrets) > 0 {
 		s.backupApplyKeySecrets(spec, dryRun, result)
 	}
-	if containsString(sections, backupSectionClusters) && len(spec.Clusters) > 0 {
+	if slices.Contains(sections, backupSectionClusters) && len(spec.Clusters) > 0 {
 		kept, slots := s.backupPrefilterClusters(spec.Clusters, overwrite, result)
 		start := len(result.Items)
 		s.backupApplyClusters(&snapshotSpecOut{Clusters: kept}, dryRun, result)
 		backupMergeSectionItems(result, start, slots)
 	}
-	if containsString(sections, backupSectionHelmRepos) && len(spec.HelmRepos) > 0 {
+	if slices.Contains(sections, backupSectionHelmRepos) && len(spec.HelmRepos) > 0 {
 		s.backupApplyHelmRepos(spec, dryRun, result)
 	}
-	if containsString(sections, backupSectionLicenses) && len(spec.Licenses) > 0 {
+	if slices.Contains(sections, backupSectionLicenses) && len(spec.Licenses) > 0 {
 		s.backupApplyLicenses(spec, dryRun, result)
 	}
 
@@ -1576,7 +1572,7 @@ func validateBackupSystemConfigDays(spec *snapshotSpecOut, dryRun bool) error {
 // 每段都先判 ctx.sections.contains(...) ⇒ 快照没声明的段不会被误删）。
 func (s *Services) deleteNotInSnapshot(spec *snapshotSpecOut, sections []string) int {
 	deleted := 0
-	if containsString(sections, backupSectionRoles) {
+	if slices.Contains(sections, backupSectionRoles) {
 		names := map[string]bool{}
 		for _, item := range spec.Roles {
 			names[item.Name] = true
@@ -1591,7 +1587,7 @@ func (s *Services) deleteNotInSnapshot(spec *snapshotSpecOut, sections []string)
 			}
 		}
 	}
-	if containsString(sections, backupSectionGroups) {
+	if slices.Contains(sections, backupSectionGroups) {
 		groupNames := map[string]bool{}
 		for _, item := range spec.Groups {
 			groupNames[item.Name] = true

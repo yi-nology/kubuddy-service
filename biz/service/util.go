@@ -2,6 +2,7 @@ package service
 
 import (
 	"encoding/json"
+	"slices"
 	"time"
 
 	"github.com/oekit/authx/hash"
@@ -48,6 +49,9 @@ func derefInt(p *int) int { return ptrx.Deref(p, 0) }
 
 // fmtRandomToken 生成指定长度的随机十六进制令牌（2n 位小写 hex，oekit kitx/uidgen）。
 func fmtRandomToken(n int) string { return uidgen.RandomHex(n) }
+
+// containsString 判定字符串是否在切片中（标准库 slices.Contains 的薄封装）。
+func containsString(list []string, s string) bool { return slices.Contains(list, s) }
 
 // formatTime 按 Kuboard 的时间格式渲染时间。
 func formatTime(t time.Time) string {

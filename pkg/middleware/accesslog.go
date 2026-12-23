@@ -32,6 +32,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/oekit/logx"
+	"github.com/oekit/pkg/stringx"
 
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 )
@@ -214,16 +215,9 @@ func isStaticAssetPath(path string) bool {
 	return staticExts[strings.ToLower(path[dot:])]
 }
 
-// truncateForLog 按 rune 截断（不拆多字节字符），超长时加省略标记。
+// truncateForLog 按 rune 截断（不拆多字节字符），超长时加省略标记（oekit/pkg/stringx.FirstN）。
 func truncateForLog(s string, max int) string {
-	if len(s) <= max { // 字节数不超 ⇒ rune 数必不超，零分配快路径
-		return s
-	}
-	r := []rune(s)
-	if len(r) <= max {
-		return s
-	}
-	return string(r[:max]) + "…"
+	return stringx.FirstN(s, max, "…")
 }
 
 // roundMillis 把耗时折成毫秒、保留两位小数（0.01ms 精度足够看 p99）。

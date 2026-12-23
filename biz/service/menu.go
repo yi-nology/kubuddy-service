@@ -14,6 +14,7 @@ import (
 
 	"github.com/oekit/logx"
 	"github.com/oekit/pkg/cache"
+	"github.com/oekit/pkg/ptrx"
 
 	"github.com/cloudwego/hertz/pkg/app"
 	"gorm.io/gorm"
@@ -1255,7 +1256,7 @@ func (s *Services) getLoginUserProfile(ctx context.Context, c *app.RequestContex
 // boolPtr/strPtr 走 oekit pkg/ptrx（值拷贝取址，与原手写实现逐字节同义）。
 func boolPtr(v bool) *bool { return new(v) }
 
-func strPtr(v string) *string { return new(v) }
+func strPtr(v string) *string { return ptrx.Of(v) }
 
 // requestID 取当前请求的 Kb-Request-Id（由 middleware 生成）。
 func requestID(ctx context.Context) string {

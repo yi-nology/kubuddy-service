@@ -40,7 +40,6 @@ import (
 	"time"
 
 	"github.com/oekit/logx"
-	"github.com/oekit/pkg/timex"
 	"github.com/oekit/pkg/webhook"
 
 	"github.com/yi-nology/kubuddy-service/pkg/db"
@@ -102,8 +101,8 @@ func webhookConstantTimeEqualsHex(a, b string) bool {
 	return hmac.Equal([]byte(a), []byte(b))
 }
 
-// webhookParseTime 解析 createTime：Jackson 默认把 Date 序列化为 epoch millis
-// 数字；兼容 ISO 字符串形态。
+// webhookParseTime 解析 createTime：只认 Jackson 默认的 epoch millis 数字
+// （旧的 ISO 字符串形态兼容已移除）。
 func webhookParseTime(raw json.RawMessage) *time.Time {
 	if len(raw) == 0 || string(raw) == "null" {
 		return nil
@@ -112,12 +111,6 @@ func webhookParseTime(raw json.RawMessage) *time.Time {
 	if err := jsonUnmarshal(raw, &millis); err == nil {
 		t := time.UnixMilli(millis)
 		return &t
-	}
-	var s string
-	if err := jsonUnmarshal(raw, &s); err == nil && s != "" {
-		if t, ok := timex.ParseFirst(s, time.RFC3339, "2006-01-02 15:04:05"); ok {
-			return &t
-		}
 	}
 	return nil
 }

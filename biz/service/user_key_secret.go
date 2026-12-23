@@ -28,7 +28,6 @@ import (
 	"context"
 	"crypto/rand"
 	"errors"
-	"math"
 	"net/http"
 	"regexp"
 	"slices"
@@ -160,31 +159,14 @@ func uksecResourceVersion(body any) (int64, bool, bool) {
 	return 0, false, false
 }
 
-// formatFloat 把 JSON 数字（float64）渲染成最短十进制表示。
-//
-// Jackson 把 JSON 数字反序列化成 Integer/Long（整数）或 Double；
-// 渲染回字符串时整数不带小数点。Go 的 float64 默认渲染成 "1e+06" 之类，
-// 这里用 'f' 格式 + 去掉末尾 ".0" 对齐 Jackson 的整数形态。
-func formatFloat(f float64) string {
-	if f == math.Trunc(f) && math.Abs(f) < 1e15 {
-		return strconv.FormatInt(int64(f), 10)
-	}
-	return strconv.FormatFloat(f, 'f', -1, 64)
-}
-
-// uksecStringField 取字符串字段，兼容 JSON 数字（Jackson 会把数字转成字符串）。
+// uksecStringField 取字符串字段（不再兼容 JSON 数字强转字符串）。
 func uksecStringField(body any, path ...string) (string, bool) {
 	v, ok := authField(body, path...)
 	if !ok || v == nil {
 		return "", false
 	}
-	switch s := v.(type) {
-	case string:
-		return s, true
-	case float64:
-		return formatFloat(s), true
-	}
-	return "", false
+	s, ok := v.(string)
+	return s, ok
 }
 
 // uksecCheckBody 校验 KuboardUserKeySecret 请求体。

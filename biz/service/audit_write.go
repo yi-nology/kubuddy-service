@@ -212,8 +212,8 @@ func parseAuditK8s(p auditParsed) auditParsed {
 		// 复刻端不审计即可（/k8s-api/{cid} 这类路径本来也没有内容）。
 		return p
 	}
-	// 原版 cluster = splitted[2].split("\.")[0]：兼容 {cid}.{domain} 形式。
-	p.clusterID = strings.Split(segs[2], ".")[0]
+	// cluster 直接取路径段（不再兼容旧版 {cid}.{domain} 写法）。
+	p.clusterID = segs[2]
 	switch segs[3] {
 	case "api":
 		return parseAuditK8sCore(p, segs)

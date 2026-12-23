@@ -1,6 +1,7 @@
 package config
 
 import (
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
@@ -30,6 +31,12 @@ func TestShippedEtcConfigStrictLoads(t *testing.T) {
 
 // TestFullYAMLSchemaMapsAllSections 覆盖 etc/config.yaml 的全部分节键 → Config 字段。
 func TestFullYAMLSchemaMapsAllSections(t *testing.T) {
+	// CI workflow 全局设了 TZ=Asia/Shanghai；按「env > 文件」语义它会覆盖 YAML 里的
+	// timezone: UTC。本用例验证的是 YAML 映射，故临时清掉 TZ 并在结束后恢复。
+	if old, ok := os.LookupEnv("TZ"); ok {
+		_ = os.Unsetenv("TZ")
+		t.Cleanup(func() { _ = os.Setenv("TZ", old) })
+	}
 	p := writeConf(t, `
 server:
   port: 18080

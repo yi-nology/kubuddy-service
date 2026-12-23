@@ -221,6 +221,7 @@
 | ISSUE-192 | P2 | 前端 | **Element Plus 链接按钮（is-link）暗色配色与字重未对齐**：原版 `el-button--primary.is-link` 亮色 rgb(57,90,143) / 暗色 color(srgb .5288 .6035 .7284)（primary 55% 混正文），hover 亮 color(srgb .167451 .234314 .340784) / 暗 color(srgb .596667 .659216 .765686)（primary 45% 混正文），字重 400；复刻暗色仍为主色原色 rgb(57,90,143)、hover rgb(39,55,82)、字重 500（影响列表对象名链接、展开、行内 创建副本/编辑/YAML 等） | ✅ 已修（2026-12-21 第二十三轮：`global.css` 新增 `--kb-current-primary-text-hover`（亮暗同为 primary 45% 混正文），`.el-button.is-link { font-weight:400 }`、`.el-button.el-button--primary.is-link` 颜色走 `--kb-current-primary-text`、hover/focus 走 `--kb-current-primary-text-hover`；43 双侧复验明暗默认/hover 色与字重逐值一致；线上 index.html sha256 `0c1ea5f5dbf1b165…`） |
 | ISSUE-193 | P2 | 前端 | **全局搜索弹窗暗色主题与 ⌘K 徽标/范围条未对齐**：暗色遮罩 rgba(15,17,21,.32)（原版 rgba(0,0,0,.6)）、卡片阴影仍为亮色（原版 rgba(0,0,0,.55)）、输入框底色 rgb(14,18,25)（原版 rgb(10,13,20)）、输入框焦点环 rgba(120,160,220,.18)（原版 primary 24%）、图标/范围/分组/命名空间/页脚等辅助文字 #6b7280（原版暗色 rgb(139,145,157)）、激活项背景 rgb(14,18,25)（原版 primary 24%）、`<mark>` 高亮与查看全部仍为主色原色（原版 55% 混正文）；另 ⌘K 徽标缺 1px/2px 边框（同为 19 高但原版 content-box 带边框，宽 28.45 vs 26.45）、范围条多一条上边框（高度 46 vs 45）、底部/范围条分隔色 #eef0f3（原版 #f4f5f7），引导浮层暗色阴影未切 | ✅ 已修（2026-12-21 第二十四轮：`KubuddyGlobalSearch.vue` 遮罩/卡片/输入框/徽标/范围条/激活项/高亮/辅助文字全面改用主题变量（`--kb-color-bg-mask`、`--kb-shadow-lg`、`--kb-color-bg-base`、`--kb-color-primary-soft`、`--kb-current-primary-text`、`--kb-color-text-secondary`、`--kb-color-border-lighter` 等），徽标改 content-box + 1px/2px 边框 + line-height normal，范围条去掉上边框；`global.css` 暗色引导浮层补 `box-shadow: var(--kb-shadow-overlay)`；43 双侧复验明暗配色/阴影/尺寸逐项一致；线上 index.html sha256 `52a6d57c930a5c0c…`） |
 | ISSUE-194 | P2 | 前端 | **主题设置抽屉暗色细节未对齐**：抽屉阴影暗色仍为亮色阴影 rgba(16,24,40,.12)（原版 rgba(0,0,0,.55)）；未选中色板卡片边框亮 #eef0f3 / 暗 #1f232b（原版 --kb-color-border：#e5e7eb / #262a33）；色点内描边硬编码 #e5e7eb（原版暗色 #262a33）；选中对勾主色原色 #395a8f（原版暗色 55% 混正文）；accent 色点暗色仍用 #3b82f6（原版暗色 #60a5fa accentDark） | ✅ 已修（2026-12-21 第二十五轮：`KubuddyThemeSettings.vue` 抽屉阴影/卡片边框/圆点描边改用主题变量，对勾色改 `--kb-current-primary-text`，accent 圆点加 `palette-dot--accent` 类（亮 `--dot-light`=accent / 暗 `--dot-dark`=accentDark）；43 双侧复验阴影、边框、描边、对勾、accent 色点亮暗逐项一致；线上 index.html sha256 `59b7ffa4b04f66b6…`） |
+| ISSUE-195 | P2 | 前端 | **平台健康诊断页视觉规格未对齐**：页容器 padding 12px（原版 main 16/20 + kb-page 8/0）；标题行高 24 且无图标（原版高 32、16px 图标 + 标题 20/600 主色）；页头缺「自动刷新」下拉（原版 6 档：自动刷新 / 1 分钟每 2s / 3 分钟每 2s / 5 分钟每 3s / 10 分钟每 5s / 10 分钟每 10s），刷新按钮为 24px small（原版 32px 圆形）；卡片圆角 8/padding 0/无阴影/头部 59px（原版圆角 12/padding 16/带阴影 + 内阴影/头部 22px 无分隔线/标题 16-700）；评分区为 flex 120px 环（原版 grid 160px+1fr、环 140、数字 32/40、维度纵向 13px regular、轨道 #f2f4f7 圆角 9999、提示在维度列内）；平台自身/反向代理/请求长度预算的 el-descriptions 为 small（原版 default 14px）、内嵌面板按钮为 primary small/text（原版 default 32px 带刷新图标）、desc 12px（原版 13px secondary）、表格 small 12px（原版 default 14px）；FAQ 文案 12px（原版 13px） | ✅ 已修（2026-12-22 第二十六轮：`views/config/health/index.vue` + `components/{ProxyProbePanel,RequestSizePanel,ClusterTable,CacheResourceTable,FindingList}.vue` 逐项对齐；页头补诊断图标 + 标题 20/600 主色 + 圆形刷新按钮 + 「自动刷新」6 档下拉（到点自动回默认档）；卡片改 12px 圆角/16px padding/亮暗卡片阴影，头部 22px 无分隔线、标题 16/700、副标题 13px secondary；评分区改 160px+1fr grid、140 环、32/40 数字、纵向维度 13px regular、轨道 `--kb-color-bg-inset`、提示移入维度列；descriptions 改 default、面板按钮改 default+刷新图标、表格去 small、FAQ 13px；亮暗 43 双侧复验尺寸/颜色/阴影/下拉选项一致） |
 | ISSUE-166 | P3 | 后端 | **资源全景图抽屉 YAML 的嵌套对象字段序与原版不同，且缓存对象多出 `metadata.managedFields` 与 `null` 字段**（原版顶层/metadata 是 Java HashMap 桶序、嵌套保 apiserver 原序、NON_NULL 不写 null、缓存不含 managedFields；复刻此前全层字母序 + 有 managedFields + 有 `:null`。根因：`cluster_sync.go` 的 `saveSyncDataItemObj` 把对象解成 `map[string]any` 再 `mcpMarshalOrdered` 用 `sort.Strings` 序列化；输出侧 `clusterCacheItemOut.Data` 也是 `map[string]any`） | ✅ 已修（2026-12-16：`biz/service/cluster_object_content.go` 新增 `clusterObjectContent`（保序解码 → 删 `metadata.managedFields` → 顶层/metadata 按 Java HashMap 桶序 `javaHashMapKeyOrder` 重排、嵌套不动，`orderedmap.Map.Put` 自带 NON_NULL）；`cluster_sync.go:saveSyncDataItemObj` 改走它（失败回退旧路径）；`cluster_cache_list.go:toClusterCacheItem` 的 `Data` 改为保序结构；`cluster_cache2.go:listK8sObjectDirectly` 直连兜底同样保序。新增单测 `cluster_object_content_test.go` 4 例。**已实测**：`go test ./biz/service/... ./pkg/...` 全过；deploy 到 43 后 `restart-full-sync?scope=all` 重同步，43 双侧 cluster-cache 逐层键序 14/14 一致、`managedFields` 0 次、`:null` 0 次；`tools/kb_rm_yaml_order.mjs` 复拍 Pod/ConfigMap YAML **逐行一致**（3670 / 3416 字节，仅差原版末尾零宽字符）；`tools/kb_rm_yaml_toggles.mjs` 四种开关组合两侧同长（3670/5440 vs 3672/5442，差 2 字节零宽字符），取消勾选「隐藏 ManagedFields」两侧文本都不变） |
 | ISSUE-163 | P3 | 前端 | **资源全景图详情抽屉「YAML」页签的键序与原版不同**（原版 ConfigMap 顶层 `metadata → apiVersion → data → kind`、metadata 内 `uid → resourceVersion → name → namespace → creationTimestamp → annotations`；复刻端是字母序 `apiVersion → data → kind → metadata`） | ✅ 已修（2026-12-16：**前端** `detailYaml.ts` 加 Java `String.hashCode` + `HashMap` 桶序（`tableSizeFor`）重排**顶层与 metadata**；43 双侧 `tools/kb_rm_yaml_order.mjs` 复拍：ConfigMap 逐行一致（归一化零宽字符/不换行空格/行尾空白）、Pod/Service 顶层与 metadata 键序一致（提交 `a6a7b5a`）。**残留**：嵌套对象字段序仍为字母序（后端落库时把 JSON 解成 Go map 丢了原序） ⇒ 归 **ISSUE-166**） |
 | ISSUE-160 | P2 | 前端 | **/k8s/config-storage（configmaps）列表「大小」列与原版不一致**：原版按 data 各值 **UTF-8 字节数**之和、**1024 进制**、>=10 取整渲染（3983 B ⇒ `3.9 KB`），复刻旧实现用 `String.length` + 十进制 1000 且含 binaryData（⇒ `4.0 KB`） | ✅ 已修（2026-12-15：`columns.ts` 改 `humanSizeOriginal` + `configMapDataBytes`（TextEncoder UTF-8、1024 进制、>=10 取整、不含 binaryData）；补回归测试 5 例 + 变异自证；43 复拍 configmaps/deployments 两页 0 差异） |
@@ -10277,3 +10278,46 @@ viewBox 均为 `0 0 1024 1024`、渲染尺寸均为 18×18；首页 / 集群管�
 **门禁**：`oxfmt --check`、`eslint`、`stylelint`、`vue-tsc`、`pnpm run build:ele` 全过。
 **部署**：`deploy/k3s43/deploy.sh apply` 成功；线上首页 sha256 `59b7ffa4b04f66b6…` == 本地产物。
 **提交**：kubuddy-frontend `fix(ui): 主题设置抽屉暗色阴影/色板边框/色点描边/accent 色点对齐原版`（已推送）。
+
+### ISSUE-195 平台健康诊断页视觉规格对齐 —— ✅ 已修（第二十六轮）
+
+**怎么发现的**：ISSUE-194 后在 43 环境双侧（30895 原版 / 30893 复刻）对 `/config/health` 做 DOM + computed style 采集，发现页容器、页头、卡片、评分区、descriptions、内嵌面板按钮、表格、FAQ 均有明显规格差。
+
+**原版规格（30895 实测）**：
+- 页容器：`main.el-main` padding 16px 20px，`.kb-page` padding 8px 0；内容 x=231 / w=1349，标题行 y=80。
+- 页头 `.kb-page__title-row`：高 32、margin 0 0 12px；左侧 `i.el-icon.kb-page-title-icon` 20×20（svg 16×16，主色、margin-right 8）+ `span.kb-page__title` 20px/600/主色/margin-right 12/line-height 25；右侧 `.kb-page__buttons` gap 4：圆形刷新按钮 default 32×32（padding 8、边框 #e5e7eb、图标 14px）+ 「自动刷新」下拉 140×32（圆角 8、placeholder 色 regular、margin-left 12）。
+- 「自动刷新」6 档中文选项：自动刷新 / 1 分钟内，每 2 秒刷新 / 3 分钟内，每 2 秒刷新 / 5 分钟内，每 3 秒刷新 / 10 分钟内，每 5 秒刷新 / 10 分钟内，每 10 秒刷新；默认档 8s 内 0 次诊断请求。
+- 卡片 `.card.health-section`：圆角 12、padding 16、边框 #eef0f3（暗 #262a33）、阴影亮 `0 1px 2px rgba(16,24,40,.05), inset 0 1px 0 rgba(255,255,255,.6)` / 暗 `0 1px 2px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06)`；卡片间距 12。
+- 卡片头 `.kb-header`：高 22、margin 0 0 16、无 padding/border-bottom；标题 16px/700 正文色；`.health-section__extra` 13px/400 secondary。
+- 评分区：`.health-score` grid `160px 1fr`、gap 20、align-items center；环 140×140（数字 32/600/line-height 40、caption 12px secondary、轨道 `--kb-color-bg-inset` #f2f4f7 / 暗 #0c1016）；维度列纵向 gap 8，每项 gap 4，head 13px regular（#4b5563）、label 13/400、score 13/500、line-height normal；轨道 h6 圆角 9999、底 `--kb-color-bg-inset`；说明 `.health-score__hint` 在维度列内（12px/18px secondary、margin 0）。
+- `el-descriptions` 默认尺寸（14px，td padding 8px 11px）；面板按钮 default（32px，padding 8 15，圆角 8，带 14px 刷新图标）；`.health-proxy__desc` / `.health-reqsize__desc` 13px secondary、gap 8；`.health-reqsize__desc` 不换行撑满；`.health-findings` gap 8。
+- 表格（集群 / 缓存资源）default 尺寸：cell 14px / padding 0 12px / line-height 23，th 14px/600 regular、padding 8px 0。
+- FAQ：`.health-section__intro` 13px secondary margin 0 0 8；`.health-faq` 纵向 gap 4；行 13px/line-height 19.5 gap 8，label regular。
+
+**修复**（`apps/web-ele/src/views/config/health/`）：
+- `index.vue`：页容器 padding 24px 20px（等价原版 main 16/20 + kb-page 8/0）gap 12；标题行改图标 + 20/600 主色标题 + 圆形刷新按钮 + 「自动刷新」6 档 el-select（`AUTO_REFRESH_OPTIONS` 真实定时器，到点回到默认档）；卡片用 `--health-card-border/shadow`（`:global(html.dark .health-page)` 覆写暗色）；卡片头改 `.kb-header` 结构（22px/16-700/13px secondary）；评分区改 grid + 140 环 + 32/40 数字 + 纵向维度 + 提示移入维度容器；平台自身 descriptions 去 small；FAQ 改 `.health-faq` 结构。
+- `ProxyProbePanel.vue` / `RequestSizePanel.vue`：按钮改 default + 刷新图标（`#icon` 插槽），descriptions 去 small，desc 13px secondary，面板容器 flex gap 12、去掉 mt-3/note margin。
+- `ClusterTable.vue` / `CacheResourceTable.vue`：el-table 去掉 size="small"（恢复 14px cell/表头）。
+- `FindingList.vue`：gap 10 → 8。
+
+**43 双侧复验（30895 / 30893）**：
+| 指标 | 原版 30895 | 复刻 30893 |
+|---|---|---|
+| 页内容 x / w / 标题行 y/h | 231 / 1349 / 80 / 32 | 一致 |
+| 标题图标 / 标题文字 | 20×20 主色 / 20-600 主色 lh25 | 一致 |
+| 刷新按钮 / 自动刷新下拉 | 32×32 / 140×32，x=1396/1440 | 一致 |
+| 下拉选项（中文 6 档） / 默认 8s 请求数 | 6 档 / 0 | 一致 |
+| 卡片圆角/padding/边框/阴影（亮/暗） | 12 / 16 / #eef0f3·#262a33 / 亮暗阴影 | 一致 |
+| 卡片头高/边距/标题/副标题 | 22 / 16 / 16-700 / 13 secondary | 一致 |
+| 评分区 grid / 环 / 数字 / 维度高 | 160+1135 gap20 / 140 / 32-40 / 28（整列 162） | 一致 |
+| 维度 head/label/score 颜色字号 | 13 regular #4b5563（亮）/ #b6bbc6（暗） | 一致 |
+| 轨道底色（亮/暗） | #f2f4f7 / #0c1016 | 一致 |
+| 提示位置 / 字号行高 | 维度列内 x=428 w=1135 / 12-18 | 一致 |
+| 内嵌面板按钮高度/宽度 | 32 / 109.125、137.688 | 一致 |
+| descriptions 字号/单元格 padding | 14 / 8px 11px | 一致 |
+| 表格 cell 字号/line-height / th | 14 / 23 / 600 #4b5563 | 一致 |
+| FAQ 标题/正文/intro | 13-500 / 13 lh19.5 / 13 secondary | 一致 |
+
+**门禁**：`oxfmt --check`、`eslint`、`stylelint`、`vue-tsc`、`pnpm run build:ele` 全过；页面无 JS 报错。
+**部署**：`deploy/k3s43/deploy.sh apply` 成功；线上首页与本地一致。
+**提交**：kubuddy-frontend `fix(ui): 平台健康诊断页视觉规格对齐原版`（已推送）。

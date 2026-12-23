@@ -10,7 +10,6 @@ import (
 	"flag"
 	"log/slog"
 	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -50,32 +49,14 @@ import (
 var (
 	// -config 是主配置路径（默认 etc/config.yaml，与同族项目/oekit 约定一致）。
 	configFile = flag.String("config", config.DefaultPath, "配置文件路径")
-	// -conf 是已废弃别名（旧部署脚本用），等价于 -config。
-	legacyConfigFile = flag.String("conf", "", "已废弃：请改用 -config")
-	skipDDL          = flag.Bool("skip-ddl", false, "跳过数据库建表/升级脚本")
+	skipDDL    = flag.Bool("skip-ddl", false, "跳过数据库建表/升级脚本")
 )
 
 func main() {
 	flag.Parse()
-	if *legacyConfigFile != "" {
-		*configFile = *legacyConfigFile
-	}
 	setupLogger()
 
-	// 统一位置是 etc/config.yaml；它不存在时回退同级的旧路径 conf/config.yaml
-	// （兼容升级中的现网 PVC，旧键名亦在 pkg/config 保留别名）。
-	resolvedConfigFile := *configFile
-	if _, err := os.Stat(resolvedConfigFile); err != nil && os.IsNotExist(err) {
-		if legacy := legacyConfigPath(resolvedConfigFile); legacy != "" {
-			if _, legacyErr := os.Stat(legacy); legacyErr == nil {
-				logx.Warn("未找到统一配置文件，回退旧路径（请迁移到 etc/config.yaml）",
-					"missing", *configFile, "legacy", legacy)
-				resolvedConfigFile = legacy
-			}
-		}
-	}
-
-	cfg, err := config.Load(resolvedConfigFile)
+	cfg, err := config.Load(*configFile)
 	if err != nil {
 		logx.Error("加载配置失败", "err", err)
 		os.Exit(1)
@@ -432,16 +413,6 @@ func main() {
 	}
 }
 
-// legacyConfigPath 把 .../etc/config.yaml 映射到同级的 .../conf/config.yaml
-// （旧配置位置）；其它路径返回空串。仅用于统一位置迁移期的兼容回退。
-func legacyConfigPath(path string) string {
-	clean := filepath.Clean(path)
-	if filepath.Base(clean) != "config.yaml" || filepath.Base(filepath.Dir(clean)) != "etc" {
-		return ""
-	}
-	return filepath.Join(filepath.Dir(filepath.Dir(clean)), "conf", "config.yaml")
-}
-
 // applyLogLevel 用配置里的日志级别重建日志门面（issue #16 的 Nacos 托管面）。
 //
 // 为什么要在 setupLogger 之后再做一次：setupLogger 必须在 config.Load 之前跑
@@ -468,7 +439,6 @@ func setupLogger() {
 	// 级别双闸门等价：logx 在 emit 前 ShouldLog 判级（BaseLogger.Level，
 	// 由 NewSlogLogger 构造时读 LOG_LEVEL），slog Handler 端再判一次
 	//（恒 Debug = 不拦）——原版语义是 Handler 单闸，两闸对最终输出的过滤
-	// 效果一致，差别只是双保险。KUBOARD_LOG_LEVEL 兼容映射在 pkg/config 收敛。
 	handler := slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelDebug})
 	logx.SetDefault(logx.NewSlogLogger("kuboard", logx.WithHandler(handler)))
 }

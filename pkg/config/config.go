@@ -105,9 +105,6 @@ type Config struct {
 	LogLevel string `env:"LOG_LEVEL"`
 	// AccessLog 是访问日志开关（原 KUBOARD_ACCESS_LOG 环境变量；默认开）。
 	AccessLog Toggle `default:"on" env:"KUBOARD_ACCESS_LOG"`
-	// LegacyLogLevel 是历史 KUBOARD_LOG_LEVEL 兼容位（旧实现只在 =debug 且
-	// LOG_LEVEL 未设时映射到 DEBUG）；归一化在 normalize 中完成。
-	LegacyLogLevel string `env:"KUBOARD_LOG_LEVEL"`
 	// LogStreamPort 是独立端口（日志流 / exec 终端 / plan SSE / 探针 / metrics）。
 	//
 	// ⚠ env 名沿用既有的 LOGSTREAM_PORT（原实现直接读 env）⇒ 行为不变，
@@ -317,9 +314,6 @@ func Load(configFile string) (*Config, error) {
 // 引号的标量；yaml.v3 严格解码会直接报「cannot unmarshal !!str into int」把启动
 // 打挂。解析不了的真错值（如 port: abc）仍 fail-closed。严格模式（WithStrict）
 // 下未知键直接拒载，报错带嵌套路径与该层合法键清单。
-//
-// 兼容旧键名：kuboard.docs.enable-swagger / kuboard.sync.deleted-data-ttl-days /
-// server.max-http-request-header-size 保留为别名（旧 conf/config.yaml 可直接平移）。
 type fileConfig struct {
 	Server   *fileServer   `yaml:"server"`
 	Log      *fileLog      `yaml:"log"`
@@ -335,14 +329,13 @@ type fileConfig struct {
 }
 
 type fileServer struct {
-	Port                           *lenientInt    `yaml:"port"`
-	RPCPort                        *lenientInt    `yaml:"rpc_port"`
-	LogStreamPort                  *lenientInt    `yaml:"log_stream_port"`
-	StaticDir                      *lenientString `yaml:"static_dir"`
-	MaxHTTPRequestHeaderSize       *lenientString `yaml:"max_http_request_header_size"`
-	MaxHTTPRequestHeaderSizeLegacy *lenientString `yaml:"max-http-request-header-size"`
-	RequestIdle                    *time.Duration `yaml:"request_idle"`
-	Timezone                       *lenientString `yaml:"timezone"`
+	Port                     *lenientInt    `yaml:"port"`
+	RPCPort                  *lenientInt    `yaml:"rpc_port"`
+	LogStreamPort            *lenientInt    `yaml:"log_stream_port"`
+	StaticDir                *lenientString `yaml:"static_dir"`
+	MaxHTTPRequestHeaderSize *lenientString `yaml:"max_http_request_header_size"`
+	RequestIdle              *time.Duration `yaml:"request_idle"`
+	Timezone                 *lenientString `yaml:"timezone"`
 }
 
 type fileLog struct {
@@ -414,13 +407,11 @@ type fileKuboard struct {
 }
 
 type fileDocs struct {
-	EnableSwagger       *lenientBool `yaml:"enable_swagger"`
-	EnableSwaggerLegacy *lenientBool `yaml:"enable-swagger"`
+	EnableSwagger *lenientBool `yaml:"enable_swagger"`
 }
 
 type fileSync struct {
-	DeletedDataTTLDays       *lenientInt `yaml:"deleted_data_ttl_days"`
-	DeletedDataTTLDaysLegacy *lenientInt `yaml:"deleted-data-ttl-days"`
+	DeletedDataTTLDays *lenientInt `yaml:"deleted_data_ttl_days"`
 }
 
 type fileHelm struct {
@@ -526,11 +517,8 @@ func (fc *fileConfig) applyTo(c *Config) {
 		if s.StaticDir != nil {
 			c.StaticDir = string(*s.StaticDir)
 		}
-		switch {
-		case s.MaxHTTPRequestHeaderSize != nil:
+		if s.MaxHTTPRequestHeaderSize != nil {
 			c.MaxHTTPRequestHeaderSize = string(*s.MaxHTTPRequestHeaderSize)
-		case s.MaxHTTPRequestHeaderSizeLegacy != nil:
-			c.MaxHTTPRequestHeaderSize = string(*s.MaxHTTPRequestHeaderSizeLegacy)
 		}
 		if s.RequestIdle != nil {
 			c.RequestIdle = *s.RequestIdle
@@ -673,21 +661,11 @@ func (fc *fileConfig) applyTo(c *Config) {
 		}
 	}
 	if k := fc.Kuboard; k != nil {
-		if k.Docs != nil {
-			switch {
-			case k.Docs.EnableSwagger != nil:
-				c.SwaggerOn = bool(*k.Docs.EnableSwagger)
-			case k.Docs.EnableSwaggerLegacy != nil:
-				c.SwaggerOn = bool(*k.Docs.EnableSwaggerLegacy)
-			}
+		if k.Docs != nil && k.Docs.EnableSwagger != nil {
+			c.SwaggerOn = bool(*k.Docs.EnableSwagger)
 		}
-		if k.Sync != nil {
-			switch {
-			case k.Sync.DeletedDataTTLDays != nil:
-				c.SyncDeletedDataTTLDays = int(*k.Sync.DeletedDataTTLDays)
-			case k.Sync.DeletedDataTTLDaysLegacy != nil:
-				c.SyncDeletedDataTTLDays = int(*k.Sync.DeletedDataTTLDaysLegacy)
-			}
+		if k.Sync != nil && k.Sync.DeletedDataTTLDays != nil {
+			c.SyncDeletedDataTTLDays = int(*k.Sync.DeletedDataTTLDays)
 		}
 		if k.AdminDefaultPassword != nil {
 			c.AdminDefaultPassword = string(*k.AdminDefaultPassword)
@@ -703,12 +681,6 @@ func (fc *fileConfig) applyTo(c *Config) {
 
 // normalize 把 JDBC 风格的 URL 归一化成各驱动认识的形态，并推断 SQLMode。
 func (c *Config) normalize() {
-	// KUBOARD_LOG_LEVEL 兼容映射（原 main.setupLogger：仅 =debug 且 LOG_LEVEL
-	// 未设置时映射为 DEBUG）——收敛到配置层，main 不再直接读环境变量。
-	if strings.TrimSpace(c.LogLevel) == "" && strings.TrimSpace(c.LegacyLogLevel) == "debug" {
-		c.LogLevel = "debug"
-	}
-
 	switch {
 	case strings.Contains(c.DBDriver, "postgresql"), strings.Contains(c.DBURL, "jdbc:postgresql"):
 		c.SQLMode = SQLModePostgre

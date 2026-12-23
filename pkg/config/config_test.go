@@ -35,7 +35,7 @@ func TestLoadDefaultsWithoutFile(t *testing.T) {
 }
 
 func TestLoadFileProvidesServerAndSwagger(t *testing.T) {
-	p := writeConf(t, "server:\n  port: 18080\nkuboard:\n  docs:\n    enable-swagger: true\n")
+	p := writeConf(t, "server:\n  port: 18080\nkuboard:\n  docs:\n    enable_swagger: true\n")
 	c, err := Load(p)
 	if err != nil {
 		t.Fatalf("Load() error = %v", err)
@@ -177,7 +177,7 @@ func TestGormDSNPostgreKeepsKVForm(t *testing.T) {
 // 带引号的整数/布尔照常生效；真错值 fail-closed（Spring 绑定失败同结局）。
 func TestFileScalarCoercion(t *testing.T) {
 	t.Run("带引号的标量", func(t *testing.T) {
-		p := writeConf(t, "server:\n  port: \"18081\"\nkuboard:\n  docs:\n    enable-swagger: \"true\"\n")
+		p := writeConf(t, "server:\n  port: \"18081\"\nkuboard:\n  docs:\n    enable_swagger: \"true\"\n")
 		c, err := Load(p)
 		if err != nil {
 			t.Fatalf("带引号标量不应报错: %v", err)
@@ -205,12 +205,24 @@ func TestFileScalarCoercion(t *testing.T) {
 			t.Fatal("严格模式（WithStrict）下未知键应拒载")
 		}
 	})
+	t.Run("旧键名不再兼容（严格拒载）", func(t *testing.T) {
+		for _, body := range []string{
+			"server:\n  max-http-request-header-size: 32KB\n",
+			"kuboard:\n  docs:\n    enable-swagger: true\n",
+			"kuboard:\n  sync:\n    deleted-data-ttl-days: 7\n",
+		} {
+			p := writeConf(t, body)
+			if _, err := Load(p); err == nil {
+				t.Fatalf("旧键名应被严格模式拒载: %q", body)
+			}
+		}
+	})
 }
 
 // TestFileExplicitZeroPreserved 钉住「键缺失 ≠ 显式零值」：文件显式写 0 必须压过
 // default tag（30），与旧实现的指针/存在性判定一致。
 func TestFileExplicitZeroPreserved(t *testing.T) {
-	p := writeConf(t, "kuboard:\n  sync:\n    deleted-data-ttl-days: 0\n")
+	p := writeConf(t, "kuboard:\n  sync:\n    deleted_data_ttl_days: 0\n")
 	c, err := Load(p)
 	if err != nil {
 		t.Fatalf("Load: %v", err)

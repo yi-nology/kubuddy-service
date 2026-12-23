@@ -181,31 +181,18 @@ func TestNewConfigFieldsEnvOverride(t *testing.T) {
 	}
 }
 
-// TestLegacyLogLevelCompat 钉住旧 KUBOARD_LOG_LEVEL=debug 兼容映射（LOG_LEVEL 未设
-// 时才生效），与旧 main.setupLogger 语义一致。
-func TestLegacyLogLevelCompat(t *testing.T) {
-	t.Run("仅 KUBOARD_LOG_LEVEL=debug", func(t *testing.T) {
-		t.Setenv("LOG_LEVEL", "")
-		t.Setenv("KUBOARD_LOG_LEVEL", "debug")
-		c, err := Load("")
-		if err != nil {
-			t.Fatalf("Load: %v", err)
-		}
-		if c.LogLevel != "debug" {
-			t.Fatalf("LogLevel = %q, want debug", c.LogLevel)
-		}
-	})
-	t.Run("LOG_LEVEL 已设时不覆盖", func(t *testing.T) {
-		t.Setenv("LOG_LEVEL", "warn")
-		t.Setenv("KUBOARD_LOG_LEVEL", "debug")
-		c, err := Load("")
-		if err != nil {
-			t.Fatalf("Load: %v", err)
-		}
-		if c.LogLevel != "warn" {
-			t.Fatalf("LogLevel = %q, want warn", c.LogLevel)
-		}
-	})
+// TestLegacyLogLevelEnvRemoved 钉住旧 KUBOARD_LOG_LEVEL 兼容映射已移除：
+// 只认 LOG_LEVEL / 配置文件 log.level，旧变量不再生效。
+func TestLegacyLogLevelEnvRemoved(t *testing.T) {
+	t.Setenv("LOG_LEVEL", "")
+	t.Setenv("KUBOARD_LOG_LEVEL", "debug")
+	c, err := Load("")
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if c.LogLevel != "" {
+		t.Fatalf("KUBOARD_LOG_LEVEL 已不再兼容，LogLevel = %q，want 空", c.LogLevel)
+	}
 }
 
 // TestToggleSemantics 钉住两个开关各自的历史解析口径。

@@ -22,7 +22,7 @@ func TestSyncDeletedDataTTLDays(t *testing.T) {
 
 	t.Run("YAML 覆盖", func(t *testing.T) {
 		path := filepath.Join(t.TempDir(), "config.yaml")
-		body := "kuboard:\n  sync:\n    deleted-data-ttl-days: 7\n"
+		body := "kuboard:\n  sync:\n    deleted_data_ttl_days: 7\n"
 		if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
 			t.Fatalf("写配置失败: %v", err)
 		}
@@ -37,7 +37,7 @@ func TestSyncDeletedDataTTLDays(t *testing.T) {
 
 	t.Run("环境变量覆盖 YAML", func(t *testing.T) {
 		path := filepath.Join(t.TempDir(), "config.yaml")
-		body := "kuboard:\n  sync:\n    deleted-data-ttl-days: 7\n"
+		body := "kuboard:\n  sync:\n    deleted_data_ttl_days: 7\n"
 		if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
 			t.Fatalf("写配置失败: %v", err)
 		}

@@ -11,6 +11,7 @@
 > | [yi-nology/kubuddy](https://github.com/yi-nology/kubuddy) | 官网 · 文档 · 版本页 · K8s 部署清单 |
 >
 > 三仓**版本同轨**，版本页见 <https://yi-nology.github.io/kubuddy/changelog/>。
+> 升级前请阅读 [v0.5.0 迁移说明](docs/upgrade-v0.5.0.md)。
 
 > **命名说明**：本项目代号 **KuBuddy**（KuBuddy 是 Kuboard v4 的 Go 重写，独立品牌）。
 > 复刻来源 Kuboard 是上游项目，其**接口契约保持不变**：
@@ -672,7 +673,7 @@ HTTP 面外，另开一个**只读**的 Kitex RPC 面，并随仓提供 `rpcx/` 
 平台 / 其他 Go 服务对接 kubuddy 的 SDK 在独立仓库：
 [`yi-nology/kubuddy-sdk`](https://github.com/yi-nology/kubuddy-sdk)（多语言布局：共享
 `spec/` 契约 + `go/`、`python/`、`java/`、`rust/` 语言目录；Go 模块
-`github.com/yi-nology/kubuddy-sdk/go`，tag `go/v0.2.0`）。本仓不再内嵌 SDK 代码；
+`github.com/yi-nology/kubuddy-sdk/go`，使用 `go/vX.Y.Z` 标签）。本仓不再内嵌 SDK 代码；
 契约面变化时按该仓 `tools/sync-spec.py` 同步（RPC 生成代码内嵌于 `go/rpc/internal/kubuddyrpc/`）。
 
 | 包（导入路径） | 对接面 | 鉴权 |
@@ -682,8 +683,11 @@ HTTP 面外，另开一个**只读**的 Kitex RPC 面，并随仓提供 `rpcx/` 
 | `github.com/yi-nology/kubuddy-sdk/go/rpc` | Kitex 只读 RPC（9091，NNS 名 `kubuddy-rpc`） | metadata `x-kubuddy-access-key` = `<AK>.<SK>` |
 
 ```bash
-go get github.com/yi-nology/kubuddy-sdk/go@v0.2.0
+go get github.com/yi-nology/kubuddy-sdk/go@latest
 ```
 
 安装、代码示例、错误 / 重试口径与 RPC 契约同步步骤见该仓
 [README](https://github.com/yi-nology/kubuddy-sdk#readme)。
+
+发布中心等服务只需核对特定 Deployment 和 Pod 时，请使用[独立的观察凭据](docs/deployment-observer.md)。
+从 v0.5.0 起，可按调用方分别设置有效期和目标范围，并在轮换期间保留新旧两条授权。

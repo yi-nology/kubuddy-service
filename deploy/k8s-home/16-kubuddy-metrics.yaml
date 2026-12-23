@@ -1,0 +1,24 @@
+# 指标抓取专用 headless Service（2026-12-23）。
+#
+# 用途：给 fuxi-monitoring/prometheus（ConfigMap prometheus-config 的 kubuddy-service job）
+# 的 dns_sd_configs 提供**每个 kubuddy-service Pod** 的 A 记录 ⇒ 直接抓各 Pod 的
+# 19095/metrics（与探针同端口的独立端口，主端口 9090 无新增路径）。
+# 为什么不用普通 Service：单 ClusterIP target 每次抓取被 kube-proxy 随机打到某个副本，
+# 多副本时计数器反复跳变；headless 让每个副本各自成一个 target。
+#
+# 应用：kubectl --context prod-home apply -f deploy/k8s-home/16-kubuddy-metrics.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: kubuddy-metrics
+  namespace: kuboard
+  labels:
+    app: kubuddy-service
+spec:
+  clusterIP: None
+  selector:
+    app: kubuddy-service
+  ports:
+    - name: metrics
+      port: 19095
+      targetPort: 19095

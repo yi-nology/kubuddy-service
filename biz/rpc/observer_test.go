@@ -1,10 +1,12 @@
 package rpc
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -69,4 +71,89 @@ func TestObserverScopeAndCredential(t *testing.T) {
 		_, err = svc.observeDeployments(ctx, req, raw)
 		assertBizCode(t, err, CodeForbidden)
 	}
+}
+
+func TestObserverGrantsAreIsolatedAndRotatable(t *testing.T) {
+	now := time.Unix(1800000000, 0)
+	key := func(ch string) string { return "obs-" + strings.Repeat(ch, 16) + "." + strings.Repeat(ch, 64) }
+	grant := func(token, cluster, namespace, name string) observerGrant {
+		digest := sha256.Sum256([]byte(token))
+		return observerGrant{
+			TokenSHA256: hex.EncodeToString(digest[:]), Expires: now.Add(time.Hour).Unix(),
+			Scope: service.DeploymentScope{
+				ClusterID: cluster, APIServer: "https://cluster.test", Namespace: namespace,
+				Targets: map[string]string{name: "app"},
+			},
+		}
+	}
+	policy := func(grants ...observerGrant) []byte {
+		t.Helper()
+		b, err := json.Marshal(grants)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+	first, second := grant(key("a"), "c1", "alpha", "web"), grant(key("b"), "c2", "beta", "worker")
+	both := policy(first, second)
+	check := func(token string, raw []byte, want *observerGrant) {
+		t.Helper()
+		scope, err := observerScope(token, raw, now)
+		if want == nil {
+			assertBizCode(t, err, CodeUnauthorized)
+			if scope != nil || strings.Contains(err.Error(), token) {
+				t.Fatal("invalid grant leaked scope or token")
+			}
+			return
+		}
+		if err != nil || scope == nil || !reflect.DeepEqual(*scope, want.Scope) {
+			t.Fatal("wrong scope", err)
+		}
+	}
+	check(key("a"), both, &first)
+	check(key("b"), both, &second)
+	check(key("c"), both, nil)
+	check(key("a"), policy(second), nil)
+
+	// A valid token cannot borrow another entry's cluster.
+	ctx := metainfo.WithPersistentValue(t.Context(), rpcx.AccessKeyMetaKey, key("a"))
+	id, group, resource, page, size := "c2", "apps", "deployments", int64(1), int64(32)
+	_, err := (&Service{}).observeDeployments(ctx, &gen.ListK8sObjectsReq{
+		ClusterId: &id, ApiGroup: &group, Resource: &resource, PageNum: &page, PageSize: &size,
+	}, both)
+	assertBizCode(t, err, CodeForbidden)
+
+	next := grant(key("c"), "c1", "alpha", "web")
+	check(key("c"), policy(first, next), &next)
+	check(key("a"), policy(first, next), &first)
+	first.Expires = now.Unix()
+	check(key("a"), policy(first, next), nil)
+	check(key("c"), policy(first, next), &next)
+	check(key("b"), policy(first, second), &second)
+
+	dup := first
+	dup.TokenSHA256 = strings.ToUpper(second.TokenSHA256)
+	bad := first
+	bad.Scope.Targets = map[string]string{"*": "app"}
+	for _, raw := range [][]byte{
+		policy(second, dup), policy(second, second), policy(second, bad), policy(second, observerGrant{}),
+		[]byte("[]"), []byte("[null]"), []byte("null"), []byte(" "), append(both, '1'),
+		[]byte(strings.Replace(string(both), `"scope":`, `"scope":{},"scope":`, 1)),
+		[]byte(strings.Replace(string(both), `"expires":`, `"unexpected":false,"expires":`, 1)),
+		[]byte(strings.Replace(string(both), `"tokenSHA256":`, `"TokenSHA256":`, 1)),
+		append(both, bytes.Repeat([]byte(" "), maxObserverPolicyBytes)...),
+	} {
+		check(key("b"), raw, nil)
+	}
+
+	var many []observerGrant
+	for i := range maxObserverGrants + 1 {
+		g := second
+		digest := sha256.Sum256([]byte{byte(i)})
+		g.TokenSHA256 = hex.EncodeToString(digest[:])
+		many = append(many, g)
+	}
+	many[0] = second
+	check(key("b"), policy(many[:maxObserverGrants]...), &second)
+	check(key("b"), policy(many...), nil)
 }

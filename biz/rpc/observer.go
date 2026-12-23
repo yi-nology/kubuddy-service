@@ -6,12 +6,13 @@ import (
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/hex"
-	"encoding/json"
 	"io"
 	"os"
 	"regexp"
 	"strings"
 	"time"
+
+	strictjson "sigs.k8s.io/json"
 
 	"github.com/yi-nology/kubuddy-service/biz/service"
 	rpc "github.com/yi-nology/kubuddy-service/kitex_gen/kubuddyrpc"
@@ -21,7 +22,11 @@ import (
 // A reserved AK namespace keeps a deployment observer separate from a user's
 // database key. No observer token can enter a general-purpose RPC handler.
 // Only the fingerprint and its fixed read scope are mounted on the server.
-const observerPolicyFile = "/var/run/secrets/kubuddy-observer/policy.json"
+const (
+	observerPolicyFile     = "/var/run/secrets/kubuddy-observer/policy.json"
+	maxObserverGrants      = 32
+	maxObserverPolicyBytes = 128 << 10
+)
 
 var observerToken = regexp.MustCompile(`^obs-[a-f0-9]{16}\.[a-f0-9]{64}$`)
 
@@ -35,23 +40,53 @@ func isObserver(ctx context.Context) bool {
 	return strings.HasPrefix(rpcx.CallerCredentialFromContext(ctx), "obs-")
 }
 
+// The original single grant remains valid. An array assigns independent
+// scopes to services and supports overlapping keys during a rotation. Never
+// merge grants or select a scope using fields supplied by an RPC request.
 func observerScope(token string, raw []byte, now time.Time) (*service.DeploymentScope, error) {
 	deny := NewBizError(CodeUnauthorized, "deployment observer unavailable")
-	if len(raw) == 0 || len(raw) > 8192 || !observerToken.MatchString(token) {
+	if len(raw) == 0 || len(raw) > maxObserverPolicyBytes || !observerToken.MatchString(token) {
 		return nil, deny
 	}
-	var grant observerGrant
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.DisallowUnknownFields()
-	if dec.Decode(&grant) != nil || dec.Decode(new(any)) != io.EOF || grant.Expires <= now.Unix() || !grant.Scope.Valid() {
-		return nil, deny
+	policy := bytes.TrimSpace(raw)
+	var grants []observerGrant
+	if len(policy) > 0 && policy[0] == '[' {
+		if strict, err := strictjson.UnmarshalStrict(raw, &grants); err != nil || len(strict) != 0 ||
+			len(grants) == 0 || len(grants) > maxObserverGrants {
+			return nil, deny
+		}
+	} else {
+		var grant observerGrant
+		if len(raw) > 8192 {
+			return nil, deny
+		}
+		if strict, err := strictjson.UnmarshalStrict(raw, &grant); err != nil || len(strict) != 0 {
+			return nil, deny
+		}
+		grants = []observerGrant{grant}
 	}
-	expected, err := hex.DecodeString(grant.TokenSHA256)
+
 	actual := sha256.Sum256([]byte(token))
-	if err != nil || subtle.ConstantTimeCompare(expected, actual[:]) != 1 {
+	seen := make(map[[sha256.Size]byte]bool, len(grants))
+	var matched *service.DeploymentScope
+	for i := range grants {
+		grant := &grants[i]
+		var expected [sha256.Size]byte
+		if len(grant.TokenSHA256) != hex.EncodedLen(len(expected)) || grant.Expires <= 0 || !grant.Scope.Valid() {
+			return nil, deny
+		}
+		if _, err := hex.Decode(expected[:], []byte(grant.TokenSHA256)); err != nil || seen[expected] {
+			return nil, deny
+		}
+		seen[expected] = true
+		if subtle.ConstantTimeCompare(expected[:], actual[:]) == 1 && grant.Expires > now.Unix() {
+			matched = &grant.Scope
+		}
+	}
+	if matched == nil {
 		return nil, deny
 	}
-	return &grant.Scope, nil
+	return matched, nil
 }
 
 // Serve a single complete page. Do not reinterpret a fuzzy name filter, a
@@ -85,6 +120,14 @@ func (s *Service) observeDeployments(ctx context.Context, req *rpc.ListK8sObject
 
 func loadObserverPolicy() []byte {
 	// Reread the projected Secret on each call for revocation and rotation.
-	raw, _ := os.ReadFile(observerPolicyFile)
+	f, err := os.Open(observerPolicyFile)
+	if err != nil {
+		return nil
+	}
+	defer f.Close()
+	raw, err := io.ReadAll(io.LimitReader(f, maxObserverPolicyBytes+1))
+	if err != nil || len(raw) > maxObserverPolicyBytes {
+		return nil
+	}
 	return raw
 }

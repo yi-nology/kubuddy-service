@@ -124,9 +124,8 @@ func loadObserverPolicy() []byte {
 	if err != nil {
 		return nil
 	}
-	defer f.Close()
 	raw, err := io.ReadAll(io.LimitReader(f, maxObserverPolicyBytes+1))
-	if err != nil || len(raw) > maxObserverPolicyBytes {
+	if closeErr := f.Close(); err != nil || closeErr != nil || len(raw) > maxObserverPolicyBytes {
 		return nil
 	}
 	return raw

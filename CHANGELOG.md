@@ -3,6 +3,44 @@
 > 本文件由 `scripts/gen-changelog.sh` 从 git tag + 提交信息自动生成，请勿手工编辑。
 > 发布流程：`git tag vX.Y.Z && git push origin vX.Y.Z && ./scripts/gen-changelog.sh`。
 
+## [v0.5.0] - 2026-12-24
+
+### 新增
+
+- 支持多服务独立的 Deployment 观察授权与凭据轮换 (7939bcf)
+
+### 修复
+
+- strPtr 改用 new(v)，消除 modernize lint（main CI 红） (f23d689)
+- 多受众 azp 校验、背通道登出按 subject 查询、访问日志开关按请求读取（R9） (9fc7571)
+- 对齐 Zeus 对接标准——续期/登出撤销/发现校验/身份绑定加固 (3de4da6)
+
+### 重构
+
+- 删除剩余兼容逻辑（补列迁移替代缺列兜底/旧列回退/回填/改名） (8159663)
+- 删除零引用死函数（R8） (a8779af)
+- 用 oekit/pkg 替换手写辅助（stringx.FirstN / ptrx.Of / slices.Contains）（R7） (e8f727b)
+- 删除审计 cluster 点分兼容、webhook ISO 时间兼容与 uksec 数字强转（R6） (9a5ec2b)
+- 删除 OIDC v1 回退密钥 / MCP evict name 兜底 / SSE lastSeq 兜底（R5） (9620f39)
+- 删除旧库列缺失回退与旧 MCP 键 TTL 迁移等兼容逻辑（R4） (7d6cc74)
+- 清理 OIDC 兼容逻辑并落库 idp_sid（R3） (333ad8c)
+- 删除 Spring 松散绑定兼容，YAML 标量改用原生严格类型（R2） (9b97ae7)
+- 删除配置层旧键/旧环境变量与旧路径兼容（R1） (e4a81f1)
+
+### 文档
+
+- [升级前检查配置、数据库与认证变更](https://github.com/yi-nology/kubuddy-service/blob/v0.5.0/docs/upgrade-v0.5.0.md) (ebc102b)
+- 记录 ISSUE-195 平台健康诊断页视觉规格对齐 (fb16237)
+
+### 测试
+
+- 会话行夹具同步落库 idp_sub/idp_sid（R4 补） (88ba6f6)
+- 修正严格标量用例——yaml.v3 原生接受整值浮点（R2 补） (2f499b6)
+
+### 其他
+
+- Merge pull request #82 from yi-nology/fix/ci-lint-menu-strptr (05eea69)
+
 ## [v0.3.19] - 2026-12-23
 
 ### 新增

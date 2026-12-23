@@ -9,15 +9,14 @@ package sysconf
 //	IV        12 字节随机（crypto/rand）
 //	密文布局  base64url(无 padding)(IV || 密文 || tag)
 //	密钥 v2   Base64 解码 ConfigOidc.cipherKey（kb_system_config uid=00000001100）
-//	密钥 v1   SHA-256(ConfigAuthToken.jwtTokenPrivateKey)（回退，用于密钥轮换期）
 //	前缀      加密值带 "ENC:" 前缀
 //
 // ⚠️ 明文兼容已移除：解密要求密文带 "ENC:" 前缀，缺前缀或解不开一律失败
 // （fail-closed）。写入侧仍幂等（已带前缀的值原样保存），前端「读出来再存回去」
 // 不会二次加密。
 //
-// ⚠️ 轮换 ConfigOidc.cipherKey 会让存量密文解不开——此时回退密钥 v1
-// （SHA-256(JWT 私钥)）仍可解开历史密文；两者都失效即解密失败（fail-closed）。
+// ⚠️ 轮换 ConfigOidc.cipherKey 会让存量密文解不开 ⇒ 解密失败（fail-closed）。
+// 旧 v1 回退密钥（SHA-256(JWT 私钥)）兼容已移除。
 //
 // ⚠️ 密文与明文都只在进程内短暂驻留；本文件不写日志、不返回明文给调用方
 // 之外的路径（对齐原版：解密只发生在构造 provider 时）。
@@ -26,7 +25,6 @@ import (
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/rand"
-	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -46,23 +44,13 @@ const (
 	oidcClientSecretField = "oidcClientSecret"
 )
 
-// configAuthTokenKeys 是 ConfigAuthToken 的密钥字段子集。
-//
-// 对齐原实现 cn.kuboard.systemconfig.config.ConfigAuthToken 的
-// jwtTokenPrivateKey（本仓 pkg/auth 也有同名结构体，但 pkg/auth 依赖
-// pkg/sysconf ⇒ 这里不能反向引用）。
-type configAuthTokenKeys struct {
-	JWTTokenPrivateKey string `json:"jwtTokenPrivateKey"`
-}
-
 // OidcFieldCipher 对齐原实现 cn.kuboard.auth.oidc.OidcFieldCipher。
 type OidcFieldCipher struct {
 	store *Store
 
-	// mu 保护 keyV2 / keyV1 的懒派生与失效（对齐原版的 volatile + synchronized）。
+	// mu 保护 keyV2 的懒派生与失效。
 	mu    sync.Mutex
 	keyV2 []byte
-	keyV1 []byte
 }
 
 // NewOidcFieldCipher 创建字段加密器（store 用于读取 ConfigOidc / ConfigAuthToken）。
@@ -97,10 +85,8 @@ func (c *OidcFieldCipher) Encrypt(plaintext string) (string, error) {
 	return base64.RawURLEncoding.EncodeToString(combined), nil
 }
 
-// Decrypt 解密密文：先用密钥 v2，失败回退密钥 v1；两者都失败即报错（fail-closed）。
-//
-// 对齐原版 OidcFieldCipher.decrypt：密钥 v2 的**派生失败**也算一次失败
-// （原版 keyV2() 抛异常时同样落进 catch 分支去试 v1）。
+// Decrypt 解密密文：只用 ConfigOidc.cipherKey 派生的密钥（v2）；失败即报错（fail-closed）。
+// 旧的 v1 回退密钥（SHA-256(JWT 私钥)）兼容已移除。
 func (c *OidcFieldCipher) Decrypt(ciphertext string) (string, error) {
 	if ciphertext == "" {
 		return ciphertext, nil
@@ -115,24 +101,21 @@ func (c *OidcFieldCipher) Decrypt(ciphertext string) (string, error) {
 	iv := combined[:oidcCipherIVLength]
 	body := combined[oidcCipherIVLength:]
 
-	if key, err := c.keyV2Bytes(); err == nil {
-		if plain, err := decryptOIDCWithKey(key, iv, body); err == nil {
-			return plain, nil
-		}
+	key, err := c.keyV2Bytes()
+	if err != nil {
+		return "", err
 	}
-	if key, err := c.keyV1Bytes(); err == nil {
-		if plain, err := decryptOIDCWithKey(key, iv, body); err == nil {
-			return plain, nil
-		}
+	plain, err := decryptOIDCWithKey(key, iv, body)
+	if err != nil {
+		return "", errors.New("OIDC 字段解密失败：密文损坏或加密密钥已轮换")
 	}
-	return "", errors.New("OIDC 字段解密失败：密文损坏或加密密钥已轮换")
+	return plain, nil
 }
 
-// InvalidateCachedKeys 清空密钥缓存（对齐原版 invalidateCachedKeys）。
+// InvalidateCachedKeys 清空密钥缓存。
 func (c *OidcFieldCipher) InvalidateCachedKeys() {
 	c.mu.Lock()
 	c.keyV2 = nil
-	c.keyV1 = nil
 	c.mu.Unlock()
 }
 
@@ -157,27 +140,6 @@ func (c *OidcFieldCipher) keyV2Bytes() ([]byte, error) {
 		return nil, fmt.Errorf("ConfigOidc.cipherKey 不是合法 Base64，无法派生 OIDC 字段加密密钥: %w", err)
 	}
 	c.keyV2 = key
-	return key, nil
-}
-
-// keyV1Bytes 派生密钥 v1：SHA-256(ConfigAuthToken.jwtTokenPrivateKey)。
-func (c *OidcFieldCipher) keyV1Bytes() ([]byte, error) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if c.keyV1 != nil {
-		return c.keyV1, nil
-	}
-	var cfg configAuthTokenKeys
-	ok, err := c.store.Get("ConfigAuthToken", &cfg)
-	if err != nil {
-		return nil, fmt.Errorf("读取 ConfigAuthToken: %w", err)
-	}
-	if !ok || cfg.JWTTokenPrivateKey == "" {
-		return nil, errors.New("ConfigAuthToken.jwtTokenPrivateKey 缺失，无法派生 OIDC 字段回退密钥")
-	}
-	sum := sha256.Sum256([]byte(cfg.JWTTokenPrivateKey))
-	key := sum[:]
-	c.keyV1 = key
 	return key, nil
 }
 

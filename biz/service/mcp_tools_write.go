@@ -789,11 +789,7 @@ func mcpEvictPodOn(cl *cluster.Client, namespace, podName, apiVersion string, gr
 func mcpEvictPod(c *app.RequestContext, user *auth.User, args map[string]any) (*orderedmap.Map, error) {
 	clusterID := mcpArg(args, "clusterId")
 	namespace := mcpArg(args, "namespace")
-	// tools/list 里声明的是 podName（与原版一致）；name 为兼容旧调用保留。
 	podName := mcpArg(args, "podName")
-	if podName == "" {
-		podName = mcpArg(args, "name")
-	}
 	dryRun := mcpArgBool(args, "dryRun")
 
 	if clusterID == "" {
@@ -803,7 +799,7 @@ func mcpEvictPod(c *app.RequestContext, user *auth.User, args map[string]any) (*
 		return mcpToolContent(mcpResultError("invalid argument: namespace is required", nil)), nil
 	}
 	if podName == "" {
-		return mcpToolContent(mcpResultError("invalid argument: name is required", nil)), nil
+		return mcpToolContent(mcpResultError("invalid argument: podName is required", nil)), nil
 	}
 
 	authority, err := mcpAuthority(user)

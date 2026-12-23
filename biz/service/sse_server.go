@@ -197,12 +197,8 @@ func (s *Services) handleSSEWS(w http.ResponseWriter, r *http.Request) {
 		ws:          ws,
 		lastSentSeq: map[string]int64{},
 	}
-	// 续传游标：握手 query 的 last_seq / lastSeq 皆可（大小写不敏感地
-	// 兼容两种写法）；未携带 ⇒ 0（= 从头开始，不补发）。
+	// 续传游标：握手 query 的 last_seq；未携带 ⇒ 0（= 从头开始，不补发）。
 	conn.lastSeq = sseQueryInt64(r, "last_seq")
-	if conn.lastSeq == 0 {
-		conn.lastSeq = sseQueryInt64(r, "lastSeq")
-	}
 	conn.lastHeartBeat.Store(time.Now().UnixMilli())
 	if !s.sseManager.RegisterEmitterIfAbsent(clientID, conn) {
 		// 同一 clientId 已有活跃连接：拒绝新连接，避免顶掉旧订阅 +

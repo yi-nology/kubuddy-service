@@ -120,19 +120,16 @@ func TestOidcFieldCipherEmptyPassthrough(t *testing.T) {
 	}
 }
 
-func TestOidcFieldCipherV1Fallback(t *testing.T) {
+func TestOidcFieldCipherV1FallbackRemoved(t *testing.T) {
 	jwtPriv := "legacy-jwt-private-key"
 	st := newTestStore(t, randomKey(t), jwtPriv)
 	c := NewOidcFieldCipher(st)
 
+	// 旧的 v1 密钥（SHA-256(JWT 私钥)）加密的密文不再兼容：必须失败。
 	sum := sha256.Sum256([]byte(jwtPriv))
 	ct := encryptWithKey(t, sum[:], "old-secret")
-	plain, err := c.Decrypt(ct)
-	if err != nil {
-		t.Fatalf("Decrypt(v1 密文): %v", err)
-	}
-	if plain != "old-secret" {
-		t.Fatalf("Decrypt = %q", plain)
+	if _, err := c.Decrypt(ct); err == nil {
+		t.Fatal("v1 回退密钥兼容已移除，旧密文解密必须失败")
 	}
 }
 

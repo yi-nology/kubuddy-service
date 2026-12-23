@@ -61,7 +61,7 @@ func TestMcpEvictApiVersionFromGate(t *testing.T) {
 			user := secUser("u1")
 			c := newFixCtx(http.MethodPost, "/mcp")
 			out, err := mcpEvictPod(c, user, map[string]any{
-				"clusterId": "c1", "namespace": "default", "name": "nginx-1",
+				"clusterId": "c1", "namespace": "default", "podName": "nginx-1",
 			})
 			if err != nil {
 				t.Fatalf("evict_pod error: %v", err)
@@ -117,7 +117,7 @@ func TestMcpEvictApiVersionDryRunProbesGate(t *testing.T) {
 	})
 
 	out, err := mcpEvictPod(newFixCtx(http.MethodPost, "/mcp"), secUser("u1"), map[string]any{
-		"clusterId": "c1", "namespace": "default", "name": "nginx-1", "dryRun": true,
+		"clusterId": "c1", "namespace": "default", "podName": "nginx-1", "dryRun": true,
 	})
 	if err != nil {
 		t.Fatalf("dryRun evict_pod error: %v", err)

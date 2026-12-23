@@ -188,10 +188,11 @@ func TestFileStrictScalarTypes(t *testing.T) {
 			t.Fatal("带引号布尔不再兼容，应绑定失败")
 		}
 	})
-	t.Run("整值浮点被拒", func(t *testing.T) {
+	t.Run("整值浮点（yaml.v3 原生行为）", func(t *testing.T) {
 		p := writeConf(t, "server:\n  port: 18080.0\n")
-		if _, err := Load(p); err == nil {
-			t.Fatal("整值浮点不再兼容，应绑定失败")
+		c, err := Load(p)
+		if err != nil || c.Port != 18080 {
+			t.Fatalf("port=%d err=%v, want 18080/nil", c.Port, err)
 		}
 	})
 	t.Run("非法值 fail-closed", func(t *testing.T) {

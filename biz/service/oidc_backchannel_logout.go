@@ -318,13 +318,10 @@ type oidcSessionSubjectRow struct {
 //   - 先按 (sub, sid) 精确找；找不到且带 sid 时**降级为按 subject 全量撤销**；
 //   - 每条会话：删库 + 拉黑 JWT + 记一条「会话被丢弃」审计事件。
 func (s *Services) oidcRevokeSessions(token *oidcLogoutToken) int {
-	rows := s.oidcSessionRows()
+	rows := s.oidcSessionRowsBySubject(token.subject)
 	matched := make([]oidcSessionSubjectRow, 0, len(rows))
 	for i := range rows {
-		sub, sid := s.oidcSessionSubjectOf(&rows[i])
-		if sub != token.subject {
-			continue
-		}
+		_, sid := s.oidcSessionSubjectOf(&rows[i])
 		if token.sessionID != "" && sid != token.sessionID {
 			continue
 		}
@@ -332,13 +329,7 @@ func (s *Services) oidcRevokeSessions(token *oidcLogoutToken) int {
 	}
 	if len(matched) == 0 && token.sessionID != "" {
 		// 降级：带 sid 没命中 ⇒ 按 subject 全量撤销（上游同款）。
-		for i := range rows {
-			sub, _ := s.oidcSessionSubjectOf(&rows[i])
-			if sub != token.subject {
-				continue
-			}
-			matched = append(matched, rows[i])
-		}
+		matched = rows
 	}
 	if len(matched) == 0 {
 		return 0
@@ -365,11 +356,15 @@ func (s *Services) oidcRevokeSessions(token *oidcLogoutToken) int {
 	return revoked
 }
 
-// oidcSessionRows 读全部 OIDC 会话行（idp_sub / idp_sid 由登录与静默续期写入）。
-func (s *Services) oidcSessionRows() []oidcSessionSubjectRow {
+// oidcSessionRowsBySubject 按 subject 读 OIDC 会话行（idp_sub / idp_sid 由登录与静默续期写入）。
+func (s *Services) oidcSessionRowsBySubject(subject string) []oidcSessionSubjectRow {
+	if subject == "" {
+		return nil
+	}
 	var rows []oidcSessionSubjectRow
 	if err := s.DB.Table("kb_u_oidc_session").
 		Select("id", "user_id", "idp_sub", "idp_sid").
+		Where("idp_sub = ?", subject).
 		Find(&rows).Error; err != nil {
 		logx.Warn("OIDC backchannel logout: 读会话行失败", "err", err)
 		return nil

@@ -557,6 +557,7 @@ func (s *Services) oidcVerifyIDToken(idToken, expectedNonce string, checkNonce b
 		Sub   string `json:"sub"`
 		Iss   string `json:"iss"`
 		Aud   any    `json:"aud"`
+		Azp   string `json:"azp"`
 		Nonce string `json:"nonce"`
 		Exp   int64  `json:"exp"`
 		Email string `json:"email"`
@@ -573,20 +574,23 @@ func (s *Services) oidcVerifyIDToken(idToken, expectedNonce string, checkNonce b
 	if iss != wantIss && (wantExt == "" || iss != wantExt) {
 		return nil, fmt.Errorf("OIDC id_token issuer mismatch: expected %s (or %s) got %s", wantIss, wantExt, iss)
 	}
-	// aud 校验
-	audOK := false
+	// aud 校验（OIDC Core §3.1.3.7）：aud 必须含本客户端；多受众时 azp 必须等于本客户端。
+	var audList []string
 	switch v := claims.Aud.(type) {
 	case string:
-		audOK = v == cfg.OidcClientID
+		audList = []string{v}
 	case []any:
 		for _, a := range v {
-			if str, ok := a.(string); ok && str == cfg.OidcClientID {
-				audOK = true
+			if str, ok := a.(string); ok {
+				audList = append(audList, str)
 			}
 		}
 	}
-	if !audOK {
+	if !slices.Contains(audList, cfg.OidcClientID) {
 		return nil, fmt.Errorf("OIDC id_token audience mismatch: expected %s", cfg.OidcClientID)
+	}
+	if len(audList) > 1 && claims.Azp != cfg.OidcClientID {
+		return nil, fmt.Errorf("OIDC id_token azp mismatch: expected %s got %s", cfg.OidcClientID, claims.Azp)
 	}
 	// nonce 校验
 	if checkNonce && expectedNonce != "" && claims.Nonce != expectedNonce {

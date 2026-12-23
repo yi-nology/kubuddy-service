@@ -68,11 +68,10 @@ var staticExts = map[string]bool{
 // AccessLogEnabled 判定访问日志是否开启（默认开启）。
 func AccessLogEnabled() bool { return accessLogEnabled.Load() }
 
-// AccessLog 返回访问日志中间件。
+// AccessLog 返回访问日志中间件（开关按请求读取，运行期 SetAccessLogEnabled 即时生效）。
 func AccessLog() app.HandlerFunc {
-	enabled := AccessLogEnabled()
 	return func(ctx context.Context, c *app.RequestContext) {
-		if !enabled {
+		if !AccessLogEnabled() {
 			c.Next(ctx)
 			return
 		}

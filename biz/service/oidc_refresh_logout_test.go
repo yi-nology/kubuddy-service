@@ -177,3 +177,25 @@ func TestOidcEnsureUserRejectsForeignBoundSubject(t *testing.T) {
 		t.Fatalf("同一 sub 正常登录不应被拒: %v", err)
 	}
 }
+
+// TestOidcVerifyIDTokenAzpForMultipleAudience：多受众时 azp 必须等于本客户端（OIDC Core §3.1.3.7）。
+func TestOidcVerifyIDTokenAzpForMultipleAudience(t *testing.T) {
+	idp := newOidcFakeIdP(t)
+	idp.extraClaims["aud"] = []string{oidcTestClientID, "other-client"}
+	svc := newOidcTestServices(t, oidcTestConfig(idp.server.URL, []string{oidcTestOrigin}))
+	discovery, err := svc.oidcDiscover()
+	if err != nil {
+		t.Fatalf("discovery 失败: %v", err)
+	}
+	if _, err := svc.oidcVerifyIDToken(idp.signIDToken(t), "", false, discovery); err == nil || !strings.Contains(err.Error(), "azp") {
+		t.Fatalf("多受众缺 azp 应被拒，err=%v", err)
+	}
+	idp.extraClaims["azp"] = "wrong-client"
+	if _, err := svc.oidcVerifyIDToken(idp.signIDToken(t), "", false, discovery); err == nil || !strings.Contains(err.Error(), "azp") {
+		t.Fatalf("多受众 azp 错误应被拒，err=%v", err)
+	}
+	idp.extraClaims["azp"] = oidcTestClientID
+	if _, err := svc.oidcVerifyIDToken(idp.signIDToken(t), "", false, discovery); err != nil {
+		t.Fatalf("多受众 azp 正确不应被拒: %v", err)
+	}
+}

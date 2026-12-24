@@ -25,6 +25,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/oekit/concurrency/async"
 	"github.com/oekit/logx"
 
 	"github.com/cloudwego/hertz/pkg/app"
@@ -409,6 +410,58 @@ func (s *Services) helmMarketRefreshRepoAsync(id string) {
 		row.ChartCount = count
 	}
 	s.helmMarketSaveRepo(row, false)
+}
+
+// helmMarketRefreshInterval 对齐原 HelmMarketScheduledConfig.refreshAllRepos：
+// @Scheduled(fixedRateString = "1800000")，每 30 分钟收敛一次仓库清单与索引。
+const helmMarketRefreshInterval = 30 * time.Minute
+
+// helmMarketRefreshing 是定时刷新的一轮 CAS 互斥位（对齐原 refreshing 标记）。
+var helmMarketRefreshing atomic.Bool
+
+// StartHelmMarketRefreshWorker 启动 Helm 市场定时刷新 worker（leader 门控、30min）：
+//   - 按 DB 中 status=ready 的仓库回写 repositories.yaml（对齐 writeTempReposYaml(readyRepos)），
+//     收敛 updateRepo / deleteRepo 只改 DB、不回写文件的滞后；
+//   - 对每个 ready 仓库跑 helm repo update（对齐 updateRepoAsync 循环，索引保鲜）。
+func (s *Services) StartHelmMarketRefreshWorker() {
+	run := func() {
+		async.RunSafe(s.helmMarketRefreshAllRepos)
+	}
+	run()
+	s.goWorker(func(ctx context.Context) {
+		tk := time.NewTicker(helmMarketRefreshInterval)
+		defer tk.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-tk.C:
+				run()
+			}
+		}
+	})
+}
+
+// helmMarketRefreshAllRepos 执行一轮 Helm 市场收敛（ready 仓库回写 yaml + 刷新索引）。
+func (s *Services) helmMarketRefreshAllRepos() {
+	if !s.isLeader() {
+		return
+	}
+	if !helmMarketRefreshing.CompareAndSwap(false, true) {
+		return
+	}
+	defer helmMarketRefreshing.Store(false)
+	var rows []db.TableHelmChartRepo
+	if err := s.DB.Where("status = ?", "ready").Order("create_time ASC").Find(&rows).Error; err != nil {
+		logx.Warn("helm 仓库定时刷新查询失败", "err", err)
+		return
+	}
+	s.helmMarketWriteReposYaml(rows)
+	for _, row := range rows {
+		if err := s.helmMarketUpdateRepoIndex(row.Name); err != nil {
+			logx.Warn("helm 仓库定时刷新索引失败", "name", row.Name, "err", err)
+		}
+	}
 }
 
 // helmMarketAllRepos 返回全部仓库（按 create_time 升序）。

@@ -229,6 +229,11 @@ func (s *Services) handleLogStream(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "未认证", http.StatusUnauthorized)
 		return
 	}
+	// #112：补会话生命周期闸（StaleLogin 踢出 / JWT 黑名单 / 账号禁用）。
+	if code, msg := s.checkStreamSessionGate(claims.Subject, claims.Username, claims.Source, claims.ID); code != 0 {
+		http.Error(w, msg, code)
+		return
+	}
 
 	clusterID := r.URL.Query().Get("clusterId")
 	namespace := r.URL.Query().Get("namespace")
@@ -320,9 +325,17 @@ func (s *Services) handleLogStream(w http.ResponseWriter, r *http.Request) {
 	}
 	resp, err := cl.HTTP.Do(upReq)
 	if err != nil {
-		http.Error(w, "连接["+clusterID+" - "+cl.Host+"]失败"+err.Error(), http.StatusBadGateway)
+		msg := "连接[" + clusterID + " - " + cl.Host + "]失败" + err.Error()
+		s.auditWriteWsSessionEvent(claims.Subject, claims.Username, claims.Source,
+			"pods/log", clusterID, namespace, podName, http.StatusBadGateway,
+			logStreamStartTime, msg)
+		http.Error(w, msg, http.StatusBadGateway)
 		return
 	}
+	// 原版 K8sLogWebSocket 每个会话结束都落一条审计（成功流式响应同样记录）。
+	defer s.auditWriteWsSessionEvent(claims.Subject, claims.Username, claims.Source,
+		"pods/log", clusterID, namespace, podName, resp.StatusCode,
+		logStreamStartTime, "")
 	defer resp.Body.Close()
 
 	if ct := resp.Header.Get("Content-Type"); ct != "" {

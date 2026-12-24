@@ -879,17 +879,26 @@ func purgeKindMapIfNeeded() {
 	})
 }
 
+// kindMapLoadTimeout 是单次 kind 映射回源的上界（#84：避免 singleflight
+// 用 Background ctx 永久挂住同 key 的所有等待者）。
+const kindMapLoadTimeout = 60 * time.Second
+
 // kindMapCached 以 singleflight 方式取映射：并发同 key 只打一次 apiserver。
-func kindMapCached(key string, fn func() (*kindInfo, error)) (*kindInfo, error) {
+func kindMapCached(ctx context.Context, key string, fn func(context.Context) (*kindInfo, error)) (*kindInfo, error) {
 	if info, ok := loadKindInfo(key); ok {
 		return info, nil
 	}
-	return kindMapFlight.Do(context.Background(), key, func(context.Context) (*kindInfo, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	loadCtx, cancel := context.WithTimeout(ctx, kindMapLoadTimeout)
+	defer cancel()
+	return kindMapFlight.Do(loadCtx, key, func(loadCtx context.Context) (*kindInfo, error) {
 		// 双检：等锁期间兄弟可能已经灌入同一 key（apiservers 全量灌入）。
 		if info, ok := loadKindInfo(key); ok {
 			return info, nil
 		}
-		info, err := fn()
+		info, err := fn(loadCtx)
 		if err != nil {
 			return nil, err
 		}
@@ -912,12 +921,12 @@ func loadKindInfo(key string) (*kindInfo, bool) {
 func (s *Services) lookupKindByKind(clusterID, apiVersion, kind string) (*kindInfo, error) {
 	// key 不含 clusterId（原 kindToResourceNameMap 的 key 就是 apiVersion+"/"+kind，
 	// 跨集群共享同一槽位——照抄该 quirk）。
-	return kindMapCached("k|"+apiVersion+"|"+kind, func() (*kindInfo, error) {
-		return s.lookupKindByKindUncached(clusterID, apiVersion, kind)
+	return kindMapCached(context.Background(), "k|"+apiVersion+"|"+kind, func(ctx context.Context) (*kindInfo, error) {
+		return s.lookupKindByKindUncached(ctx, clusterID, apiVersion, kind)
 	})
 }
 
-func (s *Services) lookupKindByKindUncached(clusterID, apiVersion, kind string) (*kindInfo, error) {
+func (s *Services) lookupKindByKindUncached(ctx context.Context, clusterID, apiVersion, kind string) (*kindInfo, error) {
 	cli, err := s.clusterClient(clusterID)
 	if err != nil {
 		return nil, err
@@ -926,7 +935,7 @@ func (s *Services) lookupKindByKindUncached(clusterID, apiVersion, kind string) 
 	if apiVersion == "v1" || apiVersion == "" || apiVersion == "api/v1" {
 		url = "/api/v1/"
 	}
-	body, err := clusterGet(cli, url)
+	body, err := clusterGetCtx(ctx, cli, url, 0)
 	if err != nil {
 		e := &apiServerError{}
 		if errors.As(err, &e) {
@@ -1055,12 +1064,12 @@ func (s *Services) mapResourceNameToKindByApiGroup(clusterID, apiGroup, resource
 
 // mapResourceNameToKindByApiVersion 按 apiGroupVersion + resource 反查 kind。
 func (s *Services) mapResourceNameToKindByApiVersion(clusterID, apiGroupVersion, resource string) (*kindInfo, error) {
-	return kindMapCached("r|"+clusterID+"|"+apiGroupVersion+"|"+resource, func() (*kindInfo, error) {
-		return s.mapResourceNameToKindByApiVersionUncached(clusterID, apiGroupVersion, resource)
+	return kindMapCached(context.Background(), "r|"+clusterID+"|"+apiGroupVersion+"|"+resource, func(ctx context.Context) (*kindInfo, error) {
+		return s.mapResourceNameToKindByApiVersionUncached(ctx, clusterID, apiGroupVersion, resource)
 	})
 }
 
-func (s *Services) mapResourceNameToKindByApiVersionUncached(clusterID, apiGroupVersion, resource string) (*kindInfo, error) {
+func (s *Services) mapResourceNameToKindByApiVersionUncached(ctx context.Context, clusterID, apiGroupVersion, resource string) (*kindInfo, error) {
 	apiVersion := apiGroupVersion
 	if apiGroupVersion == "" {
 		apiVersion = "v1"
@@ -1070,7 +1079,7 @@ func (s *Services) mapResourceNameToKindByApiVersionUncached(clusterID, apiGroup
 		return nil, err
 	}
 	if apiVersion != "v1" && !strings.Contains(apiVersion, "/") {
-		body, err := clusterGet(cli, "/apis/"+apiVersion)
+		body, err := clusterGetCtx(ctx, cli, "/apis/"+apiVersion, 0)
 		if err != nil {
 			return nil, mapApiGroupCallError(clusterID, cli.Host+"/apis/"+apiVersion, err)
 		}
@@ -1080,7 +1089,7 @@ func (s *Services) mapResourceNameToKindByApiVersionUncached(clusterID, apiGroup
 	if apiVersion == "v1" {
 		url = "/api/v1/"
 	}
-	body, err := clusterGet(cli, url)
+	body, err := clusterGetCtx(ctx, cli, url, 0)
 	if err != nil {
 		return nil, mapApiGroupCallError(clusterID, cli.Host+url, err)
 	}
@@ -1898,7 +1907,12 @@ func clusterGet(cli *pkgcluster.Client, path string) (string, error) {
 // 返回给调用方的内容，**完全不保护服务端内存**（OOM 风险）。
 // 这里用 LimitReader 在读取阶段就封顶。
 func clusterGetLimited(cli *pkgcluster.Client, path string, maxBytes int64) (string, error) {
-	req, err := http.NewRequest(http.MethodGet, cli.Host+path, nil)
+	return clusterGetCtx(context.Background(), cli, path, maxBytes)
+}
+
+// clusterGetCtx 同 clusterGetLimited，但请求绑定调用方 ctx（#84）。
+func clusterGetCtx(ctx context.Context, cli *pkgcluster.Client, path string, maxBytes int64) (string, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, cli.Host+path, nil)
 	if err != nil {
 		return "", err
 	}

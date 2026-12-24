@@ -147,12 +147,13 @@ type Config struct {
 	//
 	//   · KUBOARD_OUTBOUND_RETRY_MAX=0 ⇒ 关闭只读重试（0 是合法值，不是「未配置」）；
 	//   · KUBOARD_OUTBOUND_MAX_CONNS_PER_HOST=0 ⇒ 每 host 不限连接数。
-	OutboundMaxIdleConnsPerHost int           `default:"10" env:"KUBOARD_OUTBOUND_MAX_IDLE_CONNS_PER_HOST"`
-	OutboundMaxConnsPerHost     int           `default:"0" env:"KUBOARD_OUTBOUND_MAX_CONNS_PER_HOST"`
-	OutboundIdleConnTimeout     time.Duration `default:"90s" env:"KUBOARD_OUTBOUND_IDLE_CONN_TIMEOUT"`
-	OutboundConnectTimeout      time.Duration `default:"10s" env:"KUBOARD_OUTBOUND_CONNECT_TIMEOUT"`
-	OutboundRetryMax            int           `default:"1" env:"KUBOARD_OUTBOUND_RETRY_MAX"`
-	OutboundRetryBackoff        time.Duration `default:"200ms" env:"KUBOARD_OUTBOUND_RETRY_BACKOFF"`
+	OutboundMaxIdleConnsPerHost   int           `default:"10" env:"KUBOARD_OUTBOUND_MAX_IDLE_CONNS_PER_HOST"`
+	OutboundMaxConnsPerHost       int           `default:"0" env:"KUBOARD_OUTBOUND_MAX_CONNS_PER_HOST"`
+	OutboundIdleConnTimeout       time.Duration `default:"90s" env:"KUBOARD_OUTBOUND_IDLE_CONN_TIMEOUT"`
+	OutboundConnectTimeout        time.Duration `default:"10s" env:"KUBOARD_OUTBOUND_CONNECT_TIMEOUT"`
+	OutboundResponseHeaderTimeout time.Duration `default:"60s" env:"KUBOARD_OUTBOUND_RESPONSE_HEADER_TIMEOUT"`
+	OutboundRetryMax              int           `default:"1" env:"KUBOARD_OUTBOUND_RETRY_MAX"`
+	OutboundRetryBackoff          time.Duration `default:"200ms" env:"KUBOARD_OUTBOUND_RETRY_BACKOFF"`
 
 	// OTel 链路（issue #17）。
 	//
@@ -364,12 +365,13 @@ type fileRedis struct {
 }
 
 type fileOutbound struct {
-	MaxIdleConnsPerHost *int           `yaml:"max_idle_conns_per_host"`
-	MaxConnsPerHost     *int           `yaml:"max_conns_per_host"`
-	IdleConnTimeout     *time.Duration `yaml:"idle_conn_timeout"`
-	ConnectTimeout      *time.Duration `yaml:"connect_timeout"`
-	RetryMax            *int           `yaml:"retry_max"`
-	RetryBackoff        *time.Duration `yaml:"retry_backoff"`
+	MaxIdleConnsPerHost   *int           `yaml:"max_idle_conns_per_host"`
+	MaxConnsPerHost       *int           `yaml:"max_conns_per_host"`
+	IdleConnTimeout       *time.Duration `yaml:"idle_conn_timeout"`
+	ConnectTimeout        *time.Duration `yaml:"connect_timeout"`
+	ResponseHeaderTimeout *time.Duration `yaml:"response_header_timeout"`
+	RetryMax              *int           `yaml:"retry_max"`
+	RetryBackoff          *time.Duration `yaml:"retry_backoff"`
 }
 
 type fileOTel struct {
@@ -515,6 +517,9 @@ func (fc *fileConfig) applyTo(c *Config) {
 		}
 		if o.ConnectTimeout != nil {
 			c.OutboundConnectTimeout = *o.ConnectTimeout
+		}
+		if o.ResponseHeaderTimeout != nil {
+			c.OutboundResponseHeaderTimeout = *o.ResponseHeaderTimeout
 		}
 		if o.RetryMax != nil {
 			c.OutboundRetryMax = *o.RetryMax

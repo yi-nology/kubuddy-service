@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	"errors"
 	"strconv"
 	"sync"
@@ -35,7 +36,7 @@ func TestKindMapCachedCoalescesConcurrentLoads(t *testing.T) {
 
 	// leader 先进入 fn 并挂起。
 	wg.Go(func() {
-		_, err := kindMapCached(key, fn)
+		_, err := kindMapCached(context.Background(), key, func(context.Context) (*kindInfo, error) { return fn() })
 		errs <- err
 	})
 	<-started
@@ -43,7 +44,7 @@ func TestKindMapCachedCoalescesConcurrentLoads(t *testing.T) {
 	// 其余并发调用方全部落到同一次在飞调用上。
 	for range n - 1 {
 		wg.Go(func() {
-			_, err := kindMapCached(key, fn)
+			_, err := kindMapCached(context.Background(), key, func(context.Context) (*kindInfo, error) { return fn() })
 			errs <- err
 		})
 	}

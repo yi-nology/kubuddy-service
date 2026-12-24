@@ -1570,8 +1570,137 @@ func validateBackupSystemConfigDays(spec *snapshotSpecOut, dryRun bool) error {
 //
 // sections 决定哪些段参与「快照外删除」（对齐原 deleteNotInSnapshot：
 // 每段都先判 ctx.sections.contains(...) ⇒ 快照没声明的段不会被误删）。
+// 对齐上游 9 段删除面：keySecrets / groupRoles / userGroups / licenses /
+// helmRepos / clusters / roles / groups / users。
 func (s *Services) deleteNotInSnapshot(spec *snapshotSpecOut, sections []string) int {
 	deleted := 0
+	if spec == nil {
+		return 0
+	}
+	if slices.Contains(sections, backupSectionKeySecrets) {
+		ids := map[string]bool{}
+		for _, item := range spec.KeySecrets {
+			ids[item.ID] = true
+		}
+		var rows []db.TableUserKeySecret
+		if err := s.DB.Find(&rows).Error; err == nil {
+			for _, row := range rows {
+				if !ids[row.ID] {
+					_ = s.DB.Delete(&db.TableUserKeySecret{}, "id = ?", row.ID).Error
+					deleted++
+				}
+			}
+		}
+	}
+	if slices.Contains(sections, backupSectionGroupRoles) {
+		keys := map[string]bool{}
+		for _, item := range spec.GroupRoles {
+			keys[item.GroupName+"\x00"+item.RoleName+"\x00"+derefStr(item.ScopeCluster)+"\x00"+derefStr(item.ScopeNamespace)] = true
+		}
+		groupNames := map[string]string{}
+		var groups []db.TableGroup
+		if err := s.DB.Where("deleted = ?", 0).Find(&groups).Error; err == nil {
+			for _, g := range groups {
+				groupNames[g.ID] = g.Name
+			}
+		}
+		roleNames := map[string]string{}
+		var roles []db.TableRole
+		if err := s.DB.Where("deleted = ?", 0).Find(&roles).Error; err == nil {
+			for _, r := range roles {
+				roleNames[r.ID] = r.Name
+			}
+		}
+		var rows []db.TableGroupRole
+		if err := s.DB.Where("deleted = ?", 0).Find(&rows).Error; err == nil {
+			for _, row := range rows {
+				key := groupNames[row.KBGroupID] + "\x00" + roleNames[row.KBRoleID] + "\x00" + row.ScopeCluster + "\x00" + row.ScopeNamespace
+				if !keys[key] {
+					_ = s.DB.Delete(&db.TableGroupRole{}, "id = ?", row.ID).Error
+					deleted++
+				}
+			}
+		}
+	}
+	if slices.Contains(sections, backupSectionUserGroups) {
+		keys := map[string]bool{}
+		for _, item := range spec.UserGroups {
+			src := item.Source
+			if src == "" {
+				src = "dao"
+			}
+			keys[derefStr(item.Username)+"\x00"+src+"\x00"+item.GroupName] = true
+		}
+		userNames := map[string]string{}
+		var users []db.TableUser
+		if err := s.DB.Where("deleted = ?", 0).Find(&users).Error; err == nil {
+			for _, u := range users {
+				userNames[u.ID] = derefStr(u.Username)
+			}
+		}
+		groupNames := map[string]string{}
+		var groups []db.TableGroup
+		if err := s.DB.Where("deleted = ?", 0).Find(&groups).Error; err == nil {
+			for _, g := range groups {
+				groupNames[g.ID] = g.Name
+			}
+		}
+		var rows []db.TableUserGroup
+		if err := s.DB.Where("deleted = ?", 0).Find(&rows).Error; err == nil {
+			for _, row := range rows {
+				key := userNames[row.KBUserID] + "\x00" + row.KBUserSource + "\x00" + groupNames[row.KBGroupID]
+				if !keys[key] {
+					_ = s.DB.Delete(&db.TableUserGroup{}, "id = ?", row.ID).Error
+					deleted++
+				}
+			}
+		}
+	}
+	if slices.Contains(sections, backupSectionLicenses) {
+		names := map[string]bool{}
+		for _, item := range spec.Licenses {
+			names[item.Name] = true
+		}
+		var rows []db.TableLicense
+		if err := s.DB.Find(&rows).Error; err == nil {
+			for _, row := range rows {
+				if !names[row.Name] {
+					_ = s.DB.Delete(&db.TableLicense{}, "id = ?", row.ID).Error
+					deleted++
+				}
+			}
+		}
+	}
+	if slices.Contains(sections, backupSectionHelmRepos) {
+		names := map[string]bool{}
+		for _, item := range spec.HelmRepos {
+			names[item.Name] = true
+		}
+		var rows []db.TableHelmChartRepo
+		if err := s.DB.Find(&rows).Error; err == nil {
+			for _, row := range rows {
+				if !names[row.Name] {
+					_ = s.DB.Delete(&db.TableHelmChartRepo{}, "id = ?", row.ID).Error
+					deleted++
+				}
+			}
+		}
+	}
+	if slices.Contains(sections, backupSectionClusters) {
+		names := map[string]bool{}
+		for _, item := range spec.Clusters {
+			names[item.Name] = true
+		}
+		var rows []db.TableCluster
+		if err := s.DB.Where("deleted = ?", 0).Find(&rows).Error; err == nil {
+			for _, row := range rows {
+				if !names[row.Name] {
+					_ = s.DB.Delete(&db.TableCluster{}, "id = ?", row.ID).Error
+					deleted++
+				}
+			}
+		}
+	}
 	if slices.Contains(sections, backupSectionRoles) {
 		names := map[string]bool{}
 		for _, item := range spec.Roles {
@@ -1597,6 +1726,26 @@ func (s *Services) deleteNotInSnapshot(spec *snapshotSpecOut, sections []string)
 			for _, row := range groups {
 				if !groupNames[row.Name] {
 					_ = s.DB.Delete(&db.TableGroup{}, "id = ?", row.ID).Error
+					deleted++
+				}
+			}
+		}
+	}
+	if slices.Contains(sections, backupSectionUsers) {
+		keys := map[string]bool{}
+		for _, item := range spec.Users {
+			src := item.Source
+			if src == "" {
+				src = "dao"
+			}
+			keys[derefStr(item.Username)+"\x00"+src+"\x00"+derefStr(item.Email)] = true
+		}
+		var users []db.TableUser
+		if err := s.DB.Where("deleted = ?", 0).Find(&users).Error; err == nil {
+			for _, row := range users {
+				key := derefStr(row.Username) + "\x00" + row.Source + "\x00" + derefStr(row.Email)
+				if !keys[key] {
+					_ = s.DB.Delete(&db.TableUser{}, "id = ?", row.ID).Error
 					deleted++
 				}
 			}

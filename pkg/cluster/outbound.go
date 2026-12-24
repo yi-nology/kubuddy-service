@@ -48,6 +48,8 @@ type OutboundOptions struct {
 	IdleConnTimeout time.Duration
 	// ConnectTimeout 是连接建立超时（TLS 握手含在内）。
 	ConnectTimeout time.Duration
+	// ResponseHeaderTimeout 是等待 apiserver 响应头的上限（0 = 不限；读 body 不设总超时）。
+	ResponseHeaderTimeout time.Duration
 	// RetryMax 是**只读请求**的额外重试次数（0 = 不重试）。
 	RetryMax int
 	// RetryBackoff 是两次尝试之间的退避基数（线性退避：第 n 次重试前等 n×该值）。
@@ -66,12 +68,13 @@ type OutboundOptions struct {
 // 能力：原版**没有**重试。可用 KUBOARD_OUTBOUND_RETRY_MAX=0 关掉。
 func DefaultOutboundOptions() OutboundOptions {
 	return OutboundOptions{
-		MaxIdleConnsPerHost: 10,
-		MaxConnsPerHost:     0,
-		IdleConnTimeout:     90 * time.Second,
-		ConnectTimeout:      10 * time.Second,
-		RetryMax:            1,
-		RetryBackoff:        200 * time.Millisecond,
+		MaxIdleConnsPerHost:   10,
+		MaxConnsPerHost:       0,
+		IdleConnTimeout:       90 * time.Second,
+		ConnectTimeout:        10 * time.Second,
+		ResponseHeaderTimeout: 60 * time.Second,
+		RetryMax:              1,
+		RetryBackoff:          200 * time.Millisecond,
 	}
 }
 
@@ -101,6 +104,9 @@ func SetOutboundOptions(o OutboundOptions) {
 	if o.ConnectTimeout <= 0 {
 		o.ConnectTimeout = def.ConnectTimeout
 	}
+	if o.ResponseHeaderTimeout <= 0 {
+		o.ResponseHeaderTimeout = def.ResponseHeaderTimeout
+	}
 	if o.RetryMax < 0 {
 		o.RetryMax = def.RetryMax
 	}
@@ -129,12 +135,13 @@ func newDialer(timeout time.Duration) *net.Dialer {
 // IdleConnTimeout=90s / 强制 HTTP_1_1 / 无响应与读超时）⇒ 无配置时行为零变化。
 func newAPIServerTransport(tlsCfg *tls.Config, opts OutboundOptions) *http.Transport {
 	return &http.Transport{
-		TLSClientConfig:     tlsCfg,
-		DialContext:         newDialer(opts.ConnectTimeout).DialContext,
-		ForceAttemptHTTP2:   false, // 原版强制 HTTP_1_1
-		MaxIdleConnsPerHost: opts.MaxIdleConnsPerHost,
-		MaxConnsPerHost:     opts.MaxConnsPerHost,
-		IdleConnTimeout:     opts.IdleConnTimeout,
+		TLSClientConfig:       tlsCfg,
+		DialContext:           newDialer(opts.ConnectTimeout).DialContext,
+		ResponseHeaderTimeout: opts.ResponseHeaderTimeout,
+		ForceAttemptHTTP2:     false, // 原版强制 HTTP_1_1
+		MaxIdleConnsPerHost:   opts.MaxIdleConnsPerHost,
+		MaxConnsPerHost:       opts.MaxConnsPerHost,
+		IdleConnTimeout:       opts.IdleConnTimeout,
 	}
 }
 

@@ -179,6 +179,11 @@ func (s *Services) handleSSEWS(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "未认证", http.StatusUnauthorized)
 		return
 	}
+	// #112：补会话生命周期闸（StaleLogin 踢出 / JWT 黑名单 / 账号禁用）。
+	if code, msg := s.checkStreamSessionGate(claims.Subject, claims.Username, claims.Source, claims.ID); code != 0 {
+		http.Error(w, msg, code)
+		return
+	}
 
 	// 升级（原版未做 Origin 强校验，凭证即 token——exec 终端同款）。
 	up := websocket.Upgrader{

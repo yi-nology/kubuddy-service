@@ -86,6 +86,11 @@ func (s *Services) handleExecWS(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "未认证", http.StatusUnauthorized)
 		return
 	}
+	// #112：补会话生命周期闸（StaleLogin 踢出 / JWT 黑名单 / 账号禁用）。
+	if code, msg := s.checkStreamSessionGate(claims.Subject, claims.Username, claims.Source, claims.ID); code != 0 {
+		http.Error(w, msg, code)
+		return
+	}
 
 	clusterID := r.PathValue("clusterId")
 	namespace := r.PathValue("namespace")
@@ -179,6 +184,9 @@ func (s *Services) handleExecWS(w http.ResponseWriter, r *http.Request) {
 		if resp != nil {
 			reason = strings.TrimSpace(respStatusSummary(resp))
 		}
+		s.auditWriteWsSessionEvent(claims.Subject, claims.Username, claims.Source,
+			"pods/exec", clusterID, namespace, podName, http.StatusBadGateway,
+			execWSStartTime, reason)
 		br := &browserConn{ws: bws}
 		execFailAligned(br, reason)
 		return
@@ -283,6 +291,10 @@ func (s *Services) handleExecWS(w http.ResponseWriter, r *http.Request) {
 
 	<-done
 	closeBrowser(br)
+	// 原版 K8sExecWebSocket onClose/onError 每会话落一条审计（成功 101）。
+	s.auditWriteWsSessionEvent(claims.Subject, claims.Username, claims.Source,
+		"pods/exec", clusterID, namespace, podName, http.StatusSwitchingProtocols,
+		execWSStartTime, "")
 }
 
 // browserConn 封装浏览器侧写（kube 泵与 PONG 应答并发写，gorilla 要求串行化）。

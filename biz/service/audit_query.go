@@ -227,6 +227,10 @@ func (s *Services) auditQueryAuthenticate(r *http.Request) (*auth.User, bool) {
 		if !ok {
 			return nil, false
 		}
+		// #112：机器凭据同样过账号状态闸（CheckAuthority）。
+		if code, _ := s.checkStreamSessionGate(u.ID, u.Username, u.Source, ""); code != 0 {
+			return nil, false
+		}
 		return u, true
 	}
 	if s.Keys == nil {
@@ -238,6 +242,10 @@ func (s *Services) auditQueryAuthenticate(r *http.Request) (*auth.User, bool) {
 	}
 	claims, err := kp.Parse(token)
 	if err != nil {
+		return nil, false
+	}
+	// #112：JWT 同样过会话生命周期闸（黑名单 / StaleLogin / 账号禁用）。
+	if code, _ := s.checkStreamSessionGate(claims.Subject, claims.Username, claims.Source, claims.ID); code != 0 {
 		return nil, false
 	}
 	return &auth.User{ID: claims.Subject, Username: claims.Username, Source: claims.Source}, true

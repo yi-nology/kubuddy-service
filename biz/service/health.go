@@ -153,11 +153,18 @@ func (s *Services) runHealthCheckOnce(ctx context.Context) {
 
 // checkOneCluster 检查单个集群（对应 Java 对单个 clusterEntity 的 try/catch）。
 func (s *Services) checkOneCluster(ctx context.Context, row *db.TableCluster) {
+	if ctx.Err() != nil {
+		// #91：关停已开始 ⇒ 不再发起探测，也不写任何健康状态。
+		return
+	}
 	probeCtx, cancel := context.WithTimeout(ctx, healthProbeTimeout)
 	defer cancel()
 
 	cli, err := cluster.BuildClient(row)
 	if err != nil {
+		if ctx.Err() != nil {
+			return
+		}
 		s.writeClusterHealth(row.ID, "error", err.Error(), time.Now())
 		return
 	}
@@ -166,7 +173,7 @@ func (s *Services) checkOneCluster(ctx context.Context, row *db.TableCluster) {
 
 	// GET /api（失败即走异常分支）
 	if _, err := clusterHTTPGet(probeCtx, cli, base+"/api"); err != nil {
-		s.failHealthCheck(row.ID, base+"/api", err, prevHealthStatus(row))
+		s.failHealthCheck(ctx, row.ID, base+"/api", err, prevHealthStatus(row))
 		return
 	}
 
@@ -175,7 +182,10 @@ func (s *Services) checkOneCluster(ctx context.Context, row *db.TableCluster) {
 	// 在 Java 侧不会被判 ready，Go 旧实现 trim 后会误判，这里收紧。
 	body, err := clusterHTTPGet(probeCtx, cli, base+"/healthz")
 	if err != nil {
-		s.failHealthCheck(row.ID, base+"/healthz", err, prevHealthStatus(row))
+		s.failHealthCheck(ctx, row.ID, base+"/healthz", err, prevHealthStatus(row))
+		return
+	}
+	if ctx.Err() != nil {
 		return
 	}
 	if body == "ok" {
@@ -195,7 +205,14 @@ func (s *Services) checkOneCluster(ctx context.Context, row *db.TableCluster) {
 //     "<code> <statusText> on GET request for \"<url>\": \"<body>\""，**不加** I/O 前缀；
 //   - 传输层 I/O（ResourceAccessException）⇒
 //     "I/O error on GET request for \"<url>\": <cause.getMessage()>"。
-func (s *Services) failHealthCheck(clusterID, requestURL string, err error, prevStatus string) {
+func (s *Services) failHealthCheck(ctx context.Context, clusterID, requestURL string, err error, prevStatus string) {
+	// #91：workerCtx 被 StopWorkers 取消时，在飞探测会以 context canceled 返回；
+	// 这是关停动作本身中止的请求，不是集群故障 ⇒ 直接返回、不写 error。
+	// probeCtx 自身 30s 超时不算（父 ctx 仍存活）⇒ 照常写 error 保留真实故障。
+	if ctx != nil && ctx.Err() != nil {
+		logx.Debug("健康检查因关停中止，不覆盖集群健康状态", "cluster", clusterID)
+		return
+	}
 	reason := javaExceptionMessage(requestURL, err)
 	s.writeClusterHealth(clusterID, "error", reason, time.Now())
 	// 分级：状态**从非 error 转成 error**（或首次失败）⇒ Warn —— 这是运维要

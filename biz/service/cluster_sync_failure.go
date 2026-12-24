@@ -476,10 +476,12 @@ func syncFailureInfoOf(log *db.TableClusterSyncTaskLog, task *db.TableClusterSyn
 	exceptionText := syncFailureExceptionText(log)
 	category := syncFailureClassify(log.ResponseCode, status, log.Response, exceptionText)
 
-	// 上游 failedAt：latestLog.getCreateTime()，为 null 时回落 task.getFullSyncEndTime()
-	// （日志行的 create_time 是 NOT NULL ⇒ 实际恒有值）。
+	// 上游 failedAt：latestLog.getCreateTime() 优先，为 null 时**才**回落
+	// task.getFullSyncEndTime()（#89：此前实现写反——只要 FullSyncEndTime 非 nil
+	// 就覆盖掉本次失败日志时间，导致 failedAt/silentSeconds 用的是陈旧全量结束时间）。
+	// 日志行的 create_time 是 NOT NULL ⇒ 实际只有 CreateTime 零值时回落。
 	failedAt := log.CreateTime
-	if task != nil && task.FullSyncEndTime != nil {
+	if failedAt.IsZero() && task != nil && task.FullSyncEndTime != nil {
 		failedAt = *task.FullSyncEndTime
 	}
 

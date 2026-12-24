@@ -142,3 +142,82 @@ func (s *Store) ClusterSyncFsyncRestartOnNoProgressInMinutes() int {
 	}
 	return *cfg.FsyncRestartOnNoProgressInMinutes
 }
+
+// ConfigClusterSyncFailedBackoff 是上游 ConfigClusterSync 的失败任务退避字段子集
+// （#92）：
+//
+//	fsyncDelayFailedTaskInMinutes    = 1   （默认，失败重试的基础延迟）
+//	fsyncMaxDelayFailedTaskInMinutes = 30  （默认，退避上限）
+//
+// 上游 SyncTaskScheduler.java:136-150 按失败日志条数线性退避：
+// min(maxDelay, baseDelay × max(logs, 1))。本仓集群级调度复用同两个配置项。
+type ConfigClusterSyncFailedBackoff struct {
+	FsyncDelayFailedTaskInMinutes    *int `json:"fsyncDelayFailedTaskInMinutes"`
+	FsyncMaxDelayFailedTaskInMinutes *int `json:"fsyncMaxDelayFailedTaskInMinutes"`
+}
+
+// 失败重试退避默认值（对齐上游 fsyncDelayFailedTaskInMinutes / fsyncMaxDelayFailedTaskInMinutes）。
+const (
+	DefaultFsyncDelayFailedTaskInMinutes    = 1
+	DefaultFsyncMaxDelayFailedTaskInMinutes = 30
+)
+
+// ClusterSyncFailedBackoffMinutes 读 ConfigClusterSync 的失败退避参数（分钟）。
+// 配置行/键缺失或非正数 ⇒ 回落上游默认 1 / 30；max < base 时收敛为 base。
+func (s *Store) ClusterSyncFailedBackoffMinutes() (base, maxDelay int) {
+	base, maxDelay = DefaultFsyncDelayFailedTaskInMinutes, DefaultFsyncMaxDelayFailedTaskInMinutes
+	if s == nil {
+		return base, maxDelay
+	}
+	var cfg ConfigClusterSyncFailedBackoff
+	ok, err := s.Get("ConfigClusterSync", &cfg)
+	if err != nil || !ok {
+		return base, maxDelay
+	}
+	if cfg.FsyncDelayFailedTaskInMinutes != nil && *cfg.FsyncDelayFailedTaskInMinutes > 0 {
+		base = *cfg.FsyncDelayFailedTaskInMinutes
+	}
+	if cfg.FsyncMaxDelayFailedTaskInMinutes != nil && *cfg.FsyncMaxDelayFailedTaskInMinutes > 0 {
+		maxDelay = *cfg.FsyncMaxDelayFailedTaskInMinutes
+	}
+	if maxDelay < base {
+		maxDelay = base
+	}
+	return base, maxDelay
+}
+
+// ConfigClusterSyncCacheResources 是 ConfigClusterSync.cacheResources 的子集，
+// 只关心已删除对象历史（归档）保留期（#93）：
+//
+//	events.keepForHoursAfterDeletedInK8s = 168（7 天），其余资源默认 0。
+type ConfigClusterSyncCacheResources struct {
+	CacheResources []struct {
+		APIGroup                      string `json:"apiGroup"`
+		Resource                      string `json:"resource"`
+		KeepForHoursAfterDeletedInK8s int    `json:"keepForHoursAfterDeletedInK8s"`
+	} `json:"cacheResources"`
+}
+
+// ClusterSyncEventRetentionHours 读 ConfigClusterSync 中 events 资源的
+// keepForHoursAfterDeletedInK8s（归档事件清理保留期，小时）。
+// ok=false ⇒ 配置行缺失 / 无 events 项 / 值非正 ⇒ 调用方回落既有全局 TTL。
+func (s *Store) ClusterSyncEventRetentionHours() (hours int, ok bool) {
+	if s == nil {
+		return 0, false
+	}
+	var cfg ConfigClusterSyncCacheResources
+	found, err := s.Get("ConfigClusterSync", &cfg)
+	if err != nil || !found {
+		return 0, false
+	}
+	for i := range cfg.CacheResources {
+		cr := &cfg.CacheResources[i]
+		if cr.APIGroup == "" && cr.Resource == "events" {
+			if cr.KeepForHoursAfterDeletedInK8s > 0 {
+				return cr.KeepForHoursAfterDeletedInK8s, true
+			}
+			return 0, false
+		}
+	}
+	return 0, false
+}

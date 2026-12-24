@@ -164,29 +164,66 @@ func TestCacheSafetyDrain(t *testing.T) {
 	}
 }
 
+// newEventsPerfFixture 把默认 pods 夹具改造成 events 资源（#93 只归档 events）。
+func newEventsPerfFixture(t *testing.T, seedStale bool) *incrementalPerfFixture {
+	t.Helper()
+	f := newIncrementalPerfFixture(t, seedStale)
+	if err := f.db.Model(&db.TableClusterSyncData{}).Where("cluster_id = ?", "c1").
+		Updates(map[string]any{"k8s_resource_name": "events", "k8s_kind": "Event"}).Error; err != nil {
+		t.Fatalf("切换 events 夹具缓存行失败: %v", err)
+	}
+	if err := f.db.Model(&db.TableClusterSyncTask{}).Where("id = ?", "t1").
+		Updates(map[string]any{"k8s_resource_name": "events", "k8s_kind": "Event"}).Error; err != nil {
+		t.Fatalf("切换 events 夹具任务行失败: %v", err)
+	}
+	return f
+}
+
+// TestCacheSafetyArchive 钉住 #93：归档表 kb_cluster_sync_data_deleted 只保留
+// events 的历史行（对齐上游）；其它资源删除只做物理删除，不再写入归档表。
 func TestCacheSafetyArchive(t *testing.T) {
-	f := newIncrementalPerfFixture(t, true)
-	createArchiveTable(t, f.db)
-	pkgcluster.Evict("c1")
-	defer pkgcluster.Evict("c1")
-	f.s.incrementalSyncOnce("c1", "t1", &cluster.CachedResourceConfig{Resource: "pods", SyncType: "watch"})
-	var live, dead int64
-	if err := f.db.Model(&db.TableClusterSyncData{}).Count(&live).Error; err != nil {
-		t.Fatal(err)
-	}
-	if err := f.db.Table("kb_cluster_sync_data_deleted").Count(&dead).Error; err != nil {
-		t.Fatal(err)
-	}
-	var history db.TableClusterSyncData
-	if err := f.db.Table("kb_cluster_sync_data_deleted").Where("k8s_uid = ?", "u2").First(&history).Error; err != nil {
-		t.Fatal(err)
-	}
-	if history.K8sObjectContent == nil || history.DeleteTime == nil || history.K8sName != "pod-old" {
-		t.Errorf("incomplete archive: %+v", history)
-	}
-	if live != 1 || dead != 1 {
-		t.Errorf("history not populated")
-	}
+	t.Run("非 events 资源不写归档表", func(t *testing.T) {
+		f := newIncrementalPerfFixture(t, true)
+		createArchiveTable(t, f.db)
+		pkgcluster.Evict("c1")
+		defer pkgcluster.Evict("c1")
+		f.s.incrementalSyncOnce("c1", "t1", &cluster.CachedResourceConfig{Resource: "pods", SyncType: "watch"})
+		var live, dead int64
+		if err := f.db.Model(&db.TableClusterSyncData{}).Count(&live).Error; err != nil {
+			t.Fatal(err)
+		}
+		if err := f.db.Table("kb_cluster_sync_data_deleted").Count(&dead).Error; err != nil {
+			t.Fatal(err)
+		}
+		if live != 1 || dead != 0 {
+			t.Fatalf("pods 消失对象应物理删除且不写归档表: live=%d dead=%d", live, dead)
+		}
+	})
+
+	t.Run("events 资源写入归档表", func(t *testing.T) {
+		f := newEventsPerfFixture(t, true)
+		createArchiveTable(t, f.db)
+		pkgcluster.Evict("c1")
+		defer pkgcluster.Evict("c1")
+		f.s.incrementalSyncOnce("c1", "t1", &cluster.CachedResourceConfig{Resource: "events", SyncType: "watch"})
+		var live, dead int64
+		if err := f.db.Model(&db.TableClusterSyncData{}).Count(&live).Error; err != nil {
+			t.Fatal(err)
+		}
+		if err := f.db.Table("kb_cluster_sync_data_deleted").Count(&dead).Error; err != nil {
+			t.Fatal(err)
+		}
+		var history db.TableClusterSyncData
+		if err := f.db.Table("kb_cluster_sync_data_deleted").Where("k8s_uid = ?", "u2").First(&history).Error; err != nil {
+			t.Fatal(err)
+		}
+		if history.K8sObjectContent == nil || history.DeleteTime == nil || history.K8sName != "pod-old" {
+			t.Errorf("incomplete archive: %+v", history)
+		}
+		if live != 1 || dead != 1 {
+			t.Fatalf("events 历史行应归档: live=%d dead=%d", live, dead)
+		}
+	})
 }
 
 func TestCacheSafetyOrder(t *testing.T) {
@@ -289,7 +326,7 @@ func createArchiveTable(t *testing.T, d *gorm.DB) {
 }
 
 func TestCacheSafetyArchiveFailure(t *testing.T) {
-	f := newIncrementalPerfFixture(t, true)
+	f := newEventsPerfFixture(t, true)
 	createArchiveTable(t, f.db)
 	if err := f.db.Exec("CREATE TRIGGER reject_archive BEFORE INSERT ON kb_cluster_sync_data_deleted BEGIN SELECT RAISE(FAIL, 'archive write error'); END;").Error; err != nil {
 		t.Fatal(err)
@@ -301,7 +338,7 @@ func TestCacheSafetyArchiveFailure(t *testing.T) {
 	mcpSSERegistry.items["review"] = &mcpSSESubscription{ownerUserID: "review", uri: "k8s://cluster1", push: ch}
 	mcpSSERegistry.Unlock()
 	defer unregisterMcpSubscription("review")
-	f.s.incrementalSyncOnce("c1", "t1", &cluster.CachedResourceConfig{Resource: "pods", SyncType: "watch"})
+	f.s.incrementalSyncOnce("c1", "t1", &cluster.CachedResourceConfig{Resource: "events", SyncType: "watch"})
 	var live int64
 	if err := f.db.Model(&db.TableClusterSyncData{}).Count(&live).Error; err != nil {
 		t.Fatal(err)

@@ -1740,17 +1740,17 @@ func isoInstantPtr(t *time.Time) any {
 	return isoInstant(*t)
 }
 
-// dbInstant 把 DB 读出的时间按「库里的墙钟时间」重新解释为 Asia/Shanghai。
+// dbInstant 把 DB 读出的时间按「瞬间」换算到响应时区。
 //
-// ⚠️ DSN 带 loc=Asia/Shanghai&parseTime=true ⇒ 驱动读出的 time.Time **本地字段**
-// 就是库里存的墙钟时间（08:01:16）。若再取 t.UTC() 会把本地字段换成 UTC 字段
-// （00:01:16）⇒ 整体偏 8 小时。这里必须直接用本地字段重贴时区。
+// #90：DSN 侧已保证驱动交回正确瞬间（MySQL loc=Asia/Shanghai、PG/openGauss
+// timezone=#86）⇒ 直接 t.In(response.Location) 即可。旧实现把摆钟字段重新
+// 贴 response.Location 标签：默认 Asia/Shanghai 下等价，但 server.timezone=UTC
+// 时会把同一瞬间多算 8 小时（诊断新鲜度/备份提醒/license 到期判断都基于它）。
 func dbInstant(t time.Time) time.Time {
 	if t.IsZero() {
 		return t
 	}
-	return time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute(), t.Second(),
-		t.Nanosecond(), response.Location)
+	return t.In(response.Location)
 }
 
 // dbInstantPtr 是 dbInstant 的可空形态。

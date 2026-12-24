@@ -142,6 +142,11 @@ func (s *Services) handleExecWS(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// #97：19095 关停中拒绝新握手（Shutdown 已开始的窗口内不再接受新 WS 会话）。
+	if s.streamShuttingDown() {
+		http.Error(w, "服务正在关停", http.StatusServiceUnavailable)
+		return
+	}
 	// 升级浏览器侧 WebSocket（orig 未做 Origin 强校验，凭证即 token）。
 	up := websocket.Upgrader{
 		CheckOrigin:     func(*http.Request) bool { return true },
@@ -152,6 +157,14 @@ func (s *Services) handleExecWS(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		return // Upgrade 失败时响应已写出
 	}
+	// #107：入站帧大小上限（对齐原版容器上限 32769，超限 gorilla 直接 1009 断开）。
+	bws.SetReadLimit(wsReadLimit)
+	// #97：登记到 19095 连接表，关停时统一发关闭帧并断开（hijacked 连接不受 Shutdown 管理）。
+	if !s.storeStreamConn(bws) {
+		_ = bws.Close()
+		return
+	}
+	defer s.removeStreamConn(bws)
 
 	// 组 apiserver exec URL（command 可多值，url.Values.Encode 会重新转义 %2F 等）。
 	kq := url.Values{}

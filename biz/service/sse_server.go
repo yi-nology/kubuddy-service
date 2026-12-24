@@ -185,6 +185,11 @@ func (s *Services) handleSSEWS(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// #97：19095 关停中拒绝新握手。
+	if s.streamShuttingDown() {
+		http.Error(w, "服务正在关停", http.StatusServiceUnavailable)
+		return
+	}
 	// 升级（原版未做 Origin 强校验，凭证即 token——exec 终端同款）。
 	up := websocket.Upgrader{
 		CheckOrigin:     func(*http.Request) bool { return true },
@@ -195,6 +200,14 @@ func (s *Services) handleSSEWS(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		return // Upgrade 失败时响应已写出
 	}
+	// #107：入站帧大小上限（对齐原版容器上限 32769）。
+	ws.SetReadLimit(wsReadLimit)
+	// #97：登记到 19095 连接表，关停时统一断开。
+	if !s.storeStreamConn(ws) {
+		_ = ws.Close()
+		return
+	}
+	defer s.removeStreamConn(ws)
 
 	conn := &sseConn{
 		clientID:    clientID,

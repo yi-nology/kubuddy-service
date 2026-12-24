@@ -99,8 +99,10 @@ func (s *Services) StopWorkers(ctx context.Context) error {
 		logx.Warn("后台 worker 排空超时，放弃等待", "timeout", workerDrainTimeout.String())
 	}
 
-	// 19095 独立端口收尾：worker 已停 ⇒ 不再有新事件发布；此刻关它可让在飞的
-	// exec 终端 / 日志流 / plan SSE 收到正常关闭（而不是进程退出硬切成 1006）。
+	// 19095 独立端口收尾：worker 已停 ⇒ 不再有新事件发布；StopLogStreamServer 会
+	// 断开 hijacked WS（exec / plan SSE / probe，发 1001 关闭帧后关 socket）并取消
+	// 在飞日志流的上游 ctx，再短等 Shutdown（#97：此前只 Shutdown，既不取消长流
+	// 也不管理 hijacked 连接，客户端仍被硬切成 1006）。
 	// 预算取 worker 排空预算的一半以内，避免与后续 closeAll 抢总预算。
 	shutdownCtx, cancelShutdown := context.WithTimeout(ctx, 5*time.Second)
 	_ = s.StopLogStreamServer(shutdownCtx)

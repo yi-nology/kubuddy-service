@@ -424,26 +424,56 @@ func (s *Services) exportSnapshot(ctx context.Context, c *app.RequestContext) {
 		}
 		s.exportSnapshotUsers(snapshot.Spec, rows, includeMfa)
 	}
+	// 以下 7 段读取失败同样必须让整个导出失败（#119，与 roles/groups/users 同款）：
+	// 静默吞掉会回 200 + 一份「声明了该段但段为空」的快照 ⇒ 恢复时按空集覆盖/删除。
 	if slices.Contains(sections, backupSectionGroupRoles) {
-		s.exportSnapshotGroupRoles(snapshot.Spec, roleByID, groupByID)
+		if err := s.exportSnapshotGroupRoles(snapshot.Spec, roleByID, groupByID); err != nil {
+			logx.Error("备份导出读取组角色关系失败", "section", backupSectionGroupRoles, "err", err)
+			response.Fail(c, http.StatusInternalServerError, "导出备份失败：读取组角色关系失败")
+			return
+		}
 	}
 	if slices.Contains(sections, backupSectionUserGroups) {
-		s.exportSnapshotUserGroups(snapshot.Spec, userByID, groupByID)
+		if err := s.exportSnapshotUserGroups(snapshot.Spec, userByID, groupByID); err != nil {
+			logx.Error("备份导出读取用户组关系失败", "section", backupSectionUserGroups, "err", err)
+			response.Fail(c, http.StatusInternalServerError, "导出备份失败：读取用户组关系失败")
+			return
+		}
 	}
 	if slices.Contains(sections, backupSectionSystemCfg) {
-		s.exportSnapshotSystemConfigs(snapshot.Spec)
+		if err := s.exportSnapshotSystemConfigs(snapshot.Spec); err != nil {
+			logx.Error("备份导出读取系统配置失败", "section", backupSectionSystemCfg, "err", err)
+			response.Fail(c, http.StatusInternalServerError, "导出备份失败：读取系统配置失败")
+			return
+		}
 	}
 	if slices.Contains(sections, backupSectionClusters) {
-		s.exportSnapshotClusters(snapshot.Spec, includeClusterSecret, &snapshot.Metadata.Warnings)
+		if err := s.exportSnapshotClusters(snapshot.Spec, includeClusterSecret, &snapshot.Metadata.Warnings); err != nil {
+			logx.Error("备份导出读取集群失败", "section", backupSectionClusters, "err", err)
+			response.Fail(c, http.StatusInternalServerError, "导出备份失败：读取集群失败")
+			return
+		}
 	}
 	if slices.Contains(sections, backupSectionHelmRepos) {
-		s.exportSnapshotHelmRepos(snapshot.Spec, includeHelmPassword)
+		if err := s.exportSnapshotHelmRepos(snapshot.Spec, includeHelmPassword); err != nil {
+			logx.Error("备份导出读取 Helm 仓库失败", "section", backupSectionHelmRepos, "err", err)
+			response.Fail(c, http.StatusInternalServerError, "导出备份失败：读取 Helm 仓库失败")
+			return
+		}
 	}
 	if slices.Contains(sections, backupSectionLicenses) {
-		s.exportSnapshotLicenses(snapshot.Spec)
+		if err := s.exportSnapshotLicenses(snapshot.Spec); err != nil {
+			logx.Error("备份导出读取授权文件失败", "section", backupSectionLicenses, "err", err)
+			response.Fail(c, http.StatusInternalServerError, "导出备份失败：读取授权文件失败")
+			return
+		}
 	}
 	if slices.Contains(sections, backupSectionKeySecrets) {
-		s.exportSnapshotKeySecrets(snapshot.Spec, userByID)
+		if err := s.exportSnapshotKeySecrets(snapshot.Spec, userByID); err != nil {
+			logx.Error("备份导出读取 API Key 失败", "section", backupSectionKeySecrets, "err", err)
+			response.Fail(c, http.StatusInternalServerError, "导出备份失败：读取 API Key 失败")
+			return
+		}
 	}
 
 	// 记录一次导出（对应原 backupRecordService.record）
@@ -583,11 +613,13 @@ func (s *Services) exportSnapshotUsers(spec *snapshotSpecOut, rows []db.TableUse
 }
 
 // exportSnapshotGroupRoles 导出组-角色关系。
-func (s *Services) exportSnapshotGroupRoles(spec *snapshotSpecOut, roleByID map[string]db.TableRole, groupByID map[string]db.TableGroup) {
+//
+// 读库失败必须上抛（#119：调用方据此让整次导出失败，不产出缺段快照）。
+func (s *Services) exportSnapshotGroupRoles(spec *snapshotSpecOut, roleByID map[string]db.TableRole, groupByID map[string]db.TableGroup) error {
 	_ = roleByID
 	var rows []db.TableGroupRole
 	if err := s.DB.Where("deleted = ?", 0).Find(&rows).Error; err != nil {
-		return
+		return err
 	}
 	clusterName := map[string]string{}
 	var clusters []db.TableCluster
@@ -623,14 +655,17 @@ func (s *Services) exportSnapshotGroupRoles(spec *snapshotSpecOut, roleByID map[
 		item.ScopeNamespace = &sn
 		spec.GroupRoles = append(spec.GroupRoles, item)
 	}
+	return nil
 }
 
 // exportSnapshotUserGroups 导出用户-用户组关系。
-func (s *Services) exportSnapshotUserGroups(spec *snapshotSpecOut, userByID map[string]db.TableUser, groupByID map[string]db.TableGroup) {
+//
+// 读库失败必须上抛（#119）。
+func (s *Services) exportSnapshotUserGroups(spec *snapshotSpecOut, userByID map[string]db.TableUser, groupByID map[string]db.TableGroup) error {
 	_ = userByID
 	var rows []db.TableUserGroup
 	if err := s.DB.Where("deleted = ?", 0).Find(&rows).Error; err != nil {
-		return
+		return err
 	}
 	for _, row := range rows {
 		user, okU := userByID[row.KBUserID]
@@ -651,17 +686,20 @@ func (s *Services) exportSnapshotUserGroups(spec *snapshotSpecOut, userByID map[
 		}
 		spec.UserGroups = append(spec.UserGroups, item)
 	}
+	return nil
 }
 
 // exportSnapshotSystemConfigs 导出系统配置（排除密钥类配置）。
-func (s *Services) exportSnapshotSystemConfigs(spec *snapshotSpecOut) {
+//
+// 读库失败必须上抛（#119）。
+func (s *Services) exportSnapshotSystemConfigs(spec *snapshotSpecOut) error {
 	var rows []db.TableSystemConfig
 	if err := s.DB.Model(&db.TableSystemConfig{}).
 		Select("id, name, is_current, is_inject, target_type, target_service, value, create_time, update_time").
 		Where("is_current = ?", true).
 		Order("id asc").
 		Find(&rows).Error; err != nil {
-		return
+		return err
 	}
 	for _, row := range rows {
 		// 密钥类配置不进快照（对应原 BackupSecretPolicy.EXCLUDED_SYSTEM_CONFIG_UIDS）
@@ -691,13 +729,16 @@ func (s *Services) exportSnapshotSystemConfigs(spec *snapshotSpecOut) {
 		}
 		spec.SystemConfigs = append(spec.SystemConfigs, item)
 	}
+	return nil
 }
 
 // exportSnapshotClusters 导出集群。
-func (s *Services) exportSnapshotClusters(spec *snapshotSpecOut, includeClusterSecret bool, warnings *[]string) {
+//
+// 读库失败必须上抛（#119）。
+func (s *Services) exportSnapshotClusters(spec *snapshotSpecOut, includeClusterSecret bool, warnings *[]string) error {
 	var rows []db.TableCluster
 	if err := s.DB.Where("deleted = ?", 0).Order("name asc").Find(&rows).Error; err != nil {
-		return
+		return err
 	}
 	for _, row := range rows {
 		item := &snapshotClusterOut{
@@ -736,13 +777,16 @@ func (s *Services) exportSnapshotClusters(spec *snapshotSpecOut, includeClusterS
 		}
 		spec.Clusters = append(spec.Clusters, item)
 	}
+	return nil
 }
 
 // exportSnapshotHelmRepos 导出 Helm 仓库。
-func (s *Services) exportSnapshotHelmRepos(spec *snapshotSpecOut, includeHelmPassword bool) {
+//
+// 读库失败必须上抛（#119）。
+func (s *Services) exportSnapshotHelmRepos(spec *snapshotSpecOut, includeHelmPassword bool) error {
 	var rows []db.TableHelmChartRepo
 	if err := s.DB.Order("create_time asc").Find(&rows).Error; err != nil {
-		return
+		return err
 	}
 	for _, row := range rows {
 		item := &snapshotHelmRepoOut{
@@ -759,14 +803,17 @@ func (s *Services) exportSnapshotHelmRepos(spec *snapshotSpecOut, includeHelmPas
 		}
 		spec.HelmRepos = append(spec.HelmRepos, item)
 	}
+	return nil
 }
 
 // exportSnapshotLicenses 导出授权文件。
-func (s *Services) exportSnapshotLicenses(spec *snapshotSpecOut) {
+//
+// 读库失败必须上抛（#119）。
+func (s *Services) exportSnapshotLicenses(spec *snapshotSpecOut) error {
 	var rows []db.TableLicense
 	// 对齐原版 BackupService.java:434 orderByAsc("name")（原为 valid_until desc ⇒ 快照顺序不同）。
 	if err := s.DB.Order("name asc").Find(&rows).Error; err != nil {
-		return
+		return err
 	}
 	for _, row := range rows {
 		item := &snapshotLicenseOut{
@@ -782,13 +829,16 @@ func (s *Services) exportSnapshotLicenses(spec *snapshotSpecOut) {
 		}
 		spec.Licenses = append(spec.Licenses, item)
 	}
+	return nil
 }
 
 // exportSnapshotKeySecrets 导出用户 API Key。
-func (s *Services) exportSnapshotKeySecrets(spec *snapshotSpecOut, userByID map[string]db.TableUser) {
+//
+// 读库失败必须上抛（#119）。
+func (s *Services) exportSnapshotKeySecrets(spec *snapshotSpecOut, userByID map[string]db.TableUser) error {
 	var rows []db.TableUserKeySecret
 	if err := s.DB.Where("deleted = ?", 0).Find(&rows).Error; err != nil {
-		return
+		return err
 	}
 	for _, row := range rows {
 		item := &snapshotKeySecretOut{
@@ -813,6 +863,7 @@ func (s *Services) exportSnapshotKeySecrets(spec *snapshotSpecOut, userByID map[
 		}
 		spec.KeySecrets = append(spec.KeySecrets, item)
 	}
+	return nil
 }
 
 // recordBackupExport 记录一次配置导出（对应原 backupRecordService.record）。
@@ -1173,14 +1224,22 @@ func (s *Services) applySnapshot(snapshot *snapshotOut, mode string, dryRun, ove
 				}
 				value = enc
 			}
-			backupAppendItem(result, backupSectionSystemCfg, uid, backupActionUpdate,
-				"将用快照内容覆盖本地系统配置")
+			// ⚠️ 先写库、再按结果记账（#118，与 roles/groups 段同款）：此前先把
+			// update 记进差异清单、写错误整体吞掉且缓存不失效 ⇒ 响应报「已更新」
+			// 而库里没落、配置页继续读到旧值，服务端连 warn 都没有。
 			if err := s.DB.Model(&db.TableSystemConfig{}).Where("id = ?", row.ID).Updates(map[string]any{
 				"value":       string(value),
 				"update_time": time.Now(),
-			}).Error; err == nil {
-				s.Conf.Invalidate(row.Name) // 恢复写入后读缓存失效
+			}).Error; err != nil {
+				logx.Error("备份导入写系统配置失败", "section", backupSectionSystemCfg, "uid", uid,
+					"name", row.Name, "action", backupActionUpdate, "err", err)
+				backupAppendItem(result, backupSectionSystemCfg, uid, backupActionSkipped,
+					"写入失败，本次未落库："+err.Error())
+				continue
 			}
+			s.Conf.Invalidate(row.Name) // 恢复写入后读缓存失效
+			backupAppendItem(result, backupSectionSystemCfg, uid, backupActionUpdate,
+				"将用快照内容覆盖本地系统配置")
 		}
 	}
 

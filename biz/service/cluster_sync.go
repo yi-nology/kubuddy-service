@@ -85,11 +85,15 @@ func (s *Services) StartClusterSyncWorker() {
 // （原版靠 watch 做增量；复刻用周期性全量重列代替）。
 const clusterSyncIntervalDone = 5 * time.Minute
 
-// lastClusterSync 记录每个集群上次全量同步的时间（进程内）。
+// lastClusterSync 记录每个集群上次全量同步的尝试时间与连续失败次数（进程内）。
+//
+// #92：失败也必须记录尝试时间并按失败次数退避，否则就绪集群只要有一个资源
+// 持续失败就会每 20s 全量重列全部资源（相对 5 分钟周期放大 15 倍）。
 var lastClusterSync = struct {
 	sync.Mutex
-	at map[string]time.Time
-}{at: map[string]time.Time{}}
+	at       map[string]time.Time
+	failures map[string]int
+}{at: map[string]time.Time{}, failures: map[string]int{}}
 
 // syncPendingClusters 跑全量同步：
 //
@@ -114,7 +118,9 @@ func (s *Services) syncPendingClusters() {
 		}
 		row := rows[i]
 		isReady := row.ImportStatus != nil && *row.ImportStatus == "success"
-		if isReady && !s.clusterSyncDue(row.ID) {
+		// #92：就绪集群按 5 分钟周期（失败后按退避，至少 5 分钟）；导入未完成的
+		// 集群无失败时每轮都跑（尽快推进到 success），失败后同样按退避重试。
+		if (isReady || s.clusterSyncFailing(row.ID)) && !s.clusterSyncDue(row.ID, isReady) {
 			continue
 		}
 		sem <- struct{}{}
@@ -124,22 +130,66 @@ func (s *Services) syncPendingClusters() {
 			defer func() { <-sem }()
 			if err := s.fullSyncCluster(&row); err != nil {
 				logx.Warn("集群全量同步失败", "cluster", row.ID, "err", err)
+				s.recordClusterSync(row.ID, err)
 				return
 			}
-			lastClusterSync.Lock()
-			lastClusterSync.at[row.ID] = time.Now()
-			lastClusterSync.Unlock()
+			s.recordClusterSync(row.ID, nil)
 		}(row)
 	}
 	wg.Wait()
 }
 
-// clusterSyncDue 判断集群是否到了重同步时间。
-func (s *Services) clusterSyncDue(clusterID string) bool {
+// clusterSyncDue 判断集群是否到了重同步时间（#92）。
+//
+//   - 连续失败 0 次：就绪集群按 clusterSyncIntervalDone（5 分钟）节拍；
+//   - 连续失败 N 次：按 ConfigClusterSync 的 fsyncDelayFailedTaskInMinutes /
+//     fsyncMaxDelayFailedTaskInMinutes 线性退避（默认 min(30, 1×N) 分钟）；
+//     就绪集群再取不小于 5 分钟（不因退避比正常节拍更频繁地全量重列）。
+func (s *Services) clusterSyncDue(clusterID string, ready bool) bool {
+	lastClusterSync.Lock()
+	last, ok := lastClusterSync.at[clusterID]
+	failures := lastClusterSync.failures[clusterID]
+	lastClusterSync.Unlock()
+	if !ok {
+		return true
+	}
+	wait := clusterSyncIntervalDone
+	if failures > 0 {
+		wait = s.clusterSyncFailureBackoff(failures)
+		if ready && wait < clusterSyncIntervalDone {
+			wait = clusterSyncIntervalDone
+		}
+	}
+	return time.Since(last) >= wait
+}
+
+// clusterSyncFailing 报告集群上次全量同步是否失败（导入中集群据此启用失败退避）。
+func (s *Services) clusterSyncFailing(clusterID string) bool {
 	lastClusterSync.Lock()
 	defer lastClusterSync.Unlock()
-	last, ok := lastClusterSync.at[clusterID]
-	return !ok || time.Since(last) >= clusterSyncIntervalDone
+	return lastClusterSync.failures[clusterID] > 0
+}
+
+// recordClusterSync 记录一次全量同步尝试（成功清零连续失败计数；失败累加）。
+func (s *Services) recordClusterSync(clusterID string, err error) {
+	lastClusterSync.Lock()
+	lastClusterSync.at[clusterID] = time.Now()
+	if err != nil {
+		lastClusterSync.failures[clusterID]++
+	} else {
+		delete(lastClusterSync.failures, clusterID)
+	}
+	lastClusterSync.Unlock()
+}
+
+// clusterSyncFailureBackoff 按 ConfigClusterSync 线性退避：min(maxDelay, base×failures) 分钟。
+func (s *Services) clusterSyncFailureBackoff(failures int) time.Duration {
+	if failures < 1 {
+		failures = 1
+	}
+	base, maxDelay := s.Conf.ClusterSyncFailedBackoffMinutes()
+	minutes := min(max(base*failures, base), maxDelay)
+	return time.Duration(minutes) * time.Minute
 }
 
 // mcpSyncSentinelTime 返回原版的哨兵时刻 new Date(100000L)。
@@ -306,6 +356,10 @@ func (s *Services) cachedResourceMap() map[string]string {
 func (s *Services) fullSyncCluster(row *db.TableCluster) error {
 	ctx, cancel := context.WithTimeout(s.workerContext(), syncClusterTimeout)
 	defer cancel()
+	// #96：把集群当前同步代次绑到 ctx —— 重启全量同步（scope=all / restartSync）
+	// 推进代次后，后续任何 checkSync 立即返回 errSyncRestarted：本轮不再重建
+	// 已删除任务、更不会把 import_status 提前写回 success。
+	ctx = withClusterSyncEpoch(ctx, row.ID)
 	if err := s.checkSync(ctx); err != nil {
 		return err
 	}
@@ -342,6 +396,11 @@ func (s *Services) fullSyncCluster(row *db.TableCluster) error {
 		}
 		if taskID != "" {
 			ids = append(ids, taskID)
+		}
+		if errors.Is(err, errSyncRunCancelled) {
+			// #96：本资源轮次已被 restart-full-sync 取消（任务行已由重启逻辑重建）
+			// ⇒ 不计成功/失败，也不触及该任务行；继续其余资源。
+			continue
 		}
 		if err == nil {
 			successful++
@@ -432,7 +491,12 @@ func (s *Services) syncDiscoveredResource(ctx context.Context, cli *pkgcluster.C
 	}
 	run := fullSyncRuns.register(row.ID, d.Resource)
 	defer fullSyncRuns.unregister(run)
-	count, rv, syncErr := s.syncResourceItems(ctx, cli, row, task.ID, cr, d.APIVersion, d.Kind, run)
+	count, rv, syncErr := s.syncResourceItems(withFullSyncRun(ctx, run), cli, row, task.ID, cr, d.APIVersion, d.Kind, run)
+	if errors.Is(syncErr, errSyncRunCancelled) {
+		// #96：轮次已被重启请求取消（任务行已被删除/重建）⇒ 不得覆盖新任务行
+		// 状态，也不把取消记为 failed 或启动增量循环。
+		return task.ID, errSyncRunCancelled
+	}
 	fields := map[string]any{"full_sync_end_time": time.Now()}
 	if interrupted := s.checkSync(ctx); interrupted != nil {
 		// created 是现有可重试状态，不能把取消误报为资源失败或删除缓存。
@@ -568,12 +632,18 @@ func buildSyncPageRecords(items []json.RawMessage, row *db.TableCluster, taskID,
 //
 // 返回写入条数与 apiserver 的 resourceVersion。
 func (s *Services) syncResourceItems(ctx context.Context, cli *pkgcluster.Client, row *db.TableCluster, taskID string, cr *cluster.CachedResourceConfig, apiVersion, kind string, run *fullSyncRun) (int64, string, error) {
+	if run != nil && run.isCancelled() {
+		return 0, "", errSyncRunCancelled
+	}
 	resource := cr.Resource
 	path := mcpResourceListPathByVersion(cr.ApiGroup, apiVersion, resource)
 	seen := map[string]bool{}
 	var total, pageIndex int64
 	incomplete := false
 	rv, err := s.walkSyncPages(ctx, cli, path, func(items []json.RawMessage) error {
+		if run != nil && run.isCancelled() {
+			return errSyncRunCancelled
+		}
 		results := buildSyncPageRecords(items, row, taskID, resource, apiVersion, kind)
 		batch := make([]*db.TableClusterSyncData, 0, len(results))
 		positions := make(map[string]int, len(results))
@@ -617,8 +687,14 @@ func (s *Services) syncResourceItems(ctx context.Context, cli *pkgcluster.Client
 	if incomplete {
 		return total, "", errInvalidSyncItem
 	}
+	if run != nil && run.isCancelled() {
+		return total, "", errSyncRunCancelled
+	}
 	if err := s.pruneStaleSyncData(ctx, row.ID, cr.ApiGroup, resource, seen); err != nil {
 		return total, "", err
+	}
+	if run != nil && run.isCancelled() {
+		return total, "", errSyncRunCancelled
 	}
 	return total, rv, nil
 }
@@ -629,7 +705,7 @@ func (s *Services) pruneStaleSyncData(ctx context.Context, clusterID, apiGroup, 
 	if err := s.DB.WithContext(ctx).Select("id", "k8s_uid").Where("cluster_id = ? AND k8s_api_group = ? AND k8s_resource_name = ?", clusterID, apiGroup, resource).Find(&rows).Error; err != nil {
 		return err
 	}
-	return s.archiveSyncRows(ctx, missingSyncIDs(rows, seen), "")
+	return s.archiveSyncRows(ctx, missingSyncIDs(rows, seen), "", apiGroup, resource)
 }
 
 func missingSyncIDs(rows []db.TableClusterSyncData, seen map[string]bool) []string {
@@ -802,7 +878,66 @@ const incrementalSyncInterval = 15 * time.Second
 var runningIncremental = struct {
 	sync.Mutex
 	keys map[string]bool
-}{keys: map[string]bool{}}
+	// gen 是每个 key 的登记代次（#96）：循环退出时只在代次未变时摘除 key，
+	// 防止旧循环的 defer 误删重启后新注册的同类循环。
+	gen map[string]uint64
+}{keys: map[string]bool{}, gen: map[string]uint64{}}
+
+// incrementalLoopActive 报告某增量循环 key 是否仍被登记（#96）。
+func incrementalLoopActive(key string) bool {
+	runningIncremental.Lock()
+	defer runningIncremental.Unlock()
+	return runningIncremental.keys[key]
+}
+
+// incrementalLoopStopped 报告增量循环是否应退出：key 被重启动作摘除，或集群
+// 同步代次已被推进（restart-full-sync?scope=all / restartSync）。
+func incrementalLoopStopped(key, clusterID string, epoch uint64) bool {
+	return !incrementalLoopActive(key) || clusterSyncEpochOf(clusterID) != epoch
+}
+
+// cancelIncrementalLoops 摘除前缀匹配的全部增量循环登记（#96）：循环在下一拍
+// 发现 key 不在登记表后退出。
+func cancelIncrementalLoops(prefix string) int {
+	if prefix == "" {
+		return 0
+	}
+	runningIncremental.Lock()
+	defer runningIncremental.Unlock()
+	if runningIncremental.gen == nil {
+		runningIncremental.gen = map[string]uint64{}
+	}
+	n := 0
+	for key := range runningIncremental.keys {
+		if strings.HasPrefix(key, prefix) {
+			delete(runningIncremental.keys, key)
+			runningIncremental.gen[key]++
+			n++
+		}
+	}
+	return n
+}
+
+// cancelClusterSync 取消某集群全部在途全量轮次与增量循环
+// （#96，对齐上游 restartAll / restartSync 的 cancelCluster + cancelWatchesForCluster）。
+func (s *Services) cancelClusterSync(clusterID string) {
+	if clusterID == "" {
+		return
+	}
+	bumpClusterSyncEpoch(clusterID)
+	fullSyncRuns.cancelCluster(clusterID)
+	cancelIncrementalLoops(clusterID + "/")
+}
+
+// cancelResourceSync 取消某集群某资源的在途全量轮次与增量循环
+// （#96，对齐上游 detachTargets 逐 task cancel）。
+func cancelResourceSync(clusterID, apiGroup, resource string) {
+	if clusterID == "" || resource == "" {
+		return
+	}
+	fullSyncRuns.cancel(clusterID, resource)
+	cancelIncrementalLoops(clusterID + "/" + apiGroup + "/" + resource + "/")
+}
 
 // runningIncrementalCount 返回在途增量同步循环数。
 //
@@ -866,8 +1001,14 @@ func (s *Services) startIncrementalSync(clusterID, taskID string, cr *cluster.Ca
 		runningIncremental.Unlock()
 		return
 	}
+	if runningIncremental.gen == nil {
+		runningIncremental.gen = map[string]uint64{}
+	}
+	runningIncremental.gen[key]++
+	token := runningIncremental.gen[key]
 	runningIncremental.keys[key] = true
 	runningIncremental.Unlock()
+	epoch := clusterSyncEpochOf(clusterID)
 
 	// 登记到 workerWG/workerCtx（goWorker）而不是裸 async.GoSafe：
 	//
@@ -884,7 +1025,10 @@ func (s *Services) startIncrementalSync(clusterID, taskID string, cr *cluster.Ca
 		defer func() {
 			ticker.Stop()
 			runningIncremental.Lock()
-			delete(runningIncremental.keys, key)
+			if runningIncremental.gen[key] == token {
+				delete(runningIncremental.keys, key)
+				delete(runningIncremental.gen, key)
+			}
 			runningIncremental.Unlock()
 		}()
 		for {
@@ -892,6 +1036,11 @@ func (s *Services) startIncrementalSync(clusterID, taskID string, cr *cluster.Ca
 			case <-ctx.Done():
 				return
 			case <-ticker.C:
+			}
+			// #96：restart-full-sync / 集群重启摘除本循环 key 或推进集群代次 ⇒
+			// 下一拍直接退出，不再写缓存/计数（旧实现会与新轮次并行双写）。
+			if incrementalLoopStopped(key, clusterID, epoch) {
+				return
 			}
 			// 只有调度 leader 才推进增量（健康检查 / 全量同步 / 清理等其它 worker 同款）。
 			if !s.isLeader() {
@@ -906,7 +1055,10 @@ func (s *Services) startIncrementalSync(clusterID, taskID string, cr *cluster.Ca
 		// 关停中：goWorker 拒绝登记 ⇒ 必须撤回上面的 key，否则该集群的增量
 		// 同步在本进程内永久被判定为「已在跑」。
 		runningIncremental.Lock()
-		delete(runningIncremental.keys, key)
+		if runningIncremental.gen[key] == token {
+			delete(runningIncremental.keys, key)
+			delete(runningIncremental.gen, key)
+		}
 		runningIncremental.Unlock()
 	}
 }
@@ -926,7 +1078,9 @@ type incrementalListItemMeta struct {
 
 // incrementalSyncOnce 仅在集群或任务确已删除时通知常驻循环退出。临时数据库故障允许下轮重试。
 func (s *Services) incrementalSyncOnce(clusterID, taskID string, cr *cluster.CachedResourceConfig) (removed bool) {
-	ctx := s.workerContext()
+	// #96：同样绑定集群代次 —— 增量轮次执行中若遇到 restartSync 推进代次，
+	// 后续 checkSync 会中止并返回 errSyncRestarted，不再把旧进度写回新任务行。
+	ctx := withClusterSyncEpoch(s.workerContext(), clusterID)
 	unlock, err := s.lockSync(ctx, clusterID, cr.ApiGroup, cr.Resource)
 	if err != nil {
 		return false
@@ -1007,14 +1161,18 @@ func (s *Services) syncIncrementalResource(ctx context.Context, clusterID, taskI
 			if !exists {
 				event = "ADDED"
 			}
-			McpBroadcastResourceChange("k8s://"+row.Name+"/"+meta.Metadata.Namespace+"/"+kind+"/"+meta.Metadata.Name, event, item)
+			// #94：广播对象按上游广播口径加工（补齐 kind/apiVersion，剥离
+			// spec/message/metadata.managedFields/metadata.labels），不再直接
+			// 发原始 List item（缺 kind/apiVersion 且携带大字段）。
+			McpBroadcastResourceChange("k8s://"+row.Name+"/"+meta.Metadata.Namespace+"/"+kind+"/"+meta.Metadata.Name,
+				event, syncBroadcastObject(obj, kind, apiVersion))
 		}
 		return nil
 	})
 	if err != nil {
 		return err
 	}
-	if err := s.archiveSyncRows(ctx, missingSyncIDs(old, seen), row.Name); err != nil {
+	if err := s.archiveSyncRows(ctx, missingSyncIDs(old, seen), row.Name, cr.ApiGroup, cr.Resource); err != nil {
 		return err
 	}
 	if err := s.checkSync(ctx); err != nil {

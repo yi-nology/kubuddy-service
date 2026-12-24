@@ -601,18 +601,23 @@ func (fc *fileConfig) applyTo(c *Config) {
 	}
 }
 
+// resolveSQLMode 由驱动名与 JDBC URL 推断 SQLMode（DBURL 优先于 DBDriver）。
+func resolveSQLMode(driver, dbURL string) SQLMode {
+	switch {
+	case strings.Contains(dbURL, "jdbc:postgresql"), strings.Contains(driver, "postgresql"):
+		return SQLModePostgre
+	case strings.Contains(dbURL, "jdbc:opengauss"), strings.Contains(driver, "opengauss"):
+		return SQLModeOpenGauss
+	case strings.Contains(dbURL, "jdbc:mariadb"), strings.Contains(driver, "mariadb"):
+		return SQLModeMySQL
+	default:
+		return SQLModeMySQL
+	}
+}
+
 // normalize 把 JDBC 风格的 URL 归一化成各驱动认识的形态，并推断 SQLMode。
 func (c *Config) normalize() {
-	switch {
-	case strings.Contains(c.DBDriver, "postgresql"), strings.Contains(c.DBURL, "jdbc:postgresql"):
-		c.SQLMode = SQLModePostgre
-	case strings.Contains(c.DBDriver, "opengauss"), strings.Contains(c.DBURL, "jdbc:opengauss"):
-		c.SQLMode = SQLModeOpenGauss
-	case strings.Contains(c.DBDriver, "mariadb"), strings.Contains(c.DBURL, "jdbc:mariadb"):
-		c.SQLMode = SQLModeMySQL
-	default:
-		c.SQLMode = SQLModeMySQL
-	}
+	c.SQLMode = resolveSQLMode(c.DBDriver, c.DBURL)
 
 	// Nacos 的三个标识字段兜底：**显式传空串**（env 命中即覆盖，含空值）
 	// 会把注册面打成空服务名/空 namespace ⇒ 注册必然失败且难排查 ⇒ 回落默认。
@@ -635,8 +640,8 @@ func (c *Config) normalize() {
 // 原实现用 JDBC URL（jdbc:mysql://host:port/db?opts / jdbc:postgresql://...），
 // 而 GORM 两种驱动的 DSN 语法完全不同：
 //
-//	MySQL : user:pass@tcp(host:port)/db?opts
-//	PG    : host=host port=port user=... password=... dbname=... sslmode=disable
+//	MySQL : user:pass@tcp(host:port)/db?opts（默认带 transaction_isolation='READ-COMMITTED'）
+//	PG    : host=host port=port user=... password=... dbname=... sslmode=prefer（引号转义值）
 //
 // 因此这里做一次显式转换，而不是简单剥掉 "jdbc:" 前缀。
 func (c *Config) GormDSN() string {
@@ -678,6 +683,14 @@ func (c *Config) mysqlDSN(raw string) string {
 	// 换算一次，与原版 JDBC 的读法错位）。DEFAULT current_timestamp 同理跟随 SYSTEM。
 	if q.Get("loc") == "" {
 		q.Set("loc", "Asia/Shanghai")
+	}
+	// #95：对齐上游 ReadCommittedIsolationPostProcessor —— 每条连接会话隔离级别
+	// 设为 READ COMMITTED，避免 MySQL 默认 REPEATABLE READ 的 next-key/gap 锁
+	// 在并发 upsert/归档时触发 InnoDB 死锁（go-sql-driver 会把该参数作为
+	// 系统变量下发：SET transaction_isolation='READ-COMMITTED'）。URL 显式带
+	// transaction_isolation / tx_isolation 时尊重之（白名单保留）。
+	if q.Get("transaction_isolation") == "" && q.Get("tx_isolation") == "" {
+		q.Set("transaction_isolation", "'READ-COMMITTED'")
 	}
 	dropJDBCOnlyParams(q)
 
@@ -782,16 +795,19 @@ func (c *Config) pgDSN(raw string) string {
 		host, port = u.Host, "5432"
 	}
 	dbName := strings.TrimPrefix(u.Path, "/")
+	q := u.Query()
+	// #88：口令/用户等值按 libpq key=value 规则做引号 + 反斜杠转义，
+	// 否则含空格/引号/反斜杠的口令会被 pgconn 截断解析失败。
 	parts := []string{
-		"host=" + host,
-		"port=" + port,
-		"user=" + c.DBUser,
-		"password=" + c.DBPassword,
-		"dbname=" + dbName,
-		"sslmode=disable",
+		"host=" + pgDSNQuote(host),
+		"port=" + pgDSNQuote(port),
+		"user=" + pgDSNQuote(c.DBUser),
+		"password=" + pgDSNQuote(c.DBPassword),
+		"dbname=" + pgDSNQuote(dbName),
+		"sslmode=" + pgDSNSSLMode(q),
 	}
-	if q := u.Query(); q.Get("currentSchema") != "" {
-		parts = append(parts, "search_path="+q.Get("currentSchema"))
+	if s := q.Get("currentSchema"); s != "" {
+		parts = append(parts, "search_path="+pgDSNQuote(s))
 	}
 	// PG 的 TIMESTAMP（无时区）列若 DSN 不带 timezone，pgx 默认以 UTC 重建墙钟，
 	// TZ=Asia/Shanghai 下往返整体偏 +8h（#86）。带 timezone 后 GORM 注册
@@ -800,10 +816,69 @@ func (c *Config) pgDSN(raw string) string {
 	if tz == "" {
 		tz = "Asia/Shanghai"
 	}
-	if q := u.Query(); q.Get("timezone") == "" && q.Get("TimeZone") == "" && q.Get("time_zone") == "" {
-		parts = append(parts, "timezone="+tz)
+	if q.Get("timezone") == "" && q.Get("TimeZone") == "" && q.Get("time_zone") == "" {
+		parts = append(parts, "timezone="+pgDSNQuote(tz))
 	}
+	// #95：对齐上游 ReadCommittedIsolationPostProcessor（PG/openGauss 分支）：
+	// 会话默认隔离级别设为 READ COMMITTED，作为启动包运行期参数下发。
+	iso := strings.TrimSpace(q.Get("default_transaction_isolation"))
+	if iso == "" {
+		iso = "read committed"
+	}
+	parts = append(parts, "default_transaction_isolation="+pgDSNQuote(iso))
 	return strings.Join(parts, " ")
+}
+
+// pgDSNQuote 按 libpq key=value 规则转义一个连接参数值：
+// 空串、含空白/单引号/反斜杠的值用单引号包裹，内部 ' 与 \ 用反斜杠转义。
+// 与 pgconn.parseKeywordValueSettings 的解析规则一一对应。
+func pgDSNQuote(v string) string {
+	if v == "" {
+		return "''"
+	}
+	needs := false
+	for i := range len(v) {
+		if v[i] <= ' ' || v[i] == '\'' || v[i] == '\\' {
+			needs = true
+			break
+		}
+	}
+	if !needs {
+		return v
+	}
+	var b strings.Builder
+	b.Grow(len(v) + 2)
+	b.WriteByte('\'')
+	for i := range len(v) {
+		if v[i] == '\'' || v[i] == '\\' {
+			b.WriteByte('\\')
+		}
+		b.WriteByte(v[i])
+	}
+	b.WriteByte('\'')
+	return b.String()
+}
+
+// pgDSNSSLMode 从 JDBC URL query 解析 sslmode：
+//   - 显式 sslmode 合法值直接采用；
+//   - ssl=true/1/yes ⇒ require；ssl=false/0/no ⇒ disable；
+//   - 未指定时回落 prefer（与 libpq/pgjdbc 默认一致：能 SSL 则 SSL，
+//     否则回落明文）——不再无条件 disable（#88：要求 SSL 的托管 PG 会被
+//     直接判失败或被迫降级）。
+func pgDSNSSLMode(q url.Values) string {
+	if s := strings.ToLower(strings.TrimSpace(q.Get("sslmode"))); s != "" {
+		switch s {
+		case "disable", "allow", "prefer", "require", "verify-ca", "verify-full":
+			return s
+		}
+	}
+	switch strings.ToLower(strings.TrimSpace(q.Get("ssl"))) {
+	case "true", "1", "yes":
+		return "require"
+	case "false", "0", "no":
+		return "disable"
+	}
+	return "prefer"
 }
 
 // Redact 返回**脱敏后**的 DSN，用于日志与错误信息。
@@ -849,17 +924,53 @@ func maskMySQLPassword(dsn string) string {
 	return head[:colon+1] + "***" + dsn[at:]
 }
 
-// maskPGPassword 掩码 `password=...` 的值（到下一个空格或串尾为止）。
+// maskPGPassword 掩码 `password=...` 的完整值。
+//
+// #88：值可能按 libpq 规则带单引号并含空格（`password='pg secret'`）。
+// 旧实现只掩到第一个空格 ⇒ 口令后半段（secret）原样留在日志/错误信息里。
+// 现在按 token 边界识别：带引号则扫到未转义的闭合引号（含引号整体掩码），
+// 否则扫到空白/串尾。
 func maskPGPassword(dsn string) string {
 	const key = "password="
-	i := strings.Index(dsn, key)
-	if i < 0 {
-		return dsn
+	search := 0
+	for {
+		rel := strings.Index(dsn[search:], key)
+		if rel < 0 {
+			return dsn
+		}
+		i := search + rel
+		// 只匹配独立关键字（前面是空白或串首），避免误伤 xpassword=。
+		if i > 0 && !isPGDSNSpace(dsn[i-1]) {
+			search = i + len(key)
+			continue
+		}
+		start := i + len(key)
+		end := pgDSNValueEnd(dsn, start)
+		return dsn[:start] + "***" + dsn[end:]
 	}
-	start := i + len(key)
-	end := len(dsn)
-	if sp := strings.IndexByte(dsn[start:], ' '); sp >= 0 {
-		end = start + sp
+}
+
+func isPGDSNSpace(c byte) bool {
+	return c == ' ' || c == '\t' || c == '\n' || c == '\r'
+}
+
+// pgDSNValueEnd 返回 key=value 串中从 start 开始的值结束位置（不含）。
+func pgDSNValueEnd(dsn string, start int) int {
+	if start < len(dsn) && dsn[start] == '\'' {
+		for i := start + 1; i < len(dsn); i++ {
+			if dsn[i] == '\\' {
+				i++
+				continue
+			}
+			if dsn[i] == '\'' {
+				return i + 1
+			}
+		}
+		return len(dsn)
 	}
-	return dsn[:start] + "***" + dsn[end:]
+	end := start
+	for end < len(dsn) && !isPGDSNSpace(dsn[end]) {
+		end++
+	}
+	return end
 }

@@ -209,6 +209,34 @@ func TestSyncFailureInfoShape(t *testing.T) {
 	}
 }
 
+// TestSyncFailureInfoFailedAtPrefersLogTime 钉住 #89：failedAt 对齐上游
+// SyncFailureAdvisor.of —— 优先 latestLog.createTime，只有它为零值（Java null
+// 等价）时才回落 task.fullSyncEndTime。旧实现只要 FullSyncEndTime 非 nil 就覆盖，
+// 导致增量失败时 failedAt/silentSeconds 用的是陈旧的全量结束时间。
+func TestSyncFailureInfoFailedAtPrefersLogTime(t *testing.T) {
+	now := time.Now()
+	oldEnd := now.Add(-2 * time.Hour)
+	task := &db.TableClusterSyncTask{ID: "t1", FullSyncEndTime: &oldEnd}
+	created := now.Add(-2 * time.Minute)
+	log := syncFailureLogPtr("l1", "t1", "incrementalSync", new(500), "", "boom", created)
+
+	info := syncFailureInfoOf(log, task, "k3s43", 1, now)
+	if got, _ := info.Get("failedAt"); got != clusterFormatTime(created) {
+		t.Fatalf("failedAt = %v, want 日志时间 %v（fullSyncEndTime=%v 不得覆盖）",
+			got, clusterFormatTime(created), clusterFormatTime(oldEnd))
+	}
+	if silent, _ := info.Get("silentSeconds"); silent != int64(120) {
+		t.Fatalf("silentSeconds = %v, want 120", silent)
+	}
+
+	// createTime 为零值（Java null 等价）时才回落 FullSyncEndTime。
+	zeroLog := syncFailureLogPtr("l2", "t1", "incrementalSync", new(500), "", "boom", time.Time{})
+	info = syncFailureInfoOf(zeroLog, task, "k3s43", 1, now)
+	if got, _ := info.Get("failedAt"); got != clusterFormatTime(oldEnd) {
+		t.Fatalf("零值 createTime 应回落 fullSyncEndTime=%v，实际 %v", clusterFormatTime(oldEnd), got)
+	}
+}
+
 // TestSyncFailureDetailMessageChain 钉住 detail.message 的取值链与 512 截断。
 func TestSyncFailureDetailMessageChain(t *testing.T) {
 	now := time.Now()

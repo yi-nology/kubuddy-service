@@ -1,6 +1,7 @@
 package config
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -120,6 +121,51 @@ func TestApplyInfraOverrides(t *testing.T) {
 	}
 	if c.DBUser != "kuboard" {
 		t.Fatalf("DB 用户名不应被远端改动，实际 %q", c.DBUser)
+	}
+}
+
+// TestApplyInfraOverridesRecomputesSQLMode 钉住 #98：Nacos 远端把 database.url
+// 跨方言覆盖后必须重算 SQLMode，否则 db.New 会按旧方言拼出错误驱动的 DSN。
+func TestApplyInfraOverridesRecomputesSQLMode(t *testing.T) {
+	c := &Config{
+		DBDriver: "mysql", DBURL: "jdbc:mysql://localhost:3306/kuboard",
+		DBUser: "kuboard", DBPassword: "p", Timezone: "Asia/Shanghai",
+	}
+	c.normalize()
+	if c.SQLMode != SQLModeMySQL {
+		t.Fatalf("初始 SQLMode = %q, want mysql", c.SQLMode)
+	}
+
+	pgURL := "jdbc:postgresql://pgh:5432/kb?sslmode=require"
+	c.ApplyInfraOverrides(&InfraOverrides{Database: &InfraDatabase{URL: &pgURL}})
+	if c.SQLMode != SQLModePostgre {
+		t.Fatalf("远端改成 PG URL 后 SQLMode = %q, want postgre", c.SQLMode)
+	}
+	if dsn := c.GormDSN(); strings.Contains(dsn, "@tcp(") ||
+		!strings.Contains(dsn, "host=pgh") || !strings.Contains(dsn, "sslmode=require") {
+		t.Fatalf("PG DSN 仍按 MySQL 形态生成: %q", dsn)
+	}
+
+	ogURL := "jdbc:opengauss://ogh:5432/kb"
+	c.ApplyInfraOverrides(&InfraOverrides{Database: &InfraDatabase{URL: &ogURL}})
+	if c.SQLMode != SQLModeOpenGauss {
+		t.Fatalf("远端改成 openGauss URL 后 SQLMode = %q, want opengauss", c.SQLMode)
+	}
+
+	myURL := "jdbc:mysql://myh:3306/kb"
+	c.ApplyInfraOverrides(&InfraOverrides{Database: &InfraDatabase{URL: &myURL}})
+	if c.SQLMode != SQLModeMySQL {
+		t.Fatalf("远端切回 MySQL 后 SQLMode = %q, want mysql", c.SQLMode)
+	}
+	if dsn := c.GormDSN(); !strings.Contains(dsn, "@tcp(myh:3306)") {
+		t.Fatalf("MySQL DSN 生成错误: %q", dsn)
+	}
+
+	// 热更只告警不改 SQLMode（连接已建、方言切换需重启生效）。
+	hotURL := "jdbc:postgresql://late:5432/kb"
+	c.ApplyHotOverrides(&InfraOverrides{Database: &InfraDatabase{URL: &hotURL}})
+	if c.SQLMode != SQLModeMySQL {
+		t.Fatalf("热更不应改变运行中 SQLMode，实际 %q", c.SQLMode)
 	}
 }
 

@@ -1017,8 +1017,10 @@ func (s *Services) clusterRestartSelected(c *app.RequestContext, uid string, raw
 //
 // 上游在删行前后还有三类内存态副作用（cancelWatchesForCluster /
 // fullSyncRunRegistry.cancelCluster / degradeRecovery.releaseByCluster +
-// syncRowCountService.evict）：本仓没有 watch 注册表、没有在途全量轮次表，
-// 降级标记随任务行一起被删除 ⇒ 无需单独清理。
+// syncRowCountService.evict）：
+//   - #96：本仓已有 fullSyncRuns 登记簿与在跑增量循环 ⇒ 取消集群在途全量轮次
+//     （cancelCluster）与增量循环，并推进集群同步代次（在途全量同步据此中止）；
+//   - 降级标记随任务行一起被删除 ⇒ 无需单独清理。
 func (s *Services) clusterRestartAll(c *app.RequestContext, uid string) {
 	resources := []string{}
 	if tasks, err := s.listResourceSyncTasks(uid); err == nil {
@@ -1026,6 +1028,10 @@ func (s *Services) clusterRestartAll(c *app.RequestContext, uid string) {
 			resources = append(resources, tasks[i].K8sResourceName)
 		}
 	}
+
+	// 0) 取消在途全量轮次 / 增量循环（#96），避免旧轮次重建刚删掉的任务行，
+	// 或在响应返回后把 import_status 提前写回 success。
+	s.cancelClusterSync(uid)
 
 	// 1) 删除该集群下非 apiSyncTaskManger 的同步任务
 	_ = s.DB.Where("cluster_id = ? AND k8s_api_version <> ?", uid, "apiSyncTaskManger").
@@ -1091,6 +1097,9 @@ func (s *Services) rebuildSyncTasks(uid string, targets []db.TableClusterSyncTas
 	ids := make([]string, 0, len(targets))
 	for i := range targets {
 		ids = append(ids, targets[i].ID)
+		// #96：逐资源取消在途全量轮次与增量循环（对齐上游 detachTargets 的
+		// fullSyncRunRegistry.cancel / incrementalSyncWatchRegistry.cancel）。
+		cancelResourceSync(uid, targets[i].K8sAPIGroup, targets[i].K8sResourceName)
 	}
 	if err := s.DB.Where("cluster_id = ? AND id IN ?", uid, ids).
 		Delete(&db.TableClusterSyncTask{}).Error; err != nil {
@@ -1121,6 +1130,8 @@ func (s *Services) rebuildSyncTasks(uid string, targets []db.TableClusterSyncTas
 
 // restartSync 是 restartFullSync 的内部复用入口（原版 updateCluster 会调用它）。
 func (s *Services) restartSync(uid string) {
+	// #96：与 scope=all 同语义 —— 先取消在途全量轮次/增量循环再删任务行。
+	s.cancelClusterSync(uid)
 	_ = s.DB.Where("cluster_id = ? AND k8s_api_version <> ?", uid, "apiSyncTaskManger").
 		Delete(&db.TableClusterSyncTask{}).Error
 	_ = s.DB.Model(&db.TableCluster{}).Where("id = ?", uid).Update("import_status", "importing").Error
@@ -1473,18 +1484,16 @@ func putAny(m *orderedmap.Map, key string, v any) *orderedmap.Map {
 	return m.Put(key, v)
 }
 
-// clusterFormatTime 把 DB 读出的时间按「本地摆钟」渲染。
+// clusterFormatTime 把 DB 读出的时间按「瞬间」渲染到响应时区。
 //
-// 原版 MySQL datetime 无时区，Jackson 按服务器时区（Asia/Shanghai）直通输出摆钟值。
-//
-// ⚠️ 本仓 DSN 带 loc=Asia/Shanghai&parseTime=true ⇒ 驱动读出的 time.Time **本地字段**
-// 就是库里存的摆钟值（14:35:15）。此处若再取 t.UTC() 会把本地字段换成 UTC 字段
-// （06:35:15）⇒ 整体偏 8 小时（UI 上表现为「创建时间 8 小时前」）。
-// 与 diagnostics.dbInstant / auth.authDBTime 同一口径：直接用本地字段重贴时区。
+// #90：DSN 侧已保证驱动交回正确瞬间——MySQL 固定 loc=Asia/Shanghai，PG/openGauss
+// 带 timezone（#86）⇒ time.Time 本身即真实瞬间。直接走 response.FormatTime
+// （t.In(response.Location)）即可：
+//   - response.Location=Asia/Shanghai（默认）⇒ 与旧「重贴摆钟」结果一致；
+//   - response.Location=UTC 等非默认时区（server.timezone / TZ）⇒ 正确换算；
+//     旧实现把摆钟字段重新贴成 UTC 标签，会让集群/同步时间整体偏 +8h。
 func clusterFormatTime(t time.Time) string {
-	lt := time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute(), t.Second(),
-		t.Nanosecond(), response.Location)
-	return response.FormatTime(lt)
+	return response.FormatTime(t)
 }
 
 // clusterTimePtr 格式化可空时间（nil ⇒ 返回 nil ⇒ 字段不出现）。

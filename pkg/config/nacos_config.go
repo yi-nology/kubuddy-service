@@ -181,6 +181,10 @@ func (c *Config) ApplyInfraOverrides(o *InfraOverrides) {
 			c.RedisMaster = strings.TrimSpace(*o.Redis.Master)
 		}
 	}
+	// #98：远端可能把 database.url 从 MySQL 改成 postgresql/opengauss（或反之）。
+	// Load 阶段的 normalize 已按本地 URL 推断过 SQLMode ⇒ 覆盖后必须重算，
+	// 否则 db.New 会用旧方言分支拼出错误驱动的 DSN。normalize 幂等。
+	c.normalize()
 }
 
 // ApplyHotOverrides 只应用**可热更**的子集（issue #16 判据 3）。
@@ -210,8 +214,16 @@ func (c *Config) ApplyHotOverrides(o *InfraOverrides) {
 	if o.LogStreamPort != nil && *o.LogStreamPort != c.LogStreamPort {
 		logx.Warn("Nacos 远端修改了探针端口，需重启进程才生效", "value", *o.LogStreamPort)
 	}
-	if o.Database != nil && o.Database.URL != nil && strings.TrimSpace(*o.Database.URL) != c.DBURL {
-		logx.Warn("Nacos 远端修改了数据库 DSN，需重启进程才生效")
+	if o.Database != nil && o.Database.URL != nil {
+		nextURL := strings.TrimSpace(*o.Database.URL)
+		if nextURL != "" && nextURL != c.DBURL {
+			logx.Warn("Nacos 远端修改了数据库 DSN，需重启进程才生效")
+			// #98：跨方言 URL 会连带改变 SQLMode（驱动/DDL 目录）⇒ 明确提示。
+			if nextMode := resolveSQLMode(c.DBDriver, nextURL); nextMode != c.SQLMode {
+				logx.Warn("Nacos 远端修改了数据库方言，需重启进程才生效",
+					"current", string(c.SQLMode), "next", string(nextMode))
+			}
+		}
 	}
 	if o.Redis != nil && o.Redis.Nodes != nil {
 		logx.Warn("Nacos 远端修改了 Redis 节点，需重启进程才生效")

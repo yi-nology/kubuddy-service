@@ -1,6 +1,7 @@
 package service
 
 import (
+	"encoding/json"
 	"fmt"
 	"slices"
 
@@ -188,6 +189,37 @@ func clusterObjectContentWithOrder(item []byte, kind, apiVersion string, watch b
 	}
 	obj = obj.Reorder(javaHashMapIterationOrder(obj.Keys()))
 	return obj.MarshalJSON()
+}
+
+// syncBroadcastObject 把增量同步的 List item 加工成 MCP resources/updated 广播
+// 的 object（#94，对齐上游 SyncTaskIncrementalSyncResource.java:1082-1149）：
+//   - 补齐 kind / apiVersion（List item 不带这两个字段，与落库视图一致）；
+//   - 剥离顶层 spec、message 与 metadata.managedFields、metadata.labels
+//     （上游广播前 obj.remove("spec") / remove("message") / metadata.remove(...)）；
+//   - 其余字段原样保留。
+//
+// obj 为已解析的对象（可被原地修改，调用点已不再使用它）。
+func syncBroadcastObject(obj map[string]any, kind, apiVersion string) json.RawMessage {
+	if obj == nil {
+		return nil
+	}
+	if kind != "" {
+		obj["kind"] = kind
+	}
+	if apiVersion != "" {
+		obj["apiVersion"] = apiVersion
+	}
+	delete(obj, "spec")
+	delete(obj, "message")
+	if meta, ok := obj["metadata"].(map[string]any); ok {
+		delete(meta, "managedFields")
+		delete(meta, "labels")
+	}
+	out, err := json.Marshal(obj)
+	if err != nil {
+		return nil
+	}
+	return out
 }
 
 // prependKeys 把指定键挪到最前（其余保持原序）。

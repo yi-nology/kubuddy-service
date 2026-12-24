@@ -107,7 +107,9 @@ func seedSelectClusterWithHealth(t *testing.T, s *Services, id, name, importStat
 // 有该键 ⇒ 可空对象字段是「有值才出现」，不是「恒带」。
 func TestSelectClusterStatusFields(t *testing.T) {
 	s := newClusterSyncStatusServices(t)
-	lastCheck := time.Date(2026, 12, 2, 0, 0, 0, 0, time.UTC)
+	// #90：DB 读出的是正确瞬间（MySQL loc=Asia/Shanghai：DATETIME 00:00:00
+	// 对应 00:00+08:00）。夹具按同一瞬间构造，格式化走响应时区换算。
+	lastCheck := time.Date(2026, 12, 2, 0, 0, 0, 0, time.FixedZone("CST", 8*3600))
 	seedSelectClusterWithHealth(t, s, "c1", "fake-cluster", "success", "ready", "ok", lastCheck)
 
 	items, text := selectClusterItems(t, s,
@@ -133,9 +135,9 @@ func TestSelectClusterStatusFields(t *testing.T) {
 	}
 	// 上游日期形态：yyyy-MM-dd'T'HH:mm:ss.SSSXXX + 时区 Asia/Shanghai（实测 +08:00）。
 	//
-	// ⚠️ 语义是「会话时区墙钟保留」：MySQL DATETIME 的 00:00:00 原样输出为
-	// 00:00:00+08:00（复刻端 DSN 带 loc=Asia/Shanghai + parseTime=true，
-	// 见 pkg/config/config.go:253-267；原版 Connector/J 同用 serverTimezone=GMT+8）。
+	// 语义是「瞬间换算」：MySQL DATETIME 00:00:00 经 loc=Asia/Shanghai 读出为
+	// 00:00:00+08:00 的瞬间，在默认响应时区 Asia/Shanghai 下渲染回
+	// 00:00:00+08:00（#90：不再按字段重贴，server.timezone 非上海时也能正确换算）。
 	got, _ := item["healthStatusLastCheckTime"].(string)
 	if want := "2026-12-02T00:00:00.000+08:00"; got != want {
 		t.Errorf("healthStatusLastCheckTime = %q, want %q（上游 Jackson 日期形态 + 墙钟保留）", got, want)

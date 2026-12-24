@@ -28,9 +28,23 @@ func (s *Services) syncDeletedCleanupRetentionDays() int {
 	return s.Cfg.SyncDeletedDataTTLDays
 }
 
+// syncDeletedCleanupRetention 返回归档事件的保留时长（#93）。
+//
+// 归档表只保留 events 的历史行（见 archiveSyncRows），按 ConfigClusterSync 中
+// events 的 keepForHoursAfterDeletedInK8s（上游默认 168h = 7 天）清理；配置行
+// 缺失时回落 kuboard.sync.deleted_data_ttl_days（默认 30 天）。
+func (s *Services) syncDeletedCleanupRetention() time.Duration {
+	if s.Conf != nil {
+		if hours, ok := s.Conf.ClusterSyncEventRetentionHours(); ok {
+			return time.Duration(hours) * time.Hour
+		}
+	}
+	return time.Duration(s.syncDeletedCleanupRetentionDays()) * 24 * time.Hour
+}
+
 // StartSyncDeletedCleanupWorker 对齐 SyncTaskDeletedDataCleanup：
 // 每日 3:15 分批清理 kb_cluster_sync_data_deleted 的过期行
-// （delete_time < now - retentionDays，每批 1000、单轮上限 100000）。
+// （delete_time < now - 事件保留期，每批 1000、单轮上限 100000）。
 func (s *Services) StartSyncDeletedCleanupWorker() {
 	sched, err := local.New(local.Config{Concurrency: 1})
 	if err != nil {
@@ -57,7 +71,7 @@ func (s *Services) syncDeletedCleanupOnce() {
 	if !s.isLeader() {
 		return
 	}
-	threshold := time.Now().Add(-time.Duration(s.syncDeletedCleanupRetentionDays()) * 24 * time.Hour)
+	threshold := time.Now().Add(-s.syncDeletedCleanupRetention())
 	const maxPerRun, batchSize = 100000, 1000
 	total := 0
 	for total < maxPerRun {

@@ -149,6 +149,12 @@ spec:
       #（现役卷 kuboard-app-v3 的 PV 在 rpi5-023）。钉死 hostname 会与 PV 亲和冲突
       # ⇒ 两者不一致时 Pod 永远 Pending（2026-12-14 事故的调度失败形态）。
       terminationGracePeriodSeconds: 30
+      # 非 root 运行（issue #103）：镜像默认 USER kubuddy(10001)，但 PVC（local-path）内文件
+      # 由播种/投递以 root 写入 ⇒ 由 initContainer 一次性 chown 后主容器再降权运行。
+      # local-path 是 hostPath 型卷，kubelet 不保证对其应用 fsGroup ⇒ 不能只靠 fsGroup；
+      # 这里保留 fsGroup 作为 secret 卷（kubuddy-observer）的组属主声明。
+      securityContext:
+        fsGroup: 10001
       tolerations:
         - key: CriticalAddonsOnly
           operator: Equal
@@ -157,6 +163,31 @@ spec:
         - key: node-role.kubernetes.io/control-plane
           operator: Exists
           effect: NoSchedule
+      # 一次性把 PVC 内的 etc/certs/public（以及投递脚本写的 /app 目录）交给 10001:10001；
+      # 复用同一镜像（entrypoint 被 command 覆盖）。chown 失败会让 initContainer 非零退出 ⇒
+      # Pod 不启动（不会带着读不了的权限硬起主容器）。
+      initContainers:
+        - name: fix-perms
+          image: __KUBOARD_IMAGE__
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "chown -R 10001:10001 /app"]
+          securityContext:
+            runAsUser: 0
+            runAsNonRoot: false
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+              add: ["CHOWN", "DAC_OVERRIDE", "FOWNER"]
+          volumeMounts:
+            - name: app
+              mountPath: /app
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: "1"
+              memory: 256Mi
       containers:
         - name: kubuddy-service
           # ⚠️ 本行由渲染器填充（tag + digest 锚定）——**不要手写回模板**。
@@ -246,10 +277,18 @@ spec:
               exec:
                 # 给 kube-proxy/Ingress 摘除 Endpoint 留传播窗口；应用侧 SIGTERM 另有有界关停
                 command: ["sh", "-c", "sleep 5"]
-          # 镜像默认 USER 是 kubuddy(10001)，PVC 内 etc/certs/public 属主 root
-          # ⇒ 显式按 root 运行，避免 apply 后读 /app 下文件被拒。
+          # 非 root 运行（issue #103）：PVC 属主已由 initContainer fix-perms 改为 10001:10001。
+          # 已收口：runAsNonRoot / allowPrivilegeEscalation=false / capabilities drop ALL；
+          # 暂不启用 readOnlyRootFilesystem——应用/依赖会写 /tmp（Helm 缓存、临时文件等），
+          # 需另加 emptyDir /tmp 才能开启，取舍记录见 deploy/k8s-home/README.md
+          # 「非 root 运行（镜像版，issue #103）」。
           securityContext:
-            runAsUser: 0
+            runAsUser: 10001
+            runAsGroup: 10001
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
           volumeMounts:
             - name: kubuddy-observer
               mountPath: /var/run/secrets/kubuddy-observer
@@ -268,7 +307,8 @@ spec:
           secret:
             secretName: kubuddy-deployment-observer
             optional: true
-            defaultMode: 0400
+            # 0400 仅主属主可读；主容器已降权到 10001 ⇒ 给组读（组属主由 fsGroup=10001 设置）
+            defaultMode: 0440
             items:
               - key: policy.json
                 path: policy.json

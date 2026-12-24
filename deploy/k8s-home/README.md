@@ -19,6 +19,10 @@ kuboard-web/dist                ─┼─► kuboard-bundle.tgz ─► kb-seed(a
 /app/certs/ca-certificates.crt  ─┘
 ```
 
+> cwd 约定：「访问」与「前端换装与分包清理」两节的相对路径命令（如
+> `deploy/k8s-home/prune_public.sh`、`tools/rotate_admin_password.py`）均以 **仓根** 为当前目录；
+> 其余历史小节按各自标注的 cwd 执行（或显式用 `KUBUDDY_WORKSPACE` / 绝对路径）。
+
 ## 清单
 
 | 文件 | 内容 |
@@ -36,8 +40,12 @@ kuboard-web/dist                ─┼─► kuboard-bundle.tgz ─► kb-seed(a
 需要按引用关系清理：
 
 ```bash
-bash prune_public.sh           # 只出清单（dry-run）
-bash prune_public.sh --apply   # 清单 + Pod 内 tar 备份 + 删除 + 复核
+# cwd = 仓根
+bash deploy/k8s-home/prune_public.sh           # 只出清单（dry-run）
+bash deploy/k8s-home/prune_public.sh --apply   # 清单 + Pod 内 tar 备份 + 删除 + 复核
+# 前端产物默认从工作区根的 kubuddy-frontend（别名 kuboard-web-vben / yi-kubuddy-frontend）
+# 的 apps/web-ele/dist 解析；可用 KUBUDDY_WORKSPACE / KUBUDDY_FRONTEND_DIR /
+# KUBUDDY_FRONTEND_DIST 覆盖（issue #121）。
 ```
 
 判定不靠时间、不靠猜测：先要求线上 `index.html` 与本地 `dist/index.html` 的 sha256 一致
@@ -60,11 +68,12 @@ bash prune_public.sh --apply   # 清单 + Pod 内 tar 备份 + 删除 + 复核
 
 ## 访问
 
-- 入口：`http://10.10.10.22:30893`（NodePort，任意节点 IP 均可）
+- 入口：`http://10.10.10.21:30893`（NodePort，任意 Ready 节点 IP 均可；`10.10.10.22` 已于
+  2026-12-14 整机失联，见 §7.1；`deploy.sh` 的 `URL` 同此口径）
 - 账号：`admin`；口令**已按安全要求轮换**（2026-12-06），DDL 内置的 `Kuboard123` 在部署环境已失效
   （实测：旧口令 401 / 新口令 200）。凭据在部署机
   `~/kuboard/.credentials/kubuddy-admin-prod-home`（0600），探针与浏览器脚本从这里读，**不写回仓内**。
-  再轮换一次：`python3 ../kubuddy-service/tools/rotate_admin_password.py --base http://10.10.10.22:30893`
+  再轮换一次（**cwd = 仓根**）：`python3 tools/rotate_admin_password.py --base http://10.10.10.21:30893`
 - 已导入集群：`home-k8s`（uid `a1epkbpw0buo`，apiServer `https://10.10.10.20:6443`）
 
 ## 前端修复：集群 uid → 列表页 clusterId（2026-11-21）
@@ -279,7 +288,7 @@ kubectl --context prod-home -n kuboard rollout status deploy/kubuddy-service --t
 ```bash
 # 口令从本机凭据文件读（0600），仓内不再保留任何真实口令
 PW=$(sed -n 's/^KUBUDDY_ADMIN_PASSWORD=//p' ~/kuboard/.credentials/kubuddy-admin-prod-home | tr -d '\n' | base64 | tr -d '\n')
-TOKEN=$(curl -s -X POST http://10.10.10.22:30893/api/login.kuboard.cn/v4/login \
+TOKEN=$(curl -s -X POST http://10.10.10.21:30893/api/login.kuboard.cn/v4/login \
   -H 'Content-Type: application/json' \
   -d "{\"username\":\"admin\",\"password\":\"$PW\",\"userSource\":\"dao\"}" \
   | sed -n 's/.*"accessToken":"\([^"]*\)".*/\1/p')
@@ -672,7 +681,7 @@ Mac ──scp──► bridge-studio(10.10.30.1) ──http.server:8899──►
 | 端口 | 目标 |
 |---|---|
 | 16444 | 集群 apiserver `10.10.10.20:6443` |
-| 30893 | 应用 NodePort `10.10.10.22:30893` |
+| 30893 | 应用 NodePort `10.10.10.21:30893`（任意 Ready 节点；.22 已失联） |
 | 31306 | MySQL NodePort（新增的 `mysql-np` Service）`10.10.10.21:31306` |
 
 ### 4. 导入真实集群的两个必踩点
@@ -753,6 +762,26 @@ tar -xzf /tmp/$FILE && ( [ -f /app/bin/kubuddy-service ] && chmod +x /app/bin/ku
 
 注意：树上要有 blob 才能建 tree（API 不自动建 blob）。
 
+## 原版对照实例的 `kuboard_orig` 库（新环境 / 重建 MySQL 必读，issue #126）
+
+`30-orig.yaml`（原版 Kuboard 对照实例）用库 `kuboard_orig` + 用户 `kuboard`，但 `00-mysql.yaml`
+的 `MYSQL_DATABASE: kuboard` / `MYSQL_USER: kuboard` 只让 MySQL 镜像建 `kuboard` 库并授权，
+**不会**创建 `kuboard_orig` 或跨库 GRANT。现网 prod-home 能用是因为历史环境上手工建过；全新集群
+或换 PVC 重建 MySQL 后，先执行一次：
+
+```bash
+# root 口令取自 ~/.kb-local/mysql.env 的 KB_MYSQL_ROOT_PASSWORD（勿写进 argv 历史）
+set -a; . ~/.kb-local/mysql.env; set +a
+MYSQL_POD=$(kubectl --context prod-home -n kuboard get pod -l app=kuboard-mysql -o jsonpath='{.items[0].metadata.name}')
+kubectl --context prod-home -n kuboard exec "$MYSQL_POD" -- \
+  mysql -u root -p"$KB_MYSQL_ROOT_PASSWORD" -e "
+    CREATE DATABASE IF NOT EXISTS kuboard_orig CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+    GRANT ALL PRIVILEGES ON kuboard_orig.* TO 'kuboard'@'%';
+    FLUSH PRIVILEGES;"
+```
+
+未执行时 `kb-orig` 启动会因 `1045 access denied` / `1049 unknown database` CrashLoop。
+
 ## 部署期口令注入（公开仓改造后必读）
 
 本仓已转公开，**清单里不落真口令**：
@@ -808,6 +837,21 @@ bash deploy/k3s43/deploy.sh apply
 - **PDB**：`PodDisruptionBudget minAvailable: 1`（自愿驱逐至少保留 1 副本）。
 
 ⚠️ RWO local-path PV 钉在 rpi5-023 ⇒ 滚动更新的新 Pod 也调度在同一节点并同时挂载该卷（同节点多 Pod 可挂载）。
+
+### 非 root 运行（镜像版，issue #103）
+
+`10-kuboard-image.yaml.tmpl` 不再用 `runAsUser: 0` 跑主容器（镜像默认 `USER kubuddy` = 10001）：
+
+- initContainer `fix-perms` 以 root 执行一次 `chown -R 10001:10001 /app`（仅带
+  CHOWN / DAC_OVERRIDE / FOWNER），解决 PVC（local-path 是 hostPath 型卷，kubelet 不保证
+  对其应用 fsGroup）里文件属主 root ⇒ 降权后读不了的问题；
+- 主容器 `runAsUser/runAsGroup: 10001`、`runAsNonRoot: true`、`allowPrivilegeEscalation: false`、
+  `capabilities.drop: [ALL]`；Pod 级 `fsGroup: 10001` + 观察凭据 Secret `defaultMode: 0440`（组读）；
+- **未启用 `readOnlyRootFilesystem`**：应用/依赖会写 `/tmp`（Helm 缓存、临时文件），启用前需另加
+  `emptyDir` 挂 `/tmp` 并回归验证，留作后续收紧项；
+- 交付脚本不受影响：`kb-seed` 仍以 root 写 PVC，`kubectl exec deploy/kubuddy-service` 只读；
+- 若 Pod 停在 `Init`，先查 `kubectl -n kuboard logs <pod> -c fix-perms`；
+  PVC 文件很多时首次 chown 有数秒级延迟（`startupProbe` 覆盖 60s）。
 
 ### 弹性扩缩容（HPA，autoscaling/v2）
 

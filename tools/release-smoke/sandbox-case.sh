@@ -2,7 +2,7 @@
 # sandbox-case.sh —— 对交付脚本做「不碰现网」的行为回归（一个用例一次运行）。
 #
 # 用法: sandbox-case.sh <交付脚本路径> <用例名>
-#   用例: corrupt-tar | good-bundle | stale-view
+#   用例: corrupt-tar | good-bundle | stale-view | no-tunnel
 # 退出码: 0 = 该用例的期望成立；非 0 = 不成立（回归失败）
 set -uo pipefail
 SCRIPT="${1:?需要脚本路径}"
@@ -41,6 +41,22 @@ else
   export CASE_SKIP_EXT="${SKIP_EXTERNAL_CHECK:-0}"
 fi
 
+# 外检端口密封（issue #123）：deliver_vben.sh 默认 curl 127.0.0.1:30893，而部署机上
+# 该端口常被隧道守护监听 ⇒ 真集群回 200，no-tunnel 用例假红。沙箱一律换成一个
+# **保证未监听**的回环端口（内核分配后立即释放），且只探测 1 次（不做 15×4s 等待）。
+if [ -z "${EXT_CHECK_PORT:-}" ]; then
+  EXT_CHECK_PORT=$(python3 - <<'PY'
+import socket
+s = socket.socket()
+s.bind(("127.0.0.1", 0))
+print(s.getsockname()[1])
+s.close()
+PY
+) || { echo "!! 需要 python3 选择一个未监听端口" >&2; exit 2; }
+fi
+export EXT_CHECK_PORT
+export EXT_CHECK_ATTEMPTS=1 EXT_CHECK_INTERVAL=0
+
 # stale-view：让「应用 Pod」看到旧副本（模拟旧 Pod 仍在服务、内容没换）
 if [ "$CASE" = "stale-view" ]; then
   mkdir -p "$SB/view"
@@ -58,6 +74,7 @@ set +e
 OUT=$(cd "$SB" && EXPECT="$EXPECT" BRIDGE=127.0.0.1 PORT=8899 \
       K="$K" EXPECT_VERSION=v0.3.1 EXPECT_COMMIT=deadbeef \
       SKIP_EXTERNAL_CHECK=${CASE_SKIP_EXT:-0} \
+      EXT_CHECK_PORT="$EXT_CHECK_PORT" EXT_CHECK_ATTEMPTS=1 EXT_CHECK_INTERVAL=0 \
       bash "$SCRIPT" 2>&1)
 RC=$?
 set -e
@@ -86,6 +103,9 @@ case "$CASE" in
   no-tunnel)
     [ "$RC" != "0" ] || fail "外部自检失败却判成功（未闭环却报成功）"
     printf '%s' "$OUT" | grep -q 'DEPLOY_VBEN_OK' && fail "外部自检失败却打印了 DEPLOY_VBEN_OK"
+    # 密封断言（issue #123）：外检只能指向沙箱选定的未监听端口，绝不能碰宿主 30893
+    printf '%s' "$OUT" | grep -q '30893' && fail "外检打到了宿主端口 30893（沙箱未密封，应用 EXT_CHECK_PORT 隔离）"
+    printf '%s' "$OUT" | grep -q "${EXT_CHECK_PORT}" || fail "外检未指向沙箱隔离端口 ${EXT_CHECK_PORT}"
     ;;
   *)
     echo "未知用例: $CASE" >&2; exit 2 ;;

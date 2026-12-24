@@ -67,6 +67,8 @@ spec:
               value: Asia/Shanghai
             - name: MYSQL_ROOT_PASSWORD
               value: "__KB_MYSQL_ROOT_PASSWORD__"
+            # ⚠️ 这里只创建/授权 `kuboard` 库；30-orig.yaml 用的 `kuboard_orig` 库不需要
+            # （也不会）由镜像创建 ⇒ 新环境按 README「原版对照实例的 kuboard_orig 库」人工建库授权。
             - name: MYSQL_DATABASE
               value: kuboard
             - name: MYSQL_USER

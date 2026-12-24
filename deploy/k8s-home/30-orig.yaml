@@ -3,7 +3,14 @@
 # 与 deploy/k3s43/30-orig.yaml 的差异（本集群实测口径）：
 #   - NodePort 30895 已被 fuxi-woodpecker 占用 ⇒ 用 30896；
 #   - 节点用 rpi4-012（8G arm64 工作节点），不占 control-plane；
-#   - 数据库复用同命名空间的 MySQL（库 kuboard_orig，由 00-mysql.yaml 的 kuboard 用户授权）。
+#   - 数据库复用同命名空间的 MySQL（库 kuboard_orig，用户 kuboard）。⚠️ 00-mysql.yaml 只建/授权
+#     `kuboard` 库（MySQL 镜像仅对 MYSQL_DATABASE 授权 MYSQL_USER），**不会**建 kuboard_orig 库或
+#     跨库 GRANT ⇒ 新环境 / 换 PVC 重建 MySQL 后必须先人工执行一次（见 README
+#     「原版对照实例的 kuboard_orig 库」）：
+#       CREATE DATABASE IF NOT EXISTS kuboard_orig CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+#       GRANT ALL PRIVILEGES ON kuboard_orig.* TO 'kuboard'@'%';
+#       FLUSH PRIVILEGES;
+#     否则 kb-orig 启动必 1045 access denied / 1049 unknown database。
 apiVersion: apps/v1
 kind: Deployment
 metadata:

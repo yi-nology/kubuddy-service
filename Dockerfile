@@ -3,14 +3,16 @@
 # 用法：make docker（产物镜像名 kubuddy:<version>）
 #
 # 两种消费形态并存（issue #20）：
-#   · **镜像形态**：发布流水线（.github/workflows/release-image.yml）按 git tag 推
-#     ghcr.io/yi-nology/kubuddy-service:<tag>，平台按版本 tag 钉镜像；
-#     部署清单由发布时渲染生成（deploy/k8s-home/10-kuboard-image.yaml.tmpl）。
-#   · **静态二进制形态**（备选：节点拉不到镜像仓库时用）：
-#     「静态二进制 + 前端 dist 打包 → 放进 PVC」，见 deploy/k8s-home/10-kuboard.yaml。
-#     ⚠️ 现网自 2026-12-14 起已切**镜像形态**（ghcr.io/yi-nology/kubuddy-service:<tag>）：
-#     PVC 只提供 etc/certs/public（配置/证书/前端静态资源），二进制取自镜像 ⇒
-#     见 deploy/k8s-home/10-kuboard-image.yaml.tmpl。
+#   · **静态二进制形态（现网默认）**：「静态二进制 + 前端 dist 打包 → 放进 PVC」，
+#     见 deploy/k8s-home/10-kuboard.yaml（alpine:3.20 + exec /app/bin/kubuddy-service）。
+#     2026-12-22 起 prod-home 现网实际运行的是这一形态；deploy.sh / deploy_vben.sh /
+#     deliver_vben.sh 三个交付脚本也都按「二进制进 PVC」工作 ⇒ 不要以为 PVC 里只有
+#     etc/certs/public 就删掉投递二进制的步骤（会让现网 exec: not found 下线）。
+#   · **镜像形态（并行可选项，非现网）**：发布流水线（.github/workflows/release-image.yml）
+#     按 git tag 推 ghcr.io/yi-nology/kubuddy-service:<tag>，平台按版本 tag 钉镜像；
+#     部署清单由发布时渲染生成（deploy/k8s-home/10-kuboard-image.yaml.tmpl），
+#     镜像内二进制在 /usr/local/bin/kubuddy，PVC 只提供 etc/certs/public。
+#     （与 docs/release-image.md「现网仍走静态二进制形态」一致，issue #127。）
 #
 # ⚠️ builder 阶段用 `golang:1.27-alpine`（浮动到最新 1.27.x）：
 #   go.mod 钉了 `toolchain go1.27.5`，Go 要求工具链 ≥ 该版本 ⇒ 浮动镜像自动满足；

@@ -35,6 +35,12 @@ EXPECT_COMMIT="${EXPECT_COMMIT:-}"
 EXPECT_BINARY_SHA256="${EXPECT_BINARY_SHA256:-}"
 # 旧版残留保留份数：只盘点、只提示，**不自动删**（删现网制品需人工确认）
 KEEP_LEGACY="${KEEP_LEGACY:-2}"
+# 外部自检目标（issue #123）：默认打宿主回环 127.0.0.1:30893（部署机隧道守护的转发口）。
+# 沙箱回归必须用 EXT_CHECK_PORT 指到一个保证未监听的端口，否则不密封。
+EXT_CHECK_PORT="${EXT_CHECK_PORT:-30893}"
+EXT_CHECK_URL="${EXT_CHECK_URL:-http://127.0.0.1:${EXT_CHECK_PORT}/ping}"
+EXT_CHECK_ATTEMPTS="${EXT_CHECK_ATTEMPTS:-15}"
+EXT_CHECK_INTERVAL="${EXT_CHECK_INTERVAL:-4}"
 
 k() { bash "$K" -n "$NS" "$@"; }
 
@@ -147,18 +153,16 @@ done
 [ "$ok" = "1" ] || fail "节点侧自检失败（/ping 或指纹不匹配）"
 
 echo "==> 外部自检（经隧道 NodePort）"
-ext_ok=0
-for i in $(seq 1 15); do
-  code=$(curl -s -o /dev/null -w '%{http_code}' -m 6 http://127.0.0.1:30893/ping || true)
-  if [ "$code" = "200" ]; then echo "    30893/ping → 200（第 $i 次探测）"; ext_ok=1; break; fi
-  sleep 4
-done
-if [ "$ext_ok" != "1" ]; then
-  if [ "${SKIP_EXTERNAL_CHECK:-0}" = "1" ]; then
-    echo "!! 外部自检未通过（隧道未起或 30893 不可达），已按 SKIP_EXTERNAL_CHECK=1 跳过" >&2
-  else
-    fail "外部自检未通过（隧道未起或 30893 不可达）——交付未闭环；确知原因可加 SKIP_EXTERNAL_CHECK=1 重跑"
-  fi
+if [ "${SKIP_EXTERNAL_CHECK:-0}" = "1" ]; then
+  echo "!! 已按 SKIP_EXTERNAL_CHECK=1 跳过外部自检（目标 ${EXT_CHECK_URL}）" >&2
+else
+  ext_ok=0
+  for i in $(seq 1 "${EXT_CHECK_ATTEMPTS}"); do
+    code=$(curl -s -o /dev/null -w '%{http_code}' -m 6 "${EXT_CHECK_URL}" || true)
+    if [ "$code" = "200" ]; then echo "    外部自检 ${EXT_CHECK_URL} → 200（第 $i 次探测）"; ext_ok=1; break; fi
+    [ "${EXT_CHECK_INTERVAL}" = "0" ] || sleep "${EXT_CHECK_INTERVAL}"
+  done
+  [ "$ext_ok" = "1" ] || fail "外部自检未通过（隧道未起或 ${EXT_CHECK_URL} 不可达）——交付未闭环；确知原因可加 SKIP_EXTERNAL_CHECK=1 重跑"
 fi
 
 echo "==> Pod 状态"

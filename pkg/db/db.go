@@ -24,7 +24,9 @@ import (
 func New(cfg *config.Config) (*gorm.DB, error) {
 	var dialector gorm.Dialector
 	switch cfg.SQLMode {
-	case config.SQLModePostgre:
+	case config.SQLModePostgre, config.SQLModeOpenGauss:
+		// openGauss 与 PostgreSQL 共用 pgx 驱动与 PG 协议（DDL 共用 postgre 目录），
+		// 此前 SQLModeOpenGauss 落进 default 的 MySQL 驱动 ⇒ PG DSN 被 MySQL 解析必失败（#83）。
 		dialector = postgres.Open(cfg.GormDSN())
 	default:
 		dialector = mysql.Open(cfg.GormDSN())

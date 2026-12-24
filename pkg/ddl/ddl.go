@@ -47,8 +47,11 @@ func Run(d *gorm.DB, sqlMode string) error {
 	if err != nil {
 		return err
 	}
+	// openGauss 与 postgre 共用 ddl/postgre/ 一套脚本（内嵌目录无 opengauss/）；
+	// Target 不映射会让 migrate 拼接不存在的 opengauss/install/... 必失败（#83）。
+	target := ddlTarget(sqlMode)
 	return migrate.RunContext(context.Background(), d, migrate.Options{
-		Target:  sqlMode,
+		Target:  target,
 		Install: list.Install,
 		Upgrade: list.Upgrade,
 		FS:      files,
@@ -56,8 +59,16 @@ func Run(d *gorm.DB, sqlMode string) error {
 		// 多副本同时首启的 DDL 串行化（gormx#98，v0.11.3）：全量执行包进会话级
 		// 咨询锁，拿锁失败/执行失败 fail-closed 交重启策略重试；不支持的方言
 		// 显式报 ErrAdvisoryLockUnsupported，不静默降级。
-		LockKey: ddlLockKey(d, sqlMode),
+		LockKey: ddlLockKey(d, target),
 	})
+}
+
+// ddlTarget 把 SQLMode 映射到内嵌 DDL 目录名：opengauss 与 postgre 共用 postgre/ 脚本目录。
+func ddlTarget(sqlMode string) string {
+	if sqlMode == "opengauss" {
+		return "postgre"
+	}
+	return sqlMode
 }
 
 // ddlLockKey 生成 DDL 会话级咨询锁键：按「数据库方言 + 目标库名」区分（ISSUE-101）。

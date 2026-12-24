@@ -186,12 +186,35 @@ func MarshalManifest() ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
+// planToolWriteMeta 标记「对外暴露但会改状态/执行变更」的 plan 工具（#99）。
+//
+// 此前清单把 write 直接等同于 PlanOnly ⇒ plan 工具（apply_plan 等）被标成只读、
+// 无需审批、LOW 风险，与执行面相反。plan 工具直接暴露给 agent（PlanOnly=false），
+// 但 create/append/finalize/apply 会写库或执行集群变更，必须按真实语义标注。
+var planToolWriteMeta = map[string]struct {
+	requiresApproval bool
+	dangerLevel      string
+}{
+	"create_plan":               {requiresApproval: false, dangerLevel: DangerLevelLow},
+	"append_step_to_plan":       {requiresApproval: false, dangerLevel: DangerLevelMedium},
+	"finalize_plan":             {requiresApproval: false, dangerLevel: DangerLevelLow},
+	"apply_plan":                {requiresApproval: true, dangerLevel: DangerLevelHigh},
+	"apply_plan_after_approval": {requiresApproval: true, dangerLevel: DangerLevelHigh},
+}
+
 // buildManifestTool 把一个运行时工具条目映射成清单条目。
 func buildManifestTool(t *Tool) ManifestTool {
-	write := t.PlanOnly
+	planMeta, planWrite := planToolWriteMeta[t.Name]
+	write := t.PlanOnly || planWrite
 	kind := ToolKindRead
 	if write {
 		kind = ToolKindWrite
+	}
+	requiresApproval := t.PlanOnly
+	dangerLevel := t.Meta.DangerLevel
+	if planWrite {
+		requiresApproval = planMeta.requiresApproval
+		dangerLevel = planMeta.dangerLevel
 	}
 	return ManifestTool{
 		Name:        t.Name,
@@ -200,9 +223,9 @@ func buildManifestTool(t *Tool) ManifestTool {
 		Annotations: ManifestAnnotations{ReadOnlyHint: !write},
 		KuBuddy: ManifestKuBuddy{
 			Kind:             kind,
-			RequiresApproval: write,
+			RequiresApproval: requiresApproval,
 			PlanOnly:         t.PlanOnly,
-			DangerLevel:      manifestDangerLevel(t.Meta.DangerLevel),
+			DangerLevel:      manifestDangerLevel(dangerLevel),
 			DryRunSupported:  t.Meta.DryRunSupported,
 			Visibility: ManifestVisibility{
 				ScopeType:            manifestScopeType(t.Meta.ScopeType),

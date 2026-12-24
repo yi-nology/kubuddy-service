@@ -875,3 +875,47 @@ func TestPlanEventAwaitResultsBatch(t *testing.T) {
 		t.Errorf("返回体 = %s, 期望含 %q", mcpContentText(bad), want)
 	}
 }
+
+// #114：autoContinueAfterApproval=false 时三处门必须生效。
+func TestAutoContinueGateOff(t *testing.T) {
+	s := newPlanEventServices(t)
+	planEventSetMcpConf(t, s, &sysconf.ConfigMcp{AutoContinueAfterApproval: false})
+	planEventSeedPlan(t, s, "p114", "u1", "APPROVED", "sess-1", "conv-1", 1)
+	planEventPublishText(t, planEventSeedPlan(t, s, "p114b", "u1", "APPROVED", "s", "c", 1), "approved", "ok")
+
+	user := planEventUser("u1")
+	// await_plan_result：门关时不回传 approvalToken 键。
+	content, err := mcpAwaitPlanResult(nil, user, map[string]any{"planId": "p114", "timeoutSeconds": 1})
+	if err != nil {
+		t.Fatalf("await err: %v", err)
+	}
+	out := planEventToolJSON(t, content)
+	if _, ok := out["approvalToken"]; ok {
+		t.Errorf("门关时 await_plan_result 不得含 approvalToken: %v", out["approvalToken"])
+	}
+	// get_plan_approve_status：门关时 approvalToken 为 null。
+	out2, err := mcpGetPlanApproveStatus(nil, user, map[string]any{"planId": "p114"})
+	if err != nil {
+		t.Fatalf("get_plan_approve_status err: %v", err)
+	}
+	text2, isErr2 := planOutText(t, out2)
+	if isErr2 {
+		t.Fatalf("get_plan_approve_status 不应 isError: %s", text2)
+	}
+	var m2 map[string]any
+	if err := json.Unmarshal([]byte(text2), &m2); err != nil {
+		t.Fatalf("解析返回体失败: %v", err)
+	}
+	if v, ok := m2["approvalToken"]; !ok || v != nil {
+		t.Errorf("门关时 approvalToken 应为 null: ok=%v v=%v", ok, v)
+	}
+	// apply_plan_after_approval：省略 token 必须拒绝。
+	out3, err := mcpApplyPlanAfterApproval(nil, user, map[string]any{"planId": "p114"})
+	if err != nil {
+		t.Fatalf("apply_after_approval err: %v", err)
+	}
+	text3, isErr3 := planOutText(t, out3)
+	if !isErr3 || !strings.Contains(text3, "auto-continue is disabled") {
+		t.Errorf("门关省略 token 应拒绝并含上游文案，实际 isErr=%v text=%s", isErr3, text3)
+	}
+}

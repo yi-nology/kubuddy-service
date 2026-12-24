@@ -1,6 +1,7 @@
 package cluster
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"testing"
@@ -189,5 +190,28 @@ func TestBreakerJustOpenedCallback(t *testing.T) {
 	}
 	if gotErr == nil {
 		t.Fatal("回调应带触发原因")
+	}
+}
+
+// #85：请求上下文取消/超时不计熔断失败（浏览器断开/日志流关闭/关停会触发）。
+func TestBreakerIgnoresContextCanceled(t *testing.T) {
+	id := "brk-ctx-cancel"
+	defer resetBreaker(id)
+	OnCircuitJustOpened = func(string, string, error) {
+		t.Fatal("ctx 取消不应触发熔断回调")
+	}
+	t.Cleanup(func() { OnCircuitJustOpened = nil })
+
+	for _, err := range []error{context.Canceled, context.DeadlineExceeded} {
+		stub := &stubRoundTripper{errs: []error{err, err, err, err, err}}
+		bt := &breakerTransport{clusterID: id, apiServerURL: "https://api.example.com", base: stub}
+		for range 5 {
+			if _, got := bt.RoundTrip(newGetReq(t)); got == nil {
+				t.Fatalf("ctx 错误应原样返回，实际 nil")
+			}
+		}
+	}
+	if CircuitIsOpen(id) {
+		t.Fatal("5 次 context 取消/超时不应打开熔断")
 	}
 }

@@ -144,10 +144,14 @@ func planAwaitResultView(plan *db.TableMCPChangePlan, sinceSeq int64,
 	out.Put("waitedSeconds", waitedSeconds)
 	out.Put("timedOut", timedOut)
 	out.Put("busy", busy)
-	if plan.Status == "APPROVED" && plan.ApprovalToken != nil && *plan.ApprovalToken != "" {
-		out.Put("approvalToken", *plan.ApprovalToken)
-	} else {
-		out.PutKeep("approvalToken", nil)
+	// #114：门关（autoContinueAfterApproval=false）时不回传 approvalToken——
+	// 上游 await_plan_result 的该键只在 autoContinueEnabled() 为真时出现。
+	if planEventAutoContinueEnabled() {
+		if plan.Status == "APPROVED" && plan.ApprovalToken != nil && *plan.ApprovalToken != "" {
+			out.Put("approvalToken", *plan.ApprovalToken)
+		} else {
+			out.PutKeep("approvalToken", nil)
+		}
 	}
 	out.Put("steps", planStepsView(plan.ID))
 	// 回放：该 plan 在 sinceSeq 之后的事件（上游 waitSubscriptionManager.replay）。
@@ -1021,6 +1025,11 @@ func mcpApplyPlanAfterApproval(c *app.RequestContext, user *auth.User, args map[
 
 	token := mcpArg(args, "approvalToken")
 	if token == "" {
+		// #114：autoContinueAfterApproval=false 时禁止省略 token 自动续跑
+		// （上游 PlanToolset.java:1375-1379 逐字文案）。
+		if !planEventAutoContinueEnabled() {
+			return mcpPlanErrorText("auto-continue is disabled (ConfigMcp.autoContinueAfterApproval=false); ask the user to copy the approvalToken from the Kuboard UI and call apply_plan with it"), nil
+		}
 		if plan.ApprovalToken == nil || *plan.ApprovalToken == "" {
 			return mcpPlanErrorText("plan " + planID +
 				" has no approval token yet; the plan must be approved before auto-continue"), nil

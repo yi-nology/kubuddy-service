@@ -763,16 +763,45 @@ var driverParams = map[string]bool{
 	"writetimeout":             true,
 }
 
-// dropJDBCOnlyParams 丢掉 JDBC 专有参数，保留驱动参数与合法 MySQL 系统变量。
+// safeMySQLSystemVars 是允许透传给 go-sql-driver（作为 MySQL 系统变量下发）的
+// 白名单。go-sql-driver 会把所有不认识的 query 参数拼成 SET 系统变量执行，
+// 未知参数会让 MySQL 8 直接报 Error 1193（#87：JDBC 的 allowPublicKeyRetrieval /
+// cachePrepStmts 等黑名单遗漏项曾导致连接建立即失败）⇒ 改为白名单：只保留
+// 驱动参数与明确合法的少数 MySQL 系统变量，其余一律丢弃。
+var safeMySQLSystemVars = map[string]bool{
+	"sql_mode":                 true,
+	"time_zone":                true,
+	"transaction_isolation":    true,
+	"tx_isolation":             true,
+	"innodb_lock_wait_timeout": true,
+	"autocommit":               true,
+	"sql_select_limit":         true,
+	"sql_safe_updates":         true,
+	"sql_big_selects":          true,
+	"sql_notes":                true,
+	"sql_warnings":             true,
+	"group_concat_max_len":     true,
+	"max_execution_time":       true,
+	"wait_timeout":             true,
+	"interactive_timeout":      true,
+	"lock_wait_timeout":        true,
+	"net_write_timeout":        true,
+	"net_read_timeout":         true,
+	"character_set_client":     true,
+	"character_set_connection": true,
+	"character_set_results":    true,
+	"character_set_server":     true,
+}
+
+// dropJDBCOnlyParams 只保留 go-sql-driver 驱动参数与合法 MySQL 系统变量白名单，
+// 其余 JDBC/连接池查询参数一律丢弃（#87：黑名单式漏项多，白名单 fail-safe）。
 func dropJDBCOnlyParams(q url.Values) {
 	for k := range q {
 		lk := strings.ToLower(k)
-		if driverParams[lk] {
+		if driverParams[lk] || safeMySQLSystemVars[lk] {
 			continue
 		}
-		if jdbcOnlyParams[lk] {
-			q.Del(k)
-		}
+		q.Del(k)
 	}
 }
 
@@ -800,6 +829,16 @@ func (c *Config) pgDSN(raw string) string {
 	}
 	if q := u.Query(); q.Get("currentSchema") != "" {
 		parts = append(parts, "search_path="+q.Get("currentSchema"))
+	}
+	// PG 的 TIMESTAMP（无时区）列若 DSN 不带 timezone，pgx 默认以 UTC 重建墙钟，
+	// TZ=Asia/Shanghai 下往返整体偏 +8h（#86）。带 timezone 后 GORM 注册
+	// TimestampCodec.ScanLocation 并对齐会话时区，往返回到真实瞬间。
+	tz := c.Timezone
+	if tz == "" {
+		tz = "Asia/Shanghai"
+	}
+	if q := u.Query(); q.Get("timezone") == "" && q.Get("TimeZone") == "" && q.Get("time_zone") == "" {
+		parts = append(parts, "timezone="+tz)
 	}
 	return strings.Join(parts, " ")
 }

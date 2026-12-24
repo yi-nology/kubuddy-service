@@ -28,6 +28,7 @@
 package cluster
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net/http"
@@ -154,6 +155,13 @@ func (t *breakerTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 	}
 	resp, err := t.base.RoundTrip(req)
 	if err != nil {
+		// 调用方上下文取消/超时不是上游故障（#85）：浏览器断开标签页、日志流关闭、
+		// 服务关停都会让 RoundTrip 返回 context.Canceled / DeadlineExceeded；计入熔断
+		// 会被正常运维操作误打开熔断并把集群写成 error。这类错误不计数也不复位。
+		if req.Context().Err() != nil || errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+			obs.ObserveAPIServerRequest(t.clusterID, "canceled")
+			return nil, err
+		}
 		// 传输层错误（网络错误）⇒ 计失败（issue #30 判据 2）。
 		obs.ObserveAPIServerRequest(t.clusterID, "io_error")
 		t.recordFailure(err)

@@ -571,7 +571,8 @@ func mcpGetPlanApproveStatus(c *app.RequestContext, user *auth.User, args map[st
 	out.Put("planId", planID)
 	out.Put("status", plan.Status)
 	out.Put("description", plan.Description)
-	if plan.ApprovalToken != nil && *plan.ApprovalToken != "" {
+	// #114：门关时不回传 approvalToken（上游 :360 写 null；门开且有 token 才回原文）。
+	if planEventAutoContinueEnabled() && plan.ApprovalToken != nil && *plan.ApprovalToken != "" {
 		out.Put("approvalToken", *plan.ApprovalToken)
 	} else {
 		out.PutKeep("approvalToken", nil)

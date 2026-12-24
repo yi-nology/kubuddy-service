@@ -167,24 +167,66 @@ func jsonEqual(t *testing.T, a, b []byte) bool {
 }
 
 // TestManifestWriteClassification 断言「写/读、是否需要审批」与运行时的
-// 写工具定义同源（PlanOnly），且与审批门的裁剪口径一致。
+// 写工具定义同源（PlanOnly + 会改状态的 plan 工具 #99），且与审批门的裁剪口径一致。
 func TestManifestWriteClassification(t *testing.T) {
 	m := BuildManifest()
 	for _, mt := range m.Tools {
+		_, planWrite := planToolWriteMeta[mt.Name]
+		isWrite := mt.KuBuddy.PlanOnly || planWrite
 		wantKind := ToolKindRead
-		if mt.KuBuddy.PlanOnly {
+		if isWrite {
 			wantKind = ToolKindWrite
 		}
 		if mt.KuBuddy.Kind != wantKind {
 			t.Errorf("%s: kind = %q，期望 %q", mt.Name, mt.KuBuddy.Kind, wantKind)
 		}
-		if mt.KuBuddy.RequiresApproval != mt.KuBuddy.PlanOnly {
-			t.Errorf("%s: requiresApproval(%v) 与 planOnly(%v) 不一致",
-				mt.Name, mt.KuBuddy.RequiresApproval, mt.KuBuddy.PlanOnly)
+		if planWrite {
+			if mt.KuBuddy.RequiresApproval != planToolWriteMeta[mt.Name].requiresApproval {
+				t.Errorf("%s: requiresApproval = %v，与 plan 工具标注不一致", mt.Name, mt.KuBuddy.RequiresApproval)
+			}
+			if mt.Annotations.ReadOnlyHint {
+				t.Errorf("%s: 会改状态的 plan 工具不得 readOnlyHint=true", mt.Name)
+			}
+		} else {
+			if mt.KuBuddy.RequiresApproval != mt.KuBuddy.PlanOnly {
+				t.Errorf("%s: requiresApproval(%v) 与 planOnly(%v) 不一致",
+					mt.Name, mt.KuBuddy.RequiresApproval, mt.KuBuddy.PlanOnly)
+			}
+			if mt.Annotations.ReadOnlyHint == mt.KuBuddy.PlanOnly {
+				t.Errorf("%s: readOnlyHint(%v) 与写工具标记(%v) 矛盾",
+					mt.Name, mt.Annotations.ReadOnlyHint, mt.KuBuddy.PlanOnly)
+			}
 		}
-		if mt.Annotations.ReadOnlyHint == mt.KuBuddy.PlanOnly {
-			t.Errorf("%s: readOnlyHint(%v) 与写工具标记(%v) 矛盾",
-				mt.Name, mt.Annotations.ReadOnlyHint, mt.KuBuddy.PlanOnly)
+	}
+}
+
+// #99：apply_plan / apply_plan_after_approval 必须非只读、非 LOW、需审批。
+func TestManifestPlanWriteTools(t *testing.T) {
+	m := BuildManifest()
+	byName := map[string]ManifestTool{}
+	for _, mt := range m.Tools {
+		byName[mt.Name] = mt
+	}
+	for _, name := range []string{"create_plan", "append_step_to_plan", "finalize_plan", "apply_plan", "apply_plan_after_approval"} {
+		mt, ok := byName[name]
+		if !ok {
+			t.Fatalf("清单缺 plan 工具 %s", name)
+		}
+		if mt.KuBuddy.Kind != ToolKindWrite || mt.Annotations.ReadOnlyHint {
+			t.Errorf("%s 应为写工具（kind=write、readOnlyHint=false），实际 kind=%s readOnly=%v",
+				name, mt.KuBuddy.Kind, mt.Annotations.ReadOnlyHint)
+		}
+		if mt.KuBuddy.PlanOnly {
+			t.Errorf("%s 不应被标成 planOnly（它是直接暴露的 plan 工具）", name)
+		}
+	}
+	for _, name := range []string{"apply_plan", "apply_plan_after_approval"} {
+		mt := byName[name]
+		if !mt.KuBuddy.RequiresApproval {
+			t.Errorf("%s 必须 requiresApproval=true", name)
+		}
+		if mt.KuBuddy.DangerLevel == DangerLevelLow {
+			t.Errorf("%s 不得为 LOW 危险等级", name)
 		}
 	}
 }

@@ -158,11 +158,40 @@ func TestGormDSNMySQLKeepsNativeForm(t *testing.T) {
 
 func TestGormDSNPostgre(t *testing.T) {
 	c := &Config{SQLMode: SQLModePostgre, DBUser: "u", DBPassword: "p",
-		DBURL: "jdbc:postgresql://h:5432/db"}
+		Timezone: "Asia/Shanghai", DBURL: "jdbc:postgresql://h:5432/db"}
 	dsn := c.GormDSN()
-	want := "host=h port=5432 user=u password=p dbname=db sslmode=disable"
+	want := "host=h port=5432 user=u password=p dbname=db sslmode=disable timezone=Asia/Shanghai"
 	if dsn != want {
 		t.Fatalf("pg DSN = %q, want %q", dsn, want)
+	}
+}
+
+// #86：DSN 缺 timezone 会让 PG TIMESTAMP 列读写丢时区（往返 +8h）。
+func TestGormDSNPostgreTimezone(t *testing.T) {
+	c := &Config{SQLMode: SQLModePostgre, DBUser: "u", DBPassword: "p",
+		Timezone: "Asia/Shanghai", DBURL: "jdbc:postgresql://h:5432/db"}
+	if dsn := c.GormDSN(); !strings.Contains(dsn, "timezone=Asia/Shanghai") {
+		t.Fatalf("pg DSN 缺 timezone: %q", dsn)
+	}
+	// 未显式配置 Timezone 时沿默认时区口径（Asia/Shanghai）。
+	c.Timezone = ""
+	if dsn := c.GormDSN(); !strings.Contains(dsn, "timezone=Asia/Shanghai") {
+		t.Fatalf("pg DSN 默认时区 = %q", dsn)
+	}
+}
+
+// #87：JDBC 连接池/驱动常见参数（黑名单遗漏项）必须被白名单丢弃，不得进入 DSN。
+func TestGormDSNMySQLDropsUnsafeJDBCParams(t *testing.T) {
+	c := &Config{SQLMode: SQLModeMySQL, DBUser: "u", DBPassword: "p",
+		DBURL: "jdbc:mysql://h:3306/db?useSSL=false&allowPublicKeyRetrieval=true&cachePrepStmts=true&connectionCollation=utf8mb4_general_ci&useAffectedRows=true&tinyInt1isBit=false&useInformationSchema=true"}
+	dsn := c.GormDSN()
+	for _, bad := range []string{"allowPublicKeyRetrieval", "cachePrepStmts", "connectionCollation", "useAffectedRows", "tinyInt1isBit", "useInformationSchema"} {
+		if strings.Contains(dsn, bad) {
+			t.Fatalf("DSN 不该含 JDBC 参数 %s: %q", bad, dsn)
+		}
+	}
+	if !strings.Contains(dsn, "loc=Asia%2FShanghai") || !strings.Contains(dsn, "parseTime=true") {
+		t.Fatalf("DSN 丢了 Go 侧等价参数: %q", dsn)
 	}
 }
 

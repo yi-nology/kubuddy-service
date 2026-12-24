@@ -206,8 +206,12 @@ func TestBreakerIgnoresContextCanceled(t *testing.T) {
 		stub := &stubRoundTripper{errs: []error{err, err, err, err, err}}
 		bt := &breakerTransport{clusterID: id, apiServerURL: "https://api.example.com", base: stub}
 		for range 5 {
-			if _, got := bt.RoundTrip(newGetReq(t)); got == nil {
+			resp, got := bt.RoundTrip(newGetReq(t))
+			if got == nil {
 				t.Fatalf("ctx 错误应原样返回，实际 nil")
+			}
+			if resp != nil && resp.Body != nil {
+				_ = resp.Body.Close()
 			}
 		}
 	}

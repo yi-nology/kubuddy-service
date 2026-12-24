@@ -688,48 +688,6 @@ func (c *Config) mysqlDSN(raw string) string {
 	return dsn
 }
 
-// jdbcOnlyParams 是 **JDBC 专有**参数：MySQL 服务端没有同名系统变量。
-//
-// go-sql-driver 对「自己不认识的参数」的处理是当成系统变量下发
-// （SET <param>=<value>）⇒ MySQL 8 直接报
-//
-//	Error 1193 (HY000): Unknown system variable 'characterEncoding'
-//
-// ⇒ 连接根本建立不起来（实测：仓内默认 DBURL 里就带 characterEncoding，
-// 用默认配置连 MySQL 8 必然启动失败）。转换后必须丢弃。
-//
-// ⚠️ 但**合法 MySQL 系统变量**（sql_mode / time_zone / innodb_lock_wait_timeout …）
-// 必须保留 —— 它们走同一条「当系统变量下发」的路径且服务端认得 ⇒ 不能一刀切。
-var jdbcOnlyParams = map[string]bool{
-	"characterencoding":           true,
-	"charactersetresults":         true,
-	"connectiontimezone":          true,
-	"servertimezone":              true, // 已翻译成 loc
-	"useunicode":                  true,
-	"zerodatetimebehavior":        true,
-	"nullcatalogmeanscurrent":     true,
-	"usessl":                      true,
-	"sslmode":                     true,
-	"autoreconnect":               true,
-	"cacheserverconfiguration":    true,
-	"elidesetautocommits":         true,
-	"maintaintimestats":           true,
-	"uselocalsessionstate":        true,
-	"uselocaltransactionstate":    true,
-	"useoldaliasmetadatabehavior": true,
-	"transformedbitisboolean":     true,
-	"yearfordatetype":             true,
-	"nodatetimestringsync":        true,
-	"querytimeoutkillsconnection": true,
-	"sockettimeout":               true,
-	"connecttimeout":              true,
-	"allowmultiqueries":           true,
-	"usecolumnnames":              true,
-	"useconfigs":                  true,
-	"clientinfoprovider":          true,
-	"passwordcharacterencoding":   true,
-}
-
 // driverParams 是 go-sql-driver **自己认得**的参数（驱动会自己消费，不会当系统变量
 // 下发）⇒ 永不禁用，即使它同时也是 JDBC 侧的同名参数。
 var driverParams = map[string]bool{

@@ -108,4 +108,25 @@ func TestMaskHelpers(t *testing.T) {
 	if got := maskPGPassword("host=h dbname=db"); got != "host=h dbname=db" {
 		t.Errorf("无 password= 时应原样返回: %q", got)
 	}
+	// #88：libpq 引号 + 空格的口令必须整体掩码，不能只掩到第一个空格。
+	if got := maskPGPassword("host=h password='pg secret' dbname=db"); got != "host=h password=*** dbname=db" {
+		t.Errorf("带引号口令未完整掩码: %q", got)
+	}
+	if got := maskPGPassword("host=h password='a\\'b c' dbname=db"); got != "host=h password=*** dbname=db" {
+		t.Errorf("带转义引号的口令未完整掩码: %q", got)
+	}
+}
+
+// TestRedactPGPasswordNoFragmentLeak 钉住 #88：含空格口令被掩码后，后半段片段
+// （secret）不得以任何形式残留在 Redact 输出里。
+func TestRedactPGPasswordNoFragmentLeak(t *testing.T) {
+	c := &Config{SQLMode: SQLModePostgre, DBDriver: "postgresql", DBUser: "u",
+		DBPassword: "pg secret", DBURL: "jdbc:postgresql://pg-host:5432/kb"}
+	got := c.Redact()
+	if strings.Contains(got, "secret") || strings.Contains(got, "password=pg") {
+		t.Fatalf("Redact() 泄漏口令片段: %s", got)
+	}
+	if !strings.Contains(got, "password=***") || !strings.Contains(got, "pg-host") {
+		t.Fatalf("Redact() 应保留排障字段并掩码口令: %s", got)
+	}
 }

@@ -116,7 +116,7 @@ Hertz 的引擎是 `ctx.Next(c)` → 内部 for 循环执行**整条链**。
 
 ```
 jdbc:mysql://host:port/db?opts      → user:pass@tcp(host:port)/db?opts
-jdbc:postgresql://host:port/db?opts  → host=… port=… user=… dbname=… sslmode=disable
+jdbc:postgresql://host:port/db?opts  → host=… port=… user=… dbname=… sslmode=prefer（值按 libpq 规则引号转义）
 ```
 
 且 MySQL 驱动默认把 DATE/DATETIME 当字节返回，**必须开 `parseTime=true`**，

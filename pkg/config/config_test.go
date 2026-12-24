@@ -115,8 +115,29 @@ func TestGormDSNMySQL(t *testing.T) {
 	// serverTimezone 翻译成 loc 后必须**丢弃**：它不是 MySQL 系统变量，
 	// 留着会被 go-sql-driver 当系统变量下发（SET serverTimezone=…）
 	// ⇒ MySQL 8 直接报 Error 1193 Unknown system variable，连接建不起来。
-	if dsn != "u:p@tcp(h:3306)/db?loc=Asia%2FShanghai&parseTime=true" {
+	if dsn != "u:p@tcp(h:3306)/db?loc=Asia%2FShanghai&parseTime=true&transaction_isolation=%27READ-COMMITTED%27" {
 		t.Fatalf("mysql DSN = %q", dsn)
+	}
+}
+
+// #95：MySQL 默认会话隔离级别必须为 READ COMMITTED（对齐上游
+// ReadCommittedIsolationPostProcessor，避免 InnoDB next-key 锁死锁）；
+// URL 已显式指定隔离级别时尊重之。
+func TestGormDSNMySQLIsolationLevel(t *testing.T) {
+	c := &Config{SQLMode: SQLModeMySQL, DBUser: "u", DBPassword: "p",
+		DBURL: "jdbc:mysql://h:3306/db"}
+	if dsn := c.GormDSN(); !strings.Contains(dsn, "transaction_isolation=%27READ-COMMITTED%27") {
+		t.Fatalf("mysql DSN 缺 READ COMMITTED 隔离级别: %q", dsn)
+	}
+	explicit := &Config{SQLMode: SQLModeMySQL, DBUser: "u", DBPassword: "p",
+		DBURL: "jdbc:mysql://h:3306/db?transaction_isolation=%27REPEATABLE-READ%27"}
+	if dsn := explicit.GormDSN(); !strings.Contains(dsn, "transaction_isolation=%27REPEATABLE-READ%27") {
+		t.Fatalf("显式隔离级别被覆盖: %q", dsn)
+	}
+	txExplicit := &Config{SQLMode: SQLModeMySQL, DBUser: "u", DBPassword: "p",
+		DBURL: "jdbc:mysql://h:3306/db?tx_isolation=%27READ-COMMITTED%27"}
+	if dsn := txExplicit.GormDSN(); strings.Contains(dsn, "transaction_isolation=") {
+		t.Fatalf("已显式指定 tx_isolation 时不应再注入 transaction_isolation: %q", dsn)
 	}
 }
 
@@ -160,9 +181,62 @@ func TestGormDSNPostgre(t *testing.T) {
 	c := &Config{SQLMode: SQLModePostgre, DBUser: "u", DBPassword: "p",
 		Timezone: "Asia/Shanghai", DBURL: "jdbc:postgresql://h:5432/db"}
 	dsn := c.GormDSN()
-	want := "host=h port=5432 user=u password=p dbname=db sslmode=disable timezone=Asia/Shanghai"
+	want := "host=h port=5432 user=u password=p dbname=db sslmode=prefer timezone=Asia/Shanghai default_transaction_isolation='read committed'"
 	if dsn != want {
 		t.Fatalf("pg DSN = %q, want %q", dsn, want)
+	}
+}
+
+// #88：PG key=value DSN 的值必须按 libpq 规则引号 + 反斜杠转义（含空格/引号/
+// 反斜杠口令不再被截断解析失败），Redact 不得泄露口令任何片段。
+func TestGormDSNPostgreQuotesPassword(t *testing.T) {
+	cases := []struct {
+		name, password, want string
+	}{
+		{"含空格", "pg secret", "password='pg secret'"},
+		{"含单引号", "p'g", "password='p\\'g'"},
+		{"含反斜杠", "p\\g", "password='p\\\\g'"},
+		{"普通值不加引号", "secret", "password=secret"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			c := &Config{SQLMode: SQLModePostgre, DBUser: "u", DBPassword: tc.password,
+				Timezone: "Asia/Shanghai", DBURL: "jdbc:postgresql://h:5432/db"}
+			dsn := c.GormDSN()
+			if !strings.Contains(dsn, tc.want) {
+				t.Fatalf("pg DSN = %q, want contains %q", dsn, tc.want)
+			}
+			got := c.Redact()
+			if strings.Contains(got, "secret") || strings.Contains(got, "p'g") || strings.Contains(got, "p\\g") {
+				t.Fatalf("Redact 泄漏口令片段: %q", got)
+			}
+			if !strings.Contains(got, "password=***") {
+				t.Fatalf("Redact 未掩码口令: %q", got)
+			}
+		})
+	}
+}
+
+// #88：JDBC URL 的 sslmode / ssl 必须映射进 PG DSN，默认回落 prefer（不再无条件 disable）。
+func TestGormDSNPostgreSSLMode(t *testing.T) {
+	cases := []struct {
+		name, query, want string
+	}{
+		{"显式 require", "?sslmode=require", "sslmode=require"},
+		{"显式 verify-full", "?sslmode=verify-full", "sslmode=verify-full"},
+		{"显式 disable", "?sslmode=disable", "sslmode=disable"},
+		{"ssl=true 映射 require", "?ssl=true", "sslmode=require"},
+		{"ssl=false 映射 disable", "?ssl=false", "sslmode=disable"},
+		{"非法 sslmode 回落 prefer", "?sslmode=bogus", "sslmode=prefer"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			c := &Config{SQLMode: SQLModePostgre, DBUser: "u", DBPassword: "p",
+				DBURL: "jdbc:postgresql://h:5432/db" + tc.query}
+			if dsn := c.GormDSN(); !strings.Contains(dsn, tc.want) {
+				t.Fatalf("pg DSN = %q, want contains %q", dsn, tc.want)
+			}
+		})
 	}
 }
 

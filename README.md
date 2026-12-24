@@ -28,7 +28,7 @@
 
 ## 1. 为什么要「生成」而不是「手抄」
 
-168 条 REST 路由 + 41 个 MCP 工具 + 80 多个 DTO，手抄必然出错且无法维护。
+184 条 REST 路由 + 41 个 MCP 工具 + 80 多个 DTO，手抄必然出错且无法维护。
 本工程的做法是**把反编译产物当成可编译的中间表示**，用脚本生成 hz 的 thrift IDL：
 
 ```
@@ -150,7 +150,7 @@ kubuddy/
 │   ├── gen.sh                  一键全流程
 │   └── templates/main.go.tmpl  入口模板（防 hz 覆盖）
 ├── model/<域>/                hz 生成的模型（14 个域 / 316 个结构体）
-├── router/<域>/               hz 生成的路由注册（合计 168 条）
+├── router/<域>/               hz 生成的路由注册（合计 184 条）
 ├── biz/
 │   ├── handler/<域>/          胶水层（由 patch_handlers.py 改写）
 │   └── service/                业务实现（不被重新生成冲掉）
@@ -196,7 +196,7 @@ kb_helm_chart_repo  kb_jwt_blacklist  kb_cluster_sync_data_deleted
 
 | 能力 | 验证方式 | 结果 |
 |---|---|---|
-| 168 条路由注册 | `router_gen.go` 计数 + 启动日志 | ✅ |
+| 184 条路由注册 | `router_gen.go` 计数 + 启动日志 | ✅ |
 | DDL 建库（MySQL/PG 双轨） | 真实容器 e2e | ✅ 幂等 |
 | 整型软删除 | 真实 MySQL | ✅ 默认隐藏 / Unscoped 可见 |
 | 登录 | `POST /api/login.kuboard.cn/v4/login`（`*.kubuddy.cn` 双轨等价） | ✅ 签发 RS256 JWT，claims 与原实现一致（`iss=self` `sub` `jti` `un` `source`）|
@@ -381,7 +381,7 @@ STATIC_LOCATIONS=/path/to/app-extracted/public SERVER_PORT=19091 ./kubuddy
 
 | 指标 | 值 |
 |---|---|
-| 路由总数 | 168（IDL 全量注册） |
+| 路由总数 | 184（IDL 全量注册；以 `router/routes.golden.txt` 行数为准） |
 | 已实现并**逐字段对齐原版** | login / login-menu / login-get-profile / login-password-policy / login-todo-list / login-backup-reminder / cluster-cache（17 个）/ cluster 列表 / anonymous（2 个） |
 | 只读路由差分一致率 | 38 / 93（其余为未实现，返回 501） |
 | 交叉验证 | 原版前端 + 我的后端：登录成功、菜单一致、待办正确渲染、**控制台零报错** |

@@ -27,12 +27,16 @@ func customizedRegister(r *server.Hertz) {
 		service.Current().RegisterMCP(c)
 	})
 
-	// Swagger / OpenAPI（对齐原版 springdoc 暴露的端点；**公开**，与原版一致：
-	// 原版 /v3/api-docs 与 /swagger-ui/index.html 均无需鉴权即可访问）。
+	// Swagger / OpenAPI（对齐原版 springdoc 暴露的端点）：
 	//   · /swagger-ui/**    静态页，随前端 public 打包（apps/web-ele/public/swagger-ui）
 	//   · /v3/api-docs      合并文档
 	//   · /v3/api-docs/swagger-config  分组配置（Swagger UI 入口）
 	//   · /v3/api-docs/:group          分组文档
+	//
+	// ⚠️ 现状（issue #102）：这三个路由无条件注册且**无鉴权**，kuboard.docs.enable_swagger
+	// 目前只决定 login-config 的 swaggerEnabled 字段（biz/service/anonymous.go），并不会
+	// 关闭/拦截本组端点。原版默认 enable-swagger=false 时不放行 /v3/api-docs* 与
+	// /swagger-ui/**（返 401）⇒ 这里是已知偏差；门控改造前按「默认公开」评估暴露面。
 	r.GET("/v3/api-docs", func(ctx context.Context, c *app.RequestContext) {
 		service.Current().SwaggerDocs(ctx, c)
 	})

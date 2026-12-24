@@ -5,6 +5,7 @@ package service
 //   - release 关联 Pods/Deployments 两次查询并行发出，输出顺序 Pods → Deployments
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net/http"
@@ -102,7 +103,7 @@ func TestHelmPollResourceStatusFetchesPodsAndDeploymentsConcurrently(t *testing.
 	fixInsertCluster(t, d, "c1", "cluster1", srv.URL)
 	s := &Services{DB: d, Cfg: &config.Config{}}
 
-	statuses := s.helmPollResourceStatus("c1", "ns", "rel")
+	statuses := s.helmPollResourceStatus(context.Background(), "c1", "ns", "rel")
 	mu.Lock()
 	maxSeen := maxInFlight
 	mu.Unlock()

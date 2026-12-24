@@ -12,6 +12,7 @@ package service
 // 资源（实测原版 77/79 叶子 vs 复刻 17/25），授权树看不到「定制资源」整组。
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -149,7 +150,7 @@ func TestAuthAuthorityOptionsDynamicDiscovery(t *testing.T) {
 	seedAuthDiscCluster(t, s, "disc-c1", "disc-c1", srv.URL, true, time.Now(), `{"gitVersion":"v1.32.5+k3s1"}`)
 
 	// ---- cluster 作用域（显式 clusterIds）：只要非 namespaced 资源 ----
-	opts, warns, err := s.authAuthorityOptions("cluster", true, []string{"disc-c1"})
+	opts, warns, err := s.authAuthorityOptions(context.Background(), "cluster", true, []string{"disc-c1"})
 	if err != nil {
 		t.Fatalf("cluster options err: %v", err)
 	}
@@ -189,7 +190,7 @@ func TestAuthAuthorityOptionsDynamicDiscovery(t *testing.T) {
 	}
 
 	// ---- namespace 作用域：只要 namespaced 资源 + 末尾追加 helm KUBOARD_NAMESPACED_RESOURCES ----
-	nsOpts, _, err := s.authAuthorityOptions("namespace", true, []string{"disc-c1"})
+	nsOpts, _, err := s.authAuthorityOptions(context.Background(), "namespace", true, []string{"disc-c1"})
 	if err != nil {
 		t.Fatalf("namespace options err: %v", err)
 	}
@@ -223,7 +224,7 @@ func TestAuthAuthorityOptionsFlowcontrolVersionFilterUsesTemplateCluster(t *test
 	srv := newAuthDiscServer(t, false)
 	seedAuthDiscCluster(t, s, "disc-fc", "disc-fc", srv.URL, true, time.Now(), `{"gitVersion":"v1.32.5+k3s1"}`)
 
-	opts, _, err := s.authAuthorityOptions("namespace", true, nil)
+	opts, _, err := s.authAuthorityOptions(context.Background(), "namespace", true, nil)
 	if err != nil {
 		t.Fatalf("template options err: %v", err)
 	}
@@ -235,7 +236,7 @@ func TestAuthAuthorityOptionsFlowcontrolVersionFilterUsesTemplateCluster(t *test
 	// 老集群（< v1.30）：保持 discovery 原样 v1beta2。
 	s2 := newAuthDiscServices(t)
 	seedAuthDiscCluster(t, s2, "disc-fc-old", "disc-fc-old", srv.URL, true, time.Now(), `{"gitVersion":"v1.28.2"}`)
-	opts2, _, err := s2.authAuthorityOptions("namespace", true, nil)
+	opts2, _, err := s2.authAuthorityOptions(context.Background(), "namespace", true, nil)
 	if err != nil {
 		t.Fatalf("template options old err: %v", err)
 	}
@@ -254,7 +255,7 @@ func TestAuthAuthorityOptionsTemplateClusterFallback(t *testing.T) {
 	seedAuthDiscCluster(t, s, "disc-bad", "disc-bad", bad.URL, true, now, "")
 	seedAuthDiscCluster(t, s, "disc-good", "disc-good", good.URL, true, now.Add(-time.Minute), "")
 
-	opts, warns, err := s.authAuthorityOptions("cluster", true, nil)
+	opts, warns, err := s.authAuthorityOptions(context.Background(), "cluster", true, nil)
 	if err != nil {
 		t.Fatalf("template options err: %v", err)
 	}
@@ -271,7 +272,7 @@ func TestAuthAuthorityOptionsStaticFallbackWithoutReadyClusters(t *testing.T) {
 	// 只有 error 集群 ⇒ 没有模板集群 ⇒ 回落内置 JSON（原版 jar 快照口径）。
 	seedAuthDiscCluster(t, s, "disc-err", "disc-err", "http://127.0.0.1:1", false, time.Now(), "")
 
-	got, warns, err := s.authAuthorityOptions("cluster", true, nil)
+	got, warns, err := s.authAuthorityOptions(context.Background(), "cluster", true, nil)
 	if err != nil {
 		t.Fatalf("static fallback err: %v", err)
 	}
@@ -359,7 +360,7 @@ func TestAuthAuthorityOptionsParallelDiscoveryPreservesOrder(t *testing.T) {
 	seedAuthDiscCluster(t, s, "disc-par", "disc-par", srv.URL, true, time.Now(), "")
 
 	start := time.Now()
-	opts, warns, err := s.authAuthorityOptions("cluster", true, []string{"disc-par"})
+	opts, warns, err := s.authAuthorityOptions(context.Background(), "cluster", true, []string{"disc-par"})
 	elapsed := time.Since(start)
 	if err != nil {
 		t.Fatalf("cluster options err: %v", err)

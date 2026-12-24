@@ -464,7 +464,7 @@ func (s *Services) getAuthorityOptions(ctx context.Context, c *app.RequestContex
 	}
 	hideItems := hide != "false"
 
-	options, warnings, err := s.authAuthorityOptions(scopeType, hideItems, r.ClusterIds)
+	options, warnings, err := s.authAuthorityOptions(ctx, scopeType, hideItems, r.ClusterIds)
 	if err != nil {
 		response.Fail(c, http.StatusInternalServerError, err.Error())
 		return
@@ -492,7 +492,7 @@ func (s *Services) getAuthorityCatalog(ctx context.Context, c *app.RequestContex
 	}
 	hideItems := hide != "false"
 
-	options, _, err := s.authAuthorityOptions(scopeType, hideItems, r.ClusterIds)
+	options, _, err := s.authAuthorityOptions(ctx, scopeType, hideItems, r.ClusterIds)
 	if err != nil {
 		response.Fail(c, http.StatusInternalServerError, err.Error())
 		return
@@ -543,7 +543,7 @@ func authCheckScopeType(c *app.RequestContext, value string) (string, bool) {
 //   - 模板集群不可达/资源为空 ⇒ 返回空列表 + warnings（不回落静态 JSON）；
 //   - 全库没有 ready 集群 ⇒ 回落内置 JSON（原版同口径，读 jar 内旧版 discovery 快照）；
 //     · namespace 作用域最后追加 KUBOARD_NAMESPACED_RESOURCES（helm 资源）。
-func (s *Services) authAuthorityOptions(scopeType string, hide bool, clusterIds []string) ([]*authAuthorityOption, []string, error) {
+func (s *Services) authAuthorityOptions(ctx context.Context, scopeType string, hide bool, clusterIds []string) ([]*authAuthorityOption, []string, error) {
 	switch scopeType {
 	case "kuboard":
 		raw := authAuthorityKubuddyJSON
@@ -556,16 +556,16 @@ func (s *Services) authAuthorityOptions(scopeType string, hide bool, clusterIds 
 		}
 		return out, nil, nil
 	case "cluster", "namespace":
-		return s.authClusterScopedAuthorityOptions(scopeType, clusterIds)
+		return s.authClusterScopedAuthorityOptions(ctx, scopeType, clusterIds)
 	}
 	return nil, nil, nil
 }
 
 // authClusterScopedAuthorityOptions 实现 cluster / namespace 作用域的权限选项
 // （原版 AuthorityOptionService.getAuthorityOptionsResult 的 else 分支，逐字对齐）。
-func (s *Services) authClusterScopedAuthorityOptions(scopeType string, clusterIds []string) ([]*authAuthorityOption, []string, error) {
+func (s *Services) authClusterScopedAuthorityOptions(ctx context.Context, scopeType string, clusterIds []string) ([]*authAuthorityOption, []string, error) {
 	if len(clusterIds) > 0 {
-		result := s.authHandleClusterOption(scopeType, clusterIds)
+		result := s.authHandleClusterOption(ctx, scopeType, clusterIds)
 		// 原版 clusterIds 分支 versionCluster=null ⇒ flowcontrol 过滤不生效。
 		if scopeType == "namespace" {
 			result = append(result, authAuthorityKubuddyNamespaced()...)
@@ -606,7 +606,7 @@ func (s *Services) authClusterScopedAuthorityOptions(scopeType string, clusterId
 			continue
 		}
 		tried = append(tried, c.ID)
-		attempt := s.authHandleClusterOption(scopeType, []string{c.ID})
+		attempt := s.authHandleClusterOption(ctx, scopeType, []string{c.ID})
 		if len(attempt) > 0 {
 			reachable = attempt
 			chosen = &clusters[i]
@@ -677,7 +677,7 @@ const authDiscoveryGroupConcurrency = 8
 // authHandleClusterOption 对齐原 handleClusterOption：对每个 clusterId 拉
 // /api/v1 与 /apis/（及每个 group 的 preferredVersion 资源表），按 scopeType
 // 过滤 namespaced 属性并排序 verbs；返回 KuboardAuthorityOption 列表。
-func (s *Services) authHandleClusterOption(scopeType string, clusterIds []string) []*authAuthorityOption {
+func (s *Services) authHandleClusterOption(ctx context.Context, scopeType string, clusterIds []string) []*authAuthorityOption {
 	groupSet := map[string]bool{}
 	result := []*authAuthorityOption{}
 
@@ -689,7 +689,7 @@ func (s *Services) authHandleClusterOption(scopeType string, clusterIds []string
 		}
 
 		// ① core /api/v1
-		body, err := helmClusterGet(cli, "/api/v1")
+		body, err := helmClusterGet(ctx, cli, "/api/v1")
 		if err != nil {
 			logx.Warn("权限选项 discovery：GET /api/v1 失败", "cluster", clusterID, "err", err)
 			continue
@@ -708,7 +708,7 @@ func (s *Services) authHandleClusterOption(scopeType string, clusterIds []string
 		groupSet["api"] = true
 
 		// ② /apis/（APIGroupList）
-		apisBody, err := helmClusterGet(cli, "/apis/")
+		apisBody, err := helmClusterGet(ctx, cli, "/apis/")
 		if err != nil {
 			logx.Warn("权限选项 discovery：GET /apis/ 失败", "cluster", clusterID, "err", err)
 			continue
@@ -755,7 +755,7 @@ func (s *Services) authHandleClusterOption(scopeType string, clusterIds []string
 				defer wg.Done()
 				for idx := range jobs {
 					g := pending[idx]
-					gvBody, err := helmClusterGet(cli, "/apis/"+g.groupVersion)
+					gvBody, err := helmClusterGet(ctx, cli, "/apis/"+g.groupVersion)
 					if err != nil {
 						results[idx] = groupFetchResult{getErr: err}
 						continue

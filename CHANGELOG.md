@@ -3,6 +3,25 @@
 > 本文件由 `scripts/gen-changelog.sh` 从 git tag + 提交信息自动生成，请勿手工编辑。
 > 发布流程：`git tag vX.Y.Z && git push origin vX.Y.Z && ./scripts/gen-changelog.sh`。
 
+## [v0.5.2] - 2026-12-25
+
+### 修复
+
+- 修复审计 P2 批（同步时间/退避/归档/广播/重启取消/健康关停）（#89 #90 #91 #92 #93 #94 #96） (7a44727)
+- 修复 PG DSN 转义/Redact/sslmode、DB 隔离级别与 Nacos 方言重算（#88 #95 #98） (bd6b640)
+- 备份导入导出记账与字段补全、OIDC 登出存量行回退、回滚错误局部化 (7f99374)
+- /k8s-api watch/follow 走流式加 600s 上限，Helm 集群读绑 ctx (b93dc56)
+- 19095 关停优雅关闭在飞长流/WS，补 WS 帧上限与日志流写超时 (f676ab8)
+- 配置注释与文档纠偏（死配置/布尔口径/swagger 行为/路由数） (30458a9)
+- 修复部署/CI 审计 P2 批（镜像发布、非 root 模板、沙箱密封、脚本修正） (ac5459b)
+
+### 其他
+
+- Merge pull request #133 from yi-nology/fix/audit-p2-b-0711 (50c3761)
+- Merge pull request #132 from yi-nology/fix/audit-p2-c-0711 (3dc4999)
+- Merge pull request #131 from yi-nology/fix/audit-p2-a-0711 (6736a3a)
+- Merge pull request #130 from yi-nology/chore/release-v0.5.1 (35cc46d)
+
 ## [v0.5.1] - 2026-12-25
 
 ### 修复

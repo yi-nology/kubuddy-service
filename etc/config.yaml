@@ -32,7 +32,8 @@ server:
 log:
   # 日志级别：debug / info / warn / error（LOG_LEVEL）
   level: info
-  # 访问日志开关（KUBOARD_ACCESS_LOG；off / 0 / false / no 关闭）
+  # 访问日志开关：YAML 只接受原生布尔 true / false（严格模式；写 off / 0 / no 会解码失败拒绝启动）
+  # 只有环境变量 KUBOARD_ACCESS_LOG 才支持 off / 0 / false / no 关闭（issue #128）
   access_log: true
 
 database:
@@ -74,9 +75,11 @@ otel:
   sample_rate: 1
   service_name: kubuddy
 
-mcp:
-  enabled: true
-  port: 9090
+# 注（issue #101）：原 `mcp.enabled` / `mcp.port` 是**死配置**（YAML 值只写进
+# pkg/config 的 MCPEnabled/MCPPort，全仓无读取点）⇒ 已从本文件移除；MCP 实际总开关是
+# 系统配置 ConfigMcp.enabled（默认 false，在 UI「系统配置 → MCP Server」开启，pkg/middleware/mcp.go
+# 的 McpGuard 判定），此处写 true 不会开启、写 false 也不会关闭。
+# （Go 结构体字段保留仅为兼容旧部署清单里的 mcp 段，避免严格模式拒载；值仍不生效。）
 
 # 服务注册与配置中心（留空 addr = 不启用，本地开发零副作用）
 nacos:
@@ -93,6 +96,9 @@ nacos:
 
 kuboard:
   docs:
+    # 仅作为 login-config（anonymous）返回的 swaggerEnabled 值（KUBOARD_SWAGGER_ENABLED）。
+    # ⚠️ 现状（issue #102）：/v3/api-docs* 路由固定注册且无鉴权，不随本开关关闭/拦截
+    # （原版默认 false 时这些端点返 401）⇒ 私有部署当前仍匿名暴露完整 API 面，见 router.go 注释。
     enable_swagger: false
   sync:
     # kb_cluster_sync_data_deleted 保留天数

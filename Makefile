@@ -161,7 +161,12 @@ changelog:
 	@./scripts/gen-changelog.sh
 
 docker:
-	CGO_ENABLED=0 docker build -t kubuddy:$(VERSION) .
+	CGO_ENABLED=0 docker build \
+		--build-arg VERSION=$(VERSION) \
+		--build-arg GIT_COMMIT=$(GIT_COMMIT) \
+		--build-arg GIT_BRANCH=$(GIT_BRANCH) \
+		--build-arg BUILD_TIME=$(BUILD_TIME) \
+		-t kubuddy:$(VERSION) .
 
 clean:
 	rm -rf bin

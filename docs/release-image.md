@@ -48,6 +48,21 @@ digest 与渲染好的部署清单在 workflow `Release Image` 的 artifact `kub
 
 镜像形态是**新增的并行消费路径**（`10-kuboard-image.yaml.tmpl`），不替换现网清单。
 
+## workflow_dispatch 重建历史 tag（issue #100）
+
+`build` 与 `merge` 两个 job 的 `actions/checkout` 都带 `ref: ${{ inputs.tag || github.ref }}`：
+dispatch 时检出的是 `inputs.tag` 指向的提交而不是默认分支 HEAD ⇒ 「Verify tag exists and matches HEAD」
+守卫不再对历史 tag 必红；tag push 时 `inputs.tag` 为空，回落 `github.ref`（`refs/tags/vX.Y.Z`）。
+
+手工验收（需仓库 Actions 权限 + GHCR 写权限；本地/PR 无法代跑，待有权限者执行后把 run 链接回填到 issue #100）：
+
+```bash
+gh workflow run release-image.yml -f tag=v0.4.0
+gh run watch
+```
+
+期望：Guard 步骤 `TAG_SHA == HEAD_SHA` 通过；两架构镜像与 `image-manifest.json` 生成成功。
+
 ## 已知限制（如实记录）
 
 - 本机已实跑镜像构建（`docker build` 成功：builder 阶段 `go build` 21.1s，镜像导出完成），

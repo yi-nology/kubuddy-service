@@ -18,8 +18,26 @@
 #   bash prune_public.sh --apply  # 出清单 + 备份 + 删除 + 复核
 set -uo pipefail
 
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"   # deploy/k8s-home → 工作区根
-FE_DIST="${KUBUDDY_FRONTEND_DIST:-$ROOT/kuboard-web-vben/apps/web-ele/dist}"
+# 本脚本位于 <service 仓>/deploy/k8s-home ⇒ 上跳三级是**工作区根**（各仓并列的父目录），
+# 不是 service 仓根。与官网仓同名脚本同款解析（KUBUDDY_WORKSPACE + resolve_repo_dir，issue #121）。
+WORKSPACE="${KUBUDDY_WORKSPACE:-$(cd "$(dirname "$0")/../../.." && pwd)}"
+
+resolve_repo_dir() {           # resolve_repo_dir <规范名> [别名...]
+  local canonical="$1"; shift
+  local base alias_name
+  # 正常 clone 时 WORKSPACE 就是各仓并列的父目录；git worktree 布局
+  # （<workspace>/_wt/<checkout>）下上跳三级少一级，故再查一次父目录。
+  for base in "$WORKSPACE" "$(dirname "$WORKSPACE")"; do
+    if [ -d "$base/$canonical" ]; then echo "$base/$canonical"; return; fi
+    for alias_name in "$@"; do
+      if [ -d "$base/$alias_name" ]; then echo "$base/$alias_name"; return; fi
+    done
+  done
+  echo "$WORKSPACE/$canonical"
+}
+
+FRONTEND_DIR="${KUBUDDY_FRONTEND_DIR:-$(resolve_repo_dir kubuddy-frontend kuboard-web-vben yi-kubuddy-frontend)}"
+FE_DIST="${KUBUDDY_FRONTEND_DIST:-$FRONTEND_DIR/apps/web-ele/dist}"
 CTX="${CTX:-prod-home}"
 NS=kuboard
 APP_DIR=/app/public

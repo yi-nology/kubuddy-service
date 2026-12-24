@@ -79,6 +79,13 @@ has "$WF" 'mktemp -d .*RUNNER_TEMP' "多平台构建使用工作区外的临时�
 hasnt "$WF" '-o[[:space:]]+"?(\./)?dist/' "构建期间不向 dist 写入二进制"
 has "$WF" 'go version -m .*vcs\.modified=false' "逐个检查二进制的 Git 工作区标记"
 
+sec "2b) 镜像流水线契约（release-image.yml）"
+WFF=.github/workflows/release-image.yml
+has "$WFF" 'inputs\.tag \|\| github\.ref' "镜像流水线按 inputs.tag 检出（dispatch 历史 tag 不再在 tag/HEAD 守卫处必红）"
+has "$WFF" 'build-args:' "镜像构建传 build-args（VERSION/GIT_COMMIT/BUILD_TIME）"
+has "$WFF" 'VERSION=.*steps\.version\.outputs\.tag' "镜像 build-args 的 VERSION 取已校验的版本 tag"
+hasnt "$WFF" 'created = os\.environ\.get\("BUILD_TIME"' "不再保留未注入的 BUILD_TIME 死读取"
+
 sec "3) 产物元数据保命（链接器会删掉没被引用的包级变量）"
 has main.go 'version\.Commit\(\)' "main.go 引用 version.Commit()（否则 -X commit 静默失效）"
 has main.go 'version\.BuildTime\(\)' "main.go 引用 version.BuildTime()"

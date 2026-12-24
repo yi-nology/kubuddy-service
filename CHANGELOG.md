@@ -3,6 +3,21 @@
 > 本文件由 `scripts/gen-changelog.sh` 从 git tag + 提交信息自动生成，请勿手工编辑。
 > 发布流程：`git tag vX.Y.Z && git push origin vX.Y.Z && ./scripts/gen-changelog.sh`。
 
+## [v0.5.1] - 2026-12-25
+
+### 修复
+
+- 同步 main.go 模板，补齐出站响应头超时与 Helm 刷新 worker 装配 (22ac308)
+- 清理两处 lint（未使用 jdbcOnlyParams / 测试响应体关闭） (94b33fb)
+- 修复审计 P1 批二（同步超时/审计/Helm 刷新/RPC 鉴权/19095 会话闸/备份导入） (9c9c8db)
+- 修复审计 P1 批一（openGauss/DSN/熔断/plan 工具/自动续跑闸） (63214dc)
+
+### 文档
+
+- 记录 ISSUE-198 审计会话视图用户 ID 双下拉 (01e912e)
+- 记录 ISSUE-197 审计事件页视觉规格对齐 (3a38a3c)
+- 记录 ISSUE-196 个人中心视觉规格对齐 (ac6d5e8)
+
 ## [v0.5.0] - 2026-12-24
 
 ### 新增

@@ -137,18 +137,20 @@ func main() {
 	// ⚠ pkg/config **不能** import pkg/cluster（pkg/cluster → pkg/db → pkg/config
 	// 已构成环）⇒ 映射在这里手写装配（仓内唯一起点）。
 	cluster.SetOutboundOptions(cluster.OutboundOptions{
-		MaxIdleConnsPerHost: cfg.OutboundMaxIdleConnsPerHost,
-		MaxConnsPerHost:     cfg.OutboundMaxConnsPerHost,
-		IdleConnTimeout:     cfg.OutboundIdleConnTimeout,
-		ConnectTimeout:      cfg.OutboundConnectTimeout,
-		RetryMax:            cfg.OutboundRetryMax,
-		RetryBackoff:        cfg.OutboundRetryBackoff,
+		MaxIdleConnsPerHost:   cfg.OutboundMaxIdleConnsPerHost,
+		MaxConnsPerHost:       cfg.OutboundMaxConnsPerHost,
+		IdleConnTimeout:       cfg.OutboundIdleConnTimeout,
+		ConnectTimeout:        cfg.OutboundConnectTimeout,
+		ResponseHeaderTimeout: cfg.OutboundResponseHeaderTimeout,
+		RetryMax:              cfg.OutboundRetryMax,
+		RetryBackoff:          cfg.OutboundRetryBackoff,
 	})
 	logx.Info("出站 apiserver 参数已生效",
 		"maxIdleConnsPerHost", cfg.OutboundMaxIdleConnsPerHost,
 		"maxConnsPerHost", cfg.OutboundMaxConnsPerHost,
 		"idleConnTimeout", cfg.OutboundIdleConnTimeout,
 		"connectTimeout", cfg.OutboundConnectTimeout,
+		"responseHeaderTimeout", cfg.OutboundResponseHeaderTimeout,
 		"retryMax", cfg.OutboundRetryMax,
 		"retryBackoff", cfg.OutboundRetryBackoff)
 
@@ -216,6 +218,8 @@ func main() {
 	// Helm 上传临时文件清扫：用户放弃表单后 uploadID 不再被访问 ⇒ 原本的
 	// 「按 ID 访问才判过期」永不触发，/tmp 里的 .tgz 永久堆积。
 	svc.StartHelmUploadSweepWorker()
+	// Helm 市场定时刷新（原 HelmMarketScheduledConfig.refreshAllRepos，30min、leader 门控）
+	svc.StartHelmMarketRefreshWorker()
 	// 独立日志流式端口（ISSUE-004：Hertz(netpoll) 下 chunked/hijack 不工作，标准库实现）
 	svc.StartLogStreamServer()
 

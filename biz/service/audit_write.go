@@ -486,6 +486,14 @@ func (s *Services) auditWrite(ctx context.Context, c *app.RequestContext, reqTim
 // ⚠️ 审计的 verb 与**授权**动词不同：原版 exec 的授权动词是 create，
 // 但审计条目里写的是 get（K8sExecWebSocket.java:337）——照抄。
 func (s *Services) auditWriteWsDeniedEvent(userID, userName, userSource, resource, clusterID, namespace, instance string, status int, reqTime time.Time, respMsg string) {
+	s.auditWriteWsSessionEvent(userID, userName, userSource, resource, clusterID, namespace, instance, status, reqTime, respMsg)
+}
+
+// auditWriteWsSessionEvent 写一条 19095 面上的会话审计事件（拒绝 / 上游失败 /
+// 正常结束共用）。对齐原版每个 exec / 日志流会话结束时都落一条审计：
+// status=403（RBAC 拒绝）、502（上游连接失败）、101（exec WebSocket 成功握手，
+// 会话结束时落库）或上游 HTTP 状态码（日志流）。
+func (s *Services) auditWriteWsSessionEvent(userID, userName, userSource, resource, clusterID, namespace, instance string, status int, reqTime time.Time, respMsg string) {
 	// 审计是**尽力而为**的旁路：写失败绝不能把请求带崩（原版 AuditFilter 也是
 	// catch 住异常继续）。这里显式 recover，覆盖 DDL/驱动层的 panic。
 	defer func() {

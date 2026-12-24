@@ -19,6 +19,8 @@ import (
 
 	"github.com/yi-nology/kubuddy-service/biz/service"
 	kubuddyrpc "github.com/yi-nology/kubuddy-service/kitex_gen/kubuddyrpc"
+	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/yi-nology/kubuddy-service/pkg/authz"
 )
 
 // DiscoveryName 是 RPC 端点在 NNS 的注册名（与 HTTP 服务名分名注册）。
@@ -36,7 +38,7 @@ func New(svc *service.Services) *Service {
 
 // ListClusters 实现 RPC 面 ListClusters（集群列表）。
 func (s *Service) ListClusters(ctx context.Context, req *kubuddyrpc.ListClustersReq) (*kubuddyrpc.ListClustersResp, error) {
-	if _, err := s.authorize(ctx); err != nil {
+	if _, err := s.authorizeClusterRead(ctx, authz.VerbList, ""); err != nil {
 		return nil, err
 	}
 	if req == nil {
@@ -84,7 +86,11 @@ func (s *Service) ListClusters(ctx context.Context, req *kubuddyrpc.ListClusters
 
 // GetCluster 实现 RPC 面 GetCluster（集群详情）。
 func (s *Service) GetCluster(ctx context.Context, req *kubuddyrpc.GetClusterReq) (*kubuddyrpc.GetClusterResp, error) {
-	if _, err := s.authorize(ctx); err != nil {
+	uid := ""
+	if req != nil {
+		uid = req.GetUid()
+	}
+	if _, err := s.authorizeClusterRead(ctx, authz.VerbGet, uid); err != nil {
 		return nil, err
 	}
 	if req == nil {
@@ -120,7 +126,7 @@ func (s *Service) ListK8sObjects(ctx context.Context, req *kubuddyrpc.ListK8sObj
 	if isObserver(ctx) {
 		return s.observeDeployments(ctx, req, loadObserverPolicy())
 	}
-	if _, err := s.authorize(ctx); err != nil {
+	if _, err := s.authorizeClusterRead(ctx, authz.VerbList, ""); err != nil {
 		return nil, err
 	}
 	if req == nil {
@@ -261,6 +267,34 @@ func (s *Service) authorize(ctx context.Context) (*caller, error) {
 		return nil, NewBizError(CodeForbidden, "deployment observer only permits the scoped resource query")
 	}
 	return resolveCaller(ctx, s.svc.DB)
+}
+
+// authorizeClusterRead 在 authorize（凭据 + 账号状态闸）之上按 REST apiRBACGate
+// 同尺做 kuboard 作用域 RBAC 判定（#111）：
+//
+//	resource=cluster.kuboard.cn/cluster，verb=list/get，ScopeKubuddy。
+//
+// 未授权 ⇒ CodeForbidden（对应 REST 403）。
+func (s *Service) authorizeClusterRead(ctx context.Context, verb authz.Verb, clusterID string) (*caller, error) {
+	c, err := s.authorize(ctx)
+	if err != nil {
+		return nil, err
+	}
+	authority, err := auth.GetAuthority(s.svc.DB, c.Source, c.UserID)
+	if err != nil {
+		return nil, NewBizError(CodeInternal, "load authority: "+err.Error())
+	}
+	if !authority.Evaluate(&authz.ApiResource{
+		ScopeType:  authz.ScopeKubuddy,
+		Group:      "cluster.kuboard.cn",
+		Resource:   "cluster",
+		Verb:       verb,
+		Cluster:    clusterID,
+		Acceptable: true,
+	}) {
+		return nil, NewBizError(CodeForbidden, "forbidden")
+	}
+	return c, nil
 }
 
 // marshalPayload 把载荷序列化成 JSON 文本（REST 面原文形态）。

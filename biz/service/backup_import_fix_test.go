@@ -637,3 +637,147 @@ func TestBackupImportReplaceDeleteIsSectionGated(t *testing.T) {
 		t.Errorf("未声明段的本地角色被删了: roles=%d", roles)
 	}
 }
+
+// TestBackupApplyKeySecretsResolvesOwnerAndExpiry 钉住 #116：keySecrets 导入必须
+// 按 (username, source) 解析用户归属并写入 kb_user_id/user_source/expiry_date；
+// 用户不存在 ⇒ skipped 不建死行；update 分支同样补齐归属与到期日。
+func TestBackupApplyKeySecretsResolvesOwnerAndExpiry(t *testing.T) {
+	s := newBackupImportServices(t)
+	if err := s.DB.AutoMigrate(&db.TableUserKeySecret{}); err != nil {
+		t.Fatalf("建表失败: %v", err)
+	}
+	now := time.Now()
+	alice := "alice"
+	if err := s.DB.Create(&db.TableUser{
+		ID: "user-alice", Username: &alice, Source: "dao", Status: "active",
+		CreateTime: now, UpdateTime: now,
+	}).Error; err != nil {
+		t.Fatalf("写入用户失败: %v", err)
+	}
+	// 已存在的孤儿行（kb_user_id 为空），update 分支应补齐归属
+	if err := s.DB.Create(&db.TableUserKeySecret{
+		ID: "key-existing", KBUserID: "", UserSource: "", Secret: "old", Status: "active",
+	}).Error; err != nil {
+		t.Fatalf("写入已有 key 失败: %v", err)
+	}
+	snapshot := &snapshotOut{
+		ApiVersion: "kuboard.cn/v1",
+		Kind:       "KuboardConfigSnapshot",
+		Metadata:   &snapshotMetadataOut{Sections: []string{"keySecrets"}},
+		Spec: &snapshotSpecOut{KeySecrets: []*snapshotKeySecretOut{
+			{ID: "key-new", Username: new("alice"), Source: new("dao"), Secret: "s1",
+				Status: new("active"), ExpiryDate: new("2030-01-01")},
+			{ID: "key-existing", Username: new("alice"), Source: new("dao"), Secret: "s2",
+				Status: new("active"), ExpiryDate: new("2030-01-01")},
+			{ID: "key-ghost", Username: new("nobody"), Source: new("dao"), Secret: "s3",
+				Status: new("active")},
+		}},
+	}
+	result, err := s.applySnapshot(snapshot, "merge", false, false)
+	if err != nil {
+		t.Fatalf("applySnapshot: %v", err)
+	}
+	if result.Summary.Skipped != 1 {
+		t.Errorf("summary.Skipped = %d, want 1", result.Summary.Skipped)
+	}
+	for _, id := range []string{"key-new", "key-existing"} {
+		var row db.TableUserKeySecret
+		if err := s.DB.Where("id = ?", id).First(&row).Error; err != nil {
+			t.Fatalf("读取 %s 失败: %v", id, err)
+		}
+		if row.KBUserID != "user-alice" || row.UserSource != "dao" {
+			t.Errorf("%s 归属未写入: kb_user_id=%q user_source=%q", id, row.KBUserID, row.UserSource)
+		}
+		if row.ExpiryDate == nil || row.ExpiryDate.Format("2006-01-02") != "2030-01-01" {
+			t.Errorf("%s expiry_date = %v, want 2030-01-01", id, row.ExpiryDate)
+		}
+	}
+	var ghost int64
+	if err := s.DB.Model(&db.TableUserKeySecret{}).Where("id = ?", "key-ghost").Count(&ghost).Error; err != nil {
+		t.Fatalf("统计失败: %v", err)
+	}
+	if ghost != 0 {
+		t.Errorf("用户不存在的 key 不应建行")
+	}
+}
+
+// TestBackupImportReplaceDeletesAllNineSections 钉住 #115：replace+overwrite 的
+// 快照外删除覆盖 9 段（keySecrets/groupRoles/userGroups/licenses/helmRepos/
+// clusters/roles/groups/users），逐段断言行被清空。
+func TestBackupImportReplaceDeletesAllNineSections(t *testing.T) {
+	s := newBackupImportServices(t)
+	if err := s.DB.AutoMigrate(&db.TableUserKeySecret{}, &db.TableGroupRole{},
+		&db.TableUserGroup{}, &db.TableLicense{}, &db.TableHelmChartRepo{}); err != nil {
+		t.Fatalf("建表失败: %v", err)
+	}
+	now := time.Now()
+	alice := "alice"
+	sections := []string{"keySecrets", "groupRoles", "userGroups", "licenses",
+		"helmRepos", "clusters", "roles", "groups", "users"}
+	if err := s.DB.Create(&db.TableUser{ID: "u1", Username: &alice, Source: "dao", Status: "active",
+		CreateTime: now, UpdateTime: now}).Error; err != nil {
+		t.Fatalf("user: %v", err)
+	}
+	if err := s.DB.Create(&db.TableRole{ID: "r1", Name: "role1", Description: "", ScopeType: "kuboard",
+		Rules: "{}", CreateTime: now, UpdateTime: now}).Error; err != nil {
+		t.Fatalf("role: %v", err)
+	}
+	if err := s.DB.Create(&db.TableGroup{ID: "g1", Name: "group1", Status: "active",
+		CreateTime: now, UpdateTime: now}).Error; err != nil {
+		t.Fatalf("group: %v", err)
+	}
+	if err := s.DB.Create(&db.TableGroupRole{ID: "gr1", KBGroupID: "g1", KBRoleID: "r1"}).Error; err != nil {
+		t.Fatalf("groupRole: %v", err)
+	}
+	if err := s.DB.Create(&db.TableUserGroup{ID: "ug1", KBUserID: "u1", KBUserSource: "dao",
+		KBGroupID: "g1", Status: "active"}).Error; err != nil {
+		t.Fatalf("userGroup: %v", err)
+	}
+	if err := s.DB.Create(&db.TableUserKeySecret{ID: "ks1", KBUserID: "u1", UserSource: "dao",
+		Secret: "s", Status: "active"}).Error; err != nil {
+		t.Fatalf("keySecret: %v", err)
+	}
+	if err := s.DB.Create(&db.TableLicense{ID: "l1", Name: "lic1", Content: "c"}).Error; err != nil {
+		t.Fatalf("license: %v", err)
+	}
+	if err := s.DB.Create(&db.TableHelmChartRepo{ID: "h1", Name: "helm1", URL: "https://example.invalid",
+		Status: "ready"}).Error; err != nil {
+		t.Fatalf("helmRepo: %v", err)
+	}
+	if err := s.DB.Create(&db.TableCluster{ID: "c1", Name: "cluster1", ImportType: "kubeconfig",
+		ImportSecretInfo: "x", APIServerURL: "https://example.invalid", CreateTime: now,
+		UpdateTime: now}).Error; err != nil {
+		t.Fatalf("cluster: %v", err)
+	}
+	snapshot := &snapshotOut{
+		ApiVersion: "kuboard.cn/v1",
+		Kind:       "KuboardConfigSnapshot",
+		Metadata:   &snapshotMetadataOut{Sections: sections},
+		Spec:       &snapshotSpecOut{},
+	}
+	result, err := s.applySnapshot(snapshot, "replace", false, true)
+	if err != nil {
+		t.Fatalf("applySnapshot: %v", err)
+	}
+	if result.Summary.Deleted != 9 {
+		t.Errorf("summary.Deleted = %d, want 9", result.Summary.Deleted)
+	}
+	checks := []struct {
+		name  string
+		model any
+	}{
+		{"users", &db.TableUser{}}, {"roles", &db.TableRole{}}, {"groups", &db.TableGroup{}},
+		{"groupRoles", &db.TableGroupRole{}}, {"userGroups", &db.TableUserGroup{}},
+		{"keySecrets", &db.TableUserKeySecret{}}, {"licenses", &db.TableLicense{}},
+		{"helmRepos", &db.TableHelmChartRepo{}}, {"clusters", &db.TableCluster{}},
+	}
+	for _, c := range checks {
+		var n int64
+		if err := s.DB.Model(c.model).Count(&n).Error; err != nil {
+			t.Fatalf("统计 %s 失败: %v", c.name, err)
+		}
+		if n != 0 {
+			t.Errorf("%s 仍有 %d 行残留", c.name, n)
+		}
+	}
+}

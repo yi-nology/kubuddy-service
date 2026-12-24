@@ -50,6 +50,10 @@ const (
 	clusterSyncPageLimit = 500
 	// clusterSyncMaxPages 最多翻页数（对齐原版 FULL_SYNC_MAX_PAGES=200）。
 	clusterSyncMaxPages = 200
+	// syncClusterTimeout 单集群整轮全量同步的上界（#84：一个挂死集群不能永久冻结同步）。
+	syncClusterTimeout = 10 * time.Minute
+	// syncClusterConcurrency 全量同步的集群级并发上限（#84：单集群阻塞不拖死其它集群）。
+	syncClusterConcurrency = 4
 )
 
 // StartClusterSyncWorker 启动集群缓存同步 worker。
@@ -101,23 +105,33 @@ func (s *Services) syncPendingClusters() {
 		logx.Error("查询待同步集群失败", "err", err)
 		return
 	}
+	// 每集群独立 goroutine（有界并发）：一个集群挂死不会阻塞其它集群的同步。
+	var wg sync.WaitGroup
+	sem := make(chan struct{}, syncClusterConcurrency)
 	for i := range rows {
 		if s.checkSync(s.workerContext()) != nil {
-			return
+			break
 		}
-		row := &rows[i]
+		row := rows[i]
 		isReady := row.ImportStatus != nil && *row.ImportStatus == "success"
 		if isReady && !s.clusterSyncDue(row.ID) {
 			continue
 		}
-		if err := s.fullSyncCluster(row); err != nil {
-			logx.Warn("集群全量同步失败", "cluster", row.ID, "err", err)
-			continue
-		}
-		lastClusterSync.Lock()
-		lastClusterSync.at[row.ID] = time.Now()
-		lastClusterSync.Unlock()
+		sem <- struct{}{}
+		wg.Add(1)
+		go func(row db.TableCluster) {
+			defer wg.Done()
+			defer func() { <-sem }()
+			if err := s.fullSyncCluster(&row); err != nil {
+				logx.Warn("集群全量同步失败", "cluster", row.ID, "err", err)
+				return
+			}
+			lastClusterSync.Lock()
+			lastClusterSync.at[row.ID] = time.Now()
+			lastClusterSync.Unlock()
+		}(row)
 	}
+	wg.Wait()
 }
 
 // clusterSyncDue 判断集群是否到了重同步时间。
@@ -290,7 +304,8 @@ func (s *Services) cachedResourceMap() map[string]string {
 
 // fullSyncCluster 对单个集群做全量同步：按 apiserver 发现顺序建任务 → 逐种落库。
 func (s *Services) fullSyncCluster(row *db.TableCluster) error {
-	ctx := s.workerContext()
+	ctx, cancel := context.WithTimeout(s.workerContext(), syncClusterTimeout)
+	defer cancel()
 	if err := s.checkSync(ctx); err != nil {
 		return err
 	}

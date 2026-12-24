@@ -165,8 +165,25 @@ func (s *Services) backupApplyGroupRoles(spec *snapshotSpecOut, dryRun bool, res
 }
 
 // backupApplyKeySecrets 对齐 applyKeySecrets：按 id 自然键 upsert。
+// 用户归属按 (username, source) 回查 users 段已建好的行；查不到 ⇒ skipped
+// （对齐上游「用户 … 不存在，已跳过」）。create/update 都写 kb_user_id /
+// user_source / expiry_date，否则恢复出的 API Key 认证链找不到 owner。
 func (s *Services) backupApplyKeySecrets(spec *snapshotSpecOut, dryRun bool, result *importResultOut) {
 	for _, item := range spec.KeySecrets {
+		if item.Username == nil || strings.TrimSpace(*item.Username) == "" {
+			result.Summary.Skipped++
+			continue
+		}
+		uname := strings.TrimSpace(*item.Username)
+		src := derefStr(item.Source)
+		if src == "" {
+			src = "dao"
+		}
+		var user db.TableUser
+		if err := s.DB.Where("username = ? AND source = ?", uname, src).First(&user).Error; err != nil {
+			result.Summary.Skipped++
+			continue
+		}
 		var row db.TableUserKeySecret
 		err := s.DB.Where("id = ?", item.ID).First(&row).Error
 		switch err {
@@ -175,9 +192,12 @@ func (s *Services) backupApplyKeySecrets(spec *snapshotSpecOut, dryRun bool, res
 			result.Summary.Updated++
 			if !dryRun {
 				_ = s.DB.Model(&db.TableUserKeySecret{}).Where("id = ?", item.ID).Updates(map[string]any{
+					"kb_user_id":  user.ID,
+					"user_source": user.Source,
 					"secret":      item.Secret,
 					"description": derefStr(item.Description),
 					"status":      derefStr(item.Status),
+					"expiry_date": parseBackupTimePtr(item.ExpiryDate),
 					"update_time": time.Now(),
 				}).Error
 			}
@@ -192,9 +212,12 @@ func (s *Services) backupApplyKeySecrets(spec *snapshotSpecOut, dryRun bool, res
 				}
 				if err := s.DB.Create(&db.TableUserKeySecret{
 					ID:          item.ID,
+					KBUserID:    user.ID,
+					UserSource:  user.Source,
 					Secret:      item.Secret,
 					Description: desc,
 					Status:      derefStr(item.Status),
+					ExpiryDate:  parseBackupTimePtr(item.ExpiryDate),
 				}).Error; err != nil {
 					logx.Warn("keySecrets 建行失败", "id", item.ID, "err", err)
 				}

@@ -158,6 +158,7 @@ func TestOutboundDefaultsMatchConfigLayer(t *testing.T) {
 		"KUBOARD_OUTBOUND_MAX_CONNS_PER_HOST",
 		"KUBOARD_OUTBOUND_IDLE_CONN_TIMEOUT",
 		"KUBOARD_OUTBOUND_CONNECT_TIMEOUT",
+		"KUBOARD_OUTBOUND_RESPONSE_HEADER_TIMEOUT",
 		"KUBOARD_OUTBOUND_RETRY_MAX",
 		"KUBOARD_OUTBOUND_RETRY_BACKOFF",
 	} {
@@ -186,6 +187,10 @@ func TestOutboundDefaultsMatchConfigLayer(t *testing.T) {
 	if cfg.OutboundConnectTimeout != d.ConnectTimeout {
 		t.Fatalf("配置层 ConnectTimeout=%s，包内默认=%s（应一致）",
 			cfg.OutboundConnectTimeout, d.ConnectTimeout)
+	}
+	if cfg.OutboundResponseHeaderTimeout != d.ResponseHeaderTimeout {
+		t.Fatalf("配置层 ResponseHeaderTimeout=%s，包内默认=%s（应一致）",
+			cfg.OutboundResponseHeaderTimeout, d.ResponseHeaderTimeout)
 	}
 	if cfg.OutboundRetryMax != d.RetryMax {
 		t.Fatalf("配置层 RetryMax=%d，包内默认=%d（应一致）", cfg.OutboundRetryMax, d.RetryMax)

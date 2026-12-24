@@ -20,6 +20,8 @@ type caller struct {
 	UserID string
 	// Username 是凭据归属的用户名（仅日志用）。
 	Username string
+	// Source 是凭据归属用户的来源（dao / oidc / webhook）。
+	Source string
 }
 
 // resolveCaller 从 RPC metadata 取服务身份并解析成用户。
@@ -35,5 +37,9 @@ func resolveCaller(ctx context.Context, db *gorm.DB) (*caller, error) {
 	if !ok {
 		return nil, NewBizError(CodeUnauthorized, "invalid service credential")
 	}
-	return &caller{UserID: u.ID, Username: u.Username}, nil
+	// #111：与 REST/MCP 面同口径跑账号状态闸（禁用/过期/软删用户 ⇒ 401）。
+	if err := auth.CheckMCPAccountStatus(db, u); err != nil {
+		return nil, NewBizError(CodeUnauthorized, "service credential account is unavailable")
+	}
+	return &caller{UserID: u.ID, Username: u.Username, Source: u.Source}, nil
 }

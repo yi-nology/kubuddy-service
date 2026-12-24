@@ -55,6 +55,13 @@ type Services struct {
 	// 关停时在飞长连接被硬切。由 StopLogStreamServer 有界关闭。
 	logStreamSrvMu sync.Mutex
 	logStreamSrv   *http.Server
+	// logStreamShutdownCtx / Cancel 是 19095 的关停信号：普通长流
+	//（/k8s-ws/logstream）的上游请求 ctx 绑定它，关停时取消以让 handler 尽快退出（#97）。
+	logStreamShutdownCtx    context.Context
+	logStreamShutdownCancel context.CancelFunc
+	// streamLife 登记 19095 上 hijacked 的 WebSocket 连接（exec / SSE / probe），
+	// 关停时统一发关闭帧并断开（Shutdown 不管理 hijacked 连接，见 stream_lifecycle.go）。
+	streamLife streamLifecycle
 
 	// cachedRowsMu / cachedRowsCache 是每个集群各任务缓存行数的 60s 快照
 	//（对齐上游 SyncRowCountService 的 60s 快照缓存；零值可用，懒初始化 map）。

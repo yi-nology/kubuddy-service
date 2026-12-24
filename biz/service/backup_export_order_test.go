@@ -57,7 +57,7 @@ func TestExportSnapshotLicensesOrderByName(t *testing.T) {
 	}
 	s := &Services{DB: d}
 	spec := &snapshotSpecOut{}
-	s.exportSnapshotLicenses(spec)
+	_ = s.exportSnapshotLicenses(spec)
 	if len(spec.Licenses) != 2 {
 		t.Fatalf("导出条数 = %d, 期望 2", len(spec.Licenses))
 	}
@@ -83,7 +83,7 @@ func TestExportSnapshotSystemConfigsPreservesKeyOrder(t *testing.T) {
 	}
 	s := &Services{DB: d}
 	spec := &snapshotSpecOut{}
-	s.exportSnapshotSystemConfigs(spec)
+	_ = s.exportSnapshotSystemConfigs(spec)
 	if len(spec.SystemConfigs) != 1 {
 		t.Fatalf("导出条数 = %d, 期望 1", len(spec.SystemConfigs))
 	}

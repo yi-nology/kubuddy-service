@@ -37,8 +37,33 @@ import (
 
 const logStreamPortDefault = "19095"
 
+// logStreamWriteTimeout 是日志流每次写客户端的截止时间（#109）。
+// 与 k8s_proxy.go 的 conn.SetWriteTimeout(10s) / exec sendText / sse 写超时同口径。
+const logStreamWriteTimeout = 10 * time.Second
+
 // StartLogStreamServer 启动独立日志流端口（幂等，进程内仅一次）。
 func (s *Services) StartLogStreamServer() {
+	// 端口来自配置层（Nacos 托管面之一，issue #16）；env 名沿用 LOGSTREAM_PORT
+	// ⇒ 行为不变（config.Load 把该 env 读进 Config.LogStreamPort）。
+	port := logStreamPortDefault
+	if s.Cfg != nil && s.Cfg.LogStreamPort > 0 {
+		port = strconv.Itoa(s.Cfg.LogStreamPort)
+	}
+	addr := ":" + port
+	srv := s.newLogStreamServer(addr)
+	go func() {
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			// 该端口承载 exec 终端 / 日志流 / plan SSE / probe 四条能力，
+			// 启动失败 ⇒ 四条能力同时静默消失，必须进统一日志管道（此前是裸 println）。
+			logx.Error("日志流服务启动失败", "addr", addr, "err", err)
+		}
+	}()
+	logx.Info("日志流服务已启动", "addr", addr)
+}
+
+// newLogStreamServer 组装 19095 的 *http.Server 并登记关停 ctx（StartLogStreamServer
+// 与关停回归测试共用）。
+func (s *Services) newLogStreamServer(addr string) *http.Server {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/k8s-ws/logstream", s.handleLogStream)
 	s.registerExecWSRoute(mux)
@@ -75,13 +100,6 @@ func (s *Services) StartLogStreamServer() {
 	// 单段无点路径会被判成 spaAny 返回 index.html ⇒ 新增一个与原版不一致的 URL）。
 	mux.HandleFunc("/metrics", s.handleMetrics)
 
-	// 端口来自配置层（Nacos 托管面之一，issue #16）；env 名沿用 LOGSTREAM_PORT
-	// ⇒ 行为不变（config.Load 把该 env 读进 Config.LogStreamPort）。
-	port := logStreamPortDefault
-	if s.Cfg != nil && s.Cfg.LogStreamPort > 0 {
-		port = strconv.Itoa(s.Cfg.LogStreamPort)
-	}
-	addr := ":" + port
 	srv := &http.Server{
 		Addr:              addr,
 		Handler:           mux,
@@ -89,36 +107,48 @@ func (s *Services) StartLogStreamServer() {
 		// 慢客户端不得长期占住 handler goroutine（logstream 泵只在写失败时退出）。
 		IdleTimeout: 120 * time.Second,
 	}
+	shutdownCtx, shutdownCancel := context.WithCancel(context.Background())
 	s.logStreamSrvMu.Lock()
 	s.logStreamSrv = srv
+	s.logStreamShutdownCtx = shutdownCtx
+	s.logStreamShutdownCancel = shutdownCancel
+	// 重新启动（单测/重启路径）复位关停标志，避免新连接被误拒。
+	s.streamLife.shuttingDown.Store(false)
 	s.logStreamSrvMu.Unlock()
-	go func() {
-		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-			// 该端口承载 exec 终端 / 日志流 / plan SSE / probe 四条能力，
-			// 启动失败 ⇒ 四条能力同时静默消失，必须进统一日志管道（此前是裸 println）。
-			logx.Error("日志流服务启动失败", "addr", addr, "err", err)
-		}
-	}()
-	logx.Info("日志流服务已启动", "addr", addr)
+	return srv
 }
 
-// StopLogStreamServer 有界关闭 19095 独立端口。
+// StopLogStreamServer 有界关闭 19095 独立端口（#97）。
 //
-// 此前该 *http.Server 是 StartLogStreamServer 的**局部变量**，无人持有引用、
-// 无人 Shutdown ⇒ 关停时在飞的 exec 终端 / 日志流 / plan SSE 被进程退出硬切
-// （客户端看到 1006），与「有界等待」的关停意图相反。
+// 此前只调 srv.Shutdown：Shutdown **不取消活跃请求的 r.Context()**（直到连接关闭）、
+// 也**不跟踪 / 不等待 / 不关闭 hijacked 连接** ⇒ 在飞的 logstream 长流让 Shutdown
+// 固定等到预算超时（随后进程退出硬切 1006），exec / plan SSE / probe 的 WS 连接
+// 更是立即失管（同样硬断）。现在按连接类型分别收尾：
+//  1. 置关停标志 ⇒ 新 WS 握手直接 503，不进 upgrade；
+//  2. 关闭已登记的 hijacked WS 连接（先发 1001 关闭帧再关 socket）；
+//  3. 取消 19095 关停 ctx ⇒ 在飞 logstream 的上游请求 ctx 随之取消，handler 立刻返回；
+//  4. srv.Shutdown 关 listener 并有界等待剩余活跃请求；超时再用 srv.Close 强制结束。
 //
-// 幂等；超时只告警、不改退出码（与被关闭的长连接本身就不该拖住关停）。
+// 幂等；超时只告警、不改退出码（被关闭的长连接本身不该拖住关停）。
 func (s *Services) StopLogStreamServer(ctx context.Context) error {
 	s.logStreamSrvMu.Lock()
 	srv := s.logStreamSrv
 	s.logStreamSrv = nil
+	cancel := s.logStreamShutdownCancel
 	s.logStreamSrvMu.Unlock()
 	if srv == nil {
 		return nil
 	}
+	// 1/2. 关停标志（closeActiveStreamConns 内置）+ 断开全部 hijacked WS 连接。
+	s.closeActiveStreamConns()
+	// 3. 取消普通长流的上游请求 ctx（已启动的 handler 经 bindStreamShutdown 感知）。
+	if cancel != nil {
+		cancel()
+	}
+	// 4. 关闭 listener 并等待剩余活跃 HTTP 请求退出；超时强制关闭。
 	if err := srv.Shutdown(ctx); err != nil {
-		logx.Warn("日志流服务关停未在预算内完成", "err", err)
+		logx.Warn("日志流服务关停未在预算内完成，强制关闭连接", "err", err)
+		_ = srv.Close()
 		return err
 	}
 	logx.Info("日志流服务已关停")
@@ -311,7 +341,11 @@ func (s *Services) handleLogStream(w http.ResponseWriter, r *http.Request) {
 	// 路径段同样转义：namespace / podName 也来自浏览器。
 	full := cl.Host + "/api/v1/namespaces/" + url.PathEscape(namespace) +
 		"/pods/" + url.PathEscape(podName) + "/log?" + upQuery.Encode()
-	upReq, err := http.NewRequestWithContext(r.Context(), http.MethodGet, full, nil)
+	// #97：上游请求 ctx 绑定 19095 关停信号（关停 ⇒ 读立刻返回，Shutdown 才能
+	// 在预算内完成），客户端断开仍由 r.Context() 取消。
+	streamCtx, cancelStream := s.bindStreamShutdown(r.Context())
+	defer cancelStream()
+	upReq, err := http.NewRequestWithContext(streamCtx, http.MethodGet, full, nil)
 	if err != nil {
 		http.Error(w, "request error", http.StatusInternalServerError)
 		return
@@ -347,9 +381,14 @@ func (s *Services) handleLogStream(w http.ResponseWriter, r *http.Request) {
 		f.Flush()
 	}
 	buf := make([]byte, 32*1024)
+	// #109：每次写前设写截止时间（与仓内既有 10s 口径一致：k8s_proxy 的
+	// SetWriteTimeout、exec sendText、sse 写超时）。客户端 TCP 窗口打满且不发
+	// FIN/RST 时 Write 无限阻塞，会钉死 goroutine、上游 follow 会话与连接三者。
+	rc := http.NewResponseController(w)
 	for {
 		n, rerr := resp.Body.Read(buf)
 		if n > 0 {
+			_ = rc.SetWriteDeadline(time.Now().Add(logStreamWriteTimeout))
 			if _, werr := w.Write(buf[:n]); werr != nil {
 				return
 			}

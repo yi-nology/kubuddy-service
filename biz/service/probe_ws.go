@@ -142,6 +142,11 @@ func (s *Services) probeAuthenticated(r *http.Request) bool {
 
 // handleProbeWS 是 /k8s-ws/probe 的握手与保持逻辑。
 func (s *Services) handleProbeWS(w http.ResponseWriter, r *http.Request) {
+	// #97：19095 关停中拒绝新握手。
+	if s.streamShuttingDown() {
+		http.Error(w, "服务正在关停", http.StatusServiceUnavailable)
+		return
+	}
 	up := websocket.Upgrader{
 		CheckOrigin:     func(*http.Request) bool { return true },
 		ReadBufferSize:  1024,
@@ -152,6 +157,13 @@ func (s *Services) handleProbeWS(w http.ResponseWriter, r *http.Request) {
 		return // Upgrade 失败时响应已写出
 	}
 	defer func() { _ = ws.Close() }()
+	// #107：入站帧大小上限（对齐原版容器上限 32769；本端点匿名可连，更需要上限兜底）。
+	ws.SetReadLimit(wsReadLimit)
+	// #97：登记到 19095 连接表，关停时统一断开。
+	if !s.storeStreamConn(ws) {
+		return
+	}
+	defer s.removeStreamConn(ws)
 
 	// onOpen：先发探测帧（上游先发帧**再**取配额，超配额时对方已拿到 ok 帧）。
 	frame, _ := json.Marshal(map[string]any{

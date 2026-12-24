@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -183,12 +184,25 @@ func (s *Services) k8sProxy(ctx context.Context, c *app.RequestContext, req any,
 	// conn 写失败 / body.Close() 驱动（回调已有 defer conn.Close()）。
 	// 非流式路径保持原样（handler ctx 有界，正是 Timeout 想要的效果）。
 	pathOnly, _, _ := strings.Cut(subPath, "?")
-	logFollow := method == http.MethodGet &&
-		strings.HasSuffix(strings.ToLower(pathOnly), "/log") &&
-		string(c.QueryArgs().Peek("follow")) == "true"
+	// #106：无限流判定不止「/log + follow=true」——watch=true 打到任意资源也是
+	// apiserver 侧无限流，follow=true 的 GET 同样按流式处理。此前未识别时会落进
+	// io.ReadAll 全量缓冲：内存随事件线性增长，客户端全程 0 字节。
+	streaming := k8sProxyIsStreaming(method, query)
 	reqCtx := ctx
-	if logFollow {
-		reqCtx = context.WithoutCancel(ctx)
+	var streamCancel context.CancelFunc
+	// streamOwned 为真 ⇒ 取消权已交给 hijack 回调（回调结束 defer streamCancel()）；
+	// 否则由本函数的 defer 兜底释放（错误返回 / 非流式读完）。
+	streamOwned := false
+	if streaming {
+		// 流式路径的 ctx 同样脱离 handler ctx；另加总时长上限（#110，对齐原版
+		// ResponseBodyEmitter(600000L) 的 GET 总超时）：到点取消上游请求 ⇒ 泵循环
+		// 退出、写终止块并关连接（前端靠重连继续看）。
+		reqCtx, streamCancel = context.WithTimeout(context.WithoutCancel(ctx), k8sProxyStreamMaxDuration)
+		defer func() {
+			if !streamOwned {
+				streamCancel()
+			}
+		}()
 	}
 	req2, err := http.NewRequestWithContext(reqCtx, method, cl.Host+subPath, bodyReader)
 	if err != nil {
@@ -275,20 +289,24 @@ func (s *Services) k8sProxy(ctx context.Context, c *app.RequestContext, req any,
 		s.scheduleTemporarySync(clusterID, resource.Group, resource.Resource)
 	}
 
-	// ---- 日志流式透传（follow=true）----
-	// 对齐原版日志页活流语义：pod log + follow=true 是无限流，
+	// ---- 流式透传（watch=true / follow=true）----
+	// 对齐原版活流语义：pod log + follow=true、任意资源的 watch=true 都是无限流，
 	// 不能 io.ReadAll（会一直阻塞到流关闭），改为 chunked 边读边写。
 	// 取消不在 handler ctx 上（见上面 reqCtx 注释）⇒ 客户端断开由 hijack
-	// 回调里的 conn 写失败感知，随即 body.Close() 中止上游读。
-	if logFollow && resp.StatusCode == http.StatusOK {
-		logx.Debug("K8s 日志活流开始", "cluster", clusterID, "path", pathOnly, "status", resp.StatusCode)
+	// 回调里的 conn 写失败感知，随即 body.Close() 中止上游读；总时长到点由
+	// streamCancel 取消上游请求（#110）。
+	if streaming && resp.StatusCode == http.StatusOK {
+		logx.Debug("K8s 流式透传开始", "cluster", clusterID, "path", pathOnly, "status", resp.StatusCode)
 		// netpoll 下 SetBodyStream 不写出 ⇒ 用 hijack 手写 chunked（完全可控）
 		ct := resp.Header.Get("Content-Type")
 		body := resp.Body
 		// 原版 setClusterNameHeader：/k8s-api 的 5 个方法都要带集群名头
 		clusterName := proxyClusterName(s, clusterID)
+		streamOwned = true // 取消权交给 hijack 回调（回调内 defer streamCancel()）
 		c.Hijack(func(conn network.Conn) {
 			defer func() { _ = conn.Close() }()
+			// 到点或收尾后释放流式 ctx 的定时器（#110）。
+			defer streamCancel()
 			head := "HTTP/1.1 200 OK\r\n"
 			if ct != "" {
 				head += "Content-Type: " + ct + "\r\n"
@@ -333,8 +351,10 @@ func (s *Services) k8sProxy(ctx context.Context, c *app.RequestContext, req any,
 
 	// 非流式路径必须关闭上游响应体：否则每次集群代理请求都泄漏一个连接
 	// （keep-alive 无法复用，跑久了 FD 耗尽）。
-	// ⚠️ 不能在 Do 之后直接 defer：日志流式路径由 hijack 回调自己关闭，
+	// ⚠️ 不能在 Do 之后直接 defer：流式路径由 hijack 回调自己关闭，
 	// 而 handler 会先返回、回调才继续读 ⇒ 提前关闭会把日志流截断。
+	// 到了这里说明没走 hijack（非流式，或流式但上游非 200）：函数 defer 会在
+	// ReadAll 之后释放流式 ctx（streamOwned 仍为 false）。
 	defer resp.Body.Close()
 
 	data, err := io.ReadAll(resp.Body)
@@ -441,6 +461,32 @@ func k8sForwardPath(rawSubPath, query string) string {
 	}
 	path = strings.ReplaceAll(path, "%25", "%")
 	return strings.ReplaceAll(path, "%3D", "=")
+}
+
+// k8sProxyStreamMaxDuration 是 /k8s-api 流式透传的总时长上限（#110）。
+//
+// 对齐原版 KubeApiController 的 ResponseBodyEmitter(600000L)：GET 分支统一 10 分钟
+// 总超时（asyncContext.setTimeout 是总时长语义，活跃写入不重置），到点收流。
+// 变量而非常量：回归测试可临时缩短（与 helmHeartbeatInterval 既有做法一致）。
+var k8sProxyStreamMaxDuration = 10 * time.Minute
+
+// k8sProxyIsStreaming 判定一次 /k8s-api 请求是否为 apiserver 侧的无限流（#106）。
+//
+//   - watch=true（含 watch=1）：任意集合 / 资源对象的 watch 流；
+//   - follow=true：pod 日志活流（以及其它带 follow 的 GET 流）。
+//
+// 此前只识别「路径以 /log 结尾 + follow=true」⇒ watch 与其它 follow 落进
+// io.ReadAll 全量缓冲（内存随事件流入线性增长、客户端全程 0 字节）。
+func k8sProxyIsStreaming(method, rawQuery string) bool {
+	if method != http.MethodGet {
+		return false
+	}
+	q, err := url.ParseQuery(rawQuery)
+	if err != nil {
+		return false
+	}
+	isTrue := func(v string) bool { return v == "true" || v == "1" }
+	return isTrue(q.Get("watch")) || isTrue(q.Get("follow"))
 }
 
 // k8sRBACAnalyzePath 构造 RBAC 分析面路径：**必须不含 query**。

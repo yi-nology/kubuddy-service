@@ -574,12 +574,21 @@ func (s *Services) helmGetReleaseResources(ctx context.Context, c *app.RequestCo
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
-	statuses := s.helmPollResourceStatus(r.ClusterId, r.Ns, r.Name)
+	// #108：release 名直接拼进 labelSelector ⇒ 与 install/upgrade 同口径校验
+	// （此前未校验，`x&watch=true` 这类名字会把上游请求放大成无限 watch 流）。
+	if err := validateReleaseName(r.Name); err != nil {
+		response.Fail(c, http.StatusBadRequest, err.Error())
+		return
+	}
+	statuses := s.helmPollResourceStatus(ctx, r.ClusterId, r.Ns, r.Name)
 	response.OK(c, statuses)
 }
 
 // helmPollResourceStatus 查询 release 关联的 Pod / Deployment 状态。
-func (s *Services) helmPollResourceStatus(clusterID, namespace, releaseName string) []helmResourceStatusOut {
+//
+// ctx 约束两次集群 GET（#108）：请求路径绑 handler ctx，异步监控 / 终态快照绑会话 ctx
+// ⇒ 集群挂死（连接建立但永不回包）时不再永久钉住 goroutine 与连接。
+func (s *Services) helmPollResourceStatus(ctx context.Context, clusterID, namespace, releaseName string) []helmResourceStatusOut {
 	out := []helmResourceStatusOut{}
 	client, err := s.helmClusterClient(clusterID)
 	if err != nil {
@@ -594,11 +603,11 @@ func (s *Services) helmPollResourceStatus(clusterID, namespace, releaseName stri
 	wg.Add(2)
 	go func() {
 		defer wg.Done()
-		podsBody, podsErr = helmClusterGet(client, "/api/v1/namespaces/"+namespace+"/pods?labelSelector="+selector)
+		podsBody, podsErr = helmClusterGet(ctx, client, "/api/v1/namespaces/"+namespace+"/pods?labelSelector="+selector)
 	}()
 	go func() {
 		defer wg.Done()
-		deployBody, deployErr = helmClusterGet(client, "/apis/apps/v1/namespaces/"+namespace+"/deployments?labelSelector="+selector)
+		deployBody, deployErr = helmClusterGet(ctx, client, "/apis/apps/v1/namespaces/"+namespace+"/deployments?labelSelector="+selector)
 	}()
 	wg.Wait()
 	if podsErr == nil {
@@ -620,8 +629,12 @@ func (s *Services) helmClusterClient(clusterID string) (*cluster.Client, error) 
 }
 
 // helmClusterGet 发起一次集群 GET 请求。
-func helmClusterGet(client *cluster.Client, path string) (string, error) {
-	req, err := http.NewRequest(http.MethodGet, client.Host+path, nil)
+//
+// #108：请求绑定调用方 ctx（此前不带 ctx ⇒ 请求生命周期游离在 middleware.Timeout
+// 之外，apiserver 连接建立但永不回包时 client.Do 永久阻塞）。配合 Transport 层的
+// ResponseHeaderTimeout（pkg/cluster/outbound.go，默认 60s）形成双保险。
+func helmClusterGet(ctx context.Context, client *cluster.Client, path string) (string, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, client.Host+path, nil)
 	if err != nil {
 		return "", err
 	}
@@ -786,7 +799,7 @@ func (s *Services) helmGetManagedResources(ctx context.Context, c *app.RequestCo
 	}
 	refs := helmParseManifestObjects(manifest, r.Ns)
 	out = fetchHelmManagedResources(refs, func(url string) (string, error) {
-		return helmClusterGet(client, url)
+		return helmClusterGet(ctx, client, url)
 	})
 	response.OK(c, out)
 }
@@ -1856,7 +1869,7 @@ func (s *Services) helmRunInstall(session *helmSession, r *helm.HelmControllerIn
 	var stopMon func()
 	if r.Wait {
 		stopMon = s.helmStartResourceMonitor(session, actionName, func() []helmResourceStatusOut {
-			return s.helmPollResourceStatus(session.clusterID, session.namespace, session.release)
+			return s.helmPollResourceStatus(session.ctx, session.clusterID, session.namespace, session.release)
 		})
 	}
 	// 对齐原版 finally（:676-692）：停调度器、consume 上传文件、释放会话上下文。
@@ -1875,7 +1888,7 @@ func (s *Services) helmRunInstall(session *helmSession, r *helm.HelmControllerIn
 		// 原版失败分支也落审计 + 推终态资源快照（:664-665）。
 		s.helmAuditRecord(session.userID, session.clusterID, session.release, actionName)
 		s.helmPushFinalResourceStatus(session, actionName, func() []helmResourceStatusOut {
-			return s.helmPollResourceStatus(session.clusterID, session.namespace, session.release)
+			return s.helmPollResourceStatus(session.ctx, session.clusterID, session.namespace, session.release)
 		})
 		s.helmFailAction(session, actionName, err)
 	}
@@ -1924,7 +1937,7 @@ func (s *Services) helmRunInstall(session *helmSession, r *helm.HelmControllerIn
 	}
 	s.helmAuditRecord(session.userID, session.clusterID, session.release, actionName)
 	s.helmPushFinalResourceStatus(session, actionName, func() []helmResourceStatusOut {
-		return s.helmPollResourceStatus(session.clusterID, session.namespace, session.release)
+		return s.helmPollResourceStatus(session.ctx, session.clusterID, session.namespace, session.release)
 	})
 	s.helmFinish(session, actionName, out)
 }
@@ -1946,7 +1959,7 @@ func (s *Services) helmRunUpgrade(session *helmSession, r *helm.HelmControllerUp
 	var stopMon func()
 	if r.Wait {
 		stopMon = s.helmStartResourceMonitor(session, actionName, func() []helmResourceStatusOut {
-			return s.helmPollResourceStatus(session.clusterID, session.namespace, session.release)
+			return s.helmPollResourceStatus(session.ctx, session.clusterID, session.namespace, session.release)
 		})
 	}
 	defer func() {
@@ -1963,7 +1976,7 @@ func (s *Services) helmRunUpgrade(session *helmSession, r *helm.HelmControllerUp
 	fail := func(err error) {
 		s.helmAuditRecord(session.userID, session.clusterID, session.release, actionName)
 		s.helmPushFinalResourceStatus(session, actionName, func() []helmResourceStatusOut {
-			return s.helmPollResourceStatus(session.clusterID, session.namespace, session.release)
+			return s.helmPollResourceStatus(session.ctx, session.clusterID, session.namespace, session.release)
 		})
 		s.helmFailAction(session, actionName, err)
 	}
@@ -2011,7 +2024,7 @@ func (s *Services) helmRunUpgrade(session *helmSession, r *helm.HelmControllerUp
 	}
 	s.helmAuditRecord(session.userID, session.clusterID, session.release, actionName)
 	s.helmPushFinalResourceStatus(session, actionName, func() []helmResourceStatusOut {
-		return s.helmPollResourceStatus(session.clusterID, session.namespace, session.release)
+		return s.helmPollResourceStatus(session.ctx, session.clusterID, session.namespace, session.release)
 	})
 	s.helmFinish(session, actionName, out)
 }

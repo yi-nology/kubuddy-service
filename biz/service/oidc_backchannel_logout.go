@@ -50,6 +50,7 @@ import (
 	"github.com/yi-nology/kubuddy-service/model/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
 	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
 )
 
 const (
@@ -98,6 +99,10 @@ func (s *Services) oidcBackchannelLogout(ctx context.Context, c *app.RequestCont
 	}
 
 	revoked := s.oidcRevokeSessions(logoutToken)
+	if revoked == 0 && logoutToken.sessionID == "" {
+		// #113：没杀到任何会话要可见（运维曾把「成功撤销 0 条」误读为已全端登出）。
+		logx.Warn("OIDC backchannel logout: 未撤销任何会话", "jti", logoutToken.tokenID)
+	}
 	response.OK(c, map[string]any{"revokedSessions": revoked})
 }
 
@@ -357,19 +362,75 @@ func (s *Services) oidcRevokeSessions(token *oidcLogoutToken) int {
 }
 
 // oidcSessionRowsBySubject 按 subject 读 OIDC 会话行（idp_sub / idp_sid 由登录与静默续期写入）。
+//
+// #113：存量行（升级前创建，或 IdP 未给 sub/sid 时落库的行）idp_sub / idp_sid 为 NULL
+// ⇒ 只按 idp_sub = subject 精确匹配永远命中不到。这里同时取出 idp_sub 为空的行，
+// 回退解密 idp_id_token、解出 sub / sid claim 再判定归属（恢复文件头的回退口径）。
 func (s *Services) oidcSessionRowsBySubject(subject string) []oidcSessionSubjectRow {
 	if subject == "" {
 		return nil
 	}
 	var rows []oidcSessionSubjectRow
 	if err := s.DB.Table("kb_u_oidc_session").
-		Select("id", "user_id", "idp_sub", "idp_sid").
+		Select("id", "user_id", "idp_sub", "idp_sid", "idp_id_token").
 		Where("idp_sub = ?", subject).
 		Find(&rows).Error; err != nil {
 		logx.Warn("OIDC backchannel logout: 读会话行失败", "err", err)
 		return nil
 	}
+	var legacy []oidcSessionSubjectRow
+	if err := s.DB.Table("kb_u_oidc_session").
+		Select("id", "user_id", "idp_sub", "idp_sid", "idp_id_token").
+		Where("idp_sub IS NULL OR idp_sub = ''").
+		Find(&legacy).Error; err != nil {
+		logx.Warn("OIDC backchannel logout: 读存量会话行失败", "err", err)
+		return rows
+	}
+	if len(legacy) == 0 || s.Conf == nil {
+		return rows
+	}
+	cipher := sysconf.NewOidcFieldCipher(s.Conf)
+	for i := range legacy {
+		row := &legacy[i]
+		sub, sid := s.oidcSessionSubjectOf(row)
+		if sub == "" && row.IDPToken != nil && *row.IDPToken != "" {
+			plain, derr := cipher.Decrypt(*row.IDPToken)
+			if derr != nil {
+				logx.Warn("OIDC backchannel logout: 解密存量会话 idp_id_token 失败", "jti", row.ID, "err", derr)
+				continue
+			}
+			sub, sid = oidcIDTokenSubSid(plain)
+		}
+		if sub != subject {
+			continue
+		}
+		// 回填 sub / sid，供调用方按 (sub, sid) 匹配。
+		row.IDPSub = &sub
+		if sid != "" {
+			row.IDPSid = &sid
+		}
+		rows = append(rows, *row)
+	}
 	return rows
+}
+
+// oidcIDTokenSubSid 从 ID Token（JWT）payload 里解出 sub / sid claim（存量行回退用）。
+func oidcIDTokenSubSid(token string) (string, string) {
+	parts := strings.Split(token, ".")
+	if len(parts) != 3 {
+		return "", ""
+	}
+	payload, err := base64.RawURLEncoding.DecodeString(parts[1])
+	if err != nil {
+		return "", ""
+	}
+	var claims map[string]any
+	if err := json.Unmarshal(payload, &claims); err != nil {
+		return "", ""
+	}
+	sub, _ := claims["sub"].(string)
+	sid, _ := claims["sid"].(string)
+	return strings.TrimSpace(sub), strings.TrimSpace(sid)
 }
 
 // oidcSessionSubjectOf 取会话行对应的 (sub, sid)。

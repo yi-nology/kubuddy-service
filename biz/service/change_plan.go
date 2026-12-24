@@ -579,7 +579,7 @@ func (s *Services) rollbackPlan(ctx context.Context, c *app.RequestContext, req 
 		}
 
 		errMsg := ""
-		if ok, httpRejected := planRollbackStep(st, before); ok {
+		if ok, httpRejected, rollbackErr := planRollbackStep(st, before); ok {
 			_ = s.DB.Model(&db.TableMCPChangePlanStep{}).Where("id = ?", st.ID).
 				Updates(map[string]any{"status": "ROLLED_BACK", "error_message": ""}).Error
 			rolledBack++
@@ -587,7 +587,7 @@ func (s *Services) rollbackPlan(ctx context.Context, c *app.RequestContext, req 
 		} else if httpRejected {
 			errMsg = "rollback rejected by apiserver"
 		} else {
-			errMsg = "rollback failed: " + planRollbackLastError
+			errMsg = "rollback failed: " + rollbackErr
 		}
 		_ = s.DB.Model(&db.TableMCPChangePlanStep{}).Where("id = ?", st.ID).
 			Updates(map[string]any{"status": st.Status, "error_message": errMsg}).Error
@@ -632,33 +632,31 @@ func (s *Services) rollbackPlan(ctx context.Context, c *app.RequestContext, req 
 		Put("plan", view))
 }
 
-// planRollbackLastError 是 rollbackObjectSnapshot 等价路径的最近一次错误文案。
-var planRollbackLastError string
-
 // planRollbackStep 对齐原 rollbackObjectSnapshot：把 beforeObj 快照 PUT 回集群。
-// 返回 (ok, httpRejected)：ok=恢复成功；httpRejected=apiserver 返回 >=400
-// （orig isApplySucceeded 语义对应 "rollback rejected by apiserver"）。
-func planRollbackStep(st *db.TableMCPChangePlanStep, before string) (ok, httpRejected bool) {
+//
+// 返回 (ok, httpRejected, errMsg)：ok=恢复成功；httpRejected=apiserver 返回 >=400
+// （orig isApplySucceeded 语义对应 "rollback rejected by apiserver"）；errMsg 是
+// 本次失败的原因文案。
+//
+// #120：错误文案此前写在包级变量 planRollbackLastError 里 ⇒ 并发回滚两个计划时
+// 数据竞争，且可能把别人的失败原因写进当前 step 的 error_message。改为返回值局部化。
+func planRollbackStep(st *db.TableMCPChangePlanStep, before string) (ok, httpRejected bool, errMsg string) {
 	var obj map[string]any
 	if err := json.Unmarshal([]byte(before), &obj); err != nil {
-		planRollbackLastError = "failed to parse beforeObj JSON: " + err.Error()
-		return false, false
+		return false, false, "failed to parse beforeObj JSON: " + err.Error()
 	}
 
 	clusterID := derefStr(st.ClusterID)
 	if clusterID == "" {
-		planRollbackLastError = "step " + st.ID + " has no clusterId"
-		return false, false
+		return false, false, "step " + st.ID + " has no clusterId"
 	}
 	meta, _ := obj["metadata"].(map[string]any)
 	if meta == nil {
-		planRollbackLastError = "beforeObj has no metadata.name"
-		return false, false
+		return false, false, "beforeObj has no metadata.name"
 	}
 	name, _ := meta["name"].(string)
 	if name == "" {
-		planRollbackLastError = "beforeObj has no metadata.name"
-		return false, false
+		return false, false, "beforeObj has no metadata.name"
 	}
 
 	args := map[string]any{}
@@ -668,8 +666,7 @@ func planRollbackStep(st *db.TableMCPChangePlanStep, before string) (ok, httpRej
 	apiGroup, _ := args["apiGroup"].(string)
 	resource, _ := args["resource"].(string)
 	if resource == "" {
-		planRollbackLastError = "step " + st.ID + " has no resource"
-		return false, false
+		return false, false, "step " + st.ID + " has no resource"
 	}
 	apiVersion, _ := obj["apiVersion"].(string)
 
@@ -698,23 +695,20 @@ func planRollbackStep(st *db.TableMCPChangePlanStep, before string) (ok, httpRej
 
 	cl, err := mcpClusterClient(clusterID)
 	if err != nil {
-		planRollbackLastError = err.Error()
-		return false, false
+		return false, false, err.Error()
 	}
 	body, err := json.Marshal(obj)
 	if err != nil {
-		planRollbackLastError = "failed to serialize beforeObj for rollback: " + err.Error()
-		return false, false
+		return false, false, "failed to serialize beforeObj for rollback: " + err.Error()
 	}
 	_, code, err := mcpDo(cl, http.MethodPut, url, body)
 	if err != nil {
-		planRollbackLastError = err.Error()
-		return false, false
+		return false, false, err.Error()
 	}
 	if code >= 400 {
-		return false, true
+		return false, true, ""
 	}
-	return true, false
+	return true, false, ""
 }
 
 // mcpPlanAuditSpec 是一条 plan 生命周期审计的入参。

@@ -489,7 +489,7 @@ func TestExportSnapshotMasksSecretFields(t *testing.T) {
 		"{\"jwtTokenPrivateKey\":\"priv\",\"authTimeSalt\":\"salt\"}")
 
 	spec := &snapshotSpecOut{}
-	s.exportSnapshotSystemConfigs(spec)
+	_ = s.exportSnapshotSystemConfigs(spec)
 
 	if len(spec.SystemConfigs) != 1 {
 		t.Fatalf("导出的系统配置条数 = %d, want 1（密钥类配置应被排除）", len(spec.SystemConfigs))

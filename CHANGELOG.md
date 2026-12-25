@@ -3,6 +3,36 @@
 > 本文件由 `scripts/gen-changelog.sh` 从 git tag + 提交信息自动生成，请勿手工编辑。
 > 发布流程：`git tag vX.Y.Z && git push origin vX.Y.Z && ./scripts/gen-changelog.sh`。
 
+## [v0.5.3] - 2026-12-25
+
+### 新增
+
+- 资源树按选择器归属 Service (4424d2b)
+- 观察凭据按 targets 放行资源树查询（#135） (aa396da)
+
+### 修复
+
+- Name 过滤下沉到服务层，先收敛再套 1000 条上限 (4569363)
+- 资源树按请求页窗口分页，保持 ListK8sObjects 契约 (d86f1f4)
+- Pod 资源树按每 Deployment 100 个封顶（#135） (66137b3)
+
+### 杂项
+
+- oekit 升级到站点 latest，kitexotel 弃用接口迁移 (b0690dc)
+- bump docker/build-push-action from 6 to 7 (3d5d6bb)
+- bump docker/setup-buildx-action from 3 to 4 (18c2209)
+- bump actions/setup-go from 5 to 7 (ab91cdf)
+
+### 其他
+
+- Merge pull request #139 from yi-nology/feat/observer-services (e8985f7)
+- Merge pull request #137 from yi-nology/fix/observer-pod-cap (3eaa555)
+- Merge pull request #136 from yi-nology/feat/oekit-latest-observer-tree (6f065ed)
+- Merge pull request #81 from yi-nology/dependabot/github_actions/docker/build-push-action-7 (75f905d)
+- Merge pull request #80 from yi-nology/dependabot/github_actions/docker/setup-buildx-action-4 (065dd7a)
+- Merge pull request #79 from yi-nology/dependabot/github_actions/actions/setup-go-7 (c991020)
+- Merge pull request #134 from yi-nology/chore/release-v0.5.2 (abf19ff)
+
 ## [v0.5.2] - 2026-12-25
 
 ### 修复

@@ -29,6 +29,10 @@ type DeploymentScope struct {
 
 const MaxObserverTargets = 32
 
+// MaxObserverPodsPerDeployment 与 Deployment 核对视图的容量一致：单个目标
+// 超过 100 个 Pod 即整次查询失败，不静默截断。
+const MaxObserverPodsPerDeployment = 100
+
 // observerRelatedResources 是 resources 字段允许的附加资源。deployments 本身
 // 恒可用，写进列表只是兼容显式声明。events 的 Name 过滤按 involvedObject.name。
 var observerRelatedResources = map[string]bool{"replicasets": true, "pods": true, "events": true}

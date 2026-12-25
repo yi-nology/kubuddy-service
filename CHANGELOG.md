@@ -3,6 +3,17 @@
 > 本文件由 `scripts/gen-changelog.sh` 从 git tag + 提交信息自动生成，请勿手工编辑。
 > 发布流程：`git tag vX.Y.Z && git push origin vX.Y.Z && ./scripts/gen-changelog.sh`。
 
+## [v0.5.4] - 2026-12-26
+
+### 修复
+
+- Bash 3.2 下变量紧跟全角标点改用花括号（#141） (85812db)
+
+### 其他
+
+- Merge pull request #142 from yi-nology/fix/kubuddy-service-141 (4c6865b)
+- Merge pull request #140 from yi-nology/chore/release-v0.5.3 (f815f0b)
+
 ## [v0.5.3] - 2026-12-25
 
 ### 新增

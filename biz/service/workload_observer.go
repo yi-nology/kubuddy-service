@@ -431,6 +431,7 @@ type observedPodView struct {
 
 func observedPods(ctx context.Context, cli *cluster.Client, ns string, targets map[string]string, sets map[string]*observedReplicaSet) ([]*observedPodView, error) {
 	out := make([]*observedPodView, 0, len(sets))
+	counts := make(map[string]int, len(sets))
 	path := "/api/v1/namespaces/" + url.PathEscape(ns) + "/pods"
 	err := walkObjects[runtimeItem](ctx, cli, path, "PodList", "application/json",
 		func(item *runtimeItem) string { return item.Metadata.UID },
@@ -454,6 +455,10 @@ func observedPods(ctx context.Context, cli *cluster.Client, ns string, targets m
 				Phase: item.Status.Phase, NodeName: item.Spec.NodeName, Image: view.Image, Ready: view.Ready,
 				Restarts: view.Restarts, Deleting: view.Terminating, CreatedAt: meta.CreationTimestamp,
 			})
+			counts[set.DeploymentName]++
+			if counts[set.DeploymentName] > MaxObserverPodsPerDeployment {
+				return errObservation
+			}
 			if len(out) > MaxObserverRelatedItems {
 				return errObservation
 			}

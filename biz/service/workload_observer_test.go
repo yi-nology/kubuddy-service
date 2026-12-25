@@ -145,3 +145,50 @@ func TestObserveWorkloadTree(t *testing.T) {
 		t.Fatal("unknown resource accepted")
 	}
 }
+
+func TestObservePodsPerDeploymentCap(t *testing.T) {
+	items := make([]string, 0, MaxObserverPodsPerDeployment+1)
+	for i := range MaxObserverPodsPerDeployment + 1 {
+		items = append(items, fmt.Sprintf(`{"metadata":{"namespace":"work","name":"web-1-%03d","uid":"p%03d","ownerReferences":[{"kind":"ReplicaSet","apiVersion":"apps/v1","name":"web-1","uid":"rs1","controller":true}]}}`, i, i))
+	}
+	pods := `{"kind":"PodList","metadata":{"resourceVersion":"12"},"items":[` + strings.Join(items, ",") + `]}`
+	upstream := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/apis/apps/v1/namespaces/work/deployments":
+			_, _ = fmt.Fprint(w, workloadDeployments)
+		case "/apis/apps/v1/namespaces/work/replicasets":
+			_, _ = fmt.Fprint(w, workloadSets)
+		case "/api/v1/namespaces/work/pods":
+			_, _ = fmt.Fprint(w, pods)
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer upstream.Close()
+	ca := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: upstream.Certificate().Raw})
+	kc, _ := json.Marshal(cluster.KubeConfig{CertificateAuthorityData: base64.StdEncoding.EncodeToString(ca)})
+	d, err := sqlitedrv.Open(fmt.Sprintf("file:workload_cap_%d?mode=memory&cache=shared", scopeDBSeq.Add(1)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	pool, err := d.DB()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = pool.Close() }()
+	if err = d.AutoMigrate(&db.TableCluster{}); err != nil {
+		t.Fatal(err)
+	}
+	svc := &Services{DB: d, Cfg: &config.Config{}}
+	success := "success"
+	row := db.TableCluster{ID: "workload-cap", Name: "dev", APIServerURL: upstream.URL, ImportType: "kubeconfig", ImportSecretInfo: string(kc), ImportStatus: &success}
+	defer cluster.Evict(row.ID)
+	if err = d.Create(&row).Error; err != nil {
+		t.Fatal(err)
+	}
+	scope := DeploymentScope{ClusterID: row.ID, APIServer: upstream.URL, Namespace: "work",
+		Targets: map[string]string{"web": "app"}, Resources: []string{"pods"}}
+	if _, err = svc.ObservePods(t.Context(), scope); err == nil {
+		t.Fatal("pod cap not enforced")
+	}
+}

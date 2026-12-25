@@ -129,7 +129,7 @@ func observeRuntime(ctx context.Context, cli *cluster.Client, ns string, owners 
 			return nil
 		}
 		rollout := &rs.deployment.Rollout
-		if len(rollout.Pods) >= 100 {
+		if len(rollout.Pods) >= MaxObserverPodsPerDeployment {
 			return errObservation
 		}
 		pod := item.pod(rollout.Container)

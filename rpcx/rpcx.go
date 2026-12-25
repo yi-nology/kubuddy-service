@@ -147,6 +147,9 @@ func NewClient(opts ...Option) (kubuddyrpcservice.Client, error) {
 
 	clientOpts := []client.Option{
 		dial,
+		// OTel 链路透传：上游 client suite（W3C 传播 + TTHeader meta handler）。
+		// 排在业务错误桥之前——桥声明的 TTHeaderFramed 传输组合最后生效。
+		client.WithSuite(kitexotel.NewClientTracingSuite()),
 		client.WithRPCTimeout(o.rpcTimeout),
 		client.WithConnectTimeout(o.connectTimeout),
 		// 业务错误桥：类型化业务错误随 TTHeader biz-status 头返回。
@@ -154,10 +157,6 @@ func NewClient(opts ...Option) (kubuddyrpcservice.Client, error) {
 		// 服务身份随每次调用透传（metainfo persistent value）。
 		client.WithMiddlewareBuilder(accessKeyMiddlewareBuilder(o.accessKey)),
 	}
-	// OTel 链路透传：metainfo handler + SpanContext 注入，与 ClientTTHeaderHandler
-	// 是 append 语义共存（kitex MetaHandlers 聚合）。调用方进程未 tracing.Init
-	// 时 span ctx 无效、零开销跳过。
-	clientOpts = append(clientOpts, kitexotel.NewTracingClientOptions()...)
 	return kubuddyrpcservice.NewClient(DiscoveryName, clientOpts...)
 }
 

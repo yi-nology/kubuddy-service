@@ -30,11 +30,13 @@ const rpcxDiscoveryName = rpcx.DiscoveryName
 // 未开 OTel 时全局 tracer 为 noop，零开销。
 func NewServer(svc *service.Services, opts ...kitexserver.Option) kitexserver.Server {
 	base := []kitexserver.Option{
+		// OTel：上游 server suite（W3C 传播提取 + server span + TTHeader meta
+		// handler）。未开 OTel 时全局 tracer 为 noop，零开销。
+		kitexserver.WithSuite(kitexotel.NewServerTracingSuite()),
 		ekitkitex.WithBizErrorBridgeServer(
 			ekitkitex.WithBizErrorMapper(BizErrorMapper),
 		),
 	}
-	base = append(base, kitexotel.NewTracingServerOptions()...)
 	base = append(base, opts...)
 	return kubuddyrpcservice.NewServer(New(svc), base...)
 }

@@ -22,14 +22,14 @@ require (
 	github.com/oekit/concurrency v0.55.0
 	github.com/oekit/core v0.25.0
 	github.com/oekit/gormx v0.22.0
-	github.com/oekit/hertz v0.22.1
+	github.com/oekit/hertz v0.22.3
 	github.com/oekit/hertz/hertzotel v0.1.3
-	github.com/oekit/kitex v0.13.0
-	github.com/oekit/kitex/observability/tracing/instrumentation/kitexotel v0.7.19
+	github.com/oekit/kitex v0.14.1
+	github.com/oekit/kitex/observability/tracing/instrumentation/kitexotel v0.7.20
 	github.com/oekit/logx v0.19.0
 	github.com/oekit/metrics v0.8.0
 	github.com/oekit/nns v0.18.0
-	github.com/oekit/pkg v0.88.1
+	github.com/oekit/pkg v0.90.0
 	github.com/oekit/registry/nacos v0.4.2
 	github.com/oekit/timertask v0.6.6
 	github.com/oekit/tracing v0.11.0

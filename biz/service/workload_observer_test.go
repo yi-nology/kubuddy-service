@@ -27,11 +27,17 @@ const workloadSets = `{"kind":"ReplicaSetList","metadata":{"resourceVersion":"11
 {"metadata":{"namespace":"work","name":"web-old","uid":"rs3","deletionTimestamp":"2026-12-24T02:00:00Z","ownerReferences":[{"kind":"Deployment","apiVersion":"apps/v1","name":"web","uid":"dep1","controller":false}]},"spec":{"replicas":1}}]}`
 
 const workloadPods = `{"kind":"PodList","metadata":{"resourceVersion":"12"},"items":[
-{"metadata":{"namespace":"work","name":"web-1-abc","uid":"p1","creationTimestamp":"2026-12-24T03:00:00Z","ownerReferences":[{"kind":"ReplicaSet","apiVersion":"apps/v1","name":"web-1","uid":"rs1","controller":true}]},
+{"metadata":{"namespace":"work","name":"web-1-abc","uid":"p1","labels":{"app":"web","tier":"backend"},"creationTimestamp":"2026-12-24T03:00:00Z","ownerReferences":[{"kind":"ReplicaSet","apiVersion":"apps/v1","name":"web-1","uid":"rs1","controller":true}]},
 "spec":{"nodeName":"node-a","containers":[{"name":"app","image":"demo:v1","env":[{"name":"private","value":"sensitive"}]},{"name":"sidecar","image":"sidecar:v1"}]},
 "status":{"phase":"Running","conditions":[{"type":"Ready","status":"True"}],"containerStatuses":[{"name":"app","imageID":"demo@digest","ready":true,"restartCount":3}]}},
-{"metadata":{"namespace":"work","name":"other-1-abc","uid":"p2","ownerReferences":[{"kind":"ReplicaSet","apiVersion":"apps/v1","name":"other-1","uid":"rs2","controller":true}]}},
-{"metadata":{"namespace":"work","name":"web-1-lookalike","uid":"p3","ownerReferences":[{"kind":"ReplicaSet","apiVersion":"apps/v1","name":"web-1","uid":"rs1","controller":false}]}}]}`
+{"metadata":{"namespace":"work","name":"other-1-abc","uid":"p2","labels":{"tier":"backend"},"ownerReferences":[{"kind":"ReplicaSet","apiVersion":"apps/v1","name":"other-1","uid":"rs2","controller":true}]}},
+{"metadata":{"namespace":"work","name":"web-1-lookalike","uid":"p3","labels":{"app":"web-lookalike"},"ownerReferences":[{"kind":"ReplicaSet","apiVersion":"apps/v1","name":"web-1","uid":"rs1","controller":false}]}}]}`
+
+const workloadServices = `{"kind":"ServiceList","metadata":{"resourceVersion":"14"},"items":[
+{"metadata":{"namespace":"work","name":"web","uid":"svc1","creationTimestamp":"2026-12-24T00:30:00Z"},"spec":{"type":"ClusterIP","selector":{"app":"web"},"ports":[{"name":"http","port":80,"protocol":"TCP","targetPort":8080}]}},
+{"metadata":{"namespace":"work","name":"shared","uid":"svc2"},"spec":{"type":"ClusterIP","selector":{"tier":"backend"},"ports":[{"port":9090}]}},
+{"metadata":{"namespace":"work","name":"unsel","uid":"svc3"},"spec":{"type":"ExternalName","selector":{},"ports":[]}},
+{"metadata":{"namespace":"work","name":"other","uid":"svc4"},"spec":{"type":"ClusterIP","selector":{"app":"other"},"ports":[]}}]}`
 
 const workloadEvents = `{"kind":"EventList","metadata":{"resourceVersion":"13"},"items":[
 {"metadata":{"namespace":"work","name":"web-1-abc.backoff","uid":"e1"},"type":"Warning","reason":"BackOff","message":"restarting failed container","count":4,"lastTimestamp":"2026-12-24T04:00:00Z","involvedObject":{"kind":"Pod","namespace":"work","name":"web-1-abc","uid":"p1"}},
@@ -53,6 +59,8 @@ func TestObserveWorkloadTree(t *testing.T) {
 			_, _ = fmt.Fprint(w, workloadPods)
 		case "/api/v1/namespaces/work/events":
 			_, _ = fmt.Fprint(w, workloadEvents)
+		case "/api/v1/namespaces/work/services":
+			_, _ = fmt.Fprint(w, workloadServices)
 		default:
 			t.Errorf("unexpected request path %s", r.URL.Path)
 			w.WriteHeader(http.StatusNotFound)
@@ -82,7 +90,7 @@ func TestObserveWorkloadTree(t *testing.T) {
 	}
 	scope := DeploymentScope{ClusterID: row.ID, APIServer: upstream.URL, Namespace: "work",
 		Targets:   map[string]string{"web": "app"},
-		Resources: []string{"replicasets", "pods", "events"}}
+		Resources: []string{"replicasets", "pods", "events", "services"}}
 
 	sets, err := svc.ObserveReplicaSets(t.Context(), scope, "")
 	if err != nil || len(sets) != 1 {
@@ -131,6 +139,27 @@ func TestObserveWorkloadTree(t *testing.T) {
 		t.Fatalf("event name filter=%d err=%v", len(named), err)
 	}
 
+	services, err := svc.ObserveServices(t.Context(), scope, "")
+	if err != nil || len(services) != 1 {
+		t.Fatalf("services=%d err=%v", len(services), err)
+	}
+	service := services[0]
+	if service.Name != "web" || service.UID != "svc1" || service.Type != "ClusterIP" ||
+		len(service.DeploymentNames) != 1 || service.DeploymentNames[0] != "web" ||
+		len(service.Ports) != 1 || service.Ports[0].Name != "http" || service.Ports[0].Port != 80 ||
+		service.Ports[0].Protocol != "TCP" || service.CreatedAt == nil || service.Deleting {
+		t.Fatalf("wrong service view: %+v", service)
+	}
+	if raw, _ := json.Marshal(services); strings.Contains(string(raw), "targetPort") || strings.Contains(string(raw), "shared") {
+		t.Fatalf("leaked service detail: %s", raw)
+	}
+	if named, err := svc.ObserveServices(t.Context(), scope, "web"); err != nil || len(named) != 1 {
+		t.Fatalf("service name filter=%d err=%v", len(named), err)
+	}
+	if none, err := svc.ObserveServices(t.Context(), scope, "other"); err != nil || len(none) != 0 {
+		t.Fatalf("foreign service name filter=%d err=%v", len(none), err)
+	}
+
 	// 未登记 resources 的旧策略保持 deployments-only。
 	narrow := scope
 	narrow.Resources = nil
@@ -142,6 +171,9 @@ func TestObserveWorkloadTree(t *testing.T) {
 	}
 	if _, err = svc.ObserveEvents(t.Context(), narrow, ""); err == nil {
 		t.Fatal("events allowed without resources")
+	}
+	if _, err = svc.ObserveServices(t.Context(), narrow, ""); err == nil {
+		t.Fatal("services allowed without resources")
 	}
 
 	invalid := scope

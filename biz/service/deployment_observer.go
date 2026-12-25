@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/url"
+	"slices"
 	"sort"
 	"time"
 
@@ -21,9 +22,16 @@ type DeploymentScope struct {
 	APIServer string            `json:"apiServer"`
 	Namespace string            `json:"namespace"`
 	Targets   map[string]string `json:"targets"` // Deployment name -> container name
+	// Resources 可选地把只读范围扩展到目标 Deployment 名下的 ReplicaSet、Pod
+	// 与 Event。缺省（空）保持 v0.5 行为：只允许 deployments。
+	Resources []string `json:"resources,omitempty"`
 }
 
 const MaxObserverTargets = 32
+
+// observerRelatedResources 是 resources 字段允许的附加资源。deployments 本身
+// 恒可用，写进列表只是兼容显式声明。events 的 Name 过滤按 involvedObject.name。
+var observerRelatedResources = map[string]bool{"replicasets": true, "pods": true, "events": true}
 
 func (scope DeploymentScope) Valid() bool {
 	u, err := url.Parse(scope.APIServer)
@@ -37,7 +45,26 @@ func (scope DeploymentScope) Valid() bool {
 			return false
 		}
 	}
+	if len(scope.Resources) > 1+len(observerRelatedResources) {
+		return false
+	}
+	seen := make(map[string]bool, len(scope.Resources))
+	for _, resource := range scope.Resources {
+		if seen[resource] || (resource != "deployments" && !observerRelatedResources[resource]) {
+			return false
+		}
+		seen[resource] = true
+	}
 	return true
+}
+
+// AllowsResource 判定观察凭据能否查询该资源。deployments 恒放行，其余资源
+// 必须在策略里显式登记。
+func (scope DeploymentScope) AllowsResource(resource string) bool {
+	if resource == "deployments" {
+		return true
+	}
+	return slices.Contains(scope.Resources, resource)
 }
 
 // Only these fields can cross the RPC boundary. In particular, never forward

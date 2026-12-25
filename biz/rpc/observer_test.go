@@ -157,3 +157,65 @@ func TestObserverGrantsAreIsolatedAndRotatable(t *testing.T) {
 	check(key("b"), policy(many[:maxObserverGrants]...), &second)
 	check(key("b"), policy(many...), nil)
 }
+
+// TestObserverRelatedResourcesPolicy 锁定 #135 的策略面：resources 只能扩大
+// 到登记过的只读资源，旧策略（无 resources）保持 deployments-only。
+func TestObserverRelatedResourcesPolicy(t *testing.T) {
+	now := time.Now()
+	token := "obs-" + strings.Repeat("d", 16) + "." + strings.Repeat("e", 64)
+	digest := sha256.Sum256([]byte(token))
+	makePolicy := func(resources []string) []byte {
+		raw, err := json.Marshal(observerGrant{TokenSHA256: hex.EncodeToString(digest[:]), Expires: now.Add(time.Hour).Unix(),
+			Scope: service.DeploymentScope{ClusterID: "c1", APIServer: "https://cluster.test", Namespace: "ns",
+				Targets: map[string]string{"api": "app"}, Resources: resources}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return raw
+	}
+	ctx := metainfo.WithPersistentValue(t.Context(), rpcx.AccessKeyMetaKey, token)
+	svc := &Service{}
+	request := func(resource, group, name string, size int64) *gen.ListK8sObjectsReq {
+		cluster, page := "c1", int64(1)
+		req := &gen.ListK8sObjectsReq{ClusterId: &cluster, ApiGroup: &group, Resource: &resource, PageNum: &page, PageSize: &size}
+		if name != "" {
+			req.Name = &name
+		}
+		return req
+	}
+
+	for _, tc := range []struct {
+		name string
+		data []byte
+		req  *gen.ListK8sObjectsReq
+	}{
+		{"legacy policy rejects pods", makePolicy(nil), request("pods", "", "", 10)},
+		{"policy without events rejects events", makePolicy([]string{"pods"}), request("events", "", "", 10)},
+		{"pods require core group", makePolicy([]string{"pods"}), request("pods", "apps", "", 10)},
+		{"replicasets require apps group", makePolicy([]string{"replicasets"}), request("replicasets", "", "", 10)},
+		{"page size above cap", makePolicy([]string{"pods"}), request("pods", "", "", service.MaxObserverRelatedItems+1)},
+		{"fuzzy filters rejected", makePolicy([]string{"pods"}), func() *gen.ListK8sObjectsReq {
+			req := request("pods", "", "", 10)
+			order := "name"
+			req.OrderBy = &order
+			return req
+		}()},
+		{"oversized name rejected", makePolicy([]string{"pods"}), request("pods", "", strings.Repeat("a", 254), 10)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := svc.observeDeployments(ctx, tc.req, tc.data)
+			assertBizCode(t, err, CodeForbidden)
+		})
+	}
+
+	scope, err := observerScope(token, makePolicy([]string{"replicasets", "pods", "events"}), now)
+	if err != nil || !scope.AllowsResource("pods") || !scope.AllowsResource("events") || scope.AllowsResource("secrets") {
+		t.Fatalf("unexpected resource scope: %+v err=%v", scope, err)
+	}
+	if _, err = observerScope(token, makePolicy([]string{"deployments", "pods"}), now); err != nil {
+		t.Fatal("explicit deployments entry rejected", err)
+	}
+	if _, err = observerScope(token, makePolicy([]string{"pods", "pods"}), now); err == nil {
+		t.Fatal("duplicate resources accepted")
+	}
+}

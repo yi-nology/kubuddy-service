@@ -96,13 +96,27 @@ func (s *Service) observeDeployments(ctx context.Context, req *rpc.ListK8sObject
 	if err != nil {
 		return nil, err
 	}
-	if req == nil || req.GetClusterId() != scope.ClusterID || req.GetApiGroup() != "apps" ||
+	if req == nil {
+		return nil, NewBizError(CodeForbidden, "outside deployment observer scope")
+	}
+	switch req.GetResource() {
+	case "deployments":
+		return s.observeDeploymentList(ctx, req, *scope)
+	case "replicasets", "pods", "events":
+		return s.observeWorkloadResource(ctx, req, *scope)
+	default:
+		return nil, NewBizError(CodeForbidden, "outside deployment observer scope")
+	}
+}
+
+func (s *Service) observeDeploymentList(ctx context.Context, req *rpc.ListK8sObjectsReq, scope service.DeploymentScope) (*rpc.ListK8sObjectsResp, error) {
+	if req.GetClusterId() != scope.ClusterID || req.GetApiGroup() != "apps" ||
 		req.GetResource() != "deployments" || req.GetName() != "" || req.GetAliveType() != "" ||
 		req.GetOrderBy() != "" || req.GetSortOrder() != "" || req.GetPageNum() != 1 ||
 		req.GetPageSize() < int64(len(scope.Targets)) || req.GetPageSize() > service.MaxObserverTargets {
 		return nil, NewBizError(CodeForbidden, "outside deployment observer scope")
 	}
-	rows, err := s.svc.ObserveDeployments(ctx, *scope)
+	rows, err := s.svc.ObserveDeployments(ctx, scope)
 	if err != nil {
 		// Never include an apiserver error body, storage error or credentials.
 		return nil, NewBizError(CodeInternal, "deployment observation unavailable")
@@ -116,6 +130,81 @@ func (s *Service) observeDeployments(ctx context.Context, req *rpc.ListK8sObject
 		response.List = append(response.List, &rpc.K8sCacheItem{Id: row.ID, ClusterId: row.ClusterID, ClusterName: row.ClusterName, HealthValue: row.HealthValue, PayloadJson: payload})
 	}
 	return response, nil
+}
+
+// observeWorkloadResource 服务 #135 的资源树查询：只放行策略 resources 里
+// 明确登记的资源，按 ownerReference/involvedObject 归属收敛到目标
+// Deployment，Name 作为精确名过滤（events 按 involvedObject.name）。
+func (s *Service) observeWorkloadResource(ctx context.Context, req *rpc.ListK8sObjectsReq, scope service.DeploymentScope) (*rpc.ListK8sObjectsResp, error) {
+	resource := req.GetResource()
+	if !scope.AllowsResource(resource) {
+		return nil, NewBizError(CodeForbidden, "outside deployment observer scope")
+	}
+	apiGroup := ""
+	if resource == "replicasets" {
+		apiGroup = "apps"
+	}
+	if req.GetClusterId() != scope.ClusterID || req.GetApiGroup() != apiGroup || req.GetAliveType() != "" ||
+		req.GetOrderBy() != "" || req.GetSortOrder() != "" || req.GetPageNum() != 1 ||
+		req.GetPageSize() < 1 || req.GetPageSize() > service.MaxObserverRelatedItems {
+		return nil, NewBizError(CodeForbidden, "outside deployment observer scope")
+	}
+	name := req.GetName()
+	if len(name) > 253 {
+		return nil, NewBizError(CodeForbidden, "outside deployment observer scope")
+	}
+	list := make([]*rpc.K8sCacheItem, 0, len(scope.Targets))
+	appendRow := func(uid, clusterID, clusterName string, payload any) error {
+		raw, err := marshalPayload(payload)
+		if err != nil {
+			return NewBizError(CodeInternal, "invalid workload observation")
+		}
+		list = append(list, &rpc.K8sCacheItem{Id: uid, ClusterId: clusterID, ClusterName: clusterName, PayloadJson: raw})
+		return nil
+	}
+	switch resource {
+	case "replicasets":
+		rows, err := s.svc.ObserveReplicaSets(ctx, scope)
+		if err != nil {
+			return nil, NewBizError(CodeInternal, "workload observation unavailable")
+		}
+		for _, row := range rows {
+			if name != "" && row.Name != name {
+				continue
+			}
+			if err := appendRow(row.UID, row.ClusterID, row.ClusterName, row); err != nil {
+				return nil, err
+			}
+		}
+	case "pods":
+		rows, err := s.svc.ObservePods(ctx, scope)
+		if err != nil {
+			return nil, NewBizError(CodeInternal, "workload observation unavailable")
+		}
+		for _, row := range rows {
+			if name != "" && row.Name != name {
+				continue
+			}
+			if err := appendRow(row.UID, row.ClusterID, row.ClusterName, row); err != nil {
+				return nil, err
+			}
+		}
+	case "events":
+		rows, err := s.svc.ObserveEvents(ctx, scope)
+		if err != nil {
+			return nil, NewBizError(CodeInternal, "workload observation unavailable")
+		}
+		for _, row := range rows {
+			if name != "" && row.InvolvedName != name {
+				continue
+			}
+			if err := appendRow(row.UID, row.ClusterID, row.ClusterName, row); err != nil {
+				return nil, err
+			}
+		}
+	}
+	pageSize := max(int64(len(list)), 1)
+	return &rpc.ListK8sObjectsResp{List: list, Total: int64(len(list)), PageNum: 1, PageSize: pageSize}, nil
 }
 
 func loadObserverPolicy() []byte {

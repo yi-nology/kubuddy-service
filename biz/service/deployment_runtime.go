@@ -24,10 +24,12 @@ type runtimeItem struct {
 		Namespace         string          `json:"namespace"`
 		Name              string          `json:"name"`
 		UID               string          `json:"uid"`
+		CreationTimestamp *time.Time      `json:"creationTimestamp"`
 		DeletionTimestamp *time.Time      `json:"deletionTimestamp"`
 		OwnerReferences   []observerOwner `json:"ownerReferences"`
 	} `json:"metadata"`
 	Spec struct {
+		NodeName   string              `json:"nodeName"`
 		Containers []observerContainer `json:"containers"`
 	} `json:"spec"`
 	Status struct {
@@ -42,10 +44,10 @@ type runtimeItem struct {
 	} `json:"status"`
 }
 
-func (item *runtimeItem) controller(kind string) *observerOwner {
+func controllerOf(refs []observerOwner, kind string) *observerOwner {
 	var found *observerOwner
-	for i := range item.Metadata.OwnerReferences {
-		ref := &item.Metadata.OwnerReferences[i]
+	for i := range refs {
+		ref := &refs[i]
 		if !ref.Controller {
 			continue
 		}
@@ -55,6 +57,10 @@ func (item *runtimeItem) controller(kind string) *observerOwner {
 		found = ref
 	}
 	return found
+}
+
+func (item *runtimeItem) controller(kind string) *observerOwner {
+	return controllerOf(item.Metadata.OwnerReferences, kind)
 }
 
 func (item *runtimeItem) pod(container string) observedPod {

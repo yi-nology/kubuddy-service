@@ -31,7 +31,7 @@ k() { kubectl --context "$CTX" "$@"; }
 
 bundle() {
   echo "==> 组包"
-  [ -x "$BIN" ] || { echo "!! 缺少后端二进制 $BIN（先跑 GOOS=linux GOARCH=arm64 go build -tags timetzdata）" >&2; exit 1; }
+  [ -x "$BIN" ] || { echo "!! 缺少后端二进制 ${BIN}（先跑 GOOS=linux GOARCH=arm64 go build -tags timetzdata）" >&2; exit 1; }
   [ -f "$ROOT/kuboard-web/dist/index.html" ] || { echo "!! 缺少前端 dist/index.html" >&2; exit 1; }
   rm -rf "$STAGE"; mkdir -p "$STAGE"/{bin,etc,certs}
   cp "$BIN" "$STAGE/bin/kubuddy-service"
@@ -101,9 +101,9 @@ apply() {
   # 验收判据：**比对实际生效的文件指纹**，不能只看 /ping（旧 Pod 也会 pong）
   LIVE_HTML_SHA=$(k -n "$NS" exec deploy/kubuddy-service -- sha256sum /app/public/index.html | awk '{print $1}')
   LIVE_BIN_SHA=$(k -n "$NS" exec deploy/kubuddy-service -- sha256sum /app/bin/kubuddy-service | awk '{print $1}')
-  [ "$LIVE_HTML_SHA" = "$LANDED_HTML_SHA" ] || { echo "!! 前端指纹不符（线上 $LIVE_HTML_SHA / 落地 $LANDED_HTML_SHA）" >&2; exit 1; }
-  [ "$LIVE_BIN_SHA" = "$LANDED_BIN_SHA" ] || { echo "!! 后端二进制指纹不符（线上 $LIVE_BIN_SHA / 落地 $LANDED_BIN_SHA）" >&2; exit 1; }
-  echo "    指纹一致（前端 $LIVE_HTML_SHA / 后端 $LIVE_BIN_SHA）"
+  [ "$LIVE_HTML_SHA" = "$LANDED_HTML_SHA" ] || { echo "!! 前端指纹不符（线上 $LIVE_HTML_SHA / 落地 ${LANDED_HTML_SHA}）" >&2; exit 1; }
+  [ "$LIVE_BIN_SHA" = "$LANDED_BIN_SHA" ] || { echo "!! 后端二进制指纹不符（线上 $LIVE_BIN_SHA / 落地 ${LANDED_BIN_SHA}）" >&2; exit 1; }
+  echo "    指纹一致（前端 $LIVE_HTML_SHA / 后端 ${LIVE_BIN_SHA}）"
   echo "==> [6/6] 本机可达性"
   curl -s -o /dev/null -w "    ${URL}/ping → %{http_code}\n" "${URL}/ping"
   curl -s -o /dev/null -w "    ${URL}/ (首页) → %{http_code}\n" "${URL}/"

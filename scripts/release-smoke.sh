@@ -55,15 +55,43 @@ fi
 LATEST_TAG=$(git tag --list 'v[0-9]*' --sort=-v:refname | head -1)
 if [ -n "$LATEST_TAG" ]; then
   if EXPECT_VERSION="$LATEST_TAG" ./scripts/check-version-consistency.sh >/dev/null 2>&1; then
-    ok "真实 tag（$LATEST_TAG）通过"
+    ok "真实 tag（${LATEST_TAG}）通过"
   else
-    bad "真实 tag（$LATEST_TAG）被误拦"
+    bad "真实 tag（${LATEST_TAG}）被误拦"
   fi
 fi
 if ./scripts/gen-changelog.sh --check >/dev/null 2>&1; then
   ok "CHANGELOG 与 git 历史一致"
 else
   bad "CHANGELOG 与 git 历史不一致（跑 ./scripts/gen-changelog.sh）"
+fi
+
+sec "1b) Bash 3.2 变量语法（变量后紧跟全角标点必须加花括号）"
+# Bash 3.2 按字节解析变量名：未加花括号的变量紧跟全角括号/逗号时会把多字节字符当变量名一部分，
+# set -u 下报 unbound variable（#141）。全仓 .sh 静态扫描防回潮。
+BADVARS=$(python3 - <<'PY'
+import os, re
+pat = re.compile(r'\$([A-Za-z_][A-Za-z0-9_]*)(?=[^\x00-\x7f])')
+hits = []
+for dp, _, fs in os.walk('.'):
+    if dp.startswith('./.git') or '/.git' in dp:
+        continue
+    for f in fs:
+        if not f.endswith('.sh'):
+            continue
+        p = os.path.join(dp, f)
+        for i, line in enumerate(open(p, encoding='utf-8', errors='replace'), 1):
+            for m in pat.finditer(line):
+                hits.append(f"{p}:{i} -> {m.group(0)}")
+if hits:
+    print('\n'.join(sorted(hits)))
+PY
+)
+if [ -z "$BADVARS" ]; then
+  ok '未发现「$VAR 紧跟全角标点」的写法'
+else
+  bad '发现 Bash 3.2 不安全的变量写法（请改为 ${VAR} 形态）：'
+  printf '%s\n' "$BADVARS" | sed 's/^/      /'
 fi
 
 sec "2) Release 工作流契约（制品段：tag 唯一性 / 不可覆盖 / 可回溯）"
@@ -112,7 +140,7 @@ if [ -x "$SMOKE/sandbox-case.sh" ]; then
     if SANDBOX_ROOT="$TMPROOT/$c" bash "$SMOKE/sandbox-case.sh" deploy/k8s-home/deliver_vben.sh "$c" >/dev/null 2>&1; then
       ok "沙箱用例 $c 符合预期"
     else
-      bad "沙箱用例 $c 不符合预期（跑：SANDBOX_ROOT=$TMPROOT/$c bash $SMOKE/sandbox-case.sh deploy/k8s-home/deliver_vben.sh $c）"
+      bad "沙箱用例 $c 不符合预期（跑：SANDBOX_ROOT=$TMPROOT/$c bash $SMOKE/sandbox-case.sh deploy/k8s-home/deliver_vben.sh ${c}）"
     fi
   done
 else
@@ -141,7 +169,7 @@ if [ "$LIVE" = "1" ]; then
       fi
       LEG=$(kubectl --context "$CTX" -n "$NS" exec "$POD" -- sh -c 'ls -d /app/public.legacy.bak-* 2>/dev/null | wc -l' 2>/dev/null | tr -d ' \r')
       USE=$(kubectl --context "$CTX" -n "$NS" exec "$POD" -- sh -c 'du -sm /app 2>/dev/null | cut -f1' 2>/dev/null | tr -d ' \r')
-      echo "      残留 legacy 备份目录数=$LEG，/app 用量=${USE:-?}MB"
+      echo "      残留 legacy 备份目录数=${LEG}，/app 用量=${USE:-?}MB"
       if [ -n "$LEG" ] && [ "$LEG" -gt 2 ]; then
         bad "残留备份目录 $LEG 个（PVC 容量有限，需要人工确认后清理）"
       else

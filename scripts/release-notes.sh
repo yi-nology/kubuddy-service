@@ -32,4 +32,4 @@ if [ ! -s "$OUT" ]; then
   exit 1
 fi
 
-echo "✅ release-notes.md 已生成（$VERSION，$(wc -l < "$OUT" | tr -d ' ') 行）"
+echo "✅ release-notes.md 已生成（${VERSION}，$(wc -l < "$OUT" | tr -d ' ') 行）"

@@ -18,7 +18,7 @@ URL="$(printenv OEKIT_VERSIONS_URL 2>/dev/null || true)"
 tmp="$(mktemp)"
 trap 'rm -f "$tmp"' EXIT
 if ! curl -fsS --max-time 20 "$URL" -o "$tmp" 2>/dev/null; then
-  echo "⚠ 拉不到版本表（$URL）⇒ 跳过本次落后检查（不判红，也不当作已对齐）"
+  echo "⚠ 拉不到版本表（${URL}）⇒ 跳过本次落后检查（不判红，也不当作已对齐）"
   exit 0
 fi
 

@@ -135,4 +135,4 @@ sha256sum index.html
 '
 AFTER_SHA=$(k exec "$POD" -- sh -c "sha256sum $APP_DIR/index.html" 2>/dev/null | awk '{print $1}')
 [ "$AFTER_SHA" = "$LOCAL_HTML_SHA" ] || { echo "!! 清理后 index.html 变了，用 /tmp/prune-*.tgz 回滚" >&2; exit 1; }
-echo "完成：删了 $TOTAL 个未被引用的历史分包；index.html 指纹未变（$AFTER_SHA）"
+echo "完成：删了 $TOTAL 个未被引用的历史分包；index.html 指纹未变（${AFTER_SHA}）"

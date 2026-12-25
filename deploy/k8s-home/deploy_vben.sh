@@ -45,7 +45,7 @@ k()  { bash "$K" -n "$NS" "$@"; }
 kc() { bash "$K" "$@"; }
 
 bundle() {
-  echo "==> 组包（前端：vben ⇒ $FE_DIST）"
+  echo "==> 组包（前端：vben ⇒ ${FE_DIST}）"
   # SKIP_BACKEND=1：只发前端（后端二进制未变时用）。
   # 依据：本机→集群通道实测只有 ~28KB/s（1MB 分块一次 36s），76MB 后端二进制要 ~45min；
   # 后端源码未变时重发纯属浪费 ⇒ 只投前端产物。
@@ -74,11 +74,11 @@ bundle() {
 push() {
   local LOCAL_SHA f base part_sha remote_sha ok attempt i N
   LOCAL_SHA=$(shasum -a 256 "$TGZ" | awk '{print $1}')
-  echo "==> 分块投递（本地 sha256=$LOCAL_SHA）"
+  echo "==> 分块投递（本地 sha256=${LOCAL_SHA}）"
   rm -rf "$CHUNK_DIR"; mkdir -p "$CHUNK_DIR"
   split -b "$CHUNK_SIZE" "$TGZ" "$CHUNK_DIR/part-"
   N=$(ls "$CHUNK_DIR" | wc -l | tr -d ' ')
-  echo "    切成 $N 块（每块 $CHUNK_SIZE）"
+  echo "    切成 $N 块（每块 ${CHUNK_SIZE}）"
 
   k exec kb-seed -- sh -c 'mkdir -p /tmp/kbparts && rm -f /tmp/kbparts/*' >/dev/null
 
@@ -109,7 +109,7 @@ push() {
   echo "==> 容器内拼包 + 整体校验"
   k exec kb-seed -- sh -c 'cat /tmp/kbparts/part-* > /tmp/kb-bundle.tgz && sha256sum /tmp/kb-bundle.tgz'
   remote_sha=$(k exec kb-seed -- sha256sum /tmp/kb-bundle.tgz | awk '{print $1}')
-  [ "$remote_sha" = "$LOCAL_SHA" ] || { echo "!! 整包校验不一致（本地 $LOCAL_SHA / 远端 $remote_sha）" >&2; exit 1; }
+  [ "$remote_sha" = "$LOCAL_SHA" ] || { echo "!! 整包校验不一致（本地 $LOCAL_SHA / 远端 ${remote_sha}）" >&2; exit 1; }
 
   echo "==> 解包到 staging + 落地自证（失败不动现网）"
   # 为什么不再「整目录替换」：公开的 index.html 是 no-cache，但已经加载过站点的浏览器
@@ -140,7 +140,7 @@ EOF
   echo "    staging index.html sha256 = $STAGED_HTML_SHA"
   [ -n "$STAGED_BIN_SHA" ] && echo "    staging 二进制 sha256   = $STAGED_BIN_SHA"
   if [ -n "$EXPECT_BINARY_SHA256" ] && [ -n "$STAGED_BIN_SHA" ] && [ "$STAGED_BIN_SHA" != "$EXPECT_BINARY_SHA256" ]; then
-    echo "!! 包内二进制 sha256 与期望不符（期望 $EXPECT_BINARY_SHA256 / 实得 $STAGED_BIN_SHA）" >&2
+    echo "!! 包内二进制 sha256 与期望不符（期望 $EXPECT_BINARY_SHA256 / 实得 ${STAGED_BIN_SHA}）" >&2
     exit 1
   fi
 
@@ -165,7 +165,7 @@ EOF
 MANIFEST_JSON=$(printf '{"version":"%s","commit":"%s","bundleSha256":"%s","frontendIndexSha256":"%s","backendBinarySha256":"%s","deliveredAt":"%s","deliveryScript":"deploy_vben.sh"}' \
   "$EXPECT_VERSION" "$EXPECT_COMMIT" "$LOCAL_SHA" "$STAGED_HTML_SHA" "$STAGED_BIN_SHA" "$DELIVERED_AT")
   k exec kb-seed -- sh -c "printf '%s' '$MANIFEST_JSON' > $MANIFEST" || { echo "!! 写发布清单失败" >&2; exit 1; }
-  echo "==> 投递完成（清单已写入 $MANIFEST）"
+  echo "==> 投递完成（清单已写入 ${MANIFEST}）"
 }
 
 apply() {
@@ -187,13 +187,13 @@ apply() {
       *pong*)
         live_html=$(k exec deploy/kubuddy-service -- sha256sum /app/public/index.html 2>/dev/null | awk '{print $1}' || true)
         if [ "$live_html" != "$STAGED_HTML_SHA" ]; then
-          echo "    第 $i 次：/ping 已 pong，但线上 index.html 指纹不符（线上 $live_html / 期望 $STAGED_HTML_SHA）"
+          echo "    第 $i 次：/ping 已 pong，但线上 index.html 指纹不符（线上 $live_html / 期望 ${STAGED_HTML_SHA}）"
           sleep 4; continue
         fi
         if [ -n "$STAGED_BIN_SHA" ]; then
           live_bin=$(k exec deploy/kubuddy-service -- sha256sum /app/bin/kubuddy-service 2>/dev/null | awk '{print $1}' || true)
           if [ "$live_bin" != "$STAGED_BIN_SHA" ]; then
-            echo "    第 $i 次：后端二进制指纹不符（线上 $live_bin / 期望 $STAGED_BIN_SHA）"
+            echo "    第 $i 次：后端二进制指纹不符（线上 $live_bin / 期望 ${STAGED_BIN_SHA}）"
             sleep 4; continue
           fi
         fi

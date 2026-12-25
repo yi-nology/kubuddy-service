@@ -35,7 +35,8 @@ const MaxObserverPodsPerDeployment = 100
 
 // observerRelatedResources 是 resources 字段允许的附加资源。deployments 本身
 // 恒可用，写进列表只是兼容显式声明。events 的 Name 过滤按 involvedObject.name。
-var observerRelatedResources = map[string]bool{"replicasets": true, "pods": true, "events": true}
+// services 只按 Pod 选择器归属，见 workload_observer.go 的说明。
+var observerRelatedResources = map[string]bool{"replicasets": true, "pods": true, "events": true, "services": true}
 
 func (scope DeploymentScope) Valid() bool {
 	u, err := url.Parse(scope.APIServer)

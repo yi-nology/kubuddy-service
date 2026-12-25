@@ -192,9 +192,11 @@ func TestObserverRelatedResourcesPolicy(t *testing.T) {
 		req  *gen.ListK8sObjectsReq
 	}{
 		{"legacy policy rejects pods", makePolicy(nil), request("pods", "", "", 10)},
+		{"legacy policy rejects services", makePolicy(nil), request("services", "", "", 10)},
 		{"policy without events rejects events", makePolicy([]string{"pods"}), request("events", "", "", 10)},
 		{"pods require core group", makePolicy([]string{"pods"}), request("pods", "apps", "", 10)},
 		{"replicasets require apps group", makePolicy([]string{"replicasets"}), request("replicasets", "", "", 10)},
+		{"services require core group", makePolicy([]string{"services"}), request("services", "apps", "", 10)},
 		{"page size above cap", makePolicy([]string{"pods"}), request("pods", "", "", service.MaxObserverRelatedItems+1)},
 		{"zero page", makePolicy([]string{"pods"}), func() *gen.ListK8sObjectsReq {
 			req := request("pods", "", "", 10)
@@ -216,8 +218,9 @@ func TestObserverRelatedResourcesPolicy(t *testing.T) {
 		})
 	}
 
-	scope, err := observerScope(token, makePolicy([]string{"replicasets", "pods", "events"}), now)
-	if err != nil || !scope.AllowsResource("pods") || !scope.AllowsResource("events") || scope.AllowsResource("secrets") {
+	scope, err := observerScope(token, makePolicy([]string{"replicasets", "pods", "events", "services"}), now)
+	if err != nil || !scope.AllowsResource("pods") || !scope.AllowsResource("events") ||
+		!scope.AllowsResource("services") || scope.AllowsResource("secrets") {
 		t.Fatalf("unexpected resource scope: %+v err=%v", scope, err)
 	}
 	if _, err = observerScope(token, makePolicy([]string{"deployments", "pods"}), now); err != nil {

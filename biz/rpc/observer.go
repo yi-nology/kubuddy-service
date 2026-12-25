@@ -103,7 +103,7 @@ func (s *Service) observeDeployments(ctx context.Context, req *rpc.ListK8sObject
 	switch req.GetResource() {
 	case "deployments":
 		return s.observeDeploymentList(ctx, req, *scope)
-	case "replicasets", "pods", "events":
+	case "replicasets", "pods", "events", "services":
 		return s.observeWorkloadResource(ctx, req, *scope)
 	default:
 		return nil, NewBizError(CodeForbidden, "outside deployment observer scope")
@@ -189,6 +189,18 @@ func (s *Service) observeWorkloadResource(ctx context.Context, req *rpc.ListK8sO
 		}
 		total = int64(len(rows))
 		list, err = observerPage(rows, pageNum, pageSize, func(row *service.EventObservation) (string, string, string, any) {
+			return row.UID, row.ClusterID, row.ClusterName, row
+		})
+		if err != nil {
+			return nil, NewBizError(CodeInternal, "invalid workload observation")
+		}
+	case "services":
+		rows, err := s.svc.ObserveServices(ctx, scope, name)
+		if err != nil {
+			return nil, NewBizError(CodeInternal, "workload observation unavailable")
+		}
+		total = int64(len(rows))
+		list, err = observerPage(rows, pageNum, pageSize, func(row *service.ServiceObservation) (string, string, string, any) {
 			return row.UID, row.ClusterID, row.ClusterName, row
 		})
 		if err != nil {

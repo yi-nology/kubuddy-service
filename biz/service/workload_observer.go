@@ -74,6 +74,30 @@ type EventObservation struct {
 	DeploymentName string     `json:"deploymentName,omitempty"`
 }
 
+// ServicePortObservation 只保留排查路由所需的最小字段，Forwarded 端口和
+// 节点端口不在观察范围内。
+type ServicePortObservation struct {
+	Name     string `json:"name,omitempty"`
+	Port     int32  `json:"port"`
+	Protocol string `json:"protocol"`
+}
+
+// ServiceObservation 是按 Pod 选择器归属到目标 Deployment 的 Service 脱敏
+// 视图。DeploymentNames 列出所有命中的授权目标；共享 Service 只要还命中
+// 同命名空间内的非目标 Pod 就会被排除。
+type ServiceObservation struct {
+	Kind            string                   `json:"kind"`
+	ClusterID       string                   `json:"clusterId"`
+	ClusterName     string                   `json:"clusterName"`
+	Name            string                   `json:"name"`
+	UID             string                   `json:"uid"`
+	DeploymentNames []string                 `json:"deploymentNames"`
+	Type            string                   `json:"type"`
+	Ports           []ServicePortObservation `json:"ports"`
+	CreatedAt       *time.Time               `json:"createdAt,omitempty"`
+	Deleting        bool                     `json:"deleting"`
+}
+
 type workloadDeployment struct {
 	Metadata struct {
 		Namespace string `json:"namespace"`
@@ -125,6 +149,25 @@ type workloadEvent struct {
 		Name      string `json:"name"`
 		UID       string `json:"uid"`
 	} `json:"involvedObject"`
+}
+
+type workloadService struct {
+	Metadata struct {
+		Namespace         string     `json:"namespace"`
+		Name              string     `json:"name"`
+		UID               string     `json:"uid"`
+		CreationTimestamp *time.Time `json:"creationTimestamp"`
+		DeletionTimestamp *time.Time `json:"deletionTimestamp"`
+	} `json:"metadata"`
+	Spec struct {
+		Type     string            `json:"type"`
+		Selector map[string]string `json:"selector"`
+		Ports    []struct {
+			Name     string `json:"name"`
+			Port     int32  `json:"port"`
+			Protocol string `json:"protocol"`
+		} `json:"ports"`
+	} `json:"spec"`
 }
 
 type eventTarget struct {
@@ -195,6 +238,53 @@ func (s *Services) ObservePods(ctx context.Context, scope DeploymentScope, name 
 			Name: pod.Name, UID: pod.UID, DeploymentName: pod.DeploymentName, ReplicaSetName: pod.ReplicaSetName,
 			Phase: pod.Phase, NodeName: pod.NodeName, Image: pod.Image, Ready: pod.Ready, Restarts: pod.Restarts,
 			Deleting: pod.Deleting, CreatedAt: pod.CreatedAt,
+		})
+	}
+	return out, nil
+}
+
+// ObserveServices 返回选择器只命中目标 Deployment 名下 Pod 的 Service。
+//
+// Service 没有指向 Deployment 的 ownerReference。这里不用 Deployment 模板里的
+// 静态标签，而是读取同命名空间的 live Pod：选择器必须命中至少一个经
+// ownerReference 归属到目标 Deployment 的 Pod，并且不能命中任何非目标 Pod。
+// 空选择器（含 ExternalName）不算归属；同命名空间外的对象不参与判定。
+func (s *Services) ObserveServices(ctx context.Context, scope DeploymentScope, name string) ([]*ServiceObservation, error) {
+	if !scope.Valid() || !scope.AllowsResource("services") {
+		return nil, errObservation
+	}
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	row, cli, err := s.observedClient(ctx, scope)
+	if err != nil {
+		return nil, err
+	}
+	deployments, err := observedDeployments(ctx, cli, scope.Namespace, scope.Targets)
+	if err != nil {
+		return nil, err
+	}
+	_, sets, err := observedReplicaSets(ctx, cli, scope.Namespace, deployments, "")
+	if err != nil {
+		return nil, err
+	}
+	services, err := observedServices(ctx, cli, scope.Namespace, sets, name)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]*ServiceObservation, 0, len(services))
+	for _, item := range services {
+		ports := make([]ServicePortObservation, 0, len(item.Ports))
+		for _, port := range item.Ports {
+			protocol := port.Protocol
+			if protocol == "" {
+				protocol = "TCP"
+			}
+			ports = append(ports, ServicePortObservation{Name: port.Name, Port: port.Port, Protocol: protocol})
+		}
+		out = append(out, &ServiceObservation{
+			Kind: "Service", ClusterID: row.ID, ClusterName: row.Name,
+			Name: item.Name, UID: item.UID, DeploymentNames: item.DeploymentNames,
+			Type: item.Type, Ports: ports, CreatedAt: item.CreatedAt, Deleting: item.Deleting,
 		})
 	}
 	return out, nil
@@ -494,6 +584,133 @@ type observedEvent struct {
 	InvolvedKind   string
 	InvolvedName   string
 	DeploymentName string
+}
+
+type observedServicePort struct {
+	Name     string
+	Port     int32
+	Protocol string
+}
+
+type observedService struct {
+	Name            string
+	UID             string
+	DeploymentNames []string
+	Type            string
+	Ports           []observedServicePort
+	CreatedAt       *time.Time
+	Deleting        bool
+}
+
+func selectorMatches(selector, labels map[string]string) bool {
+	if len(selector) == 0 || len(labels) == 0 {
+		return false
+	}
+	for key, want := range selector {
+		if got, ok := labels[key]; !ok || got != want {
+			return false
+		}
+	}
+	return true
+}
+
+func observedServices(ctx context.Context, cli *cluster.Client, ns string, sets map[string]*observedReplicaSet, name string) ([]*observedService, error) {
+	type ownedPod struct {
+		deploymentName string
+		labels         map[string]string
+	}
+	var owned []ownedPod
+	var foreign []map[string]string
+	podPath := "/api/v1/namespaces/" + url.PathEscape(ns) + "/pods"
+	err := walkObjects[runtimeItem](ctx, cli, podPath, "PodList", "application/json",
+		func(item *runtimeItem) string { return item.Metadata.UID },
+		func(item *runtimeItem) error {
+			meta := item.Metadata
+			if meta.Namespace != ns || meta.Name == "" {
+				return errObservation
+			}
+			deploymentName := ""
+			if owner := item.controller("ReplicaSet"); owner != nil {
+				if set := sets[owner.UID]; set != nil && owner.Name == set.Name {
+					deploymentName = set.DeploymentName
+				}
+			}
+			if deploymentName == "" {
+				foreign = append(foreign, meta.Labels)
+				return nil
+			}
+			owned = append(owned, ownedPod{deploymentName: deploymentName, labels: meta.Labels})
+			return nil
+		})
+	if err != nil {
+		return nil, err
+	}
+
+	out := make([]*observedService, 0, 8)
+	servicePath := "/api/v1/namespaces/" + url.PathEscape(ns) + "/services"
+	err = walkObjects[workloadService](ctx, cli, servicePath, "ServiceList", "application/json",
+		func(item *workloadService) string { return item.Metadata.UID },
+		func(item *workloadService) error {
+			meta := item.Metadata
+			if meta.Namespace != ns || meta.Name == "" || meta.UID == "" {
+				return errObservation
+			}
+			if name != "" && meta.Name != name {
+				return nil
+			}
+			selector := item.Spec.Selector
+			if len(selector) == 0 {
+				return nil
+			}
+			matches := make(map[string]bool)
+			for _, pod := range owned {
+				if selectorMatches(selector, pod.labels) {
+					matches[pod.deploymentName] = true
+				}
+			}
+			if len(matches) == 0 {
+				return nil
+			}
+			// 同一个选择器还命中非目标 Pod 时，它不属于目标 Deployment 独占的
+			// 资源树，保守地不返回。
+			for _, labels := range foreign {
+				if selectorMatches(selector, labels) {
+					return nil
+				}
+			}
+			deploymentNames := make([]string, 0, len(matches))
+			for deploymentName := range matches {
+				deploymentNames = append(deploymentNames, deploymentName)
+			}
+			sort.Strings(deploymentNames)
+			ports := make([]observedServicePort, 0, len(item.Spec.Ports))
+			for _, port := range item.Spec.Ports {
+				ports = append(ports, observedServicePort{Name: port.Name, Port: port.Port, Protocol: port.Protocol})
+			}
+			sort.Slice(ports, func(i, j int) bool {
+				if ports[i].Port != ports[j].Port {
+					return ports[i].Port < ports[j].Port
+				}
+				if ports[i].Protocol != ports[j].Protocol {
+					return ports[i].Protocol < ports[j].Protocol
+				}
+				return ports[i].Name < ports[j].Name
+			})
+			out = append(out, &observedService{
+				Name: meta.Name, UID: meta.UID, DeploymentNames: deploymentNames,
+				Type: item.Spec.Type, Ports: ports,
+				CreatedAt: meta.CreationTimestamp, Deleting: meta.DeletionTimestamp != nil,
+			})
+			if len(out) > MaxObserverRelatedItems {
+				return errObservation
+			}
+			return nil
+		})
+	if err != nil {
+		return nil, err
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
+	return out, nil
 }
 
 func observedEvents(ctx context.Context, cli *cluster.Client, ns string, targets map[string]eventTarget, name string) ([]*observedEvent, error) {

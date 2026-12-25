@@ -21,12 +21,13 @@ type observerOwner struct {
 
 type runtimeItem struct {
 	Metadata struct {
-		Namespace         string          `json:"namespace"`
-		Name              string          `json:"name"`
-		UID               string          `json:"uid"`
-		CreationTimestamp *time.Time      `json:"creationTimestamp"`
-		DeletionTimestamp *time.Time      `json:"deletionTimestamp"`
-		OwnerReferences   []observerOwner `json:"ownerReferences"`
+		Namespace         string            `json:"namespace"`
+		Name              string            `json:"name"`
+		UID               string            `json:"uid"`
+		Labels            map[string]string `json:"labels"`
+		CreationTimestamp *time.Time        `json:"creationTimestamp"`
+		DeletionTimestamp *time.Time        `json:"deletionTimestamp"`
+		OwnerReferences   []observerOwner   `json:"ownerReferences"`
 	} `json:"metadata"`
 	Spec struct {
 		NodeName   string              `json:"nodeName"`

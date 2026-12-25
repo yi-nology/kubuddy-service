@@ -84,7 +84,7 @@ func TestObserveWorkloadTree(t *testing.T) {
 		Targets:   map[string]string{"web": "app"},
 		Resources: []string{"replicasets", "pods", "events"}}
 
-	sets, err := svc.ObserveReplicaSets(t.Context(), scope)
+	sets, err := svc.ObserveReplicaSets(t.Context(), scope, "")
 	if err != nil || len(sets) != 1 {
 		t.Fatalf("sets=%d err=%v", len(sets), err)
 	}
@@ -94,7 +94,7 @@ func TestObserveWorkloadTree(t *testing.T) {
 		t.Fatalf("wrong replica set view: %+v", set)
 	}
 
-	pods, err := svc.ObservePods(t.Context(), scope)
+	pods, err := svc.ObservePods(t.Context(), scope, "")
 	if err != nil || len(pods) != 1 {
 		t.Fatalf("pods=%d err=%v", len(pods), err)
 	}
@@ -105,7 +105,7 @@ func TestObserveWorkloadTree(t *testing.T) {
 		t.Fatalf("wrong pod view: %+v", pod)
 	}
 
-	events, err := svc.ObserveEvents(t.Context(), scope)
+	events, err := svc.ObserveEvents(t.Context(), scope, "")
 	if err != nil || len(events) != 2 {
 		t.Fatalf("events=%d err=%v", len(events), err)
 	}
@@ -121,17 +121,26 @@ func TestObserveWorkloadTree(t *testing.T) {
 			t.Fatalf("leaked data in scoped response: %s", raw)
 		}
 	}
+	if named, err := svc.ObservePods(t.Context(), scope, "web-1-abc"); err != nil || len(named) != 1 {
+		t.Fatalf("pod name filter=%d err=%v", len(named), err)
+	}
+	if none, err := svc.ObservePods(t.Context(), scope, "other-1-abc"); err != nil || len(none) != 0 {
+		t.Fatalf("foreign pod name filter=%d err=%v", len(none), err)
+	}
+	if named, err := svc.ObserveEvents(t.Context(), scope, "web"); err != nil || len(named) != 1 {
+		t.Fatalf("event name filter=%d err=%v", len(named), err)
+	}
 
 	// 未登记 resources 的旧策略保持 deployments-only。
 	narrow := scope
 	narrow.Resources = nil
-	if _, err = svc.ObserveReplicaSets(t.Context(), narrow); err == nil {
+	if _, err = svc.ObserveReplicaSets(t.Context(), narrow, ""); err == nil {
 		t.Fatal("replica sets allowed without resources")
 	}
-	if _, err = svc.ObservePods(t.Context(), narrow); err == nil {
+	if _, err = svc.ObservePods(t.Context(), narrow, ""); err == nil {
 		t.Fatal("pods allowed without resources")
 	}
-	if _, err = svc.ObserveEvents(t.Context(), narrow); err == nil {
+	if _, err = svc.ObserveEvents(t.Context(), narrow, ""); err == nil {
 		t.Fatal("events allowed without resources")
 	}
 
@@ -188,7 +197,7 @@ func TestObservePodsPerDeploymentCap(t *testing.T) {
 	}
 	scope := DeploymentScope{ClusterID: row.ID, APIServer: upstream.URL, Namespace: "work",
 		Targets: map[string]string{"web": "app"}, Resources: []string{"pods"}}
-	if _, err = svc.ObservePods(t.Context(), scope); err == nil {
+	if _, err = svc.ObservePods(t.Context(), scope, ""); err == nil {
 		t.Fatal("pod cap not enforced")
 	}
 }

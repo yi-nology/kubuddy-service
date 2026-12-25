@@ -135,7 +135,7 @@ type eventTarget struct {
 
 // ObserveReplicaSets 返回目标 Deployment 名下（ownerReference 直接指向）的
 // ReplicaSet。只读、单页、按名字排序。
-func (s *Services) ObserveReplicaSets(ctx context.Context, scope DeploymentScope) ([]*ReplicaSetObservation, error) {
+func (s *Services) ObserveReplicaSets(ctx context.Context, scope DeploymentScope, name string) ([]*ReplicaSetObservation, error) {
 	if !scope.Valid() || !scope.AllowsResource("replicasets") {
 		return nil, errObservation
 	}
@@ -149,7 +149,7 @@ func (s *Services) ObserveReplicaSets(ctx context.Context, scope DeploymentScope
 	if err != nil {
 		return nil, err
 	}
-	sets, _, err := observedReplicaSets(ctx, cli, scope.Namespace, deployments)
+	sets, _, err := observedReplicaSets(ctx, cli, scope.Namespace, deployments, name)
 	if err != nil {
 		return nil, err
 	}
@@ -166,7 +166,7 @@ func (s *Services) ObserveReplicaSets(ctx context.Context, scope DeploymentScope
 }
 
 // ObservePods 返回目标 Deployment 名下（经 ReplicaSet 归属）的 Pod。
-func (s *Services) ObservePods(ctx context.Context, scope DeploymentScope) ([]*PodObservation, error) {
+func (s *Services) ObservePods(ctx context.Context, scope DeploymentScope, name string) ([]*PodObservation, error) {
 	if !scope.Valid() || !scope.AllowsResource("pods") {
 		return nil, errObservation
 	}
@@ -180,11 +180,11 @@ func (s *Services) ObservePods(ctx context.Context, scope DeploymentScope) ([]*P
 	if err != nil {
 		return nil, err
 	}
-	_, sets, err := observedReplicaSets(ctx, cli, scope.Namespace, deployments)
+	_, sets, err := observedReplicaSets(ctx, cli, scope.Namespace, deployments, "")
 	if err != nil {
 		return nil, err
 	}
-	pods, err := observedPods(ctx, cli, scope.Namespace, scope.Targets, sets)
+	pods, err := observedPods(ctx, cli, scope.Namespace, scope.Targets, sets, name)
 	if err != nil {
 		return nil, err
 	}
@@ -202,7 +202,7 @@ func (s *Services) ObservePods(ctx context.Context, scope DeploymentScope) ([]*P
 
 // ObserveEvents 返回 involvedObject 落在目标 Deployment 归属树内的事件。
 // 事件正文按 4 KiB 截断，避免把长日志搬过 RPC 边界。
-func (s *Services) ObserveEvents(ctx context.Context, scope DeploymentScope) ([]*EventObservation, error) {
+func (s *Services) ObserveEvents(ctx context.Context, scope DeploymentScope, name string) ([]*EventObservation, error) {
 	if !scope.Valid() || !scope.AllowsResource("events") {
 		return nil, errObservation
 	}
@@ -216,11 +216,11 @@ func (s *Services) ObserveEvents(ctx context.Context, scope DeploymentScope) ([]
 	if err != nil {
 		return nil, err
 	}
-	_, sets, err := observedReplicaSets(ctx, cli, scope.Namespace, deployments)
+	_, sets, err := observedReplicaSets(ctx, cli, scope.Namespace, deployments, "")
 	if err != nil {
 		return nil, err
 	}
-	pods, err := observedPods(ctx, cli, scope.Namespace, scope.Targets, sets)
+	pods, err := observedPods(ctx, cli, scope.Namespace, scope.Targets, sets, "")
 	if err != nil {
 		return nil, err
 	}
@@ -234,7 +234,7 @@ func (s *Services) ObserveEvents(ctx context.Context, scope DeploymentScope) ([]
 	for _, pod := range pods {
 		targets[pod.UID] = eventTarget{Kind: "Pod", Name: pod.Name, DeploymentName: pod.DeploymentName}
 	}
-	events, err := observedEvents(ctx, cli, scope.Namespace, targets)
+	events, err := observedEvents(ctx, cli, scope.Namespace, targets, name)
 	if err != nil {
 		return nil, err
 	}
@@ -373,7 +373,7 @@ type observedReplicaSet struct {
 	Deleting          bool
 }
 
-func observedReplicaSets(ctx context.Context, cli *cluster.Client, ns string, deployments map[string]string) ([]*observedReplicaSet, map[string]*observedReplicaSet, error) {
+func observedReplicaSets(ctx context.Context, cli *cluster.Client, ns string, deployments map[string]string, name string) ([]*observedReplicaSet, map[string]*observedReplicaSet, error) {
 	out := make([]*observedReplicaSet, 0, len(deployments))
 	byUID := make(map[string]*observedReplicaSet, len(deployments))
 	path := "/apis/apps/v1/namespaces/" + url.PathEscape(ns) + "/replicasets"
@@ -397,6 +397,9 @@ func observedReplicaSets(ctx context.Context, cli *cluster.Client, ns string, de
 				Replicas: item.Status.Replicas, ReadyReplicas: item.Status.ReadyReplicas,
 				AvailableReplicas: item.Status.AvailableReplicas,
 				CreatedAt:         meta.CreationTimestamp, Deleting: meta.DeletionTimestamp != nil,
+			}
+			if name != "" && meta.Name != name {
+				return nil
 			}
 			if item.Spec.Replicas != nil {
 				set.Replicas = *item.Spec.Replicas
@@ -429,7 +432,7 @@ type observedPodView struct {
 	CreatedAt      *time.Time
 }
 
-func observedPods(ctx context.Context, cli *cluster.Client, ns string, targets map[string]string, sets map[string]*observedReplicaSet) ([]*observedPodView, error) {
+func observedPods(ctx context.Context, cli *cluster.Client, ns string, targets map[string]string, sets map[string]*observedReplicaSet, name string) ([]*observedPodView, error) {
 	out := make([]*observedPodView, 0, len(sets))
 	counts := make(map[string]int, len(sets))
 	path := "/api/v1/namespaces/" + url.PathEscape(ns) + "/pods"
@@ -449,6 +452,9 @@ func observedPods(ctx context.Context, cli *cluster.Client, ns string, targets m
 				return nil
 			}
 			container := targets[set.DeploymentName]
+			if name != "" && meta.Name != name {
+				return nil
+			}
 			view := item.pod(container)
 			out = append(out, &observedPodView{
 				Name: meta.Name, UID: meta.UID, DeploymentName: set.DeploymentName, ReplicaSetName: set.Name,
@@ -490,7 +496,7 @@ type observedEvent struct {
 	DeploymentName string
 }
 
-func observedEvents(ctx context.Context, cli *cluster.Client, ns string, targets map[string]eventTarget) ([]*observedEvent, error) {
+func observedEvents(ctx context.Context, cli *cluster.Client, ns string, targets map[string]eventTarget, name string) ([]*observedEvent, error) {
 	out := make([]*observedEvent, 0, 16)
 	path := "/api/v1/namespaces/" + url.PathEscape(ns) + "/events"
 	err := walkObjects[workloadEvent](ctx, cli, path, "EventList", "application/json",
@@ -503,6 +509,9 @@ func observedEvents(ctx context.Context, cli *cluster.Client, ns string, targets
 			}
 			target, ok := targets[involved.UID]
 			if !ok || target.Kind != involved.Kind || target.Name != involved.Name {
+				return nil
+			}
+			if name != "" && involved.Name != name {
 				return nil
 			}
 			out = append(out, &observedEvent{

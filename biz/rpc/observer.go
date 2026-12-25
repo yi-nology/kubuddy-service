@@ -159,54 +159,36 @@ func (s *Service) observeWorkloadResource(ctx context.Context, req *rpc.ListK8sO
 	var total int64
 	switch resource {
 	case "replicasets":
-		rows, err := s.svc.ObserveReplicaSets(ctx, scope)
+		rows, err := s.svc.ObserveReplicaSets(ctx, scope, name)
 		if err != nil {
 			return nil, NewBizError(CodeInternal, "workload observation unavailable")
 		}
-		filtered := make([]*service.ReplicaSetObservation, 0, len(rows))
-		for _, row := range rows {
-			if name == "" || row.Name == name {
-				filtered = append(filtered, row)
-			}
-		}
-		total = int64(len(filtered))
-		list, err = observerPage(filtered, pageNum, pageSize, func(row *service.ReplicaSetObservation) (string, string, string, any) {
+		total = int64(len(rows))
+		list, err = observerPage(rows, pageNum, pageSize, func(row *service.ReplicaSetObservation) (string, string, string, any) {
 			return row.UID, row.ClusterID, row.ClusterName, row
 		})
 		if err != nil {
 			return nil, NewBizError(CodeInternal, "invalid workload observation")
 		}
 	case "pods":
-		rows, err := s.svc.ObservePods(ctx, scope)
+		rows, err := s.svc.ObservePods(ctx, scope, name)
 		if err != nil {
 			return nil, NewBizError(CodeInternal, "workload observation unavailable")
 		}
-		filtered := make([]*service.PodObservation, 0, len(rows))
-		for _, row := range rows {
-			if name == "" || row.Name == name {
-				filtered = append(filtered, row)
-			}
-		}
-		total = int64(len(filtered))
-		list, err = observerPage(filtered, pageNum, pageSize, func(row *service.PodObservation) (string, string, string, any) {
+		total = int64(len(rows))
+		list, err = observerPage(rows, pageNum, pageSize, func(row *service.PodObservation) (string, string, string, any) {
 			return row.UID, row.ClusterID, row.ClusterName, row
 		})
 		if err != nil {
 			return nil, NewBizError(CodeInternal, "invalid workload observation")
 		}
 	case "events":
-		rows, err := s.svc.ObserveEvents(ctx, scope)
+		rows, err := s.svc.ObserveEvents(ctx, scope, name)
 		if err != nil {
 			return nil, NewBizError(CodeInternal, "workload observation unavailable")
 		}
-		filtered := make([]*service.EventObservation, 0, len(rows))
-		for _, row := range rows {
-			if name == "" || row.InvolvedName == name {
-				filtered = append(filtered, row)
-			}
-		}
-		total = int64(len(filtered))
-		list, err = observerPage(filtered, pageNum, pageSize, func(row *service.EventObservation) (string, string, string, any) {
+		total = int64(len(rows))
+		list, err = observerPage(rows, pageNum, pageSize, func(row *service.EventObservation) (string, string, string, any) {
 			return row.UID, row.ClusterID, row.ClusterName, row
 		})
 		if err != nil {

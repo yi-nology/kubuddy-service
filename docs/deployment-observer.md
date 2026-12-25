@@ -38,7 +38,7 @@
 - `apiServer` 必须与平台记录完全一致，使用 HTTPS 且通过证书校验。只支持健康的 kubeconfig 导入集群。核对依赖已同步的 Deployment 缓存及服务端对目标命名空间下 ReplicaSet 和 Pod 的只读访问。
 - `resources` 可省略。缺省只允许查询 `deployments`（与旧版策略一致）；可选值为 `replicasets`、`pods`、`events`，`deployments` 写进列表只作显式声明。未知值、重复值或超过四项的列表会让整份策略被拒绝。
 - 归属只按 ownerReference / involvedObject 判定：ReplicaSet 必须由目标 Deployment 直接控制，Pod 必须由这些 ReplicaSet 控制，Event 的 involvedObject 必须是上述任一对象。名字前缀、应用标签与跨命名空间对象一律不算。
-- 扩展查询同样只发单页：`pageNum` 必须为 1，`pageSize` 在 1 到 1000 之间。`name` 是精确过滤（Event 按 `involvedObject.name`），不是模糊匹配。单次结果超过 1000 条按 50001 失败，不返回截断的资源树。
+- 扩展查询按 `pageNum` / `pageSize` 分页，`pageSize` 在 1 到 1000 之间，`Total` 是过滤后的总数。`name` 是精确过滤（Event 按 `involvedObject.name`），不是模糊匹配。过滤后总量超过 1000 条按 50001 失败，不返回截断的资源树。分页读取 live 数据，两次请求之间对象可能变化。
 - 返回体仍是脱敏视图：ReplicaSet 只含归属、副本数与时间戳；Pod 只含阶段、就绪、重启、节点、目标容器镜像与归属；Event 只含类型、原因、正文（4 KiB 截断）、次数、时间与 involvedObject。sidecar、env、volume、secret 引用与原始对象不外送。
 - 每条授权最多包含 32 个 Deployment，每个 Deployment 最多返回 100 个 Pod。返回类型仅包含核对字段。缓存时间与 Pod 采样时间相互独立，缺失行代表未知状态。
 - 重复的令牌指纹、未知字段、重复字段、无效范围或格式会导致整份策略被拒绝。已过期的合法条目只影响自身。不可通过给同一令牌再配一条记录来扩大它的权限。
@@ -52,7 +52,7 @@
 {"clusterId":"cluster-1","clusterName":"example","token":"<service-a 的完整令牌>"}
 ```
 
-[Go SDK](https://github.com/yi-nology/kubuddy-sdk/tree/main/go) 发出单页 `ListK8sObjects` 请求。Deployment 核对请求指定集群 ID、`apps`、`deployments`、第一页和每页 32 项；资源树按需再发 `apps`/`replicasets`、空组/`pods`、空组/`events` 的单页请求。调用方通过本地配置再次检查集群名、命名空间和工作负载。对比结果仅用于诊断，发布审批、操作和回滚由调用方单独控制。
+[Go SDK](https://github.com/yi-nology/kubuddy-sdk/tree/main/go) 发出 `ListK8sObjects` 请求。Deployment 核对请求指定集群 ID、`apps`、`deployments`、第一页和每页 32 项；资源树按需再发 `apps`/`replicasets`、空组/`pods`、空组/`events` 请求并按 `Total` 翻页。调用方通过本地配置再次检查集群名、命名空间和工作负载。对比结果仅用于诊断，发布审批、操作和回滚由调用方单独控制。
 
 ## 轮换和撤销
 

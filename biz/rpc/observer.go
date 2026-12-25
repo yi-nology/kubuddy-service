@@ -7,6 +7,7 @@ import (
 	"crypto/subtle"
 	"encoding/hex"
 	"io"
+	"math"
 	"os"
 	"regexp"
 	"strings"
@@ -144,67 +145,98 @@ func (s *Service) observeWorkloadResource(ctx context.Context, req *rpc.ListK8sO
 	if resource == "replicasets" {
 		apiGroup = "apps"
 	}
+	pageNum, pageSize := req.GetPageNum(), req.GetPageSize()
 	if req.GetClusterId() != scope.ClusterID || req.GetApiGroup() != apiGroup || req.GetAliveType() != "" ||
-		req.GetOrderBy() != "" || req.GetSortOrder() != "" || req.GetPageNum() != 1 ||
-		req.GetPageSize() < 1 || req.GetPageSize() > service.MaxObserverRelatedItems {
+		req.GetOrderBy() != "" || req.GetSortOrder() != "" || pageNum < 1 || pageSize < 1 ||
+		pageSize > service.MaxObserverRelatedItems || pageNum-1 > math.MaxInt64/pageSize {
 		return nil, NewBizError(CodeForbidden, "outside deployment observer scope")
 	}
 	name := req.GetName()
 	if len(name) > 253 {
 		return nil, NewBizError(CodeForbidden, "outside deployment observer scope")
 	}
-	list := make([]*rpc.K8sCacheItem, 0, len(scope.Targets))
-	appendRow := func(uid, clusterID, clusterName string, payload any) error {
-		raw, err := marshalPayload(payload)
-		if err != nil {
-			return NewBizError(CodeInternal, "invalid workload observation")
-		}
-		list = append(list, &rpc.K8sCacheItem{Id: uid, ClusterId: clusterID, ClusterName: clusterName, PayloadJson: raw})
-		return nil
-	}
+	var list []*rpc.K8sCacheItem
+	var total int64
 	switch resource {
 	case "replicasets":
 		rows, err := s.svc.ObserveReplicaSets(ctx, scope)
 		if err != nil {
 			return nil, NewBizError(CodeInternal, "workload observation unavailable")
 		}
+		filtered := make([]*service.ReplicaSetObservation, 0, len(rows))
 		for _, row := range rows {
-			if name != "" && row.Name != name {
-				continue
+			if name == "" || row.Name == name {
+				filtered = append(filtered, row)
 			}
-			if err := appendRow(row.UID, row.ClusterID, row.ClusterName, row); err != nil {
-				return nil, err
-			}
+		}
+		total = int64(len(filtered))
+		list, err = observerPage(filtered, pageNum, pageSize, func(row *service.ReplicaSetObservation) (string, string, string, any) {
+			return row.UID, row.ClusterID, row.ClusterName, row
+		})
+		if err != nil {
+			return nil, NewBizError(CodeInternal, "invalid workload observation")
 		}
 	case "pods":
 		rows, err := s.svc.ObservePods(ctx, scope)
 		if err != nil {
 			return nil, NewBizError(CodeInternal, "workload observation unavailable")
 		}
+		filtered := make([]*service.PodObservation, 0, len(rows))
 		for _, row := range rows {
-			if name != "" && row.Name != name {
-				continue
+			if name == "" || row.Name == name {
+				filtered = append(filtered, row)
 			}
-			if err := appendRow(row.UID, row.ClusterID, row.ClusterName, row); err != nil {
-				return nil, err
-			}
+		}
+		total = int64(len(filtered))
+		list, err = observerPage(filtered, pageNum, pageSize, func(row *service.PodObservation) (string, string, string, any) {
+			return row.UID, row.ClusterID, row.ClusterName, row
+		})
+		if err != nil {
+			return nil, NewBizError(CodeInternal, "invalid workload observation")
 		}
 	case "events":
 		rows, err := s.svc.ObserveEvents(ctx, scope)
 		if err != nil {
 			return nil, NewBizError(CodeInternal, "workload observation unavailable")
 		}
+		filtered := make([]*service.EventObservation, 0, len(rows))
 		for _, row := range rows {
-			if name != "" && row.InvolvedName != name {
-				continue
-			}
-			if err := appendRow(row.UID, row.ClusterID, row.ClusterName, row); err != nil {
-				return nil, err
+			if name == "" || row.InvolvedName == name {
+				filtered = append(filtered, row)
 			}
 		}
+		total = int64(len(filtered))
+		list, err = observerPage(filtered, pageNum, pageSize, func(row *service.EventObservation) (string, string, string, any) {
+			return row.UID, row.ClusterID, row.ClusterName, row
+		})
+		if err != nil {
+			return nil, NewBizError(CodeInternal, "invalid workload observation")
+		}
 	}
-	pageSize := max(int64(len(list)), 1)
-	return &rpc.ListK8sObjectsResp{List: list, Total: int64(len(list)), PageNum: 1, PageSize: pageSize}, nil
+	if list == nil {
+		list = make([]*rpc.K8sCacheItem, 0)
+	}
+	return &rpc.ListK8sObjectsResp{List: list, Total: total, PageNum: pageNum, PageSize: pageSize}, nil
+}
+
+// observerPage 按请求页窗口切分已过滤的完整结果，返回体保持
+// len(list) == min(pageSize, total-(pageNum-1)*pageSize) 的 SDK 契约。
+func observerPage[T any](rows []T, pageNum, pageSize int64, key func(T) (uid, clusterID, clusterName string, payload any)) ([]*rpc.K8sCacheItem, error) {
+	offset := (pageNum - 1) * pageSize
+	if offset >= int64(len(rows)) {
+		return make([]*rpc.K8sCacheItem, 0), nil
+	}
+	end := min(offset+pageSize, int64(len(rows)))
+	list := make([]*rpc.K8sCacheItem, 0, end-offset)
+	for _, row := range rows[offset:end] {
+		uid, clusterID, clusterName, payload := key(row)
+		raw, err := marshalPayload(payload)
+		if err != nil {
+			return nil, err
+		}
+		list = append(list, &rpc.K8sCacheItem{Id: uid, ClusterId: clusterID, ClusterName: clusterName, PayloadJson: raw})
+	}
+	return list, nil
 }
 
 func loadObserverPolicy() []byte {

@@ -7,6 +7,8 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"reflect"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -194,6 +196,12 @@ func TestObserverRelatedResourcesPolicy(t *testing.T) {
 		{"pods require core group", makePolicy([]string{"pods"}), request("pods", "apps", "", 10)},
 		{"replicasets require apps group", makePolicy([]string{"replicasets"}), request("replicasets", "", "", 10)},
 		{"page size above cap", makePolicy([]string{"pods"}), request("pods", "", "", service.MaxObserverRelatedItems+1)},
+		{"zero page", makePolicy([]string{"pods"}), func() *gen.ListK8sObjectsReq {
+			req := request("pods", "", "", 10)
+			zero := int64(0)
+			req.PageNum = &zero
+			return req
+		}()},
 		{"fuzzy filters rejected", makePolicy([]string{"pods"}), func() *gen.ListK8sObjectsReq {
 			req := request("pods", "", "", 10)
 			order := "name"
@@ -217,5 +225,31 @@ func TestObserverRelatedResourcesPolicy(t *testing.T) {
 	}
 	if _, err = observerScope(token, makePolicy([]string{"pods", "pods"}), now); err == nil {
 		t.Fatal("duplicate resources accepted")
+	}
+}
+
+func TestObserverPageWindow(t *testing.T) {
+	rows := []int{1, 2, 3, 4, 5}
+	key := func(v int) (string, string, string, any) { return strconv.Itoa(v), "c1", "dev", v }
+	for _, tc := range []struct {
+		page, size int64
+		want       []string
+	}{
+		{1, 2, []string{"1", "2"}},
+		{2, 2, []string{"3", "4"}},
+		{3, 2, []string{"5"}},
+		{4, 2, nil},
+	} {
+		list, err := observerPage(rows, tc.page, tc.size, key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := make([]string, 0, len(list))
+		for _, item := range list {
+			got = append(got, item.Id)
+		}
+		if !slices.Equal(got, tc.want) {
+			t.Fatalf("page %d size %d = %v, want %v", tc.page, tc.size, got, tc.want)
+		}
 	}
 }

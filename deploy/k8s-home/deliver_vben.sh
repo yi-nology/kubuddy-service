@@ -62,12 +62,12 @@ k get pod kb-seed -o wide
 
 echo "==> [2/6] Pod 下载应用包"
 k exec kb-seed -- sh -c "wget -q -T 60 -O /tmp/$FILE http://$BRIDGE:$PORT/$FILE" \
-  || fail "下载失败（跳板机 $BRIDGE:$PORT 上没有 $FILE？）"
+  || fail "下载失败（跳板机 $BRIDGE:$PORT 上没有 ${FILE}？）"
 
 echo "==> [3/6] 校验 sha256"
 GOT=$(k exec kb-seed -- sha256sum "/tmp/$FILE" | awk '{print $1}')
 echo "    远端 sha256 = $GOT"
-[ "$GOT" = "$EXPECT" ] || fail "sha256 不一致（期望 $EXPECT）"
+[ "$GOT" = "$EXPECT" ] || fail "sha256 不一致（期望 ${EXPECT}）"
 
 echo "==> [4/6] 解包到 staging + 落地自证"
 # ⚠️ 只在**包里确实带后端二进制文件**时才动 bin/etc/certs。
@@ -96,7 +96,7 @@ STAGED_BIN_SHA=$(k exec kb-seed -- sha256sum "$STAGE/bin/kubuddy-service" 2>/dev
 echo "    staging index.html sha256 = $STAGED_HTML_SHA"
 [ -n "$STAGED_BIN_SHA" ] && echo "    staging 二进制 sha256   = $STAGED_BIN_SHA"
 if [ -n "$EXPECT_BINARY_SHA256" ] && [ -n "$STAGED_BIN_SHA" ] && [ "$STAGED_BIN_SHA" != "$EXPECT_BINARY_SHA256" ]; then
-  fail "包内二进制 sha256 与期望不符（期望 $EXPECT_BINARY_SHA256 / 实得 $STAGED_BIN_SHA）"
+  fail "包内二进制 sha256 与期望不符（期望 $EXPECT_BINARY_SHA256 / 实得 ${STAGED_BIN_SHA}）"
 fi
 
 echo "==> [5/6] 换装（前端覆盖式铺开 + 后端/配置/证书 rename 原子替换）"
@@ -135,13 +135,13 @@ for i in $(seq 1 20); do
       # 只 pong 不算成功：必须比对「跑着的进程背后的文件」与「刚投下去的内容」
       live_html=$(k exec deploy/kubuddy-service -- sha256sum /app/public/index.html 2>/dev/null | awk '{print $1}' || true)
       if [ "$live_html" != "$STAGED_HTML_SHA" ]; then
-        echo "    第 $i 次：/ping 已 pong，但线上 index.html 指纹不符（线上 $live_html / 期望 $STAGED_HTML_SHA）"
+        echo "    第 $i 次：/ping 已 pong，但线上 index.html 指纹不符（线上 $live_html / 期望 ${STAGED_HTML_SHA}）"
         sleep 4; continue
       fi
       if [ -n "$STAGED_BIN_SHA" ]; then
         live_bin=$(k exec deploy/kubuddy-service -- sha256sum /app/bin/kubuddy-service 2>/dev/null | awk '{print $1}' || true)
         if [ "$live_bin" != "$STAGED_BIN_SHA" ]; then
-          echo "    第 $i 次：后端二进制指纹不符（线上 $live_bin / 期望 $STAGED_BIN_SHA）"
+          echo "    第 $i 次：后端二进制指纹不符（线上 $live_bin / 期望 ${STAGED_BIN_SHA}）"
           sleep 4; continue
         fi
       fi

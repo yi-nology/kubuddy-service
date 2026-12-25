@@ -89,7 +89,7 @@ case "$CASE" in
     grep -q 'OLD-FRONTEND' "$SB/app/public/index.html" || fail "现网内容被改动了"
     ;;
   good-bundle)
-    [ "$RC" = "0" ] || fail "正常包却失败（exit=$RC）"
+    [ "$RC" = "0" ] || fail "正常包却失败（exit=${RC}）"
     printf '%s' "$OUT" | grep -q 'DEPLOY_VBEN_OK' || fail "正常包却没打印 DEPLOY_VBEN_OK"
     grep -q 'NEW-FRONTEND' "$SB/app/public/index.html" || fail "新内容没换上"
     [ -f "$SB/app/public/old-chunk.js" ] || fail "旧哈希分包被删了（会让已加载站点的动态导入 404）"

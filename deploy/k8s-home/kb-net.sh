@@ -46,7 +46,7 @@ start_tunnel() {
 }
 
 run_tunnel() {
-  echo "[kb-net] 守护启动（候选：$JUMPS）" >>"$LOG"
+  echo "[kb-net] 守护启动（候选：${JUMPS}）" >>"$LOG"
   local jump pid
   while true; do
     for jump in $JUMPS; do
@@ -55,9 +55,9 @@ run_tunnel() {
       pid=$(start_tunnel "$jump")
       sleep 4
       if api_ok; then
-        echo "[kb-net] 隧道可用（跳板 $jump，pid $pid）" >>"$LOG"
+        echo "[kb-net] 隧道可用（跳板 ${jump}，pid ${pid}）" >>"$LOG"
         while kill -0 "$pid" 2>/dev/null && api_ok; do sleep 10; done
-        echo "[kb-net] 隧道失效（跳板 $jump），重选" >>"$LOG"
+        echo "[kb-net] 隧道失效（跳板 ${jump}），重选" >>"$LOG"
       else
         echo "[kb-net] 跳板 $jump 隧道不可用（TLS 探测失败），换下一个" >>"$LOG"
         kill "$pid" 2>/dev/null

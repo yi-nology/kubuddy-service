@@ -31,7 +31,7 @@ echo "==> 本地包 $TGZ ($(du -h "$TGZ" | cut -f1)) sha256=$LOCAL_SHA"
 rm -rf "$CHUNK_DIR"; mkdir -p "$CHUNK_DIR"
 split -b "$CHUNK_SIZE" "$TGZ" "$CHUNK_DIR/part-"
 N=$(ls "$CHUNK_DIR" | wc -l | tr -d ' ')
-echo "==> 切成 $N 块（每块 $CHUNK_SIZE）"
+echo "==> 切成 $N 块（每块 ${CHUNK_SIZE}）"
 
 k exec "$POD" -- sh -c 'mkdir -p /tmp/kbparts && rm -f /tmp/kbparts/*' >/dev/null
 
@@ -62,7 +62,7 @@ echo "==> 容器内拼包 + 整体校验"
 k exec "$POD" -- sh -c 'cat /tmp/kbparts/part-* > /tmp/kuboard-bundle.tgz && sha256sum /tmp/kuboard-bundle.tgz && ls -l /tmp/kuboard-bundle.tgz'
 REMOTE_SHA=$(k exec "$POD" -- sha256sum /tmp/kuboard-bundle.tgz | awk '{print $1}')
 if [ "$REMOTE_SHA" != "$LOCAL_SHA" ]; then
-  echo "!! 整包校验不一致（本地 $LOCAL_SHA / 远端 $REMOTE_SHA）" >&2
+  echo "!! 整包校验不一致（本地 $LOCAL_SHA / 远端 ${REMOTE_SHA}）" >&2
   exit 1
 fi
 echo "==> 解包进 $TARGET"
